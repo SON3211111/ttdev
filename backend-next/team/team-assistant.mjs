@@ -86,7 +86,7 @@ const visibleTo = '(v.owner=@owner OR (v.owner IS NULL AND (@allTeams=1 OR v.tea
 const viewerScope = user => ({ owner: user.id, team: user.teamId, allTeams: canViewAll(user) ? 1 : 0 })
 const sourceFields = 'v.route,v.title,v.context,v.[date],v.excerpt,v.approvalStatus'
 const referencePrefix = /^(?:그거|그건|그\s*(?:업무|일정|회의|건))(?:는|은|이|가|의)?(?=\s|[?!.]|$)/u
-const sourceRoute = /^(?:work\/\d+\?team=\d+|personal-work\/\d+|team-reports\?kind=(?:daily|weekly)&date=\d{4}-\d{2}-\d{2}&team=\d+)$/u
+const sourceRoute = /^(?:work\/\d+\?team=\d+|personal-work\/\d+|team-reports\?kind=(?:daily|weekly|personal)&date=\d{4}-\d{2}-\d{2}&team=\d+)$/u
 
 function referencesOf(value) {
   if (value == null) return []
@@ -118,9 +118,20 @@ function evidenceFor(question, sources, terms) {
   const ordered = decisionQuestion
     ? [...sources].sort((first, second) => Number(second.approvalStatus === 'APPROVED') - Number(first.approvalStatus === 'APPROVED'))
     : sources
-  return ordered.map(({ title, context, date, excerpt, approvalStatus }) => ({
-    title, context, date, approvalStatus, recordState: approvalLabels[approvalStatus], excerpt: relevantExcerpt(excerpt, terms),
+  return ordered.slice(0, 3).map(({ title, context, date, excerpt, approvalStatus }) => ({
+    title, context, date, approvalStatus, recordState: approvalLabels[approvalStatus], excerpt: relevantExcerpt(excerpt, terms).slice(0, 600),
   }))
+}
+
+const isWorkSource = source => /^(?:work|personal-work)\//u.test(source.route)
+
+function recordEvidence(sources) {
+  const lines = sources.slice(0, 3).map(source => {
+    const { title, context, excerpt, approvalStatus } = source
+    const recordState = approvalLabels[approvalStatus]
+    return `· ${title} (${context}${recordState ? ', ' + recordState : ''}) — ${excerpt.slice(0, 360)}`
+  })
+  return ['열람 가능한 기록입니다.', ...lines].join('\n')
 }
 
 function diagnostics() {
@@ -316,8 +327,10 @@ async function referencedWork(db, user, routes) {
   { ...viewerScope(user), routes: JSON.stringify(routes) })
 }
 
-async function findSources(db, user, terms, workId, hits, timing, teamName = null) {
+async function findSources(db, user, terms, workId, getHits, timing, teamName = null, range = null) {
   const params = { ...viewerScope(user), teamKey: teamName?.replace(/\s/gu, '') ?? null }
+  const dateFilter = range ? 'AND v.[date] BETWEEN @fromDate AND @toDate' : ''
+  if (range) Object.assign(params, { fromDate: range[0], toDate: range[1] })
   const projection = sourceFields + ',v.owner,v.team'
   const keywords = async () => {
     if (!terms.length && !workId) return []
@@ -328,15 +341,18 @@ async function findSources(db, user, terms, workId, hits, timing, teamName = nul
       return `CASE WHEN CHARINDEX(@${key},v.title)>0 THEN 3
         WHEN CHARINDEX(@${key},v.excerpt)>0 THEN 1 ELSE 0 END`
     })]
-    return query(db, `SELECT TOP (5) ${projection} FROM ${assistantSourceRows} v
+    return query(db, `SELECT TOP (5) ${projection},rank.points AS matchPoints FROM ${assistantSourceRows} v
       CROSS APPLY (VALUES (${scores.join(' + ')})) rank(points)
-      WHERE ${visibleTo} AND ${teamMatch} AND rank.points>0 ORDER BY rank.points DESC,v.[date] DESC,v.route`, bindings)
+      WHERE ${visibleTo} AND ${teamMatch} ${dateFilter} AND rank.points>0 ORDER BY rank.points DESC,v.[date] DESC,v.route`, bindings)
   }
-  const [exact, semantic] = await Promise.all([timing ? timing.measure('keyword', keywords) : keywords(), hits])
+  const exact = await (timing ? timing.measure('keyword', keywords) : keywords())
+  const strongMatch = workId || exact.some(source => source.matchPoints >= 3)
+  const relevant = strongMatch && terms.length > 1 ? exact.filter(source => source.matchPoints >= 2) : exact
+  const semantic = strongMatch ? [] : await getHits()
   const current = semantic.length ? await query(db, `SELECT ${projection} FROM ${assistantSourceRows} v
-      WHERE ${visibleTo} AND ${teamMatch} AND v.route IN (SELECT value FROM OPENJSON(@routes))`,
+      WHERE ${visibleTo} AND ${teamMatch} ${dateFilter} AND v.route IN (SELECT value FROM OPENJSON(@routes))`,
     { ...params, routes: JSON.stringify(semantic.map(hit => hit.route)) }) : []
-  return mergeAssistantSources(exact, current, semantic).map(({ route, title, context, date, excerpt, approvalStatus }) =>
+  return mergeAssistantSources(relevant, current, semantic).map(({ route, title, context, date, excerpt, approvalStatus }) =>
     ({ route, title, context, date, excerpt, ...(approvalStatus && { approvalStatus }) }))
 }
 
@@ -488,21 +504,25 @@ export async function assistant(db, request, user) {
   const terms = [...new Set((searchQuestion.match(/[\p{L}\p{N}-]{2,}/gu) ?? [])
     .map(word => word.replace(/(?:에서는|에서|에게|으로|까지|부터|은|는|을|를|이|가)$/u, match => word.length - match.length >= 2 ? '' : match))
     .filter(word => !commonWords.has(word)))].slice(0, 12)
-  const hits = timing.measure('vector', () => vectorHits(searchQuestion, user, request.signal))
+  let hits
+  const getHits = () => hits ??= timing.measure('vector', () => vectorHits(searchQuestion, user, request.signal))
   const prependReference = (source, sources) => source ? [source, ...sources.filter(item => item.route !== source.route)].slice(0, 5) : sources
   // 질문에 기간이 있으면 그 기간의 원문만 남긴다(없으면 전체). 같은 규칙을 재확인 결과에도 적용한다.
   const askedRange = workPeriod(searchScope.period, today)
-  const inRange = items => {
-    if (!askedRange) return items
-    const matched = items.filter(item => item.date >= askedRange[0] && item.date <= askedRange[1])
-    return matched.length || searchScope.team ? matched : items
-  }
-  const sources = inRange(prependReference(reference, await timing.measure('retrieval', () => findSources(db, user, terms, workId, hits, timing, searchScope.team))))
-  if (!sources.length) return timing.finish(Response.json({ sources, answer: null, unavailable: false }), 'rag', 'no-source')
+  const inRange = items => askedRange ? items.filter(item => item.date >= askedRange[0] && item.date <= askedRange[1]) : items
+  const sources = inRange(prependReference(reference, await timing.measure('retrieval', () =>
+    findSources(db, user, terms, workId, getHits, timing, searchScope.team, askedRange))))
+  if (!sources.length) return timing.finish(Response.json({
+    sources, answer: askedRange ? `${askedRange[0]} ~ ${askedRange[1]} 기간에 해당하는 원문을 열람 범위에서 찾지 못했습니다.` : null,
+    unavailable: false,
+  }), 'rag', 'no-source')
   // 건수·비율·사람·결재처럼 정확한 값을 묻는데 위 조회로 답하지 못한 질문은 모델이 숫자·이름을 지어내지 않게 원문만 보여준다.
   if (factQuestion.test(question)) {
     return timing.finish(Response.json({ sources, unavailable: false,
       answer: '이 질문은 기록에서 정확한 숫자나 사람을 계산해 드릴 수 없어 관련 원문만 보여드립니다.\n' + helpText.split('\n').slice(1, 6).join('\n') }), 'rag', 'fact-guard')
+  }
+  if (sources.length === 1 || sources.some(isWorkSource)) {
+    return timing.finish(Response.json({ sources, answer: recordEvidence(sources), unavailable: false }), 'rag', 'record-evidence')
   }
 
   let answer = null
@@ -511,7 +531,7 @@ export async function assistant(db, request, user) {
       const result = await fetch(new URL('/generate', process.env.AI_SERVICE_URL ?? 'http://ai:8000'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        signal: AbortSignal.any([request.signal, AbortSignal.timeout(25000)]),
+        signal: AbortSignal.any([request.signal, AbortSignal.timeout(12000)]),
         body: JSON.stringify({ grounded: true, prompt: JSON.stringify({
           question, environment: { date: seoulToday(), timeZone: 'Asia/Seoul' },
           ...(reference && { previousSubject: reference.title }),
@@ -531,7 +551,7 @@ export async function assistant(db, request, user) {
   const latest = await timing.measure('recheck', async () => {
     const freshReference = reference && await linkedSource(db, viewer, reference.route, searchScope.team)
     if (reference && !freshReference) return []
-    return inRange(prependReference(freshReference, await findSources(db, viewer, terms, workId, hits, undefined, searchScope.team)))
+    return inRange(prependReference(freshReference, await findSources(db, viewer, terms, workId, getHits, undefined, searchScope.team, askedRange)))
   })
   const changed = JSON.stringify(latest) !== JSON.stringify(sources)
   if (changed) answer = null

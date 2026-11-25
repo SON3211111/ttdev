@@ -405,8 +405,11 @@ const ask = (question, cookie, status = 200) => post('assistant', status, { ques
 await ask('scopeproof', undefined, 401)
 const assistantResult = (await ask('scopeproof 납품일', lead.cookie)).data
 const ownSources = assistantResult.sources
-if (process.env.TEAM_VERIFY_AI_GENERATION === 'true') assert.ok(assistantResult.answer?.trim())
-if (process.env.TEAM_VERIFY_AI_GENERATION === 'false') assert.equal(assistantResult.unavailable, true)
+assert.match(assistantResult.answer, /대기/u)
+assert.equal(assistantResult.unavailable, false)
+const past = (await ask('2020-01-01 scopeproof 납품일 이유 알려줘', lead.cookie)).data
+assert.deepEqual(past.sources, [])
+assert.match(past.answer, /2020-01-01/u)
 assert.deepEqual(new Set(ownSources.map(item => item.route)), new Set([
   'work/' + assistantWork.id + '?team=' + salesOne.id, 'personal-work/' + assistantPrivate.id,
   'team-reports?kind=daily&date=2026-11-27&team=' + salesOne.id,

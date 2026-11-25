@@ -163,6 +163,33 @@ test('원문을 가리키는 설명 질문은 제목으로 검색을 보강하�
   assert.deepEqual((await response.json()).sources, [source, approved])
 })
 
+test('기간 밖 원문은 답변에 사용하지 않고 납품일은 업무 기록 그대로 답한다', async t => {
+  const row = { route: 'work/15?team=2', title: 'scopeproof 장비', context: '기술영업', date: '2026-12-02',
+    excerpt: '테스트 업체 · 담당자 검증 · 기간 2026-11-29 ~ 2026-12-02 · 대기' }
+  const fetch = t.mock.method(globalThis, 'fetch', async () => { throw new Error('DB에서 바로 답해야 한다') })
+  const db = { request() {
+    const params = {}
+    return { input(name, _type, value) { params[name] = value }, async query() {
+      return { recordset: [{ ...row, matchPoints: 3 }, { ...row, route: 'work/16?team=2', title: '관련 없는 업무', matchPoints: 1 }] }
+    } }
+  } }
+  const ask = question => assistant(db, new Request('http://localhost/api/team/assistant', {
+    method: 'POST', body: JSON.stringify({ question }),
+  }), { id: 3, teamId: 2 })
+  const historical = await (await ask('2020-01-01 scopeproof 납품일 이유 알려줘')).json()
+  assert.deepEqual(historical.sources, [])
+  assert.match(historical.answer, /2020-01-01/u)
+  const current = await (await ask('scopeproof 납품일')).json()
+  assert.deepEqual(current.sources, [row])
+  assert.match(current.answer, /2026-12-02.*대기/u)
+  assert.doesNotMatch(current.answer, /완료했습니다/u)
+  Object.assign(row, { route: 'team-reports?kind=daily&date=2026-12-02&team=2', approvalStatus: 'DRAFT',
+    title: '검증운송표 회의', excerpt: '결정: 검증운송표는 추가 검토하기로 했습니다.' })
+  const meeting = await (await ask('2026-12-02 검증운송표 근거를 설명해줘')).json()
+  assert.match(meeting.answer, /초안.*추가 검토/u)
+  assert.equal(fetch.mock.calls.length, 0)
+})
+
 test('띄어쓰기가 빠진 팀 인원 질문은 팀 조회 범위에서 DB 건수를 반환한다', async t => {
   const fetch = t.mock.method(globalThis, 'fetch', async () => { throw new Error('Model should not run') })
   const bindings = {}

@@ -55,7 +55,7 @@ async function embed(input, signal) {
 
 export async function vectorHits(question, user, requestSignal) {
   if (process.env.ASSISTANT_VECTOR_ENABLED === 'false') return []
-  const signal = AbortSignal.any([requestSignal, AbortSignal.timeout(10000)])
+  const signal = AbortSignal.any([requestSignal, AbortSignal.timeout(3000)])
   try {
     await qdrant('', 'GET', undefined, signal)
     const [vector] = await embed([question], signal)
