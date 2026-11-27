@@ -18,7 +18,7 @@ import { createMeetingTools } from './assistant-meeting-tools.mjs'
 import { answerMeetingCount, answerMeetingList } from './assistant-meeting-count.mjs'
 import { filtersFromWorkPlan, independentWorkQuestion, isWorkCorrection, normalizeWorkText, pendingNotes, planWorkQuestion, workPlanFromFilters } from './assistant-work-plan.mjs'
 import { QueryPlanError } from './assistant-query-plan.mjs'
-import { teamBriefing } from './team-work.mjs'
+import { briefing, delayRisk, generatedReport, monthRange, plannerSkill, weekRange, workload, workPlan } from './assistant-planner.mjs'
 import { analyzeText } from '../nlu/runtime/analyze.mjs'
 import { clarificationTurn, describeStatus, effectiveStatus, interpretation, mergeFollowup, nluEngine, renumberTeam, searchTarget, statusKeyOf, stripCorrection, thresholds, unexplainedWords, validateOverride, workFiltersFromFrame } from './assistant-frame.mjs'
 import { isClarificationAnswer, llmRoles, selectCandidate } from './assistant-llm-roles.mjs'
@@ -766,6 +766,17 @@ const chatReplies = {
   out_of_scope: '업무 기록에는 이 질문에 답할 정보가 없습니다. 업무·회의·결재·보고서·조직 정보에 대해 물어봐 주세요.',
   action: 'AI 비서는 조회만 할 수 있습니다. 업무 등록·수정·삭제, 결재 승인, 일정 등록은 해당 화면에서 직접 해 주세요.',
 }
+// 기능 안내: 실제 구현된 기능만 적는다(미구현 기능을 지원한다고 말하지 않음).
+const supportedHelp = [
+  '조회만 할 수 있으며 기록을 바꾸지 않습니다. 이렇게 물어보세요.',
+  '· 업무: “우리 팀 이번 주 미완료 업무”, “삼성전자 관련 업무 몇 건”, “김지우 담당 지연 업무”',
+  '· 집계·비교: “팀별 완료율”, “지난달 대비 이번 달 완료 건수”',
+  '· 회의·결재·보고서·조직: “어제 일일회의 내용”, “결재 대기 회의록”, “기술영업 1팀 주간 업무보고”, “경영지원팀 인원”',
+  '· 브리핑: “출근 브리핑”, “퇴근 전에 정리해줘”',
+  '· 자동 보고서: “우리 팀 주간 보고서 만들어줘”, “이번 달 월간 보고서 작성해줘”',
+  '· 계획·분석(추천): “오늘 업무 계획 짜줘”, “우리 팀 업무량 불균형 있어?”, “지연 위험 업무 알려줘”',
+  '지원하지 않음: 업무 등록·수정·승인, 일정 자동 배치(소요 시간 데이터 없음), 반복 업무 자동화, 알림 발송.',
+].join('\n')
 const clarifyIntent = '업무, 회의, 결재, 보고서, 구성원 중 무엇을 확인할까요?'
 const legalIntents = { work: ['list', 'count', 'aggregate', 'compare', 'priority', 'assignee', 'history', 'summary'], meeting: ['list', 'count', 'summary', 'search'],
   report: ['list', 'count', 'summary'], org: ['list', 'count', 'aggregate'], approval: ['list', 'count'], document: ['search'], briefing: ['summary'],
@@ -866,17 +877,36 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
 
   const done = (result, decision, extra = {}) => ({ traceId, nlu, frame, decision, result, llm, notes, ...extra })
   // 4) 도메인별 실행
+  if (frame.domain === 'chat' && plannerSkill(frame.domain, frame.intent, question) === 'plan') { frame.domain = 'work'; frame.intent = 'priority' }
   if (frame.domain === 'chat') {
-    if (frame.intent === 'help') return done({ kind: 'help', sources: [], unavailable: false, answer: helpText }, 'execute')
+    if (frame.intent === 'help') return done({ kind: 'help', sources: [], unavailable: false, answer: supportedHelp }, 'execute')
     const chat = ['greeting', 'thanks'].includes(frame.intent) ? await smallTalkReply(db, user, question, today) : null
     return done(chat ?? { kind: 'help', sources: [], unavailable: false, answer: chatReplies[frame.intent] ?? chatReplies.out_of_scope }, frame.intent === 'out_of_scope' || frame.intent === 'action' ? 'unsupported' : 'execute')
   }
-  if (frame.domain === 'briefing') {
-    const data = await timing.measure('sql', async () => (await teamBriefing(db, user, today)).json())
-    const line = (label, group) => group.total ? [`${label} ${group.total}건`, ...group.items.map(item => `  · ${item.title} (마감 ${item.dueDate})`), ...(group.total > group.items.length ? [`  · 외 ${group.total - group.items.length}건`] : [])] : [`${label} 없음`]
-    const answer = [`${today} 기준 브리핑입니다(소속 팀·내 개인 업무, 미완료만).`, ...line('· 기한 초과', data.overdue), ...line('· 오늘 마감', data.dueToday), ...line('· 내일 시작·마감', data.tomorrow)].join('\n')
-    const sources = [...data.overdue.items, ...data.dueToday.items, ...data.tomorrow.items].map(item => ({ route: item.route, title: item.title, context: '브리핑', date: item.dueDate, excerpt: '' }))
-    return done({ kind: 'assignment', sources: [...new Map(sources.map(s => [s.route, s])).values()], unavailable: false, answer, criteria: ['소속 팀 업무와 내 개인 업무', '미완료 업무', '회의·결재 일정은 포함하지 않음'] }, 'execute')
+  // P1·P2 업무 지원(브리핑·자동 보고서·계획 추천·업무량·지연 위험): 읽기 전용, 수치는 SQL 집계, 추천은 추천으로 표시
+  const skill = plannerSkill(frame.domain, frame.intent, question)
+  if (skill) {
+    if (['plan', 'workload', 'risk'].includes(skill)) { frame.domain = 'work'; frame.intent = skill === 'plan' ? 'priority' : 'aggregate' }
+    if (skill === 'report') { frame.domain = 'report'; frame.intent = 'summary' }
+    const cond = extractConditions(question, { viewerName: user.name, today })
+    const teamName = cond.team ?? nlu.spans.find(s => s.label === 'team')?.text ?? null
+    const target = frame.scope === 'self' || cond.self ? { kind: 'self' } : frame.scope === 'company' ? { kind: 'company' }
+      : teamName || frame.scope === 'my_team' ? { kind: 'team', teamName: teamName ?? '우리팀' }
+      : canViewAll(user) && !user.teamId ? { kind: 'company' } : user.teamId ? { kind: 'team', teamName: '우리팀' } : { kind: 'self' }
+    const run = () => {
+      if (skill.startsWith('briefing')) return briefing(db, user, { kind: skill === 'briefing-evening' ? 'evening' : 'morning', today })
+      if (skill === 'plan') return workPlan(db, user, { horizon: /이번\s*주|주간|금주/u.test(question) ? 'week' : 'today', today })
+      if (skill === 'workload') return workload(db, user, { target: target.kind === 'self' ? (user.teamId ? { kind: 'team' } : { kind: 'company' }) : target, today })
+      if (skill === 'risk') return delayRisk(db, user, { target, today })
+      const period = /일간|일일|오늘|어제|하루/u.test(question) ? 'day' : /월간|월별|이번\s*달|지난\s*달|\d{1,2}\s*월/u.test(question) ? 'month' : 'week'
+      const anchor = cond.period ? workPeriod(cond.period, today) : null
+      const range = period === 'day' ? (anchor ? [anchor[0], anchor[0]] : [today, today]) : period === 'month' ? monthRange(anchor?.[0] ?? today) : weekRange(anchor?.[0] ?? today)
+      return generatedReport(db, user, { period, range, target, today })
+    }
+    const result = await timing.measure('sql', run)
+    const skillNote = skill === 'report' ? '자동 보고서는 DB 집계와 원문 인용으로 만들었습니다(LLM 생성 문장 없음).' : skill === 'plan' || skill === 'workload' ? '추천은 참고용이며 실제 업무·일정은 바꾸지 않습니다.' : null
+    if (skillNote && result.kind !== 'clarification') notes.push(skillNote)
+    return done(result, result.kind === 'clarification' ? 'clarify' : 'execute', { skill })
   }
   if (frame.domain === 'approval') return done(await timing.measure('sql', () => readApprovals(db, user, question, today)), 'execute')
   if (frame.domain === 'meeting') {

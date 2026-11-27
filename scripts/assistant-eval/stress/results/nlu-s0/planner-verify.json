@@ -1,0 +1,101 @@
+{
+ "today": "2026-11-27",
+ "results": [
+  {
+   "name": "브리핑 기한 초과(전사)",
+   "expected": 140,
+   "actual": 140,
+   "ok": true
+  },
+  {
+   "name": "브리핑 오늘 마감(전사)",
+   "expected": 14,
+   "actual": 14,
+   "ok": true
+  },
+  {
+   "name": "브리핑 이번 주 완료(전사)",
+   "expected": 21,
+   "actual": 21,
+   "ok": true
+  },
+  {
+   "name": "월간 보고서 완료",
+   "expected": 27,
+   "actual": 27,
+   "ok": true
+  },
+  {
+   "name": "월간 보고서 신규 시작",
+   "expected": 42,
+   "actual": 42,
+   "ok": true
+  },
+  {
+   "name": "월간 보고서 기한 초과 누적",
+   "expected": 20,
+   "actual": 20,
+   "ok": true
+  },
+  {
+   "name": "주간 보고서 기간 내 마감 미완료",
+   "expected": 7,
+   "actual": 7,
+   "ok": true
+  },
+  {
+   "name": "업무량 김지우 미완료",
+   "expected": 6,
+   "actual": 6,
+   "ok": true
+  },
+  {
+   "name": "업무량 박서연 미완료",
+   "expected": 6,
+   "actual": 6,
+   "ok": true
+  },
+  {
+   "name": "업무량 이민준 미완료",
+   "expected": 7,
+   "actual": 7,
+   "ok": true
+  },
+  {
+   "name": "업무량 최현우 미완료",
+   "expected": 6,
+   "actual": 6,
+   "ok": true
+  },
+  {
+   "name": "지연 위험 3일 내 미착수(전사)",
+   "expected": 28,
+   "actual": 28,
+   "ok": true
+  },
+  {
+   "name": "계획 1순위 업무",
+   "expected": "[테스트] 현대자동차 납품 일정 확인",
+   "actual": "[테스트] 현대자동차 납품 일정 확인",
+   "ok": true
+  },
+  {
+   "name": "계획에 완료 업무 미포함(업무 ID 기준)",
+   "expected": true,
+   "actual": true,
+   "ok": true
+  },
+  {
+   "name": "권한: 팀원 타 팀 보고서 차단",
+   "expected": true,
+   "actual": true,
+   "ok": true
+  },
+  {
+   "name": "권한: 팀원 전사 보고서 차단",
+   "expected": true,
+   "actual": true,
+   "ok": true
+  }
+ ]
+}
