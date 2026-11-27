@@ -22,6 +22,11 @@ services:
       ASSISTANT_MEETING_COUNT_V1: "true"
       ASSISTANT_MEETING_LIST_V1: "true"
       ASSISTANT_WORK_PLAN_V1: "true"
+      # 학습된 NLU: legacy(기존) | shadow(분석만 기록) | trained(신규 경로). 롤백은 legacy로 바꾸고 backend만 재생성.
+      NLU_ENGINE: trained
+      NLU_TRACE_LOG: "true"            # 개발 전용 진단·피드백 로그(backend-next/nlu/feedback, git 제외)
+      NLU_EMBED_TIMEOUT_MS: "800"      # BGE 임베딩 대기 한도. 넘으면 텍스트 대체 모델로 분석
+      NLU_LLM_ROLES: ""                # LLM 역할(select,clarify). 측정 결과 개선이 확인된 역할만 켠다
       AI_SERVICE_URL: http://ai:8000
       WATCHPACK_POLLING: "true"
     volumes:

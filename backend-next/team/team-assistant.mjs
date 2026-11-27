@@ -13,10 +13,17 @@ import { clarificationReply, continueQuestion, interpretQuestion, validateClarif
 import { smallTalkKind, smallTalkReply } from './assistant-smalltalk.mjs'
 import { resolveTeam, resolveWorkSubject } from './assistant-entities.mjs'
 import { conflictingDecisions, validCount, validEvidenceRow, verifiedCitations } from './assistant-evidence.mjs'
-import { classifyIntent, dueWords, expressionSlots, historyAsk, splitCompound, statusSlot, stripExpressions } from './assistant-slots.mjs'
+import { classifyIntent, dueWords, expressionSlots, historyAsk, splitCompound, statusSlot, stripExpressions, workStatusSet } from './assistant-slots.mjs'
 import { createMeetingTools } from './assistant-meeting-tools.mjs'
 import { answerMeetingCount, answerMeetingList } from './assistant-meeting-count.mjs'
-import { independentWorkQuestion, isWorkCorrection, pendingNotes, planWorkQuestion } from './assistant-work-plan.mjs'
+import { filtersFromWorkPlan, independentWorkQuestion, isWorkCorrection, normalizeWorkText, pendingNotes, planWorkQuestion, workPlanFromFilters } from './assistant-work-plan.mjs'
+import { QueryPlanError } from './assistant-query-plan.mjs'
+import { teamBriefing } from './team-work.mjs'
+import { analyzeText } from '../nlu/runtime/analyze.mjs'
+import { clarificationTurn, describeStatus, effectiveStatus, interpretation, mergeFollowup, nluEngine, renumberTeam, searchTarget, statusKeyOf, stripCorrection, thresholds, unexplainedWords, validateOverride, workFiltersFromFrame } from './assistant-frame.mjs'
+import { isClarificationAnswer, llmRoles, selectCandidate } from './assistant-llm-roles.mjs'
+import { logTrace, mask, newTraceId, recordFeedback } from './assistant-nlu-log.mjs'
+import { nearestVerified } from './assistant-verified.mjs'
 
 // 업무 Plan 경로(PHASE 1). ASSISTANT_WORK_PLAN_V1=false로 기존 workQuestion 경로로 되돌린다.
 const workPlanEnabled = () => process.env.ASSISTANT_WORK_PLAN_V1 !== 'false'
@@ -735,8 +742,270 @@ async function headcountResult(db, user, countTarget, timing) {
   }
 }
 
+// ── 학습된 NLU 경로 (NLU_ENGINE=trained|shadow) ──
+// 질문 → 학습 NLU(+BGE) → 프레임 → 판정 게이트 → 기존 실행기. 실행기는 권한·개체를 매 요청 다시 확인한다.
+let companyCache = { at: 0, names: [] }
+async function knownCompanies(db) {
+  if (Date.now() - companyCache.at < 300000) return companyCache.names
+  const rows = await query(db, `SELECT DISTINCT company FROM team_work WHERE company IS NOT NULL AND LEN(company)>=2`)
+  companyCache = { at: Date.now(), names: rows.map(row => row.company).filter(name => typeof name === 'string') }
+  return companyCache.names
+}
+// 직원 이름 사전(이름 부분만). 이름이 질문에 있는지 찾는 데만 쓰고, 실제 담당자 확인·권한은 prepareWork가 한다.
+let peopleCache = { at: 0, names: [] }
+async function knownPeople(db) {
+  if (Date.now() - peopleCache.at < 300000) return peopleCache.names
+  const rows = await query(db, `SELECT DISTINCT name FROM team_users WHERE name IS NOT NULL`)
+  peopleCache = { at: Date.now(), names: [...new Set(rows.map(row => String(row.name).replace(/\s+\([^)]*\)$/u, '').trim()).filter(name => name.length >= 2))] }
+  return peopleCache.names
+}
+const chatReplies = {
+  greeting: '안녕하세요. t&tech AI 업무 비서입니다. 업무·회의·결재·보고서·조직 정보를 조회해 드립니다.',
+  thanks: '도움이 되었다니 다행입니다. 더 확인할 업무가 있으면 말씀해 주세요.',
+  identity: 't&tech AI 업무 비서입니다. 열람 권한이 있는 업무·회의·결재·보고서·조직 기록을 조회하고, 확인한 원문과 함께 답합니다. 기록을 직접 수정하지는 않습니다.',
+  out_of_scope: '업무 기록에는 이 질문에 답할 정보가 없습니다. 업무·회의·결재·보고서·조직 정보에 대해 물어봐 주세요.',
+  action: 'AI 비서는 조회만 할 수 있습니다. 업무 등록·수정·삭제, 결재 승인, 일정 등록은 해당 화면에서 직접 해 주세요.',
+}
+const clarifyIntent = '업무, 회의, 결재, 보고서, 구성원 중 무엇을 확인할까요?'
+const legalIntents = { work: ['list', 'count', 'aggregate', 'compare', 'priority', 'assignee', 'history', 'summary'], meeting: ['list', 'count', 'summary', 'search'],
+  report: ['list', 'count', 'summary'], org: ['list', 'count', 'aggregate'], approval: ['list', 'count'], document: ['search'], briefing: ['summary'],
+  chat: ['greeting', 'thanks', 'identity', 'help', 'out_of_scope', 'action'] }
+
+function frameOf(nlu, override) {
+  const h = nlu.heads
+  const frame = Object.fromEntries(Object.entries(h).map(([k, v]) => [k, v.label]))
+  // 도메인에서 허용되지 않는 의도는 같은 도메인의 다음 후보로 바꾼다(스키마 오답 방지).
+  if (!legalIntents[frame.domain]?.includes(frame.intent)) {
+    const ranked = [h.intent, ...h.intent.alternatives].map(x => x.label)
+    frame.intent = ranked.find(label => legalIntents[frame.domain]?.includes(label)) ?? legalIntents[frame.domain]?.[0] ?? frame.intent
+  }
+  if (override) Object.assign(frame, Object.fromEntries(Object.entries(override).filter(([k]) => k !== 'keyword')))
+  return frame
+}
+
+async function trainedAnswer(db, request, user, input, rawQuestion, clarification, timing) {
+  const today = seoulToday()
+  const traceId = newTraceId()
+  const override = validateOverride(input.override)
+  const context = validateWorkContext(input.context)
+  // 결정론 정규화: 별칭·기간 오타(기존 normalizeWorkText)·'모레'를 실제 날짜로. 의미 해석은 모델이 한다.
+  const dayAfter = shiftDay(today, 2)
+  let question = normalizeWorkText(expandAliases(rawQuestion)).replace(/모레/gu, `${+dayAfter.slice(5, 7)}월 ${+dayAfter.slice(8, 10)}일`)
+  const countOnlyOf = frame => frame.intent === 'count' || frame.intent === 'compare'
+  // "그거 어떻게 됐어?"처럼 앞 답변의 원문을 가리키는 질문은 기존 참조 경로가 처리한다(원문 재확인·권한 재검증 포함).
+  if (referencePrefix.test(question.trim())) return null
+  let nlu
+  try { nlu = await timing.measure('nlu', () => analyzeText(question, { signal: request.signal })) }
+  catch { return null } // 모델 파일·추론 장애: 기존 경로로 처리(trace에 남지 않음)
+  const notes = []
+  const roles = llmRoles()
+  const llm = []
+
+  // 1) 대기 중인 확인 질문: 답인지 새 질문인지 판정 (I-02: 새 질문에 이전 확인 질문을 섞지 않는다)
+  let turn = clarificationTurn(question, nlu, clarification, extractConditions(stripCorrection(question), { viewerName: user.name, today }))
+  if (turn === 'unsure' && roles.has('clarify')) {
+    const judged = await timing.measure('llm_clarify', () => isClarificationAnswer(clarification.question, question, { signal: request.signal }))
+    llm.push({ role: 'clarify', result: judged.kind ?? judged.error ?? judged.skipped, ms: Math.round(judged.ms ?? 0) })
+    turn = judged.kind === 'answer' ? 'answer' : 'new'
+  } else if (turn === 'unsure') turn = 'new'
+  let forcedTarget = null
+  if (turn === 'answer') {
+    if (clarification.field === 'subject') forcedTarget = question.replace(/[?？!.]+$/u, '').trim().slice(0, 40)
+    question = clarification.field === 'subject' ? clarification.question : `${clarification.question} ${question}`
+    nlu = await timing.measure('nlu', () => analyzeText(question, { signal: request.signal }))
+  }
+
+  const frame = frameOf(nlu, override)
+  const h = nlu.heads
+  // 2) 후속 발화(조건 변경·정정): 검증된 이전 조건(context)이 있을 때만 업무 조회로 이어 간다.
+  // 후속 판정: 모델의 대화 행위 + 결정론 신호(“그중”, 문맥이 있을 때 조건만 담은 짧은 말)
+  const pre = extractConditions(stripCorrection(question), { viewerName: user.name, today })
+  const compact = question.replace(/\s+/gu, '')
+  const referenceCue = /^(?:그\s*중|그중|거기서|이\s*중|그\s*팀|그\s*사람|그\s*업체)/u.test(question.trim())
+  const shortCondition = compact.length <= 12 && Boolean(pre.team || pre.person || pre.period || nlu.spans.length || h.status.label !== 'none' || h.overdue.label === 1 || h.scope.label !== 'none')
+    && !/회의|결재|보고서|인원|구성원|명단|몇\s*명/u.test(question)
+  const modelFollowup = h.dialogue.label !== 'new' && h.dialogue.p >= 0.5
+  let followup = turn !== 'answer' && (modelFollowup || (context && (referenceCue || shortCondition)))
+  // 문맥이 없는데 조건이 충분한 문장은 새 질문으로 처리한다(불필요한 되묻기 방지).
+  if (followup && !context && (pre.team || pre.period || nlu.spans.length || h.scope.label !== 'none' || h.status.label !== 'none') && compact.length > 8) followup = false
+  if (followup) {
+    if (!context) return { traceId, nlu, frame, decision: 'clarify', result: clarificationReply(rawQuestion, 'intent', '어떤 조회를 기준으로 바꿀까요? 조건을 포함해 다시 질문해 주세요.') }
+    if (h.dialogue.label === 'pagination') return { traceId, nlu, frame, decision: 'execute', result: { kind: 'help', sources: [], unavailable: false, context, answer: '이전 목록은 답변 아래의 ‘더 보기’로 이어서 볼 수 있습니다.' } }
+    if (!(h.domain.label !== 'work' && h.domain.p >= 0.85 && modelFollowup && h.dialogue.p < 0.8)) {
+      frame.domain = 'work'
+      // 후속 발화는 이전 조회 방식(목록)을 잇는다. 건수·우선순위·담당자를 묻는 말이 있을 때만 바꾼다.
+      frame.intent = ['count', 'priority', 'assignee'].includes(h.intent.label) && h.intent.p >= 0.5 ? h.intent.label : 'list'
+      // 후속 발화에서 날짜 기준 변경은 확신이 높을 때만 적용한다(말하지 않은 조건은 유지).
+      if (h.date_field.p < 0.8) frame.date_field = 'none'
+    }
+  }
+
+  // 3) 도메인 확신 부족: Reasoning Path(후보 선택) → 실패 시 필요한 조건만 확인
+  if (!override?.domain && h.domain.p < thresholds.domain && !followup) {
+    let chosen = null
+    if (roles.has('select')) {
+      const candidates = [h.domain, ...h.domain.alternatives].slice(0, 3).map(c => ({ id: c.label, text: { work: '업무 조회', meeting: '회의·회의록', report: '업무 보고서', org: '조직·구성원·인원', approval: '회의록 결재', document: '기록 내용 검색', briefing: '오늘의 브리핑', chat: '인사·잡담·기능 안내' }[c.label] }))
+      const picked = await timing.measure('llm_select', () => selectCandidate(question, candidates, { signal: request.signal }))
+      llm.push({ role: 'select', result: picked.choice ?? picked.error ?? picked.skipped, ms: Math.round(picked.ms ?? 0) })
+      if (picked.choice && picked.choice !== 'none') chosen = picked.choice
+    }
+    if (!chosen) return { traceId, nlu, frame, decision: 'clarify', result: clarificationReply(rawQuestion, 'intent', clarifyIntent) }
+    frame.domain = chosen
+    frame.intent = [h.intent, ...h.intent.alternatives].map(x => x.label).find(label => legalIntents[chosen].includes(label)) ?? legalIntents[chosen][0]
+  }
+  // 검증된 질문 저장소: 확신이 낮은 의미 필드만 보조(날짜·개체·권한은 재사용하지 않음)
+  const minimumP = Math.min(h.domain.p, h.intent.p, h.status.p)
+  if (!override && minimumP < thresholds.confirm && nlu.embedding) {
+    const near = nearestVerified(nlu.embedding)
+    if (near) {
+      for (const field of ['domain', 'intent', 'status', 'overdue', 'scope', 'date_field', 'group_by']) if (h[field]?.p < thresholds.confirm && field in near.frame) frame[field] = near.frame[field]
+      notes.push(`검증된 유사 질문(${near.id}, 유사도 ${near.similarity})의 해석을 참고했습니다.`)
+      frame.verified = near.id
+    }
+  }
+
+  const done = (result, decision, extra = {}) => ({ traceId, nlu, frame, decision, result, llm, notes, ...extra })
+  // 4) 도메인별 실행
+  if (frame.domain === 'chat') {
+    if (frame.intent === 'help') return done({ kind: 'help', sources: [], unavailable: false, answer: helpText }, 'execute')
+    const chat = ['greeting', 'thanks'].includes(frame.intent) ? await smallTalkReply(db, user, question, today) : null
+    return done(chat ?? { kind: 'help', sources: [], unavailable: false, answer: chatReplies[frame.intent] ?? chatReplies.out_of_scope }, frame.intent === 'out_of_scope' || frame.intent === 'action' ? 'unsupported' : 'execute')
+  }
+  if (frame.domain === 'briefing') {
+    const data = await timing.measure('sql', async () => (await teamBriefing(db, user, today)).json())
+    const line = (label, group) => group.total ? [`${label} ${group.total}건`, ...group.items.map(item => `  · ${item.title} (마감 ${item.dueDate})`), ...(group.total > group.items.length ? [`  · 외 ${group.total - group.items.length}건`] : [])] : [`${label} 없음`]
+    const answer = [`${today} 기준 브리핑입니다(소속 팀·내 개인 업무, 미완료만).`, ...line('· 기한 초과', data.overdue), ...line('· 오늘 마감', data.dueToday), ...line('· 내일 시작·마감', data.tomorrow)].join('\n')
+    const sources = [...data.overdue.items, ...data.dueToday.items, ...data.tomorrow.items].map(item => ({ route: item.route, title: item.title, context: '브리핑', date: item.dueDate, excerpt: '' }))
+    return done({ kind: 'assignment', sources: [...new Map(sources.map(s => [s.route, s])).values()], unavailable: false, answer, criteria: ['소속 팀 업무와 내 개인 업무', '미완료 업무', '회의·결재 일정은 포함하지 않음'] }, 'execute')
+  }
+  if (frame.domain === 'approval') return done(await timing.measure('sql', () => readApprovals(db, user, question, today)), 'execute')
+  if (frame.domain === 'meeting') {
+    if (process.env.ASSISTANT_MEETING_COUNT_V1 === 'true' && frame.intent === 'count') {
+      const counted = await timing.measure('meeting_count', () => answerMeetingCount({ db, user, question, today, execute: executeMeetingCount }))
+      if (counted) return done(counted.result, 'execute')
+    }
+    if (process.env.ASSISTANT_MEETING_LIST_V1 === 'true' && frame.intent === 'list') {
+      const listed = await timing.measure('meeting_list', () => answerMeetingList({ db, user, question, today, execute: executeMeetingCount }))
+      if (listed) return done(listed.result, 'execute')
+    }
+    const meetings = await timing.measure('sql', () => readMeetings(db, user, question, today))
+    return meetings ? done(meetings, 'execute') : null
+  }
+  if (frame.domain === 'report') {
+    const normalized = await timing.measure('scope', () => normalizeMentionedTeam(db, question))
+    const result = await timing.measure('sql', () => readWeeklyReport(db, user, normalized, today))
+    if (result.answer.endsWith('보시겠어요?')) return done(clarificationReply(rawQuestion, 'team', result.answer), 'clarify')
+    return done(result, 'execute')
+  }
+  if (frame.domain === 'org') {
+    const countTarget = headcountTarget(question)
+    if (countTarget) return done(await headcountResult(db, user, rankedHeadcount(question, countTarget), timing), 'execute')
+    if (headcountRanking(question)) return done(await headcountResult(db, user, { all: true, rank: headcountRanking(question) }, timing), 'execute')
+    const orgParsed = orgQuestion(question)
+    // "셀트리온 일 맡은 사람 누구야": 업체가 있는 담당자 질문은 구성원 조회가 아니라 업무 담당자 조회다.
+    const org = orgParsed?.type === 'members' && !orgParsed.team && searchTarget(question, nlu, await knownCompanies(db)).company ? null : orgParsed
+    const workCandidate = [h.domain, ...h.domain.alternatives].find(c => c.label === 'work')
+    // 조직 실행기가 조건을 해석하지 못하고 업무 해석 후보가 있으면, 되묻기 전에 업무 조회로 전환하고 해석을 표시한다.
+    if (!org && workCandidate && workCandidate.p >= 0.05 && !/인원|몇\s*명|구성원|팀원|직원|명단|팀장|본부장|대표/u.test(question)) {
+      frame.domain = 'work'
+      frame.intent = [h.intent, ...h.intent.alternatives].map(x => x.label).find(label => legalIntents.work.includes(label)) ?? 'list'
+      notes.push('조직 정보가 아니라 업무 조회로 해석했습니다.')
+    } else {
+      if (!org) return done(clarificationReply(rawQuestion, 'team', '어느 팀의 구성원이나 인원을 볼까요?'), 'clarify')
+      if (org.type === 'members' && !org.team && (canViewAll(user) || !user.teamId)) return done(clarificationReply(rawQuestion, 'team', '어느 팀의 구성원을 볼까요?'), 'clarify')
+      return done(await timing.measure('sql', () => readOrg(db, user, org)), 'execute')
+    }
+  }
+  if (frame.domain === 'document' || (frame.domain === 'work' && frame.intent === 'history')) return null // 기존 원문 검색·변경 경위 경로
+
+  // ── 업무 ──
+  // 여러 요청("오늘 마감이랑 밀린 업무", "인원이랑 이번 주 업무")은 기존 분해·부분 실행 경로를 쓴다(부분별 슬롯 검증 포함).
+  if (!followup && !override) {
+    const multi = await timing.measure('scope', () => decomposeQuestion(db, user, question, today))
+    const answered = multi && await timing.measure('sql', () => answerParts(db, user, multi, timing, countOnlyOf(frame)))
+    if (answered) return done(answered, 'execute', { countOnly: countOnlyOf(frame) })
+  }
+  // 완료율·비율은 기존 집계 실행기가 계산한다.
+  if (frame.intent === 'aggregate' || (!followup && rateAsk.test(question))) return done(await timing.measure('sql', () => aggregateWork(db, user, question, context)), 'execute')
+  if (frame.intent === 'compare') {
+    const multi = await timing.measure('scope', () => decomposeQuestion(db, user, question, today))
+    const answered = multi && await timing.measure('sql', () => answerParts(db, user, multi, timing, true))
+    if (answered) return done(answered, 'execute')
+    return done(clarificationReply(rawQuestion, 'period', '비교할 두 기간을 알려주세요. 예: “지난주와 이번 주 완료 업무 비교”'), 'clarify')
+  }
+  const normalized = await timing.measure('scope', () => normalizeMentionedTeam(db, followup ? stripCorrection(question) : question))
+  const conditions = extractConditions(normalized, { viewerName: user.name, today })
+  // 결정론 추출이 놓친 팀·담당자는 CRF span으로 보조한다(실제 존재·권한은 prepareWork가 DB로 확인).
+  if (!conditions.team) conditions.team = nlu.spans.find(s => s.label === 'team')?.text ?? null
+  if (!conditions.person && !conditions.self) conditions.person = (await knownPeople(db)).filter(name => normalized.includes(name)).sort((a, b) => b.length - a.length)[0]
+    ?? nlu.spans.find(s => s.label === 'person')?.text ?? null
+  if (followup) conditions.team = renumberTeam(conditions.team ?? normalized.match(/(?:^|\s)(\d{1,2}\s*팀)(?=\s|[?!.]|$|[은는이가을를만])/u)?.[1] ?? null, context?.team)
+  const target = searchTarget(normalized, nlu, await knownCompanies(db), conditions.exclude)
+  const targetText = override && 'keyword' in override ? override.keyword : forcedTarget ?? (target.company ?? target.keyword)
+  const wantsTarget = h.has_target.label === 1 && h.has_target.p >= 0.6
+  frame.target = override && 'keyword' in override ? override.keyword : forcedTarget ?? (wantsTarget || target.source === 'dictionary' ? targetText : null)
+  if (wantsTarget && !frame.target && !followup && !conditions.exclude) {
+    return done(clarificationReply(rawQuestion, 'subject', '어떤 업체나 업무를 찾으시는지 업체명이나 업무 제목을 알려주세요.'), 'clarify')
+  }
+  if (target.company && target.keyword && frame.target === target.company) notes.push(`‘${target.keyword}’는 제목 검색 조건으로 적용하지 않았습니다. 업체 ‘${target.company}’ 기준입니다.`)
+  const unexplained = unexplainedWords(normalized, nlu, conditions, target)
+  // 해석하지 못한 내용어가 있는데 검색 대상도 없으면 전체 조회로 대신하지 않고 확인한다(없는 업체를 전체 건수로 답하는 오류 방지).
+  if (unexplained.length && !frame.target && !followup && !override) {
+    return done(clarificationReply(rawQuestion, 'subject', `‘${unexplained.slice(0, 3).join(', ')}’의 뜻을 확인하지 못했습니다. 업체명이나 업무 제목이면 그대로 알려주시고, 아니면 팀·기간·상태를 넣어 다시 질문해 주세요.`), 'clarify', { unexplained })
+  }
+  // 모델과 기존 결정론 상태 파서(포함·제외 집합, P0-A-04 검증)가 다르면 모순이므로 실행 전에 확인한다.
+  const negation = /빼고|말고|제외|아닌|않은|않는|못한|안\s/u.test(normalized)
+  const lockedSet = override?.status ? null : negation ? statusSlot(normalized) : workStatusSet(normalized)
+  if (lockedSet && lockedSet !== 'overdue' && !frame.overdue) {
+    let members = []
+    try { members = workStatusMembers(lockedSet) } catch { members = [] }
+    const locked = members.length ? statusKeyOf(members) : null
+    const modelKey = effectiveStatus(frame.status, frame.intent, 0)
+    // 양립 가능성 검사: 모델 집합이 규칙 집합 안에 있으면(제외 + "진행 중인 것만") 모순이 아니다.
+    const within = locked && modelKey !== 'all' && workStatusMembers(modelKey === 'done+progress' || modelKey === 'done+waiting' ? { include: modelKey.split('+') } : modelKey).every(s => members.includes(s))
+    if (locked && locked !== modelKey && !within) {
+      return done(clarificationReply(rawQuestion, 'status', `${describeStatus(locked)} 업무와 ${describeStatus(modelKey)} 업무 중 어느 쪽을 확인할까요?`), 'clarify', { conflict: { model: modelKey, rule: locked } })
+    }
+  }
+  // 결과를 바꾸는 상태 의미가 불확실하면 실행 전에 확인한다(정책 기본값이 있는 '상태 미지정'은 제외).
+  if (!override?.status && !followup && h.status.p < thresholds.status) {
+    const top = h.status.alternatives[0]
+    const differs = top && top.p >= 0.25 && effectiveStatus(top.label, frame.intent, frame.overdue) !== effectiveStatus(frame.status, frame.intent, frame.overdue)
+    if (differs) {
+      let resolved = false
+      if (roles.has('select')) {
+        const candidates = [h.status, top].map(c => ({ id: c.label, text: describeStatus(effectiveStatus(c.label, frame.intent, 0)) + ' 업무' }))
+        const picked = await timing.measure('llm_select', () => selectCandidate(question, candidates, { signal: request.signal }))
+        llm.push({ role: 'select-status', result: picked.choice ?? picked.error ?? picked.skipped, ms: Math.round(picked.ms ?? 0) })
+        if (picked.choice && picked.choice !== 'none') { frame.status = picked.choice; resolved = true }
+      }
+      if (!resolved) return done(clarificationReply(rawQuestion, 'status', `${describeStatus(effectiveStatus(frame.status, frame.intent, frame.overdue))} 업무와 ${describeStatus(effectiveStatus(top.label, frame.intent, frame.overdue))} 업무 중 어느 쪽을 확인할까요?`), 'clarify')
+    }
+  }
+  let filters = followup ? mergeFollowup(context, frame, conditions, user.name) : workFiltersFromFrame(frame, conditions, user.name)
+  if (filters.team === '우리팀' && !user.teamId) return done(clarificationReply(rawQuestion, 'team', '소속 팀이 없는 계정입니다. 어느 팀을 확인할까요?'), 'clarify')
+  try {
+    const plan = workPlanFromFilters(filters, { question: normalized, today })
+    filters = { ...filtersFromWorkPlan(plan, { dateField: filters.dateField }), ...(filters.status === 'overdue' && { status: 'overdue' }) }
+  } catch (error) {
+    if (!(error instanceof QueryPlanError)) throw error
+    return done(clarificationReply(rawQuestion, 'subject', '조회 조건을 확인하지 못했습니다. 팀·기간·업체 중 확인할 조건을 다시 알려주세요.'), 'clarify')
+  }
+  if (/예정|계획|잡혀/u.test(normalized) && frame.status === 'none' && !frame.overdue) notes.push(pendingNotes['scheduled-status'])
+  const result = await timing.measure('sql', () => assignedWork(db, user, filters, { urgent: frame.intent === 'priority', assignees: frame.intent === 'assignee', question: normalized, today, countOnly: countOnlyOf(frame) }))
+  const low = Math.min(h.domain.p, h.intent.p, h.scope.p, frame.status === 'none' ? 1 : h.status.p) < thresholds.confirm
+  const decision = result.clarification ? 'clarify' : low || unexplained.length ? 'confirm' : 'execute'
+  return done(result, decision, { filters, unexplained, countOnly: countOnlyOf(frame) })
+}
+
+export async function assistantFeedback(db, request, user) {
+  const input = await body(request, ['traceId', 'rating', 'field', 'comment'])
+  const { status, body: payload } = await recordFeedback(user, input)
+  return Response.json(payload, { status })
+}
+
 export async function assistant(db, request, user) {
-  const input = await body(request, ['question', 'context', 'references', 'clarification', 'workCursor'])
+  const input = await body(request, ['question', 'context', 'references', 'clarification', 'workCursor', 'override'])
   const cursor = input.workCursor
   if (cursor != null && (!Number.isSafeInteger(cursor.offset) || cursor.offset < workPageSize
     || cursor.offset % workPageSize !== 0 || typeof cursor.snapshot !== 'string' || !/^[a-f0-9]{64}$/u.test(cursor.snapshot))) validate('workCursor')
@@ -746,7 +1015,35 @@ export async function assistant(db, request, user) {
   // 조건을 갖춘 별도 업무 질문은 이전 확인 질문과 문자열을 잇지 않는다.
   const independent = Boolean(clarification) && workPlanEnabled() && independentWorkQuestion(question, seoulToday())
   const began = performance.now()
+  const engine = nluEngine()
+  if (engine === 'trained') {
+    const timing = diagnostics()
+    const routed = await trainedAnswer(db, request, user, input, question, clarification, timing)
+    if (routed) {
+      const { traceId, nlu, frame, decision, result, llm = [], notes = [], filters = null, unexplained = [], countOnly = false } = routed
+      const view = interpretation(frame, nlu, filters, seoulToday(), { unexplained, decision, notes })
+      const decorated = { ...result, interpretation: { traceId, modelVersion: nlu.modelVersion, ...view },
+        ...(decision === 'confirm' && result.answer && { answer: '다음과 같이 이해하고 조회했습니다. 다르면 아래 해석에서 바꿔 주세요.\n' + result.answer }) }
+      // 모드·결과 헤더는 기존 계약(structured/chat/help, answered/clarify)을 유지하고, 신규 판정은 별도 헤더로 보낸다.
+      const mode = frame.domain === 'chat' ? (frame.intent === 'help' ? 'help' : 'chat') : decision === 'clarify' ? 'context' : 'structured'
+      const response = timing.finish(decorated.workList ? workPage(decorated, input.workCursor, countOnly)
+        : input.workCursor ? staleWorkPage() : Response.json(decorated), mode, decision === 'clarify' ? 'clarify' : 'answered')
+      response.headers.set('X-Assistant-Engine', `trained;${nlu.modelVersion}`)
+      response.headers.set('X-Assistant-Decision', decision)
+      void logTrace({ traceId, engine, modelVersion: nlu.modelVersion, embed: nlu.embedStatus, question: mask(question, [user.name, ...nlu.spans.filter(s => s.label === 'person').map(s => s.text)]),
+        frame: { ...frame, target: frame.target ? '<target>' : null }, heads: Object.fromEntries(Object.entries(nlu.heads).map(([k, v]) => [k, [v.label, +v.p.toFixed(3)]])),
+        decision, verified: frame.verified ?? null, llm, unexplained: unexplained.length, timings: { ...nlu.timings, total: Math.round(performance.now() - began) },
+        status: response.status, sources: (await response.clone().json().catch(() => ({}))).workSummary?.total ?? null }, user)
+      if (!cursor) recordQuery(db, user, question, response, performance.now() - began)
+      return response
+    }
+  }
   const response = await answerQuestion(db, request, user, input, standaloneHelp || independent ? question : continueQuestion(question, clarification, seoulToday()))
+  if (engine === 'shadow') {
+    // shadow: 신규 NLU 분석만 기록한다(실행·응답은 기존 경로).
+    analyzeText(expandAliases(question)).then(nlu => logTrace({ traceId: newTraceId(), engine, modelVersion: nlu.modelVersion, question: mask(question, [user.name]),
+      heads: Object.fromEntries(Object.entries(nlu.heads).map(([k, v]) => [k, [v.label, +v.p.toFixed(3)]])), legacy: { mode: response.headers.get('X-Assistant-Mode'), outcome: response.headers.get('X-Assistant-Outcome'), intent: response.headers.get('X-Assistant-Intent') } }, user)).catch(() => {})
+  }
   if (!cursor) recordQuery(db, user, question, response, performance.now() - began)
   return response
 }

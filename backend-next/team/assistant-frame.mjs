@@ -1,0 +1,171 @@
+// 학습된 NLU 결과 → 의미 프레임 → 판정(execute / confirm / clarify / unsupported).
+// 모델 출력은 후보일 뿐이다. 개체 ID·권한·SQL은 기존 실행기(prepareWork, workFilter)가 정한다.
+// DB 접근 없음(순수 함수). LLM 보조는 assistant-llm-roles.mjs에서 서버 검증 후 반영한다.
+import { companyWorkScope, defaultScope, extractConditions, periodLabel, workPeriod } from './assistant-work-query.mjs'
+
+export const nluEngine = () => ['legacy', 'shadow', 'trained'].includes(process.env.NLU_ENGINE) ? process.env.NLU_ENGINE : 'legacy'
+
+// 확신 임계값(검증셋 보정 확률 기준). 환경변수로 조정 가능하나 기본값은 측정 후 문서화한다.
+export const thresholds = {
+  domain: Number(process.env.NLU_T_DOMAIN ?? 0.5),
+  intent: Number(process.env.NLU_T_INTENT ?? 0.45),
+  status: Number(process.env.NLU_T_STATUS ?? 0.5),
+  confirm: Number(process.env.NLU_T_CONFIRM ?? 0.75),
+}
+
+const statusSets = { open: ['progress', 'waiting'], done: ['done'], progress: ['progress'], waiting: ['waiting'], all: ['done', 'progress', 'waiting'],
+  'done+progress': ['done', 'progress'], 'done+waiting': ['done', 'waiting'] }
+const statusText = { all: '전체(완료 포함)', open: '미완료', done: '완료', progress: '진행 중', waiting: '대기', 'done+progress': '완료·진행 중', 'done+waiting': '완료·대기', overdue: '기한 초과' }
+const scopeText = { self: '내 업무', my_team: '우리 팀', company: '회사 전체' }
+const domainText = { work: '업무', meeting: '회의', report: '보고서', org: '조직·인원', approval: '결재', document: '기록 검색', briefing: '브리핑', chat: '대화' }
+const intentText = { list: '목록', count: '건수', aggregate: '집계', compare: '비교', priority: '우선순위', assignee: '담당자', history: '변경 이력', summary: '현황 요약', search: '검색' }
+
+// 정책 기본값(A-01 승인): 상태를 말하지 않으면 완료 포함 전체, 우선순위·급한 일은 미완료.
+export const effectiveStatus = (status, intent, overdue) => overdue ? 'overdue' : status !== 'none' ? status : intent === 'priority' ? 'open' : 'all'
+const toFilterStatus = s => s === 'done+progress' || s === 'done+waiting' ? { include: statusSets[s] } : s
+
+// 사용자가 해석 칩에서 고른 값(서버가 허용 목록으로 검증)
+const overrideValues = {
+  domain: Object.keys(domainText), intent: Object.keys(intentText), status: Object.keys(statusSets).concat('none'),
+  scope: ['none', 'self', 'my_team', 'company'], overdue: [0, 1], date_field: ['none', 'due', 'start'], keyword: null,
+}
+export function validateOverride(value) {
+  if (value == null) return null
+  if (typeof value !== 'object' || Array.isArray(value)) return null
+  const out = {}
+  for (const [field, v] of Object.entries(value)) {
+    if (!Object.hasOwn(overrideValues, field)) continue
+    if (field === 'keyword') { if (v === null || (typeof v === 'string' && v.trim().length >= 1 && v.length <= 40 && !/[\u0000-\u001f]/u.test(v))) out.keyword = v?.trim() ?? null; continue }
+    if (overrideValues[field].includes(v)) out[field] = v
+  }
+  return Object.keys(out).length ? out : null
+}
+
+// 텍스트에서 확인된 업체명(DB 사전)과 CRF span으로 검색 대상을 고른다. 남은 문자열은 검색어로 쓰지 않는다.
+export function searchTarget(question, nlu, knownCompanies = [], excluded = null) {
+  const lower = question.toLowerCase().replace(/\s+/gu, '')
+  const squash = s => s.toLowerCase().replace(/\s+/gu, '')
+  // "삼성전자 빼고"의 업체는 제외 조건이므로 검색 대상이 아니다.
+  const notExcluded = name => !excluded || !(squash(excluded).includes(squash(name)) || squash(name).includes(squash(excluded)))
+  const gazetteer = knownCompanies.filter(name => name && name.length >= 2 && lower.includes(squash(name)) && notExcluded(name))
+    .sort((a, b) => b.length - a.length)
+  const crfCompany = nlu.spans.find(s => s.label === 'company' && notExcluded(s.text))?.text
+  const company = gazetteer[0] ?? crfCompany ?? null
+  const keyword = nlu.spans.find(s => s.label === 'keyword')?.text ?? null
+  return { company, keyword, source: gazetteer[0] ? 'dictionary' : company || keyword ? 'crf' : null }
+}
+
+// 이해하지 못한 내용어: 결정론 추출·CRF·상태/의도 표현으로 설명되지 않는 단어. 검색어로 쓰지 않고 불확실 신호로만 쓴다.
+const knownCue = /챙기|챙겨|잡혀|일정|요즘|어떻게|됐|돼|되|없|세워|순서|순으로|퍼센트|비율|완료율|진척|같이|각각|둘|추려|골라|끝났|나머지|오늘|내일|어제|모레|이번|다음|지난|주|달|월|업무|일|작업|과제|태스크|건|목록|리스트|보여|알려|몇|개수|건수|완료|끝|마친|마무리|진행|대기|시작|착수|남은|미완료|빼|말고|제외|포함|전체|전부|모든|상태|마감|기한|지연|밀린|넘긴|급한|우선|먼저|담당|누가|누구|맡|팀별|부서별|별로|현황|요약|정리|어때|비교|대비|보다|늘|줄|많|이력|변경|수정|좀|혹시|지금|요즘|현재|그|음|저기|근데|아|쪽|관련|업체|고객사|거래처|프로젝트|뭐|있|해줘|줘|주세요|해|확인|조회|우리|저희|내|제|나|회사|전사|부서|정도|총|수량|나열|띄워|뽑아|찾아|해야|할|하는|하고|중|인|된|안|아직|이미|다|싹|의|이|가|은|는|을|를|에|에서|로|으로|만|도|거|것|게|데|요/u
+export function unexplainedWords(question, nlu, conditions, target) {
+  const covered = [target.company, target.keyword, conditions.team, conditions.person].filter(Boolean).map(s => s.replace(/\s+/gu, ''))
+  return (conditions.words ?? []).filter(word => {
+    const w = word.replace(/\s+/gu, '')
+    if (w.length < 2 || covered.some(c => c.includes(w) || w.includes(c))) return false
+    // 팀을 이미 확인했으면 부서형 단어("영업팀", "지사")는 그 팀 표기의 일부로 본다.
+    if (conditions.team && /(?:팀|부서|실|연구소|센터|지사|본부)$/u.test(w)) return false
+    return !knownCue.test(w)
+  })
+}
+
+// 업무 프레임 → 기존 실행기 filters(defaultScope 모양)
+export function workFiltersFromFrame(frame, conditions, viewerName) {
+  const f = { ...defaultScope }
+  if (frame.scope === 'self') f.name = viewerName
+  if (conditions.person) f.name = conditions.person
+  if (conditions.team) f.team = conditions.team
+  else if (frame.scope === 'my_team') f.team = '우리팀'
+  else if (frame.scope === 'company') f.team = companyWorkScope
+  if (frame.target) f.keyword = frame.target
+  if (conditions.exclude) f.exclude = conditions.exclude
+  if (conditions.period) f.period = conditions.period
+  f.status = toFilterStatus(effectiveStatus(frame.status, frame.intent, frame.overdue))
+  f.dateField = frame.date_field === 'due' ? 'due' : frame.date_field === 'start' ? 'start' : 'overlap'
+  return f
+}
+
+// 이전 검증 조건(context) 위에 현재 발화가 명시한 조건만 바꾼다. 말하지 않은 조건은 유지한다.
+export function mergeFollowup(previous, frame, conditions, viewerName) {
+  const f = { ...defaultScope, ...previous }
+  if (conditions.team) f.team = conditions.team
+  else if (frame.scope === 'my_team') f.team = '우리팀'
+  else if (frame.scope === 'company') { f.team = companyWorkScope; f.name = null }
+  if (frame.scope === 'self') f.name = viewerName
+  if (conditions.person) f.name = conditions.person
+  if (conditions.period) f.period = conditions.period
+  if (frame.target) f.keyword = frame.target
+  if (frame.overdue) f.status = 'overdue'
+  else if (frame.status !== 'none') {
+    // "완료한 건 빼줘": 이전 상태 집합에서 제외(모델은 결과 집합 open을 내므로 이전 집합과 교집합)
+    const prev = typeof f.status === 'object' ? f.status.include : statusSets[f.status] ?? statusSets.all
+    const next = statusSets[frame.status]
+    const both = prev.filter(s => next.includes(s))
+    const set = both.length ? both : next
+    const key = Object.entries(statusSets).find(([, v]) => v.length === set.length && v.every(s => set.includes(s)))?.[0]
+    f.status = key ? toFilterStatus(key) : { include: set }
+  }
+  if (frame.date_field !== 'none') f.dateField = frame.date_field
+  // "그 중 제일 급한 거": 우선순위는 미완료에서 고른다(정책 기본값).
+  if (frame.intent === 'priority' && (f.status === 'all' || f.status == null)) f.status = 'open'
+  return f
+}
+
+// 정정 표현("아니", "그게 아니라")은 조건 추출 전에 떼어 낸다. "아니 2팀"이 팀 이름이 되지 않게 한다.
+export const stripCorrection = question => question.replace(/^(?:아니(?:요)?|아냐|아뇨|그게\s*아니라|그거\s*말고|말고)[\s,.!]*/u, '').replace(/\s*(?:말한\s*거야|말한\s*거|말이야|요)\s*[?!.]*$/u, '').trim()
+// "아니 2팀": 직전 팀이 "기술영업 1팀"이면 같은 이름의 번호만 바꾼다.
+export function renumberTeam(team, previousTeam) {
+  if (!team || !previousTeam || !/^\d{1,2}\s*팀$/u.test(team.trim()) || !/\d{1,2}\s*팀$/u.test(previousTeam)) return team
+  return previousTeam.replace(/\d{1,2}\s*팀$/u, team.replace(/\s+/gu, ''))
+}
+
+// 확인 질문의 답인지, 새 질문인지. 답은 대기 중인 항목을 실제로 채워야 한다(I-02: 무관한 짧은 말을 답으로 섞지 않음).
+// 애매하면 'unsure'(LLM 판정 대상, 꺼져 있으면 새 질문으로 처리).
+export function clarificationTurn(question, nlu, clarification, conditions) {
+  if (!clarification) return 'none'
+  const h = nlu.heads
+  const compact = question.replace(/\s+/gu, '')
+  const short = compact.length <= 10
+  const standalone = h.dialogue.label === 'new' && h.domain.p >= 0.85 && h.intent.p >= 0.7 && !short
+  if (standalone) return 'new'
+  const fills = {
+    team: Boolean(conditions.team || nlu.spans.some(s => s.label === 'team')) || (short && /(?:팀|부|실|소|센터|지사|본부)$/u.test(compact)),
+    period: Boolean(conditions.period),
+    status: h.status.label !== 'none' || h.overdue.label === 1,
+    subject: short || nlu.spans.some(s => ['company', 'keyword'].includes(s.label)),
+    intent: short && h.domain.label !== 'chat',
+  }[clarification.field]
+  if (fills) return 'answer'
+  return short ? 'new' : 'unsure'
+}
+
+// 해석 칩. alternatives는 결과가 바뀌는 다른 해석 후보(모델 상위 후보).
+export function interpretation(frame, nlu, filters, today, { unexplained = [], decision, notes = [] } = {}) {
+  const h = nlu.heads
+  const items = [{ field: 'domain', label: '대상', value: frame.domain, text: domainText[frame.domain] ?? frame.domain, p: h.domain.p,
+    alternatives: h.domain.alternatives.filter(a => a.p >= 0.08).map(a => ({ value: a.label, text: domainText[a.label] ?? a.label })) }]
+  if (frame.domain === 'work') {
+    items.push({ field: 'intent', label: '요청', value: frame.intent, text: intentText[frame.intent] ?? frame.intent, p: h.intent.p,
+      alternatives: h.intent.alternatives.filter(a => a.p >= 0.08 && intentText[a.label]).map(a => ({ value: a.label, text: intentText[a.label] })) })
+    if (filters) {
+      const scope = filters.team === companyWorkScope ? '회사 전체' : filters.team === '우리팀' ? '우리 팀' : filters.team ?? (filters.name ? null : '열람 가능한 전체')
+      if (scope) items.push({ field: 'scope', label: '범위', value: frame.scope, text: scope, p: h.scope.p,
+        alternatives: [['my_team', '우리 팀'], ['company', '회사 전체'], ['self', '내 업무']].filter(([v]) => v !== frame.scope).map(([value, text]) => ({ value, text })) })
+      if (filters.name) items.push({ field: 'person', label: '담당', value: filters.name, text: filters.name })
+      const range = filters.period ? workPeriod(filters.period, today) : null
+      if (range) items.push({ field: 'period', label: '기간', value: filters.period, text: `${periodLabel(filters.period) ?? '지정 기간'} (${range[0]} ~ ${range[1]})` })
+      // 실제로 실행에 쓴 상태(후속 발화에서는 이전 조건과 합친 결과)를 보여준다.
+      const applied = typeof filters.status === 'object' ? Object.entries(statusSets).find(([k, v]) => k !== 'all' && v.length === filters.status.include.length && v.every(s => filters.status.include.includes(s)))?.[0] : filters.status
+      const eff = applied && statusText[applied] ? applied : effectiveStatus(frame.status, frame.intent, frame.overdue)
+      const alternativesStatus = h.status.alternatives.filter(a => a.p >= 0.08 && a.label !== 'none').map(a => ({ value: a.label, text: statusText[a.label] }))
+      items.push({ field: 'status', label: '상태', value: frame.overdue ? 'overdue' : frame.status, text: statusText[eff] + (frame.status === 'none' && !frame.overdue && eff === effectiveStatus('none', frame.intent, 0) ? ' · 기본값' : ''), p: h.status.p,
+        alternatives: [...alternativesStatus, ...['all', 'open', 'done'].filter(v => v !== eff && !alternativesStatus.some(a => a.value === v)).map(v => ({ value: v, text: statusText[v] }))].slice(0, 3) })
+      if (filters.dateField && filters.dateField !== 'overlap') items.push({ field: 'date_field', label: '날짜 기준', value: filters.dateField, text: filters.dateField === 'due' ? '마감일' : '시작일' })
+      if (filters.keyword) items.push({ field: 'keyword', label: '검색 대상', value: filters.keyword, text: filters.keyword, alternatives: [{ value: null, text: '검색 대상 없이' }] })
+    }
+  }
+  return { decision, items, unexplained, notes }
+}
+
+export const describeStatus = s => statusText[s] ?? s
+// 상태 집합 → 라벨 키('open', 'done+waiting' 등). 결정론 파서 결과와 모델 결과를 비교할 때 쓴다.
+export const statusKeyOf = members => Object.entries(statusSets).find(([, v]) => v.length === members.length && v.every(s => members.includes(s)))?.[0] ?? null

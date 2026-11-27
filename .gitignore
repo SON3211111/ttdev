@@ -30,3 +30,8 @@
 Thumbs.db
 .env.production.local
 .ttech-lan-ca.crt
+
+# NLU dev logs, embedding cache, versioned model snapshots
+backend-next/nlu/feedback/*.jsonl
+backend-next/nlu/data/bge-cache.npz
+backend-next/nlu/models/v2/

@@ -5,7 +5,7 @@ import { teamBriefing, teamDashboard, teamWork } from '../../../team/team-work.m
 import { teamReports } from '../../../team/team-reports.mjs'
 import { teamMeetings } from '../../../team/team-meetings.mjs'
 import { teams, users as orgUsers } from '../../../team/team-org.mjs'
-import { assistant } from '../../../team/team-assistant.mjs'
+import { assistant, assistantFeedback } from '../../../team/team-assistant.mjs'
 
 export const runtime = 'nodejs'
 
@@ -31,6 +31,7 @@ async function teamRequest(db, request, [resource, ...path], search) {
   const user = await requireUser(db, request)
   if (resource === 'assistant' && path.length === 1 && path[0] === 'briefing' && request.method === 'GET') return teamBriefing(db, user)
   if (resource === 'assistant' && !path.length && request.method === 'POST') return assistant(db, request, user)
+  if (resource === 'assistant' && path.length === 1 && path[0] === 'feedback' && request.method === 'POST') return assistantFeedback(db, request, user)
   if (resource === 'personal') {
     const scope = { owner: user.id }
     if (path[0] === 'work') return teamWork(db, request, path.slice(1), search, user, scope)

@@ -1,0 +1,333 @@
+{
+ "sizes": {
+  "train": 2400,
+  "val": 451,
+  "test": 450,
+  "handwritten": 0
+ },
+ "groups": 2897,
+ "exactLeak": 0,
+ "nearLeak": 0,
+ "nearLeakRate": 0,
+ "contradictions": 0,
+ "errors": 0,
+ "nearExamples": [],
+ "distribution": {
+  "domain=document": {
+   "train": 138,
+   "val": 19,
+   "test": 15
+  },
+  "intent=search": {
+   "train": 164,
+   "val": 23,
+   "test": 19
+  },
+  "status=none": {
+   "train": 1220,
+   "val": 206,
+   "test": 197
+  },
+  "scope=none": {
+   "train": 1516,
+   "val": 273,
+   "test": 292
+  },
+  "date_field=none": {
+   "train": 2133,
+   "val": 387,
+   "test": 405
+  },
+  "group_by=none": {
+   "train": 2220,
+   "val": 415,
+   "test": 422
+  },
+  "dialogue=new": {
+   "train": 2336,
+   "val": 441,
+   "test": 437
+  },
+  "overdue=0": {
+   "train": 2281,
+   "val": 432,
+   "test": 433
+  },
+  "has_target=1": {
+   "train": 901,
+   "val": 198,
+   "test": 213
+  },
+  "domain=approval": {
+   "train": 72,
+   "val": 7,
+   "test": 8
+  },
+  "intent=list": {
+   "train": 808,
+   "val": 128,
+   "test": 133
+  },
+  "has_target=0": {
+   "train": 1499,
+   "val": 253,
+   "test": 237
+  },
+  "tag=typo": {
+   "train": 253,
+   "val": 55,
+   "test": 52
+  },
+  "domain=work": {
+   "train": 1698,
+   "val": 361,
+   "test": 338
+  },
+  "scope=my_team": {
+   "train": 355,
+   "val": 68,
+   "test": 61
+  },
+  "tag=hard-negative": {
+   "train": 682,
+   "val": 104,
+   "test": 116
+  },
+  "status=done+waiting": {
+   "train": 44,
+   "val": 3,
+   "test": 11
+  },
+  "scope=company": {
+   "train": 266,
+   "val": 43,
+   "test": 52
+  },
+  "date_field=due": {
+   "train": 199,
+   "val": 44,
+   "test": 36
+  },
+  "tag=status-set": {
+   "train": 284,
+   "val": 65,
+   "test": 61
+  },
+  "tag=multi-condition": {
+   "train": 364,
+   "val": 78,
+   "test": 101
+  },
+  "domain=org": {
+   "train": 96,
+   "val": 10,
+   "test": 10
+  },
+  "intent=count": {
+   "train": 631,
+   "val": 150,
+   "test": 120
+  },
+  "status=waiting": {
+   "train": 130,
+   "val": 21,
+   "test": 32
+  },
+  "status=progress": {
+   "train": 128,
+   "val": 22,
+   "test": 33
+  },
+  "intent=aggregate": {
+   "train": 180,
+   "val": 36,
+   "test": 28
+  },
+  "status=open": {
+   "train": 349,
+   "val": 76,
+   "test": 63
+  },
+  "group_by=team": {
+   "train": 105,
+   "val": 16,
+   "test": 17
+  },
+  "tag=overdue": {
+   "train": 110,
+   "val": 20,
+   "test": 16
+  },
+  "tag=spacing": {
+   "train": 521,
+   "val": 116,
+   "test": 87
+  },
+  "domain=report": {
+   "train": 102,
+   "val": 9,
+   "test": 12
+  },
+  "status=done": {
+   "train": 323,
+   "val": 73,
+   "test": 65
+  },
+  "tag=negation": {
+   "train": 336,
+   "val": 66,
+   "test": 64
+  },
+  "tag=double-negation": {
+   "train": 180,
+   "val": 37,
+   "test": 33
+  },
+  "status=all": {
+   "train": 155,
+   "val": 31,
+   "test": 35
+  },
+  "domain=meeting": {
+   "train": 113,
+   "val": 17,
+   "test": 19
+  },
+  "domain=null": {
+   "train": 64,
+   "val": 10,
+   "test": 13
+  },
+  "intent=null": {
+   "train": 63,
+   "val": 10,
+   "test": 13
+  },
+  "dialogue=pagination": {
+   "train": 8,
+   "test": 2
+  },
+  "tag=context": {
+   "train": 64,
+   "val": 10,
+   "test": 13
+  },
+  "domain=briefing": {
+   "train": 34,
+   "val": 10,
+   "test": 11
+  },
+  "intent=summary": {
+   "train": 156,
+   "val": 28,
+   "test": 40
+  },
+  "domain=chat": {
+   "train": 83,
+   "val": 8,
+   "test": 24
+  },
+  "intent=thanks": {
+   "train": 16,
+   "test": 1
+  },
+  "scope=self": {
+   "train": 263,
+   "val": 67,
+   "test": 45
+  },
+  "intent=out_of_scope": {
+   "train": 15,
+   "val": 1,
+   "test": 5
+  },
+  "intent=compare": {
+   "train": 83,
+   "val": 16,
+   "test": 17
+  },
+  "tag=compare": {
+   "train": 83,
+   "val": 16,
+   "test": 17
+  },
+  "intent=assignee": {
+   "train": 101,
+   "val": 20,
+   "test": 25
+  },
+  "dialogue=followup": {
+   "train": 34,
+   "val": 6,
+   "test": 9
+  },
+  "overdue=1": {
+   "train": 119,
+   "val": 19,
+   "test": 17
+  },
+  "group_by=person": {
+   "train": 44,
+   "val": 12,
+   "test": 5
+  },
+  "intent=help": {
+   "train": 13,
+   "test": 6
+  },
+  "intent=priority": {
+   "train": 92,
+   "val": 21,
+   "test": 21
+  },
+  "intent=action": {
+   "train": 13,
+   "val": 5,
+   "test": 4
+  },
+  "group_by=company": {
+   "train": 19,
+   "val": 5,
+   "test": 3
+  },
+  "dialogue=correction": {
+   "train": 22,
+   "val": 4,
+   "test": 2
+  },
+  "status=done+progress": {
+   "train": 51,
+   "val": 19,
+   "test": 14
+  },
+  "tag=date-range": {
+   "train": 27,
+   "val": 23,
+   "test": 15
+  },
+  "date_field=start": {
+   "train": 68,
+   "val": 20,
+   "test": 9
+  },
+  "intent=identity": {
+   "train": 15,
+   "test": 1
+  },
+  "intent=history": {
+   "train": 39,
+   "val": 11,
+   "test": 10
+  },
+  "intent=greeting": {
+   "train": 11,
+   "val": 2,
+   "test": 7
+  },
+  "group_by=status": {
+   "train": 12,
+   "val": 3,
+   "test": 3
+  }
+ }
+}

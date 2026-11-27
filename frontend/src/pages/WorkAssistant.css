@@ -132,3 +132,14 @@
   .sw-assistant-composer textarea { min-width: 0; font-size: 16px; }
   .sw-assistant-composer .sw-primary { padding-inline: 12px; }
 }
+
+.sw-assistant-interpretation { border: 1px solid var(--sw-border, #e2e5ea); border-radius: 10px; padding: 10px 12px; margin: 10px 0; font-size: 13px; }
+.sw-assistant-interpretation h3 { font-size: 13px; margin: 0 0 6px; }
+.sw-assistant-interpretation h3 b { color: #b45309; font-weight: 600; }
+.sw-assistant-interpretation ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.sw-assistant-chip-label { color: #6b7280; min-width: 64px; display: inline-block; }
+.sw-assistant-alternatives { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 6px; }
+.sw-assistant-alternatives button, .sw-assistant-feedback > button { border: 1px solid #d1d5db; background: transparent; border-radius: 999px; padding: 1px 8px; font-size: 12px; cursor: pointer; }
+.sw-assistant-alternatives button:hover, .sw-assistant-feedback > button:hover { background: #f3f4f6; }
+.sw-assistant-feedback { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.sw-assistant-feedback > button[aria-pressed='true'] { background: #eef2ff; border-color: #6366f1; }

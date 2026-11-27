@@ -16,6 +16,14 @@
 | P0-E-01 | 업무 Query Plan의 기간 필드와 실제 SQL 조건 일치 | COMPLETE · 단위 84/84, 인증 API·Playwright 각각 8/8 |
 | P0-F-01 | 개인 업무 원문의 소유자 권한 | COMPLETE · 단위 58/58, 인증 API·Playwright 각각 3/3 |
 | P0-G-01 | 업무 답변의 전체 건수와 표시 건수 구분 | COMPLETE · 인증 API·Playwright 각각 9/9, 10건 단위 더 보기 |
+| NLU-S0 | 체크포인트(wip/pre-nlu 70a583f)·110문항 기준선(94/110)·미통과 원인 분류 | COMPLETE |
+| NLU-S1 | 라벨 스키마 nlu-1·합성 데이터(학습 2,400/검증 451/평가 450/수작성 100)·검사·검수 표본 | COMPLETE · 사용자 표본 검수 대기 |
+| NLU-S2 | 4+1개 방식 학습 비교, 보정, v1/v2 비교 후 채택 | COMPLETE · 최적화 종료(사용자 지시) |
+| NLU-S3 | Node 추론·파리티·Query Plan 연동 | COMPLETE · 파리티 5e-6 |
+| NLU-S4 | 판정 게이트·대화 상태(I-02)·잔여 검색어 제거·해석 칩 UI | COMPLETE · 단위 7/7, 브라우저 7/7 |
+| NLU-S5 | 검증된 질문 저장소·마스킹 로그·피드백·검수/재학습 도구 | COMPLETE · 실제 재학습 1회전은 승인 피드백 생기면 실행 |
+| NLU-S6 | trained 전환·110 회귀·독립 SQL·권한·LLM 역할 측정 | COMPLETE(개발) · 사용자 독립 평가 대기 |
+| NLU-P2 | 스마트 스케줄러·업무 분석·추천·자동화 | NOT STARTED · 가용 시간·소요 시간 데이터 없음 |
 
 ## PHASE 0 — 현재 재개 (P0)
 - [ ] AGENTS 및 AI_DOCS 시작 문서 확인, Git status/diff, 실제 데모 포트/DB/이미지/플래그/백업/자원 읽기 전용 확인.

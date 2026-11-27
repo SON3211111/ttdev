@@ -1,0 +1,5922 @@
+{
+ "report": {
+  "split": "handwritten",
+  "n": 100,
+  "model": "nlu-1-D-de058cc946a80d44",
+  "heads": {
+   "domain": "94.4% (85/90)",
+   "intent": "86.7% (78/90)",
+   "status": "83.6% (51/61)",
+   "overdue": "99% (99/100)",
+   "scope": "100% (100/100)",
+   "date_field": "95% (95/100)",
+   "group_by": "98% (98/100)",
+   "dialogue": "98% (98/100)",
+   "has_target": "94% (94/100)"
+  },
+  "statusEffectiveWork": "86.3% (44/51)",
+  "frameExactNewQuestions": "65.6% (59/90)",
+  "spans": {
+   "company": {
+    "p": 50,
+    "r": 77.8,
+    "support": 9
+   },
+   "keyword": {
+    "p": 50,
+    "r": 33.3,
+    "support": 6
+   },
+   "team": {
+    "p": 100,
+    "r": 100,
+    "support": 6
+   },
+   "person": {
+    "p": 100,
+    "r": 50,
+    "support": 2
+   }
+  },
+  "latencyMs": {
+   "p50": 93.5,
+   "p95": 104.1
+  }
+ },
+ "results": [
+  {
+   "id": "hw-1",
+   "text": "안녕 반가워요",
+   "pred": {
+    "domain": [
+     "chat",
+     1
+    ],
+    "intent": [
+     "greeting",
+     1
+    ],
+    "status": [
+     "none",
+     0.986
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     1
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.935
+    ],
+    "has_target": [
+     0,
+     0.996
+    ]
+   },
+   "gold": {
+    "domain": "chat",
+    "intent": "greeting",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-2",
+   "text": "굿 애프터눈~",
+   "pred": {
+    "domain": [
+     "chat",
+     0.99
+    ],
+    "intent": [
+     "greeting",
+     0.732
+    ],
+    "status": [
+     "none",
+     0.964
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.999
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.804
+    ],
+    "has_target": [
+     0,
+     0.917
+    ]
+   },
+   "gold": {
+    "domain": "chat",
+    "intent": "greeting",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-3",
+   "text": "좋은 하루 보내세요 ㅎㅎ",
+   "pred": {
+    "domain": [
+     "chat",
+     0.998
+    ],
+    "intent": [
+     "greeting",
+     0.497
+    ],
+    "status": [
+     "none",
+     0.968
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.998
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.988
+    ],
+    "has_target": [
+     0,
+     0.991
+    ]
+   },
+   "gold": {
+    "domain": "chat",
+    "intent": "thanks",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-4",
+   "text": "오 고마워 진짜 도움 됐다",
+   "pred": {
+    "domain": [
+     "chat",
+     1
+    ],
+    "intent": [
+     "thanks",
+     1
+    ],
+    "status": [
+     "none",
+     0.969
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.999
+    ],
+    "date_field": [
+     "none",
+     1
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.981
+    ],
+    "has_target": [
+     0,
+     0.987
+    ]
+   },
+   "gold": {
+    "domain": "chat",
+    "intent": "thanks",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-5",
+   "text": "수고 많으셨어요",
+   "pred": {
+    "domain": [
+     "chat",
+     0.999
+    ],
+    "intent": [
+     "thanks",
+     1
+    ],
+    "status": [
+     "none",
+     0.981
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     1
+    ],
+    "group_by": [
+     "none",
+     0.999
+    ],
+    "dialogue": [
+     "new",
+     0.985
+    ],
+    "has_target": [
+     0,
+     0.996
+    ]
+   },
+   "gold": {
+    "domain": "chat",
+    "intent": "thanks",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-6",
+   "text": "넌 어떤 일 하는 애야?",
+   "pred": {
+    "domain": [
+     "chat",
+     0.994
+    ],
+    "intent": [
+     "identity",
+     0.999
+    ],
+    "status": [
+     "none",
+     0.689
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.999
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.996
+    ],
+    "has_target": [
+     0,
+     0.995
+    ]
+   },
+   "gold": {
+    "domain": "chat",
+    "intent": "identity",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-7",
+   "text": "너는 챗GPT야?",
+   "pred": {
+    "domain": [
+     "chat",
+     0.994
+    ],
+    "intent": [
+     "identity",
+     0.997
+    ],
+    "status": [
+     "none",
+     0.984
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.997
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.765
+    ],
+    "has_target": [
+     0,
+     0.684
+    ]
+   },
+   "gold": {
+    "domain": "chat",
+    "intent": "identity",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "company",
+     "start": 3,
+     "end": 7,
+     "text": "챗GPT"
+    }
+   ]
+  },
+  {
+   "id": "hw-8",
+   "text": "여기서 뭘 물어볼 수 있는 거야",
+   "pred": {
+    "domain": [
+     "chat",
+     0.998
+    ],
+    "intent": [
+     "help",
+     0.994
+    ],
+    "status": [
+     "none",
+     0.978
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.999
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.988
+    ],
+    "has_target": [
+     0,
+     0.941
+    ]
+   },
+   "gold": {
+    "domain": "chat",
+    "intent": "help",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-9",
+   "text": "질문 예시 좀 줘봐",
+   "pred": {
+    "domain": [
+     "chat",
+     0.998
+    ],
+    "intent": [
+     "help",
+     1
+    ],
+    "status": [
+     "none",
+     0.989
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.999
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.978
+    ],
+    "has_target": [
+     0,
+     0.968
+    ]
+   },
+   "gold": {
+    "domain": "chat",
+    "intent": "help",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-10",
+   "text": "이거 어떻게 사용하는 거예요",
+   "pred": {
+    "domain": [
+     "chat",
+     0.998
+    ],
+    "intent": [
+     "help",
+     1
+    ],
+    "status": [
+     "none",
+     0.977
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.998
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.888
+    ],
+    "has_target": [
+     0,
+     0.881
+    ]
+   },
+   "gold": {
+    "domain": "chat",
+    "intent": "help",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-11",
+   "text": "내일 비 와?",
+   "pred": {
+    "domain": [
+     "chat",
+     0.997
+    ],
+    "intent": [
+     "out_of_scope",
+     0.878
+    ],
+    "status": [
+     "none",
+     0.941
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.999
+    ],
+    "date_field": [
+     "none",
+     0.999
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.957
+    ],
+    "has_target": [
+     0,
+     0.897
+    ]
+   },
+   "gold": {
+    "domain": "chat",
+    "intent": "out_of_scope",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-12",
+   "text": "저녁 메뉴 골라줘",
+   "pred": {
+    "domain": [
+     "chat",
+     0.996
+    ],
+    "intent": [
+     "out_of_scope",
+     0.495
+    ],
+    "status": [
+     "none",
+     0.995
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.997
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.98
+    ],
+    "has_target": [
+     0,
+     0.987
+    ]
+   },
+   "gold": {
+    "domain": "chat",
+    "intent": "out_of_scope",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-13",
+   "text": "엑셀 함수 vlookup 쓰는 법",
+   "pred": {
+    "domain": [
+     "chat",
+     0.841
+    ],
+    "intent": [
+     "help",
+     0.548
+    ],
+    "status": [
+     "none",
+     0.975
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.992
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.863
+    ],
+    "has_target": [
+     1,
+     0.789
+    ]
+   },
+   "gold": {
+    "domain": "chat",
+    "intent": "out_of_scope",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "company",
+     "start": 6,
+     "end": 13,
+     "text": "vlookup"
+    }
+   ]
+  },
+  {
+   "id": "hw-14",
+   "text": "삼성전자 주가 얼마야",
+   "pred": {
+    "domain": [
+     "chat",
+     0.479
+    ],
+    "intent": [
+     "count",
+     0.915
+    ],
+    "status": [
+     "none",
+     0.985
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.99
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.948
+    ],
+    "has_target": [
+     1,
+     0.964
+    ]
+   },
+   "gold": {
+    "domain": "chat",
+    "intent": "out_of_scope",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "company",
+     "start": 0,
+     "end": 4,
+     "text": "삼성전자"
+    }
+   ]
+  },
+  {
+   "id": "hw-15",
+   "text": "다음 주 수요일에 미팅 하나 잡아줘",
+   "pred": {
+    "domain": [
+     "meeting",
+     0.772
+    ],
+    "intent": [
+     "list",
+     0.939
+    ],
+    "status": [
+     "none",
+     0.979
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.997
+    ],
+    "date_field": [
+     "none",
+     0.987
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.986
+    ],
+    "has_target": [
+     0,
+     0.981
+    ]
+   },
+   "gold": {
+    "domain": "chat",
+    "intent": "action",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-16",
+   "text": "TSK-12 완료로 바꿔줘",
+   "pred": {
+    "domain": [
+     "work",
+     0.729
+    ],
+    "intent": [
+     "list",
+     0.577
+    ],
+    "status": [
+     "done",
+     0.795
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.999
+    ],
+    "date_field": [
+     "none",
+     0.944
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.783
+    ],
+    "has_target": [
+     0,
+     0.894
+    ]
+   },
+   "gold": {
+    "domain": "chat",
+    "intent": "action",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "company",
+     "start": 0,
+     "end": 4,
+     "text": "TSK-"
+    }
+   ]
+  },
+  {
+   "id": "hw-17",
+   "text": "새로운 할 일 추가해줘",
+   "pred": {
+    "domain": [
+     "chat",
+     0.775
+    ],
+    "intent": [
+     "action",
+     0.95
+    ],
+    "status": [
+     "open",
+     0.943
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.996
+    ],
+    "date_field": [
+     "none",
+     0.824
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.998
+    ],
+    "has_target": [
+     0,
+     0.999
+    ]
+   },
+   "gold": {
+    "domain": "chat",
+    "intent": "action",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-18",
+   "text": "이 회의록 승인해줘",
+   "pred": {
+    "domain": [
+     "approval",
+     0.933
+    ],
+    "intent": [
+     "list",
+     0.98
+    ],
+    "status": [
+     "none",
+     1
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     1
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.998
+    ],
+    "has_target": [
+     0,
+     0.999
+    ]
+   },
+   "gold": {
+    "domain": "chat",
+    "intent": "action",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-19",
+   "text": "어제 회의에서 무슨 얘기 했어?",
+   "pred": {
+    "domain": [
+     "meeting",
+     1
+    ],
+    "intent": [
+     "summary",
+     0.856
+    ],
+    "status": [
+     "none",
+     0.995
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     1
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     1
+    ],
+    "has_target": [
+     0,
+     0.838
+    ]
+   },
+   "gold": {
+    "domain": "meeting",
+    "intent": "summary",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-20",
+   "text": "이번 주 주간 회의록 있어?",
+   "pred": {
+    "domain": [
+     "meeting",
+     1
+    ],
+    "intent": [
+     "list",
+     0.874
+    ],
+    "status": [
+     "none",
+     0.997
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     1
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     1
+    ],
+    "has_target": [
+     0,
+     0.991
+    ]
+   },
+   "gold": {
+    "domain": "meeting",
+    "intent": "list",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-21",
+   "text": "이번 달에 회의 몇 번이나 했지",
+   "pred": {
+    "domain": [
+     "meeting",
+     0.999
+    ],
+    "intent": [
+     "count",
+     0.951
+    ],
+    "status": [
+     "none",
+     0.996
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     1
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.998
+    ],
+    "has_target": [
+     0,
+     0.995
+    ]
+   },
+   "gold": {
+    "domain": "meeting",
+    "intent": "count",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-22",
+   "text": "기술영업 2팀 일일회의 기록 좀 보자",
+   "pred": {
+    "domain": [
+     "meeting",
+     0.983
+    ],
+    "intent": [
+     "list",
+     0.976
+    ],
+    "status": [
+     "none",
+     0.993
+    ],
+    "overdue": [
+     0,
+     0.995
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.999
+    ],
+    "group_by": [
+     "none",
+     0.997
+    ],
+    "dialogue": [
+     "new",
+     0.998
+    ],
+    "has_target": [
+     0,
+     0.963
+    ]
+   },
+   "gold": {
+    "domain": "meeting",
+    "intent": "list",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "team",
+     "start": 0,
+     "end": 7,
+     "text": "기술영업 2팀"
+    }
+   ]
+  },
+  {
+   "id": "hw-23",
+   "text": "가격 정책 논의했던 회의 찾아줘",
+   "pred": {
+    "domain": [
+     "meeting",
+     1
+    ],
+    "intent": [
+     "search",
+     1
+    ],
+    "status": [
+     "none",
+     0.998
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     1
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     1,
+     0.868
+    ]
+   },
+   "gold": {
+    "domain": "meeting",
+    "intent": "search",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 1
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-24",
+   "text": "승인 대기 걸린 회의록 몇 개야",
+   "pred": {
+    "domain": [
+     "approval",
+     1
+    ],
+    "intent": [
+     "count",
+     1
+    ],
+    "status": [
+     "none",
+     0.951
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.995
+    ],
+    "group_by": [
+     "none",
+     0.997
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     0,
+     0.998
+    ]
+   },
+   "gold": {
+    "domain": "approval",
+    "intent": "count",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-25",
+   "text": "반려 난 회의록 있나",
+   "pred": {
+    "domain": [
+     "approval",
+     0.521
+    ],
+    "intent": [
+     "list",
+     0.885
+    ],
+    "status": [
+     "none",
+     0.992
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.999
+    ],
+    "date_field": [
+     "none",
+     1
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     0,
+     0.965
+    ]
+   },
+   "gold": {
+    "domain": "approval",
+    "intent": "list",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-26",
+   "text": "제가 승인해야 하는 회의록 목록",
+   "pred": {
+    "domain": [
+     "approval",
+     0.996
+    ],
+    "intent": [
+     "list",
+     1
+    ],
+    "status": [
+     "none",
+     0.993
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.838
+    ],
+    "date_field": [
+     "none",
+     0.998
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     1
+    ],
+    "has_target": [
+     0,
+     0.996
+    ]
+   },
+   "gold": {
+    "domain": "approval",
+    "intent": "list",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-27",
+   "text": "지난주 보고서 요약 부탁해",
+   "pred": {
+    "domain": [
+     "report",
+     1
+    ],
+    "intent": [
+     "summary",
+     0.998
+    ],
+    "status": [
+     "none",
+     0.99
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     1
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     0,
+     0.986
+    ]
+   },
+   "gold": {
+    "domain": "report",
+    "intent": "summary",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-28",
+   "text": "솔루션개발 1팀 주간 보고 보여줘",
+   "pred": {
+    "domain": [
+     "report",
+     1
+    ],
+    "intent": [
+     "list",
+     0.99
+    ],
+    "status": [
+     "none",
+     0.984
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.999
+    ],
+    "group_by": [
+     "none",
+     0.996
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     0,
+     0.983
+    ]
+   },
+   "gold": {
+    "domain": "report",
+    "intent": "list",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "team",
+     "start": 0,
+     "end": 8,
+     "text": "솔루션개발 1팀"
+    }
+   ]
+  },
+  {
+   "id": "hw-29",
+   "text": "우리 회사 사람 몇 명이야",
+   "pred": {
+    "domain": [
+     "org",
+     1
+    ],
+    "intent": [
+     "count",
+     1
+    ],
+    "status": [
+     "none",
+     0.997
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.713
+    ],
+    "date_field": [
+     "none",
+     1
+    ],
+    "group_by": [
+     "none",
+     0.979
+    ],
+    "dialogue": [
+     "new",
+     0.957
+    ],
+    "has_target": [
+     0,
+     0.998
+    ]
+   },
+   "gold": {
+    "domain": "org",
+    "intent": "count",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-30",
+   "text": "경영지원팀에 누가 있어?",
+   "pred": {
+    "domain": [
+     "org",
+     0.993
+    ],
+    "intent": [
+     "assignee",
+     0.998
+    ],
+    "status": [
+     "none",
+     0.973
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     1
+    ],
+    "group_by": [
+     "none",
+     0.997
+    ],
+    "dialogue": [
+     "new",
+     0.997
+    ],
+    "has_target": [
+     0,
+     0.745
+    ]
+   },
+   "gold": {
+    "domain": "org",
+    "intent": "list",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "team",
+     "start": 0,
+     "end": 5,
+     "text": "경영지원팀"
+    }
+   ]
+  },
+  {
+   "id": "hw-31",
+   "text": "각 팀 팀장 이름 알려줘",
+   "pred": {
+    "domain": [
+     "org",
+     0.999
+    ],
+    "intent": [
+     "aggregate",
+     0.762
+    ],
+    "status": [
+     "none",
+     0.993
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.883
+    ],
+    "date_field": [
+     "none",
+     1
+    ],
+    "group_by": [
+     "team",
+     0.791
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     0,
+     1
+    ]
+   },
+   "gold": {
+    "domain": "org",
+    "intent": "list",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-32",
+   "text": "본부장 빼고 직원 몇 명",
+   "pred": {
+    "domain": [
+     "org",
+     1
+    ],
+    "intent": [
+     "count",
+     0.999
+    ],
+    "status": [
+     "none",
+     0.916
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     1
+    ],
+    "group_by": [
+     "none",
+     0.988
+    ],
+    "dialogue": [
+     "new",
+     0.985
+    ],
+    "has_target": [
+     0,
+     0.997
+    ]
+   },
+   "gold": {
+    "domain": "org",
+    "intent": "count",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-33",
+   "text": "팀마다 인원이 몇 명인지",
+   "pred": {
+    "domain": [
+     "org",
+     1
+    ],
+    "intent": [
+     "aggregate",
+     0.965
+    ],
+    "status": [
+     "none",
+     0.99
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.999
+    ],
+    "date_field": [
+     "none",
+     1
+    ],
+    "group_by": [
+     "team",
+     0.996
+    ],
+    "dialogue": [
+     "new",
+     0.985
+    ],
+    "has_target": [
+     0,
+     1
+    ]
+   },
+   "gold": {
+    "domain": "org",
+    "intent": "aggregate",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "team",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-34",
+   "text": "한화솔루션 계약이 왜 늦어졌는지 기록 있어?",
+   "pred": {
+    "domain": [
+     "document",
+     0.984
+    ],
+    "intent": [
+     "search",
+     0.998
+    ],
+    "status": [
+     "none",
+     0.962
+    ],
+    "overdue": [
+     1,
+     0.995
+    ],
+    "scope": [
+     "none",
+     0.999
+    ],
+    "date_field": [
+     "none",
+     0.989
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.998
+    ],
+    "has_target": [
+     1,
+     1
+    ]
+   },
+   "gold": {
+    "domain": "document",
+    "intent": "search",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 1
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "company",
+     "start": 0,
+     "end": 5,
+     "text": "한화솔루션"
+    }
+   ]
+  },
+  {
+   "id": "hw-35",
+   "text": "장비 반입 일정 바뀐 이유 알려줘",
+   "pred": {
+    "domain": [
+     "document",
+     0.623
+    ],
+    "intent": [
+     "search",
+     0.579
+    ],
+    "status": [
+     "none",
+     0.947
+    ],
+    "overdue": [
+     0,
+     0.997
+    ],
+    "scope": [
+     "none",
+     0.998
+    ],
+    "date_field": [
+     "none",
+     0.998
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     1,
+     0.736
+    ]
+   },
+   "gold": {
+    "domain": "document",
+    "intent": "search",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 1
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "keyword",
+     "start": 0,
+     "end": 11,
+     "text": "장비 반입 일정 바뀐"
+    }
+   ]
+  },
+  {
+   "id": "hw-36",
+   "text": "네이버 요청사항 정리된 메모 찾아줘",
+   "pred": {
+    "domain": [
+     "document",
+     0.987
+    ],
+    "intent": [
+     "search",
+     0.994
+    ],
+    "status": [
+     "none",
+     0.91
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.995
+    ],
+    "date_field": [
+     "none",
+     0.99
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     1,
+     0.941
+    ]
+   },
+   "gold": {
+    "domain": "document",
+    "intent": "search",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 1
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "company",
+     "start": 0,
+     "end": 3,
+     "text": "네이버"
+    }
+   ]
+  },
+  {
+   "id": "hw-37",
+   "text": "오늘 아침 브리핑 좀 해줄래",
+   "pred": {
+    "domain": [
+     "briefing",
+     1
+    ],
+    "intent": [
+     "summary",
+     1
+    ],
+    "status": [
+     "none",
+     0.995
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.999
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     0,
+     0.993
+    ]
+   },
+   "gold": {
+    "domain": "briefing",
+    "intent": "summary",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-38",
+   "text": "퇴근 전에 오늘 정리 좀",
+   "pred": {
+    "domain": [
+     "briefing",
+     0.999
+    ],
+    "intent": [
+     "summary",
+     0.999
+    ],
+    "status": [
+     "none",
+     0.961
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.991
+    ],
+    "date_field": [
+     "none",
+     0.993
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     0,
+     0.994
+    ]
+   },
+   "gold": {
+    "domain": "briefing",
+    "intent": "summary",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-39",
+   "text": "출근했는데 오늘 뭐부터 보면 돼",
+   "pred": {
+    "domain": [
+     "briefing",
+     0.984
+    ],
+    "intent": [
+     "priority",
+     0.748
+    ],
+    "status": [
+     "none",
+     0.983
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.986
+    ],
+    "date_field": [
+     "none",
+     0.837
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     0,
+     0.994
+    ]
+   },
+   "gold": {
+    "domain": "briefing",
+    "intent": "summary",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-40",
+   "text": "내가 아직 안 끝낸 거 뭐 있어",
+   "pred": {
+    "domain": [
+     "work",
+     0.961
+    ],
+    "intent": [
+     "list",
+     0.999
+    ],
+    "status": [
+     "open",
+     0.908
+    ],
+    "overdue": [
+     0,
+     0.999
+    ],
+    "scope": [
+     "self",
+     0.759
+    ],
+    "date_field": [
+     "none",
+     0.987
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.997
+    ],
+    "has_target": [
+     0,
+     0.98
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "open",
+    "overdue": 0,
+    "scope": "self",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-41",
+   "text": "끝낸 일 몇 개야",
+   "pred": {
+    "domain": [
+     "work",
+     1
+    ],
+    "intent": [
+     "count",
+     0.998
+    ],
+    "status": [
+     "done",
+     0.477
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.985
+    ],
+    "date_field": [
+     "none",
+     0.8
+    ],
+    "group_by": [
+     "none",
+     0.97
+    ],
+    "dialogue": [
+     "new",
+     0.995
+    ],
+    "has_target": [
+     0,
+     1
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "count",
+    "status": "done",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-42",
+   "text": "남은 일 몇 개야",
+   "pred": {
+    "domain": [
+     "work",
+     0.998
+    ],
+    "intent": [
+     "count",
+     1
+    ],
+    "status": [
+     "open",
+     0.994
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.998
+    ],
+    "date_field": [
+     "none",
+     0.73
+    ],
+    "group_by": [
+     "none",
+     0.999
+    ],
+    "dialogue": [
+     "new",
+     0.987
+    ],
+    "has_target": [
+     0,
+     1
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "count",
+    "status": "open",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-43",
+   "text": "시작도 안 한 업무 있어?",
+   "pred": {
+    "domain": [
+     "work",
+     0.997
+    ],
+    "intent": [
+     "list",
+     0.963
+    ],
+    "status": [
+     "open",
+     0.397
+    ],
+    "overdue": [
+     0,
+     0.999
+    ],
+    "scope": [
+     "none",
+     0.993
+    ],
+    "date_field": [
+     "start",
+     0.943
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     0,
+     0.96
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "waiting",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-44",
+   "text": "지금 손대고 있는 업무만 보여줘",
+   "pred": {
+    "domain": [
+     "work",
+     0.987
+    ],
+    "intent": [
+     "list",
+     0.999
+    ],
+    "status": [
+     "progress",
+     0.946
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.988
+    ],
+    "date_field": [
+     "none",
+     0.857
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.998
+    ],
+    "has_target": [
+     0,
+     0.988
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "progress",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-45",
+   "text": "끝낸 일은 빼고 보여줘",
+   "pred": {
+    "domain": [
+     "work",
+     0.997
+    ],
+    "intent": [
+     "list",
+     1
+    ],
+    "status": [
+     "open",
+     0.666
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.995
+    ],
+    "date_field": [
+     "none",
+     0.788
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.976
+    ],
+    "has_target": [
+     0,
+     0.997
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "open",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-46",
+   "text": "끝낸 일만 보여줘",
+   "pred": {
+    "domain": [
+     "work",
+     0.992
+    ],
+    "intent": [
+     "list",
+     1
+    ],
+    "status": [
+     "done",
+     0.738
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.998
+    ],
+    "date_field": [
+     "due",
+     0.756
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.924
+    ],
+    "has_target": [
+     0,
+     0.997
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "done",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-47",
+   "text": "대기 상태 말고 전부 몇 건이야",
+   "pred": {
+    "domain": [
+     "work",
+     0.99
+    ],
+    "intent": [
+     "count",
+     1
+    ],
+    "status": [
+     "waiting",
+     0.635
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.998
+    ],
+    "date_field": [
+     "none",
+     0.996
+    ],
+    "group_by": [
+     "none",
+     0.986
+    ],
+    "dialogue": [
+     "new",
+     0.934
+    ],
+    "has_target": [
+     0,
+     0.996
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "count",
+    "status": "done+progress",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-48",
+   "text": "진행중인 건 제외하고 나머지 보여줘",
+   "pred": {
+    "domain": [
+     "work",
+     0.999
+    ],
+    "intent": [
+     "list",
+     1
+    ],
+    "status": [
+     "open",
+     0.741
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.995
+    ],
+    "date_field": [
+     "none",
+     0.672
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.517
+    ],
+    "has_target": [
+     0,
+     0.995
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "done+waiting",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-49",
+   "text": "완료 안 된 게 아닌 업무",
+   "pred": {
+    "domain": [
+     "work",
+     0.999
+    ],
+    "intent": [
+     "list",
+     0.965
+    ],
+    "status": [
+     "open",
+     0.763
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.99
+    ],
+    "date_field": [
+     "none",
+     0.992
+    ],
+    "group_by": [
+     "none",
+     0.999
+    ],
+    "dialogue": [
+     "new",
+     0.994
+    ],
+    "has_target": [
+     0,
+     0.985
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "done",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-50",
+   "text": "상태 관계없이 우리 팀 업무 전체 몇 건?",
+   "pred": {
+    "domain": [
+     "work",
+     0.999
+    ],
+    "intent": [
+     "count",
+     0.994
+    ],
+    "status": [
+     "all",
+     0.997
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "my_team",
+     0.999
+    ],
+    "date_field": [
+     "none",
+     1
+    ],
+    "group_by": [
+     "none",
+     0.937
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     0,
+     0.996
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "count",
+    "status": "all",
+    "overdue": 0,
+    "scope": "my_team",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-51",
+   "text": "회사 전체 업무 보여줘",
+   "pred": {
+    "domain": [
+     "work",
+     0.981
+    ],
+    "intent": [
+     "list",
+     0.999
+    ],
+    "status": [
+     "none",
+     0.58
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "company",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.999
+    ],
+    "group_by": [
+     "none",
+     0.997
+    ],
+    "dialogue": [
+     "new",
+     0.984
+    ],
+    "has_target": [
+     0,
+     0.979
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "none",
+    "overdue": 0,
+    "scope": "company",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-52",
+   "text": "우리 팀 업무 보여줘",
+   "pred": {
+    "domain": [
+     "work",
+     0.891
+    ],
+    "intent": [
+     "list",
+     0.999
+    ],
+    "status": [
+     "none",
+     0.978
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "my_team",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.998
+    ],
+    "group_by": [
+     "none",
+     0.987
+    ],
+    "dialogue": [
+     "new",
+     0.997
+    ],
+    "has_target": [
+     0,
+     0.997
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "none",
+    "overdue": 0,
+    "scope": "my_team",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-53",
+   "text": "전체 팀 업무 보여줘",
+   "pred": {
+    "domain": [
+     "work",
+     0.946
+    ],
+    "intent": [
+     "list",
+     0.997
+    ],
+    "status": [
+     "all",
+     0.494
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "company",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.999
+    ],
+    "group_by": [
+     "none",
+     0.793
+    ],
+    "dialogue": [
+     "new",
+     0.997
+    ],
+    "has_target": [
+     0,
+     0.997
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "none",
+    "overdue": 0,
+    "scope": "company",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-54",
+   "text": "이번 주에 마감 걸린 거 있어?",
+   "pred": {
+    "domain": [
+     "work",
+     0.988
+    ],
+    "intent": [
+     "list",
+     0.881
+    ],
+    "status": [
+     "none",
+     0.89
+    ],
+    "overdue": [
+     0,
+     0.952
+    ],
+    "scope": [
+     "none",
+     0.997
+    ],
+    "date_field": [
+     "due",
+     1
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.995
+    ],
+    "has_target": [
+     0,
+     0.987
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "due",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-55",
+   "text": "다음 주 시작 예정인 작업 알려줘",
+   "pred": {
+    "domain": [
+     "work",
+     0.989
+    ],
+    "intent": [
+     "list",
+     0.954
+    ],
+    "status": [
+     "none",
+     0.394
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.959
+    ],
+    "date_field": [
+     "start",
+     0.978
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     0,
+     0.95
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "start",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-56",
+   "text": "오늘까지 해야 하는 일 뭐야",
+   "pred": {
+    "domain": [
+     "work",
+     0.842
+    ],
+    "intent": [
+     "priority",
+     0.991
+    ],
+    "status": [
+     "open",
+     0.655
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.993
+    ],
+    "date_field": [
+     "due",
+     0.943
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.998
+    ],
+    "has_target": [
+     0,
+     0.994
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "open",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "due",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-57",
+   "text": "기한 넘긴 업무 몇 건이야",
+   "pred": {
+    "domain": [
+     "work",
+     0.999
+    ],
+    "intent": [
+     "count",
+     0.999
+    ],
+    "status": [
+     "none",
+     0.981
+    ],
+    "overdue": [
+     1,
+     1
+    ],
+    "scope": [
+     "none",
+     0.991
+    ],
+    "date_field": [
+     "none",
+     0.984
+    ],
+    "group_by": [
+     "none",
+     0.941
+    ],
+    "dialogue": [
+     "new",
+     0.99
+    ],
+    "has_target": [
+     0,
+     0.998
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "count",
+    "status": "none",
+    "overdue": 1,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-58",
+   "text": "마감 지났는데 아직 안 끝난 거 있어?",
+   "pred": {
+    "domain": [
+     "work",
+     0.996
+    ],
+    "intent": [
+     "list",
+     0.979
+    ],
+    "status": [
+     "none",
+     0.425
+    ],
+    "overdue": [
+     1,
+     0.999
+    ],
+    "scope": [
+     "none",
+     0.997
+    ],
+    "date_field": [
+     "due",
+     0.827
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.996
+    ],
+    "has_target": [
+     0,
+     0.946
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "none",
+    "overdue": 1,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-59",
+   "text": "솔개2팀 이번주 지연 업무 몇 건?",
+   "pred": {
+    "domain": [
+     "work",
+     1
+    ],
+    "intent": [
+     "count",
+     0.991
+    ],
+    "status": [
+     "none",
+     0.921
+    ],
+    "overdue": [
+     1,
+     1
+    ],
+    "scope": [
+     "none",
+     0.999
+    ],
+    "date_field": [
+     "none",
+     0.967
+    ],
+    "group_by": [
+     "none",
+     0.998
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     0,
+     0.975
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "count",
+    "status": "none",
+    "overdue": 1,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "team",
+     "start": 0,
+     "end": 4,
+     "text": "솔개2팀"
+    }
+   ]
+  },
+  {
+   "id": "hw-60",
+   "text": "연구소 이번 주에 해야 할 일",
+   "pred": {
+    "domain": [
+     "work",
+     0.988
+    ],
+    "intent": [
+     "priority",
+     0.535
+    ],
+    "status": [
+     "open",
+     0.889
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "due",
+     0.837
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.984
+    ],
+    "has_target": [
+     0,
+     0.989
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "open",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "team",
+     "start": 0,
+     "end": 3,
+     "text": "연구소"
+    }
+   ]
+  },
+  {
+   "id": "hw-61",
+   "text": "모레 마감인 업무 있나",
+   "pred": {
+    "domain": [
+     "work",
+     0.998
+    ],
+    "intent": [
+     "list",
+     0.954
+    ],
+    "status": [
+     "none",
+     0.595
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.982
+    ],
+    "date_field": [
+     "due",
+     1
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     0,
+     0.975
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "due",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-62",
+   "text": "11월 3일부터 7일까지 업무 보여줘",
+   "pred": {
+    "domain": [
+     "work",
+     0.994
+    ],
+    "intent": [
+     "list",
+     0.998
+    ],
+    "status": [
+     "none",
+     0.935
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.991
+    ],
+    "date_field": [
+     "none",
+     0.887
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     0,
+     0.967
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-63",
+   "text": "12/1~12/5 마감 업무",
+   "pred": {
+    "domain": [
+     "work",
+     0.999
+    ],
+    "intent": [
+     "list",
+     0.977
+    ],
+    "status": [
+     "none",
+     0.792
+    ],
+    "overdue": [
+     0,
+     0.979
+    ],
+    "scope": [
+     "none",
+     0.99
+    ],
+    "date_field": [
+     "due",
+     0.997
+    ],
+    "group_by": [
+     "none",
+     0.999
+    ],
+    "dialogue": [
+     "new",
+     0.997
+    ],
+    "has_target": [
+     0,
+     0.915
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "due",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-64",
+   "text": "LG화학 미완료 건 몇 개 남았어",
+   "pred": {
+    "domain": [
+     "work",
+     0.998
+    ],
+    "intent": [
+     "count",
+     1
+    ],
+    "status": [
+     "open",
+     0.991
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.998
+    ],
+    "date_field": [
+     "none",
+     0.86
+    ],
+    "group_by": [
+     "none",
+     0.999
+    ],
+    "dialogue": [
+     "new",
+     0.997
+    ],
+    "has_target": [
+     1,
+     0.53
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "count",
+    "status": "open",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 1
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "company",
+     "start": 0,
+     "end": 4,
+     "text": "LG화학"
+    }
+   ]
+  },
+  {
+   "id": "hw-65",
+   "text": "현대차 관련해서 진행 중인 일 다 보여줘",
+   "pred": {
+    "domain": [
+     "work",
+     0.952
+    ],
+    "intent": [
+     "list",
+     0.957
+    ],
+    "status": [
+     "progress",
+     0.563
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.985
+    ],
+    "date_field": [
+     "none",
+     0.951
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     1,
+     0.966
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "progress",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 1
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "company",
+     "start": 0,
+     "end": 3,
+     "text": "현대차"
+    }
+   ]
+  },
+  {
+   "id": "hw-66",
+   "text": "삼성전자 쪽 일 어떻게 돌아가고 있어?",
+   "pred": {
+    "domain": [
+     "work",
+     0.952
+    ],
+    "intent": [
+     "summary",
+     0.999
+    ],
+    "status": [
+     "progress",
+     0.669
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.993
+    ],
+    "date_field": [
+     "none",
+     0.996
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     1,
+     0.997
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "summary",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 1
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "company",
+     "start": 0,
+     "end": 4,
+     "text": "삼성전자"
+    }
+   ]
+  },
+  {
+   "id": "hw-67",
+   "text": "SK하이닉스 샘플 테스트 누가 맡았어",
+   "pred": {
+    "domain": [
+     "document",
+     0.799
+    ],
+    "intent": [
+     "assignee",
+     0.979
+    ],
+    "status": [
+     "none",
+     0.948
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.999
+    ],
+    "date_field": [
+     "none",
+     0.999
+    ],
+    "group_by": [
+     "none",
+     0.982
+    ],
+    "dialogue": [
+     "new",
+     0.996
+    ],
+    "has_target": [
+     1,
+     1
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "assignee",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 1
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "company",
+     "start": 0,
+     "end": 6,
+     "text": "SK하이닉스"
+    },
+    {
+     "label": "keyword",
+     "start": 7,
+     "end": 13,
+     "text": "샘플 테스트"
+    }
+   ]
+  },
+  {
+   "id": "hw-68",
+   "text": "견적서 작성 건 담당자 누구지",
+   "pred": {
+    "domain": [
+     "work",
+     0.598
+    ],
+    "intent": [
+     "assignee",
+     0.999
+    ],
+    "status": [
+     "none",
+     0.969
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.999
+    ],
+    "group_by": [
+     "none",
+     0.821
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     1,
+     0.995
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "assignee",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 1
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "keyword",
+     "start": 0,
+     "end": 6,
+     "text": "견적서 작성"
+    }
+   ]
+  },
+  {
+   "id": "hw-69",
+   "text": "기아 납품 건 진행 상황",
+   "pred": {
+    "domain": [
+     "work",
+     0.995
+    ],
+    "intent": [
+     "summary",
+     0.998
+    ],
+    "status": [
+     "progress",
+     0.449
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.981
+    ],
+    "date_field": [
+     "none",
+     0.95
+    ],
+    "group_by": [
+     "none",
+     0.999
+    ],
+    "dialogue": [
+     "new",
+     0.996
+    ],
+    "has_target": [
+     1,
+     0.998
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "summary",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 1
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "keyword",
+     "start": 3,
+     "end": 7,
+     "text": "납품 건"
+    }
+   ]
+  },
+  {
+   "id": "hw-70",
+   "text": "카카오 업무 중에 완료 안 된 거만",
+   "pred": {
+    "domain": [
+     "work",
+     0.999
+    ],
+    "intent": [
+     "list",
+     0.748
+    ],
+    "status": [
+     "open",
+     0.543
+    ],
+    "overdue": [
+     0,
+     0.996
+    ],
+    "scope": [
+     "none",
+     0.972
+    ],
+    "date_field": [
+     "none",
+     0.987
+    ],
+    "group_by": [
+     "none",
+     0.997
+    ],
+    "dialogue": [
+     "new",
+     0.989
+    ],
+    "has_target": [
+     0,
+     0.823
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "open",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 1
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "company",
+     "start": 0,
+     "end": 3,
+     "text": "카카오"
+    }
+   ]
+  },
+  {
+   "id": "hw-71",
+   "text": "포스코 말고 다른 업체 업무 보여줘",
+   "pred": {
+    "domain": [
+     "work",
+     0.997
+    ],
+    "intent": [
+     "list",
+     0.996
+    ],
+    "status": [
+     "none",
+     0.44
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.999
+    ],
+    "date_field": [
+     "none",
+     0.999
+    ],
+    "group_by": [
+     "none",
+     0.987
+    ],
+    "dialogue": [
+     "new",
+     0.955
+    ],
+    "has_target": [
+     1,
+     0.973
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "company",
+     "start": 0,
+     "end": 3,
+     "text": "포스코"
+    }
+   ]
+  },
+  {
+   "id": "hw-72",
+   "text": "김지우 님이 맡은 업무 뭐 있어",
+   "pred": {
+    "domain": [
+     "work",
+     0.804
+    ],
+    "intent": [
+     "assignee",
+     0.667
+    ],
+    "status": [
+     "none",
+     0.903
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     1
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     1,
+     0.729
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "person",
+     "start": 0,
+     "end": 3,
+     "text": "김지우"
+    }
+   ]
+  },
+  {
+   "id": "hw-73",
+   "text": "박서연 프로 일 몇 개 남았지?",
+   "pred": {
+    "domain": [
+     "work",
+     0.998
+    ],
+    "intent": [
+     "count",
+     1
+    ],
+    "status": [
+     "open",
+     0.851
+    ],
+    "overdue": [
+     0,
+     0.998
+    ],
+    "scope": [
+     "none",
+     0.998
+    ],
+    "date_field": [
+     "none",
+     0.675
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     0,
+     0.882
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "count",
+    "status": "open",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "company",
+     "start": 0,
+     "end": 3,
+     "text": "박서연"
+    }
+   ]
+  },
+  {
+   "id": "hw-74",
+   "text": "내 업무 뭐 있어",
+   "pred": {
+    "domain": [
+     "work",
+     0.902
+    ],
+    "intent": [
+     "list",
+     0.999
+    ],
+    "status": [
+     "none",
+     0.966
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "self",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.999
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     0,
+     0.986
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "none",
+    "overdue": 0,
+    "scope": "self",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-75",
+   "text": "제일 급한 거 하나만 골라줘",
+   "pred": {
+    "domain": [
+     "chat",
+     0.662
+    ],
+    "intent": [
+     "priority",
+     1
+    ],
+    "status": [
+     "none",
+     0.916
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.984
+    ],
+    "group_by": [
+     "none",
+     0.999
+    ],
+    "dialogue": [
+     "new",
+     0.919
+    ],
+    "has_target": [
+     0,
+     0.999
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "priority",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-76",
+   "text": "우리 팀에서 먼저 처리해야 할 것들",
+   "pred": {
+    "domain": [
+     "work",
+     0.995
+    ],
+    "intent": [
+     "priority",
+     1
+    ],
+    "status": [
+     "open",
+     0.975
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "my_team",
+     0.999
+    ],
+    "date_field": [
+     "none",
+     0.92
+    ],
+    "group_by": [
+     "none",
+     0.997
+    ],
+    "dialogue": [
+     "new",
+     0.972
+    ],
+    "has_target": [
+     0,
+     0.993
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "priority",
+    "status": "none",
+    "overdue": 0,
+    "scope": "my_team",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-77",
+   "text": "마감 임박한 내 업무",
+   "pred": {
+    "domain": [
+     "work",
+     0.998
+    ],
+    "intent": [
+     "priority",
+     0.973
+    ],
+    "status": [
+     "none",
+     0.883
+    ],
+    "overdue": [
+     0,
+     0.994
+    ],
+    "scope": [
+     "self",
+     1
+    ],
+    "date_field": [
+     "due",
+     0.952
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.996
+    ],
+    "has_target": [
+     0,
+     0.98
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "priority",
+    "status": "none",
+    "overdue": 0,
+    "scope": "self",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-78",
+   "text": "TSK-41 변경 이력",
+   "pred": {
+    "domain": [
+     "work",
+     0.817
+    ],
+    "intent": [
+     "history",
+     1
+    ],
+    "status": [
+     "none",
+     0.78
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.967
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.989
+    ],
+    "has_target": [
+     1,
+     0.944
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "history",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "company",
+     "start": 0,
+     "end": 4,
+     "text": "TSK-"
+    }
+   ]
+  },
+  {
+   "id": "hw-79",
+   "text": "어느 팀이 일을 많이 했어?",
+   "pred": {
+    "domain": [
+     "work",
+     0.922
+    ],
+    "intent": [
+     "aggregate",
+     1
+    ],
+    "status": [
+     "none",
+     0.557
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     1
+    ],
+    "group_by": [
+     "team",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.995
+    ],
+    "has_target": [
+     0,
+     0.996
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "aggregate",
+    "status": "done",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "team",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-80",
+   "text": "어느 팀에 일이 많이 남았어?",
+   "pred": {
+    "domain": [
+     "work",
+     0.995
+    ],
+    "intent": [
+     "aggregate",
+     0.968
+    ],
+    "status": [
+     "open",
+     0.99
+    ],
+    "overdue": [
+     0,
+     0.999
+    ],
+    "scope": [
+     "none",
+     0.995
+    ],
+    "date_field": [
+     "none",
+     0.998
+    ],
+    "group_by": [
+     "team",
+     0.985
+    ],
+    "dialogue": [
+     "new",
+     0.997
+    ],
+    "has_target": [
+     0,
+     0.997
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "aggregate",
+    "status": "open",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "team",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-81",
+   "text": "팀별 완료율 보여줘",
+   "pred": {
+    "domain": [
+     "work",
+     0.973
+    ],
+    "intent": [
+     "aggregate",
+     1
+    ],
+    "status": [
+     "none",
+     0.952
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.999
+    ],
+    "date_field": [
+     "none",
+     0.997
+    ],
+    "group_by": [
+     "team",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.995
+    ],
+    "has_target": [
+     0,
+     0.991
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "aggregate",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "team",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-82",
+   "text": "담당자별로 남은 업무 정리",
+   "pred": {
+    "domain": [
+     "work",
+     1
+    ],
+    "intent": [
+     "aggregate",
+     0.998
+    ],
+    "status": [
+     "open",
+     0.65
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.965
+    ],
+    "date_field": [
+     "none",
+     0.997
+    ],
+    "group_by": [
+     "person",
+     0.999
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     0,
+     0.994
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "aggregate",
+    "status": "open",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "person",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-83",
+   "text": "업체별 진행 중 건수",
+   "pred": {
+    "domain": [
+     "work",
+     0.998
+    ],
+    "intent": [
+     "aggregate",
+     0.983
+    ],
+    "status": [
+     "progress",
+     0.779
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.998
+    ],
+    "date_field": [
+     "none",
+     0.997
+    ],
+    "group_by": [
+     "company",
+     0.962
+    ],
+    "dialogue": [
+     "new",
+     0.997
+    ],
+    "has_target": [
+     0,
+     0.663
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "aggregate",
+    "status": "progress",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "company",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-84",
+   "text": "상태별로 이번 달 업무 몇 건씩",
+   "pred": {
+    "domain": [
+     "work",
+     1
+    ],
+    "intent": [
+     "aggregate",
+     0.997
+    ],
+    "status": [
+     "none",
+     0.814
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.952
+    ],
+    "date_field": [
+     "none",
+     0.998
+    ],
+    "group_by": [
+     "status",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     0,
+     0.998
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "aggregate",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "status",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-85",
+   "text": "팀별로 지연 업무 몇 건인지 순서대로",
+   "pred": {
+    "domain": [
+     "work",
+     1
+    ],
+    "intent": [
+     "aggregate",
+     0.995
+    ],
+    "status": [
+     "none",
+     0.93
+    ],
+    "overdue": [
+     1,
+     1
+    ],
+    "scope": [
+     "none",
+     0.905
+    ],
+    "date_field": [
+     "none",
+     0.996
+    ],
+    "group_by": [
+     "team",
+     0.985
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     0,
+     0.994
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "aggregate",
+    "status": "none",
+    "overdue": 1,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "team",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-86",
+   "text": "지난주 업무 보여줘",
+   "pred": {
+    "domain": [
+     "work",
+     0.972
+    ],
+    "intent": [
+     "list",
+     0.998
+    ],
+    "status": [
+     "none",
+     0.949
+    ],
+    "overdue": [
+     0,
+     0.999
+    ],
+    "scope": [
+     "none",
+     0.999
+    ],
+    "date_field": [
+     "none",
+     0.998
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     0,
+     0.979
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "list",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-87",
+   "text": "지난주보다 일이 늘었어?",
+   "pred": {
+    "domain": [
+     "work",
+     0.98
+    ],
+    "intent": [
+     "compare",
+     1
+    ],
+    "status": [
+     "none",
+     0.79
+    ],
+    "overdue": [
+     0,
+     0.998
+    ],
+    "scope": [
+     "none",
+     0.999
+    ],
+    "date_field": [
+     "none",
+     0.999
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     0,
+     0.994
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "compare",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-88",
+   "text": "이번 달 완료 건수 지난달이랑 비교해줘",
+   "pred": {
+    "domain": [
+     "work",
+     0.999
+    ],
+    "intent": [
+     "compare",
+     1
+    ],
+    "status": [
+     "done",
+     0.781
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.996
+    ],
+    "date_field": [
+     "none",
+     0.983
+    ],
+    "group_by": [
+     "none",
+     0.981
+    ],
+    "dialogue": [
+     "new",
+     0.998
+    ],
+    "has_target": [
+     0,
+     0.987
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "compare",
+    "status": "done",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-89",
+   "text": "우리 팀 미완료가 지난주 대비 줄었나",
+   "pred": {
+    "domain": [
+     "work",
+     1
+    ],
+    "intent": [
+     "compare",
+     0.998
+    ],
+    "status": [
+     "open",
+     0.682
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "my_team",
+     0.999
+    ],
+    "date_field": [
+     "none",
+     0.997
+    ],
+    "group_by": [
+     "none",
+     0.995
+    ],
+    "dialogue": [
+     "new",
+     0.998
+    ],
+    "has_target": [
+     0,
+     0.967
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "compare",
+    "status": "open",
+    "overdue": 0,
+    "scope": "my_team",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-90",
+   "text": "10월하고 11월 업무량 차이",
+   "pred": {
+    "domain": [
+     "work",
+     1
+    ],
+    "intent": [
+     "compare",
+     0.967
+    ],
+    "status": [
+     "none",
+     0.654
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.997
+    ],
+    "date_field": [
+     "none",
+     0.999
+    ],
+    "group_by": [
+     "person",
+     0.713
+    ],
+    "dialogue": [
+     "new",
+     0.999
+    ],
+    "has_target": [
+     0,
+     0.992
+    ]
+   },
+   "gold": {
+    "domain": "work",
+    "intent": "compare",
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "new",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-91",
+   "text": "아니 저번 달로 바꿔서",
+   "pred": {
+    "domain": [
+     "chat",
+     0.612
+    ],
+    "intent": [
+     "compare",
+     0.825
+    ],
+    "status": [
+     "none",
+     0.935
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.999
+    ],
+    "date_field": [
+     "none",
+     0.999
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "correction",
+     0.999
+    ],
+    "has_target": [
+     0,
+     0.994
+    ]
+   },
+   "gold": {
+    "domain": null,
+    "intent": null,
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "correction",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-92",
+   "text": "아니, 회사 전체로 보여줘",
+   "pred": {
+    "domain": [
+     "work",
+     0.836
+    ],
+    "intent": [
+     "list",
+     0.998
+    ],
+    "status": [
+     "none",
+     0.955
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "company",
+     1
+    ],
+    "date_field": [
+     "none",
+     1
+    ],
+    "group_by": [
+     "none",
+     0.998
+    ],
+    "dialogue": [
+     "correction",
+     0.996
+    ],
+    "has_target": [
+     0,
+     0.995
+    ]
+   },
+   "gold": {
+    "domain": null,
+    "intent": null,
+    "status": "none",
+    "overdue": 0,
+    "scope": "company",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "correction",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-93",
+   "text": "끝난 건 제외해줘",
+   "pred": {
+    "domain": [
+     "work",
+     0.642
+    ],
+    "intent": [
+     "list",
+     0.988
+    ],
+    "status": [
+     "open",
+     0.941
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.998
+    ],
+    "date_field": [
+     "none",
+     0.961
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "new",
+     0.714
+    ],
+    "has_target": [
+     0,
+     0.999
+    ]
+   },
+   "gold": {
+    "domain": null,
+    "intent": null,
+    "status": "open",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "followup",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-94",
+   "text": "그 중에 LG화학만",
+   "pred": {
+    "domain": [
+     "work",
+     0.961
+    ],
+    "intent": [
+     "priority",
+     0.322
+    ],
+    "status": [
+     "none",
+     0.6
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.996
+    ],
+    "group_by": [
+     "none",
+     0.996
+    ],
+    "dialogue": [
+     "followup",
+     0.966
+    ],
+    "has_target": [
+     1,
+     0.884
+    ]
+   },
+   "gold": {
+    "domain": null,
+    "intent": null,
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "followup",
+    "has_target": 1
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-95",
+   "text": "다음 달은 어때?",
+   "pred": {
+    "domain": [
+     "chat",
+     0.859
+    ],
+    "intent": [
+     "out_of_scope",
+     0.483
+    ],
+    "status": [
+     "none",
+     0.948
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.999
+    ],
+    "date_field": [
+     "none",
+     0.996
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "followup",
+     0.998
+    ],
+    "has_target": [
+     0,
+     0.919
+    ]
+   },
+   "gold": {
+    "domain": null,
+    "intent": null,
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "followup",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-96",
+   "text": "담당자 기준으로 다시",
+   "pred": {
+    "domain": [
+     "work",
+     0.861
+    ],
+    "intent": [
+     "aggregate",
+     0.748
+    ],
+    "status": [
+     "none",
+     0.974
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     0.998
+    ],
+    "date_field": [
+     "none",
+     0.996
+    ],
+    "group_by": [
+     "none",
+     0.636
+    ],
+    "dialogue": [
+     "followup",
+     0.544
+    ],
+    "has_target": [
+     0,
+     0.981
+    ]
+   },
+   "gold": {
+    "domain": null,
+    "intent": null,
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "followup",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-97",
+   "text": "좀 더 보여줄래",
+   "pred": {
+    "domain": [
+     "chat",
+     0.978
+    ],
+    "intent": [
+     "list",
+     0.989
+    ],
+    "status": [
+     "none",
+     0.984
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.997
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "pagination",
+     0.994
+    ],
+    "has_target": [
+     0,
+     0.998
+    ]
+   },
+   "gold": {
+    "domain": null,
+    "intent": null,
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "pagination",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-98",
+   "text": "남은 거 마저 보여줘",
+   "pred": {
+    "domain": [
+     "work",
+     0.548
+    ],
+    "intent": [
+     "list",
+     1
+    ],
+    "status": [
+     "open",
+     0.994
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.795
+    ],
+    "group_by": [
+     "none",
+     1
+    ],
+    "dialogue": [
+     "pagination",
+     0.581
+    ],
+    "has_target": [
+     0,
+     1
+    ]
+   },
+   "gold": {
+    "domain": null,
+    "intent": null,
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "pagination",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-99",
+   "text": "아냐 2팀 말한 거야",
+   "pred": {
+    "domain": [
+     "chat",
+     0.473
+    ],
+    "intent": [
+     "aggregate",
+     0.611
+    ],
+    "status": [
+     "none",
+     0.988
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     1
+    ],
+    "group_by": [
+     "none",
+     0.988
+    ],
+    "dialogue": [
+     "correction",
+     0.999
+    ],
+    "has_target": [
+     0,
+     0.999
+    ]
+   },
+   "gold": {
+    "domain": null,
+    "intent": null,
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "correction",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": []
+  },
+  {
+   "id": "hw-100",
+   "text": "솔루션개발 2팀 거만 보여줘",
+   "pred": {
+    "domain": [
+     "work",
+     0.942
+    ],
+    "intent": [
+     "list",
+     0.938
+    ],
+    "status": [
+     "none",
+     0.641
+    ],
+    "overdue": [
+     0,
+     1
+    ],
+    "scope": [
+     "none",
+     1
+    ],
+    "date_field": [
+     "none",
+     0.993
+    ],
+    "group_by": [
+     "none",
+     0.969
+    ],
+    "dialogue": [
+     "new",
+     0.582
+    ],
+    "has_target": [
+     0,
+     0.983
+    ]
+   },
+   "gold": {
+    "domain": null,
+    "intent": null,
+    "status": "none",
+    "overdue": 0,
+    "scope": "none",
+    "date_field": "none",
+    "group_by": "none",
+    "dialogue": "followup",
+    "has_target": 0
+   },
+   "tags": [
+    "handwritten"
+   ],
+   "spans": [
+    {
+     "label": "team",
+     "start": 0,
+     "end": 8,
+     "text": "솔루션개발 2팀"
+    }
+   ]
+  }
+ ]
+}

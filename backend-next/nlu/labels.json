@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "nlu-1",
+  "queryPlanVersion": 1,
+  "note": "NLU 출력 라벨. 값은 Query Plan V1(team/assistant-query-plan.mjs)에 대응한다. 모델은 권한·ID·SQL을 출력하지 않는다.",
+  "heads": {
+    "domain": { "type": "multiclass", "values": ["work", "meeting", "report", "org", "approval", "document", "briefing", "chat"] },
+    "intent": { "type": "multiclass", "values": ["list", "count", "aggregate", "compare", "priority", "assignee", "history", "summary", "search", "greeting", "thanks", "identity", "help", "out_of_scope", "action"],
+      "note": "action = 등록·수정·삭제·발송 등 쓰기 요청(지원 안 함). Plan에는 chat/out_of_scope로 대응한다." },
+    "status": { "type": "multiclass", "values": ["none", "all", "open", "done", "progress", "waiting", "done+progress", "done+waiting"],
+      "note": "실제 적용될 업무 상태 집합. 부정·제외는 결과 집합으로 라벨한다(예: '완료 빼고' = open). none = 상태 언급 없음 → 서버 정책 기본값." },
+    "overdue": { "type": "binary", "note": "기한 초과·지연 조건. 상태와 별도 개념." },
+    "scope": { "type": "multiclass", "values": ["none", "self", "my_team", "company"], "note": "특정 팀 이름은 슬롯(team)으로 처리하고 scope=none." },
+    "date_field": { "type": "multiclass", "values": ["none", "due", "start"], "note": "완료일 기준은 status=done + 기간으로 서버가 정한다." },
+    "group_by": { "type": "multiclass", "values": ["none", "team", "person", "company", "status"] },
+    "dialogue": { "type": "multiclass", "values": ["new", "followup", "correction", "pagination"],
+      "note": "문맥 없이 텍스트만 보고 판정. 이전 상태가 없으면 서버가 new로 처리한다. 확인 질문의 답 여부는 서버 규칙과 LLM 판정이 맡는다." },
+    "has_target": { "type": "binary", "note": "업체·업무 제목·주제 같은 검색 대상이 명시되어 있는가." }
+  },
+  "spans": {
+    "labels": ["company", "keyword", "team", "person"],
+    "offsets": "UTF-16 code unit offsets on the original text, end exclusive (JavaScript String indexing).",
+    "note": "company/keyword는 CRF가, team/person/period는 기존 결정론적 추출기가 1차로 처리한다."
+  },
+  "policyPending": ["scheduled-status (‘예정’의 상태 기준)", "current-week-overdue 누적/기간 (B-01에서 이번 주 지연은 확정, 누적 지연 화면 차이는 미확정)"]
+}

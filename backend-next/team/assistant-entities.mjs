@@ -34,6 +34,8 @@ export function matchEntity(input, entities, kind, approximate = true) {
   if (!approximate) return []
 
   if (kind === 'team') {
+    // 접미어만 말한 경우("연구소", "지사"): 그 접미어로 끝나는 등록 팀(괄호 한정어 제외)을 후보로 한다. 여럿이면 호출부가 되묻는다.
+    if (/^(?:연구소|본부|센터|지사|실)$/u.test(target)) return entities.filter(entity => key(baseName(entity.name)).endsWith(target))
     const requested = target.match(department)?.groups
     if (!requested) return []
     const possible = entities.flatMap(entity => {
@@ -69,7 +71,7 @@ export async function resolveTeam(db, user, input) {
   const matches = matchEntity(input, candidates.filter(visible), 'team')
   if (matches.length === 1) return { team: matches[0] }
   const requested = key(input).match(department)?.groups
-  if (matches.length > 1 && !requested.number && matches.every(team => key(team.name).match(department)?.groups.stem === requested.stem)) {
+  if (matches.length > 1 && requested && !requested.number && matches.every(team => key(team.name).match(department)?.groups.stem === requested.stem)) {
     return { teamIds: matches.map(team => team.id) }
   }
   return { issue: matches.length ? 'ambiguous' : 'missing' }

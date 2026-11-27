@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from 'react'
-import { AlertTriangle, ArrowLeft, ArrowRight, Bot, FileText, LoaderCircle, Send, Sparkles, X } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, ArrowRight, Bot, FileText, LoaderCircle, Send, Sparkles, ThumbsDown, ThumbsUp, X } from 'lucide-react'
 import { apiRequest } from '../api/request'
 import './WorkAssistant.css'
 
@@ -15,9 +15,12 @@ type Clarification = { question: string; field: 'intent' | 'team' | 'period' | '
 type Evidence = { title: string; message: string | null; quotes: (Pick<Source, 'route' | 'title' | 'approvalStatus'> & { text: string })[] }
 type WorkCursor = { offset: number; snapshot: string }
 type WorkSummary = { total: number; displayed: number; byStatus: { done: number; progress: number; waiting: number }; nextCursor: WorkCursor | null; referenceRoutes?: string[] }
-type AssistantRequest = { question: string; context?: WorkContext; clarification?: Clarification; references: string[] }
+type Override = Partial<Record<'domain' | 'intent' | 'status' | 'scope' | 'overdue' | 'date_field' | 'keyword', string | number | null>>
+type InterpretationItem = { field: string; label: string; value: string | number | null; text: string; p?: number; alternatives?: { value: string | null; text: string }[] }
+type Interpretation = { traceId: string; modelVersion: string; decision: 'execute' | 'confirm' | 'clarify' | 'unsupported'; items: InterpretationItem[]; unexplained: string[]; notes: string[] }
+type AssistantRequest = { question: string; context?: WorkContext; clarification?: Clarification; references: string[]; override?: Override }
 const answerTitles = { history: '변경 경위', assignment: '업무 조회', meeting: '회의 조회', weeklyReport: '주간 업무보고', reports: '보고서 조회', clarification: '추가 확인', approval: '결재 조회', org: '조직 조회', stats: '업무 집계', help: '안내' }
-type Answer = { answer: string | null; sources: Source[]; unavailable: boolean; kind?: keyof typeof answerTitles; criteria?: string[]; context?: WorkContext; clarification?: Clarification; evidence?: Evidence[]; workSummary?: WorkSummary }
+type Answer = { answer: string | null; sources: Source[]; unavailable: boolean; kind?: keyof typeof answerTitles; criteria?: string[]; context?: WorkContext; clarification?: Clarification; evidence?: Evidence[]; workSummary?: WorkSummary; interpretation?: Interpretation }
 
 export function AssistantLauncher() {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -46,6 +49,7 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
   const [pending, setPending] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [context, setContext] = useState<WorkContext>()
+  const [feedback, setFeedback] = useState<'up' | 'down' | 'sent' | null>(null)
   const clarification = useRef<Clarification>(undefined)
   const references = useRef<string[]>([])
   const active = useRef<AbortController>(null)
@@ -54,7 +58,7 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
 
   useEffect(() => () => active.current?.abort(), [])
 
-  async function submit(text: string) {
+  async function submit(text: string, override?: Override) {
     if (!text.trim() || active.current) return
     const controller = new AbortController()
     active.current = controller
@@ -62,8 +66,11 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
     setAsked(text.trim())
     setResult(undefined)
     setError('')
+    setFeedback(null)
     log.current?.scrollTo({ top: 0 })
-    const payload = { question: text, context, clarification: clarification.current, references: references.current }
+    // 해석 수정은 직전 요청과 같은 문맥으로 다시 보낸다(서버가 허용 값만 받아들인다).
+    const payload: AssistantRequest = override && replay.current ? { ...replay.current, override: { ...replay.current.override, ...override } }
+      : { question: text, context, clarification: clarification.current, references: references.current }
     try {
       const answer = await apiRequest<Answer>('/api/team/assistant', {
         method: 'POST', body: JSON.stringify(payload), signal: controller.signal,
@@ -102,6 +109,23 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
       active.current = null
       if (!controller.signal.aborted) setLoadingMore(false)
     }
+  }
+
+  function correct(item: InterpretationItem, value: string | null) {
+    const override: Override = item.field === 'status'
+      ? value === 'overdue' ? { overdue: 1, status: 'none' } : { status: value, overdue: 0 }
+      : { [item.field]: value }
+    void submit(asked, override)
+  }
+
+  async function sendFeedback(rating: 'up' | 'down', field?: string) {
+    const traceId = result?.interpretation?.traceId
+    if (!traceId) return
+    setFeedback(rating)
+    try {
+      await apiRequest('/api/team/assistant/feedback', { method: 'POST', body: JSON.stringify({ traceId, rating, field }) }, 10000)
+      if (rating === 'up' || field) setFeedback('sent')
+    } catch { setFeedback(null) }
   }
 
   function ask(event: FormEvent<HTMLFormElement>) {
@@ -172,6 +196,25 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
               </li>)}</ul>}
             </section>)}</div>}
           </article>}
+
+          {result.interpretation && <section className="sw-assistant-interpretation" aria-label="질문 해석">
+            <h3>이렇게 이해했습니다{result.interpretation.decision === 'confirm' && <b> · 확인 필요</b>}</h3>
+            <ul>{result.interpretation.items.map(item => <li key={item.field}>
+              <span className="sw-assistant-chip-label">{item.label}</span> <strong>{item.text}</strong>
+              {!!item.alternatives?.length && <span className="sw-assistant-alternatives">{item.alternatives.map(alt =>
+                <button key={String(alt.value)} type="button" disabled={pending} onClick={() => correct(item, alt.value)}>{alt.text}</button>)}</span>}
+            </li>)}</ul>
+            {result.interpretation.unexplained.length > 0 && <p className="sw-assistant-muted">해석에 반영하지 못한 표현: {result.interpretation.unexplained.join(', ')}</p>}
+            {result.interpretation.notes.map(note => <p key={note} className="sw-assistant-muted">{note}</p>)}
+            <div className="sw-assistant-feedback" aria-label="답변 평가">
+              {feedback === 'sent' ? <span className="sw-assistant-muted">의견을 받았습니다. 검토 후 개선에 반영합니다.</span> : <>
+                <button type="button" aria-label="정확함" aria-pressed={feedback === 'up'} onClick={() => void sendFeedback('up')}><ThumbsUp size={15} /></button>
+                <button type="button" aria-label="틀림" aria-pressed={feedback === 'down'} onClick={() => void sendFeedback('down')}><ThumbsDown size={15} /></button>
+                {feedback === 'down' && <span className="sw-assistant-alternatives">어디가 틀렸나요? {[['domain', '대상'], ['status', '상태'], ['scope', '범위'], ['period', '기간'], ['keyword', '검색 대상'], ['answer', '답변 내용']].map(([field, text]) =>
+                  <button key={field} type="button" onClick={() => void sendFeedback('down', field)}>{text}</button>)}</span>}
+              </>}
+            </div>
+          </section>}
 
           {result.sources.length > 0 ? <section className="sw-assistant-sources" aria-labelledby="assistant-sources">
             <h2 id="assistant-sources">관련 원문 <span>{result.sources.length}{result.workSummary && ` / ${result.workSummary.total}건`}</span></h2>
