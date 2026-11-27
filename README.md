@@ -36,6 +36,24 @@ docker compose stop
 
 운영 SQL Server는 별도 계정으로 마이그레이션한 다음, 최소 권한 앱 계정의 `SQLSERVER_USER`·`SQLSERVER_PASSWORD`와 `SQLSERVER_AUTO_MIGRATE=false`를 적용합니다. 신뢰할 수 있는 서버 인증서를 설치하고 `SQLSERVER_TRUST_CERTIFICATE=false`를 사용합니다.
 
+### 사내망 자체 운영
+
+`compose.production.yml`을 기본 Compose와 함께 사용하면 개발과 별도의 컨테이너 및 데이터 볼륨에 배포할 수 있습니다. 프론트 빌드는 Caddy가 제공하며 API는 같은 HTTPS 주소의 `/api`로 연결됩니다. 배포 PC는 Docker와 함께 상시 실행되어야 합니다.
+
+운영 PC의 `.env.production.local`에 `TTECH_LAN_HOST`(사용자가 접속할 내부 주소), `TTECH_BIND_IP`(운영 PC의 내부 IP), `TTECH_PROD_SQL_ADMIN_PASSWORD`, `TTECH_PROD_SETUP_TOKEN`을 보관합니다. 호스트 IP를 지정하지 않으면 루프백에만 바인딩합니다. 첫 스키마 생성 후 DB 읽기·쓰기 전용 계정을 지정하려면 `TTECH_PROD_SQL_USER`, `TTECH_PROD_SQL_PASSWORD`, `TTECH_PROD_AUTO_MIGRATE=false`를 사용합니다.
+
+~~~powershell
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
+$prod = @('--env-file','.env.production.local','-p','ttech-production','-f','docker-compose.yml','-f','compose.production.yml')
+docker compose @prod up -d --build --wait
+docker compose @prod exec ollama ollama pull qwen2.5:1.5b
+docker compose @prod exec ollama ollama pull bge-m3
+docker compose @prod cp frontend:/data/caddy/pki/authorities/local/root.crt .ttech-lan-ca.crt
+~~~
+
+접속 주소는 `https://<내부 주소>:8443`입니다. 사내 IT를 통해 공개 루트 인증서 `.ttech-lan-ca.crt`를 접속 기기에서 신뢰하도록 구성하고, 필요하면 방화벽에서 사내 대역에 한해 TCP 8443을 허용합니다. 최초 관리자가 설정 키로 계정을 만든 뒤 직원 계정을 초대합니다. 운영 데이터는 운영 SQL Server 볼륨에 보관되므로 해당 DB를 백업합니다.
+
 Node.js와 npm이 설치된 로컬 환경에서 실행합니다.
 
 ~~~powershell

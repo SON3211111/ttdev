@@ -1,0 +1,865 @@
+{
+ "summary": {
+  "model": "qwen2.5:1.5b",
+  "probes": 20,
+  "current": {
+   "rewriteOrClarify": "20/20 (100%)",
+   "unknownOrInvalid": "0/20 (0%)",
+   "p50ms": 2087
+  },
+  "structured": {
+   "intentAccuracy": "12/20 (60%)",
+   "slotAccuracy": "30/48 (63%)",
+   "allSlotsCorrect": "4/20 (20%)",
+   "p50ms": 5569,
+   "maxMs": 8333
+  }
+ },
+ "results": [
+  {
+   "id": "n002",
+   "question": "오늘 전사적으로 처리해야될 일 몇개나 있음?",
+   "current": {
+    "ms": 3797,
+    "output": {
+     "action": "rewrite",
+     "question": "오늘 전사적으로 처리해야될 일 몇개나 있음?"
+    }
+   },
+   "structured": {
+    "ms": 8333,
+    "output": {
+     "intent": "work_count",
+     "dateField": "today",
+     "period": "today"
+    },
+    "slots": [
+     {
+      "key": "intent",
+      "expected": "work_count",
+      "got": "work_count",
+      "ok": true
+     },
+     {
+      "key": "period",
+      "expected": "today",
+      "got": "today",
+      "ok": true
+     },
+     {
+      "key": "status",
+      "expected": "open",
+      "got": null,
+      "ok": false
+     },
+     {
+      "key": "team",
+      "expected": null,
+      "got": null,
+      "ok": true
+     }
+    ],
+    "allSlotsOk": false,
+    "intentOk": true
+   }
+  },
+  {
+   "id": "n006",
+   "question": "지금 밀려있는 업무 총 몇건?",
+   "current": {
+    "ms": 2188,
+    "output": {
+     "action": "rewrite",
+     "question": "지금 밀려있는 업무 총 몇건?"
+    }
+   },
+   "structured": {
+    "ms": 2082,
+    "output": {
+     "intent": "work_count",
+     "period": "today",
+     "dateField": "overdue"
+    },
+    "slots": [
+     {
+      "key": "intent",
+      "expected": "work_count",
+      "got": "work_count",
+      "ok": true
+     },
+     {
+      "key": "status",
+      "expected": "overdue",
+      "got": null,
+      "ok": false
+     }
+    ],
+    "allSlotsOk": false,
+    "intentOk": true
+   }
+  },
+  {
+   "id": "n008",
+   "question": "다음주에 끝나야 하는 업무들 쭉 보여줘",
+   "current": {
+    "ms": 2311,
+    "output": {
+     "action": "rewrite",
+     "question": "다음주에 끝나야 하는 업무들 쭉 보여줘"
+    }
+   },
+   "structured": {
+    "ms": 2894,
+    "output": {
+     "intent": "work_stats",
+     "period": "nextWeek",
+     "dateField": "due",
+     "groupBy": "assignee"
+    },
+    "slots": [
+     {
+      "key": "intent",
+      "expected": "work_list",
+      "got": "work_stats",
+      "ok": false
+     },
+     {
+      "key": "period",
+      "expected": "nextWeek",
+      "got": "nextWeek",
+      "ok": true
+     },
+     {
+      "key": "dateField",
+      "expected": "due",
+      "got": "due",
+      "ok": true
+     }
+    ],
+    "allSlotsOk": false,
+    "intentOk": false
+   }
+  },
+  {
+   "id": "n020",
+   "question": "KT 거 기한 넘긴 거 있어?",
+   "current": {
+    "ms": 2019,
+    "output": {
+     "action": "rewrite",
+     "question": "KT에서 기한 넘긴 업무가 있는지 확인해주세요."
+    }
+   },
+   "structured": {
+    "ms": 6167,
+    "output": {
+     "intent": "work_stats",
+     "team": null,
+     "company": null,
+     "assignee": null,
+     "status": "overdue",
+     "period": "overdue",
+     "dateField": "due",
+     "groupBy": null,
+     "approval": null,
+     "workId": null
+    },
+    "slots": [
+     {
+      "key": "intent",
+      "expected": "work_list",
+      "got": "work_stats",
+      "ok": false
+     },
+     {
+      "key": "company",
+      "expected": "KT",
+      "got": null,
+      "ok": false
+     },
+     {
+      "key": "status",
+      "expected": "overdue",
+      "got": "overdue",
+      "ok": true
+     }
+    ],
+    "allSlotsOk": false,
+    "intentOk": false
+   }
+  },
+  {
+   "id": "n018",
+   "question": "카카오 관련 미완료 업무만 추려줘",
+   "current": {
+    "ms": 1928,
+    "output": {
+     "action": "rewrite",
+     "question": "카카오 관련 미완료 업무 조회"
+    }
+   },
+   "structured": {
+    "ms": 6480,
+    "output": {
+     "intent": "work_list",
+     "team": null,
+     "company": "카카오",
+     "assignee": null,
+     "status": "open",
+     "period": "today",
+     "dateField": "due",
+     "groupBy": null,
+     "approval": "pending",
+     "workId": null
+    },
+    "slots": [
+     {
+      "key": "intent",
+      "expected": "work_list",
+      "got": "work_list",
+      "ok": true
+     },
+     {
+      "key": "company",
+      "expected": "카카오",
+      "got": "카카오",
+      "ok": true
+     },
+     {
+      "key": "status",
+      "expected": "open",
+      "got": "open",
+      "ok": true
+     }
+    ],
+    "allSlotsOk": true,
+    "intentOk": true
+   }
+  },
+  {
+   "id": "n023",
+   "question": "솔루션개발1팀 요즘 뭐하고 있어",
+   "current": {
+    "ms": 2005,
+    "output": {
+     "action": "rewrite",
+     "question": "솔루션개발1팀 요즘 뭐하고 있어"
+    }
+   },
+   "structured": {
+    "ms": 5695,
+    "output": {
+     "intent": "work_assignees",
+     "team": "솔루션개발1팀",
+     "company": null,
+     "assignee": null,
+     "status": null,
+     "period": null,
+     "dateField": null,
+     "groupBy": null,
+     "approval": null,
+     "workId": null
+    },
+    "slots": [
+     {
+      "key": "intent",
+      "expected": "work_list",
+      "got": "work_assignees",
+      "ok": false
+     },
+     {
+      "key": "team",
+      "expected": "솔루션개발 1팀",
+      "got": "솔루션개발1팀",
+      "ok": true
+     }
+    ],
+    "allSlotsOk": false,
+    "intentOk": false
+   }
+  },
+  {
+   "id": "n028",
+   "question": "서울지사 영업팀 미완료 업무",
+   "current": {
+    "ms": 2010,
+    "output": {
+     "action": "rewrite",
+     "question": "서울지사 영업팀 미완료 업무"
+    }
+   },
+   "structured": {
+    "ms": 5774,
+    "output": {
+     "intent": "work_list",
+     "team": "기술영업 1팀(서울지사)",
+     "company": "삼성전자",
+     "status": "open",
+     "period": "today",
+     "dateField": "due",
+     "groupBy": "team",
+     "approval": "pending"
+    },
+    "slots": [
+     {
+      "key": "intent",
+      "expected": "work_list",
+      "got": "work_list",
+      "ok": true
+     },
+     {
+      "key": "team",
+      "expected": "기술영업팀(서울지사)",
+      "got": "기술영업 1팀(서울지사)",
+      "ok": false
+     },
+     {
+      "key": "status",
+      "expected": "open",
+      "got": "open",
+      "ok": true
+     }
+    ],
+    "allSlotsOk": false,
+    "intentOk": true
+   }
+  },
+  {
+   "id": "n029",
+   "question": "팀별로 지연 업무 몇 건인지 순서대로",
+   "current": {
+    "ms": 2211,
+    "output": {
+     "action": "rewrite",
+     "question": "팀별로 지연된 업무 몇 건인지 순서대로 조회"
+    }
+   },
+   "structured": {
+    "ms": 6211,
+    "output": {
+     "intent": "work_stats",
+     "team": "기술영업 1팀",
+     "company": null,
+     "assignee": null,
+     "status": "overdue",
+     "period": "today",
+     "dateField": "due",
+     "groupBy": "team",
+     "approval": null,
+     "workId": null
+    },
+    "slots": [
+     {
+      "key": "intent",
+      "expected": "work_stats",
+      "got": "work_stats",
+      "ok": true
+     },
+     {
+      "key": "groupBy",
+      "expected": "team",
+      "got": "team",
+      "ok": true
+     },
+     {
+      "key": "status",
+      "expected": "overdue",
+      "got": "overdue",
+      "ok": true
+     }
+    ],
+    "allSlotsOk": true,
+    "intentOk": true
+   }
+  },
+  {
+   "id": "n040",
+   "question": "인원이 제일 많은 팀은?",
+   "current": {
+    "ms": 2087,
+    "output": {
+     "action": "rewrite",
+     "question": "인원이 가장 많은 팀은?"
+    }
+   },
+   "structured": {
+    "ms": 5023,
+    "output": {
+     "intent": "headcount",
+     "team": null,
+     "company": null,
+     "assignee": null,
+     "status": null,
+     "period": null,
+     "dateField": null,
+     "groupBy": null,
+     "approval": null,
+     "workId": null
+    },
+    "slots": [
+     {
+      "key": "intent",
+      "expected": "headcount",
+      "got": "headcount",
+      "ok": true
+     },
+     {
+      "key": "groupBy",
+      "expected": "team",
+      "got": null,
+      "ok": false
+     }
+    ],
+    "allSlotsOk": false,
+    "intentOk": true
+   }
+  },
+  {
+   "id": "n039",
+   "question": "대표 빼고 전체 인원 몇명이야",
+   "current": {
+    "ms": 1986,
+    "output": {
+     "action": "rewrite",
+     "question": "대표 빼고 전체 인원 몇명이야"
+    }
+   },
+   "structured": {
+    "ms": 4909,
+    "output": {
+     "intent": "headcount",
+     "team": null,
+     "company": null,
+     "assignee": null,
+     "status": null,
+     "period": null,
+     "dateField": null,
+     "groupBy": null,
+     "approval": null,
+     "workId": null
+    },
+    "slots": [
+     {
+      "key": "intent",
+      "expected": "headcount",
+      "got": "headcount",
+      "ok": true
+     },
+     {
+      "key": "team",
+      "expected": null,
+      "got": null,
+      "ok": true
+     }
+    ],
+    "allSlotsOk": true,
+    "intentOk": true
+   }
+  },
+  {
+   "id": "n052",
+   "question": "회의록 아직 초안인 거 몇 개야",
+   "current": {
+    "ms": 1808,
+    "output": {
+     "action": "rewrite",
+     "question": "회의록 아직 초안인 거 몇 개야"
+    }
+   },
+   "structured": {
+    "ms": 2061,
+    "output": {
+     "intent": "meeting_count",
+     "period": "today",
+     "dateField": "overlap"
+    },
+    "slots": [
+     {
+      "key": "intent",
+      "expected": "meeting_count",
+      "got": "meeting_count",
+      "ok": true
+     },
+     {
+      "key": "approval",
+      "expected": "draft",
+      "got": null,
+      "ok": false
+     }
+    ],
+    "allSlotsOk": false,
+    "intentOk": true
+   }
+  },
+  {
+   "id": "n060",
+   "question": "모레 마감 업무 뭐 있지",
+   "current": {
+    "ms": 1634,
+    "output": {
+     "action": "rewrite",
+     "question": "모레 마감 업무 뭐 있지"
+    }
+   },
+   "structured": {
+    "ms": 1666,
+    "output": {
+     "intent": "work_list",
+     "period": "tomorrow"
+    },
+    "slots": [
+     {
+      "key": "intent",
+      "expected": "work_list",
+      "got": "work_list",
+      "ok": true
+     },
+     {
+      "key": "period",
+      "expected": "2026-11-28",
+      "got": "tomorrow",
+      "ok": false
+     },
+     {
+      "key": "dateField",
+      "expected": "due",
+      "got": null,
+      "ok": false
+     }
+    ],
+    "allSlotsOk": false,
+    "intentOk": true
+   }
+  },
+  {
+   "id": "n065",
+   "question": "완료된 거 말고 진행중인 것만 회사 전체",
+   "current": {
+    "ms": 2100,
+    "output": {
+     "action": "rewrite",
+     "question": "회사 전체의 진행 중인 업무"
+    }
+   },
+   "structured": {
+    "ms": 5199,
+    "output": {
+     "intent": "work_stats",
+     "team": null,
+     "company": null,
+     "assignee": null,
+     "status": "progress",
+     "period": "all",
+     "dateField": null,
+     "groupBy": null,
+     "approval": null,
+     "workId": null
+    },
+    "slots": [
+     {
+      "key": "intent",
+      "expected": "work_list",
+      "got": "work_stats",
+      "ok": false
+     },
+     {
+      "key": "status",
+      "expected": "progress",
+      "got": "progress",
+      "ok": true
+     },
+     {
+      "key": "team",
+      "expected": null,
+      "got": null,
+      "ok": true
+     }
+    ],
+    "allSlotsOk": false,
+    "intentOk": false
+   }
+  },
+  {
+   "id": "n019",
+   "question": "셀트리온 일 맡고 있는 사람 누구야",
+   "current": {
+    "ms": 2025,
+    "output": {
+     "action": "rewrite",
+     "question": "셀트리온에서 일하고 있는 사람을 조회합니다."
+    }
+   },
+   "structured": {
+    "ms": 5789,
+    "output": {
+     "intent": "work_assignees",
+     "team": "셀트리온",
+     "company": "셀트리온",
+     "assignee": "null",
+     "status": "open",
+     "period": "today",
+     "dateField": "start",
+     "groupBy": "assignee",
+     "approval": "null"
+    },
+    "slots": [
+     {
+      "key": "intent",
+      "expected": "work_assignees",
+      "got": "work_assignees",
+      "ok": true
+     },
+     {
+      "key": "company",
+      "expected": "셀트리온",
+      "got": "셀트리온",
+      "ok": true
+     }
+    ],
+    "allSlotsOk": true,
+    "intentOk": true
+   }
+  },
+  {
+   "id": "n036",
+   "question": "연구소 인원",
+   "current": {
+    "ms": 1320,
+    "output": {
+     "action": "rewrite",
+     "question": "연구소 인원 정보"
+    }
+   },
+   "structured": {
+    "ms": 5569,
+    "output": {
+     "intent": "org_members",
+     "team": "기업부설연구소",
+     "company": null,
+     "assignee": null,
+     "status": null,
+     "period": null,
+     "dateField": null,
+     "groupBy": null,
+     "approval": null,
+     "workId": null
+    },
+    "slots": [
+     {
+      "key": "intent",
+      "expected": "headcount",
+      "got": "org_members",
+      "ok": false
+     },
+     {
+      "key": "team",
+      "expected": "기업부설연구소",
+      "got": "기업부설연구소",
+      "ok": true
+     }
+    ],
+    "allSlotsOk": false,
+    "intentOk": false
+   }
+  },
+  {
+   "id": "n069",
+   "question": "TSK-10 변경 이력 알려줘",
+   "current": {
+    "ms": 1911,
+    "output": {
+     "action": "rewrite",
+     "question": "변경 이력 조회 TSK-10"
+    }
+   },
+   "structured": {
+    "ms": 5402,
+    "output": {
+     "intent": "history",
+     "team": null,
+     "company": null,
+     "assignee": null,
+     "status": "all",
+     "period": null,
+     "dateField": null,
+     "groupBy": null,
+     "approval": null,
+     "workId": null
+    },
+    "slots": [
+     {
+      "key": "intent",
+      "expected": "history",
+      "got": "history",
+      "ok": true
+     },
+     {
+      "key": "workId",
+      "expected": 10,
+      "got": null,
+      "ok": false
+     }
+    ],
+    "allSlotsOk": false,
+    "intentOk": true
+   }
+  },
+  {
+   "id": "n073",
+   "question": "기술영업1팀 인원이랑 이번주 업무 같이 알려줘",
+   "current": {
+    "ms": 2983,
+    "output": {
+     "action": "rewrite",
+     "question": "기술영업1팀 인원과 이번 주 업무 정보"
+    }
+   },
+   "structured": {
+    "ms": 5639,
+    "output": {
+     "intent": "org_members",
+     "team": "기술영업1팀",
+     "company": null,
+     "status": null,
+     "period": "thisWeek",
+     "dateField": null,
+     "groupBy": null,
+     "approval": null,
+     "workId": null
+    },
+    "slots": [
+     {
+      "key": "intent",
+      "expected": "multi",
+      "got": "org_members",
+      "ok": false
+     },
+     {
+      "key": "team",
+      "expected": "기술영업 1팀",
+      "got": "기술영업1팀",
+      "ok": true
+     }
+    ],
+    "allSlotsOk": false,
+    "intentOk": false
+   }
+  },
+  {
+   "id": "n071",
+   "question": "오늘 마감이랑 밀린 업무 같이 정리해줘",
+   "current": {
+    "ms": 2986,
+    "output": {
+     "action": "rewrite",
+     "question": "오늘 마감이 있는 업무를 정리해줘"
+    }
+   },
+   "structured": {
+    "ms": 4489,
+    "output": {
+     "intent": "work_stats",
+     "team": null,
+     "company": null,
+     "assignee": null,
+     "status": "overdue",
+     "period": "today",
+     "dateField": "due"
+    },
+    "slots": [
+     {
+      "key": "intent",
+      "expected": "multi",
+      "got": "work_stats",
+      "ok": false
+     }
+    ],
+    "allSlotsOk": false,
+    "intentOk": false
+   }
+  },
+  {
+   "id": "n001",
+   "question": "출근했어 오늘 회사 돌아가는 거 좀 요약해줘",
+   "current": {
+    "ms": 2416,
+    "output": {
+     "action": "rewrite",
+     "question": "출근했어 오늘 회사 돌아가는 거 좀 요약해줘"
+    }
+   },
+   "structured": {
+    "ms": 5204,
+    "output": {
+     "intent": "history",
+     "dateField": "dateField",
+     "period": "today",
+     "company": null,
+     "assignee": null,
+     "status": null,
+     "groupBy": null,
+     "approval": null,
+     "workId": null
+    },
+    "slots": [
+     {
+      "key": "intent",
+      "expected": "briefing",
+      "got": "history",
+      "ok": false
+     }
+    ],
+    "allSlotsOk": false,
+    "intentOk": false
+   }
+  },
+  {
+   "id": "n110",
+   "question": "아니 2팀 말한 거야 (직전 질문: 기술영업 1팀 이번주 업무)",
+   "current": {
+    "ms": 2503,
+    "output": {
+     "action": "rewrite",
+     "question": "기술영업 1팀 이번 주 업무"
+    }
+   },
+   "structured": {
+    "ms": 6401,
+    "output": {
+     "intent": "work_list",
+     "team": "기술영업 1팀",
+     "company": null,
+     "assignee": null,
+     "status": "open",
+     "period": "thisWeek",
+     "dateField": null,
+     "groupBy": null,
+     "approval": null,
+     "workId": null
+    },
+    "slots": [
+     {
+      "key": "intent",
+      "expected": "work_list",
+      "got": "work_list",
+      "ok": true
+     },
+     {
+      "key": "team",
+      "expected": "기술영업 2팀",
+      "got": "기술영업 1팀",
+      "ok": false
+     },
+     {
+      "key": "period",
+      "expected": "thisWeek",
+      "got": "thisWeek",
+      "ok": true
+     }
+    ],
+    "allSlotsOk": false,
+    "intentOk": true
+   }
+  }
+ ]
+}

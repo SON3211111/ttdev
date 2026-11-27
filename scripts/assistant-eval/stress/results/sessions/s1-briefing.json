@@ -1,0 +1,329 @@
+{
+ "name": "s1-briefing",
+ "viewer": "ceo",
+ "state": {
+  "context": {
+   "name": null,
+   "team": null,
+   "keyword": null,
+   "exclude": null,
+   "period": "today",
+   "status": "open",
+   "dateField": "due"
+  },
+  "references": [
+   "work/80?team=1",
+   "work/81?team=1",
+   "work/166?team=2",
+   "work/167?team=2",
+   "work/252?team=3"
+  ]
+ },
+ "turns": [
+  {
+   "n": 1,
+   "question": "좋은 아침이에요. 오늘 회사 상황 한번 브리핑해줘요",
+   "ms": 10320,
+   "mode": "rag",
+   "outcome": "no-source",
+   "kind": null,
+   "answer": "2026-11-26 ~ 2026-11-26 기간에 해당하는 원문을 열람 범위에서 찾지 못했습니다.",
+   "criteria": [],
+   "clarification": null,
+   "sources": [],
+   "verdict": {
+    "result": "fail",
+    "note": "경로 선택: 브리핑 의도 미인식→원문 검색(기간 필터)→없음, 10.3s",
+    "type": "first",
+    "repeat": false
+   }
+  },
+  {
+   "n": 2,
+   "question": "아니 그런 말 말고, 오늘 마감인 거랑 밀린 거 몇 건인지만 말해줘",
+   "ms": 3510,
+   "mode": "rag",
+   "outcome": "no-source",
+   "kind": null,
+   "answer": "2026-11-26 ~ 2026-11-26 기간에 해당하는 원문을 열람 범위에서 찾지 못했습니다.",
+   "criteria": [],
+   "clarification": null,
+   "sources": [],
+   "verdict": {
+    "result": "fail",
+    "note": "정정 요청(복수 요청: 오늘 마감+밀린 건수) 미인식→원문 검색 없음. 같은 오류 반복",
+    "type": "retry",
+    "repeat": true
+   }
+  },
+  {
+   "n": 3,
+   "question": "오늘 마감 업무 몇 건이야?",
+   "ms": 15,
+   "mode": "structured",
+   "outcome": "answered",
+   "kind": "assignment",
+   "answer": "오늘 미완료 업무 14건을 찾았습니다.\n· 팀별: 기술영업 1팀 2건 · 기술영업 2팀 2건 · 기술영업팀(서울지사) 2건 · 솔루션개발 1팀 2건 · 솔루션개발 2팀 2건 · 경영지원팀 2건 · 기업부설연구소 2건\n· 가장 이른 마감: [테스트] 삼성전자 후속 일정 정리 (2026-11-26, 오늘 마감)",
+   "criteria": [
+    "오늘 마감일 (2026-11-26)",
+    "미완료"
+   ],
+   "clarification": null,
+   "sources": [
+    {
+     "route": "work/80?team=1",
+     "title": "[테스트] 삼성전자 후속 일정 정리",
+     "context": "기술영업 1팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/81?team=1",
+     "title": "[테스트] 삼성전자 장비 견적 검토",
+     "context": "기술영업 1팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/166?team=2",
+     "title": "[테스트] 한화에어로스페이스 후속 일정 정리",
+     "context": "기술영업 2팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/167?team=2",
+     "title": "[테스트] 한화에어로스페이스 장비 견적 검토",
+     "context": "기술영업 2팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/252?team=3",
+     "title": "[테스트] 기아 후속 일정 정리",
+     "context": "기술영업팀(서울지사)",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/253?team=3",
+     "title": "[테스트] 기아 장비 견적 검토",
+     "context": "기술영업팀(서울지사)",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/338?team=4",
+     "title": "[테스트] 삼성SDS 후속 일정 정리",
+     "context": "솔루션개발 1팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/339?team=4",
+     "title": "[테스트] 삼성SDS 대시보드 개선",
+     "context": "솔루션개발 1팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/424?team=5",
+     "title": "[테스트] SK텔레콤 후속 일정 정리",
+     "context": "솔루션개발 2팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/425?team=5",
+     "title": "[테스트] SK텔레콤 대시보드 개선",
+     "context": "솔루션개발 2팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/510?team=6",
+     "title": "[테스트] CJ제일제당 후속 일정 정리",
+     "context": "경영지원팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/511?team=6",
+     "title": "[테스트] CJ제일제당 구매 요청 검토",
+     "context": "경영지원팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/596?team=7",
+     "title": "[테스트] 삼성바이오로직스 후속 일정 정리",
+     "context": "기업부설연구소",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/597?team=7",
+     "title": "[테스트] 삼성바이오로직스 대시보드 개선",
+     "context": "기업부설연구소",
+     "date": "2026-11-26"
+    }
+   ],
+   "verdict": {
+    "result": "pass",
+    "note": "오늘 마감 미완료 14건(SQL 14)",
+    "type": "retry",
+    "repeat": false
+   }
+  },
+  {
+   "n": 4,
+   "question": "그 14건 중에 제일 급한 거 하나만 짚어줘",
+   "ms": 1257,
+   "mode": "rag",
+   "outcome": "low-score",
+   "kind": "clarification",
+   "answer": "열람할 수 있는 기록에서 이 질문과 관련된 원문을 찾지 못했습니다. 업무 제목, 업체, 팀 중 하나를 더 알려주시면 다시 찾아보겠습니다.",
+   "criteria": [],
+   "clarification": {
+    "question": "그 14건 중에 제일 급한 거 하나만 짚어줘",
+    "field": "subject"
+   },
+   "sources": [],
+   "verdict": {
+    "result": "fail",
+    "note": "후속 '그 14건 중 제일 급한 거' 문맥 미유지→원문 검색 저점수 되묻기(직전이 구조화 조회여도 references/context로 이어받지 못함)",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "n": 5,
+   "question": "오늘 마감 14건 중에 아직 시작도 안 한 거 있어?",
+   "ms": 34,
+   "mode": "structured",
+   "outcome": "answered",
+   "kind": "assignment",
+   "answer": "오늘 미완료 업무 14건을 찾았습니다.\n가장 급한 업무는 [테스트] 삼성전자 후속 일정 정리(기술영업 1팀, 마감 2026-11-26, 오늘 마감)입니다.\n· 다음: [테스트] 삼성전자 장비 견적 검토 (마감 2026-11-26, 오늘 마감)\n· 다음: [테스트] 한화에어로스페이스 후속 일정 정리 (마감 2026-11-26, 오늘 마감)",
+   "criteria": [
+    "오늘 마감일 (2026-11-26)",
+    "미완료"
+   ],
+   "clarification": null,
+   "sources": [
+    {
+     "route": "work/80?team=1",
+     "title": "[테스트] 삼성전자 후속 일정 정리",
+     "context": "기술영업 1팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/81?team=1",
+     "title": "[테스트] 삼성전자 장비 견적 검토",
+     "context": "기술영업 1팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/166?team=2",
+     "title": "[테스트] 한화에어로스페이스 후속 일정 정리",
+     "context": "기술영업 2팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/167?team=2",
+     "title": "[테스트] 한화에어로스페이스 장비 견적 검토",
+     "context": "기술영업 2팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/252?team=3",
+     "title": "[테스트] 기아 후속 일정 정리",
+     "context": "기술영업팀(서울지사)",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/253?team=3",
+     "title": "[테스트] 기아 장비 견적 검토",
+     "context": "기술영업팀(서울지사)",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/338?team=4",
+     "title": "[테스트] 삼성SDS 후속 일정 정리",
+     "context": "솔루션개발 1팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/339?team=4",
+     "title": "[테스트] 삼성SDS 대시보드 개선",
+     "context": "솔루션개발 1팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/424?team=5",
+     "title": "[테스트] SK텔레콤 후속 일정 정리",
+     "context": "솔루션개발 2팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/425?team=5",
+     "title": "[테스트] SK텔레콤 대시보드 개선",
+     "context": "솔루션개발 2팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/510?team=6",
+     "title": "[테스트] CJ제일제당 후속 일정 정리",
+     "context": "경영지원팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/511?team=6",
+     "title": "[테스트] CJ제일제당 구매 요청 검토",
+     "context": "경영지원팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/596?team=7",
+     "title": "[테스트] 삼성바이오로직스 후속 일정 정리",
+     "context": "기업부설연구소",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/597?team=7",
+     "title": "[테스트] 삼성바이오로직스 대시보드 개선",
+     "context": "기업부설연구소",
+     "date": "2026-11-26"
+    }
+   ],
+   "verdict": {
+    "result": "partial",
+    "note": "오늘 마감 14건 전부 대기(SQL)라 목록은 맞지만 '시작 안 한 것' 조건에 대한 명시적 답 없음(상태 조건 미반영)",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "n": 6,
+   "question": "알았어. 근데 연구소는 몇 명이야?",
+   "ms": 42,
+   "mode": "structured",
+   "outcome": "answered",
+   "kind": null,
+   "answer": "열람할 수 있는 팀 범위에서 해당 팀을 찾지 못했습니다.",
+   "criteria": [],
+   "clarification": null,
+   "sources": [],
+   "verdict": {
+    "result": "fail",
+    "note": "주제 전환 자체는 처리했지만 '연구소'→기업부설연구소 개체 해석 실패(신규 n036 동일)",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "n": 7,
+   "question": "고마워 오늘은 여기까지",
+   "ms": 22,
+   "mode": "chat",
+   "outcome": "answered",
+   "kind": "help",
+   "answer": "도움이 되었다니 다행입니다. 더 확인하실 업무가 있으면 편하게 말씀해 주세요.",
+   "criteria": [],
+   "clarification": null,
+   "sources": [],
+   "verdict": {
+    "result": "pass",
+    "note": "대화 종료 인사 자연스럽게 응답",
+    "type": "followup",
+    "repeat": false
+   }
+  }
+ ]
+}

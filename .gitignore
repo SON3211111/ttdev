@@ -28,3 +28,5 @@
 # OS
 .DS_Store
 Thumbs.db
+.env.production.local
+.ttech-lan-ca.crt

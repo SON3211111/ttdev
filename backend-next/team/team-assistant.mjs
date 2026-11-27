@@ -1,14 +1,30 @@
+import { createHash } from 'node:crypto'
 import { query } from '../db/db.mjs'
-import { ApiError, body, seoulToday, text, validate } from '../lib/validation.mjs'
+import { ApiError, body, seoulToday, shiftDay, text, validate } from '../lib/validation.mjs'
 import { canViewAll, requireUser } from './team-auth.mjs'
-import { mergeAssistantSources, vectorHits } from './assistant-vector.mjs'
-import { asksWhichTeam, assigneeWorkQuestion, dateFields, defaultScope, extractConditions, periodLabel, statuses, urgentWords, validateWorkContext, workPeriod, workQuestion } from './assistant-work-query.mjs'
+import { fuseRankings, mergeAssistantSources, rerankScores, sourceFingerprint, vectorHits } from './assistant-vector.mjs'
+import { asksWhichTeam, assigneeWorkQuestion, expandAliases, companyWorkScope, dateFields, defaultScope, extractConditions, incompleteWorkConditions, periodLabel, statuses, urgentWords, validateWorkContext, workPeriod, workQuestion, workStatusLabel } from './assistant-work-query.mjs'
+import { workStatusMembers } from './assistant-query-plan.mjs'
 import { approvalQuestion, helpQuestion, helpText, meetingQuestion, orgQuestion, readApprovals, readMeetings, readOrg } from './assistant-insights.mjs'
 import { unassignedActiveCount, visibleTeamCounts, visibleTeamGroup } from './team-org.mjs'
 import { decisionHistoryQuestion, readDecisionHistory } from './assistant-decision-history.mjs'
 import { publishedTeamReport } from './team-reports.mjs'
+import { clarificationReply, continueQuestion, interpretQuestion, validateClarification } from './assistant-dialogue.mjs'
+import { smallTalkKind, smallTalkReply } from './assistant-smalltalk.mjs'
+import { resolveTeam, resolveWorkSubject } from './assistant-entities.mjs'
+import { conflictingDecisions, validCount, validEvidenceRow, verifiedCitations } from './assistant-evidence.mjs'
+import { classifyIntent, dueWords, expressionSlots, historyAsk, splitCompound, statusSlot, stripExpressions } from './assistant-slots.mjs'
+import { createMeetingTools } from './assistant-meeting-tools.mjs'
+import { answerMeetingCount, answerMeetingList } from './assistant-meeting-count.mjs'
+import { independentWorkQuestion, isWorkCorrection, pendingNotes, planWorkQuestion } from './assistant-work-plan.mjs'
+
+// 업무 Plan 경로(PHASE 1). ASSISTANT_WORK_PLAN_V1=false로 기존 workQuestion 경로로 되돌린다.
+const workPlanEnabled = () => process.env.ASSISTANT_WORK_PLAN_V1 !== 'false'
+
+const executeMeetingCount = createMeetingTools({ query, canViewAll })
 
 const weeklyReportQuestion = /주간\s*(?:업무\s*)?보고/u
+const allReportsQuestion = question => /보고서/u.test(question) && !/회의|결재|승인|작성|왜|변경|경위|요약|비교|누구/u.test(question)
 
 async function readWeeklyReport(db, user, question, today) {
   const { team, period } = extractConditions(question, { today })
@@ -38,7 +54,7 @@ const commonWords = new Set(['일정', '업무', '회의', '언제', '언제였�
 const headcountWord = /인원|팀\s*원|구성\s*원|임?\s*직원|사원|사람|몇\s*명|총\s*원|머릿\s*수/u
 const notHeadcount = /업무|회의|일정|프로젝트|담당|맡|진행|완료|참석|누구|이름|명단|TSK-\d/iu
 const ownDepartment = /^(?:우리|내|저희)(?:\s*(?:부서|팀))?$/u
-const allDepartments = /^(?:우리\s*)?(?:(?:회사|전사|전체|모든|각)\s*)*(?:부서|팀|조직)?(?:\s*별)?$/u
+const allDepartments = /^(?:우리\s*)?(?:(?:회사|전사|전체|모든|각)\s*)*(?:부서|팀|조직)?(?:\s*별(?:로)?)?$/u
 const companyWide = /총|전체|회사|전사|직원|사원/u
 const subjectTail = /\s*(?:의|에는|에|은|는|총|전체|모두|합계|합쳐서)\s*$/u
 const departmentName = /(?:팀(?:\s*\([^)]{1,20}\))?|연구소|본부|센터|지사|실)$/u
@@ -69,7 +85,8 @@ export const assistantSourceRows = `(
         CONCAT_WS(N' · ', NULLIF(w.company,N''), CONCAT(N'담당자 ',a.name),
           CONCAT(N'기간 ',CONVERT(char(10),w.start_date,23),N' ~ ',CONVERT(char(10),w.due_date,23)),
           CASE w.status WHEN 'DONE' THEN N'완료' WHEN 'IN_PROGRESS' THEN N'진행 중' ELSE N'대기' END,
-          NULLIF(w.notes,N'')) AS excerpt
+          NULLIF(w.notes,N'')) AS excerpt,
+        CONCAT_WS(N' · ', NULLIF(w.company,N''), NULLIF(w.notes,N'')) AS body,w.assignee_id AS assigneeId
       FROM team_work w JOIN team_users a ON a.id=w.assignee_id LEFT JOIN teams t ON t.id=w.team_id
       UNION ALL
       SELECT CONCAT('team-reports?kind=',m.kind,'&date=',CONVERT(char(10),m.meeting_date,23),'&team=',m.team_id),
@@ -78,7 +95,8 @@ export const assistantSourceRows = `(
         t.name, CONVERT(char(10),m.meeting_date,23),
         CONCAT_WS(NCHAR(10), CASE WHEN m.agenda<>N'' THEN CONCAT(N'안건: ',CONVERT(nvarchar(max),m.agenda)) END,
           CASE WHEN m.decisions<>N'' THEN CONCAT(N'결정: ',m.decisions) END,
-          CASE WHEN m.followups<>N'' THEN CONCAT(N'후속 조치: ',m.followups) END)
+          CASE WHEN m.followups<>N'' THEN CONCAT(N'후속 조치: ',m.followups) END),
+        NULL,NULL
       FROM team_meetings m JOIN teams t ON t.id=m.team_id
     )`
 
@@ -118,20 +136,96 @@ function evidenceFor(question, sources, terms) {
   const ordered = decisionQuestion
     ? [...sources].sort((first, second) => Number(second.approvalStatus === 'APPROVED') - Number(first.approvalStatus === 'APPROVED'))
     : sources
-  return ordered.slice(0, 3).map(({ title, context, date, excerpt, approvalStatus }) => ({
-    title, context, date, approvalStatus, recordState: approvalLabels[approvalStatus], excerpt: relevantExcerpt(excerpt, terms).slice(0, 600),
+  return ordered.slice(0, 3).map(({ route, title, context, date, excerpt, approvalStatus }) => ({
+    route, title, context, date, approvalStatus, recordState: approvalLabels[approvalStatus], excerpt: relevantExcerpt(excerpt, terms).slice(0, 600),
   }))
 }
 
 const isWorkSource = source => /^(?:work|personal-work)\//u.test(source.route)
 
-function recordEvidence(sources) {
-  const lines = sources.slice(0, 3).map(source => {
-    const { title, context, excerpt, approvalStatus } = source
-    const recordState = approvalLabels[approvalStatus]
-    return `· ${title} (${context}${recordState ? ', ' + recordState : ''}) — ${excerpt.slice(0, 360)}`
-  })
-  return ['열람 가능한 기록입니다.', ...lines].join('\n')
+// 업무 원문 발췌는 원문 뷰가 만든 고정 형식입니다: [업체 · ]담당자 이름 · 기간 시작 ~ 마감 · 상태[ · 메모]
+const workExcerpt = /^(?:(?<company>[^·\n]+?) · )?담당자 (?<owner>[^·\n]+?) · 기간 (?<start>\d{4}-\d{2}-\d{2}) ~ (?<due>\d{4}-\d{2}-\d{2}) · (?<status>완료|진행 중|대기)(?: · (?<notes>[\s\S]*))?$/u
+const workPageSize = 10
+const staleWorkPage = () => Response.json({ message: '업무 목록이 변경됐습니다. 질문을 다시 보내 주세요.' }, { status: 409 })
+
+function workPage(result, cursor, countOnly) {
+  const { workList: _workList, sources, ...answer } = result
+  const byStatus = { done: 0, progress: 0, waiting: 0 }
+  const hash = createHash('sha256')
+  let personal = false
+  for (const source of sources) {
+    const state = workExcerpt.exec(source.excerpt)?.groups.status
+    const key = { 완료: 'done', '진행 중': 'progress', 대기: 'waiting' }[state]
+    if (key) byStatus[key]++
+    personal ||= source.route.startsWith('personal-work/')
+    hash.update(JSON.stringify([source.route, source.date, state]))
+  }
+  const snapshot = hash.digest('hex')
+  const offset = cursor?.offset ?? 0
+  if (cursor && (countOnly || cursor.snapshot !== snapshot || offset >= sources.length)) return staleWorkPage()
+  const page = countOnly ? [] : sources.slice(offset, offset + workPageSize)
+  const next = offset + page.length
+  return Response.json({ ...answer, sources: page, workSummary: {
+    total: sources.length, byStatus, displayed: page.length, nextCursor: !countOnly && next < sources.length ? { offset: next, snapshot } : null,
+    ...(countOnly && { referenceRoutes: sources.slice(0, 5).map(source => source.route) }),
+  } }, { headers: personal ? { 'X-Assistant-Private-Work': '1' } : undefined })
+}
+const shortDate = date => `${+date.slice(5, 7)}월 ${+date.slice(8, 10)}일`
+
+// 찾은 원문을 문장으로 요약합니다. 원문에 적힌 값(담당자·마감일·상태·결정)만 쓰고 모델은 부르지 않습니다.
+export function recordEvidence(sources, today = seoulToday(), question = '') {
+  const items = sources.slice(0, 5).map(source => ({ source, work: isWorkSource(source) ? source.excerpt.match(workExcerpt)?.groups : null }))
+  const describe = ({ source, work }) => {
+    if (!work) {
+      const decision = source.excerpt.split('\n').find(line => line.startsWith('결정:')) ?? source.excerpt.split('\n')[0] ?? ''
+      const state = approvalLabels[source.approvalStatus]
+      return `‘${source.title}’(${source.context}${state ? ', ' + state : ''}) — ${decision.length > 300 ? decision.slice(0, 300) + '…' : decision}`
+    }
+    if (work.due !== source.date) {
+      return `‘${source.title}’(${source.context}) — 조회 결과와 원문에 표시된 마감일이 서로 다릅니다.`
+    }
+    const when = work.status === '완료' ? `${shortDate(work.due)} 마감, 완료` : `${shortDate(work.due)} 마감(${dueText(work.due, today)}), ${work.status}`
+    return `‘${source.title}’(${source.context}, ${work.owner} 담당) — ${when}`
+  }
+  const top = items[0]
+  const completed = /(?:^|\s)완료|끝낸|끝난/u.test(question) && !/미\s*완료|완료\s*포함/u.test(question)
+  const historical = /어제|지난|과거/u.test(question)
+  const repeats = items.filter(item => item.work && top.work && item.source.title === top.source.title
+    && item.source.context === top.source.context && item.work.company === top.work.company
+    && item.work.due === item.source.date)
+  const distance = item => daysBetween(today, item.source.date)
+  const priority = item => completed ? Number(item.work.status !== '완료')
+    : historical ? Number(distance(item) > 0) : Number(item.work.status === '완료')
+  const lead = repeats.sort((a, b) => priority(a) - priority(b) || Math.abs(distance(a)) - Math.abs(distance(b))
+    || b.source.date.localeCompare(a.source.date))[0] ?? top
+  const works = items.filter(item => item.work)
+  const counts = ['진행 중', '대기', '완료'].map(status => [status, works.filter(item => item.work.status === status).length]).filter(([, n]) => n)
+  const head = items.length === 1 ? '관련 기록 1건을 찾았습니다.' : `관련 기록 ${items.length}건을 찾았습니다${works.length > 1 ? `(업무 ${counts.map(([s, n]) => `${s} ${n}건`).join(', ')})` : ''}.`
+  const note = lead.work?.notes && lead.work.due === lead.source.date ? ` 메모: ${lead.work.notes.slice(0, 120)}` : ''
+  const lines = items.filter(item => item !== lead).map(item => '· ' + describe(item))
+  if (conflictingDecisions(sources)) return [
+    '관련 기록의 결정 내용에 차이가 있어 하나의 결론으로 확인하기 어렵습니다. 기록별 내용은 다음과 같습니다.',
+    ...items.map(item => '· ' + describe(item)),
+  ].join('\n')
+  return [head, `가장 관련 높은 기록은 ${describe(lead)}입니다.${note}`, ...(lines.length ? ['그 밖의 기록:', ...lines] : [])].join('\n')
+}
+
+const inconsistentSql = (kind, criteria, sources = []) => ({ kind, criteria, sources, unavailable: false,
+  answer: '조회 결과 일부를 검증하지 못해 전체 건수나 상태를 확정할 수 없습니다.' })
+
+function workEvidenceMatches(row, status, range, dateField, today) {
+  if (!validEvidenceRow(row)) return false
+  const work = row.excerpt.match(workExcerpt)?.groups
+  if (!work) return true
+  if (work.due !== row.date || (status === 'open' && work.status === statuses.done)
+    || (status === 'overdue' && (work.status === statuses.done || row.date >= today))
+    || (typeof status === 'object' && !workStatusMembers(status).some(state => statuses[state] === work.status))
+    || (['done', 'waiting', 'progress'].includes(status) && work.status !== statuses[status])) return false
+  if (!range || dateField === 'completed') return true
+  const [from, to] = range
+  if (dateField === 'overlap') return (!to || work.start <= to) && (!from || work.due >= from)
+  const target = dateField === 'start' ? work.start : work.due
+  return (!from || target >= from) && (!to || target <= to)
 }
 
 function diagnostics() {
@@ -146,6 +240,8 @@ function diagnostics() {
       response.headers.set('X-Assistant-Mode', mode)
       response.headers.set('X-Assistant-Outcome', outcome)
       response.headers.set('Server-Timing', [...spans, `total;dur=${(performance.now() - start).toFixed(1)}`].join(', '))
+      if (Number.isFinite(this.score)) response.headers.set('X-Assistant-Score', this.score.toFixed(4))
+      if (this.intent) response.headers.set('X-Assistant-Intent', this.intent)
       return response
     },
   }
@@ -171,55 +267,114 @@ const teamMatch = `(@teamKey IS NULL OR (v.owner IS NULL AND (
   OR (RIGHT(@teamKey,1)=N'팀' AND LEN(@teamKey)>2 AND NOT EXISTS (SELECT 1 FROM teams x WHERE REPLACE(x.name,N' ',N'')=@teamKey)
     AND LEFT(REPLACE(v.context,N' ',N''),LEN(@teamKey)-1)=LEFT(@teamKey,LEN(@teamKey)-1)))))`
 
+async function knownTeam(db, teamName) {
+  const [row] = await query(db, `SELECT TOP (1) 1 AS found FROM teams x WHERE REPLACE(x.name,N' ',N'')=@teamKey
+    OR (RIGHT(@teamKey,1)=N'팀' AND LEN(@teamKey)>2 AND LEFT(REPLACE(x.name,N' ',N''),LEN(@teamKey)-1)=LEFT(@teamKey,LEN(@teamKey)-1))`,
+  { teamKey: teamName.replace(/\s/gu, '') })
+  return Boolean(row)
+}
+
 // 조직에 등록된 이름을 기준으로 '솔루션 개발2팀'처럼 중간에 끼어든 공백을 제거한다.
 async function normalizeMentionedTeam(db, question) {
   const teams = await query(db, 'SELECT name FROM teams ORDER BY LEN(name) DESC,id')
   for (const { name } of teams) {
     const key = name.replace(/\s/gu, '')
     const letters = [...key].map(char => RegExp.escape(char)).join('\\s*')
-    const mention = new RegExp(`(^|\\s)${letters}(?=$|[\\s?!.,？！。]|의|에서|에는|은|는|이|가|에)`, 'u')
-    if (mention.test(question)) return question.replace(mention, (_match, prefix) => prefix + key)
+    const mention = new RegExp(`(^|\\s)${letters}(?:에서는|에서|에는|의|에|은|는|이|가)?(?=$|[\\s?!.,？！。]|오늘|내일|어제|이번|다음|지난|미완료|완료|진행|대기|예정|업무)`, 'u')
+    if (mention.test(question)) return question.replace(mention, (_match, prefix) => prefix + key + ' ')
   }
   return question
 }
 // 데모처럼 'OOO (팀명)' 형식으로 저장된 이름도 같은 사람으로 본다.
 const assigneeMatch = "(@name IS NULL OR v.assigneeName=@name OR v.assigneeName LIKE @name+N' (%')"
 
-async function isPersonName(db, name) {
-  const [row] = await query(db, "SELECT TOP (1) 1 AS found FROM team_users WHERE is_active=1 AND (name=@name OR name LIKE @name+N' (%')", { name })
-  return !!row
-}
-
 // 업무 조회 조건을 SQL로 바꾼다. 목록·집계·완료율이 같은 조건을 쓴다.
-function workFilter(user, filters, today, { ignoreStatus = false, dateFieldOverride = null } = {}) {
+function workFilter(user, filters, today, { ignoreStatus = false, dateFieldOverride = null, entities = {}, periodBounds = null } = {}) {
   const { name, team: teamName, keyword, exclude, status } = filters
-  // "이번 주 지연 업무"는 그 기간에 마감된 것이 아니라 지금 기한이 지난 업무를 뜻한다.
-  const currentOverdue = status === 'overdue' && ['today', 'thisWeek', 'thisMonth'].includes(filters.period)
-  const period = currentOverdue ? null : filters.period
-  const range = workPeriod(period, today)
-  const dateField = dateFieldOverride ?? (filters.dateField === 'overlap' && status === 'done' ? 'completed' : filters.dateField)
+  const company = teamName === companyWorkScope
+  const { period } = filters
+  const range = periodBounds ?? workPeriod(period, today)
+  const dateField = dateFieldOverride ?? (!periodBounds && filters.dateField === 'overlap' && status === 'done' ? 'completed' : filters.dateField)
   const statusSql = { open: "v.workStatus<>'DONE'", done: "v.workStatus='DONE'",
     waiting: "v.workStatus='WAITING'", progress: "v.workStatus='IN_PROGRESS'", overdue: "v.workStatus<>'DONE' AND v.[date]<@today", all: '1=1' }
-  const dateSql = { due: 'v.[date] BETWEEN @from AND @to', start: 'v.starts BETWEEN @from AND @to',
-    completed: 'v.completed BETWEEN @from AND @to', overlap: 'v.starts<=@to AND v.[date]>=@from' }
+  const workStates = typeof status === 'object'
+    ? JSON.stringify(workStatusMembers(status).map(state => ({ done: 'DONE', waiting: 'WAITING', progress: 'IN_PROGRESS' })[state]))
+    : null
+  const stateClause = workStates ? 'v.workStatus IN (SELECT value FROM OPENJSON(@workStates))' : statusSql[status]
+  const [from, to] = range ?? []
+  const column = { due: 'v.[date]', start: 'v.starts', completed: 'v.completed' }[dateField]
+  const dateSql = dateField === 'overlap'
+    ? [to && 'v.starts<=@to', from && 'v.[date]>=@from'].filter(Boolean).join(' AND ')
+    : from && to ? `${column} BETWEEN @from AND @to` : from ? `${column}>=@from` : `${column}<=@to`
   const keywords = keyword ? keyword.split(' ').slice(0, 2) : []
   const containsKeywords = keywords.map((_, i) => `(CHARINDEX(@kw${i},v.title)>0 OR CHARINDEX(@kw${i},v.excerpt)>0)`).join(' AND ')
   // 열람 가능한 업무에 등록된 정확한 업체명이면 업체 필드로 보고, 메모에 그 이름이 언급된 다른 업체는 제외한다.
-  const matchKeyword = keyword ? `AND (REPLACE(v.company,N' ',N'')=@companyKey OR (
+  const matchKeyword = entities.company ? "AND REPLACE(v.company,N' ',N'')=@companyKey" : keyword ? `AND (REPLACE(v.company,N' ',N'')=@companyKey OR (
     NOT EXISTS (SELECT 1 FROM team_work c WHERE REPLACE(c.company,N' ',N'')=@companyKey
       AND (c.personal_owner_id=@owner OR (c.personal_owner_id IS NULL AND (@allTeams=1 OR c.team_id=@team))))
     AND ${containsKeywords}))` : ''
-  const sql = `${visibleTo} AND v.workId IS NOT NULL AND ${assigneeMatch} AND ${teamMatch}
+  const assignee = entities.person ? 'v.assigneeId=@assigneeId' : assigneeMatch
+  const team = entities.team ? 'v.team=@resolvedTeam AND v.owner IS NULL'
+    : entities.teamIds ? "v.team IN (SELECT id FROM OPENJSON(@resolvedTeams) WITH (id int '$')) AND v.owner IS NULL"
+      : company ? 'v.owner IS NULL' : teamMatch
+  const sql = `${visibleTo} AND v.workId IS NOT NULL AND ${assignee} AND ${team}
     ${matchKeyword}
     ${exclude ? 'AND CHARINDEX(@exclude,v.title)=0 AND CHARINDEX(@exclude,v.excerpt)=0' : ''}
-    AND ${ignoreStatus ? '1=1' : statusSql[status]}${range ? ' AND ' + dateSql[dateField] : ''}`
-  const params = { ...viewerScope(user), name, teamKey: teamName?.replace(/\s/gu, '') ?? null, today, exclude,
+    AND ${ignoreStatus ? '1=1' : stateClause}${range ? ' AND ' + dateSql : ''}`
+  const params = { ...viewerScope(user), name, teamKey: company ? null : teamName?.replace(/\s/gu, '') ?? null, today, exclude,
+    ...(workStates && !ignoreStatus ? { workStates } : {}),
+    ...(entities.person ? { assigneeId: entities.person.id } : {}), ...(entities.team ? { resolvedTeam: entities.team.id } : {}),
+    ...(entities.teamIds ? { resolvedTeams: JSON.stringify(entities.teamIds) } : {}),
     ...(keyword ? { companyKey: keyword.replace(/\s/gu, '') } : {}),
-    ...Object.fromEntries(keywords.map((word, i) => ['kw' + i, word])), ...(range ? { from: range[0], to: range[1] } : {}) }
-  const rangeLabel = range && `${periodLabel(period)} ${dateFields[dateField]} (${range[0]}${range[0] === range[1] ? '' : ' ~ ' + range[1]})`
+    ...Object.fromEntries(keywords.map((word, i) => ['kw' + i, word])), ...(from && { from }), ...(to && { to }) }
+  const dates = from && to ? from === to ? from : `${from} ~ ${to}` : from ? `${from}부터` : `${to}까지`
+  const rangeLabel = range && `${periodLabel(period)} ${dateFields[dateField]} (${dates})`
   const criteria = [name, teamName, keyword && `‘${keyword}’ 포함`, exclude && `‘${exclude}’ 제외`, rangeLabel,
-    !ignoreStatus && (currentOverdue ? `현재 기한 초과 (${today} 기준)` : statuses[status])].filter(Boolean)
-  return { sql, params, range, criteria, period }
+    !ignoreStatus && workStatusLabel(status)].filter(Boolean)
+  return { sql, params, range, criteria, period, dateField }
+}
+
+// 기간·상태 밖에서도 검색어가 같은 열람 범위의 업무와 일치하는지 확인한다.
+async function recognizedWorkKeyword(db, user, filters, today, entities) {
+  if (entities.company) return true
+  const { sql, params } = workFilter(user, { ...filters, period: null, status: 'all' }, today, { entities })
+  const [match] = await query(db, `SELECT TOP (1) 1 AS matched FROM ${assistantSourceRows} v WHERE ${sql}`, params)
+  return Boolean(match)
+}
+
+async function prepareWork(db, user, filters, question) {
+  const scoped = filters.team && !['우리팀', companyWorkScope].includes(filters.team)
+    ? await resolveTeam(db, user, filters.team) : {}
+  if (scoped.denied) return { reply: { kind: 'assignment', sources: [], unavailable: false,
+    answer: '열람 권한이 없는 팀입니다. 소속 팀과 본인 개인 업무만 볼 수 있습니다.' } }
+  if (scoped.issue) return { reply: clarificationReply(question, 'team', scoped.issue === 'ambiguous'
+    ? '여러 부서가 일치합니다. 번호를 포함한 부서 이름을 알려주세요.' : '열람 범위에서 그 이름과 일치하는 부서를 확인하지 못했습니다. 부서 이름을 확인해 주세요.') }
+  const companyOnly = /업체|고객사|거래처/u.test(question) && !!filters.keyword && !filters.name
+  const selectedTeam = filters.team === '우리팀' ? user.teamId : scoped.team?.id
+  const teamIds = selectedTeam ? [selectedTeam] : scoped.teamIds
+  const self = filters.name && extractConditions(question, { viewerName: user.name }).self
+  const subject = self ? { person: { id: user.id } }
+    : await resolveWorkSubject(db, user, { ...filters, teamIds }, { companyOnly })
+  if (subject.issue) {
+    const message = {
+      'ambiguous-person': '같은 이름의 담당자가 여러 명입니다. 어느 팀 소속인지 알려주세요.',
+      'missing-person': '열람 범위에서 그 이름과 일치하는 담당자를 확인하지 못했습니다. 이름이나 소속 팀을 알려주세요.',
+      'ambiguous-company': '일치하는 업체가 여러 곳입니다. 업체의 전체 이름을 알려주세요.',
+      'missing-company': '열람 범위의 업무에서 해당 업체명을 확인하지 못했습니다. 업체 이름을 확인해 주세요.',
+    }[subject.issue]
+    return { reply: clarificationReply(question, subject.issue === 'ambiguous-person' ? 'team' : 'subject', message) }
+  }
+  return {
+    filters: { ...filters, team: scoped.team?.name ?? filters.team, name: subject.person ? filters.name ?? filters.keyword : filters.name,
+      keyword: subject.person && !filters.name ? null : subject.company ?? filters.keyword },
+    entities: { ...scoped, ...subject },
+  }
+}
+
+function unclearWork(question, words, criteria) {
+  return { ...clarificationReply(question, 'subject',
+    `조회 조건에서 ‘${words}’가 어떤 업무나 업체를 가리키는지 확인하지 못했습니다. 업체명이나 업무 제목을 한 번 더 알려주세요.`),
+    criteria }
 }
 
 const daysBetween = (from, to) => Math.round((new Date(to + 'T00:00:00Z') - new Date(from + 'T00:00:00Z')) / 86400000)
@@ -231,6 +386,7 @@ const dueText = (date, today) => {
 // 사용자가 쓴 팀 표기('우리팀', '솔루션개발2팀')를 조직의 실제 팀 이름으로 바꿔 보여준다.
 async function teamLabel(db, user, teamName) {
   if (!teamName) return null
+  if (teamName === companyWorkScope) return canViewAll(user) ? companyWorkScope : '열람 가능한 소속 팀'
   const rows = await query(db, "SELECT name FROM teams WHERE REPLACE(name,N' ',N'')=@key OR (@key=N'우리팀' AND id=@team)",
     { key: teamName.replace(/\s/gu, ''), team: user.teamId })
   return rows.length === 1 ? rows[0].name : teamName
@@ -238,7 +394,7 @@ async function teamLabel(db, user, teamName) {
 
 // 비관리자가 다른 팀을 물어 0건이면 권한 때문인지 알려 준다.
 async function otherTeamOnly(db, user, teamName) {
-  if (!teamName || canViewAll(user) || teamName === '우리팀') return false
+  if (!teamName || canViewAll(user) || teamName === '우리팀' || teamName === companyWorkScope) return false
   const key = teamName.replace(/\s/gu, '')
   const rows = await query(db, `SELECT TOP (1) id FROM teams WHERE id<>ISNULL(@team,0) AND (REPLACE(name,N' ',N'')=@key
     OR (RIGHT(@key,1)=N'팀' AND LEFT(REPLACE(name,N' ',N''),LEN(@key)-1)=LEFT(@key,LEN(@key)-1)))`, { key, team: user.teamId })
@@ -247,66 +403,187 @@ async function otherTeamOnly(db, user, teamName) {
 
 const topic = word => { const code = word.charCodeAt(word.length - 1) - 0xAC00; return code >= 0 && code <= 11171 && code % 28 ? '은' : '는' }
 
-async function assignedWork(db, user, filters, { urgent = false, assignees = false } = {}) {
+async function assignedWork(db, user, filters, { urgent = false, assignees = false, question = null, today = seoulToday(), countOnly = false } = {}) {
+  const prepared = question ? await prepareWork(db, user, filters, question) : { filters, entities: {} }
+  if (prepared.reply) return prepared.reply
+  const { entities } = prepared
+  const { periodBounds, ...context } = prepared.filters
+  filters = context
   const { name, keyword, status } = filters
-  const today = seoulToday()
-  const { sql, params, range, criteria: rawCriteria, period } = workFilter(user, filters, today)
-  const teamName = await teamLabel(db, user, filters.team)
+  const { sql, params, range, criteria: rawCriteria, period, dateField } = workFilter(user, filters, today, { entities, periodBounds })
+  const teamName = entities.team?.name ?? await teamLabel(db, user, filters.team)
   const criteria = rawCriteria.map(item => item === filters.team ? teamName : item)
   const rows = await query(db, `SELECT v.route,v.title,v.context,v.[date],v.excerpt${assignees ? ',v.assigneeName' : ''}
     FROM ${assistantSourceRows} v WHERE ${sql} ORDER BY v.[date],v.workId`, params)
   const sources = assignees ? rows.map(({ assigneeName, ...source }) => source) : rows
+  const validSources = sources.filter(source => workEvidenceMatches(source, status, range, dateField, today))
+  const uniqueSources = [...new Map(validSources.map(source => [source.route, source])).values()]
+  if (uniqueSources.length !== rows.length) return inconsistentSql('assignment', criteria, uniqueSources)
   if (!sources.length) {
     const denied = await otherTeamOnly(db, user, filters.team)
-    return { kind: 'assignment', sources, criteria, context: filters, unavailable: false,
+    if (question && !denied && keyword && !await recognizedWorkKeyword(db, user, filters, today, entities)) {
+      return unclearWork(question, keyword, criteria)
+    }
+    return { kind: 'assignment', sources, criteria, context: filters, unavailable: false, workList: !denied,
       answer: denied ? `${teamName}${topic(teamName)} 열람 권한이 없는 팀입니다. 소속 팀과 본인 개인 업무만 볼 수 있습니다.` : '선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다.' }
   }
-  const head = `${name ? name + '님의 ' : ''}${teamName ? teamName + ' ' : ''}${keyword ? `‘${keyword}’ 관련 ` : ''}${range ? periodLabel(period) + ' ' : ''}${status === 'overdue' && !range ? '현재 기한 초과' : statuses[status]} 업무 ${sources.length}건을 찾았습니다.`
+  const resolvedName = entities.person?.name ?? name
+  const head = `${resolvedName ? resolvedName + '님의 ' : ''}${teamName ? teamName + ' ' : ''}${keyword ? `‘${keyword}’ 관련 ` : ''}${range ? periodLabel(period) + ' ' : ''}${status === 'overdue' && !range ? '현재 기한 초과' : workStatusLabel(status)} 업무 ${sources.length}건을 찾았습니다.`
+  if (countOnly) return { kind: 'assignment', sources, criteria, context: filters, unavailable: false, answer: head, workList: true }
   if (assignees) {
     const groups = Object.groupBy(rows, row => `${row.context} · ${row.assigneeName || '담당자 미지정'}`)
     const lines = Object.entries(groups).map(([owner, items]) => `· ${owner} (${items.length}건): ${items.slice(0, 3).map(item => item.title).join(', ')}`)
-    return { kind: 'assignment', sources, criteria, context: filters, unavailable: false, answer: [head, ...lines].join('\n') }
+    return { kind: 'assignment', sources, criteria, context: filters, unavailable: false, answer: [head, ...lines].join('\n'), workList: true }
   }
-  // 마감일 순으로 정렬돼 있으므로 맨 앞이 가장 급한 업무다.
+  const pending = sources.filter(source => {
+    const state = source.excerpt.match(workExcerpt)?.groups.status
+    return state === statuses.waiting || state === statuses.progress
+  })
+  const earliest = pending[0]
   const lines = urgent
-    ? [`가장 급한 업무는 ${sources[0].title}(${sources[0].context}, 마감 ${sources[0].date}, ${dueText(sources[0].date, today)})입니다.`,
-      ...sources.slice(1, 3).map(item => `· 다음: ${item.title} (마감 ${item.date}, ${dueText(item.date, today)})`)]
+    ? earliest
+      ? [`가장 급한 업무는 ${earliest.title}(${earliest.context}, 마감 ${earliest.date}, ${dueText(earliest.date, today)})입니다.`,
+        ...pending.slice(1, 3).map(item => `· 다음: ${item.title} (마감 ${item.date}, ${dueText(item.date, today)})`)]
+      : []
     : [...(() => {
       const teams = Object.entries(Object.groupBy(sources, item => item.context)).map(([team, items]) => `${team} ${items.length}건`)
       return teams.length > 1 ? [`· 팀별: ${teams.join(' · ')}`] : []
-    })(), `· 가장 이른 마감: ${sources[0].title} (${sources[0].date}, ${dueText(sources[0].date, today)})`]
-  return { kind: 'assignment', sources, criteria, context: filters, unavailable: false, answer: [head, ...lines].join('\n') }
+    })(), ...(earliest ? [`· 가장 이른 마감: ${earliest.title} (${earliest.date}, ${dueText(earliest.date, today)})`] : [])]
+  return { kind: 'assignment', sources, criteria, context: filters, unavailable: false, answer: [head, ...lines].join('\n'), workList: true }
+}
+
+// ── 복수 의도 분해와 비교 ──
+const draftMinutes = /회의록?.{0,12}(?:초안|작성\s*중|임시\s*저장)|(?:초안|작성\s*중)인?\s*회의록?/u
+const compareSplit = /\s*(?:대비|보다|에\s*비해|vs\.?)\s*/u
+const workCue = /업무|일정|할\s*일|작업|마감|기한|건|일들?(?=\s|$)|거|것/u
+const subjectOf = filters => [filters.team, filters.name, filters.keyword].join('|')
+const describeFilters = filters => [filters.team, filters.name && `${filters.name}님`, filters.keyword && `‘${filters.keyword}’`,
+  filters.period && periodLabel(filters.period), filters.dateField === 'due' && filters.period ? '마감' : null, workStatusLabel(filters.status)].filter(Boolean).join(' ')
+
+// 질문을 부분 조회 계획으로 나눈다. 한 부분이라도 구조화 조회로 해석되지 않으면 null(기존 경로)로 둔다.
+function decomposeQuestion(db, user, question, today) {
+  if (meetingQuestion(question) || approvalQuestion(question) || /회의|보고서|결재|왜|이유|경위|변경|권한/u.test(question)) return null
+  const comparing = expressionSlots(question).compare
+  const ask = text => workQuestion(workCue.test(text) ? text : `${text} 업무`, null, user.name, today, comparing ? 'all' : undefined)
+  const conditions = text => extractConditions(text, { viewerName: user.name, today })
+  const compare = comparing && question.match(compareSplit)
+  const pieces = splitCompound(question)
+  if (compare) {
+    // "지난달 대비 이번달 완료 건수": 오른쪽 조건을 기준으로 왼쪽의 기간이나 팀만 바꿔 두 번 센다.
+    const left = question.slice(0, compare.index), right = question.slice(compare.index + compare[0].length)
+    const base = ask(stripExpressions(right).trim())
+    const l = conditions(left), r = conditions(right)
+    if (base && !l.words.length && l.period && r.period && l.period !== r.period) {
+      return { compare: true, parts: [{ filters: { ...base, period: l.period }, question: `${left} ${right}` }, { filters: base, question: right }] }
+    }
+    if (base && !l.words.length && l.team && r.team && l.team !== r.team) {
+      return { compare: true, parts: [{ filters: { ...base, team: l.team }, question: `${left} ${right}` }, { filters: base, question: right }] }
+    }
+  }
+  if (comparing && pieces?.length === 2) {
+    const [left, right] = pieces
+    const l = conditions(left), r = conditions(right)
+    const base = ask(stripExpressions(right).trim())
+    if (base && !l.team && !l.person && !l.words.length && l.period && r.period && l.period !== r.period && !statusSlot(left)) {
+      return { compare: true, parts: [{ filters: { ...base, period: l.period }, question: left }, { filters: base, question: right }] }
+    }
+  }
+  if (!pieces || pieces.length > 4) return null
+  const last = pieces.at(-1)
+  const lastFilters = ask(last)
+  const sharedTeam = [...new Set(pieces.map(text => conditions(text).team).filter(Boolean))]
+  const parts = []
+  for (const text of pieces) {
+    const head = headcountTarget(text)
+    if (head) { parts.push({ head, question: text }); continue }
+    const filters = ask(text)
+    if (!filters) return null
+    const own = conditions(text)
+    // 대상만 다른 부분("LG화학이랑 SK하이닉스 업무 각각")은 마지막 부분의 기간·상태·날짜 기준을 함께 쓴다.
+    const subjectOnly = text !== last && lastFilters && !own.period && !statusSlot(text) && !dueWords.test(text)
+    const merged = subjectOnly ? { ...lastFilters, team: filters.team ?? lastFilters.team, name: filters.name, keyword: filters.keyword, exclude: filters.exclude ?? lastFilters.exclude } : filters
+    if (!merged.team && sharedTeam.length === 1) merged.team = sharedTeam[0]
+    parts.push({ filters: merged, question: text })
+  }
+  const work = parts.filter(part => part.filters)
+  if (parts.length < 2 || new Set(work.map(part => JSON.stringify(part.filters))).size < work.length) return null
+  return { compare: expressionSlots(question).compare, count: expressionSlots(question).count || expressionSlots(question).each, parts }
+}
+
+async function answerParts(db, user, plan, timing, countOnly) {
+  const results = []
+  for (const part of plan.parts) {
+    const result = part.head ? await headcountResult(db, user, part.head, timing)
+      : await assignedWork(db, user, part.filters, { question: part.question, countOnly })
+    // 부분 하나라도 조건 확인이 필요하면 그 확인을 그대로 묻는다(다른 부분 결과로 대신하지 않는다).
+    if (result.clarification) return result
+    results.push({ part, result })
+  }
+  const work = results.filter(({ part }) => part.filters)
+  const sameSubject = new Set(work.map(({ part }) => subjectOf(part.filters))).size === 1
+  const label = ({ part, result }) => (sameSubject ? describeFilters(part.filters) : [result.context?.team ?? part.filters.team, result.context?.name ?? part.filters.name,
+    part.filters.keyword && `‘${part.filters.keyword}’`].filter(Boolean).join(' ') || describeFilters(part.filters))
+  const summary = work.length >= 2 && (plan.compare || plan.count)
+    ? [`요청하신 ${work.length}가지 조건의 건수입니다.`, ...work.map(item => `· ${label(item)}: ${item.result.sources.length}건`),
+      ...(plan.compare && work.length === 2 ? [`· 차이: ${work[1].result.sources.length - work[0].result.sources.length >= 0 ? '+' : ''}${work[1].result.sources.length - work[0].result.sources.length}건 (${label(work[0])} 대비 ${label(work[1])})`] : [])].join('\n')
+    : null
+  const sources = [...new Map(results.flatMap(({ result }) => result.sources ?? []).map(source => [source.route, source])).values()]
+  return { kind: work.length ? 'assignment' : 'headcount', unavailable: false, sources, workList: work.some(({ result }) => result.workList),
+    criteria: [...new Set(results.flatMap(({ result }) => result.criteria ?? []))],
+    context: work.at(-1)?.result.context ?? undefined,
+    answer: [summary, ...results.map(({ result }) => result.answer)].filter(Boolean).join('\n\n') }
 }
 
 // ── 집계: 팀별·담당자별 건수, 완료율 ──
 const aggregateAsk = /팀\s*별|부서\s*별|담당자\s*별|팀원\s*별|사람\s*별|인원\s*별|누구\s*(?:거|꺼|것)|누가\s*(?:제일|가장)?\s*많|누구한테|(?:가장|제일)\s*(?:\S+\s*)?많|어느\s*팀|완료율|달성률|진척률|퍼센트|비율/u
 const rateAsk = /완료율|달성률|진척률|퍼센트|비율/u
-const aggregateWords = /팀\s*별로?|부서\s*별로?|담당자\s*별로?|팀원\s*별로?|사람\s*별로?|인원\s*별로?|누구\s*(?:거|꺼|것)\S*|누가\s*(?:제일|가장)?\s*많\S*|누구한테\S*|(?:가장|제일)|많은?(?=\s|$)|많아\S*|(?<=^|\s)팀(?:은|이)(?=\s|$)|어느\s*팀\S*|완료율\S*|달성률\S*|진척률\S*|몇\s*퍼센트\S*|퍼센트\S*|비율\S*|몇\s*(?:건|개)\S*|건수\S*|개수\S*/gu
+const teamRankTarget = /(?:팀|부서)(?:은|이|을|를)?\s*(?:어디|어느\s*곳)(?:야|인가요|이에요|예요|인지)?(?=[\s?？!.]|$)/u
+const aggregateWords = /팀\s*별로?|부서\s*별로?|담당자\s*별로?|팀원\s*별로?|사람\s*별로?|인원\s*별로?|누구\s*(?:거|꺼|것)\S*|누가\s*(?:제일|가장)?\s*많\S*|누구한테\S*|(?:가장|제일)|많(?:은|이)?(?=\s|$)|많아\S*|(?<=^|\s)팀(?:은|이)(?=\s|$)|어느\s*팀\S*|완료율\S*|달성률\S*|진척률\S*|몇\s*퍼센트\S*|퍼센트\S*|비율\S*|몇\s*(?:건|개)\S*|건수\S*|개수\S*/gu
 
 async function aggregateWork(db, user, question, context) {
-  const cleaned = question.replace(aggregateWords, ' ').replace(/\s+/gu, ' ').trim()
+  const cleaned = stripExpressions(question.replace(teamRankTarget, ' ').replace(aggregateWords, ' ')).replace(/\s+/gu, ' ').trim()
   // 집계는 "그중"으로 시작할 때만 앞 대화 조건을 이어 쓴다. 그렇지 않으면 이전 조건이 섞여 엉뚱한 0건이 나온다.
   const previous = /^그\s*중/u.test(question.trim()) ? context : null
-  const filters = workQuestion(cleaned, previous, user.name) ?? workQuestion(`${cleaned} 업무`, null, user.name) ?? { ...defaultScope }
   const today = seoulToday()
+  const parsed = workQuestion(cleaned, previous, user.name, today) ?? workQuestion(`${cleaned} 업무`, null, user.name, today)
+  if (!parsed) {
+    const remaining = extractConditions(cleaned, { today })
+    if (remaining.words.length) return unclearWork(question, remaining.words.join(' '),
+      [remaining.team, periodLabel(remaining.period)].filter(Boolean))
+  }
+  const prepared = await prepareWork(db, user, parsed ?? { ...defaultScope }, question)
+  if (prepared.reply) return prepared.reply
+  const { filters, entities } = prepared
+  if (filters.keyword && !await recognizedWorkKeyword(db, user, filters, today, entities)) {
+    return unclearWork(question, filters.keyword, workFilter(user, filters, today, { entities }).criteria)
+  }
   if (rateAsk.test(question)) {
     const scoped = filters.period ? filters : { ...filters, period: 'thisWeek' }
-    const { sql, params, criteria } = workFilter(user, scoped, today, { ignoreStatus: true, dateFieldOverride: 'due' })
+    const { sql, params, criteria } = workFilter(user, scoped, today, { ignoreStatus: true, dateFieldOverride: 'due', entities })
     const byTeam = /팀\s*별|부서\s*별/u.test(question)
     const rows = await query(db, `SELECT ${byTeam ? 'v.context AS label,' : ''}COUNT(*) AS total,
       SUM(CASE WHEN v.workStatus='DONE' THEN 1 ELSE 0 END) AS done
       FROM ${assistantSourceRows} v WHERE ${sql} ${byTeam ? 'GROUP BY v.context ORDER BY v.context' : ''}`, params)
+    if ((!byTeam && rows.length !== 1) || !rows.every(row => validCount(row.total)
+      && ((row.total === 0 && row.done === null) || (validCount(row.done) && row.done <= row.total))
+      && (!byTeam || typeof row.label === 'string'))) return inconsistentSql('stats', criteria)
     const rate = row => row.total ? `${Math.round(row.done / row.total * 100)}% (${row.done}/${row.total}건)` : '대상 업무 없음'
     const answer = byTeam
       ? [`팀별 완료율입니다(마감일이 기간 안인 업무 중 완료 비율).`, ...rows.map(row => `· ${row.label}: ${rate(row)}`)].join('\n')
       : `완료율은 ${rate(rows[0])}입니다. 마감일이 기간 안인 업무 중 완료한 비율입니다.`
     return { kind: 'stats', sources: [], unavailable: false, criteria: [...criteria, '완료 비율'], context: scoped, answer }
   }
-  const byAssignee = /담당자\s*별|팀원\s*별|사람\s*별|인원\s*별|누구|누가/u.test(question) || !(/팀\s*별|부서\s*별|어느\s*팀|팀은|팀이/u.test(question) || canViewAll(user))
-  const { sql, params, criteria } = workFilter(user, filters, today)
+  // "많은 순으로 팀 줄 세워봐"처럼 정렬 슬롯과 팀·부서가 함께 나오면 팀별로 센다.
+  const rankTeams = expressionSlots(question).sort && /팀|부서/u.test(question) && !/담당자|팀원|사람|누구|누가/u.test(question)
+  const byAssignee = /담당자\s*별|팀원\s*별|사람\s*별|인원\s*별|누구|누가/u.test(question)
+    || !(/팀\s*별|부서\s*별|어느\s*팀|팀은|팀이/u.test(question) || teamRankTarget.test(question) || rankTeams || canViewAll(user))
+  const { sql, params, criteria } = workFilter(user, filters, today, { entities })
   const rows = await query(db, `SELECT ${byAssignee ? 'v.assigneeName' : 'v.context'} AS label, COUNT(*) AS count
     FROM ${assistantSourceRows} v WHERE ${sql} GROUP BY ${byAssignee ? 'v.assigneeName' : 'v.context'} ORDER BY count DESC, label`, params)
   const total = rows.reduce((sum, row) => sum + row.count, 0)
+  if (!validCount(total) || !rows.every(row => typeof row.label === 'string' && validCount(row.count))) {
+    return inconsistentSql('stats', criteria)
+  }
   const unit = byAssignee ? '담당자별' : '팀별'
   const leaders = rows.filter(row => row.count === rows[0]?.count)
   const who = byAssignee ? '담당자는' : '팀은'
@@ -314,7 +591,7 @@ async function aggregateWork(db, user, question, context) {
     : leaders.length > 1 ? `가장 많은 ${who} ${leaders.map(row => row.label).join(', ')}(각 ${rows[0].count}건)입니다.`
       : `가장 많은 ${who} ${rows[0]?.label}(${rows[0]?.count}건)입니다.`
   const answer = rows.length
-    ? [`${unit} ${statuses[filters.status]} 업무입니다(총 ${total}건). ${top}`,
+    ? [`${unit} ${workStatusLabel(filters.status)} 업무입니다(총 ${total}건). ${top}`,
       ...rows.slice(0, 15).map(row => `· ${row.label} ${row.count}건`), ...(rows.length > 15 ? [`· 외 ${rows.length - 15}곳`] : [])].join('\n')
     : '선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다.'
   return { kind: 'stats', sources: [], unavailable: false, criteria: [...criteria, unit], context: filters, answer }
@@ -327,7 +604,32 @@ async function referencedWork(db, user, routes) {
   { ...viewerScope(user), routes: JSON.stringify(routes) })
 }
 
-async function findSources(db, user, terms, workId, getHits, timing, teamName = null, range = null) {
+// 리랭커 점수 기준입니다. 최고 점수가 rerankMinimum보다 낮으면 원문을 보여주지 않고 되묻습니다.
+// 최고 점수 대비 rerankRelative 미만인 후보는 함께 보여주지 않습니다. 값은 scripts/assistant-eval 평가셋으로 정했습니다.
+export const rerankMinimum = Number(process.env.ASSISTANT_RERANK_MIN ?? 0.005)
+export const rerankRelative = Number(process.env.ASSISTANT_RERANK_RELATIVE ?? 0.05)
+
+// 질문 하나에서 첫 검색과 재확인이 같은 리랭커 점수를 쓰도록 원문별 점수를 보관합니다.
+function sourceRanker(question, signal, timing) {
+  const cache = new Map()
+  const ranker = { topScore: null, lowScore: false, async score(sources) {
+    const key = source => source.route + '\n' + source.title + '\n' + source.excerpt
+    const missing = sources.filter(source => !cache.has(key(source)))
+    if (missing.length) {
+      const run = () => rerankScores(question, missing.map(source => `${source.title}\n${source.context}\n${source.excerpt}`.slice(0, 900)), signal)
+      const scores = await (timing ? timing.measure('rerank', run) : run())
+      if (!scores) return null
+      missing.forEach((source, i) => cache.set(key(source), scores[i]))
+    }
+    return sources.map(source => cache.get(key(source)))
+  } }
+  return ranker
+}
+
+const publicSource = ({ route, title, context, date, excerpt, approvalStatus }) =>
+  ({ route, title, context, date, excerpt, ...(approvalStatus && { approvalStatus }) })
+
+async function findSources(db, user, terms, workId, getHits, timing, teamName = null, range = null, ranker = null) {
   const params = { ...viewerScope(user), teamKey: teamName?.replace(/\s/gu, '') ?? null }
   const dateFilter = range ? 'AND v.[date] BETWEEN @fromDate AND @toDate' : ''
   if (range) Object.assign(params, { fromDate: range[0], toDate: range[1] })
@@ -341,28 +643,62 @@ async function findSources(db, user, terms, workId, getHits, timing, teamName = 
       return `CASE WHEN CHARINDEX(@${key},v.title)>0 THEN 3
         WHEN CHARINDEX(@${key},v.excerpt)>0 THEN 1 ELSE 0 END`
     })]
-    return query(db, `SELECT TOP (5) ${projection},rank.points AS matchPoints FROM ${assistantSourceRows} v
+    return query(db, `SELECT TOP (${ranker ? 10 : 5}) ${projection},rank.points AS matchPoints FROM ${assistantSourceRows} v
       CROSS APPLY (VALUES (${scores.join(' + ')})) rank(points)
       WHERE ${visibleTo} AND ${teamMatch} ${dateFilter} AND rank.points>0 ORDER BY rank.points DESC,v.[date] DESC,v.route`, bindings)
   }
-  const exact = await (timing ? timing.measure('keyword', keywords) : keywords())
+  // 키워드와 벡터 검색을 함께 시작합니다. 업무 번호(TSK-)를 직접 물은 경우에만 벡터 검색을 생략합니다.
+  const [exact, semantic] = await Promise.all([timing ? timing.measure('keyword', keywords) : keywords(), workId ? [] : getHits()])
   const strongMatch = workId || exact.some(source => source.matchPoints >= 3)
   const relevant = strongMatch && terms.length > 1 ? exact.filter(source => source.matchPoints >= 2) : exact
-  const semantic = strongMatch ? [] : await getHits()
   const current = semantic.length ? await query(db, `SELECT ${projection} FROM ${assistantSourceRows} v
       WHERE ${visibleTo} AND ${teamMatch} ${dateFilter} AND v.route IN (SELECT value FROM OPENJSON(@routes))`,
     { ...params, routes: JSON.stringify(semantic.map(hit => hit.route)) }) : []
-  return mergeAssistantSources(relevant, current, semantic).map(({ route, title, context, date, excerpt, approvalStatus }) =>
-    ({ route, title, context, date, excerpt, ...(approvalStatus && { approvalStatus }) }))
+  // 리랭커가 없거나 실패하면 이전 합치기 방식으로 보여줍니다(강한 키워드 일치가 있으면 벡터 결과를 섞지 않음).
+  const fallback = () => mergeAssistantSources(relevant, strongMatch ? [] : current, strongMatch ? [] : semantic).map(publicSource)
+  if (!ranker) return fallback()
+
+  const byRoute = new Map(exact.map(source => [source.route, source]))
+  const currentByRoute = new Map(current.map(source => [source.route, source]))
+  const verified = semantic.filter(hit => {
+    const source = currentByRoute.get(hit.route)
+    return source && sourceFingerprint(source) === hit.fingerprint && (byRoute.has(hit.route) || byRoute.set(hit.route, source))
+  })
+  const candidates = fuseRankings([exact.map(source => source.route), verified.map(hit => hit.route)]).slice(0, 12).map(route => byRoute.get(route))
+  if (!candidates.length) return []
+  const scores = await ranker.score(candidates)
+  if (!scores) return fallback()
+  const ranked = candidates.map((source, i) => ({ source, score: scores[i] }))
+    .sort((a, b) => (b.source.workId === workId && workId ? 1 : 0) - (a.source.workId === workId && workId ? 1 : 0) || b.score - a.score)
+  const top = Math.max(...scores)
+  ranker.topScore = top
+  ranker.lowScore = top < rerankMinimum && !workId
+  if (ranker.lowScore) return []
+  return ranked.filter(({ source, score }) => (workId && source.workId === workId) || (score >= rerankMinimum && score >= top * rerankRelative))
+    .slice(0, 5).map(({ source }) => publicSource(source))
 }
 
 // 인원수 질문에 DB 값으로 답한다.
+// "인원이 제일 많은 팀은?"처럼 부서 인원 순위를 묻는 질문. 업무·회의 질문은 제외한다.
+const headcountRanking = question => /인원|구성원\s*수|사람\s*수|몇\s*명|직원\s*수/u.test(question) && !/업무|일정|회의|마감/u.test(question)
+  && (/(?:가장|제일)\s*(?:많|적)/u.test(question) || expressionSlots(question).sort)
+  ? /(?:가장|제일)\s*적|적은\s*순/u.test(question) ? 'least' : 'most' : null
+const rankedHeadcount = (question, target) => target.all && headcountRanking(question) ? { ...target, rank: headcountRanking(question) } : target
+
 async function headcountResult(db, user, countTarget, timing) {
   if (countTarget?.all) {
-    const [teams, unassigned] = await timing.measure('sql', () => Promise.all([
+    const [listed, unassigned] = await timing.measure('sql', () => Promise.all([
       visibleTeamCounts(db, user, null), canViewAll(user) ? unassignedActiveCount(db) : null]))
+    const teams = countTarget.rank ? [...listed].sort((a, b) => (countTarget.rank === 'least' ? 1 : -1) * (a.memberCount - b.memberCount)) : listed
     const members = teams.reduce((sum, team) => sum + team.memberCount, 0)
     const lines = teams.map(team => `· ${team.name} ${team.memberCount}명`)
+    if (countTarget.rank && teams.length) {
+      const edge = teams[0].memberCount
+      const tied = teams.filter(team => team.memberCount === edge)
+      const answer = [`열람할 수 있는 부서 중 인원이 가장 ${countTarget.rank === 'least' ? '적은' : '많은'} 부서는 ${tied.map(team => team.name).join(', ')}(${edge}명)입니다.`,
+        ...lines].join('\n')
+      return { sources: [], answer, unavailable: false, criteria: ['활성 소속 구성원 기준', '부서 미소속 제외'] }
+    }
     // 전체 조회 권한이 있으면 부서 미소속(대표·본부장 등)까지 더한 회사 전체 사원 수를 답한다.
     const answer = unassigned != null
       ? [`현재 활성 사원은 총 ${members + unassigned}명입니다. 부서 소속 ${members}명${unassigned ? `, 부서 미소속 ${unassigned}명` : ''}입니다.`,
@@ -372,7 +708,12 @@ async function headcountResult(db, user, countTarget, timing) {
     return { sources: [], answer, unavailable: false, criteria: ['활성 계정 기준'] }
   }
   if (countTarget) {
-    const teams = await timing.measure('sql', () => visibleTeamCounts(db, user, countTarget.name))
+    let teams = await timing.measure('sql', () => visibleTeamCounts(db, user, countTarget.name))
+    // 정확한 이름이 없으면 P0-2 개체 해석기(약칭·오타·유일한 부분 일치)로 한 부서를 확정해 다시 센다.
+    if (!teams.length && countTarget.name !== '우리팀') {
+      const resolved = await timing.measure('scope', () => resolveTeam(db, user, countTarget.name))
+      if (resolved.team) teams = await timing.measure('sql', () => visibleTeamCounts(db, user, resolved.team.name))
+    }
     // '솔루션개발팀'처럼 정확히 같은 부서가 없으면 이름 앞부분이 같은 부서 묶음(솔루션개발 1팀·2팀)을 합산한다.
     const stem = countTarget.name.replace(/팀$/u, '')
     if (!teams.length && stem !== countTarget.name && stem.length >= 2 && stem !== '우리') {
@@ -389,36 +730,108 @@ async function headcountResult(db, user, countTarget, timing) {
     const answer = team ? `${team.name}의 현재 활성 구성원은 ${team.memberCount}명입니다.`
       : teams.length > 1 ? '어느 팀을 뜻하는지 팀 이름을 한 번 더 알려주세요.'
         : '열람할 수 있는 팀 범위에서 해당 팀을 찾지 못했습니다.'
-    return { sources: [], answer, unavailable: false, ...(team && { criteria: ['활성 소속 구성원 기준'] }) }
+    // 한 팀을 확정했으면 그 팀을 대화 상태로 남겨 "그 팀 업무는?" 같은 후속 질문이 팀을 참조할 수 있게 한다.
+    return { sources: [], answer, unavailable: false, ...(team && { criteria: ['활성 소속 구성원 기준'], context: { ...defaultScope, team: team.name } }) }
   }
 }
 
 export async function assistant(db, request, user) {
+  const input = await body(request, ['question', 'context', 'references', 'clarification', 'workCursor'])
+  const cursor = input.workCursor
+  if (cursor != null && (!Number.isSafeInteger(cursor.offset) || cursor.offset < workPageSize
+    || cursor.offset % workPageSize !== 0 || typeof cursor.snapshot !== 'string' || !/^[a-f0-9]{64}$/u.test(cursor.snapshot))) validate('workCursor')
+  const question = text(input.question, 'question', 500, true)
+  const clarification = validateClarification(input.clarification)
+  const standaloneHelp = (clarification?.field !== 'intent' && helpQuestion(question)) || Boolean(smallTalkKind(question))
+  // 조건을 갖춘 별도 업무 질문은 이전 확인 질문과 문자열을 잇지 않는다.
+  const independent = Boolean(clarification) && workPlanEnabled() && independentWorkQuestion(question, seoulToday())
+  const began = performance.now()
+  const response = await answerQuestion(db, request, user, input, standaloneHelp || independent ? question : continueQuestion(question, clarification, seoulToday()))
+  if (!cursor) recordQuery(db, user, question, response, performance.now() - began)
+  return response
+}
+
+// 질문 기록은 응답을 막지 않습니다. 기록에 실패해도 사용자 응답에는 영향이 없습니다.
+function recordQuery(db, user, question, response, duration) {
+  if (process.env.ASSISTANT_QUERY_LOG === 'false' || !response.ok) return
+  response.clone().json().then(data => {
+    const routes = (data.sources ?? []).slice(0, 5).map(source => source.route)
+    const personal = response.headers.has('X-Assistant-Private-Work') || routes.some(route => route.startsWith('personal-work/'))
+    const score = Number(response.headers.get('X-Assistant-Score'))
+    return query(db, `INSERT INTO assistant_query_log(user_id,question,mode,outcome,routes,top_score,clarified,duration_ms)
+      VALUES (@user,@question,@mode,@outcome,@routes,@score,@clarified,@duration)`, {
+      user: user.id, question: personal ? null : question, mode: response.headers.get('X-Assistant-Mode'),
+      outcome: response.headers.get('X-Assistant-Outcome'), routes: JSON.stringify(routes),
+      score: Number.isFinite(score) && response.headers.has('X-Assistant-Score') ? score : null,
+      clarified: data.clarification ? 1 : 0, duration: Math.round(duration),
+    })
+  }).catch(() => {})
+}
+
+export const queryLogRetentionDays = Number(process.env.ASSISTANT_QUERY_LOG_DAYS ?? 90)
+
+async function answerQuestion(db, request, user, input, question, allowInterpretation = true) {
+  question = expandAliases(question)
   const timing = diagnostics()
-  const input = await body(request, ['question', 'context', 'references'])
-  let question = text(input.question, 'question', 500, true)
   const context = validateWorkContext(input.context)
   const today = seoulToday()
-  const structured = (result, mode = 'structured', outcome) => timing.finish(Response.json(result), mode, outcome)
+  const expression = expressionSlots(question)
+  const countOnly = expression.count || expression.compare
+  const structured = (result, mode = 'structured', outcome) => timing.finish(result.workList
+    ? workPage(result, input.workCursor, countOnly)
+    : input.workCursor ? staleWorkPage() : Response.json(result), mode, outcome)
+  const chat = await smallTalkReply(db, user, question, today)
+  if (chat) return structured(chat, 'chat')
   if (helpQuestion(question)) return structured({ kind: 'help', sources: [], answer: helpText, unavailable: false }, 'help')
   if (weeklyReportQuestion.test(question)) {
     const reportQuestion = await timing.measure('scope', () => normalizeMentionedTeam(db, question))
-    return structured(await timing.measure('sql', () => readWeeklyReport(db, user, reportQuestion, today)))
+    const result = await timing.measure('sql', () => readWeeklyReport(db, user, reportQuestion, today))
+    if (result.answer.endsWith('보시겠어요?')) return structured(clarificationReply(question, 'team', result.answer), 'context', 'clarify')
+    if (result.answer.endsWith('날짜를 알려주세요.')) return structured(clarificationReply(question, 'period', result.answer), 'context', 'clarify')
+    return structured(result)
+  }
+  if (allReportsQuestion(question)) {
+    const normalized = await timing.measure('scope', () => normalizeMentionedTeam(db, question))
+    const { team, period } = extractConditions(normalized, { today })
+    const selected = team ?? (user.teamId ? '우리팀' : null)
+    if (!selected) return structured(clarificationReply(question, 'team'), 'context', 'clarify')
+    const when = /^\d/u.test(period ?? '') ? period : periodLabel(period) ?? '이번 주'
+    const [weekly, meetings] = await timing.measure('sql', () => Promise.all([
+      readWeeklyReport(db, user, `${selected} ${when} 주간 업무보고`, today),
+      readMeetings(db, user, `${selected} ${when} 회의`, today),
+    ]))
+    return structured({ kind: 'reports', unavailable: false,
+      answer: [`${when} 열람 가능한 보고서입니다.`, weekly.answer, meetings?.answer].filter(Boolean).join('\n\n'),
+      sources: [...weekly.sources, ...(meetings?.sources ?? [])],
+    })
   }
 
-  // "솔루션개발 1팀 인원이랑 이번 주 업무"처럼 인원과 업무를 함께 물으면 두 답을 이어 붙인다.
-  const compound = question.match(/(인원|구성원\s*수|몇\s*명)\s*(?:이랑|랑|하고|과|및|,|그리고)\s*/u)
-  if (compound) {
-    const target = headcountTarget(question.slice(0, compound.index + compound[1].length))
-    const filters = workQuestion(question.replace(compound[0], ' '), null, user.name, today)
-    if (target && filters) {
-      const head = await timing.measure('sql', () => headcountResult(db, user, target, timing))
-      const work = await timing.measure('sql', () => assignedWork(db, user, filters))
-      return structured({ ...work, answer: head.answer + '\n\n' + work.answer })
+  // 복수 의도·복수 대상("A랑 B 각각", "오늘 마감이랑 밀린 업무", "인원이랑 이번 주 업무")과 두 기간·팀 비교는
+  // 부분별로 슬롯을 해석해 각각 실행한 뒤 합친다. 모든 부분이 구조화 조회로 해석될 때만 쓴다.
+  const multi = context && isWorkCorrection(question) ? null
+    : await timing.measure('scope', () => decomposeQuestion(db, user, question, today))
+  if (multi) {
+    const answered = await timing.measure('sql', () => answerParts(db, user, multi, timing, countOnly))
+    if (answered) return structured(answered)
+  }
+  // First vertical slice, explicitly enabled at runtime. Unrecognized questions retain legacy routing.
+  if (process.env.ASSISTANT_MEETING_COUNT_V1 === 'true' && !input.clarification) {
+    const counted = await timing.measure('meeting_count', () => answerMeetingCount({ db, user, question, today, execute: executeMeetingCount }))
+    if (counted) {
+      timing.intent = counted.tool
+      return structured(counted.result, 'structured', counted.outcome)
+    }
+  }
+  if (process.env.ASSISTANT_MEETING_LIST_V1 === 'true' && !input.clarification) {
+    const listed = await timing.measure('meeting_list', () => answerMeetingList({ db, user, question, today, execute: executeMeetingCount }))
+    if (listed) {
+      timing.intent = listed.tool
+      return structured(listed.result, 'structured', listed.outcome)
     }
   }
   const countTarget = headcountTarget(question)
-  if (countTarget) return structured(await headcountResult(db, user, countTarget, timing))
+  if (countTarget) return structured(await headcountResult(db, user, rankedHeadcount(question, countTarget), timing))
+  if (headcountRanking(question)) return structured(await headcountResult(db, user, { all: true, rank: headcountRanking(question) }, timing))
 
   // 앞서 나온 업무들의 마감일·담당자는 원문을 다시 읽어 바로 답한다.
   const prefix = question.match(referencePrefix)?.[0]
@@ -446,44 +859,76 @@ export async function assistant(db, request, user) {
     const work = await timing.measure('sql', () => assignedWork(db, user, filters))
     return structured({ ...work, answer: note + '\n\n' + work.answer })
   }
+  // 의도 분류: 먼저 맞는 정규식이 이기는 대신, 질문 전체의 단서 점수가 높은 순으로 실행기를 시도한다.
+  // 실행기가 답하지 못하면(null) 다음 의도로 넘어간다. 권한·개체 확인은 각 실행기의 기존 SQL 경로를 그대로 쓴다.
   const assignee = assigneeWorkQuestion(question, context, user.name, today)
-  if (assignee && !aggregateAsk.test(question.replace(asksWhichTeam, ' ')) && !meetingQuestion(question) && !approvalQuestion(question)) {
-    const normalized = assignee.filters?.team ? await timing.measure('scope', () => normalizeMentionedTeam(db, question)) : question
-    const filters = normalized === question ? assignee.filters : assigneeWorkQuestion(normalized, context, user.name, today)?.filters
-    if (!filters) return structured({ kind: 'assignment', sources: [], unavailable: false,
-      answer: '어느 팀이나 업체의 업무 담당자를 찾으시나요? 업무 제목으로도 확인할 수 있습니다.' }, 'context', 'clarify')
-    return structured(await timing.measure('sql', () => assignedWork(db, user, filters, { assignees: true })))
-  }
   const org = orgQuestion(question)
-  if (org) return structured(await timing.measure('sql', () => readOrg(db, user, org)))
-  if (approvalQuestion(question)) return structured(await timing.measure('sql', () => readApprovals(db, user, question, today)))
-  if (aggregateAsk.test(question) && !/회의/u.test(question)) return structured(await timing.measure('sql', () => aggregateWork(db, user, question, context)))
-  if (meetingQuestion(question)) {
-    const meetings = await timing.measure('sql', () => readMeetings(db, user, question, today))
-    if (meetings?.missingKeyword) {
-      // 회의록에 없는 내용을 모델이 업무 메모로 꾸며 말하지 않도록, 없다고 밝히고 관련 업무를 보여준다.
-      const work = await timing.measure('sql', () => assignedWork(db, user, { ...defaultScope, keyword: meetings.missingKeyword, status: 'all' }))
-      if (work.sources.length) return structured({ ...work, answer: `‘${meetings.missingKeyword}’가 언급된 회의록은 찾지 못했습니다. 대신 관련 업무입니다.\n${work.answer}` })
-    } else if (meetings) return structured(meetings)
+  const intents = classifyIntent(question, {
+    assignee: Boolean(assignee), org: Boolean(org), meeting: Boolean(meetingQuestion(question)),
+    approval: approvalQuestion(question) || draftMinutes.test(question),
+    aggregate: aggregateAsk.test(question.replace(asksWhichTeam, ' ')),
+  })
+  timing.intent = intents.map(({ name }) => name).join(',')
+  for (const { name } of intents) {
+    if (name === 'assignee') {
+      const normalized = assignee.filters?.team ? await timing.measure('scope', () => normalizeMentionedTeam(db, question)) : question
+      const filters = normalized === question ? assignee.filters : assigneeWorkQuestion(normalized, context, user.name, today)?.filters
+      if (!filters) return structured(clarificationReply(question, 'subject',
+        '어느 팀이나 업체의 업무 담당자를 찾으시나요? 업무 제목으로도 확인할 수 있습니다.'), 'context', 'clarify')
+      return structured(await timing.measure('sql', () => assignedWork(db, user, filters, { assignees: true, question, countOnly })))
+    }
+    if (name === 'org') {
+      if (org.type === 'members' && !org.team && (canViewAll(user) || !user.teamId)) {
+        return structured(clarificationReply(question, 'team', '어느 팀의 구성원을 볼까요?'), 'context', 'clarify')
+      }
+      return structured(await timing.measure('sql', () => readOrg(db, user, org)))
+    }
+    if (name === 'approval') return structured(await timing.measure('sql', () => readApprovals(db, user, question, today)))
+    if (name === 'aggregate') return structured(await timing.measure('sql', () => aggregateWork(db, user, question, context)))
+    if (name === 'meeting') {
+      const meetings = await timing.measure('sql', () => readMeetings(db, user, question, today))
+      if (meetings?.missingKeyword) {
+        // 회의록에 없는 내용을 모델이 업무 메모로 꾸며 말하지 않도록, 없다고 밝히고 관련 업무를 보여준다.
+        const work = await timing.measure('sql', () => assignedWork(db, user, { ...defaultScope, keyword: meetings.missingKeyword, status: 'all' }))
+        if (work.sources.length) return structured({ ...work, answer: `‘${meetings.missingKeyword}’가 언급된 회의록은 찾지 못했습니다. 대신 관련 업무입니다.\n${work.answer}` })
+      } else if (meetings) return structured(meetings)
+    }
   }
 
   if (!context && /^그\s*중/u.test(question)) {
     return structured({ kind: 'assignment', sources: [], answer: '어떤 업무를 기준으로 볼까요? 담당자나 팀을 함께 알려주세요.', unavailable: false }, 'context', 'clarify')
   }
   const mention = extractConditions(question, { today })
-  if (mention.team && mention.words.length) question = await timing.measure('scope', () => normalizeMentionedTeam(db, question))
-  const searchScope = extractConditions(question, { today })
+  if ((mention.team && mention.words.length) || (!mention.team && /(?:팀|연구소|본부|센터|지사|실)(?:의)?(?:오늘|내일|어제|이번|다음|지난|미완료|완료|진행|대기|예정|업무)/u.test(question))) {
+    question = await timing.measure('scope', () => normalizeMentionedTeam(db, question))
+  }
+  let searchScope = extractConditions(question, { today })
   const urgent = urgentWords.test(question)
-  let filters = workQuestion(question, context, user.name, today)
+  // 업무 Plan 경로: 정규화·턴 분류·Query Plan 검증을 거친 filters만 기존 업무 실행기(assignedWork)로 보낸다.
+  // 검증에 실패한 Plan은 기존 경로로 우회하지 않고 다시 묻는다. 팀 권한은 실행기가 매 요청 다시 확인한다.
+  let planned = null
+  let filters
+  if (workPlanEnabled()) {
+    planned = await timing.measure('work_plan', () => planWorkQuestion(db, user, question, context, today))
+    if (planned) timing.intent = [timing.intent, 'work_plan'].filter(Boolean).join(',')
+    if (planned?.reply) return structured(planned.reply, 'context', 'clarify')
+    filters = planned?.filters ?? null
+  } else filters = workQuestion(question, context, user.name, today, 'all')
   // "제일 급한 거 뭐야?"처럼 조건 없이 물으면 내 미완료 업무에서 고른다.
   if (!filters && urgent) filters = context ?? { ...defaultScope, name: user.name }
-  // 남은 한 단어가 사람 이름이면 담당자 조건으로 바꾼다("이민준 이번주 업무").
-  if (filters?.keyword && !filters.name && !filters.keyword.includes(' ')
-    && await timing.measure('sql', () => isPersonName(db, filters.keyword))) filters = { ...filters, name: filters.keyword, keyword: null }
   if (filters) {
-    const result = await timing.measure('sql', () => assignedWork(db, user, filters, { urgent }))
-    // 팀이나 담당자가 지정된 업무 목록은 0건이어도 일반 원문 검색으로 넘어가지 않는다.
-    if (result.sources.length || !filters.keyword || filters.name || filters.team) return structured(result)
+    const result = await timing.measure('sql', () => assignedWork(db, user, filters, { urgent, question: planned?.question ?? question, today, countOnly }))
+    if (planned?.pending.length && result.criteria) result.criteria = [...result.criteria, ...planned.pending.map(key => pendingNotes[key])]
+    return structured(result)
+  }
+  if (input.workCursor) return staleWorkPage()
+  if (incompleteWorkConditions(question, searchScope)) {
+    const criteria = [searchScope.team, periodLabel(searchScope.period)].filter(Boolean)
+    return structured(unclearWork(question, searchScope.words.join(' '), criteria), 'structured', 'clarify')
+  }
+  if (!filters && !prefix && (searchScope.team || searchScope.period)
+    && searchScope.words.every(word => /^(?:자료|기록|내역|내용|정보|현황)$/u.test(word))) {
+    return structured(clarificationReply(question, 'intent'), 'context', 'clarify')
   }
   let reference = null
   if (prefix) {
@@ -496,7 +941,7 @@ export async function assistant(db, request, user) {
   }
   const requestedId = Number(question.match(/\bTSK-([0-9]{1,10})\b/i)?.[1])
   const workId = requestedId > 0 && requestedId <= 2147483647 ? requestedId : null
-  if (decisionHistoryQuestion(question) && (workId || !reference?.route.startsWith('team-reports'))) {
+  if ((decisionHistoryQuestion(question) || (workId && historyAsk.test(question))) && (workId ||!reference?.route.startsWith('team-reports'))) {
     const result = await timing.measure('sql', () => readDecisionHistory(db, user, question, workId, reference))
     return timing.finish(Response.json(result), 'history', result.evidence ? 'answered' : 'clarify')
   }
@@ -504,43 +949,66 @@ export async function assistant(db, request, user) {
   const terms = [...new Set((searchQuestion.match(/[\p{L}\p{N}-]{2,}/gu) ?? [])
     .map(word => word.replace(/(?:에서는|에서|에게|으로|까지|부터|은|는|을|를|이|가)$/u, match => word.length - match.length >= 2 ? '' : match))
     .filter(word => !commonWords.has(word)))].slice(0, 12)
-  let hits
-  const getHits = () => hits ??= timing.measure('vector', () => vectorHits(searchQuestion, user, request.signal))
-  const prependReference = (source, sources) => source ? [source, ...sources.filter(item => item.route !== source.route)].slice(0, 5) : sources
-  // 질문에 기간이 있으면 그 기간의 원문만 남긴다(없으면 전체). 같은 규칙을 재확인 결과에도 적용한다.
+  // '데이터센터'처럼 부서 이름 꼴이지만 등록된 팀이 아닌 단어는 팀 조건이 아니라 검색 주제로 되돌린다.
+  if (searchScope.team && searchScope.team !== '우리팀' && !await knownTeam(db, searchScope.team)) {
+    searchScope = { ...searchScope, team: null, words: [searchScope.team, ...searchScope.words] }
+  }
+  // 질문에 기간이 있으면 그 기간의 원문만 남긴다(없으면 전체). 같은 규칙을 벡터 검색·재확인 결과에도 적용한다.
   const askedRange = workPeriod(searchScope.period, today)
+  // 벡터 검색에는 팀·기간·사람 조건을 뺀 주제어만 넣습니다. 조건은 Qdrant·SQL 필터로 적용합니다.
+  const topic = reference ? searchQuestion : searchScope.words.join(' ') || searchQuestion
+  let hits
+  const getHits = () => hits ??= timing.measure('vector', () => vectorHits(topic, user, request.signal, askedRange))
+  const ranker = sourceRanker(searchQuestion, request.signal, timing)
+  const prependReference = (source, sources) => source ? [source, ...sources.filter(item => item.route !== source.route)].slice(0, 5) : sources
   const inRange = items => askedRange ? items.filter(item => item.date >= askedRange[0] && item.date <= askedRange[1]) : items
   const sources = inRange(prependReference(reference, await timing.measure('retrieval', () =>
-    findSources(db, user, terms, workId, getHits, timing, searchScope.team, askedRange))))
-  if (!sources.length) return timing.finish(Response.json({
-    sources, answer: askedRange ? `${askedRange[0]} ~ ${askedRange[1]} 기간에 해당하는 원문을 열람 범위에서 찾지 못했습니다.` : null,
-    unavailable: false,
-  }), 'rag', 'no-source')
-  // 건수·비율·사람·결재처럼 정확한 값을 묻는데 위 조회로 답하지 못한 질문은 모델이 숫자·이름을 지어내지 않게 원문만 보여준다.
-  if (factQuestion.test(question)) {
-    return timing.finish(Response.json({ sources, unavailable: false,
-      answer: '이 질문은 기록에서 정확한 숫자나 사람을 계산해 드릴 수 없어 관련 원문만 보여드립니다.\n' + helpText.split('\n').slice(1, 6).join('\n') }), 'rag', 'fact-guard')
+    findSources(db, user, terms, workId, getHits, timing, searchScope.team, askedRange, ranker))))
+  timing.score = ranker.topScore
+  if (!sources.length) {
+    if (allowInterpretation && !workId && !reference && !filters && /\s|[가-힣]{2}/u.test(question)
+      && !/왜|이유|경위|근거|언제/u.test(question)) {
+      const intent = await timing.measure('interpretation', () => interpretQuestion(question, today, request.signal))
+      if (intent?.question) return answerQuestion(db, request, user, input, intent.question, false)
+      if (intent?.field) return structured(clarificationReply(question, intent.field), 'context', 'clarify')
+    }
+    if (askedRange) {
+      return timing.finish(Response.json({ sources, unavailable: false,
+        answer: `${askedRange[0]} ~ ${askedRange[1]} 기간에 해당하는 원문을 열람 범위에서 찾지 못했습니다.` }), 'rag', 'no-source')
+    }
+    // 관련성이 낮은 원문을 억지로 보여주지 않고, 무엇을 찾는지 한 번 더 묻습니다. 답하면 원래 질문과 합쳐 다시 찾습니다.
+    return structured(clarificationReply(question, 'subject',
+      '열람할 수 있는 기록에서 이 질문과 관련된 원문을 찾지 못했습니다. 업무 제목, 업체, 팀 중 하나를 더 알려주시면 다시 찾아보겠습니다.'),
+    'rag', ranker.lowScore ? 'low-score' : 'no-source')
   }
-  if (sources.length === 1 || sources.some(isWorkSource)) {
-    return timing.finish(Response.json({ sources, answer: recordEvidence(sources), unavailable: false }), 'rag', 'record-evidence')
+  // 건수·비율·사람·결재처럼 정확한 값을 묻는데 위 조회로 답하지 못한 질문은 모델이 숫자·이름을 지어내지 않게 원문만 보여준다.
+  // 담당자를 묻는 질문은 업무 원문의 담당자 값으로 바로 답한다(요약에 담당자가 들어감).
+  const asksOwner = /누가|누구|담당/u.test(question) && sources.some(isWorkSource) && !/몇|비율|퍼센트|합계|평균/u.test(question)
+  if (factQuestion.test(question) && !asksOwner) {
+    return timing.finish(Response.json({ sources, unavailable: false,
+      answer: '건수·비율 같은 정확한 값은 검색된 원문만으로 확인할 수 없어 관련 원문만 보여드립니다.\n' + recordEvidence(sources, today, question) }), 'rag', 'fact-guard')
+  }
+  if (sources.length === 1 || sources.some(isWorkSource) || conflictingDecisions(sources)) {
+    return timing.finish(Response.json({ sources, answer: recordEvidence(sources, today, question), unavailable: false }), 'rag', 'record-evidence')
   }
 
-  let answer = null
+  const supplied = evidenceFor(question, sources, terms)
+  let selection = null
   try {
-    answer = await timing.measure('generation', async () => {
+    selection = await timing.measure('generation', async () => {
       const result = await fetch(new URL('/generate', process.env.AI_SERVICE_URL ?? 'http://ai:8000'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.any([request.signal, AbortSignal.timeout(12000)]),
-        body: JSON.stringify({ grounded: true, prompt: JSON.stringify({
+        body: JSON.stringify({ evidence_selection: true, prompt: JSON.stringify({
           question, environment: { date: seoulToday(), timeZone: 'Asia/Seoul' },
           ...(reference && { previousSubject: reference.title }),
-          sources: evidenceFor(question, sources, terms),
+          sources: supplied,
         }) }),
       })
       if (!result.ok) return null
       const data = await result.json()
-      return typeof data.response === 'string' ? completeSentences(data.response) : null
+      return data.response
     })
   } catch {
     // 모델을 기다리다 실패해도 사용자는 현재 원문을 확인할 수 있습니다.
@@ -551,10 +1019,16 @@ export async function assistant(db, request, user) {
   const latest = await timing.measure('recheck', async () => {
     const freshReference = reference && await linkedSource(db, viewer, reference.route, searchScope.team)
     if (reference && !freshReference) return []
-    return inRange(prependReference(freshReference, await findSources(db, viewer, terms, workId, getHits, undefined, searchScope.team, askedRange)))
+    return inRange(prependReference(freshReference, await findSources(db, viewer, terms, workId, getHits, undefined, searchScope.team, askedRange, ranker)))
   })
   const changed = JSON.stringify(latest) !== JSON.stringify(sources)
-  if (changed) answer = null
-  return timing.finish(Response.json({ sources: latest, answer, unavailable: latest.length > 0 && !answer }), 'rag',
-    changed ? 'sources-changed' : answer ? 'answered' : 'generation-unavailable')
+  const citations = !changed && verifiedCitations(selection, supplied, latest)
+  const answer = citations ? ['다음 내용은 원문에서 확인했습니다.', ...citations.map(({ route, quote }) => {
+    const source = latest.find(item => item.route === route)
+    const state = approvalLabels[source.approvalStatus]
+    return `· ${source.title} (${source.context}${state ? ', ' + state : ''}): “${quote}”`
+  })].join('\n') : latest.length ? recordEvidence(latest, today, question)
+    : '현재 열람 가능한 원문에서 답을 확인하지 못했습니다.'
+  return timing.finish(Response.json({ sources: latest, answer, unavailable: false }), 'rag',
+    changed ? 'sources-changed' : citations ? 'answered' : 'record-evidence')
 }

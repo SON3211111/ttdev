@@ -1,0 +1,163 @@
+{
+  "model": "qwen2.5:1.5b",
+  "today": "2026-11-26",
+  "results": [
+    {
+      "question": "회사 전체 오늘 미완료 업무 몇 건이야?",
+      "ms": 27935,
+      "modelError": "sort.field: invalid value",
+      "modelCandidate": null,
+      "result": {
+        "outcome": "unresolved",
+        "plans": [],
+        "source": null,
+        "reason": "model analysis failed",
+        "diagnostics": [
+          {
+            "stage": "model",
+            "reason": "sort.field"
+          }
+        ]
+      }
+    },
+    {
+      "question": "솔개2팀 이번주 지연 업무 알려줘",
+      "ms": 10777,
+      "modelError": null,
+      "modelCandidate": {
+        "outcome": "planned",
+        "plans": [
+          {
+            "version": 1,
+            "domain": "work",
+            "intent": "list",
+            "scope": "team",
+            "filters": {
+              "team": "솔개2팀",
+              "person": null,
+              "company": null,
+              "excludeCompanies": [],
+              "keyword": null,
+              "status": "overdue",
+              "period": {
+                "start": "2026-11-23",
+                "end": "2026-11-29",
+                "field": "overlap"
+              },
+              "role": null,
+              "excludeRoles": [],
+              "recordId": null,
+              "meetingKind": null,
+              "approvalStatus": null
+            },
+            "groupBy": "status",
+            "sort": {
+              "field": "due",
+              "direction": "asc"
+            }
+          }
+        ]
+      },
+      "result": {
+        "outcome": "planned",
+        "plans": [
+          {
+            "version": 1,
+            "domain": "work",
+            "intent": "list",
+            "scope": "team",
+            "filters": {
+              "team": "솔개2팀",
+              "person": null,
+              "company": null,
+              "excludeCompanies": [],
+              "keyword": null,
+              "status": "overdue",
+              "period": {
+                "start": "2026-11-23",
+                "end": "2026-11-29",
+                "field": "overlap"
+              },
+              "role": null,
+              "excludeRoles": [],
+              "recordId": null,
+              "meetingKind": null,
+              "approvalStatus": null
+            },
+            "groupBy": "status",
+            "sort": {
+              "field": "due",
+              "direction": "asc"
+            }
+          }
+        ],
+        "source": "model",
+        "diagnostics": []
+      }
+    },
+    {
+      "question": "작년 3월 회의록 보여줘",
+      "ms": 1492,
+      "modelError": null,
+      "modelCandidate": {
+        "outcome": "clarify",
+        "field": "subject"
+      },
+      "result": {
+        "outcome": "clarify",
+        "field": "subject",
+        "plans": [],
+        "source": "model",
+        "diagnostics": []
+      }
+    },
+    {
+      "question": "대표 빼고 전체 인원 몇명이야",
+      "ms": 1487,
+      "modelError": null,
+      "modelCandidate": {
+        "outcome": "clarify",
+        "field": "subject"
+      },
+      "result": {
+        "outcome": "clarify",
+        "field": "subject",
+        "plans": [],
+        "source": "model",
+        "diagnostics": []
+      }
+    },
+    {
+      "question": "출근했어 오늘 회사 돌아가는 거 좀 요약해줘",
+      "ms": 1426,
+      "modelError": null,
+      "modelCandidate": {
+        "outcome": "clarify",
+        "field": "subject"
+      },
+      "result": {
+        "outcome": "clarify",
+        "field": "subject",
+        "plans": [],
+        "source": "model",
+        "diagnostics": []
+      }
+    },
+    {
+      "question": "오늘도 수고했어",
+      "ms": 1304,
+      "modelError": null,
+      "modelCandidate": {
+        "outcome": "clarify",
+        "field": "intent"
+      },
+      "result": {
+        "outcome": "clarify",
+        "field": "intent",
+        "plans": [],
+        "source": "model",
+        "diagnostics": []
+      }
+    }
+  ]
+}

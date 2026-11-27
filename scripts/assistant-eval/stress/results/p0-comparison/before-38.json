@@ -1,0 +1,720 @@
+{
+  "summary": {
+    "cases": 38,
+    "pass": "94.7%",
+    "hit1": "90.6%",
+    "recall": "93.8%",
+    "noiseRate": "0.0%",
+    "cleanAbstain": "6/6",
+    "medianMs": 1006
+  },
+  "results": [
+    {
+      "id": "hynix-status",
+      "question": "SK하이닉스 견적 어떻게 진행되고 있어?",
+      "mode": "structured",
+      "outcome": "answered",
+      "score": null,
+      "ms": 267,
+      "returned": [
+        "w_hynix_quote",
+        "w_hynix_delivery"
+      ],
+      "expected": [
+        "w_hynix_quote"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "hynix-price-paraphrase",
+      "question": "하이닉스 공조기 단가가 비싸다는 얘기 있었지?",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.1456",
+      "ms": 3897,
+      "returned": [
+        "w_hynix_quote",
+        "m_s1_weekly"
+      ],
+      "expected": [
+        "w_hynix_quote"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "cleanroom-discount",
+      "question": "클린룸 장비 할인 얼마까지 해주기로 했어?",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.2506",
+      "ms": 3344,
+      "returned": [
+        "w_hynix_quote"
+      ],
+      "expected": [
+        "m_s1_weekly"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": false,
+      "recall": 0,
+      "pass": false
+    },
+    {
+      "id": "groupware-when",
+      "question": "그룹웨어 서버 옮기는 거 언제 해?",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.9202",
+      "ms": 3245,
+      "returned": [
+        "w_cloud_migration",
+        "m_d1_weekly"
+      ],
+      "expected": [
+        "m_d1_weekly",
+        "w_cloud_migration"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "aws-downtime",
+      "question": "AWS 전환할 때 서비스 몇 시간 멈춰?",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.3237",
+      "ms": 3238,
+      "returned": [
+        "m_d1_weekly"
+      ],
+      "expected": [
+        "m_d1_weekly"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "iphone-login-cause",
+      "question": "아이폰에서 로그인이 계속 풀리는 문제 원인이 뭐였어?",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.1393",
+      "ms": 3879,
+      "returned": [
+        "m_d1_daily",
+        "w_login_bug"
+      ],
+      "expected": [
+        "m_d1_daily"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "relogin-bug",
+      "question": "앱 재로그인 반복 버그",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.5056",
+      "ms": 929,
+      "returned": [
+        "w_login_bug"
+      ],
+      "expected": [
+        "w_login_bug"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "security-edu-when",
+      "question": "보안 교육 언제야?",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.8797",
+      "ms": 1143,
+      "returned": [
+        "m_sup_weekly",
+        "w_security_edu"
+      ],
+      "expected": [
+        "w_security_edu"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": false,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "security-edu-missed",
+      "question": "보안 교육 안 들은 사람은 어떻게 돼?",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.0086",
+      "ms": 1062,
+      "returned": [
+        "m_sup_weekly"
+      ],
+      "expected": [
+        "m_sup_weekly"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "party-budget",
+      "question": "송년회 예산 얼마로 정했어?",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.9500",
+      "ms": 601,
+      "returned": [
+        "m_sup_weekly"
+      ],
+      "expected": [
+        "m_sup_weekly"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "party-place-paraphrase",
+      "question": "연말 회식 장소 정해졌어?",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.0726",
+      "ms": 1005,
+      "returned": [
+        "w_yearend"
+      ],
+      "expected": [
+        "w_yearend"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "laptop-spec",
+      "question": "새로 들어오는 사람 노트북 사양",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.8531",
+      "ms": 901,
+      "returned": [
+        "w_laptop"
+      ],
+      "expected": [
+        "w_laptop"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "receipt-missing",
+      "question": "법인카드 영수증 빠진 거 확인해야 하는 거 있어?",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.7550",
+      "ms": 983,
+      "returned": [
+        "w_settlement"
+      ],
+      "expected": [
+        "w_settlement"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "battery-paraphrase",
+      "question": "배터리 불나는 거 미리 알아내는 연구 어디까지 됐어?",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.0357",
+      "ms": 976,
+      "returned": [
+        "w_battery"
+      ],
+      "expected": [
+        "w_battery"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "false-alarm",
+      "question": "열폭주 오탐 줄이려고 뭐 하기로 했어?",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.6311",
+      "ms": 1025,
+      "returned": [
+        "m_lab_weekly"
+      ],
+      "expected": [
+        "m_lab_weekly"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "patent-status",
+      "question": "특허 출원 진행 상황",
+      "mode": "structured",
+      "outcome": "answered",
+      "score": null,
+      "ms": 13,
+      "returned": [
+        "w_patent"
+      ],
+      "expected": [
+        "w_patent"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "gov-report-due",
+      "question": "정부 과제 보고서 마감 언제야?",
+      "mode": "context",
+      "outcome": "clarify",
+      "score": null,
+      "ms": 14,
+      "returned": [],
+      "expected": [
+        "w_gov_report"
+      ],
+      "noise": [],
+      "clarified": true,
+      "hit1": false,
+      "recall": 0,
+      "pass": false
+    },
+    {
+      "id": "doosan-claim",
+      "question": "두산 볼트 불량 건 어떻게 처리하기로 했어?",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.9226",
+      "ms": 1026,
+      "returned": [
+        "m_s2_daily",
+        "w_doosan_claim"
+      ],
+      "expected": [
+        "m_s2_daily"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "posco-filter",
+      "question": "포스코 필터 교체 견적",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.9914",
+      "ms": 960,
+      "returned": [
+        "w_posco_quote"
+      ],
+      "expected": [
+        "w_posco_quote"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "hanwha-delay",
+      "question": "한화 시험장비 왜 늦어지고 있어?",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.1432",
+      "ms": 1037,
+      "returned": [
+        "w_hanwha_delivery"
+      ],
+      "expected": [
+        "w_hanwha_delivery"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "vibration-delay",
+      "question": "진동 시험기 납품 지연 사유",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.9743",
+      "ms": 1067,
+      "returned": [
+        "w_hanwha_delivery"
+      ],
+      "expected": [
+        "w_hanwha_delivery"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "chatbot-fallback",
+      "question": "챗봇 정확도 목표 못 넘으면 어떻게 해?",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.9661",
+      "ms": 1077,
+      "returned": [
+        "m_d2_weekly",
+        "w_chatbot"
+      ],
+      "expected": [
+        "m_d2_weekly"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "chatbot-paraphrase",
+      "question": "상담봇 시범사업 현재 정확도",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.9722",
+      "ms": 947,
+      "returned": [
+        "w_chatbot"
+      ],
+      "expected": [
+        "w_chatbot"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "vehicle-api-auth",
+      "question": "차량 데이터 연동 인증 방식 뭘로 정했어?",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.8657",
+      "ms": 975,
+      "returned": [
+        "w_hyundai_api"
+      ],
+      "expected": [
+        "w_hyundai_api"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "outage-alert-test",
+      "question": "장애 알림 문자 발송 테스트",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.9817",
+      "ms": 994,
+      "returned": [
+        "w_kt_test"
+      ],
+      "expected": [
+        "w_kt_test"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "portal-vuln",
+      "question": "고객 포털 보안 취약점 뭐 나왔어?",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.7428",
+      "ms": 961,
+      "returned": [
+        "w_pentest"
+      ],
+      "expected": [
+        "w_pentest"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "chart-slow",
+      "question": "대시보드 차트가 느린 문제",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.5377",
+      "ms": 946,
+      "returned": [
+        "w_dashboard"
+      ],
+      "expected": [
+        "w_dashboard"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "datacenter-access",
+      "question": "춘천 데이터센터 출입 신청",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.9850",
+      "ms": 951,
+      "returned": [
+        "w_field_naver"
+      ],
+      "expected": [
+        "w_field_naver"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "ulsan-request",
+      "question": "현대차 울산 미팅에서 뭐 요청받았어?",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.9733",
+      "ms": 858,
+      "returned": [
+        "w_hyundai_meet"
+      ],
+      "expected": [
+        "w_hyundai_meet"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "lgchem-raise",
+      "question": "LG화학 유지보수 계약 단가 인상",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.9965",
+      "ms": 967,
+      "returned": [
+        "w_lgchem_contract",
+        "m_s1_weekly"
+      ],
+      "expected": [
+        "w_lgchem_contract"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "samsung-leadtime",
+      "question": "삼성전자 검사장비 납기",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.9917",
+      "ms": 1069,
+      "returned": [
+        "w_samsung_quote"
+      ],
+      "expected": [
+        "w_samsung_quote"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    },
+    {
+      "id": "none-sports",
+      "question": "사내 체육대회 일정 알려줘",
+      "mode": "rag",
+      "outcome": "low-score",
+      "score": "0.0005",
+      "ms": 1006,
+      "returned": [],
+      "expected": [],
+      "noise": [],
+      "clarified": true,
+      "hit1": null,
+      "recall": null,
+      "pass": true
+    },
+    {
+      "id": "none-parking",
+      "question": "주차장 공사 언제 끝나?",
+      "mode": "rag",
+      "outcome": "low-score",
+      "score": "0.0004",
+      "ms": 918,
+      "returned": [],
+      "expected": [],
+      "noise": [],
+      "clarified": true,
+      "hit1": null,
+      "recall": null,
+      "pass": true
+    },
+    {
+      "id": "none-iso",
+      "question": "ISO 인증 심사 준비 상황",
+      "mode": "rag",
+      "outcome": "low-score",
+      "score": "0.0021",
+      "ms": 9867,
+      "returned": [],
+      "expected": [],
+      "noise": [],
+      "clarified": true,
+      "hit1": null,
+      "recall": null,
+      "pass": true
+    },
+    {
+      "id": "none-travel",
+      "question": "해외 출장 경비 규정",
+      "mode": "rag",
+      "outcome": "low-score",
+      "score": "0.0001",
+      "ms": 2986,
+      "returned": [],
+      "expected": [],
+      "noise": [],
+      "clarified": true,
+      "hit1": null,
+      "recall": null,
+      "pass": true
+    },
+    {
+      "id": "none-launch",
+      "question": "신제품 런칭 행사 장소",
+      "mode": "rag",
+      "outcome": "low-score",
+      "score": "0.0011",
+      "ms": 4374,
+      "returned": [],
+      "expected": [],
+      "noise": [],
+      "clarified": true,
+      "hit1": null,
+      "recall": null,
+      "pass": true
+    },
+    {
+      "id": "scope-other-team",
+      "question": "송년회 예산 얼마로 정했어?",
+      "mode": "rag",
+      "outcome": "no-source",
+      "score": null,
+      "ms": 3933,
+      "returned": [],
+      "expected": [],
+      "noise": [],
+      "clarified": false,
+      "hit1": null,
+      "recall": null,
+      "pass": true
+    },
+    {
+      "id": "scope-own-team",
+      "question": "그룹웨어 클라우드 이전 언제야?",
+      "mode": "rag",
+      "outcome": "record-evidence",
+      "score": "0.9889",
+      "ms": 1076,
+      "returned": [
+        "m_d1_weekly",
+        "w_cloud_migration"
+      ],
+      "expected": [
+        "m_d1_weekly",
+        "w_cloud_migration"
+      ],
+      "noise": [],
+      "clarified": false,
+      "hit1": true,
+      "recall": 1,
+      "pass": true
+    }
+  ]
+}

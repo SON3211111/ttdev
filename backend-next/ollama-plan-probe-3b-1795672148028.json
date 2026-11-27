@@ -1,0 +1,238 @@
+{
+  "model": "qwen2.5:3b",
+  "today": "2026-11-26",
+  "results": [
+    {
+      "question": "회사 전체 오늘 미완료 업무 몇 건이야?",
+      "ms": 46934,
+      "modelError": null,
+      "modelCandidate": {
+        "outcome": "planned",
+        "plans": [
+          {
+            "version": 1,
+            "domain": "work",
+            "intent": "count",
+            "scope": "company",
+            "filters": {
+              "team": null,
+              "person": null,
+              "company": "company",
+              "excludeCompanies": [],
+              "keyword": null,
+              "status": "open",
+              "period": {
+                "start": "2026-11-25",
+                "end": "2026-11-26",
+                "field": "due"
+              },
+              "role": null,
+              "excludeRoles": [],
+              "recordId": null,
+              "meetingKind": null,
+              "approvalStatus": null
+            },
+            "groupBy": null,
+            "sort": null
+          }
+        ]
+      },
+      "result": {
+        "outcome": "unresolved",
+        "plans": [],
+        "source": null,
+        "reason": "explicit condition conflict",
+        "diagnostics": [
+          {
+            "stage": "conflict",
+            "path": "plans[0].filters.period.start"
+          }
+        ]
+      }
+    },
+    {
+      "question": "솔개2팀 이번주 지연 업무 알려줘",
+      "ms": 21179,
+      "modelError": null,
+      "modelCandidate": {
+        "outcome": "planned",
+        "plans": [
+          {
+            "version": 1,
+            "domain": "work",
+            "intent": "list",
+            "scope": "team",
+            "filters": {
+              "team": "솔개2팀",
+              "person": null,
+              "company": null,
+              "excludeCompanies": [],
+              "keyword": null,
+              "status": "overdue",
+              "period": {
+                "start": "2026-11-23",
+                "end": "2026-11-29",
+                "field": "overlap"
+              },
+              "role": null,
+              "excludeRoles": [],
+              "recordId": null,
+              "meetingKind": null,
+              "approvalStatus": null
+            },
+            "groupBy": null,
+            "sort": null
+          }
+        ]
+      },
+      "result": {
+        "outcome": "planned",
+        "plans": [
+          {
+            "version": 1,
+            "domain": "work",
+            "intent": "list",
+            "scope": "team",
+            "filters": {
+              "team": "솔개2팀",
+              "person": null,
+              "company": null,
+              "excludeCompanies": [],
+              "keyword": null,
+              "status": "overdue",
+              "period": {
+                "start": "2026-11-23",
+                "end": "2026-11-29",
+                "field": "overlap"
+              },
+              "role": null,
+              "excludeRoles": [],
+              "recordId": null,
+              "meetingKind": null,
+              "approvalStatus": null
+            },
+            "groupBy": null,
+            "sort": null
+          }
+        ],
+        "source": "model",
+        "diagnostics": []
+      }
+    },
+    {
+      "question": "작년 3월 회의록 보여줘",
+      "ms": 11292,
+      "modelError": "filters.work: unknown field",
+      "modelCandidate": null,
+      "result": {
+        "outcome": "unresolved",
+        "plans": [],
+        "source": null,
+        "reason": "model analysis failed",
+        "diagnostics": [
+          {
+            "stage": "model",
+            "reason": "filters.work"
+          }
+        ]
+      }
+    },
+    {
+      "question": "대표 빼고 전체 인원 몇명이야",
+      "ms": 5696,
+      "modelError": "filters.work: unknown field",
+      "modelCandidate": null,
+      "result": {
+        "outcome": "unresolved",
+        "plans": [],
+        "source": null,
+        "reason": "model analysis failed",
+        "diagnostics": [
+          {
+            "stage": "model",
+            "reason": "filters.work"
+          }
+        ]
+      }
+    },
+    {
+      "question": "출근했어 오늘 회사 돌아가는 거 좀 요약해줘",
+      "ms": 5017,
+      "modelError": null,
+      "modelCandidate": {
+        "outcome": "planned",
+        "plans": [
+          {
+            "version": 1,
+            "domain": "work",
+            "intent": "count",
+            "scope": "company",
+            "filters": {
+              "team": null,
+              "person": null,
+              "company": null,
+              "excludeCompanies": [],
+              "keyword": null,
+              "status": null,
+              "period": null,
+              "role": null,
+              "excludeRoles": [],
+              "recordId": null,
+              "meetingKind": null,
+              "approvalStatus": null
+            },
+            "groupBy": null,
+            "sort": null
+          }
+        ]
+      },
+      "result": {
+        "outcome": "planned",
+        "plans": [
+          {
+            "version": 1,
+            "domain": "work",
+            "intent": "count",
+            "scope": "company",
+            "filters": {
+              "team": null,
+              "person": null,
+              "company": null,
+              "excludeCompanies": [],
+              "keyword": null,
+              "status": null,
+              "period": null,
+              "role": null,
+              "excludeRoles": [],
+              "recordId": null,
+              "meetingKind": null,
+              "approvalStatus": null
+            },
+            "groupBy": null,
+            "sort": null
+          }
+        ],
+        "source": "model",
+        "diagnostics": []
+      }
+    },
+    {
+      "question": "오늘도 수고했어",
+      "ms": 2995,
+      "modelError": "invalid analysis envelope",
+      "modelCandidate": null,
+      "result": {
+        "outcome": "unresolved",
+        "plans": [],
+        "source": null,
+        "reason": "model analysis failed",
+        "diagnostics": [
+          {
+            "stage": "model",
+            "reason": "invalid or failed model analysis"
+          }
+        ]
+      }
+    }
+  ]
+}

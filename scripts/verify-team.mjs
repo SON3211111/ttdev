@@ -28,7 +28,7 @@ async function request(path, expectedStatus, { cookie, method = 'GET', value } =
 }
 
 const post = (path, expectedStatus, value, cookie) => request(path, expectedStatus, { method: 'POST', value, cookie })
-// 처음 설치: 첫 사용자가 소속 팀과 직급을 골라 관리자 겸 팀장이 됩니다(관리자 겸직). 이후에는 초대로만 가입합니다.
+// 최초 관리자는 직급 없이 가입합니다. 이후에는 초대로만 가입합니다.
 const firstSession = (await request('auth/session', 200)).data
 assert.equal(firstSession.setupRequired, true)
 assert.deepEqual(firstSession.teams.map(team => team.name), ['기술영업 1팀', '기술영업 2팀', '기술영업팀(서울지사)', '솔루션개발 1팀', '솔루션개발 2팀', '경영지원팀', '기업부설연구소'])
@@ -36,13 +36,23 @@ const supportTeam = firstSession.teams.find(team => team.name === '경영지원�
 const admin = await post('auth/setup', 200, { email: 'admin@example.test', name: '대표 계정', password })
 assert.equal(admin.data.user.role, 'MEMBER')
 assert.equal(admin.data.user.isAdmin, true)
-assert.equal(admin.data.user.title, '대표')
+assert.equal(admin.data.user.title, null)
 assert.equal(admin.data.user.membershipTeamId, null)
 assert.equal(admin.data.user.teamId, null)
 assert.equal(admin.data.user.teamName, '회사')
 await post('auth/setup', 409, { email: 'admin2@example.test', name: '대표 다시 설정', password })
 const laterSession = (await request('auth/session', 200)).data
 assert.equal(laterSession.setupRequired, false)
+const presidentInvite = await post('auth/invite', 201, { email: 'president@example.test', role: 'PRESIDENT' }, admin.cookie)
+const president = await post('auth/accept', 200, { name: '대표', password, token: presidentInvite.data.token })
+assert.equal(president.data.user.title, '대표')
+assert.equal(president.data.user.isAdmin, true)
+assert.equal(president.data.user.membershipTeamId, null)
+await post('auth/invite', 403, { email: 'director@example.test', role: 'DIRECTOR' }, president.cookie)
+const directorInvite = await post('auth/invite', 201, { email: 'director@example.test', role: 'DIRECTOR' }, admin.cookie)
+assert.equal((await request('auth/invite?token=' + directorInvite.data.token, 200)).data.role, 'DIRECTOR')
+await post('auth/invite-cancel', 204, { email: 'director@example.test', teamId: null }, admin.cookie)
+await request('auth/invite?token=' + directorInvite.data.token, 400)
 assert.equal(laterSession.teams, undefined)
 const teamList = (await request('teams', 200, { cookie: admin.cookie })).data
 const [salesOne, salesTwo] = teamList
@@ -248,11 +258,13 @@ const session = (await request('auth/session', 200, { cookie: member.cookie })).
 assert.equal(session.membershipTeamId, null)
 assert.equal(session.managedTeamId, supportTeam.id)
 assert.equal(session.title, '본부장')
-const protectedPresident = await setAccount(admin, { title: '프로', teamId: salesOne.id }, member.cookie, 403)
+const protectedPresident = await setAccount(president, { title: '프로', teamId: salesOne.id }, member.cookie, 403)
 assert.equal(protectedPresident.data.code, 'HIGHER_RANK')
-const protectedAccess = await request('users/' + admin.data.user.id + '/access', 403, { method: 'PUT', value: { active: false }, cookie: member.cookie })
+const protectedAccess = await request('users/' + president.data.user.id + '/access', 403, { method: 'PUT', value: { active: false }, cookie: member.cookie })
 assert.equal(protectedAccess.data.code, 'HIGHER_RANK')
-assert.equal((await request('auth/session', 200, { cookie: admin.cookie })).data.user.title, '대표')
+await setAccount(admin, { title: '프로', teamId: salesOne.id }, president.cookie, 403)
+await request('users/' + admin.data.user.id + '/access', 403, { method: 'PUT', value: { active: false }, cookie: president.cookie })
+assert.equal((await request('auth/session', 200, { cookie: admin.cookie })).data.user.title, null)
 const directorWork = (await post('work', 201, { ...workInput, category: 'PURCHASE', company: null }, member.cookie)).data
 assert.equal(directorWork.category, 'PURCHASE')
 assert.ok((await request('work?scope=all&team=' + salesOne.id, 200, { cookie: member.cookie })).data.some(item => item.id === current.id))
@@ -403,6 +415,17 @@ await request('meetings/daily/2026-11-27', 200, { method: 'PUT',
   value: { ...meeting, decisions: 'scopeproof 납품일 합의', action: 'draft' }, cookie: lead.cookie })
 const ask = (question, cookie, status = 200) => post('assistant', status, { question }, cookie)
 await ask('scopeproof', undefined, 401)
+const teamReports = (await ask('기술영업1 팀의 보고서 전체', admin.cookie)).data
+assert.equal(teamReports.kind, 'reports')
+assert.ok(teamReports.sources.some(item => item.route === `team-reports?kind=personal&date=${monday}&team=${salesOne.id}`))
+assert.ok(teamReports.sources.some(item => item.route === `team-reports?kind=daily&date=${today}&team=${salesOne.id}`))
+assert.ok(teamReports.sources.every(item => item.route.endsWith(`&team=${salesOne.id}`)))
+assert.deepEqual((await ask('기술영업1 팀 보고서', otherLead.cookie)).data.sources, [])
+const unspecifiedTeam = (await ask('이번 주 보고서 전체', admin.cookie)).data
+assert.equal(unspecifiedTeam.clarification.field, 'team')
+const continuedReport = (await post('assistant', 200, { question: '기술영업1팀', clarification: unspecifiedTeam.clarification }, admin.cookie)).data
+assert.deepEqual(continuedReport.sources, teamReports.sources)
+console.log('PASS combined reports and contextual clarification respect team visibility')
 const assistantResult = (await ask('scopeproof 납품일', lead.cookie)).data
 const ownSources = assistantResult.sources
 assert.match(assistantResult.answer, /대기/u)
@@ -420,7 +443,14 @@ const adminSources = (await ask('scopeproof', admin.cookie)).data.sources
 assert.ok(adminSources.some(item => item.route === 'work/' + assistantOther.id + '?team=' + salesTwo.id))
 assert.ok(adminSources.every(item => !item.route.startsWith('personal-work/')))
 for (const query of ['obsoleteproof', 'deletedproof']) {
-  assert.deepEqual((await ask(query, lead.cookie)).data, { sources: [], answer: null, unavailable: false })
+  const response = (await ask(query, lead.cookie)).data
+  assert.deepEqual(response, {
+    kind: 'clarification',
+    answer: '열람할 수 있는 기록에서 이 질문과 관련된 원문을 찾지 못했습니다. 업무 제목, 업체, 팀 중 하나를 더 알려주시면 다시 찾아보겠습니다.',
+    clarification: { question: query, field: 'subject' },
+    sources: [],
+    unavailable: false,
+  })
 }
 console.log('PASS assistant permissions, meeting/work links, current contents and deleted records')
 
@@ -528,6 +558,25 @@ for (const cookie of [admin.cookie, assignmentOwner.cookie]) {
 const deniedWeek = (await ask(weeklyTeamQuestion, lead.cookie)).data
 assert.deepEqual(deniedWeek.sources, [])
 assert.match(deniedWeek.answer, /열람 권한이 없는 팀/)
+const doneToday = (await post('work', 201, { ...workInput, category: 'DEVELOP', company: null,
+  title: '오늘 완료한 개발 업무', startDate: today, dueDate: today, status: 'DONE' }, assignmentOwner.cookie)).data
+const todayPrivate = (await post('personal/work', 201, { ...workInput, category: 'OTHER', title: '오늘 개인 일정 검증',
+  startDate: today, dueDate: today }, admin.cookie)).data
+const doneRoute = 'work/' + doneToday.id + '?team=' + solutionTwo.id
+const openRoute = 'work/' + actualWeekly.id + '?team=' + solutionTwo.id
+for (const question of ['오늘 회사 전체업무 보여줘', '솔루션개발2팀의오늘의업무', '솔루션 개발2팀의 이번주예정']) {
+  const result = (await ask(question, admin.cookie)).data
+  assert.equal(result.kind, 'assignment', question)
+  assert.equal(result.context.status, 'all', question)
+  const routes = result.sources.map(item => item.route)
+  assert.ok(routes.includes(openRoute) && routes.includes(doneRoute), question)
+  assert.ok(!routes.includes('personal-work/' + todayPrivate.id), question)
+}
+const notDone = (await ask('솔루션개발 2팀의 미완료업무', admin.cookie)).data
+assert.ok(notDone.sources.some(item => item.route === openRoute))
+assert.ok(notDone.sources.every(item => item.route !== doneRoute))
+assert.ok((await ask('오늘 회사 전체업무 보여줘', assignmentOwner.cookie)).data.sources.every(item => item.context === '솔루션개발 2팀'))
+console.log('PASS company and team work queries separate date, status and visibility')
 const scopedEvidence = (await ask('솔루션 개발2팀 설계 판단 이유', admin.cookie)).data.sources
 assert.ok(scopedEvidence.some(item => item.route === 'work/' + actualWeekly.id + '?team=' + solutionTwo.id))
 assert.ok(scopedEvidence.every(item => item.context === '솔루션개발 2팀'))
@@ -592,9 +641,25 @@ assert.equal((await ask('솔루션 개발팀은 몇 명', assignmentOwner.cookie
 const labCount = adminTeams.find(team => team.name === '기업부설연구소').memberCount
 assert.equal((await ask('기업부설연구소 인원 몇명?', admin.cookie)).data.answer, `기업부설연구소의 현재 활성 구성원은 ${labCount}명입니다.`)
 // 조직·결재·회의·집계·안내는 AI 생성 없이 DB로 답한다.
-assert.ok((await ask('안녕', admin.cookie)).data.answer.startsWith('업무·회의 기록에서'))
+const greeting = (await ask('안녕', admin.cookie)).data
+assert.equal(greeting.kind, 'help')
+assert.match(greeting.answer, /^안녕하세요, .+\. .*무엇을 도와드릴까요\? 예: /u)
+assert.deepEqual(greeting.sources, [])
+assert.equal(greeting.unavailable, false)
 assert.ok((await ask('솔루션개발 2팀 구성원 누구야?', admin.cookie)).data.answer.includes('박검증'))
 assert.equal((await ask('기술영업 1팀 구성원 누구야?', assignmentOwner.cookie)).data.answer, '열람할 수 있는 팀 범위에서 해당 팀을 찾지 못했습니다.')
+const roster = (await ask('전체사원 누구있어', admin.cookie)).data
+const rosterAccounts = (await request('users', 200, { cookie: admin.cookie })).data
+const activeAccounts = rosterAccounts.filter(account => account.isActive)
+assert.equal(roster.kind, 'org')
+assert.ok(roster.answer.startsWith(`전체 활성 계정 ${activeAccounts.length}명입니다.`))
+assert.ok(roster.answer.includes('회사 ('))
+assert.ok(roster.answer.includes('솔루션개발 2팀 ('))
+for (const account of activeAccounts) assert.ok(roster.answer.includes(`· ${account.name} (${account.title ?? '관리자'})`))
+for (const account of rosterAccounts.filter(account => !account.isActive)) assert.ok(!roster.answer.includes(`· ${account.name} (`))
+const scopedRoster = (await ask('전사 임직원 명단 보여줘', assignmentOwner.cookie)).data
+assert.equal(scopedRoster.answer, '열람할 수 있는 소속 팀 구성원 1명입니다.\n\n솔루션개발 2팀 (1명)\n· 박검증 (프로)')
+console.log('PASS company roster and team-scoped roster exclude inaccessible and inactive accounts')
 const pendingMeetings = (await ask('결재 대기 중인 회의록 있어?', admin.cookie)).data
 assert.equal(pendingMeetings.kind, 'approval')
 assert.ok(pendingMeetings.sources.every(item => item.approvalStatus === 'PENDING'))
@@ -660,3 +725,36 @@ assert.deepEqual((await ask(historyQuestion, lead.cookie)).data, firstHistory)
 assert.deepEqual((await ask('TSK-' + historyWork.id + ' 변경 경위', lead.cookie)).data, firstHistory)
 assert.deepEqual((await ask(historyQuestion, observer.cookie)).data.sources, [])
 console.log('PASS linked decision history: repeated approval, proposal, missing reason and permission checks')
+
+await setAccount(member, { title: '프로', teamId: salesOne.id })
+const freshDirectorInvite = await post('auth/invite', 201, { email: 'director@example.test', role: 'DIRECTOR' }, admin.cookie)
+const freshDirector = await post('auth/accept', 200, { name: '본부장', password, token: freshDirectorInvite.data.token })
+assert.equal(freshDirector.data.user.title, '본부장')
+assert.equal(freshDirector.data.user.isAdmin, true)
+assert.equal(freshDirector.data.user.membershipTeamId, null)
+assert.equal((await request('auth/session', 200, { cookie: admin.cookie })).data.user.isAdmin, true)
+console.log('PASS first administrator can invite company executives and retains administrator access')
+
+await post('auth/profile', 200, { name: '김동명' }, member.cookie)
+await post('auth/profile', 200, { name: '김동명' }, assignmentOwner.cookie)
+const ambiguousPerson = (await ask('김 동명 프로의 업무', admin.cookie)).data
+assert.equal(ambiguousPerson.clarification.field, 'team')
+assert.deepEqual(ambiguousPerson.sources, [])
+const narrowedPerson = (await post('assistant', 200, {
+  question: '솔개2팀', clarification: ambiguousPerson.clarification,
+}, admin.cookie)).data
+assert.equal(narrowedPerson.kind, 'assignment')
+assert.equal(narrowedPerson.context.team, '솔루션개발 2팀')
+assert.ok(narrowedPerson.sources.some(item => item.route === `work/${lgAssignment.id}?team=${solutionTwo.id}`))
+assert.ok(narrowedPerson.sources.every(item => item.route.endsWith(`?team=${solutionTwo.id}`)))
+const correctedCompany = (await ask('솔개2팀 거래처 현대자돋차 미완료 업무', admin.cookie)).data
+assert.equal(correctedCompany.context.keyword, '현대자동차')
+assert.deepEqual(correctedCompany.sources.map(item => item.route), [`work/${matchingCompany.id}?team=${solutionTwo.id}`])
+const missingCompany = await ask('솔개2팀 거래처 가상회사제로 미완료 업무', admin.cookie)
+assert.equal(missingCompany.data.kind, 'clarification')
+assert.deepEqual(missingCompany.data.sources, [])
+const missingTeam = (await ask('솔루션개발9팀 이번 주 업무', admin.cookie)).data
+assert.equal(missingTeam.clarification.field, 'team')
+assert.deepEqual(missingTeam.sources, [])
+assert.deepEqual((await ask('솔개2팀 거래처 현대자돋차 미완료 업무', lead.cookie)).data.sources, [])
+console.log('PASS entity resolution handles duplicate names, team abbreviations, company typos and access boundaries')

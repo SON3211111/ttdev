@@ -26,11 +26,16 @@ const teamKey = team => team?.replace(/\s/gu, '') ?? null
 // ── 조직: 팀장·구성원·대표/본부장 ──
 const leadAsk = /팀\s*장\s*(?:님)?\s*(?:은|이|는)?\s*(?:누구|누가|이름|뭐)|누가\s*팀\s*장/u
 const membersAsk = /(?:구성원|팀원|멤버|명단|사람들?)\s*(?:은|이|들|는)?\s*(?:누구|누가|명단|알려|목록|보여|뭐)|누구\s*누구|누가\s*있|누구\s*있|명단/u
+const companyRoster = /^(?:(?:우리\s*)?회사(?:\s*(?:의|에|에는))?\s*(?:(?:전체|모든)\s*)?|(?:전사|전체|모든)\s*)(?:임직원|직원|사원|(?:부서|팀)\s*(?:구성원|팀원|명단)|구성원|명단)/u
+const rosterAsk = /누구|누가\s*있|명단|이름|목록/u
 const executiveAsk = /(?<title>대표|본부장)\s*(?:님)?\s*(?:은|이|는)?\s*(?:누구|누가)/u
 
 export function orgQuestion(question) {
   const executive = question.match(executiveAsk)
   if (executive && !/팀/u.test(question)) return { type: 'executive', title: executive.groups.title }
+  if (!/업무|일정|회의|마감|담당|참석/u.test(question) && companyRoster.test(question) && rosterAsk.test(question)) {
+    return { type: 'companyMembers' }
+  }
   const type = leadAsk.test(question) ? 'lead' : membersAsk.test(question) ? 'members' : null
   if (!type || /업무|일정|회의|마감/u.test(question)) return null
   const own = /(?:우리|내|저희)\s*팀/u.test(question)
@@ -44,7 +49,9 @@ export async function readOrg(db, user, target) {
     return { kind: 'org', sources: [], unavailable: false, criteria: ['조직관리 기준'],
       answer: people.length ? `${target.title}${topic} ${people.map(person => person.name).join(', ')}입니다.` : `등록된 ${target.title}${target.title === '대표' ? '가' : '이'} 없습니다.` }
   }
-  const team = target.team ?? (user.teamId && !canViewAll(user) ? '우리팀' : null)
+  const allTeams = canViewAll(user)
+  const company = target.type === 'companyMembers'
+  const team = target.team ?? (user.teamId && !allTeams ? '우리팀' : null)
   if (target.type === 'members' && !team) {
     return { kind: 'org', sources: [], unavailable: false, answer: '어느 팀의 구성원을 볼까요? 예: 솔루션개발 2팀 구성원 누구야?' }
   }
@@ -58,14 +65,28 @@ export async function readOrg(db, user, target) {
       : ['팀별 팀장입니다.', ...rows.map(row => `· ${row.team}: ${row.name ?? '미지정'}`)].join('\n')
     return { kind: 'org', sources: [], unavailable: false, answer, criteria: ['조직관리 기준'] }
   }
-  const rows = await query(db, `SELECT t.name AS team,u.name,u.title,CASE WHEN u.managed_team_id=t.id THEN 0 ELSE 1 END AS lead
-    FROM team_users u JOIN teams t ON t.id=u.team_id
-    WHERE u.is_active=1 AND (@allTeams=1 OR t.id=@team) AND ${teamFilter('t.name', 't.id')}
-    ORDER BY t.sort_order,t.id,lead,u.name`, params)
+  const companyOnly = company && allTeams
+  const rows = await query(db, `SELECT COALESCE(t.name,CASE WHEN u.is_admin=1 THEN N'회사' ELSE N'소속 팀 없음' END) AS team,
+    u.name,COALESCE(u.title,CASE WHEN u.is_admin=1 THEN N'관리자' END) AS title,
+    CASE WHEN u.managed_team_id=t.id THEN 0 ELSE 1 END AS lead
+    FROM team_users u LEFT JOIN teams t ON t.id=u.team_id
+    WHERE u.is_active=1 AND (@allTeams=1 OR t.id=@team) AND (@includeUnassigned=1 OR t.id IS NOT NULL)
+      AND ${teamFilter('t.name', 't.id')}
+    ORDER BY CASE WHEN t.id IS NULL THEN 1 ELSE 0 END,t.sort_order,t.id,lead,u.name,u.id`,
+  { ...params, includeUnassigned: companyOnly ? 1 : 0 })
+  if (company && !rows.length) return { kind: 'org', sources: [], unavailable: false, answer: '열람할 수 있는 활성 구성원이 없습니다.' }
   if (!rows.length) return { sources: [], unavailable: false, answer: '열람할 수 있는 팀 범위에서 해당 팀을 찾지 못했습니다.' }
+  const memberLine = row => `· ${row.name}${row.title ? ` (${row.title})` : ''}`
+  if (company) {
+    const groups = Map.groupBy(rows, row => row.team)
+    const heading = companyOnly ? '전체 활성 계정' : '열람할 수 있는 소속 팀 구성원'
+    const answer = [`${heading} ${rows.length}명입니다.`, ...Array.from(groups, ([name, people]) =>
+      [`${name} (${people.length}명)`, ...people.map(memberLine)].join('\n'))].join('\n\n')
+    return { kind: 'org', sources: [], unavailable: false, answer, criteria: [companyOnly ? '회사 전체 활성 계정 기준' : '소속 팀 활성 구성원 기준'] }
+  }
   const teams = [...new Set(rows.map(row => row.team))]
   const answer = [`${teams.join(', ')} 구성원 ${rows.length}명입니다.`,
-    ...rows.map(row => `· ${row.name}${row.title ? ` (${row.title})` : ''}${teams.length > 1 ? ` · ${row.team}` : ''}`)].join('\n')
+    ...rows.map(row => memberLine(row) + (teams.length > 1 ? ` · ${row.team}` : ''))].join('\n')
   return { kind: 'org', sources: [], unavailable: false, answer, criteria: ['활성 소속 구성원 기준'] }
 }
 

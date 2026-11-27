@@ -1,0 +1,1574 @@
+{
+  "source": "intent-compare-1.5b-1795672977897.json",
+  "today": "2026-11-26",
+  "note": "Development-only partial rule proxy, not live API accuracy. Oracle is not achievable accuracy. No SQL/RAG/model calls.",
+  "summary": {
+    "all": {
+      "total": 40,
+      "ruleCovered": 16,
+      "ruleCorrect": 14,
+      "ruleWrong": 2,
+      "llmCorrect": 28,
+      "embeddingTopCorrect": 33,
+      "existingFallbackCorrect": 32,
+      "ruleThenEmbeddingCorrect": 33,
+      "ruleThenFallbackCorrect": 32,
+      "preserveUnknownCorrect": 34,
+      "allThreeOracleCorrect": 36,
+      "ruleRescuedBothWrong": 2,
+      "ruleOverridesCorrectEmbedding": 2
+    },
+    "shared12": {
+      "total": 12,
+      "ruleCovered": 9,
+      "ruleCorrect": 7,
+      "ruleWrong": 2,
+      "llmCorrect": 9,
+      "embeddingTopCorrect": 10,
+      "existingFallbackCorrect": 10,
+      "ruleThenEmbeddingCorrect": 9,
+      "ruleThenFallbackCorrect": 9,
+      "preserveUnknownCorrect": 9,
+      "allThreeOracleCorrect": 11,
+      "ruleRescuedBothWrong": 1,
+      "ruleOverridesCorrectEmbedding": 2
+    },
+    "new28": {
+      "total": 28,
+      "ruleCovered": 7,
+      "ruleCorrect": 7,
+      "ruleWrong": 0,
+      "llmCorrect": 19,
+      "embeddingTopCorrect": 23,
+      "existingFallbackCorrect": 22,
+      "ruleThenEmbeddingCorrect": 24,
+      "ruleThenFallbackCorrect": 23,
+      "preserveUnknownCorrect": 25,
+      "allThreeOracleCorrect": 25,
+      "ruleRescuedBothWrong": 1,
+      "ruleOverridesCorrectEmbedding": 0
+    }
+  },
+  "results": [
+    {
+      "question": "회사 전체 오늘 미완료 업무 몇 건이야?",
+      "expected": "work_count",
+      "set": "shared12",
+      "llm": "work_count",
+      "error": null,
+      "llmMs": 11348,
+      "embeddingTop": "work_count",
+      "embeddingSelected": "work_count",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.06808246920782479,
+      "embeddingRanked": [
+        {
+          "label": "work_count",
+          "score": 0.7496984569677856,
+          "example": "오늘 등록된 업무가 몇 건인지 알려 줘"
+        },
+        {
+          "label": "work_summary",
+          "score": 0.6816159877599608,
+          "example": "고객사 업무의 현재 상태를 요약해 줘"
+        },
+        {
+          "label": "org_count",
+          "score": 0.665254519195615,
+          "example": "회사에 근무하는 사람 수를 알려 줘"
+        }
+      ],
+      "embeddingMs": 189,
+      "embeddingFirstFallback": "work_count",
+      "rule": {
+        "label": "work_count",
+        "reason": "work parser"
+      },
+      "ruleThenEmbedding": "work_count",
+      "ruleThenFallback": "work_count",
+      "preserveUnknown": "work_count"
+    },
+    {
+      "question": "솔개2팀 이번주 지연 업무 알려줘",
+      "expected": "work_list",
+      "set": "shared12",
+      "llm": "work_summary",
+      "error": null,
+      "llmMs": 1014,
+      "embeddingTop": "report",
+      "embeddingSelected": "unknown",
+      "embeddingAccepted": false,
+      "embeddingMargin": 0.01703996993124468,
+      "embeddingRanked": [
+        {
+          "label": "report",
+          "score": 0.6408479953669675,
+          "example": "이번 달 팀 보고 내용을 확인하고 싶어"
+        },
+        {
+          "label": "work_count",
+          "score": 0.6238080254357228,
+          "example": "오늘 등록된 업무가 몇 건인지 알려 줘"
+        },
+        {
+          "label": "work_list",
+          "score": 0.5978138238479533,
+          "example": "내 담당 일정과 할 일을 나열해 줘"
+        }
+      ],
+      "embeddingMs": 104,
+      "embeddingFirstFallback": "work_summary",
+      "rule": {
+        "label": "work_list",
+        "reason": "work parser"
+      },
+      "ruleThenEmbedding": "work_list",
+      "ruleThenFallback": "work_list",
+      "preserveUnknown": "work_list"
+    },
+    {
+      "question": "작년 3월 회의록 보여줘",
+      "expected": "meeting",
+      "set": "shared12",
+      "llm": "meeting",
+      "error": null,
+      "llmMs": 1011,
+      "embeddingTop": "meeting",
+      "embeddingSelected": "meeting",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.08212274548267862,
+      "embeddingRanked": [
+        {
+          "label": "meeting",
+          "score": 0.7730788696185739,
+          "example": "주간 회의록을 열어 보고 싶어"
+        },
+        {
+          "label": "report",
+          "score": 0.6909561241358952,
+          "example": "이번 달 팀 보고 내용을 확인하고 싶어"
+        },
+        {
+          "label": "approval",
+          "score": 0.6407929556282551,
+          "example": "결재 처리 현황을 알려 줘"
+        }
+      ],
+      "embeddingMs": 92,
+      "embeddingFirstFallback": "meeting",
+      "rule": {
+        "label": "meeting",
+        "reason": "legacy signal:meeting"
+      },
+      "ruleThenEmbedding": "meeting",
+      "ruleThenFallback": "meeting",
+      "preserveUnknown": "meeting"
+    },
+    {
+      "question": "대표 빼고 전체 인원 몇명이야",
+      "expected": "org_count",
+      "set": "shared12",
+      "llm": "org_count",
+      "error": null,
+      "llmMs": 995,
+      "embeddingTop": "org_count",
+      "embeddingSelected": "org_count",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.09890874138274941,
+      "embeddingRanked": [
+        {
+          "label": "org_count",
+          "score": 0.6689058987868088,
+          "example": "우리 부서 직원은 총 몇 명이지"
+        },
+        {
+          "label": "org_list",
+          "score": 0.5699971574040594,
+          "example": "부서에 소속된 직원 이름을 나열해 줘"
+        },
+        {
+          "label": "work_aggregate",
+          "score": 0.4897020585901087,
+          "example": "담당자별 업무량 순위를 보고 싶어"
+        }
+      ],
+      "embeddingMs": 95,
+      "embeddingFirstFallback": "org_count",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "org_count",
+      "ruleThenFallback": "org_count",
+      "preserveUnknown": "org_count"
+    },
+    {
+      "question": "출근했어 오늘 회사 돌아가는 거 좀 요약해줘",
+      "expected": "briefing",
+      "set": "shared12",
+      "llm": "work_summary",
+      "error": null,
+      "llmMs": 998,
+      "embeddingTop": "work_summary",
+      "embeddingSelected": "work_summary",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.04440160235521751,
+      "embeddingRanked": [
+        {
+          "label": "work_summary",
+          "score": 0.7334599750133799,
+          "example": "고객사 업무의 현재 상태를 요약해 줘"
+        },
+        {
+          "label": "work_count",
+          "score": 0.6890583726581624,
+          "example": "오늘 등록된 업무가 몇 건인지 알려 줘"
+        },
+        {
+          "label": "org_count",
+          "score": 0.6698002070522432,
+          "example": "회사에 근무하는 사람 수를 알려 줘"
+        }
+      ],
+      "embeddingMs": 110,
+      "embeddingFirstFallback": "work_summary",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "work_summary",
+      "ruleThenFallback": "work_summary",
+      "preserveUnknown": "work_summary"
+    },
+    {
+      "question": "오늘도 수고했어",
+      "expected": "chat",
+      "set": "shared12",
+      "llm": "chat",
+      "error": null,
+      "llmMs": 911,
+      "embeddingTop": "chat",
+      "embeddingSelected": "unknown",
+      "embeddingAccepted": false,
+      "embeddingMargin": 0.0056067794615023425,
+      "embeddingRanked": [
+        {
+          "label": "chat",
+          "score": 0.6355204707649597,
+          "example": "도와줘서 정말 고마워"
+        },
+        {
+          "label": "work_count",
+          "score": 0.6299136913034573,
+          "example": "오늘 등록된 업무가 몇 건인지 알려 줘"
+        },
+        {
+          "label": "work_summary",
+          "score": 0.5638016386716512,
+          "example": "이 작업의 진행 경과를 설명해 줘"
+        }
+      ],
+      "embeddingMs": 90,
+      "embeddingFirstFallback": "chat",
+      "rule": {
+        "label": "work_list",
+        "reason": "work parser"
+      },
+      "ruleThenEmbedding": "work_list",
+      "ruleThenFallback": "work_list",
+      "preserveUnknown": "work_list"
+    },
+    {
+      "question": "다음주 마감 예정 작업을 보여줘",
+      "expected": "work_list",
+      "set": "shared12",
+      "llm": "work_list",
+      "error": null,
+      "llmMs": 967,
+      "embeddingTop": "work_list",
+      "embeddingSelected": "work_list",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.1536869038809553,
+      "embeddingRanked": [
+        {
+          "label": "work_list",
+          "score": 0.8382843325079948,
+          "example": "마감 예정인 작업 리스트를 보여 줘"
+        },
+        {
+          "label": "work_summary",
+          "score": 0.6845974286270395,
+          "example": "이 작업의 진행 경과를 설명해 줘"
+        },
+        {
+          "label": "report",
+          "score": 0.6704990454939926,
+          "example": "제출한 주간 업무 보고 자료를 열어 줘"
+        }
+      ],
+      "embeddingMs": 94,
+      "embeddingFirstFallback": "work_list",
+      "rule": {
+        "label": "work_list",
+        "reason": "work parser"
+      },
+      "ruleThenEmbedding": "work_list",
+      "ruleThenFallback": "work_list",
+      "preserveUnknown": "work_list"
+    },
+    {
+      "question": "아직 결재 안 올라간 회의록 몇 개 있어?",
+      "expected": "approval",
+      "set": "shared12",
+      "llm": "approval",
+      "error": null,
+      "llmMs": 1029,
+      "embeddingTop": "approval",
+      "embeddingSelected": "approval",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.11420020138908016,
+      "embeddingRanked": [
+        {
+          "label": "approval",
+          "score": 0.7549489382972243,
+          "example": "아직 결재받지 못한 기록을 확인해 줘"
+        },
+        {
+          "label": "meeting",
+          "score": 0.6407487369081442,
+          "example": "주간 회의록을 열어 보고 싶어"
+        },
+        {
+          "label": "work_count",
+          "score": 0.5937549892822546,
+          "example": "오늘 등록된 업무가 몇 건인지 알려 줘"
+        }
+      ],
+      "embeddingMs": 116,
+      "embeddingFirstFallback": "approval",
+      "rule": {
+        "label": "approval",
+        "reason": "legacy signal:approval"
+      },
+      "ruleThenEmbedding": "approval",
+      "ruleThenFallback": "approval",
+      "preserveUnknown": "approval"
+    },
+    {
+      "question": "기술영업팀 구성원 명단 부탁해",
+      "expected": "org_list",
+      "set": "shared12",
+      "llm": "org_list",
+      "error": null,
+      "llmMs": 1094,
+      "embeddingTop": "org_list",
+      "embeddingSelected": "org_list",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.06594449592503626,
+      "embeddingRanked": [
+        {
+          "label": "org_list",
+          "score": 0.7099598875683982,
+          "example": "부서에 소속된 직원 이름을 나열해 줘"
+        },
+        {
+          "label": "org_count",
+          "score": 0.644015391643362,
+          "example": "회사에 근무하는 사람 수를 알려 줘"
+        },
+        {
+          "label": "work_aggregate",
+          "score": 0.5980230658503829,
+          "example": "담당자별 업무량 순위를 보고 싶어"
+        }
+      ],
+      "embeddingMs": 107,
+      "embeddingFirstFallback": "org_list",
+      "rule": {
+        "label": "org_list",
+        "reason": "legacy signal:org"
+      },
+      "ruleThenEmbedding": "org_list",
+      "ruleThenFallback": "org_list",
+      "preserveUnknown": "org_list"
+    },
+    {
+      "question": "지난주 작성한 업무보고서 찾아줘",
+      "expected": "report",
+      "set": "shared12",
+      "llm": "report",
+      "error": null,
+      "llmMs": 961,
+      "embeddingTop": "report",
+      "embeddingSelected": "unknown",
+      "embeddingAccepted": false,
+      "embeddingMargin": 0.01502315359954065,
+      "embeddingRanked": [
+        {
+          "label": "report",
+          "score": 0.790785649339247,
+          "example": "제출한 주간 업무 보고 자료를 열어 줘"
+        },
+        {
+          "label": "meeting",
+          "score": 0.7757624957397063,
+          "example": "지난 회의에서 나온 안건을 찾아 줘"
+        },
+        {
+          "label": "work_count",
+          "score": 0.682406415812307,
+          "example": "오늘 등록된 업무가 몇 건인지 알려 줘"
+        }
+      ],
+      "embeddingMs": 101,
+      "embeddingFirstFallback": "report",
+      "rule": {
+        "label": "work_list",
+        "reason": "work parser"
+      },
+      "ruleThenEmbedding": "work_list",
+      "ruleThenFallback": "work_list",
+      "preserveUnknown": "work_list"
+    },
+    {
+      "question": "부서별 업무 완료율 비교해줘",
+      "expected": "work_aggregate",
+      "set": "shared12",
+      "llm": "work_summary",
+      "error": null,
+      "llmMs": 1010,
+      "embeddingTop": "work_aggregate",
+      "embeddingSelected": "work_aggregate",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.14199798534077734,
+      "embeddingRanked": [
+        {
+          "label": "work_aggregate",
+          "score": 0.8415286249078104,
+          "example": "팀별 완료 건수와 비율을 비교해 줘"
+        },
+        {
+          "label": "org_list",
+          "score": 0.6995306395670331,
+          "example": "부서에 소속된 직원 이름을 나열해 줘"
+        },
+        {
+          "label": "work_count",
+          "score": 0.6967621779645927,
+          "example": "완료하지 못한 업무 건수를 세어 줘"
+        }
+      ],
+      "embeddingMs": 98,
+      "embeddingFirstFallback": "work_aggregate",
+      "rule": {
+        "label": "work_aggregate",
+        "reason": "legacy signal:aggregate"
+      },
+      "ruleThenEmbedding": "work_aggregate",
+      "ruleThenFallback": "work_aggregate",
+      "preserveUnknown": "work_aggregate"
+    },
+    {
+      "question": "반가워, 너는 어떤 비서야?",
+      "expected": "chat",
+      "set": "shared12",
+      "llm": "chat",
+      "error": null,
+      "llmMs": 919,
+      "embeddingTop": "chat",
+      "embeddingSelected": "unknown",
+      "embeddingAccepted": false,
+      "embeddingMargin": 0.012542555454478577,
+      "embeddingRanked": [
+        {
+          "label": "chat",
+          "score": 0.6068492899359033,
+          "example": "안녕하세요 잘 부탁합니다"
+        },
+        {
+          "label": "org_list",
+          "score": 0.5943067344814247,
+          "example": "부서에 소속된 직원 이름을 나열해 줘"
+        },
+        {
+          "label": "org_count",
+          "score": 0.5776385163726592,
+          "example": "우리 부서 직원은 총 몇 명이지"
+        }
+      ],
+      "embeddingMs": 98,
+      "embeddingFirstFallback": "chat",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "chat",
+      "ruleThenFallback": "chat",
+      "preserveUnknown": "chat"
+    },
+    {
+      "question": "금요일에 끝내야 하는 것들 쭉 뽑아줘",
+      "expected": "work_list",
+      "set": "new28",
+      "llm": "work_list",
+      "error": null,
+      "llmMs": 1284,
+      "embeddingTop": "work_list",
+      "embeddingSelected": "unknown",
+      "embeddingAccepted": false,
+      "embeddingMargin": 0.00329191744837376,
+      "embeddingRanked": [
+        {
+          "label": "work_list",
+          "score": 0.677431259322193,
+          "example": "내 담당 일정과 할 일을 나열해 줘"
+        },
+        {
+          "label": "work_count",
+          "score": 0.6741393418738192,
+          "example": "완료하지 못한 업무 건수를 세어 줘"
+        },
+        {
+          "label": "meeting",
+          "score": 0.6360473224318038,
+          "example": "주간 회의록을 열어 보고 싶어"
+        }
+      ],
+      "embeddingMs": 167,
+      "embeddingFirstFallback": "work_list",
+      "rule": {
+        "label": "work_list",
+        "reason": "work parser"
+      },
+      "ruleThenEmbedding": "work_list",
+      "ruleThenFallback": "work_list",
+      "preserveUnknown": "work_list"
+    },
+    {
+      "question": "내 이름으로 배정된 일들 좀 볼래",
+      "expected": "work_list",
+      "set": "new28",
+      "llm": "work_list",
+      "error": null,
+      "llmMs": 1006,
+      "embeddingTop": "work_list",
+      "embeddingSelected": "work_list",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.05972557860744543,
+      "embeddingRanked": [
+        {
+          "label": "work_list",
+          "score": 0.7627502580890302,
+          "example": "내 담당 일정과 할 일을 나열해 줘"
+        },
+        {
+          "label": "work_aggregate",
+          "score": 0.7030246794815848,
+          "example": "담당자별 업무량 순위를 보고 싶어"
+        },
+        {
+          "label": "meeting",
+          "score": 0.6800503588235848,
+          "example": "예정된 미팅 일정을 확인해 줘"
+        }
+      ],
+      "embeddingMs": 109,
+      "embeddingFirstFallback": "work_list",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "work_list",
+      "ruleThenFallback": "work_list",
+      "preserveUnknown": "work_list"
+    },
+    {
+      "question": "아직 손대지 않은 작업이 모두 몇 개지",
+      "expected": "work_count",
+      "set": "new28",
+      "llm": "work_count",
+      "error": null,
+      "llmMs": 1001,
+      "embeddingTop": "work_count",
+      "embeddingSelected": "work_count",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.08678715588420416,
+      "embeddingRanked": [
+        {
+          "label": "work_count",
+          "score": 0.7032304081920168,
+          "example": "현재 진행 중인 작업은 총 몇 개야"
+        },
+        {
+          "label": "approval",
+          "score": 0.6164432523078126,
+          "example": "아직 결재받지 못한 기록을 확인해 줘"
+        },
+        {
+          "label": "work_list",
+          "score": 0.5584414115455283,
+          "example": "마감 예정인 작업 리스트를 보여 줘"
+        }
+      ],
+      "embeddingMs": 101,
+      "embeddingFirstFallback": "work_count",
+      "rule": {
+        "label": "work_count",
+        "reason": "work parser"
+      },
+      "ruleThenEmbedding": "work_count",
+      "ruleThenFallback": "work_count",
+      "preserveUnknown": "work_count"
+    },
+    {
+      "question": "어제 새로 생긴 일의 수를 알려줘",
+      "expected": "work_count",
+      "set": "new28",
+      "llm": "work_count",
+      "error": null,
+      "llmMs": 921,
+      "embeddingTop": "work_count",
+      "embeddingSelected": "work_count",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.11433650579748245,
+      "embeddingRanked": [
+        {
+          "label": "work_count",
+          "score": 0.8078446991032765,
+          "example": "오늘 등록된 업무가 몇 건인지 알려 줘"
+        },
+        {
+          "label": "org_count",
+          "score": 0.693508193305794,
+          "example": "회사에 근무하는 사람 수를 알려 줘"
+        },
+        {
+          "label": "meeting",
+          "score": 0.68003859177375,
+          "example": "지난 회의에서 나온 안건을 찾아 줘"
+        }
+      ],
+      "embeddingMs": 98,
+      "embeddingFirstFallback": "work_count",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "work_count",
+      "ruleThenFallback": "work_count",
+      "preserveUnknown": "work_count"
+    },
+    {
+      "question": "A사 구축 건 지금 어디까지 왔어",
+      "expected": "work_summary",
+      "set": "new28",
+      "llm": "work_aggregate",
+      "error": null,
+      "llmMs": 1175,
+      "embeddingTop": "unknown",
+      "embeddingSelected": "unknown",
+      "embeddingAccepted": false,
+      "embeddingMargin": 0.017934016108626438,
+      "embeddingRanked": [
+        {
+          "label": "unknown",
+          "score": 0.5360243425608049,
+          "example": "저기 그거 어떻게 됐더라"
+        },
+        {
+          "label": "work_summary",
+          "score": 0.5180903264521785,
+          "example": "이 작업의 진행 경과를 설명해 줘"
+        },
+        {
+          "label": "work_count",
+          "score": 0.5142779038223717,
+          "example": "현재 진행 중인 작업은 총 몇 개야"
+        }
+      ],
+      "embeddingMs": 107,
+      "embeddingFirstFallback": "work_aggregate",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "unknown",
+      "ruleThenFallback": "work_aggregate",
+      "preserveUnknown": "unknown"
+    },
+    {
+      "question": "테스트 자동화 프로젝트 진척을 짧게 설명해줘",
+      "expected": "work_summary",
+      "set": "new28",
+      "llm": "work_summary",
+      "error": null,
+      "llmMs": 1108,
+      "embeddingTop": "work_summary",
+      "embeddingSelected": "work_summary",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.17821928615712734,
+      "embeddingRanked": [
+        {
+          "label": "work_summary",
+          "score": 0.7444855909226091,
+          "example": "특정 프로젝트의 진행 상황을 간단히 정리해 줘"
+        },
+        {
+          "label": "approval",
+          "score": 0.5662663047654818,
+          "example": "결재 처리 현황을 알려 줘"
+        },
+        {
+          "label": "work_aggregate",
+          "score": 0.5653741925224421,
+          "example": "팀별 완료 건수와 비율을 비교해 줘"
+        }
+      ],
+      "embeddingMs": 110,
+      "embeddingFirstFallback": "work_summary",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "work_summary",
+      "ruleThenFallback": "work_summary",
+      "preserveUnknown": "work_summary"
+    },
+    {
+      "question": "퇴근 전 꼭 처리할 일부터 추천해",
+      "expected": "work_priority",
+      "set": "new28",
+      "llm": "work_priority",
+      "error": null,
+      "llmMs": 1098,
+      "embeddingTop": "work_priority",
+      "embeddingSelected": "unknown",
+      "embeddingAccepted": false,
+      "embeddingMargin": 0.007628055671298206,
+      "embeddingRanked": [
+        {
+          "label": "work_priority",
+          "score": 0.7106985234351952,
+          "example": "가장 시급한 작업을 우선 추천해 줘"
+        },
+        {
+          "label": "work_list",
+          "score": 0.703070467763897,
+          "example": "내 담당 일정과 할 일을 나열해 줘"
+        },
+        {
+          "label": "briefing",
+          "score": 0.682639996677341,
+          "example": "하루를 시작하기 전에 조직의 주요 현황을 브리핑해 줘"
+        }
+      ],
+      "embeddingMs": 93,
+      "embeddingFirstFallback": "work_priority",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "work_priority",
+      "ruleThenFallback": "work_priority",
+      "preserveUnknown": "work_priority"
+    },
+    {
+      "question": "급한 순서대로 뭘 해야 할지 알려줘",
+      "expected": "work_priority",
+      "set": "new28",
+      "llm": "work_priority",
+      "error": null,
+      "llmMs": 803,
+      "embeddingTop": "work_priority",
+      "embeddingSelected": "work_priority",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.08684687337335817,
+      "embeddingRanked": [
+        {
+          "label": "work_priority",
+          "score": 0.78668873619041,
+          "example": "먼저 챙길 업무의 우선순위를 알려 줘"
+        },
+        {
+          "label": "work_list",
+          "score": 0.6998418628170519,
+          "example": "내 담당 일정과 할 일을 나열해 줘"
+        },
+        {
+          "label": "work_aggregate",
+          "score": 0.6467323406065849,
+          "example": "담당자별 업무량 순위를 보고 싶어"
+        }
+      ],
+      "embeddingMs": 103,
+      "embeddingFirstFallback": "work_priority",
+      "rule": {
+        "label": "work_priority",
+        "reason": "urgent predicate"
+      },
+      "ruleThenEmbedding": "work_priority",
+      "ruleThenFallback": "work_priority",
+      "preserveUnknown": "work_priority"
+    },
+    {
+      "question": "개발팀과 영업팀의 처리율 차이를 알려줘",
+      "expected": "work_aggregate",
+      "set": "new28",
+      "llm": "work_summary",
+      "error": null,
+      "llmMs": 794,
+      "embeddingTop": "work_aggregate",
+      "embeddingSelected": "work_aggregate",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.09504650850304175,
+      "embeddingRanked": [
+        {
+          "label": "work_aggregate",
+          "score": 0.7022760354851075,
+          "example": "팀별 완료 건수와 비율을 비교해 줘"
+        },
+        {
+          "label": "org_count",
+          "score": 0.6072295269820658,
+          "example": "회사에 근무하는 사람 수를 알려 줘"
+        },
+        {
+          "label": "approval",
+          "score": 0.5965324559833769,
+          "example": "결재 처리 현황을 알려 줘"
+        }
+      ],
+      "embeddingMs": 108,
+      "embeddingFirstFallback": "work_aggregate",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "work_aggregate",
+      "ruleThenFallback": "work_aggregate",
+      "preserveUnknown": "work_aggregate"
+    },
+    {
+      "question": "일을 가장 많이 끝낸 부서는 어디야",
+      "expected": "work_aggregate",
+      "set": "new28",
+      "llm": "org_count",
+      "error": null,
+      "llmMs": 779,
+      "embeddingTop": "org_list",
+      "embeddingSelected": "unknown",
+      "embeddingAccepted": false,
+      "embeddingMargin": 0.018113072906772,
+      "embeddingRanked": [
+        {
+          "label": "org_list",
+          "score": 0.6421281547675455,
+          "example": "부서에 소속된 직원 이름을 나열해 줘"
+        },
+        {
+          "label": "work_aggregate",
+          "score": 0.6240150818607735,
+          "example": "팀별 완료 건수와 비율을 비교해 줘"
+        },
+        {
+          "label": "org_count",
+          "score": 0.6168288110695388,
+          "example": "우리 부서 직원은 총 몇 명이지"
+        }
+      ],
+      "embeddingMs": 98,
+      "embeddingFirstFallback": "org_count",
+      "rule": {
+        "label": "work_aggregate",
+        "reason": "legacy signal:aggregate"
+      },
+      "ruleThenEmbedding": "work_aggregate",
+      "ruleThenFallback": "work_aggregate",
+      "preserveUnknown": "work_aggregate"
+    },
+    {
+      "question": "저번 수요일에 무슨 안건이 나왔어",
+      "expected": "meeting",
+      "set": "new28",
+      "llm": "work_summary",
+      "error": null,
+      "llmMs": 798,
+      "embeddingTop": "meeting",
+      "embeddingSelected": "meeting",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.17032706610036275,
+      "embeddingRanked": [
+        {
+          "label": "meeting",
+          "score": 0.7831549738215555,
+          "example": "지난 회의에서 나온 안건을 찾아 줘"
+        },
+        {
+          "label": "work_count",
+          "score": 0.6128279077211928,
+          "example": "오늘 등록된 업무가 몇 건인지 알려 줘"
+        },
+        {
+          "label": "approval",
+          "score": 0.5889300466591372,
+          "example": "승인 대기 중인 문서가 뭐야"
+        }
+      ],
+      "embeddingMs": 103,
+      "embeddingFirstFallback": "meeting",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "meeting",
+      "ruleThenFallback": "meeting",
+      "preserveUnknown": "meeting"
+    },
+    {
+      "question": "다음 달 잡힌 미팅 좀 볼까",
+      "expected": "meeting",
+      "set": "new28",
+      "llm": "meeting",
+      "error": null,
+      "llmMs": 701,
+      "embeddingTop": "meeting",
+      "embeddingSelected": "meeting",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.10622824903186778,
+      "embeddingRanked": [
+        {
+          "label": "meeting",
+          "score": 0.8094916671624517,
+          "example": "예정된 미팅 일정을 확인해 줘"
+        },
+        {
+          "label": "report",
+          "score": 0.7032634181305839,
+          "example": "이번 달 팀 보고 내용을 확인하고 싶어"
+        },
+        {
+          "label": "work_list",
+          "score": 0.6215312238851834,
+          "example": "내 담당 일정과 할 일을 나열해 줘"
+        }
+      ],
+      "embeddingMs": 90,
+      "embeddingFirstFallback": "meeting",
+      "rule": {
+        "label": "meeting",
+        "reason": "legacy signal:meeting"
+      },
+      "ruleThenEmbedding": "meeting",
+      "ruleThenFallback": "meeting",
+      "preserveUnknown": "meeting"
+    },
+    {
+      "question": "영업팀이 올린 주간 실적 보고를 읽고 싶어",
+      "expected": "report",
+      "set": "new28",
+      "llm": "report",
+      "error": null,
+      "llmMs": 727,
+      "embeddingTop": "meeting",
+      "embeddingSelected": "unknown",
+      "embeddingAccepted": false,
+      "embeddingMargin": 0.022287798823897642,
+      "embeddingRanked": [
+        {
+          "label": "meeting",
+          "score": 0.7684945316762103,
+          "example": "주간 회의록을 열어 보고 싶어"
+        },
+        {
+          "label": "report",
+          "score": 0.7462067328523126,
+          "example": "이번 달 팀 보고 내용을 확인하고 싶어"
+        },
+        {
+          "label": "work_aggregate",
+          "score": 0.6833629339602805,
+          "example": "부서별 실적 통계를 내 줘"
+        }
+      ],
+      "embeddingMs": 101,
+      "embeddingFirstFallback": "report",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "meeting",
+      "ruleThenFallback": "report",
+      "preserveUnknown": "report"
+    },
+    {
+      "question": "어제 제출한 업무 보고 자료 어디 있니",
+      "expected": "report",
+      "set": "new28",
+      "llm": "report",
+      "error": null,
+      "llmMs": 800,
+      "embeddingTop": "report",
+      "embeddingSelected": "report",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.10743516243920814,
+      "embeddingRanked": [
+        {
+          "label": "report",
+          "score": 0.7886213566447586,
+          "example": "제출한 주간 업무 보고 자료를 열어 줘"
+        },
+        {
+          "label": "work_count",
+          "score": 0.6811861942055505,
+          "example": "오늘 등록된 업무가 몇 건인지 알려 줘"
+        },
+        {
+          "label": "work_list",
+          "score": 0.6438036032153054,
+          "example": "밀린 업무 목록을 확인하고 싶어"
+        }
+      ],
+      "embeddingMs": 94,
+      "embeddingFirstFallback": "report",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "report",
+      "ruleThenFallback": "report",
+      "preserveUnknown": "report"
+    },
+    {
+      "question": "개발 파트에 소속된 사람 수가 궁금해",
+      "expected": "org_count",
+      "set": "new28",
+      "llm": "org_count",
+      "error": null,
+      "llmMs": 770,
+      "embeddingTop": "org_count",
+      "embeddingSelected": "unknown",
+      "embeddingAccepted": false,
+      "embeddingMargin": 0.027119020784717507,
+      "embeddingRanked": [
+        {
+          "label": "org_count",
+          "score": 0.7226769488838748,
+          "example": "회사에 근무하는 사람 수를 알려 줘"
+        },
+        {
+          "label": "org_list",
+          "score": 0.6955579280991573,
+          "example": "부서에 소속된 직원 이름을 나열해 줘"
+        },
+        {
+          "label": "work_aggregate",
+          "score": 0.6175736199484603,
+          "example": "담당자별 업무량 순위를 보고 싶어"
+        }
+      ],
+      "embeddingMs": 98,
+      "embeddingFirstFallback": "org_count",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "org_count",
+      "ruleThenFallback": "org_count",
+      "preserveUnknown": "org_count"
+    },
+    {
+      "question": "직원이 모두 몇 명 근무하니",
+      "expected": "org_count",
+      "set": "new28",
+      "llm": "org_count",
+      "error": null,
+      "llmMs": 790,
+      "embeddingTop": "org_count",
+      "embeddingSelected": "org_count",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.12329883000169362,
+      "embeddingRanked": [
+        {
+          "label": "org_count",
+          "score": 0.833063260455759,
+          "example": "우리 부서 직원은 총 몇 명이지"
+        },
+        {
+          "label": "org_list",
+          "score": 0.7097644304540653,
+          "example": "부서에 소속된 직원 이름을 나열해 줘"
+        },
+        {
+          "label": "work_count",
+          "score": 0.6468521773604506,
+          "example": "오늘 등록된 업무가 몇 건인지 알려 줘"
+        }
+      ],
+      "embeddingMs": 97,
+      "embeddingFirstFallback": "org_count",
+      "rule": {
+        "label": "org_count",
+        "reason": "headcount predicate"
+      },
+      "ruleThenEmbedding": "org_count",
+      "ruleThenFallback": "org_count",
+      "preserveUnknown": "org_count"
+    },
+    {
+      "question": "영업 부서에 누가 속해 있지",
+      "expected": "org_list",
+      "set": "new28",
+      "llm": "org_list",
+      "error": null,
+      "llmMs": 706,
+      "embeddingTop": "org_list",
+      "embeddingSelected": "org_list",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.05648033218608406,
+      "embeddingRanked": [
+        {
+          "label": "org_list",
+          "score": 0.7771345131000063,
+          "example": "부서에 소속된 직원 이름을 나열해 줘"
+        },
+        {
+          "label": "org_count",
+          "score": 0.7206541809139222,
+          "example": "우리 부서 직원은 총 몇 명이지"
+        },
+        {
+          "label": "work_aggregate",
+          "score": 0.6109463803620605,
+          "example": "담당자별 업무량 순위를 보고 싶어"
+        }
+      ],
+      "embeddingMs": 98,
+      "embeddingFirstFallback": "org_list",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "org_list",
+      "ruleThenFallback": "org_list",
+      "preserveUnknown": "org_list"
+    },
+    {
+      "question": "부서 책임자 이름들 알려줘",
+      "expected": "org_list",
+      "set": "new28",
+      "llm": "org_list",
+      "error": null,
+      "llmMs": 709,
+      "embeddingTop": "org_list",
+      "embeddingSelected": "org_list",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.13401012748983865,
+      "embeddingRanked": [
+        {
+          "label": "org_list",
+          "score": 0.8417902732141919,
+          "example": "부서에 소속된 직원 이름을 나열해 줘"
+        },
+        {
+          "label": "work_aggregate",
+          "score": 0.7077801457243532,
+          "example": "담당자별 업무량 순위를 보고 싶어"
+        },
+        {
+          "label": "org_count",
+          "score": 0.6921477923479727,
+          "example": "우리 부서 직원은 총 몇 명이지"
+        }
+      ],
+      "embeddingMs": 93,
+      "embeddingFirstFallback": "org_list",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "org_list",
+      "ruleThenFallback": "org_list",
+      "preserveUnknown": "org_list"
+    },
+    {
+      "question": "아직 승인 못 받은 건 있어",
+      "expected": "approval",
+      "set": "new28",
+      "llm": "approval",
+      "error": null,
+      "llmMs": 689,
+      "embeddingTop": "approval",
+      "embeddingSelected": "approval",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.15447926152302727,
+      "embeddingRanked": [
+        {
+          "label": "approval",
+          "score": 0.7879345098860702,
+          "example": "아직 결재받지 못한 기록을 확인해 줘"
+        },
+        {
+          "label": "work_count",
+          "score": 0.6334552483630429,
+          "example": "완료하지 못한 업무 건수를 세어 줘"
+        },
+        {
+          "label": "report",
+          "score": 0.5683338458658227,
+          "example": "이번 달 팀 보고 내용을 확인하고 싶어"
+        }
+      ],
+      "embeddingMs": 97,
+      "embeddingFirstFallback": "approval",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "approval",
+      "ruleThenFallback": "approval",
+      "preserveUnknown": "approval"
+    },
+    {
+      "question": "결재 처리를 기다리는 문서 보여줘",
+      "expected": "approval",
+      "set": "new28",
+      "llm": "approval",
+      "error": null,
+      "llmMs": 628,
+      "embeddingTop": "approval",
+      "embeddingSelected": "approval",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.13895661087272482,
+      "embeddingRanked": [
+        {
+          "label": "approval",
+          "score": 0.8193845211749953,
+          "example": "승인 대기 중인 문서가 뭐야"
+        },
+        {
+          "label": "work_list",
+          "score": 0.6804279103022705,
+          "example": "마감 예정인 작업 리스트를 보여 줘"
+        },
+        {
+          "label": "report",
+          "score": 0.6703599004461939,
+          "example": "작성된 보고서를 모아서 보여 줘"
+        }
+      ],
+      "embeddingMs": 94,
+      "embeddingFirstFallback": "approval",
+      "rule": {
+        "label": "approval",
+        "reason": "legacy signal:approval"
+      },
+      "ruleThenEmbedding": "approval",
+      "ruleThenFallback": "approval",
+      "preserveUnknown": "approval"
+    },
+    {
+      "question": "아침에 챙겨야 할 회사 주요 현안을 한꺼번에 알려줘",
+      "expected": "briefing",
+      "set": "new28",
+      "llm": "work_summary",
+      "error": null,
+      "llmMs": 974,
+      "embeddingTop": "briefing",
+      "embeddingSelected": "briefing",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.10216613429577048,
+      "embeddingRanked": [
+        {
+          "label": "briefing",
+          "score": 0.809964332141976,
+          "example": "하루를 시작하기 전에 조직의 주요 현황을 브리핑해 줘"
+        },
+        {
+          "label": "work_priority",
+          "score": 0.7077981978462056,
+          "example": "먼저 챙길 업무의 우선순위를 알려 줘"
+        },
+        {
+          "label": "meeting",
+          "score": 0.685067207684938,
+          "example": "예정된 미팅 일정을 확인해 줘"
+        }
+      ],
+      "embeddingMs": 113,
+      "embeddingFirstFallback": "briefing",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "briefing",
+      "ruleThenFallback": "briefing",
+      "preserveUnknown": "briefing"
+    },
+    {
+      "question": "오늘 팀 전반의 주요 일정과 이슈를 훑어줘",
+      "expected": "briefing",
+      "set": "new28",
+      "llm": "work_summary",
+      "error": null,
+      "llmMs": 807,
+      "embeddingTop": "report",
+      "embeddingSelected": "unknown",
+      "embeddingAccepted": false,
+      "embeddingMargin": 0.022698469057417014,
+      "embeddingRanked": [
+        {
+          "label": "report",
+          "score": 0.6775324152536876,
+          "example": "이번 달 팀 보고 내용을 확인하고 싶어"
+        },
+        {
+          "label": "briefing",
+          "score": 0.6548339461962706,
+          "example": "팀 전체의 업무와 회의 및 주요 이슈를 한눈에 정리해 줘"
+        },
+        {
+          "label": "work_aggregate",
+          "score": 0.6179565797136802,
+          "example": "팀별 완료 건수와 비율을 비교해 줘"
+        }
+      ],
+      "embeddingMs": 108,
+      "embeddingFirstFallback": "work_summary",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "report",
+      "ruleThenFallback": "work_summary",
+      "preserveUnknown": "work_summary"
+    },
+    {
+      "question": "고생 많았어 이만 갈게",
+      "expected": "chat",
+      "set": "new28",
+      "llm": "chat",
+      "error": null,
+      "llmMs": 627,
+      "embeddingTop": "chat",
+      "embeddingSelected": "unknown",
+      "embeddingAccepted": false,
+      "embeddingMargin": 0.031334634046199294,
+      "embeddingRanked": [
+        {
+          "label": "chat",
+          "score": 0.5670408416168999,
+          "example": "안녕하세요 잘 부탁합니다"
+        },
+        {
+          "label": "work_summary",
+          "score": 0.5357062075707006,
+          "example": "이 작업의 진행 경과를 설명해 줘"
+        },
+        {
+          "label": "unknown",
+          "score": 0.532097167885476,
+          "example": "저기 그거 어떻게 됐더라"
+        }
+      ],
+      "embeddingMs": 91,
+      "embeddingFirstFallback": "chat",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "chat",
+      "ruleThenFallback": "chat",
+      "preserveUnknown": "chat"
+    },
+    {
+      "question": "너의 역할을 소개해 줄래",
+      "expected": "chat",
+      "set": "new28",
+      "llm": "briefing",
+      "error": null,
+      "llmMs": 698,
+      "embeddingTop": "work_list",
+      "embeddingSelected": "work_list",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.052753245605898114,
+      "embeddingRanked": [
+        {
+          "label": "work_list",
+          "score": 0.6894939674190075,
+          "example": "내 담당 일정과 할 일을 나열해 줘"
+        },
+        {
+          "label": "chat",
+          "score": 0.6367407218131094,
+          "example": "안녕하세요 잘 부탁합니다"
+        },
+        {
+          "label": "org_list",
+          "score": 0.6235736179923586,
+          "example": "각 팀의 책임자가 누구인지 알려 줘"
+        }
+      ],
+      "embeddingMs": 91,
+      "embeddingFirstFallback": "work_list",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "work_list",
+      "ruleThenFallback": "work_list",
+      "preserveUnknown": "work_list"
+    },
+    {
+      "question": "납품일이 바뀌게 된 경위를 확인할 원문 찾아줘",
+      "expected": "document",
+      "set": "new28",
+      "llm": "document",
+      "error": null,
+      "llmMs": 775,
+      "embeddingTop": "document",
+      "embeddingSelected": "document",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.21378051854516422,
+      "embeddingRanked": [
+        {
+          "label": "document",
+          "score": 0.8635757550822192,
+          "example": "납품 조건이 변경된 근거 원문을 찾아 줘"
+        },
+        {
+          "label": "approval",
+          "score": 0.649795236537055,
+          "example": "결재 처리 현황을 알려 줘"
+        },
+        {
+          "label": "report",
+          "score": 0.6103421922623485,
+          "example": "제출한 주간 업무 보고 자료를 열어 줘"
+        }
+      ],
+      "embeddingMs": 115,
+      "embeddingFirstFallback": "document",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "document",
+      "ruleThenFallback": "document",
+      "preserveUnknown": "document"
+    },
+    {
+      "question": "고객의 수정 요청에 관한 자료 검색해줘",
+      "expected": "document",
+      "set": "new28",
+      "llm": "document",
+      "error": null,
+      "llmMs": 704,
+      "embeddingTop": "document",
+      "embeddingSelected": "document",
+      "embeddingAccepted": true,
+      "embeddingMargin": 0.18152681350084632,
+      "embeddingRanked": [
+        {
+          "label": "document",
+          "score": 0.8394063643762023,
+          "example": "고객 요청과 관련된 기록을 검색해 줘"
+        },
+        {
+          "label": "work_summary",
+          "score": 0.657879550875356,
+          "example": "고객사 업무의 현재 상태를 요약해 줘"
+        },
+        {
+          "label": "approval",
+          "score": 0.6508358320907861,
+          "example": "결재 처리 현황을 알려 줘"
+        }
+      ],
+      "embeddingMs": 99,
+      "embeddingFirstFallback": "document",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "document",
+      "ruleThenFallback": "document",
+      "preserveUnknown": "document"
+    },
+    {
+      "question": "그쪽 거 말이야",
+      "expected": "unknown",
+      "set": "new28",
+      "llm": "chat",
+      "error": null,
+      "llmMs": 698,
+      "embeddingTop": "unknown",
+      "embeddingSelected": "unknown",
+      "embeddingAccepted": false,
+      "embeddingMargin": 0.21115301165274436,
+      "embeddingRanked": [
+        {
+          "label": "unknown",
+          "score": 0.7587831639648863,
+          "example": "그거 있잖아"
+        },
+        {
+          "label": "chat",
+          "score": 0.547630152312142,
+          "example": "안녕하세요 잘 부탁합니다"
+        },
+        {
+          "label": "work_summary",
+          "score": 0.5182945004852144,
+          "example": "이 작업의 진행 경과를 설명해 줘"
+        }
+      ],
+      "embeddingMs": 83,
+      "embeddingFirstFallback": "chat",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "unknown",
+      "ruleThenFallback": "chat",
+      "preserveUnknown": "unknown"
+    },
+    {
+      "question": "그게 뭐였지",
+      "expected": "unknown",
+      "set": "new28",
+      "llm": "chat",
+      "error": null,
+      "llmMs": 601,
+      "embeddingTop": "unknown",
+      "embeddingSelected": "unknown",
+      "embeddingAccepted": false,
+      "embeddingMargin": 0.30010778224273926,
+      "embeddingRanked": [
+        {
+          "label": "unknown",
+          "score": 0.7789833510340124,
+          "example": "저기 그거 어떻게 됐더라"
+        },
+        {
+          "label": "chat",
+          "score": 0.47887556879127313,
+          "example": "너는 어떤 일을 할 수 있는 챗봇이니"
+        },
+        {
+          "label": "work_priority",
+          "score": 0.4739119997080531,
+          "example": "어떤 업무부터 처리해야 할까"
+        }
+      ],
+      "embeddingMs": 88,
+      "embeddingFirstFallback": "chat",
+      "rule": {
+        "label": null,
+        "reason": "no explicit legacy candidate"
+      },
+      "ruleThenEmbedding": "unknown",
+      "ruleThenFallback": "chat",
+      "preserveUnknown": "unknown"
+    }
+  ]
+}

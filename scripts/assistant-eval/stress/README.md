@@ -1,0 +1,38 @@
+# AI 비서 실사용 자연어 품질 검증
+
+일회성 테스트가 아니라 개선 때마다 다시 돌리는 검증 도구다. API 호출·SQL 정답·채점·실패 분류는 스크립트가 하고, 사람(또는 Claude)은 실패 유형의 대표 사례와 동적 대화만 본다.
+
+| 파일 | 역할 |
+|---|---|
+| `sets/new.json` | 신규 평가셋 110개(2026-11-26, 코드 수정 전 작성). 기대값은 SQL 정답 사양이며 결과를 보고 바꾸지 않는다. |
+| (저장소 밖) `D:/dev-qa-holdout/` | 비공개 검증셋 62개와 그 결과. 개선 담당 세션에 전달하지 않는다. |
+| `sql.mjs` | 정답 확인용 읽기 전용 SQL(dev-sqlserver, 비밀번호는 컨테이너 환경변수). |
+| `run.mjs` | 실제 API 호출 + 자동 채점(의도 경로·되묻기·수치·원문 조건·환각·권한). 결과를 이어서 기록, `REGRADE=1`은 재호출 없이 재채점. |
+| `analyze.mjs` | 실패를 원인 신호·심각도(사실 오류 우선)·계층으로 묶어 건수와 대표 사례만 출력. |
+| `semantic-review.mjs` | 자동 통과 중 의미상 실패(답변 없음, 있는데 없다고 함, 동명이인 합산) 의심 사례 표시. 확정 여부는 결과 파일의 `review`에 기록. |
+| `session.mjs` | 동적 연속 대화 한 턴 실행·판정 기록(`--verdict n pass|partial|fail "근거" first|followup|retry [repeat]`). 최초 실패 판정은 바꾸지 않는다. |
+| `sessions-report.mjs` | 세션 집계: 최초 응답·후속·재질문 복구율, 반복 오류, 사실 오류. |
+| `llm-probe.mjs` | LLM 의도 분석 능력 측정(현재 해석 경로 vs 구조화 슬롯 추출). 신규 평가셋 실패 질문만 사용. |
+| `suite.mjs` | 기존 회귀 + 신규(+ `--holdout`)를 40개 단위로 실행하고 분석까지 한 번에. |
+
+## 실행
+
+업무 상태 검증은 로컬 데모(`localhost:15174`, `ttech_demo`)를 사용한다. 독립 SQL 정답을 먼저 저장하고 인증 API와 실제 화면을 대조한다. 셸에 Playwright가 설치되어 있거나 `PLAYWRIGHT_MODULE_PATH`가 지정되어 있어야 한다. 기본 브라우저는 Edge이며 데모 시드와 다른 비밀번호는 `STRESS_PASSWORD`로 전달한다.
+
+```text
+node scripts/assistant-eval/stress/work-status.mjs a02 db
+node scripts/assistant-eval/stress/work-status.mjs a02 api
+node scripts/assistant-eval/stress/work-status.mjs a02 browser
+```
+
+작업에 따라 `a01`, `a02`, `a03`, `a04`, `b01`, `c01`, `c02`, `d01`, `e01`, `f01`, `g01`을 선택한다. 검증 상세는 시스템 임시 폴더의 `ttech-work-status/<작업>`에 저장한다.
+
+```bash
+cd scripts/assistant-eval/stress
+export STRESS_URL=http://127.0.0.1:18171 STRESS_PASSWORD=<데모 비밀번호>   # 새 코드 + ttech_demo
+export EVAL_URL=http://127.0.0.1:18170 EVAL_PASSWORD=<평가 DB 비밀번호>     # 기존 평가셋(ttech_rag_eval), 선택
+node suite.mjs --label 2026-12-01            # 개선 세션: 신규·기존만
+node suite.mjs --holdout --label 2026-12-01  # 별도 평가 세션에서만
+node sessions-report.mjs --out results/sessions-summary.json
+```
+기준일이 바뀌면 `STRESS_TODAY`로 고정하거나 정답(상대 날짜)이 자동으로 다시 계산된다. 데모 데이터는 시드 시점 기준 상대 날짜라 시드를 다시 하면 수치가 달라질 수 있다.

@@ -1,0 +1,55 @@
+# Unified development/test environment on ttech_demo.
+# Loaded automatically by `docker compose up -d` in D:\dev (project "dev"), together with docker-compose.yml.
+#   frontend http://localhost:15174 (5173/5174 fall in a Windows-reserved port range), backend http://127.0.0.1:18160, database ttech_demo (dev-sqlserver).
+# - Source edits apply without image rebuilds: backend runs "next dev" from ./backend-next,
+#   frontend runs Vite from ./frontend, AI server runs "uvicorn --reload" from ./ai.
+# - AI server uses the existing ttech-rag-eval-ai image (bge-reranker ONNX model included) for RAG/rerank.
+# - Auto migration is off and the assistant indexer never starts (profile "indexer").
+# - Production is NOT affected: production always runs with explicit files
+#   `docker compose -p ttech-production -f docker-compose.yml -f compose.production.yml ...`,
+#   which does not load this override.
+# - The previous appdb DEV setup is still available with `docker compose -f docker-compose.yml up -d`.
+services:
+  backend:
+    # --webpack: Turbopack does not see file changes on Windows bind mounts; webpack honors WATCHPACK_POLLING.
+    command: ["npx", "next", "dev", "--webpack", "--hostname", "0.0.0.0", "--port", "8080"]
+    environment:
+      SQLSERVER_DATABASE: ttech_demo
+      SQLSERVER_AUTO_MIGRATE: "false"
+      TEAM_ORIGIN: http://localhost:15174
+      TEAM_SECURE_COOKIE: "false"
+      ASSISTANT_QUERY_LOG: "false"
+      ASSISTANT_MEETING_COUNT_V1: "true"
+      ASSISTANT_MEETING_LIST_V1: "true"
+      ASSISTANT_WORK_PLAN_V1: "true"
+      AI_SERVICE_URL: http://ai:8000
+      WATCHPACK_POLLING: "true"
+    volumes:
+      - ./backend-next:/app
+      - backend_node_modules:/app/node_modules
+      # .next is written to ./backend-next/.next (git-ignored); the image volume would be root-owned.
+    ports: !override
+      - "127.0.0.1:18160:8080"
+    healthcheck:
+      start_period: 180s
+
+  frontend:
+    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "15174", "--strictPort"]
+    ports: !override
+      - "127.0.0.1:15174:15174"
+
+  ai:
+    image: ttech-rag-eval-ai:latest
+    pull_policy: never
+    build: !reset null
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    environment:
+      WATCHFILES_FORCE_POLLING: "true"
+    volumes:
+      - ./ai:/app
+
+  assistant-index:
+    profiles: ["indexer"]
+
+volumes:
+  backend_node_modules:

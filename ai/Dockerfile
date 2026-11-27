@@ -5,6 +5,13 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
+# 원문 검색 리랭커 모델(BAAI/bge-reranker-v2-m3 int8 ONNX, 약 570MB)을 이미지에 넣습니다.
+# 라이브러리·코드보다 먼저 받아 두어, 다시 빌드할 때 캐시되어 다시 내려받지 않습니다.
+ARG RERANK_REPO=onnx-community/bge-reranker-v2-m3-ONNX
+RUN pip install --no-cache-dir huggingface_hub \
+    && python -c "from huggingface_hub import snapshot_download; snapshot_download('${RERANK_REPO}', local_dir='/models/bge-reranker-v2-m3', allow_patterns=['onnx/model_int8.onnx','tokenizer.json','config.json'])" \
+    && pip uninstall -y huggingface_hub
+
 COPY requirements.txt .
 
 RUN pip install --no-cache-dir -r requirements.txt

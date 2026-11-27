@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { teamGet, teamWrite, withTeam, type TeamUser } from '../api/team'
+import { canApproveCompanyMeetings, teamGet, teamWrite, withTeam, type TeamUser } from '../api/team'
 
 type Meeting = { author: string; authorId: number; agenda: string; decisions: string; followups: string; workIds: number[];
   approvalStatus: 'DRAFT' | 'PENDING' | 'APPROVED'; approvedBy: string | null; approvedAt: string | null }
@@ -30,7 +30,7 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
   const meeting = ready ? result.value : null
   const work = ready ? result.work : []
   const editable = !readOnly && (!meeting || (meeting.approvalStatus === 'DRAFT' && (user.role === 'LEAD' || meeting.authorId === user.id)))
-  const canApprove = (!readOnly && user.role === 'LEAD') || (user.isAdmin && (user.title === '대표' || user.title === '본부장'))
+  const canApprove = (!readOnly && user.role === 'LEAD') || canApproveCompanyMeetings(user)
 
   useEffect(() => {
     if (!day) return

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { canViewAll, roleLabels, teamGet, teamWrite, titleLabel, withTeam, type Role, type Team, type TeamMember, type TeamSession, type TeamUser } from '../api/team'
+import { canApproveCompanyMeetings, canViewAll, inviteRoleLabels, teamGet, teamWrite, titleLabel, withTeam, type InviteRole, type Team, type TeamMember, type TeamSession, type TeamUser } from '../api/team'
 import TeamReports from './TeamReports'
 import OrgAdmin from './OrgAdmin'
 import WorkAssistant, { AssistantLauncher } from './WorkAssistant'
@@ -16,17 +16,16 @@ function message(error: unknown) {
   return error instanceof Error ? error.message : '다시 시도해 주세요.'
 }
 
-type InviteInfo = { email: string; role: Role; teamName: string }
+type InviteInfo = { email: string; role: InviteRole; teamName: string }
 
-function signInFields(invite: boolean, setup: boolean, session: TeamSession, inviteRole?: Role) {
+function signInFields(invite: boolean, setup: boolean, session: TeamSession, inviteRole?: InviteRole) {
   const { setupTokenRequired } = session
   return <>
     {(invite || setup) && <label>이름<input name="name" required maxLength={80} autoComplete="name" /></label>}
     {!invite && <label>이메일<input name="email" type="email" required maxLength={254} autoComplete="email" /></label>}
     <label>비밀번호<input name="password" type="password" required minLength={invite || setup ? 12 : undefined}
       maxLength={128} autoComplete={invite || setup ? 'new-password' : 'current-password'} /></label>
-    {setup && <p>소속 회사 · 직급 대표</p>}
-    {invite && inviteRole && <label>직급<input value={inviteRole === 'LEAD' ? '팀장' : '프로'} readOnly /></label>}
+    {invite && inviteRole && <label>직급<input value={inviteRole === 'MEMBER' ? '프로' : inviteRoleLabels[inviteRole]} readOnly /></label>}
     {setup && setupTokenRequired && <label>초기 설정 키<input name="setupToken" type="password" required maxLength={256} autoComplete="off" /></label>}
   </>
 }
@@ -253,7 +252,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
       <button type="button" aria-pressed={currentReport === 'weekly'} onClick={() => chooseReport('weekly')}>주간회의 보고서</button>
       <button type="button" aria-pressed={currentReport === 'personal'} onClick={() => chooseReport('personal')}>주간 업무보고</button>
     </div>
-    {viewTeam && <p className="ttech-muted">{viewTeamName} 보고서 조회{isAdmin && ['대표', '본부장'].includes(user.title) ? ' · 회의 결재 가능' : ''}</p>}
+    {viewTeam && <p className="ttech-muted">{viewTeamName} 보고서 조회{canApproveCompanyMeetings(user) ? ' · 회의 결재 가능' : ''}</p>}
     {currentReport === 'personal' ? <TeamReports key={'reports-' + (viewTeam ?? 'own') + '-' + (linkedDay ?? '')} user={user} members={members} teamId={viewTeam} readOnly={!!viewTeam} initialWeek={linkedDay} />
       : <TeamMeetings key={currentReport + '-' + (viewTeam ?? 'own') + '-' + (linkedDay ?? '')}
         user={user} kind={currentReport} teamId={viewTeam} readOnly={!!viewTeam} initialDay={linkedDay} />}
@@ -381,9 +380,9 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
         </div>}
         <form key={joining ? 'member' : setup ? 'setup' : 'login'} onSubmit={enter} className="ttech-form">
           {memberEntry && !invite && <label>초대 링크<input name="inviteLink" type="url" required onChange={event => readInviteLink(event.target.value)} /></label>}
-          {joining && inviteInfo && <p className="ttech-invite-info"><strong>{inviteInfo.teamName}</strong> · {roleLabels[inviteInfo.role]}으로 초대되었습니다 ({inviteInfo.email})</p>}
+          {joining && inviteInfo && <p className="ttech-invite-info"><strong>{inviteInfo.teamName}</strong> · {inviteRoleLabels[inviteInfo.role]} 초대 ({inviteInfo.email})</p>}
           {signInFields(joining, setup, session, inviteInfo?.role)}
-          {setup && <p className="ttech-muted">처음 설치할 때 회사 소속 대표 계정을 한 번 만듭니다.</p>}
+          {setup && <p className="ttech-muted">회사 관리자 계정을 만듭니다. 대표와 본부장은 조직 관리에서 초대할 수 있습니다.</p>}
           {joining && <p className="ttech-muted">직급은 이름 옆에 표시됩니다. 팀장은 부서마다 1명이라 팀장으로 초대받은 경우에만 팀장이 되고, 대표·본부장은 회사에 각각 1명입니다.</p>}
           <button disabled={pending} type="submit">{joining ? '팀에 참여하기' : setup ? '관리자로 시작' : '로그인'}</button>
         </form>

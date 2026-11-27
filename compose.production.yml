@@ -1,0 +1,52 @@
+# Use with docker-compose.yml under a separate Compose project.
+services:
+  sqlserver:
+    container_name: !reset null
+    environment:
+      MSSQL_SA_PASSWORD: ${TTECH_PROD_SQL_ADMIN_PASSWORD:?Set TTECH_PROD_SQL_ADMIN_PASSWORD}
+  backend:
+    container_name: !reset null
+    image: ttech-production-backend
+    ports: !reset []
+    environment:
+      SQLSERVER_DATABASE: ttech
+      SQLSERVER_USER: ${TTECH_PROD_SQL_USER:-sa}
+      SQLSERVER_PASSWORD: ${TTECH_PROD_SQL_PASSWORD:-${TTECH_PROD_SQL_ADMIN_PASSWORD}}
+      SQLSERVER_AUTO_MIGRATE: ${TTECH_PROD_AUTO_MIGRATE:-true}
+      TEAM_ORIGIN: https://${TTECH_LAN_HOST:?Set TTECH_LAN_HOST}:8443
+      TEAM_SECURE_COOKIE: "true"
+      TEAM_SETUP_TOKEN: ${TTECH_PROD_SETUP_TOKEN:?Set TTECH_PROD_SETUP_TOKEN}
+  assistant-index:
+    image: ttech-production-backend
+    environment:
+      SQLSERVER_DATABASE: ttech
+      SQLSERVER_USER: ${TTECH_PROD_SQL_USER:-sa}
+      SQLSERVER_PASSWORD: ${TTECH_PROD_SQL_PASSWORD:-${TTECH_PROD_SQL_ADMIN_PASSWORD}}
+      SQLSERVER_AUTO_MIGRATE: "false"
+      TEAM_SETUP_TOKEN: ""
+  frontend:
+    container_name: !reset null
+    build: !reset null
+    image: caddy:2-alpine
+    environment: !override
+      TTECH_LAN_HOST: ${TTECH_LAN_HOST:?Set TTECH_LAN_HOST}
+    ports: !override
+      - "${TTECH_BIND_IP:-127.0.0.1}:8443:8443"
+    volumes: !override
+      - ./frontend/dist:/srv:ro
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+  ai:
+    container_name: !reset null
+    ports: !reset []
+  qdrant:
+    container_name: !reset null
+    ports: !reset []
+  ollama:
+    container_name: !reset null
+    ports: !reset []
+
+volumes:
+  caddy_data:
+  caddy_config:

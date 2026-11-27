@@ -11,7 +11,7 @@ import BottomWidgets, { CompletedView, WorkList } from '../components/BottomWidg
 import { ClientsView } from '../components/SmartworkViews'
 import { KindContext } from '../components/kind-context'
 import { calendarGrid, calendarStep, categoriesByKind, categoryLabel, overdueDays, overlaps, reminderDue, seoulDate, shiftDate, type Task, type View, type Category, type WorkStatus, type WorkDetailLocation } from '../components/smartwork-data'
-import { teamGet, teamWrite, withTeam, type Team, type TeamKind, type TeamUser } from '../api/team'
+import { canApproveCompanyMeetings, teamGet, teamWrite, withTeam, type Team, type TeamKind, type TeamUser } from '../api/team'
 import './Smartwork.css'
 
 const labels = { today: '오늘의 업무', notifications: '알림', overdue: '지연 업무', completed: '완료 업무' }
@@ -305,7 +305,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
           <span className="sr-only" role="status">{feedback}</span>
           {error && <p className="sw-error" role="alert">{error}</p>}
           {(detailWorkId ? !detailTask : workViews && !shownTasks) && !error && <p role="status" className="sr-only">업무를 불러오는 중입니다…</p>}
-          {viewOnly && currentView !== 'workspace' && <p className="sw-readonly-banner"><b>{currentView === 'reports' && user?.isAdmin && ['대표', '본부장'].includes(user.title) ? '조회·결재' : '읽기 전용'}</b>{teamName}을(를) 보고 있습니다.
+          {viewOnly && currentView !== 'workspace' && <p className="sw-readonly-banner"><b>{currentView === 'reports' && canApproveCompanyMeetings(user) ? '조회·결재' : '읽기 전용'}</b>{teamName}을(를) 보고 있습니다.
             {ownTeamId && <button type="button" className="sw-secondary" onClick={() => selectTeam?.(ownTeamId)}>내 팀으로 돌아가기</button>}</p>}
           {detailWorkId && (detailTask ? <>
             {renderTask({ date: detailTask.start, task: detailTask }, true)}

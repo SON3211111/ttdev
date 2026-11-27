@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { roleLabels, teamGet, teamWrite, type Role, type TeamMember, type TeamUser } from '../api/team'
+import { inviteRoleLabels, teamGet, teamWrite, type InviteRole, type TeamMember, type TeamUser } from '../api/team'
 
-type Invite = { email: string; role: Role; teamId: number; teamName: string; expiresAt: string; invitedByName?: string | null }
+type Invite = { email: string; role: InviteRole; teamId: number | null; teamName: string; expiresAt: string; invitedByName?: string | null }
 
 function inviteLink(token: string) {
   const url = new URL(location.pathname, location.origin)
@@ -26,7 +26,7 @@ export function InviteLink({ url }: { url: string }) {
 export function PendingInvites({ admin, version = 0, heading }: { admin: boolean; version?: number; heading?: ReactNode }) {
   const [invites, setInvites] = useState<Invite[]>()
   const [error, setError] = useState('')
-  const [resent, setResent] = useState<{ email: string; teamId: number; url: string }>()
+  const [resent, setResent] = useState<{ email: string; teamId: number | null; url: string }>()
   const [reload, setReload] = useState(0)
 
   useEffect(() => {
@@ -66,7 +66,7 @@ export function PendingInvites({ admin, version = 0, heading }: { admin: boolean
     {!invites && !error && <p role="status">초대 현황을 불러오는 중입니다.</p>}
     {invites?.length === 0 && <p className="ttech-muted">수락을 기다리는 초대가 없습니다.</p>}
     <ul>{invites?.map(invite => <li key={invite.teamId + ':' + invite.email}>
-      <span><strong>{invite.email}</strong><small>{invite.teamName} · {roleLabels[invite.role]} · {invite.expiresAt.slice(0, 10)}까지{invite.invitedByName && ' · 초대한 사람 ' + invite.invitedByName}</small></span>
+      <span><strong>{invite.email}</strong><small>{invite.teamName} · {inviteRoleLabels[invite.role]} · {invite.expiresAt.slice(0, 10)}까지{invite.invitedByName && ' · 초대한 사람 ' + invite.invitedByName}</small></span>
       <span>
       <button type="button" className="sw-secondary" onClick={() => void resend(invite)} aria-label={invite.email + ' 재발송'}>재발송</button>
       <button type="button" className="sw-secondary" onClick={() => void cancel(invite)} aria-label={invite.email + ' 초대 취소'}>초대 취소</button>

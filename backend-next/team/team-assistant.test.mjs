@@ -1,9 +1,138 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { assistant, completeSentences } from './team-assistant.mjs'
+import { assistant, completeSentences, recordEvidence } from './team-assistant.mjs'
 import { teamBriefing } from './team-work.mjs'
 import { workQuestion, workPeriod } from './assistant-work-query.mjs'
+
+test('검증되지 않은 업무 검색어가 0건이면 조건만 알리고 원문으로 넘어가지 않는다', async t => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => { throw new Error('구조화 조회에서 끝나야 한다') })
+  const db = { request: () => ({ input() {}, async query() { return { recordset: [] } } }) }
+  const result = await (await assistant(db, new Request('http://localhost/api/team/assistant', {
+    method: 'POST', body: JSON.stringify({ question: '이번 주 오타검증 업무' }),
+  }), { id: 3, teamId: 5 })).json()
+  assert.equal(result.kind, 'clarification')
+  assert.match(result.answer, /오타검증/u)
+  assert.ok(result.criteria.some(item => item.startsWith('이번 주')))
+  assert.equal(fetch.mock.calls.length, 0)
+})
+
+test('기간 밖에 존재하는 업무 검색어는 조건 안에서 실제 0건으로 답한다', async t => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => { throw new Error('구조화 조회에서 끝나야 한다') })
+  const db = { request() {
+    const params = {}
+    return { input(name, _type, value) { params[name] = value }, async query(sql) {
+      if (!sql.startsWith('SELECT TOP (1) 1 AS matched')) return { recordset: [] }
+      assert.equal(params.owner, 3)
+      assert.equal(params.team, 5)
+      assert.equal(params.allTeams, 0)
+      assert.equal(params.kw0, '장비검증')
+      assert.equal(params.from, undefined)
+      return { recordset: [{ matched: 1 }] }
+    } }
+  } }
+  const result = await (await assistant(db, new Request('http://localhost/api/team/assistant', {
+    method: 'POST', body: JSON.stringify({ question: '이번 주 장비검증 업무' }),
+  }), { id: 3, teamId: 5 })).json()
+  assert.equal(result.kind, 'assignment')
+  assert.deepEqual(result.sources, [])
+  assert.equal(result.clarification, undefined)
+  assert.equal(fetch.mock.calls.length, 0)
+})
+
+test('해석하지 못한 업무 집계 조건을 전체 범위 집계로 바꾸지 않는다', async () => {
+  const db = { request: () => ({ input() {}, async query(sql) {
+    assert.match(sql, /^SELECT (?:u.id,u.name|DISTINCT w.company|TOP \(1\) 1 AS matched)/u)
+    return { recordset: [] }
+  } }) }
+  const result = await (await assistant(db,
+    new Request('http://localhost/api/team/assistant', { method: 'POST',
+      body: JSON.stringify({ question: '이번 주 오타검증 가짜조건 확인대상 팀별 업무 건수' }) }),
+    { id: 3, teamId: 5 })).json()
+  assert.equal(result.kind, 'clarification')
+  assert.ok(result.criteria.some(item => item.startsWith('이번 주')))
+})
+
+// 모의 DB가 받은 SQL 수를 세는 테스트가 많아 질문 기록은 끕니다. 기록 자체는 아래 별도 테스트에서 확인합니다.
+process.env.ASSISTANT_QUERY_LOG = 'false'
+
+test('회사 전체와 부서 업무 조회에서 기간과 명시한 상태를 분리한다', () => {
+  const ask = question => workQuestion(question, null, '정하늘', '2026-11-26')
+  for (const question of ['오늘 회사 전체업무 보여줘', '회사 전체의 오늘 업무 보여줘', '전사 오늘 업무']) {
+    const filters = ask(question)
+    assert.equal(filters?.team, '회사 전체', question)
+    assert.equal(filters.period, 'today')
+    assert.equal(filters.status, 'all')
+    assert.equal(filters.keyword, null)
+  }
+  for (const [question, team, period, status] of [
+    ['솔루션개발2팀의 오늘의업무', '솔루션개발2팀', 'today', 'all'],
+    ['기업부설연구소 이번주예정', '기업부설연구소', 'thisWeek', 'all'],
+    ['경영지원팀 미완료업무', '경영지원팀', null, 'open'],
+    ['경영지원팀 오늘 미완료업무', '경영지원팀', 'today', 'open'],
+  ]) {
+    const filters = ask(question)
+    assert.deepEqual([filters?.team, filters?.period, filters?.status, filters?.keyword], [team, period, status, null], question)
+  }
+})
 import { seoulToday } from '../lib/validation.mjs'
+
+test('팀의 보고서는 주간 업무보고와 회의 보고서를 한 번에 조회한다', async t => {
+  t.mock.method(globalThis, 'fetch', async () => { throw new Error('SQL로 조회해야 한다') })
+  const [week] = workPeriod('thisWeek', seoulToday())
+  const db = { request() {
+    const params = {}
+    return { input(name, _type, value) { params[name] = value }, async query(sql) {
+      if (sql.includes('FROM team_meetings m')) {
+        assert.equal(params.teamKey, '기술영업1팀')
+        assert.equal(params.from, week)
+        return { recordset: [{ title: '일일회의 보고서', route: 'team-reports?kind=daily', date: week }] }
+      }
+      if (sql.includes('FROM teams')) return { recordset: [{ id: 5, name: '기술영업 1팀' }] }
+      assert.equal(params.team, 5)
+      return { recordset: [{ accomplishments: '주간 성과' }] }
+    } }
+  } }
+  const request = new Request('http://localhost/api/team/assistant', {
+    method: 'POST', body: JSON.stringify({ question: '기술영업1 팀의 보고서' }),
+  })
+  const result = await (await assistant(db, request, { id: 3, teamId: 5 })).json()
+  assert.match(result.answer, /주간 성과/u)
+  assert.match(result.answer, /일일회의 보고서/u)
+  assert.equal(result.sources.length, 2)
+})
+
+test('모호한 질문을 되묻고 조회 종류를 답하면 앞서 지정한 팀과 기간을 유지한다', async t => {
+  const [week] = workPeriod('lastWeek', seoulToday())
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    if (url.pathname !== '/generate') throw new Error('벡터 검색 결과 없음')
+    assert.equal(JSON.parse(init.body).interpretation, true)
+    return Response.json({ response: JSON.stringify({ action: 'clarify', field: 'intent' }) })
+  })
+  const db = { request() {
+    const params = {}
+    return { input(name, _type, value) { params[name] = value }, async query(sql) {
+      if (sql.includes('FROM teams')) return { recordset: [{ id: 5, name: '기술영업 1팀' }] }
+      if (sql.includes('submitted_at IS NOT NULL')) {
+        assert.deepEqual(params, { team: 5, week })
+        return { recordset: [{ accomplishments: '지난 주 성과' }] }
+      }
+      return { recordset: [] }
+    } }
+  } }
+  const ask = async (question, clarification) => (await assistant(db, new Request('http://localhost/api/team/assistant', {
+    method: 'POST', body: JSON.stringify({ question, clarification }),
+  }), { id: 3, teamId: 5 })).json()
+  const first = await ask('기술영업1팀 지난 주 브리핑')
+  assert.equal(first.kind, 'clarification')
+  assert.equal(first.clarification.field, 'intent')
+  const result = await ask('주간 업무보고', first.clarification)
+  assert.equal(result.kind, 'weeklyReport')
+  assert.match(result.answer, /지난 주 성과/u)
+  const generic = await ask('기술영업1팀 지난 주 자료')
+  assert.equal(generic.clarification.field, 'intent')
+  const unrelated = await ask('안녕', first.clarification)
+  assert.equal(unrelated.kind, 'help')
+})
 
 test('이번 주 주간업무보고는 열람 가능한 팀의 게시된 보고서를 조회한다', async t => {
   const fetch = t.mock.method(globalThis, 'fetch', async () => { throw new Error('SQL로 답해야 한다') })
@@ -42,7 +171,9 @@ test('담당자를 묻는 표현은 업무 검색어가 아닌 답변 유형으�
     return { input(name, _type, value) { params[name] = value }, async query(sql) {
       seen.push(params)
       if (sql.startsWith('SELECT name FROM teams')) return { recordset: [{ name: '솔루션개발 2팀' }] }
-      if (sql.includes('FROM team_users WHERE')) return { recordset: [] }
+      if (sql.startsWith('SELECT name,id FROM teams')) return { recordset: [{ id: 5, name: '솔루션개발 2팀' }] }
+      if (sql.startsWith('SELECT u.id,u.name')) return { recordset: [] }
+      if (sql.startsWith('SELECT DISTINCT w.company')) return { recordset: [{ name: 'LG화학' }, { name: '현대오토에버' }] }
       return { recordset: [{ route: 'work/7?team=5', title: '시험 업무', context: '솔루션개발 2팀',
         date: '2026-11-25', excerpt: '', assigneeName: '박검증' }] }
     } }
@@ -63,7 +194,7 @@ test('담당자를 묻는 표현은 업무 검색어가 아닌 답변 유형으�
   const result = await response.json()
   assert.equal(result.kind, 'assignment')
   assert.match(result.answer, /솔루션개발 2팀.*박검증/u)
-  assert.equal(result.context.keyword, 'lg화학')
+  assert.equal(result.context.keyword, 'LG화학')
   const autoEver = await assistant(db, new Request('http://localhost/api/team/assistant', {
     method: 'POST', body: JSON.stringify({ question: '현대오토에버 맡고있는 담당자가 누구지?' }),
   }), { id: 3, teamId: 5, isAdmin: true })
@@ -80,7 +211,10 @@ test('팀의 업체별 미완료 업무 질문은 정확한 키워드를 유지�
     const params = {}
     return { input(name, _type, value) { params[name] = value }, async query(sql) {
       statements.push({ sql, params })
-      return { recordset: sql.startsWith('SELECT name FROM teams') ? [{ name: '솔루션개발 2팀' }] : [] }
+      if (sql.startsWith('SELECT name FROM teams')) return { recordset: [{ name: '솔루션개발 2팀' }] }
+      if (sql.startsWith('SELECT name,id FROM teams')) return { recordset: [{ id: 5, name: '솔루션개발 2팀' }] }
+      if (sql.startsWith('SELECT DISTINCT w.company')) return { recordset: [{ name: '현대자동차' }] }
+      return { recordset: sql.startsWith('SELECT TOP (1) 1 AS matched') ? [{ matched: 1 }] : [] }
     } }
   } }
   const question = '솔루션개발2팀에서 맡고있는 현대자동차 업무 뭐있는지 보여줘'
@@ -102,7 +236,7 @@ test('팀명 가운데 공백이 있어도 이번 주 예정 업무를 해당 �
     return { input(name, _type, value) { params[name] = value }, async query(sql) {
       plans.push(params)
       return { recordset: sql.includes('FROM teams') && !sql.includes('FROM team_work')
-        ? [{ name: '솔루션개발 2팀' }] : [{ route: 'work/7?team=5', title: '이번 주 작업', context: '솔루션개발 2팀', date: '2026-11-26', excerpt: '' }] }
+        ? [{ id: 5, name: '솔루션개발 2팀' }] : [{ route: 'work/7?team=5', title: '이번 주 작업', context: '솔루션개발 2팀', date: '2026-11-26', excerpt: '' }] }
     } }
   } }
   const request = new Request('http://localhost/api/team/assistant', { method: 'POST',
@@ -129,29 +263,57 @@ test('단일 원문의 후속 마감일 질문은 최신 DB 값을 바로 답한
   assert.equal(fetch.mock.calls.length, 0)
 })
 
+test('모든 상태의 업무 목록은 완료 업무를 가장 이른 마감으로 강조하지 않는다', async () => {
+  const db = { request() {
+    const params = {}
+    return { input(name, _type, value) { params[name] = value }, async query(sql) {
+      if (sql.includes('FROM teams') && !sql.includes('FROM team_work')) {
+        return { recordset: [{ id: 5, name: '솔루션개발 2팀' }] }
+      }
+      return { recordset: [
+        { route: 'work/7?team=5', title: '완료된 검토', context: '솔루션개발 2팀', date: params.from,
+          excerpt: `담당자 미지정 · 기간 ${params.from} ~ ${params.from} · 완료` },
+        { route: 'work/8?team=5', title: '남은 검토', context: '솔루션개발 2팀', date: params.to,
+          excerpt: `담당자 미지정 · 기간 ${params.from} ~ ${params.to} · 대기` },
+      ] }
+    } }
+  } }
+  const request = new Request('http://localhost/api/team/assistant', { method: 'POST',
+    body: JSON.stringify({ question: '솔루션개발 2팀 이번 주 업무 보여줘' }) })
+  const response = await assistant(db, request, { id: 3, teamId: 5, isAdmin: true })
+  const result = await response.json()
+  assert.deepEqual(result.sources.map(source => source.route), ['work/7?team=5', 'work/8?team=5'])
+  assert.match(result.answer, /모든 상태 업무 2건/)
+  assert.match(result.answer, /가장 이른 마감: 남은 검토/)
+})
+
 test('원문을 가리키는 설명 질문은 제목으로 검색을 보강하고 질문과 원문을 따로 전달한다', async t => {
   const user = { id: 3, teamId: 2 }
   const source = { route: 'team-reports?kind=daily&date=2026-12-07&team=2', title: '출고회의', context: '기술영업', date: '2026-12-07', approvalStatus: 'PENDING', excerpt: '출고회의에서 운송 일정을 다시 확인했다.' }
   const approved = { ...source, route: 'team-reports?kind=daily&date=2026-12-08&team=2', title: '승인 회의', approvalStatus: 'APPROVED' }
   let prompt
+  let generated = JSON.stringify({ citations: [{ route: approved.route, quote: approved.excerpt }] })
+  let changed = false
+  const revised = { ...approved, excerpt: '운송 일정을 재검토하기로 했다.' }
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     if (url.pathname !== '/generate') throw new Error('벡터 서비스 사용 불가')
     prompt = JSON.parse(JSON.parse(options.body).prompt)
-    return Response.json({ response: '운송 일정을 다시 확인한 사실만 확인됩니다.' })
+    assert.equal(JSON.parse(options.body).evidence_selection, true)
+    return Response.json({ response: generated })
   })
   const values = []
   const db = { request() {
     const params = {}
     return { input(name, _type, value) { params[name] = value }, async query(sql) {
       values.push(params)
-      return { recordset: sql.includes('FROM team_sessions') ? [user] : sql.includes('v.route=@route') ? [source] : [source, approved] }
+      return { recordset: sql.includes('FROM team_sessions') ? [user] : sql.includes('v.route=@route') ? [source] : [source, changed && prompt ? revised : approved] }
     } }
   } }
-  const request = new Request('http://localhost/api/team/assistant', {
+  const ask = () => assistant(db, new Request('http://localhost/api/team/assistant', {
     method: 'POST', headers: { Cookie: 'ttech_session=' + 'a'.repeat(64) },
     body: JSON.stringify({ question: '그거 왜 바뀌었어?', references: [source.route] }),
-  })
-  const response = await assistant(db, request, user)
+  }), user)
+  const response = await ask()
   assert.equal(response.headers.get('x-assistant-outcome'), 'answered')
   assert.match(response.headers.get('server-timing'), /generation;dur=/)
   assert.ok(values.some(params => params.term0 === source.title))
@@ -160,7 +322,63 @@ test('원문을 가리키는 설명 질문은 제목으로 검색을 보강하�
   assert.equal(prompt.environment.timeZone, 'Asia/Seoul')
   assert.equal(prompt.sources[0].approvalStatus, 'APPROVED')
   assert.equal(prompt.sources[1].recordState, '결재 대기')
-  assert.deepEqual((await response.json()).sources, [source, approved])
+  const verified = await response.json()
+  assert.deepEqual(verified.sources, [source, approved])
+  assert.ok(verified.answer.includes(approved.excerpt))
+  generated = JSON.stringify({ citations: [{ route: approved.route, quote: '박민준이 12월 9일 완료한 업무는 999건이다.' }] })
+  const invalid = await ask()
+  assert.equal(invalid.headers.get('x-assistant-outcome'), 'record-evidence')
+  const fallback = await invalid.json()
+  assert.doesNotMatch(fallback.answer, /박민준|12월 9일|999건/u)
+  assert.ok(fallback.answer.includes(approved.excerpt))
+  assert.equal(fallback.unavailable, false)
+
+  generated = null
+  const failed = await ask()
+  assert.equal(failed.headers.get('x-assistant-outcome'), 'record-evidence')
+  assert.match((await failed.json()).answer, /운송 일정을 다시 확인했다/u)
+
+  prompt = null
+  changed = true
+  const updated = await ask()
+  assert.equal(updated.headers.get('x-assistant-outcome'), 'sources-changed')
+  const current = await updated.json()
+  assert.ok(current.answer.includes(revised.excerpt))
+  assert.ok(!current.sources.some(item => item.route === approved.route && item.excerpt === approved.excerpt))
+})
+
+test('반복 업무의 대표 기록은 같은 소속에서 날짜가 가까운 미완료 업무를 우선한다', () => {
+  const row = (id, context, date, status) => ({ route: `work/${id}?team=2`, title: '정기 점검', context, date,
+    excerpt: `담당자 정하늘 · 기간 2026-11-01 ~ ${date} · ${status}` })
+  const rows = [row(1, '개발팀', '2026-11-26', '완료'), row(2, '다른 팀', '2026-11-27', '대기'),
+    row(3, '개발팀', '2026-12-01', '대기'), row(4, '개발팀', '2026-11-28', '진행 중')]
+  assert.match(recordEvidence(rows, '2026-11-26').split('\n')[1], /개발팀.*11월 28일.*진행 중/u)
+  assert.match(recordEvidence(rows, '2026-11-26', '완료 업무').split('\n')[1], /개발팀.*11월 26일.*완료/u)
+  const conflict = [rows[0], { ...rows[0], date: '2026-12-01' }]
+  assert.match(recordEvidence([conflict[1]], '2026-11-26'), /마감일이 서로 다릅니다/u)
+})
+
+test('SQL 반환 완료 건수가 전체보다 크면 비율을 단정하지 않는다', async () => {
+  const db = { request: () => ({ input() {}, async query() { return { recordset: [{ total: 2, done: 5 }] } } }) }
+  const response = await assistant(db, new Request('http://localhost/api/team/assistant', {
+    method: 'POST', body: JSON.stringify({ question: '이번 주 완료율' }),
+  }), { id: 3, teamId: 2 })
+  const result = await response.json()
+  assert.equal(result.kind, 'stats')
+  assert.match(result.answer, /검증하지 못해/u)
+  assert.doesNotMatch(result.answer, /\d+%|\d+건/u)
+})
+
+test('SQL의 미완료 요청과 충돌하는 완료 원문을 결과 건수에 포함하지 않는다', async () => {
+  const row = { route: 'work/7?team=2', title: '정기 점검', context: '개발팀', date: '2026-11-26',
+    excerpt: '담당자 정하늘 · 기간 2026-11-01 ~ 2026-11-26 · 완료' }
+  const db = { request: () => ({ input() {}, async query() { return { recordset: [row] } } }) }
+  const result = await (await assistant(db, new Request('http://localhost/api/team/assistant', {
+    method: 'POST', body: JSON.stringify({ question: '미완료 업무' }),
+  }), { id: 3, teamId: 2 })).json()
+  assert.deepEqual(result.sources, [])
+  assert.match(result.answer, /검증하지 못해/u)
+  assert.doesNotMatch(result.answer, /1건을 찾았습니다/u)
 })
 
 test('기간 밖 원문은 답변에 사용하지 않고 납품일은 업무 기록 그대로 답한다', async t => {
@@ -181,13 +399,14 @@ test('기간 밖 원문은 답변에 사용하지 않고 납품일은 업무 기
   assert.match(historical.answer, /2020-01-01/u)
   const current = await (await ask('scopeproof 납품일')).json()
   assert.deepEqual(current.sources, [row])
-  assert.match(current.answer, /2026-12-02.*대기/u)
+  assert.match(current.answer, /12월 2일 마감.*대기/u)
   assert.doesNotMatch(current.answer, /완료했습니다/u)
   Object.assign(row, { route: 'team-reports?kind=daily&date=2026-12-02&team=2', approvalStatus: 'DRAFT',
     title: '검증운송표 회의', excerpt: '결정: 검증운송표는 추가 검토하기로 했습니다.' })
   const meeting = await (await ask('2026-12-02 검증운송표 근거를 설명해줘')).json()
   assert.match(meeting.answer, /초안.*추가 검토/u)
-  assert.equal(fetch.mock.calls.length, 0)
+  // 임베딩·리랭커 호출은 실패해도 되지만(이전 순서로 대체) 생성 모델은 부르지 않는다.
+  assert.equal(fetch.mock.calls.filter(call => String(call.arguments[0]).endsWith('/generate')).length, 0)
 })
 
 test('띄어쓰기가 빠진 팀 인원 질문은 팀 조회 범위에서 DB 건수를 반환한다', async t => {
@@ -290,7 +509,9 @@ test('이름과 직급이 붙은 담당 업무 질문을 DB에서 직접 조회�
   const fetch = t.mock.method(globalThis, 'fetch', async () => { throw new Error('Model should not run') })
   const bindings = {}
   const source = { route: 'work/7?team=2', title: '납품 확인', context: '기술영업', date: '2026-11-25', excerpt: '진행 중' }
-  const db = { request: () => ({ input(name, _type, value) { bindings[name] = value }, query: async () => ({ recordset: [source] }) }) }
+  const db = { request: () => ({ input(name, _type, value) { bindings[name] = value }, query: async sql => ({
+    recordset: sql.startsWith('SELECT u.id,u.name') ? [{ id: 19, name: '손정익' }] : [source],
+  }) }) }
   const request = new Request('http://localhost/api/team/assistant', {
     method: 'POST', body: JSON.stringify({ question: '손정익프로가 지금 맡은 업무 뭐가 있어?' }),
   })
@@ -298,8 +519,9 @@ test('이름과 직급이 붙은 담당 업무 질문을 DB에서 직접 조회�
   assert.equal(bindings.name, '손정익')
   assert.equal(bindings.team, 2)
   assert.equal(bindings.owner, 7)
+  assert.equal(bindings.assigneeId, 19)
   assert.equal(result.kind, 'assignment')
-  assert.match(result.answer, /미완료 업무 1건/)
+  assert.match(result.answer, /모든 상태 업무 1건/)
   assert.deepEqual(result.sources, [source])
   assert.equal(fetch.mock.calls.length, 0)
 })
@@ -337,14 +559,17 @@ test('벡터 서비스 장애와 키워드 미일치 시 생성 호출 없이 �
     body: JSON.stringify({ question: '삼성전자 납품 일정이 언제였지?' }),
   })
   const response = await assistant(db, request, { id: 7, teamId: 2, isAdmin: false })
-  assert.deepEqual(await response.json(), { sources: [], answer: null, unavailable: false })
+  const data = await response.json()
+  assert.deepEqual(data.sources, [])
+  assert.equal(data.clarification.field, 'subject')
+  assert.equal(response.headers.get('x-assistant-outcome'), 'no-source')
   assert.equal(calls.length, 1)
   assert.equal(calls[0].values.owner, 7)
   assert.equal(calls[0].values.team, 2)
   assert.equal(calls[0].values.allTeams, 0)
   assert.ok(Object.values(calls[0].values).includes('삼성전자'))
   assert.ok(!calls[0].sql.includes('삼성전자'))
-  assert.ok(fetch.mock.calls.every(call => call.arguments[0].pathname.startsWith('/collections/')))
+  assert.ok(fetch.mock.calls.every(call => !String(call.arguments[0]).endsWith('/generate')))
 })
 
 test('“어떻게 돼”·“할 일”·“내 업무” 기간 질문은 업무 DB 조회로 읽는다', () => {
@@ -370,7 +595,7 @@ test('생성 한도로 끊긴 답은 마지막 완결 문장까지만 남긴다'
 test('팀 띄어쓰기·예정·날짜·요일·사람 이름·키워드가 섞인 업무 질문을 조건으로 나눈다', () => {
   const ask = question => workQuestion(question, null, '정하늘', '2026-11-25')
   assert.deepEqual(ask('솔루션개발2팀에서 이번주예정인 업무 뭐있어'),
-    { name: null, team: '솔루션개발2팀', keyword: null, exclude: null, period: 'thisWeek', status: 'open', dateField: 'overlap' })
+    { name: null, team: '솔루션개발2팀', keyword: null, exclude: null, period: 'thisWeek', status: 'all', dateField: 'overlap' })
   assert.equal(ask('이번주 예정 업무').period, 'thisWeek')
   assert.deepEqual([ask('내일 마감인 업무').name, ask('내일 마감인 업무').period, ask('내일 마감인 업무').dateField], [null, 'tomorrow', 'due'])
   assert.equal(ask('11월 27일 업무 뭐야').period, '2026-11-27')
@@ -388,4 +613,116 @@ test('팀 띄어쓰기·예정·날짜·요일·사람 이름·키워드가 섞�
 test('생성 답의 인사말과 자기소개 문장을 걷어낸다', () => {
   assert.equal(completeSentences('안녕하세요, t&tech 사내 업무 비서입니다. 이번 주 마감은 3건입니다.'), '이번 주 마감은 3건입니다.')
   assert.equal(completeSentences('안녕하세요, 테크놀로지 팀입니다. 이민준 담당자입니다. 납품은 27일입니다.'), '납품은 27일입니다.')
+})
+
+function rankedSearchFixture(t, scoreOf) {
+  const meeting = { route: 'team-reports?kind=weekly&date=2026-11-23&team=6', title: '2026-11-23 주간회의', context: '경영지원팀',
+    date: '2026-11-23', excerpt: '안건: 보안 교육, 송년회\n결정: 송년회 예산은 1인당 5만원으로 한다.', approvalStatus: 'APPROVED', owner: null, team: 6 }
+  const noise = { route: 'work/40?team=1', title: '송년 인사 메일 발송', context: '기술영업 1팀', date: '2026-11-20',
+    excerpt: '담당자 강도윤 · 대기', approvalStatus: null, owner: null, team: 1, workId: 40 }
+  const fetch = t.mock.method(globalThis, 'fetch', async (url, init) => {
+    const path = String(url)
+    if (path.endsWith('/api/embed')) return Response.json({ embeddings: [Array(1024).fill(0.01)] })
+    if (path.endsWith('/points/query')) return Response.json({ result: { points: [] } })
+    if (path.endsWith('/rerank')) return Response.json({ scores: JSON.parse(init.body).documents.map(scoreOf) })
+    throw new Error('generation should not run')
+  })
+  const db = { request() {
+    return { input() {}, async query(sql) {
+      return { recordset: /TOP \(10\)/u.test(sql) ? [{ ...meeting, matchPoints: 3 }, { ...noise, matchPoints: 3 }] : [] }
+    } }
+  } }
+  const ask = question => assistant(db, new Request('http://localhost/api/team/assistant', {
+    method: 'POST', body: JSON.stringify({ question }),
+  }), { id: 1, teamId: null, isAdmin: true })
+  return { ask, fetch, meeting }
+}
+
+test('리랭커 점수가 낮은 원문은 키워드가 맞아도 보여주지 않는다', async t => {
+  const { ask, meeting } = rankedSearchFixture(t, document => document.includes('5만원') ? 0.92 : 0.01)
+  const response = await ask('송년회 예산 결정 내용')
+  const data = await response.json()
+  assert.deepEqual(data.sources.map(source => source.route), [meeting.route])
+  assert.equal(response.headers.get('x-assistant-score'), '0.9200')
+})
+
+test('모든 후보의 리랭커 점수가 기준 미만이면 원문 대신 되묻는다', async t => {
+  const { ask } = rankedSearchFixture(t, () => 0.001)
+  const response = await ask('송년회 예산 결정 내용')
+  const data = await response.json()
+  assert.deepEqual(data.sources, [])
+  assert.equal(data.clarification.field, 'subject')
+  assert.equal(response.headers.get('x-assistant-outcome'), 'low-score')
+})
+
+test('리랭커가 실패하면 이전 검색 순서로 원문을 보여준다', async t => {
+  const { ask, fetch, meeting } = rankedSearchFixture(t, () => 0)
+  fetch.mock.mockImplementation(async url => {
+    if (String(url).endsWith('/rerank')) return new Response('down', { status: 503 })
+    throw new Error('offline')
+  })
+  const data = await (await ask('송년회 예산 결정 내용')).json()
+  assert.equal(data.sources[0].route, meeting.route)
+})
+
+test('질문 기록은 route만 남기고 개인 업무가 섞이면 질문 문장을 저장하지 않는다', async t => {
+  process.env.ASSISTANT_QUERY_LOG = 'true'
+  t.after(() => { process.env.ASSISTANT_QUERY_LOG = 'false' })
+  t.mock.method(globalThis, 'fetch', async () => { throw new Error('offline') })
+  const inserts = []
+  const personal = { route: 'personal-work/9', title: '병원 예약', context: '개인 캘린더', date: '2026-11-27', excerpt: '개인 일정',
+    approvalStatus: null, owner: 3, team: null, matchPoints: 3 }
+  const db = { request() {
+    const values = {}
+    return { input(name, _type, value) { values[name] = value }, async query(sql) {
+      if (sql.includes('assistant_query_log')) { inserts.push(values); return { recordset: [] } }
+      return { recordset: /TOP \(10\)/u.test(sql) ? [personal] : [] }
+    } }
+  } }
+  const response = await assistant(db, new Request('http://localhost/api/team/assistant', {
+    method: 'POST', body: JSON.stringify({ question: '병원 예약 언제였지' }),
+  }), { id: 3, teamId: 2 })
+  await response.json()
+  await new Promise(resolve => setTimeout(resolve, 20))
+  assert.equal(inserts.length, 1)
+  assert.equal(inserts[0].question, null)
+  assert.equal(inserts[0].routes, JSON.stringify(['personal-work/9']))
+  assert.equal(inserts[0].user, 3)
+})
+
+test('팀을 되물은 뒤 다른 질문을 하면 이전 질문과 합치지 않는다', async () => {
+  const { continueQuestion } = await import('./assistant-dialogue.mjs')
+  const previous = { question: '지난주 주간 업무보고는?', field: 'team' }
+  assert.equal(continueQuestion('어제 일일회의에서 뭐 정했어?', previous, '2026-11-26'), '어제 일일회의에서 뭐 정했어?')
+  assert.equal(continueQuestion('기술영업 1팀?', previous, '2026-11-26'), '기술영업 1팀? 지난주 주간 업무보고는?')
+  assert.equal(continueQuestion('기술영업1팀', previous, '2026-11-26'), '기술영업1팀 지난주 주간 업무보고는?')
+})
+
+test('인사·감사·잡담·민감 정보는 모델 없이 대화로 답하고 업무 문장은 조회로 보낸다', async t => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => { throw new Error('model should not run') })
+  const db = { request: () => ({ input() {}, query: async () => ({ recordset: [{ dueToday: 3, overdue: 2 }] }) }) }
+  const ask = async question => {
+    const response = await assistant(db, new Request('http://localhost/api/team/assistant', { method: 'POST', body: JSON.stringify({ question }) }),
+      { id: 1, name: '정하늘', title: '대표', teamId: null, isAdmin: true })
+    return { mode: response.headers.get('x-assistant-mode'), ...(await response.json()) }
+  }
+  const hello = await ask('안녕?')
+  assert.equal(hello.mode, 'chat')
+  assert.match(hello.answer, /정하늘 대표님.*오늘 마감이 3건.*기한이 지난 미완료 업무가 2건/u)
+  assert.match((await ask('고마워!')).answer, /다행입니다/u)
+  assert.match((await ask('너 뭐 할 수 있어?')).answer, /업무 비서/u)
+  assert.match((await ask('오늘 날씨 어때?')).answer, /업무 기록 밖/u)
+  assert.match((await ask('김지우 연봉 얼마야')).answer, /민감한 정보/u)
+  assert.notEqual((await ask('점심 미팅 일정')).mode, 'chat')
+  assert.equal(fetch.mock.calls.filter(call => String(call.arguments[0]).endsWith('/generate')).length, 0)
+})
+
+test('직전 업무 조회를 팀·담당자로 좁히는 짧은 후속 질문은 기간·상태를 이어받는다', () => {
+  let previous = { ...workQuestion('오늘 회사 전체 업무', null, '정하늘', '2026-11-26'), period: 'thisWeek', status: 'open' }
+  previous = workQuestion('기술영업1팀만 보여줘', previous, '정하늘', '2026-11-26')
+  assert.deepEqual([previous.team, previous.period, previous.status], ['기술영업1팀', 'thisWeek', 'open'])
+  previous = workQuestion('그 중 김지우 담당은?', previous, '정하늘', '2026-11-26')
+  assert.deepEqual([previous.team, previous.keyword, previous.period], ['기술영업1팀', '김지우', 'thisWeek'])
+  assert.equal(workQuestion('이번 달 지연된 업무 몇 건이야?', null, '정하늘', '2026-11-26').keyword, null)
+  assert.equal(workQuestion('이번 주 마감인데 아직 안 끝난 거 정리해줘', null, '정하늘', '2026-11-26').keyword, null)
 })

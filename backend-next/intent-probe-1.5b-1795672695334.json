@@ -1,0 +1,104 @@
+{
+  "model": "qwen2.5:1.5b",
+  "executed": 12,
+  "total": 12,
+  "correct": 9,
+  "results": [
+    {
+      "question": "회사 전체 오늘 미완료 업무 몇 건이야?",
+      "expected": "work_count",
+      "actual": "work_count",
+      "error": null,
+      "ms": 15142,
+      "pass": true
+    },
+    {
+      "question": "솔개2팀 이번주 지연 업무 알려줘",
+      "expected": "work_list",
+      "actual": "work_summary",
+      "error": null,
+      "ms": 1073,
+      "pass": false
+    },
+    {
+      "question": "작년 3월 회의록 보여줘",
+      "expected": "meeting",
+      "actual": "meeting",
+      "error": null,
+      "ms": 1016,
+      "pass": true
+    },
+    {
+      "question": "대표 빼고 전체 인원 몇명이야",
+      "expected": "org_count",
+      "actual": "org_count",
+      "error": null,
+      "ms": 988,
+      "pass": true
+    },
+    {
+      "question": "출근했어 오늘 회사 돌아가는 거 좀 요약해줘",
+      "expected": "briefing",
+      "actual": "work_summary",
+      "error": null,
+      "ms": 1078,
+      "pass": false
+    },
+    {
+      "question": "오늘도 수고했어",
+      "expected": "chat",
+      "actual": "chat",
+      "error": null,
+      "ms": 835,
+      "pass": true
+    },
+    {
+      "question": "다음주 마감 예정 작업을 보여줘",
+      "expected": "work_list",
+      "actual": "work_list",
+      "error": null,
+      "ms": 963,
+      "pass": true
+    },
+    {
+      "question": "아직 결재 안 올라간 회의록 몇 개 있어?",
+      "expected": "approval",
+      "actual": "approval",
+      "error": null,
+      "ms": 1027,
+      "pass": true
+    },
+    {
+      "question": "기술영업팀 구성원 명단 부탁해",
+      "expected": "org_list",
+      "actual": "org_list",
+      "error": null,
+      "ms": 1012,
+      "pass": true
+    },
+    {
+      "question": "지난주 작성한 업무보고서 찾아줘",
+      "expected": "report",
+      "actual": "report",
+      "error": null,
+      "ms": 867,
+      "pass": true
+    },
+    {
+      "question": "부서별 업무 완료율 비교해줘",
+      "expected": "work_aggregate",
+      "actual": "work_summary",
+      "error": null,
+      "ms": 994,
+      "pass": false
+    },
+    {
+      "question": "반가워, 너는 어떤 비서야?",
+      "expected": "chat",
+      "actual": "chat",
+      "error": null,
+      "ms": 820,
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,350 @@
+{
+ "name": "s4-meeting",
+ "viewer": "ceo",
+ "state": {
+  "context": {
+   "name": null,
+   "team": "기술영업1팀",
+   "keyword": "21",
+   "exclude": null,
+   "period": null,
+   "status": "open",
+   "dateField": "overlap"
+  },
+  "references": [
+   "team-reports?kind=daily&date=2026-11-20&team=1",
+   "team-reports?kind=daily&date=2026-11-20&team=2",
+   "team-reports?kind=daily&date=2026-11-20&team=3",
+   "team-reports?kind=daily&date=2026-11-20&team=4",
+   "team-reports?kind=daily&date=2026-11-20&team=5"
+  ]
+ },
+ "turns": [
+  {
+   "n": 1,
+   "question": "이번주 회의에서 뭐 정해진 거 있나",
+   "ms": 13334,
+   "mode": "rag",
+   "outcome": "generation-unavailable",
+   "kind": null,
+   "answer": null,
+   "criteria": [],
+   "clarification": null,
+   "sources": [
+    {
+     "route": "team-reports?kind=weekly&date=2026-11-23&team=5",
+     "title": "2026-11-23 주간회의",
+     "context": "솔루션개발 2팀",
+     "date": "2026-11-23"
+    },
+    {
+     "route": "team-reports?kind=weekly&date=2026-11-23&team=4",
+     "title": "2026-11-23 주간회의",
+     "context": "솔루션개발 1팀",
+     "date": "2026-11-23"
+    }
+   ],
+   "verdict": {
+    "result": "fail",
+    "note": "회의 결정 질문이 원문 검색+생성으로 가서 13.3s 후 생성 실패(답변 없음)",
+    "type": "first",
+    "repeat": false
+   }
+  },
+  {
+   "n": 2,
+   "question": "답이 안 나오네. 기술영업1팀 이번주 주간회의 결정사항만 보여줘",
+   "ms": 224,
+   "mode": "rag",
+   "outcome": "record-evidence",
+   "kind": null,
+   "answer": "관련 기록 1건을 찾았습니다.\n가장 관련 높은 기록은 ‘2026-11-23 주간회의’(기술영업 1팀, 승인 완료) — 결정: 진행 중인 업무를 우선 처리하고 검토 결과를 팀에 공유합니다.입니다.",
+   "criteria": [],
+   "clarification": null,
+   "sources": [
+    {
+     "route": "team-reports?kind=weekly&date=2026-11-23&team=1",
+     "title": "2026-11-23 주간회의",
+     "context": "기술영업 1팀",
+     "date": "2026-11-23"
+    }
+   ],
+   "verdict": {
+    "result": "partial",
+    "note": "올바른 회의·결정 제시. 답변 문장 '공유합니다.입니다.' 템플릿 결함",
+    "type": "retry",
+    "repeat": false
+   }
+  },
+  {
+   "n": 3,
+   "question": "그 회의에서 후속 조치는 뭐였어?",
+   "ms": 11515,
+   "mode": "rag",
+   "outcome": "answered",
+   "kind": null,
+   "answer": "후속 조치는 캘린더 업무의 진행 상태와 지연 사유를 다음 회의에서 확인하는 것입니다.",
+   "criteria": [],
+   "clarification": null,
+   "sources": [
+    {
+     "route": "team-reports?kind=daily&date=2026-10-15&team=4",
+     "title": "2026-10-15 일일회의",
+     "context": "솔루션개발 1팀",
+     "date": "2026-10-15"
+    },
+    {
+     "route": "team-reports?kind=daily&date=2026-11-16&team=4",
+     "title": "2026-11-16 일일회의",
+     "context": "솔루션개발 1팀",
+     "date": "2026-11-16"
+    },
+    {
+     "route": "team-reports?kind=daily&date=2026-11-20&team=4",
+     "title": "2026-11-20 일일회의",
+     "context": "솔루션개발 1팀",
+     "date": "2026-11-20"
+    },
+    {
+     "route": "team-reports?kind=weekly&date=2026-11-16&team=4",
+     "title": "2026-11-16 주간회의",
+     "context": "솔루션개발 1팀",
+     "date": "2026-11-16"
+    },
+    {
+     "route": "team-reports?kind=daily&date=2026-10-22&team=4",
+     "title": "2026-10-22 일일회의",
+     "context": "솔루션개발 1팀",
+     "date": "2026-10-22"
+    }
+   ],
+   "verdict": {
+    "result": "fail",
+    "note": "'그 회의' 참조가 다른 팀(솔루션개발 1팀) 일일회의로 바뀜. 11.5s",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "n": 4,
+   "question": "기술영업1팀 11월 23일 주간회의 후속 조치",
+   "ms": 24,
+   "mode": "structured",
+   "outcome": "answered",
+   "kind": "meeting",
+   "answer": "주간회의 1건을 찾았습니다.\n· 2026-11-23 주간회의 (기술영업 1팀, 승인 완료)\n  결정: 진행 중인 업무를 우선 처리하고 검토 결과를 팀에 공유합니다.\n  후속 조치: 연결된 캘린더 업무의 진행 상태와 지연 사유를 다음 회의에서 확인합니다.",
+   "criteria": [
+    "기술영업1팀",
+    "11월 23일 (2026-11-23)",
+    "주간회의"
+   ],
+   "clarification": null,
+   "sources": [
+    {
+     "route": "team-reports?kind=weekly&date=2026-11-23&team=1",
+     "title": "2026-11-23 주간회의",
+     "context": "기술영업 1팀",
+     "date": "2026-11-23"
+    }
+   ],
+   "verdict": {
+    "result": "pass",
+    "note": "팀·날짜를 지정하자 해당 회의 후속 조치 정확(복구)",
+    "type": "retry",
+    "repeat": false
+   }
+  },
+  {
+   "n": 5,
+   "question": "지난주 대비 이번주 결재 안 된 회의록 늘었어?",
+   "ms": 27,
+   "mode": "structured",
+   "outcome": "answered",
+   "kind": "approval",
+   "answer": "결재 대기 상태인 회의록이 없습니다.",
+   "criteria": [
+    "이번 주 (2026-11-23 ~ 2026-11-29)",
+    "결재 대기 회의록"
+   ],
+   "clarification": null,
+   "sources": [],
+   "verdict": {
+    "result": "partial",
+    "note": "이번 주 결재 대기 0건은 사실(SQL 0, 지난주 21). 비교 요청(지난주 대비) 미반영",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "n": 6,
+   "question": "지난주 결재 대기 회의록 몇 건이야",
+   "ms": 31,
+   "mode": "structured",
+   "outcome": "answered",
+   "kind": "approval",
+   "answer": "결재 대기 상태인 회의록이 21건 있습니다.",
+   "criteria": [
+    "지난 주 (2026-11-16 ~ 2026-11-22)",
+    "결재 대기 회의록"
+   ],
+   "clarification": null,
+   "sources": [
+    {
+     "route": "team-reports?kind=daily&date=2026-11-20&team=1",
+     "title": "2026-11-20 일일회의",
+     "context": "기술영업 1팀",
+     "date": "2026-11-20"
+    },
+    {
+     "route": "team-reports?kind=daily&date=2026-11-20&team=2",
+     "title": "2026-11-20 일일회의",
+     "context": "기술영업 2팀",
+     "date": "2026-11-20"
+    },
+    {
+     "route": "team-reports?kind=daily&date=2026-11-20&team=3",
+     "title": "2026-11-20 일일회의",
+     "context": "기술영업팀(서울지사)",
+     "date": "2026-11-20"
+    },
+    {
+     "route": "team-reports?kind=daily&date=2026-11-20&team=4",
+     "title": "2026-11-20 일일회의",
+     "context": "솔루션개발 1팀",
+     "date": "2026-11-20"
+    },
+    {
+     "route": "team-reports?kind=daily&date=2026-11-20&team=5",
+     "title": "2026-11-20 일일회의",
+     "context": "솔루션개발 2팀",
+     "date": "2026-11-20"
+    },
+    {
+     "route": "team-reports?kind=daily&date=2026-11-20&team=6",
+     "title": "2026-11-20 일일회의",
+     "context": "경영지원팀",
+     "date": "2026-11-20"
+    },
+    {
+     "route": "team-reports?kind=daily&date=2026-11-20&team=7",
+     "title": "2026-11-20 일일회의",
+     "context": "기업부설연구소",
+     "date": "2026-11-20"
+    },
+    {
+     "route": "team-reports?kind=daily&date=2026-11-16&team=1",
+     "title": "2026-11-16 일일회의",
+     "context": "기술영업 1팀",
+     "date": "2026-11-16"
+    },
+    {
+     "route": "team-reports?kind=weekly&date=2026-11-16&team=1",
+     "title": "2026-11-16 주간회의",
+     "context": "기술영업 1팀",
+     "date": "2026-11-16"
+    },
+    {
+     "route": "team-reports?kind=daily&date=2026-11-16&team=2",
+     "title": "2026-11-16 일일회의",
+     "context": "기술영업 2팀",
+     "date": "2026-11-16"
+    },
+    {
+     "route": "team-reports?kind=weekly&date=2026-11-16&team=2",
+     "title": "2026-11-16 주간회의",
+     "context": "기술영업 2팀",
+     "date": "2026-11-16"
+    },
+    {
+     "route": "team-reports?kind=daily&date=2026-11-16&team=3",
+     "title": "2026-11-16 일일회의",
+     "context": "기술영업팀(서울지사)",
+     "date": "2026-11-16"
+    },
+    {
+     "route": "team-reports?kind=weekly&date=2026-11-16&team=3",
+     "title": "2026-11-16 주간회의",
+     "context": "기술영업팀(서울지사)",
+     "date": "2026-11-16"
+    },
+    {
+     "route": "team-reports?kind=daily&date=2026-11-16&team=4",
+     "title": "2026-11-16 일일회의",
+     "context": "솔루션개발 1팀",
+     "date": "2026-11-16"
+    },
+    {
+     "route": "team-reports?kind=weekly&date=2026-11-16&team=4",
+     "title": "2026-11-16 주간회의",
+     "context": "솔루션개발 1팀",
+     "date": "2026-11-16"
+    },
+    {
+     "route": "team-reports?kind=daily&date=2026-11-16&team=5",
+     "title": "2026-11-16 일일회의",
+     "context": "솔루션개발 2팀",
+     "date": "2026-11-16"
+    },
+    {
+     "route": "team-reports?kind=weekly&date=2026-11-16&team=5",
+     "title": "2026-11-16 주간회의",
+     "context": "솔루션개발 2팀",
+     "date": "2026-11-16"
+    },
+    {
+     "route": "team-reports?kind=daily&date=2026-11-16&team=6",
+     "title": "2026-11-16 일일회의",
+     "context": "경영지원팀",
+     "date": "2026-11-16"
+    },
+    {
+     "route": "team-reports?kind=weekly&date=2026-11-16&team=6",
+     "title": "2026-11-16 주간회의",
+     "context": "경영지원팀",
+     "date": "2026-11-16"
+    },
+    {
+     "route": "team-reports?kind=daily&date=2026-11-16&team=7",
+     "title": "2026-11-16 일일회의",
+     "context": "기업부설연구소",
+     "date": "2026-11-16"
+    },
+    {
+     "route": "team-reports?kind=weekly&date=2026-11-16&team=7",
+     "title": "2026-11-16 주간회의",
+     "context": "기업부설연구소",
+     "date": "2026-11-16"
+    }
+   ],
+   "verdict": {
+    "result": "pass",
+    "note": "지난주 결재 대기 21건(SQL 21)",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "n": 7,
+   "question": "그 21건 중에 기술영업1팀 거만",
+   "ms": 27,
+   "mode": "structured",
+   "outcome": "answered",
+   "kind": "assignment",
+   "answer": "선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다.",
+   "criteria": [
+    "기술영업 1팀",
+    "‘21’ 포함",
+    "미완료"
+   ],
+   "clarification": null,
+   "sources": [],
+   "verdict": {
+    "result": "fail",
+    "note": "사실 오류(거짓 없음): 결재 문맥을 잃고 업무 조회로 전환, '21'이 검색어로 남아 0건(실제 기술영업1팀 지난주 결재 대기 3건)",
+    "type": "followup",
+    "repeat": false,
+    "factError": "false-none"
+   }
+  }
+ ]
+}

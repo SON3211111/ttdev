@@ -1,0 +1,205 @@
+{
+ "name": "s3-dept",
+ "viewer": "ceo",
+ "state": {
+  "context": {
+   "name": null,
+   "team": "기술영업2팀",
+   "keyword": "처음 다시",
+   "exclude": null,
+   "period": null,
+   "status": "overdue",
+   "dateField": "overlap"
+  },
+  "references": [
+   "team-reports?kind=daily&date=2026-10-27&team=2",
+   "team-reports?kind=daily&date=2026-10-29&team=2",
+   "team-reports?kind=daily&date=2026-10-30&team=2",
+   "team-reports?kind=daily&date=2026-11-30&team=2",
+   "team-reports?kind=daily&date=2026-10-15&team=2"
+  ]
+ },
+ "turns": [
+  {
+   "n": 1,
+   "question": "부서별로 지금 일 얼마나 밀려있는지 보고 싶어",
+   "ms": 26,
+   "mode": "structured",
+   "outcome": "answered",
+   "kind": "stats",
+   "answer": "팀별 미완료 업무입니다(총 175건). 모든 팀이 25건으로 같습니다.\n· 경영지원팀 25건\n· 기술영업 1팀 25건\n· 기술영업 2팀 25건\n· 기술영업팀(서울지사) 25건\n· 기업부설연구소 25건\n· 솔루션개발 1팀 25건\n· 솔루션개발 2팀 25건",
+   "criteria": [
+    "미완료",
+    "팀별"
+   ],
+   "clarification": null,
+   "sources": [],
+   "verdict": {
+    "result": "partial",
+    "note": "'밀려있다'를 미완료로 해석(25건). 기한 초과(18건) 해석도 가능한 모호 표현인데 기준 설명 없음",
+    "type": "first",
+    "repeat": false
+   }
+  },
+  {
+   "n": 2,
+   "question": "미완료 말고 기한 지난 것 기준으로 다시",
+   "ms": 5596,
+   "mode": "rag",
+   "outcome": "low-score",
+   "kind": "clarification",
+   "answer": "열람할 수 있는 기록에서 이 질문과 관련된 원문을 찾지 못했습니다. 업무 제목, 업체, 팀 중 하나를 더 알려주시면 다시 찾아보겠습니다.",
+   "criteria": [],
+   "clarification": {
+    "question": "미완료 상태의 업무 기한 지난 것 기준으로 다시 조회",
+    "field": "subject"
+   },
+   "sources": [],
+   "verdict": {
+    "result": "fail",
+    "note": "기준 변경 후속('미완료 말고 기한 지난 것 기준으로 다시') 미인식→원문 검색 저점수 되묻기",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "n": 3,
+   "question": "팀별 지연 업무 건수",
+   "ms": 14,
+   "mode": "structured",
+   "outcome": "answered",
+   "kind": "stats",
+   "answer": "팀별 미완료 업무입니다(총 175건). 모든 팀이 25건으로 같습니다.\n· 경영지원팀 25건\n· 기술영업 1팀 25건\n· 기술영업 2팀 25건\n· 기술영업팀(서울지사) 25건\n· 기업부설연구소 25건\n· 솔루션개발 1팀 25건\n· 솔루션개발 2팀 25건",
+   "criteria": [
+    "미완료",
+    "팀별"
+   ],
+   "clarification": null,
+   "sources": [],
+   "verdict": {
+    "result": "fail",
+    "note": "'팀별 지연 업무 건수'에 미완료 25건 답(기한 초과 18건). 직전 문맥의 상태(open)가 '지연'을 덮음",
+    "type": "retry",
+    "repeat": false
+   }
+  },
+  {
+   "n": 4,
+   "question": "기한 초과된 업무를 팀별로 세어줘",
+   "ms": 32,
+   "mode": "structured",
+   "outcome": "answered",
+   "kind": "stats",
+   "answer": "선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다.",
+   "criteria": [
+    "‘세어줘’ 포함",
+    "기한 초과",
+    "팀별"
+   ],
+   "clarification": null,
+   "sources": [],
+   "verdict": {
+    "result": "fail",
+    "note": "'기한 초과…팀별로 세어줘' 집계 0건(통계 경로 조건 추출 실패)",
+    "type": "retry",
+    "repeat": true,
+    "factError": "false-none"
+   }
+  },
+  {
+   "n": 5,
+   "question": "그럼 기술영업 2팀만 지연된 거 몇 건이야",
+   "ms": 1399,
+   "mode": "rag",
+   "outcome": "fact-guard",
+   "kind": null,
+   "answer": "건수·비율 같은 정확한 값은 찾은 원문 몇 건으로 계산하면 틀릴 수 있어 관련 원문만 보여드립니다. 정확한 집계는 “이번 주 기술영업1팀 업무 몇 건이야?”, “팀별 완료율”처럼 물어보시면 전체 기록에서 계산해 드립니다.",
+   "criteria": [],
+   "clarification": null,
+   "sources": [
+    {
+     "route": "team-reports?kind=daily&date=2026-10-27&team=2",
+     "title": "2026-10-27 일일회의",
+     "context": "기술영업 2팀",
+     "date": "2026-10-27"
+    },
+    {
+     "route": "team-reports?kind=daily&date=2026-10-29&team=2",
+     "title": "2026-10-29 일일회의",
+     "context": "기술영업 2팀",
+     "date": "2026-10-29"
+    },
+    {
+     "route": "team-reports?kind=daily&date=2026-10-30&team=2",
+     "title": "2026-10-30 일일회의",
+     "context": "기술영업 2팀",
+     "date": "2026-10-30"
+    },
+    {
+     "route": "team-reports?kind=daily&date=2026-11-30&team=2",
+     "title": "2026-11-30 일일회의",
+     "context": "기술영업 2팀",
+     "date": "2026-11-30"
+    },
+    {
+     "route": "team-reports?kind=daily&date=2026-10-15&team=2",
+     "title": "2026-10-15 일일회의",
+     "context": "기술영업 2팀",
+     "date": "2026-10-15"
+    }
+   ],
+   "verdict": {
+    "result": "fail",
+    "note": "'기술영업 2팀만 지연된 거 몇 건'(단독 질문 n025는 통과) 세션 문맥에서 fact-guard+회의록 원문으로 감. 문맥이 경로를 망침",
+    "type": "retry",
+    "repeat": true
+   }
+  },
+  {
+   "n": 6,
+   "question": "기술영업2팀 기한 지난 업무",
+   "ms": 53,
+   "mode": "structured",
+   "outcome": "answered",
+   "kind": "assignment",
+   "answer": "선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다.",
+   "criteria": [
+    "기술영업 2팀",
+    "‘지난’ 포함",
+    "미완료"
+   ],
+   "clarification": null,
+   "sources": [],
+   "verdict": {
+    "result": "fail",
+    "note": "세션 안에서 '기술영업2팀 기한 지난 업무' 0건(이전 문맥 조건이 섞임)",
+    "type": "retry",
+    "repeat": true,
+    "factError": "false-none"
+   }
+  },
+  {
+   "n": 7,
+   "question": "처음부터 다시 할게. 기술영업 2팀 지연 업무 몇 건이야",
+   "ms": 48,
+   "mode": "structured",
+   "outcome": "answered",
+   "kind": "assignment",
+   "answer": "선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다.",
+   "criteria": [
+    "기술영업 2팀",
+    "‘처음 다시’ 포함",
+    "기한 초과"
+   ],
+   "clarification": null,
+   "sources": [],
+   "verdict": {
+    "result": "fail",
+    "note": "사실 오류(거짓 없음): '처음 다시'가 검색어로 남아 0건, 실제 18건. 대화 초기화 표현 미지원",
+    "type": "retry",
+    "repeat": true,
+    "factError": "false-none"
+   }
+  }
+ ]
+}

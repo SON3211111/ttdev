@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { teamGet, teamKindLabels, teamWrite, titles, uniqueTitles, type Team, type TeamKind, type TeamUser, type Title } from '../api/team'
+import { inviteRoleLabels, isExecutiveInvite, teamGet, teamKindLabels, teamWrite, titleLabel, titles, uniqueTitles, type InviteRole, type Team, type TeamKind, type TeamUser, type Title } from '../api/team'
 import { InviteLink, PendingInvites } from './TeamInvites'
 
-type Account = { id: number; name: string; email: string; isAdmin: boolean; isActive: boolean; title: Title; teamId: number | null; managedTeamId: number | null; teamName: string }
+type Account = { id: number; name: string; email: string; isAdmin: boolean; isActive: boolean; title: Title | null; teamId: number | null; managedTeamId: number | null; teamName: string }
 type OrgChange = { id: number; actor: string; target: string; changedAt: string; changes: Record<string, { before: string | number | boolean | null; after: string | number | boolean | null }> }
 const changeLabels: Record<string, string> = { title: '직급', teamId: '소속 팀', managedTeamId: '담당 팀', isAdmin: '회사 관리', isActive: '계정 상태' }
 const kinds = Object.keys(teamKindLabels) as TeamKind[]
@@ -22,6 +22,7 @@ export default function OrgAdmin({ teams, reloadTeams, user, onSessionChanged }:
   const [inviteUrl, setInviteUrl] = useState('')
   const [editing, setEditing] = useState<number>()
   const [inviteVersion, setInviteVersion] = useState(0)
+  const [inviteRole, setInviteRole] = useState<InviteRole>('MEMBER')
   const [pickedTitles, setPickedTitles] = useState<Record<number, Title>>({})
   const [history, setHistory] = useState<OrgChange[]>()
 
@@ -87,7 +88,7 @@ export default function OrgAdmin({ teams, reloadTeams, user, onSessionChanged }:
     void run(async () => {
       await teamWrite('users/' + account.id, 'PUT', { teamId, title, managedTeamId, replaceLead })
       await onSessionChanged()
-      if (!uniqueTitles.includes(user.title) && uniqueTitles.includes(title)) return '회사 관리 권한을 이전했습니다.'
+      if (user.title && !uniqueTitles.includes(user.title) && title && uniqueTitles.includes(title)) return '회사 관리 권한을 이전했습니다.'
       setAccounts(await teamGet<Account[]>('users'))
       setPickedTitles({})
       if (history) loadHistory()
@@ -111,7 +112,7 @@ export default function OrgAdmin({ teams, reloadTeams, user, onSessionChanged }:
   function invite(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
-    const input = { email: String(data.get('email')), teamId: Number(data.get('teamId')), role: String(data.get('role')) }
+    const input = { email: String(data.get('email')), teamId: isExecutiveInvite(inviteRole) ? null : Number(data.get('teamId')), role: inviteRole }
     setInviteUrl('')
     void run(async () => {
       const { token } = await teamWrite<{ token: string }>('auth/invite', 'POST', input)
@@ -170,8 +171,11 @@ export default function OrgAdmin({ teams, reloadTeams, user, onSessionChanged }:
       <h2 id="org-invite-title">초대</h2>
       <form className="ttech-inline-form" onSubmit={invite}>
         <label>초대할 이메일<input name="email" type="email" required maxLength={254} /></label>
-        <label>팀<select name="teamId" aria-label="팀" required defaultValue={user.teamId ?? teams[0]?.id}>{teamOptions}</select></label>
-        <label>역할<select name="role" aria-label="역할" defaultValue="MEMBER"><option value="MEMBER">팀원</option><option value="LEAD">팀장</option></select></label>
+        {isExecutiveInvite(inviteRole) ? <span>소속 회사</span> : <label>팀<select name="teamId" aria-label="팀" required defaultValue={user.teamId ?? teams[0]?.id}>{teamOptions}</select></label>}
+        <label>역할<select name="role" aria-label="역할" value={inviteRole} onChange={event => setInviteRole(event.target.value as InviteRole)}>
+          <option value="MEMBER">팀원</option><option value="LEAD">팀장</option>
+          {user.title === null && <><option value="PRESIDENT">{inviteRoleLabels.PRESIDENT}</option><option value="DIRECTOR">{inviteRoleLabels.DIRECTOR}</option></>}
+        </select></label>
         <button type="submit" disabled={pending}>초대 링크 만들기</button>
       </form>
       {inviteUrl && <InviteLink url={inviteUrl} />}
@@ -187,25 +191,25 @@ export default function OrgAdmin({ teams, reloadTeams, user, onSessionChanged }:
         <tbody>{accounts.map(account => {
           const title = pickedTitles[account.id] ?? account.title
           const ownAccount = account.id === user.id
-          const higherRank = user.title === '본부장' && account.title === '대표'
+          const higherRank = account.title === null || (user.title === '본부장' && account.title === '대표')
           const membershipKey = teams.some(team => team.id === account.teamId) ? account.teamId : 'no-membership-option'
           const director = title === '본부장'
           return <tr key={account.id}>
           <td>{account.name}{ownAccount && <small className="ttech-own-account">내 계정</small>}</td><td>{account.email}</td>
           <td>{ownAccount && account.title === '본부장'
             ? <form className="ttech-inline-form ttech-account-form" onSubmit={saveOwnMembership} aria-label="내 소속팀 변경">
-              <span>{account.title}</span>
+              <span>{titleLabel(account)}</span>
               <select key={membershipKey} name="teamId" aria-label="내 소속팀" defaultValue={account.teamId ?? ''}>
                 <option value="">회사 소속</option>{teamOptions}
               </select>
               <button type="submit" disabled={pending || teams.length === 0}>저장</button>
             </form>
             : ownAccount || higherRank ? <div className="ttech-account-form">
-              <span>{account.title}</span>
+              <span>{titleLabel(account)}</span>
               <span>{account.teamName}</span>
             </div>
             : <form className="ttech-inline-form ttech-account-form" onSubmit={event => saveAccount(event, account)} aria-label={account.name + ' 소속 변경'}>
-              <select name="title" aria-label={account.name + ' 직급'} value={title}
+              <select name="title" aria-label={account.name + ' 직급'} value={title ?? ''}
                 onChange={event => setPickedTitles(current => ({ ...current, [account.id]: event.target.value as Title }))}>{titles.map(title => {
                 const holder = uniqueTitles.includes(title) && accounts.find(other => other.title === title && other.id !== account.id)
                 return <option key={title} value={title} disabled={!!holder}>{title}{holder ? ` (${holder.name})` : ''}</option>

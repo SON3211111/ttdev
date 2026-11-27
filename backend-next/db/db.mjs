@@ -106,12 +106,28 @@ async function connect() {
         ALTER TABLE dbo.team_users DROP CONSTRAINT team_users_membership;
         IF OBJECT_ID(N'dbo.team_users_membership_optional', N'C') IS NOT NULL
           ALTER TABLE dbo.team_users DROP CONSTRAINT team_users_membership_optional;
-        IF OBJECT_ID(N'dbo.team_users_membership_director', N'C') IS NULL
-          ALTER TABLE dbo.team_users ADD CONSTRAINT team_users_membership_director CHECK (
-            (title=N'대표' AND role='MEMBER' AND team_id IS NULL AND managed_team_id IS NULL) OR
-            (title=N'본부장' AND role='MEMBER') OR
-            (title=N'프로' AND role='MEMBER' AND managed_team_id IS NULL) OR
-            (title=N'팀장' AND role='LEAD' AND team_id IS NOT NULL AND managed_team_id IS NOT NULL AND managed_team_id=team_id));`)
+        IF OBJECT_ID(N'dbo.team_users_membership_director', N'C') IS NOT NULL
+          ALTER TABLE dbo.team_users DROP CONSTRAINT team_users_membership_director;
+        IF OBJECT_ID(N'dbo.team_users_membership_admin', N'C') IS NULL
+        BEGIN
+          DROP INDEX team_users_unique_title ON dbo.team_users;
+          ALTER TABLE dbo.team_users ALTER COLUMN title nvarchar(10) NULL;
+          CREATE UNIQUE INDEX team_users_unique_title ON dbo.team_users(title) WHERE title IN (N'대표',N'본부장');
+          ALTER TABLE dbo.team_users ADD CONSTRAINT team_users_membership_admin CHECK (
+            (title IS NULL AND is_admin=1 AND role='MEMBER' AND team_id IS NULL AND managed_team_id IS NULL) OR
+            (title IS NOT NULL AND (
+              (title=N'대표' AND role='MEMBER' AND team_id IS NULL AND managed_team_id IS NULL) OR
+              (title=N'본부장' AND role='MEMBER') OR
+              (title=N'프로' AND role='MEMBER' AND managed_team_id IS NULL) OR
+              (title=N'팀장' AND role='LEAD' AND team_id IS NOT NULL AND managed_team_id IS NOT NULL AND managed_team_id=team_id))));
+        END`)
+      await tx.request().batch(`IF OBJECT_ID(N'dbo.team_invites_scope', N'C') IS NULL
+        BEGIN
+          ALTER TABLE dbo.team_invites DROP CONSTRAINT team_invites_role_check;
+          ALTER TABLE dbo.team_invites ADD CONSTRAINT team_invites_scope CHECK (
+            (role IN ('LEAD','MEMBER') AND team_id IS NOT NULL) OR
+            (role IN ('PRESIDENT','DIRECTOR') AND team_id IS NULL));
+        END`)
       await tx.request().batch(`IF OBJECT_ID(N'dbo.team_org_history', N'U') IS NULL CREATE TABLE dbo.team_org_history (
         id int IDENTITY PRIMARY KEY, actor_id int NOT NULL REFERENCES dbo.team_users(id),
         target_id int NOT NULL REFERENCES dbo.team_users(id), changes nvarchar(2000) NOT NULL,
@@ -235,6 +251,27 @@ async function migrateOrganization(tx) {
     ALTER TABLE dbo.teams DROP CONSTRAINT teams_kind_check;
     ALTER TABLE dbo.teams ADD CONSTRAINT teams_kind_check CHECK (kind IN ('SALES','DEV','TECH','SUPPORT'));
     UPDATE dbo.teams SET kind='TECH' WHERE name=N'기업부설연구소' AND kind='DEV';
+  END`)
+  // AI 비서 질문 기록(오답노트 후보 수집용). 원문 내용은 저장하지 않고 route만 남깁니다.
+  // 개인 업무가 결과에 섞인 질문은 질문 문장을 저장하지 않습니다(question NULL). 보존 기간은 색인 워커가 정리합니다.
+  await tx.request().batch(`IF OBJECT_ID(N'dbo.assistant_query_log', N'U') IS NULL
+  BEGIN
+    CREATE TABLE dbo.assistant_query_log (
+      id bigint IDENTITY PRIMARY KEY,
+      user_id int NOT NULL,
+      asked_at datetime2 NOT NULL CONSTRAINT assistant_query_log_asked DEFAULT SYSUTCDATETIME(),
+      question nvarchar(500) NULL,
+      mode varchar(20) NULL,
+      outcome varchar(20) NULL,
+      routes nvarchar(max) NOT NULL CONSTRAINT assistant_query_log_routes DEFAULT N'[]',
+      top_score float NULL,
+      clarified bit NOT NULL CONSTRAINT assistant_query_log_clarified DEFAULT 0,
+      duration_ms int NULL,
+      feedback smallint NULL,
+      opened_route nvarchar(200) NULL
+    );
+    CREATE INDEX assistant_query_log_time ON dbo.assistant_query_log(asked_at);
+    CREATE INDEX assistant_query_log_user ON dbo.assistant_query_log(user_id, asked_at);
   END`)
 }
 

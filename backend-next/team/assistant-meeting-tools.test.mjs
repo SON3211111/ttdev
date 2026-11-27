@@ -1,0 +1,33 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { createMeetingTools, validateMeetingToolPlan, MEETING_TOOLS } from './assistant-meeting-tools.mjs'
+const user = { id: 3, teamId: 5 }
+const admin = { id: 1, teamId: null, isAdmin: true }
+const plan = (domain='meeting', intent='count', scope='authorized', filters={}, extra={}) => ({version:1,domain,intent,scope,filters,...extra})
+const row = (teamId=5, meetingDate='2026-11-26', meetingKind='daily', approvalStatus='PENDING') => ({teamId,teamName:'팀',meetingDate,meetingKind,approvalStatus,route:`team-reports?kind=${meetingKind}&date=${meetingDate}&team=${teamId}`,title:'회의'})
+function fixture(...results) {
+  const calls=[]
+  const run=createMeetingTools({canViewAll:u=>u.isAdmin===true,query:async(db,sql,params)=>{calls.push({db,sql,params}); if(!results.length) throw Error('Unexpected query'); return results.shift()}})
+  return {run,calls}
+}
+const db={}
+const reject=(promise,code)=>assert.rejects(promise,e=>e.code===code)
+
+test('four read-only tools, unique names',()=>{assert.equal(MEETING_TOOLS.length,4);assert.equal(new Set(MEETING_TOOLS.map(t=>t.name)).size,4)})
+test('count uses full SQL count without TOP, no model, viewer bound',async()=>{const {run,calls}=fixture([{total:364}]);const r=await run(db,user,'count_meetings',plan());assert.equal(r.total,364);assert.match(calls[0].sql,/SELECT COUNT\(\*\)/);assert.doesNotMatch(calls[0].sql,/TOP/);assert.deepEqual(calls[0].params,{allTeams:0,viewerTeam:5})})
+test('explicit company denied for ordinary viewer before SQL',async()=>{const {run,calls}=fixture();await reject(run(db,user,'count_meetings',plan('meeting','count','company')),'FORBIDDEN_SCOPE');assert.equal(calls.length,0)})
+test('authorized company count for admin',async()=>{const {run,calls}=fixture([{total:0}]);assert.equal((await run(db,admin,'count_meetings',plan('meeting','count','company'))).total,0);assert.equal(calls[0].params.allTeams,1)})
+test('exact team parameterized, scope applied twice',async()=>{const {run,calls}=fixture([{id:5}],[{total:9}]);await run(db,user,'count_meetings',plan('meeting','count','team',{team:"A' 팀"}));assert.equal(calls[0].params.teamKey,"A'팀");assert.doesNotMatch(calls[0].sql,/A'팀/);assert.match(calls[0].sql,/t.id=@viewerTeam/);assert.equal(calls[1].params.selectedTeam,5);assert.match(calls[1].sql,/m.team_id=@viewerTeam/);assert.match(calls[1].sql,/m.team_id=@selectedTeam/)})
+test('unknown or ambiguous team does not widen query',async()=>{for(const matches of [[],[{id:5},{id:6}]]){const {run,calls}=fixture(matches);await reject(run(db,user,'count_meetings',plan('meeting','count','team',{team:'미정팀'})),'TEAM_UNRESOLVED');assert.equal(calls.length,1)}})
+test('unexpected inaccessible team result blocked',async()=>{const {run,calls}=fixture([{id:6}]);await reject(run(db,user,'count_meetings',plan('meeting','count','team',{team:'다른팀'})),'FORBIDDEN_SCOPE');assert.equal(calls.length,1)})
+test('our team uses authenticated team, not model identity',async()=>{const {run,calls}=fixture([{total:2}]);await run(db,user,'count_meetings',plan('meeting','count','team',{team:'우리팀'}));assert.equal(calls[0].params.selectedTeam,5)})
+test('unassigned viewer cannot resolve own team',async()=>{const {run,calls}=fixture();await reject(run(db,{id:3,teamId:null},'count_meetings',plan('meeting','count','team',{team:'우리팀'})),'TEAM_UNRESOLVED');assert.equal(calls.length,0)})
+test('date bounds independent, status and kind explicit',async()=>{const {run,calls}=fixture([{total:7}]);await run(db,user,'count_approvals',plan('approval','count','authorized',{period:{start:null,end:'2026-11-26',field:'meeting'},approvalStatus:'approved',meetingKind:'weekly'}));assert.deepEqual(calls[0].params,{allTeams:0,viewerTeam:5,kind:'weekly',approval:'APPROVED',to:'2026-11-26'});assert.doesNotMatch(calls[0].sql,/@from/);assert.match(calls[0].sql,/m.meeting_date<=@to/)})
+test('approval missing status, unsupported keyword, self, group and mismatched plans rejected',()=>{assert.throws(()=>validateMeetingToolPlan('count_approvals',plan('approval','count')),e=>e.code==='REQUIRED_STATUS');assert.throws(()=>validateMeetingToolPlan('count_meetings',plan('meeting','count','authorized',{keyword:'장비'})),e=>e.code==='UNSUPPORTED_FILTER');assert.throws(()=>validateMeetingToolPlan('count_meetings',plan('meeting','count','self')),e=>e.code==='UNSUPPORTED_SCOPE');assert.throws(()=>validateMeetingToolPlan('count_meetings',plan('meeting','count','authorized',{}, {groupBy:'team'})),e=>e.code==='UNSUPPORTED_FILTER');assert.throws(()=>validateMeetingToolPlan('get_meetings',plan()),e=>e.code==='PLAN_MISMATCH')})
+test('unknown tools and injected permissions rejected',()=>{assert.throws(()=>validateMeetingToolPlan('delete_meetings',plan()),e=>e.code==='UNKNOWN_TOOL');assert.throws(()=>validateMeetingToolPlan('count_meetings',{...plan(),allTeams:true}),/unknown field/)})
+test('list limit has explicit truncation and no fake total',async()=>{const rows=Array.from({length:101},(_,i)=>row(5,new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10))).reverse();const {run,calls}=fixture(rows);const r=await run(db,user,'get_meetings',plan('meeting','list'));assert.equal(r.returned,100);assert.equal(r.truncated,true);assert.equal(r.total,undefined);assert.match(calls[0].sql,/TOP \(101\)/)})
+test('empty list distinct from errors and supports ascending',async()=>{const {run,calls}=fixture([]);const r=await run(db,user,'get_meetings',plan('meeting','list','authorized',{}, {sort:{field:'meeting',direction:'asc'}}));assert.equal(r.returned,0);assert.equal(r.truncated,false);assert.match(calls[0].sql,/meeting_date ASC/)})
+test('malformed count results rejected, not zero',async()=>{for(const rows of [[],[{total:-1}],[{total:'2'}],[{total:1},{total:2}]]){const {run}=fixture(rows);await reject(run(db,user,'count_meetings',plan()),'INVALID_RESULT')}})
+test('out of scope, duplicate and wrong status rows rejected',async()=>{for(const rows of [[row(6)],[row(),row()],[row(5,'2026-11-26','daily','APPROVED')]]){const {run}=fixture(rows);await reject(run(db,user,'get_approvals',plan('approval','list','authorized',{approvalStatus:'pending'})),'INVALID_RESULT')}})
+test('invalid authenticated viewer and missing dependency blocked',async()=>{const {run,calls}=fixture();await reject(run(db,{id:'3',teamId:5},'count_meetings',plan()),'INVALID_VIEWER');assert.equal(calls.length,0);assert.throws(()=>createMeetingTools({}),TypeError)})
+test('DB error is not interpreted as empty result',async()=>{const {run}=fixture();await assert.rejects(run(db,user,'count_meetings',plan()),/Unexpected query/)})

@@ -1,0 +1,1235 @@
+{
+  "model": "bge-m3",
+  "thresholds": {
+    "minScore": 0.45,
+    "minMargin": 0.035
+  },
+  "initializationMs": 9242,
+  "total": 40,
+  "summary": {
+    "total": 40,
+    "topCorrect": 33,
+    "selectedCorrect": 26,
+    "accepted": 26,
+    "acceptedCorrect": 24,
+    "errors": 0
+  },
+  "shared12": {
+    "total": 12,
+    "topCorrect": 10,
+    "selectedCorrect": 7,
+    "accepted": 8,
+    "acceptedCorrect": 7,
+    "errors": 0
+  },
+  "new28": {
+    "total": 28,
+    "topCorrect": 23,
+    "selectedCorrect": 19,
+    "accepted": 18,
+    "acceptedCorrect": 17,
+    "errors": 0
+  },
+  "results": [
+    {
+      "question": "회사 전체 오늘 미완료 업무 몇 건이야?",
+      "expected": "work_count",
+      "set": "shared12",
+      "top": "work_count",
+      "selected": "work_count",
+      "margin": 0.06808246920782479,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "work_count",
+          "score": 0.7496984569677856,
+          "example": "오늘 등록된 업무가 몇 건인지 알려 줘"
+        },
+        {
+          "label": "work_summary",
+          "score": 0.6816159877599608,
+          "example": "고객사 업무의 현재 상태를 요약해 줘"
+        },
+        {
+          "label": "org_count",
+          "score": 0.665254519195615,
+          "example": "회사에 근무하는 사람 수를 알려 줘"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 189
+    },
+    {
+      "question": "솔개2팀 이번주 지연 업무 알려줘",
+      "expected": "work_list",
+      "set": "shared12",
+      "top": "report",
+      "selected": "unknown",
+      "margin": 0.01703996993124468,
+      "accepted": false,
+      "ranked": [
+        {
+          "label": "report",
+          "score": 0.6408479953669675,
+          "example": "이번 달 팀 보고 내용을 확인하고 싶어"
+        },
+        {
+          "label": "work_count",
+          "score": 0.6238080254357228,
+          "example": "오늘 등록된 업무가 몇 건인지 알려 줘"
+        },
+        {
+          "label": "work_list",
+          "score": 0.5978138238479533,
+          "example": "내 담당 일정과 할 일을 나열해 줘"
+        }
+      ],
+      "topPass": false,
+      "pass": false,
+      "error": null,
+      "ms": 104
+    },
+    {
+      "question": "작년 3월 회의록 보여줘",
+      "expected": "meeting",
+      "set": "shared12",
+      "top": "meeting",
+      "selected": "meeting",
+      "margin": 0.08212274548267862,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "meeting",
+          "score": 0.7730788696185739,
+          "example": "주간 회의록을 열어 보고 싶어"
+        },
+        {
+          "label": "report",
+          "score": 0.6909561241358952,
+          "example": "이번 달 팀 보고 내용을 확인하고 싶어"
+        },
+        {
+          "label": "approval",
+          "score": 0.6407929556282551,
+          "example": "결재 처리 현황을 알려 줘"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 92
+    },
+    {
+      "question": "대표 빼고 전체 인원 몇명이야",
+      "expected": "org_count",
+      "set": "shared12",
+      "top": "org_count",
+      "selected": "org_count",
+      "margin": 0.09890874138274941,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "org_count",
+          "score": 0.6689058987868088,
+          "example": "우리 부서 직원은 총 몇 명이지"
+        },
+        {
+          "label": "org_list",
+          "score": 0.5699971574040594,
+          "example": "부서에 소속된 직원 이름을 나열해 줘"
+        },
+        {
+          "label": "work_aggregate",
+          "score": 0.4897020585901087,
+          "example": "담당자별 업무량 순위를 보고 싶어"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 95
+    },
+    {
+      "question": "출근했어 오늘 회사 돌아가는 거 좀 요약해줘",
+      "expected": "briefing",
+      "set": "shared12",
+      "top": "work_summary",
+      "selected": "work_summary",
+      "margin": 0.04440160235521751,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "work_summary",
+          "score": 0.7334599750133799,
+          "example": "고객사 업무의 현재 상태를 요약해 줘"
+        },
+        {
+          "label": "work_count",
+          "score": 0.6890583726581624,
+          "example": "오늘 등록된 업무가 몇 건인지 알려 줘"
+        },
+        {
+          "label": "org_count",
+          "score": 0.6698002070522432,
+          "example": "회사에 근무하는 사람 수를 알려 줘"
+        }
+      ],
+      "topPass": false,
+      "pass": false,
+      "error": null,
+      "ms": 110
+    },
+    {
+      "question": "오늘도 수고했어",
+      "expected": "chat",
+      "set": "shared12",
+      "top": "chat",
+      "selected": "unknown",
+      "margin": 0.0056067794615023425,
+      "accepted": false,
+      "ranked": [
+        {
+          "label": "chat",
+          "score": 0.6355204707649597,
+          "example": "도와줘서 정말 고마워"
+        },
+        {
+          "label": "work_count",
+          "score": 0.6299136913034573,
+          "example": "오늘 등록된 업무가 몇 건인지 알려 줘"
+        },
+        {
+          "label": "work_summary",
+          "score": 0.5638016386716512,
+          "example": "이 작업의 진행 경과를 설명해 줘"
+        }
+      ],
+      "topPass": true,
+      "pass": false,
+      "error": null,
+      "ms": 90
+    },
+    {
+      "question": "다음주 마감 예정 작업을 보여줘",
+      "expected": "work_list",
+      "set": "shared12",
+      "top": "work_list",
+      "selected": "work_list",
+      "margin": 0.1536869038809553,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "work_list",
+          "score": 0.8382843325079948,
+          "example": "마감 예정인 작업 리스트를 보여 줘"
+        },
+        {
+          "label": "work_summary",
+          "score": 0.6845974286270395,
+          "example": "이 작업의 진행 경과를 설명해 줘"
+        },
+        {
+          "label": "report",
+          "score": 0.6704990454939926,
+          "example": "제출한 주간 업무 보고 자료를 열어 줘"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 94
+    },
+    {
+      "question": "아직 결재 안 올라간 회의록 몇 개 있어?",
+      "expected": "approval",
+      "set": "shared12",
+      "top": "approval",
+      "selected": "approval",
+      "margin": 0.11420020138908016,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "approval",
+          "score": 0.7549489382972243,
+          "example": "아직 결재받지 못한 기록을 확인해 줘"
+        },
+        {
+          "label": "meeting",
+          "score": 0.6407487369081442,
+          "example": "주간 회의록을 열어 보고 싶어"
+        },
+        {
+          "label": "work_count",
+          "score": 0.5937549892822546,
+          "example": "오늘 등록된 업무가 몇 건인지 알려 줘"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 116
+    },
+    {
+      "question": "기술영업팀 구성원 명단 부탁해",
+      "expected": "org_list",
+      "set": "shared12",
+      "top": "org_list",
+      "selected": "org_list",
+      "margin": 0.06594449592503626,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "org_list",
+          "score": 0.7099598875683982,
+          "example": "부서에 소속된 직원 이름을 나열해 줘"
+        },
+        {
+          "label": "org_count",
+          "score": 0.644015391643362,
+          "example": "회사에 근무하는 사람 수를 알려 줘"
+        },
+        {
+          "label": "work_aggregate",
+          "score": 0.5980230658503829,
+          "example": "담당자별 업무량 순위를 보고 싶어"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 107
+    },
+    {
+      "question": "지난주 작성한 업무보고서 찾아줘",
+      "expected": "report",
+      "set": "shared12",
+      "top": "report",
+      "selected": "unknown",
+      "margin": 0.01502315359954065,
+      "accepted": false,
+      "ranked": [
+        {
+          "label": "report",
+          "score": 0.790785649339247,
+          "example": "제출한 주간 업무 보고 자료를 열어 줘"
+        },
+        {
+          "label": "meeting",
+          "score": 0.7757624957397063,
+          "example": "지난 회의에서 나온 안건을 찾아 줘"
+        },
+        {
+          "label": "work_count",
+          "score": 0.682406415812307,
+          "example": "오늘 등록된 업무가 몇 건인지 알려 줘"
+        }
+      ],
+      "topPass": true,
+      "pass": false,
+      "error": null,
+      "ms": 101
+    },
+    {
+      "question": "부서별 업무 완료율 비교해줘",
+      "expected": "work_aggregate",
+      "set": "shared12",
+      "top": "work_aggregate",
+      "selected": "work_aggregate",
+      "margin": 0.14199798534077734,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "work_aggregate",
+          "score": 0.8415286249078104,
+          "example": "팀별 완료 건수와 비율을 비교해 줘"
+        },
+        {
+          "label": "org_list",
+          "score": 0.6995306395670331,
+          "example": "부서에 소속된 직원 이름을 나열해 줘"
+        },
+        {
+          "label": "work_count",
+          "score": 0.6967621779645927,
+          "example": "완료하지 못한 업무 건수를 세어 줘"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 98
+    },
+    {
+      "question": "반가워, 너는 어떤 비서야?",
+      "expected": "chat",
+      "set": "shared12",
+      "top": "chat",
+      "selected": "unknown",
+      "margin": 0.012542555454478577,
+      "accepted": false,
+      "ranked": [
+        {
+          "label": "chat",
+          "score": 0.6068492899359033,
+          "example": "안녕하세요 잘 부탁합니다"
+        },
+        {
+          "label": "org_list",
+          "score": 0.5943067344814247,
+          "example": "부서에 소속된 직원 이름을 나열해 줘"
+        },
+        {
+          "label": "org_count",
+          "score": 0.5776385163726592,
+          "example": "우리 부서 직원은 총 몇 명이지"
+        }
+      ],
+      "topPass": true,
+      "pass": false,
+      "error": null,
+      "ms": 98
+    },
+    {
+      "question": "금요일에 끝내야 하는 것들 쭉 뽑아줘",
+      "expected": "work_list",
+      "set": "new28",
+      "top": "work_list",
+      "selected": "unknown",
+      "margin": 0.00329191744837376,
+      "accepted": false,
+      "ranked": [
+        {
+          "label": "work_list",
+          "score": 0.677431259322193,
+          "example": "내 담당 일정과 할 일을 나열해 줘"
+        },
+        {
+          "label": "work_count",
+          "score": 0.6741393418738192,
+          "example": "완료하지 못한 업무 건수를 세어 줘"
+        },
+        {
+          "label": "meeting",
+          "score": 0.6360473224318038,
+          "example": "주간 회의록을 열어 보고 싶어"
+        }
+      ],
+      "topPass": true,
+      "pass": false,
+      "error": null,
+      "ms": 167
+    },
+    {
+      "question": "내 이름으로 배정된 일들 좀 볼래",
+      "expected": "work_list",
+      "set": "new28",
+      "top": "work_list",
+      "selected": "work_list",
+      "margin": 0.05972557860744543,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "work_list",
+          "score": 0.7627502580890302,
+          "example": "내 담당 일정과 할 일을 나열해 줘"
+        },
+        {
+          "label": "work_aggregate",
+          "score": 0.7030246794815848,
+          "example": "담당자별 업무량 순위를 보고 싶어"
+        },
+        {
+          "label": "meeting",
+          "score": 0.6800503588235848,
+          "example": "예정된 미팅 일정을 확인해 줘"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 109
+    },
+    {
+      "question": "아직 손대지 않은 작업이 모두 몇 개지",
+      "expected": "work_count",
+      "set": "new28",
+      "top": "work_count",
+      "selected": "work_count",
+      "margin": 0.08678715588420416,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "work_count",
+          "score": 0.7032304081920168,
+          "example": "현재 진행 중인 작업은 총 몇 개야"
+        },
+        {
+          "label": "approval",
+          "score": 0.6164432523078126,
+          "example": "아직 결재받지 못한 기록을 확인해 줘"
+        },
+        {
+          "label": "work_list",
+          "score": 0.5584414115455283,
+          "example": "마감 예정인 작업 리스트를 보여 줘"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 101
+    },
+    {
+      "question": "어제 새로 생긴 일의 수를 알려줘",
+      "expected": "work_count",
+      "set": "new28",
+      "top": "work_count",
+      "selected": "work_count",
+      "margin": 0.11433650579748245,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "work_count",
+          "score": 0.8078446991032765,
+          "example": "오늘 등록된 업무가 몇 건인지 알려 줘"
+        },
+        {
+          "label": "org_count",
+          "score": 0.693508193305794,
+          "example": "회사에 근무하는 사람 수를 알려 줘"
+        },
+        {
+          "label": "meeting",
+          "score": 0.68003859177375,
+          "example": "지난 회의에서 나온 안건을 찾아 줘"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 98
+    },
+    {
+      "question": "A사 구축 건 지금 어디까지 왔어",
+      "expected": "work_summary",
+      "set": "new28",
+      "top": "unknown",
+      "selected": "unknown",
+      "margin": 0.017934016108626438,
+      "accepted": false,
+      "ranked": [
+        {
+          "label": "unknown",
+          "score": 0.5360243425608049,
+          "example": "저기 그거 어떻게 됐더라"
+        },
+        {
+          "label": "work_summary",
+          "score": 0.5180903264521785,
+          "example": "이 작업의 진행 경과를 설명해 줘"
+        },
+        {
+          "label": "work_count",
+          "score": 0.5142779038223717,
+          "example": "현재 진행 중인 작업은 총 몇 개야"
+        }
+      ],
+      "topPass": false,
+      "pass": false,
+      "error": null,
+      "ms": 107
+    },
+    {
+      "question": "테스트 자동화 프로젝트 진척을 짧게 설명해줘",
+      "expected": "work_summary",
+      "set": "new28",
+      "top": "work_summary",
+      "selected": "work_summary",
+      "margin": 0.17821928615712734,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "work_summary",
+          "score": 0.7444855909226091,
+          "example": "특정 프로젝트의 진행 상황을 간단히 정리해 줘"
+        },
+        {
+          "label": "approval",
+          "score": 0.5662663047654818,
+          "example": "결재 처리 현황을 알려 줘"
+        },
+        {
+          "label": "work_aggregate",
+          "score": 0.5653741925224421,
+          "example": "팀별 완료 건수와 비율을 비교해 줘"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 110
+    },
+    {
+      "question": "퇴근 전 꼭 처리할 일부터 추천해",
+      "expected": "work_priority",
+      "set": "new28",
+      "top": "work_priority",
+      "selected": "unknown",
+      "margin": 0.007628055671298206,
+      "accepted": false,
+      "ranked": [
+        {
+          "label": "work_priority",
+          "score": 0.7106985234351952,
+          "example": "가장 시급한 작업을 우선 추천해 줘"
+        },
+        {
+          "label": "work_list",
+          "score": 0.703070467763897,
+          "example": "내 담당 일정과 할 일을 나열해 줘"
+        },
+        {
+          "label": "briefing",
+          "score": 0.682639996677341,
+          "example": "하루를 시작하기 전에 조직의 주요 현황을 브리핑해 줘"
+        }
+      ],
+      "topPass": true,
+      "pass": false,
+      "error": null,
+      "ms": 93
+    },
+    {
+      "question": "급한 순서대로 뭘 해야 할지 알려줘",
+      "expected": "work_priority",
+      "set": "new28",
+      "top": "work_priority",
+      "selected": "work_priority",
+      "margin": 0.08684687337335817,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "work_priority",
+          "score": 0.78668873619041,
+          "example": "먼저 챙길 업무의 우선순위를 알려 줘"
+        },
+        {
+          "label": "work_list",
+          "score": 0.6998418628170519,
+          "example": "내 담당 일정과 할 일을 나열해 줘"
+        },
+        {
+          "label": "work_aggregate",
+          "score": 0.6467323406065849,
+          "example": "담당자별 업무량 순위를 보고 싶어"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 103
+    },
+    {
+      "question": "개발팀과 영업팀의 처리율 차이를 알려줘",
+      "expected": "work_aggregate",
+      "set": "new28",
+      "top": "work_aggregate",
+      "selected": "work_aggregate",
+      "margin": 0.09504650850304175,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "work_aggregate",
+          "score": 0.7022760354851075,
+          "example": "팀별 완료 건수와 비율을 비교해 줘"
+        },
+        {
+          "label": "org_count",
+          "score": 0.6072295269820658,
+          "example": "회사에 근무하는 사람 수를 알려 줘"
+        },
+        {
+          "label": "approval",
+          "score": 0.5965324559833769,
+          "example": "결재 처리 현황을 알려 줘"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 108
+    },
+    {
+      "question": "일을 가장 많이 끝낸 부서는 어디야",
+      "expected": "work_aggregate",
+      "set": "new28",
+      "top": "org_list",
+      "selected": "unknown",
+      "margin": 0.018113072906772,
+      "accepted": false,
+      "ranked": [
+        {
+          "label": "org_list",
+          "score": 0.6421281547675455,
+          "example": "부서에 소속된 직원 이름을 나열해 줘"
+        },
+        {
+          "label": "work_aggregate",
+          "score": 0.6240150818607735,
+          "example": "팀별 완료 건수와 비율을 비교해 줘"
+        },
+        {
+          "label": "org_count",
+          "score": 0.6168288110695388,
+          "example": "우리 부서 직원은 총 몇 명이지"
+        }
+      ],
+      "topPass": false,
+      "pass": false,
+      "error": null,
+      "ms": 98
+    },
+    {
+      "question": "저번 수요일에 무슨 안건이 나왔어",
+      "expected": "meeting",
+      "set": "new28",
+      "top": "meeting",
+      "selected": "meeting",
+      "margin": 0.17032706610036275,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "meeting",
+          "score": 0.7831549738215555,
+          "example": "지난 회의에서 나온 안건을 찾아 줘"
+        },
+        {
+          "label": "work_count",
+          "score": 0.6128279077211928,
+          "example": "오늘 등록된 업무가 몇 건인지 알려 줘"
+        },
+        {
+          "label": "approval",
+          "score": 0.5889300466591372,
+          "example": "승인 대기 중인 문서가 뭐야"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 103
+    },
+    {
+      "question": "다음 달 잡힌 미팅 좀 볼까",
+      "expected": "meeting",
+      "set": "new28",
+      "top": "meeting",
+      "selected": "meeting",
+      "margin": 0.10622824903186778,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "meeting",
+          "score": 0.8094916671624517,
+          "example": "예정된 미팅 일정을 확인해 줘"
+        },
+        {
+          "label": "report",
+          "score": 0.7032634181305839,
+          "example": "이번 달 팀 보고 내용을 확인하고 싶어"
+        },
+        {
+          "label": "work_list",
+          "score": 0.6215312238851834,
+          "example": "내 담당 일정과 할 일을 나열해 줘"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 90
+    },
+    {
+      "question": "영업팀이 올린 주간 실적 보고를 읽고 싶어",
+      "expected": "report",
+      "set": "new28",
+      "top": "meeting",
+      "selected": "unknown",
+      "margin": 0.022287798823897642,
+      "accepted": false,
+      "ranked": [
+        {
+          "label": "meeting",
+          "score": 0.7684945316762103,
+          "example": "주간 회의록을 열어 보고 싶어"
+        },
+        {
+          "label": "report",
+          "score": 0.7462067328523126,
+          "example": "이번 달 팀 보고 내용을 확인하고 싶어"
+        },
+        {
+          "label": "work_aggregate",
+          "score": 0.6833629339602805,
+          "example": "부서별 실적 통계를 내 줘"
+        }
+      ],
+      "topPass": false,
+      "pass": false,
+      "error": null,
+      "ms": 101
+    },
+    {
+      "question": "어제 제출한 업무 보고 자료 어디 있니",
+      "expected": "report",
+      "set": "new28",
+      "top": "report",
+      "selected": "report",
+      "margin": 0.10743516243920814,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "report",
+          "score": 0.7886213566447586,
+          "example": "제출한 주간 업무 보고 자료를 열어 줘"
+        },
+        {
+          "label": "work_count",
+          "score": 0.6811861942055505,
+          "example": "오늘 등록된 업무가 몇 건인지 알려 줘"
+        },
+        {
+          "label": "work_list",
+          "score": 0.6438036032153054,
+          "example": "밀린 업무 목록을 확인하고 싶어"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 94
+    },
+    {
+      "question": "개발 파트에 소속된 사람 수가 궁금해",
+      "expected": "org_count",
+      "set": "new28",
+      "top": "org_count",
+      "selected": "unknown",
+      "margin": 0.027119020784717507,
+      "accepted": false,
+      "ranked": [
+        {
+          "label": "org_count",
+          "score": 0.7226769488838748,
+          "example": "회사에 근무하는 사람 수를 알려 줘"
+        },
+        {
+          "label": "org_list",
+          "score": 0.6955579280991573,
+          "example": "부서에 소속된 직원 이름을 나열해 줘"
+        },
+        {
+          "label": "work_aggregate",
+          "score": 0.6175736199484603,
+          "example": "담당자별 업무량 순위를 보고 싶어"
+        }
+      ],
+      "topPass": true,
+      "pass": false,
+      "error": null,
+      "ms": 98
+    },
+    {
+      "question": "직원이 모두 몇 명 근무하니",
+      "expected": "org_count",
+      "set": "new28",
+      "top": "org_count",
+      "selected": "org_count",
+      "margin": 0.12329883000169362,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "org_count",
+          "score": 0.833063260455759,
+          "example": "우리 부서 직원은 총 몇 명이지"
+        },
+        {
+          "label": "org_list",
+          "score": 0.7097644304540653,
+          "example": "부서에 소속된 직원 이름을 나열해 줘"
+        },
+        {
+          "label": "work_count",
+          "score": 0.6468521773604506,
+          "example": "오늘 등록된 업무가 몇 건인지 알려 줘"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 97
+    },
+    {
+      "question": "영업 부서에 누가 속해 있지",
+      "expected": "org_list",
+      "set": "new28",
+      "top": "org_list",
+      "selected": "org_list",
+      "margin": 0.05648033218608406,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "org_list",
+          "score": 0.7771345131000063,
+          "example": "부서에 소속된 직원 이름을 나열해 줘"
+        },
+        {
+          "label": "org_count",
+          "score": 0.7206541809139222,
+          "example": "우리 부서 직원은 총 몇 명이지"
+        },
+        {
+          "label": "work_aggregate",
+          "score": 0.6109463803620605,
+          "example": "담당자별 업무량 순위를 보고 싶어"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 98
+    },
+    {
+      "question": "부서 책임자 이름들 알려줘",
+      "expected": "org_list",
+      "set": "new28",
+      "top": "org_list",
+      "selected": "org_list",
+      "margin": 0.13401012748983865,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "org_list",
+          "score": 0.8417902732141919,
+          "example": "부서에 소속된 직원 이름을 나열해 줘"
+        },
+        {
+          "label": "work_aggregate",
+          "score": 0.7077801457243532,
+          "example": "담당자별 업무량 순위를 보고 싶어"
+        },
+        {
+          "label": "org_count",
+          "score": 0.6921477923479727,
+          "example": "우리 부서 직원은 총 몇 명이지"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 93
+    },
+    {
+      "question": "아직 승인 못 받은 건 있어",
+      "expected": "approval",
+      "set": "new28",
+      "top": "approval",
+      "selected": "approval",
+      "margin": 0.15447926152302727,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "approval",
+          "score": 0.7879345098860702,
+          "example": "아직 결재받지 못한 기록을 확인해 줘"
+        },
+        {
+          "label": "work_count",
+          "score": 0.6334552483630429,
+          "example": "완료하지 못한 업무 건수를 세어 줘"
+        },
+        {
+          "label": "report",
+          "score": 0.5683338458658227,
+          "example": "이번 달 팀 보고 내용을 확인하고 싶어"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 97
+    },
+    {
+      "question": "결재 처리를 기다리는 문서 보여줘",
+      "expected": "approval",
+      "set": "new28",
+      "top": "approval",
+      "selected": "approval",
+      "margin": 0.13895661087272482,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "approval",
+          "score": 0.8193845211749953,
+          "example": "승인 대기 중인 문서가 뭐야"
+        },
+        {
+          "label": "work_list",
+          "score": 0.6804279103022705,
+          "example": "마감 예정인 작업 리스트를 보여 줘"
+        },
+        {
+          "label": "report",
+          "score": 0.6703599004461939,
+          "example": "작성된 보고서를 모아서 보여 줘"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 94
+    },
+    {
+      "question": "아침에 챙겨야 할 회사 주요 현안을 한꺼번에 알려줘",
+      "expected": "briefing",
+      "set": "new28",
+      "top": "briefing",
+      "selected": "briefing",
+      "margin": 0.10216613429577048,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "briefing",
+          "score": 0.809964332141976,
+          "example": "하루를 시작하기 전에 조직의 주요 현황을 브리핑해 줘"
+        },
+        {
+          "label": "work_priority",
+          "score": 0.7077981978462056,
+          "example": "먼저 챙길 업무의 우선순위를 알려 줘"
+        },
+        {
+          "label": "meeting",
+          "score": 0.685067207684938,
+          "example": "예정된 미팅 일정을 확인해 줘"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 113
+    },
+    {
+      "question": "오늘 팀 전반의 주요 일정과 이슈를 훑어줘",
+      "expected": "briefing",
+      "set": "new28",
+      "top": "report",
+      "selected": "unknown",
+      "margin": 0.022698469057417014,
+      "accepted": false,
+      "ranked": [
+        {
+          "label": "report",
+          "score": 0.6775324152536876,
+          "example": "이번 달 팀 보고 내용을 확인하고 싶어"
+        },
+        {
+          "label": "briefing",
+          "score": 0.6548339461962706,
+          "example": "팀 전체의 업무와 회의 및 주요 이슈를 한눈에 정리해 줘"
+        },
+        {
+          "label": "work_aggregate",
+          "score": 0.6179565797136802,
+          "example": "팀별 완료 건수와 비율을 비교해 줘"
+        }
+      ],
+      "topPass": false,
+      "pass": false,
+      "error": null,
+      "ms": 108
+    },
+    {
+      "question": "고생 많았어 이만 갈게",
+      "expected": "chat",
+      "set": "new28",
+      "top": "chat",
+      "selected": "unknown",
+      "margin": 0.031334634046199294,
+      "accepted": false,
+      "ranked": [
+        {
+          "label": "chat",
+          "score": 0.5670408416168999,
+          "example": "안녕하세요 잘 부탁합니다"
+        },
+        {
+          "label": "work_summary",
+          "score": 0.5357062075707006,
+          "example": "이 작업의 진행 경과를 설명해 줘"
+        },
+        {
+          "label": "unknown",
+          "score": 0.532097167885476,
+          "example": "저기 그거 어떻게 됐더라"
+        }
+      ],
+      "topPass": true,
+      "pass": false,
+      "error": null,
+      "ms": 91
+    },
+    {
+      "question": "너의 역할을 소개해 줄래",
+      "expected": "chat",
+      "set": "new28",
+      "top": "work_list",
+      "selected": "work_list",
+      "margin": 0.052753245605898114,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "work_list",
+          "score": 0.6894939674190075,
+          "example": "내 담당 일정과 할 일을 나열해 줘"
+        },
+        {
+          "label": "chat",
+          "score": 0.6367407218131094,
+          "example": "안녕하세요 잘 부탁합니다"
+        },
+        {
+          "label": "org_list",
+          "score": 0.6235736179923586,
+          "example": "각 팀의 책임자가 누구인지 알려 줘"
+        }
+      ],
+      "topPass": false,
+      "pass": false,
+      "error": null,
+      "ms": 91
+    },
+    {
+      "question": "납품일이 바뀌게 된 경위를 확인할 원문 찾아줘",
+      "expected": "document",
+      "set": "new28",
+      "top": "document",
+      "selected": "document",
+      "margin": 0.21378051854516422,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "document",
+          "score": 0.8635757550822192,
+          "example": "납품 조건이 변경된 근거 원문을 찾아 줘"
+        },
+        {
+          "label": "approval",
+          "score": 0.649795236537055,
+          "example": "결재 처리 현황을 알려 줘"
+        },
+        {
+          "label": "report",
+          "score": 0.6103421922623485,
+          "example": "제출한 주간 업무 보고 자료를 열어 줘"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 115
+    },
+    {
+      "question": "고객의 수정 요청에 관한 자료 검색해줘",
+      "expected": "document",
+      "set": "new28",
+      "top": "document",
+      "selected": "document",
+      "margin": 0.18152681350084632,
+      "accepted": true,
+      "ranked": [
+        {
+          "label": "document",
+          "score": 0.8394063643762023,
+          "example": "고객 요청과 관련된 기록을 검색해 줘"
+        },
+        {
+          "label": "work_summary",
+          "score": 0.657879550875356,
+          "example": "고객사 업무의 현재 상태를 요약해 줘"
+        },
+        {
+          "label": "approval",
+          "score": 0.6508358320907861,
+          "example": "결재 처리 현황을 알려 줘"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 99
+    },
+    {
+      "question": "그쪽 거 말이야",
+      "expected": "unknown",
+      "set": "new28",
+      "top": "unknown",
+      "selected": "unknown",
+      "margin": 0.21115301165274436,
+      "accepted": false,
+      "ranked": [
+        {
+          "label": "unknown",
+          "score": 0.7587831639648863,
+          "example": "그거 있잖아"
+        },
+        {
+          "label": "chat",
+          "score": 0.547630152312142,
+          "example": "안녕하세요 잘 부탁합니다"
+        },
+        {
+          "label": "work_summary",
+          "score": 0.5182945004852144,
+          "example": "이 작업의 진행 경과를 설명해 줘"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 83
+    },
+    {
+      "question": "그게 뭐였지",
+      "expected": "unknown",
+      "set": "new28",
+      "top": "unknown",
+      "selected": "unknown",
+      "margin": 0.30010778224273926,
+      "accepted": false,
+      "ranked": [
+        {
+          "label": "unknown",
+          "score": 0.7789833510340124,
+          "example": "저기 그거 어떻게 됐더라"
+        },
+        {
+          "label": "chat",
+          "score": 0.47887556879127313,
+          "example": "너는 어떤 일을 할 수 있는 챗봇이니"
+        },
+        {
+          "label": "work_priority",
+          "score": 0.4739119997080531,
+          "example": "어떤 업무부터 처리해야 할까"
+        }
+      ],
+      "topPass": true,
+      "pass": true,
+      "error": null,
+      "ms": 88
+    }
+  ]
+}

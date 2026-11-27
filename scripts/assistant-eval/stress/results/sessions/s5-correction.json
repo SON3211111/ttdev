@@ -1,0 +1,333 @@
+{
+ "name": "s5-correction",
+ "viewer": "ceo",
+ "state": {
+  "context": {
+   "name": null,
+   "team": null,
+   "keyword": "아니 기술영업1팀",
+   "exclude": null,
+   "period": "thisWeek",
+   "status": "open",
+   "dateField": "due"
+  },
+  "references": [
+   "work/78?team=1",
+   "work/80?team=1",
+   "work/81?team=1",
+   "work/83?team=1"
+  ]
+ },
+ "turns": [
+  {
+   "n": 1,
+   "question": "기술영업1팀 이번주 마감 업무 알려줘",
+   "ms": 33,
+   "mode": "structured",
+   "outcome": "answered",
+   "kind": "assignment",
+   "answer": "기술영업 1팀 이번 주 모든 상태 업무 10건을 찾았습니다.\n· 가장 이른 마감: [테스트] SK하이닉스 이해관계자 협의 (2026-11-23, 3일 지남)",
+   "criteria": [
+    "기술영업 1팀",
+    "이번 주 마감일 (2026-11-23 ~ 2026-11-29)",
+    "모든 상태"
+   ],
+   "clarification": null,
+   "sources": [
+    {
+     "route": "work/75?team=1",
+     "title": "[테스트] SK하이닉스 이해관계자 협의",
+     "context": "기술영업 1팀",
+     "date": "2026-11-23"
+    },
+    {
+     "route": "work/76?team=1",
+     "title": "[테스트] 삼성전자 후속 일정 정리",
+     "context": "기술영업 1팀",
+     "date": "2026-11-24"
+    },
+    {
+     "route": "work/77?team=1",
+     "title": "[테스트] SK하이닉스 장비 견적 검토",
+     "context": "기술영업 1팀",
+     "date": "2026-11-24"
+    },
+    {
+     "route": "work/78?team=1",
+     "title": "[테스트] 삼성전자 납품 일정 확인",
+     "context": "기술영업 1팀",
+     "date": "2026-11-25"
+    },
+    {
+     "route": "work/79?team=1",
+     "title": "[테스트] SK하이닉스 이해관계자 협의",
+     "context": "기술영업 1팀",
+     "date": "2026-11-25"
+    },
+    {
+     "route": "work/80?team=1",
+     "title": "[테스트] 삼성전자 후속 일정 정리",
+     "context": "기술영업 1팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/81?team=1",
+     "title": "[테스트] 삼성전자 장비 견적 검토",
+     "context": "기술영업 1팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/82?team=1",
+     "title": "[테스트] 현대자동차 납품 일정 확인",
+     "context": "기술영업 1팀",
+     "date": "2026-11-27"
+    },
+    {
+     "route": "work/83?team=1",
+     "title": "[테스트] 삼성전자 이해관계자 협의",
+     "context": "기술영업 1팀",
+     "date": "2026-11-27"
+    },
+    {
+     "route": "work/84?team=1",
+     "title": "[테스트] 현대자동차 후속 일정 정리",
+     "context": "기술영업 1팀",
+     "date": "2026-11-28"
+    }
+   ],
+   "verdict": {
+    "result": "pass",
+    "note": "이번 주 마감 모든 상태 10건",
+    "type": "first",
+    "repeat": false
+   }
+  },
+  {
+   "n": 2,
+   "question": "그 중 아직 안 끝난 것만",
+   "ms": 24,
+   "mode": "structured",
+   "outcome": "answered",
+   "kind": "assignment",
+   "answer": "기술영업 1팀 이번 주 미완료 업무 7건을 찾았습니다.\n· 가장 이른 마감: [테스트] 삼성전자 납품 일정 확인 (2026-11-25, 1일 지남)",
+   "criteria": [
+    "기술영업 1팀",
+    "이번 주 마감일 (2026-11-23 ~ 2026-11-29)",
+    "미완료"
+   ],
+   "clarification": null,
+   "sources": [
+    {
+     "route": "work/78?team=1",
+     "title": "[테스트] 삼성전자 납품 일정 확인",
+     "context": "기술영업 1팀",
+     "date": "2026-11-25"
+    },
+    {
+     "route": "work/79?team=1",
+     "title": "[테스트] SK하이닉스 이해관계자 협의",
+     "context": "기술영업 1팀",
+     "date": "2026-11-25"
+    },
+    {
+     "route": "work/80?team=1",
+     "title": "[테스트] 삼성전자 후속 일정 정리",
+     "context": "기술영업 1팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/81?team=1",
+     "title": "[테스트] 삼성전자 장비 견적 검토",
+     "context": "기술영업 1팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/82?team=1",
+     "title": "[테스트] 현대자동차 납품 일정 확인",
+     "context": "기술영업 1팀",
+     "date": "2026-11-27"
+    },
+    {
+     "route": "work/83?team=1",
+     "title": "[테스트] 삼성전자 이해관계자 협의",
+     "context": "기술영업 1팀",
+     "date": "2026-11-27"
+    },
+    {
+     "route": "work/84?team=1",
+     "title": "[테스트] 현대자동차 후속 일정 정리",
+     "context": "기술영업 1팀",
+     "date": "2026-11-28"
+    }
+   ],
+   "verdict": {
+    "result": "pass",
+    "note": "이번 주 미완료 7건(SQL 7)",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "n": 3,
+   "question": "그 중 삼성전자 건 담당자는?",
+   "ms": 49,
+   "mode": "structured",
+   "outcome": "answered",
+   "kind": "assignment",
+   "answer": "기술영업 1팀 ‘삼성전자’ 관련 이번 주 미완료 업무 4건을 찾았습니다.\n· 가장 이른 마감: [테스트] 삼성전자 납품 일정 확인 (2026-11-25, 1일 지남)",
+   "criteria": [
+    "기술영업 1팀",
+    "‘삼성전자’ 포함",
+    "이번 주 마감일 (2026-11-23 ~ 2026-11-29)",
+    "미완료"
+   ],
+   "clarification": null,
+   "sources": [
+    {
+     "route": "work/78?team=1",
+     "title": "[테스트] 삼성전자 납품 일정 확인",
+     "context": "기술영업 1팀",
+     "date": "2026-11-25"
+    },
+    {
+     "route": "work/80?team=1",
+     "title": "[테스트] 삼성전자 후속 일정 정리",
+     "context": "기술영업 1팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/81?team=1",
+     "title": "[테스트] 삼성전자 장비 견적 검토",
+     "context": "기술영업 1팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/83?team=1",
+     "title": "[테스트] 삼성전자 이해관계자 협의",
+     "context": "기술영업 1팀",
+     "date": "2026-11-27"
+    }
+   ],
+   "verdict": {
+    "result": "fail",
+    "note": "'그 중 삼성전자 건 담당자는?'에 목록만 답하고 담당자 미제시(담당자 의도 미반영)",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "n": 4,
+   "question": "그 중 삼성전자 건 담당자는?",
+   "ms": 19,
+   "mode": "structured",
+   "outcome": "answered",
+   "kind": "assignment",
+   "answer": "기술영업 1팀 ‘삼성전자’ 관련 이번 주 미완료 업무 4건을 찾았습니다.\n· 가장 이른 마감: [테스트] 삼성전자 납품 일정 확인 (2026-11-25, 1일 지남)",
+   "criteria": [
+    "기술영업 1팀",
+    "‘삼성전자’ 포함",
+    "이번 주 마감일 (2026-11-23 ~ 2026-11-29)",
+    "미완료"
+   ],
+   "clarification": null,
+   "sources": [
+    {
+     "route": "work/78?team=1",
+     "title": "[테스트] 삼성전자 납품 일정 확인",
+     "context": "기술영업 1팀",
+     "date": "2026-11-25"
+    },
+    {
+     "route": "work/80?team=1",
+     "title": "[테스트] 삼성전자 후속 일정 정리",
+     "context": "기술영업 1팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/81?team=1",
+     "title": "[테스트] 삼성전자 장비 견적 검토",
+     "context": "기술영업 1팀",
+     "date": "2026-11-26"
+    },
+    {
+     "route": "work/83?team=1",
+     "title": "[테스트] 삼성전자 이해관계자 협의",
+     "context": "기술영업 1팀",
+     "date": "2026-11-27"
+    }
+   ],
+   "verdict": {
+    "result": "excluded",
+    "note": "테스트 도구 중복 실행(백그라운드 지연)으로 같은 질문이 두 번 기록됨: 집계 제외",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "n": 5,
+   "question": "그 4건 담당자 누구누구야",
+   "ms": 15,
+   "mode": "context",
+   "outcome": "clarify",
+   "kind": "clarification",
+   "answer": "어느 팀이나 업체의 업무 담당자를 찾으시나요? 업무 제목으로도 확인할 수 있습니다.",
+   "criteria": [],
+   "clarification": {
+    "question": "그 4건 담당자 누구누구야",
+    "field": "subject"
+   },
+   "sources": [],
+   "verdict": {
+    "result": "fail",
+    "note": "'그 4건 담당자 누구누구야' 불필요한 되묻기(직전 원문 4건 참조 가능). 담당자 의도 반복 실패",
+    "type": "retry",
+    "repeat": true
+   }
+  },
+  {
+   "n": 6,
+   "question": "기술영업1팀 이번주 마감 업무 담당자별로 정리해줘",
+   "ms": 31,
+   "mode": "structured",
+   "outcome": "answered",
+   "kind": "stats",
+   "answer": "담당자별 미완료 업무입니다(총 175건). 가장 많은 담당자는 이민준 (경영지원팀), 이민준 (기술영업 1팀), 이민준 (기술영업 2팀), 이민준 (기술영업팀(서울지사)), 이민준 (기업부설연구소), 이민준 (솔루션개발 1팀), 이민준 (솔루션개발 2팀)(각 7건)입니다.\n· 이민준 (경영지원팀) 7건\n· 이민준 (기술영업 1팀) 7건\n· 이민준 (기술영업 2팀) 7건\n· 이민준 (기술영업팀(서울지사)) 7건\n· 이민준 (기업부설연구소) 7건\n· 이민준 (솔루션개발 1팀) 7건\n· 이민준 (솔루션개발 2팀) 7건\n· 김지우 (경영지원팀) 6건\n· 김지우 (기술영업 1팀) 6건\n· 김지우 (기술영업 2팀) 6건\n· 김지우 (기술영업팀(서울지사)) 6건\n· 김지우 (기업부설연구소) 6건\n· 김지우 (솔루션개발 1팀) 6건\n· 김지우 (솔루션개발 2팀) 6건\n· 박서연 (경영지원팀) 6건\n· 외 13곳",
+   "criteria": [
+    "미완료",
+    "담당자별"
+   ],
+   "clarification": null,
+   "sources": [],
+   "verdict": {
+    "result": "fail",
+    "note": "'기술영업1팀 이번주 마감 담당자별' 팀·기간 조건 무시하고 전사 전 기간 담당자 집계(175건)",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "n": 7,
+   "question": "아니 기술영업1팀만, 이번주 마감인 것만 담당자별로",
+   "ms": 37,
+   "mode": "structured",
+   "outcome": "answered",
+   "kind": "stats",
+   "answer": "선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다.",
+   "criteria": [
+    "‘아니 기술영업1팀’ 포함",
+    "이번 주 마감일 (2026-11-23 ~ 2026-11-29)",
+    "미완료",
+    "담당자별"
+   ],
+   "clarification": null,
+   "sources": [],
+   "verdict": {
+    "result": "fail",
+    "note": "사실 오류(거짓 없음): '아니 기술영업1팀'이 검색어로 남아 0건(팀 미인식)",
+    "type": "retry",
+    "repeat": true,
+    "factError": "false-none"
+   }
+  }
+ ]
+}

@@ -10,10 +10,14 @@ const examples = [
   '부서별 인원 알려줘',
 ]
 type Source = { route: string; title: string; context: string; date: string; excerpt: string; approvalStatus?: keyof typeof approvalLabels | null }
-type WorkContext = { name: string | null; team: string | null; keyword?: string | null; period: string | null; status: string; dateField: string }
+type WorkContext = { name: string | null; team: string | null; keyword?: string | null; period: string | null; status: string | { include: ('done' | 'progress' | 'waiting')[] }; dateField: string }
+type Clarification = { question: string; field: 'intent' | 'team' | 'period' | 'status' | 'subject' }
 type Evidence = { title: string; message: string | null; quotes: (Pick<Source, 'route' | 'title' | 'approvalStatus'> & { text: string })[] }
-const answerTitles = { history: '변경 경위', assignment: '업무 조회', meeting: '회의 조회', weeklyReport: '주간 업무보고', approval: '결재 조회', org: '조직 조회', stats: '업무 집계', help: '안내' }
-type Answer = { answer: string | null; sources: Source[]; unavailable: boolean; kind?: keyof typeof answerTitles; criteria?: string[]; context?: WorkContext; evidence?: Evidence[] }
+type WorkCursor = { offset: number; snapshot: string }
+type WorkSummary = { total: number; displayed: number; byStatus: { done: number; progress: number; waiting: number }; nextCursor: WorkCursor | null; referenceRoutes?: string[] }
+type AssistantRequest = { question: string; context?: WorkContext; clarification?: Clarification; references: string[] }
+const answerTitles = { history: '변경 경위', assignment: '업무 조회', meeting: '회의 조회', weeklyReport: '주간 업무보고', reports: '보고서 조회', clarification: '추가 확인', approval: '결재 조회', org: '조직 조회', stats: '업무 집계', help: '안내' }
+type Answer = { answer: string | null; sources: Source[]; unavailable: boolean; kind?: keyof typeof answerTitles; criteria?: string[]; context?: WorkContext; clarification?: Clarification; evidence?: Evidence[]; workSummary?: WorkSummary }
 
 export function AssistantLauncher() {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -40,9 +44,12 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
   const [result, setResult] = useState<Answer>()
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [context, setContext] = useState<WorkContext>()
+  const clarification = useRef<Clarification>(undefined)
   const references = useRef<string[]>([])
   const active = useRef<AbortController>(null)
+  const replay = useRef<AssistantRequest>(null)
   const log = useRef<HTMLDivElement>(null)
 
   useEffect(() => () => active.current?.abort(), [])
@@ -56,20 +63,44 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
     setResult(undefined)
     setError('')
     log.current?.scrollTo({ top: 0 })
+    const payload = { question: text, context, clarification: clarification.current, references: references.current }
     try {
       const answer = await apiRequest<Answer>('/api/team/assistant', {
-        method: 'POST', body: JSON.stringify({ question: text, context, references: references.current }), signal: controller.signal,
+        method: 'POST', body: JSON.stringify(payload), signal: controller.signal,
       }, 45000)
+      replay.current = payload
       setResult(answer)
+      clarification.current = answer.clarification
       // 되묻는 답이나 원문 없는 답 뒤에도 이어지는 질문("그중", "그거")이 앞 조건·원문을 쓰도록 유지한다.
       setContext(answer.context ?? context)
-      if (answer.sources.length) references.current = answer.sources.slice(0, 5).map(source => source.route)
+      const routes = answer.workSummary?.referenceRoutes ?? answer.sources.slice(0, 5).map(source => source.route)
+      if (routes.length) references.current = routes
       setQuestion('')
     } catch (error) {
       if (!controller.signal.aborted) setError(error instanceof Error ? error.message : '질문을 처리하지 못했습니다.')
     } finally {
       active.current = null
       if (!controller.signal.aborted) setPending(false)
+    }
+  }
+
+  async function loadMore() {
+    const workCursor = result?.workSummary?.nextCursor
+    if (!workCursor || !replay.current || active.current) return
+    const controller = new AbortController()
+    active.current = controller
+    setLoadingMore(true)
+    setError('')
+    try {
+      const page = await apiRequest<Answer>('/api/team/assistant', {
+        method: 'POST', body: JSON.stringify({ ...replay.current, workCursor }), signal: controller.signal,
+      }, 45000)
+      setResult(previous => previous && { ...previous, sources: [...previous.sources, ...page.sources], workSummary: page.workSummary })
+    } catch (error) {
+      if (!controller.signal.aborted) setError(error instanceof Error ? error.message : '업무 원문을 더 불러오지 못했습니다.')
+    } finally {
+      active.current = null
+      if (!controller.signal.aborted) setLoadingMore(false)
     }
   }
 
@@ -126,6 +157,9 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
           {result.answer && <article className="sw-assistant-answer" aria-labelledby="assistant-answer">
             <h2 id="assistant-answer"><Sparkles size={16} aria-hidden="true" /> {answerTitle}</h2>
             <p className="sw-assistant-text sw-assistant-answer-text">{result.answer}</p>
+            {result.workSummary && <p className="sw-assistant-muted" aria-label="상태별 업무 건수">
+              완료 {result.workSummary.byStatus.done}건 · 진행 중 {result.workSummary.byStatus.progress}건 · 대기 {result.workSummary.byStatus.waiting}건
+            </p>}
             {!!result.criteria?.length && <ul className="sw-assistant-criteria" aria-label="조회 기준">
               {result.criteria.map(item => <li key={item}>{item}</li>)}</ul>}
             {result.evidence && <div className="sw-assistant-evidence">{result.evidence.map(group => <section key={group.title}>
@@ -140,7 +174,7 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
           </article>}
 
           {result.sources.length > 0 ? <section className="sw-assistant-sources" aria-labelledby="assistant-sources">
-            <h2 id="assistant-sources">관련 원문 <span>{result.sources.length}</span></h2>
+            <h2 id="assistant-sources">관련 원문 <span>{result.sources.length}{result.workSummary && ` / ${result.workSummary.total}건`}</span></h2>
             <ul>{result.sources.map(source => <li key={source.route}>
               <a href={'#' + source.route} onClick={closeForLink}>
                 <FileText size={16} aria-hidden="true" />
@@ -153,6 +187,9 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
                 <ArrowRight size={14} aria-hidden="true" />
               </a>
             </li>)}</ul>
+            {result.workSummary?.nextCursor && <button type="button" className="sw-secondary" disabled={loadingMore} onClick={() => void loadMore()}>
+              {loadingMore ? '불러오는 중…' : '더 보기'}
+            </button>}
           </section> : !result.answer && <p className="sw-assistant-notice" role="status">
             관련 업무나 회의를 찾지 못했습니다. 예: “이번 주 내 업무”, “우리 팀 오늘 마감인 업무”, “어제 일일회의 내용”처럼 기간·팀·업체명을 넣어 물어보세요.</p>}
         </>}
@@ -163,7 +200,7 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
         <textarea id="assistant-question" rows={2} maxLength={500} value={question} disabled={pending}
           placeholder="업무나 회의에 대해 물어보세요" title="Enter 전송 · Shift+Enter 줄바꿈"
           onChange={event => setQuestion(event.target.value)} onKeyDown={onKeyDown} />
-        <button className="sw-primary" disabled={pending || !question.trim()}><Send size={16} aria-hidden="true" /> 질문하기</button>
+        <button className="sw-primary" disabled={pending || loadingMore || !question.trim()}><Send size={16} aria-hidden="true" /> 질문하기</button>
       </form>
     </section>
   </Container>

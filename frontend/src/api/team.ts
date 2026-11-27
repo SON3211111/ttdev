@@ -3,9 +3,8 @@ import { apiRequest } from './request'
 export type Role = 'LEAD' | 'MEMBER'
 export type Title = '대표' | '본부장' | '팀장' | '프로'
 export type TeamKind = 'SALES' | 'DEV' | 'TECH' | 'SUPPORT'
-// 관리자는 별도 계정이 아니라 팀 구성원에게 주는 권한(isAdmin)입니다. 직급(title)은 가입할 때 본인이 고르는 표시용입니다.
 export type TeamUser = {
-  id: number; name: string; email: string; role: Role; isAdmin: boolean; title: Title
+  id: number; name: string; email: string; role: Role; isAdmin: boolean; title: Title | null
   teamId: number | null; membershipTeamId: number | null; membershipTeamName?: string | null; managedTeamId: number | null; teamName: string; teamKind: TeamKind
 }
 export type TeamMember = Pick<TeamUser, 'id' | 'name' | 'role'> & { email?: string; title?: Title; isAdmin?: boolean }
@@ -20,6 +19,9 @@ export type Team = {
 export const titles: Title[] = ['대표', '본부장', '팀장', '프로']
 export const uniqueTitles: Title[] = ['대표', '본부장']
 export const roleLabels: Record<Role, string> = { LEAD: '팀장', MEMBER: '팀원' }
+export const inviteRoleLabels = { ...roleLabels, PRESIDENT: '대표', DIRECTOR: '본부장' }
+export type InviteRole = keyof typeof inviteRoleLabels
+export const isExecutiveInvite = (role: InviteRole) => role === 'PRESIDENT' || role === 'DIRECTOR'
 // 화면 표기: 기술(기술영업), 개발(솔루션개발), 연구(기업부설연구소), 경영(경영지원). 내부 코드는 SALES·DEV·TECH·SUPPORT입니다.
 export const teamKindLabels: Record<TeamKind, string> = { SALES: '기술', DEV: '개발', TECH: '연구', SUPPORT: '경영' }
 
@@ -28,8 +30,13 @@ export function canViewAll(user?: Pick<TeamUser, 'isAdmin' | 'title' | 'role'> |
   return !!user?.isAdmin
 }
 
+export function canApproveCompanyMeetings(user?: Pick<TeamUser, 'isAdmin' | 'title'> | null) {
+  return !!user?.isAdmin && (user.title === null || uniqueTitles.includes(user.title))
+}
+
 // 화면에 보여줄 직급 표기. 관리자 권한이 있으면 "(관리자)"를 붙입니다.
-export function titleLabel(user: { title?: Title; isAdmin?: boolean; role?: Role }) {
+export function titleLabel(user: { title?: Title | null; isAdmin?: boolean; role?: Role }) {
+  if (user.title === null && user.isAdmin) return '관리자'
   return (user.title ?? (user.role === 'LEAD' ? '팀장' : '프로')) + (user.isAdmin ? ' (관리자)' : '')
 }
 

@@ -1,5 +1,5 @@
 import { query, transaction } from '../db/db.mjs'
-import { assertTitleAvailable, canViewAll, requireAdmin, titles, uniqueTitles } from './team-auth.mjs'
+import { assertTitleAvailable, canViewAll, isInitialAdmin, requireAdmin, titles, uniqueTitles } from './team-auth.mjs'
 import { ApiError, body, choice, invalid, seoulToday, text, validate } from '../lib/validation.mjs'
 
 const kinds = ['SALES', 'DEV', 'TECH', 'SUPPORT']
@@ -97,6 +97,7 @@ async function organizationTarget(tx, actor, id) {
   requireAdmin(manager ?? {})
   const [target] = await query(tx, `SELECT ${organizationState} FROM team_users WITH (UPDLOCK,HOLDLOCK) WHERE id=@id`, { id })
   if (!target) throw new ApiError(404, 'USER_NOT_FOUND', '사용자를 찾을 수 없습니다.')
+  if (isInitialAdmin(target)) throw new ApiError(403, 'INITIAL_ADMIN_PROTECTED', '최초 관리자 계정의 직급과 상태는 변경할 수 없습니다.')
   if (manager.title === '본부장' && target.title === '대표') {
     throw new ApiError(403, 'HIGHER_RANK', '본부장은 대표 계정을 변경할 수 없습니다.')
   }

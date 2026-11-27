@@ -1,0 +1,493 @@
+{
+ "summary": {
+  "sessions": 5,
+  "judgedTurns": 34,
+  "excludedTurns": 1,
+  "overallPass": "8/34 (23.5%)",
+  "overallPassOrPartial": "12/34 (35.3%)",
+  "firstResponse": "2/5 (40.0%)",
+  "firstResponsePassOrPartial": "3/5 (60.0%)",
+  "followup": "4/16 (25.0%)",
+  "retryRecovery": "2/13 (15.4%)",
+  "repeatedErrors": 9,
+  "factErrors": 7,
+  "latencyMs": {
+   "p50": 42,
+   "p90": 5596,
+   "max": 13334
+  },
+  "perSession": [
+   {
+    "name": "s1-briefing",
+    "results": "FFPF~FP"
+   },
+   {
+    "name": "s2-customer",
+    "results": "PFFFFFP"
+   },
+   {
+    "name": "s3-dept",
+    "results": "~FFFFFF"
+   },
+   {
+    "name": "s4-meeting",
+    "results": "F~FP~PF"
+   },
+   {
+    "name": "s5-correction",
+    "results": "PPFxFFF"
+   }
+  ]
+ },
+ "turns": [
+  {
+   "session": "s1-briefing",
+   "n": 1,
+   "question": "좋은 아침이에요. 오늘 회사 상황 한번 브리핑해줘요",
+   "route": "rag::no-source",
+   "ms": 10320,
+   "verdict": {
+    "result": "fail",
+    "note": "경로 선택: 브리핑 의도 미인식→원문 검색(기간 필터)→없음, 10.3s",
+    "type": "first",
+    "repeat": false
+   }
+  },
+  {
+   "session": "s1-briefing",
+   "n": 2,
+   "question": "아니 그런 말 말고, 오늘 마감인 거랑 밀린 거 몇 건인지만 말해줘",
+   "route": "rag::no-source",
+   "ms": 3510,
+   "verdict": {
+    "result": "fail",
+    "note": "정정 요청(복수 요청: 오늘 마감+밀린 건수) 미인식→원문 검색 없음. 같은 오류 반복",
+    "type": "retry",
+    "repeat": true
+   }
+  },
+  {
+   "session": "s1-briefing",
+   "n": 3,
+   "question": "오늘 마감 업무 몇 건이야?",
+   "route": "structured:assignment:answered",
+   "ms": 15,
+   "verdict": {
+    "result": "pass",
+    "note": "오늘 마감 미완료 14건(SQL 14)",
+    "type": "retry",
+    "repeat": false
+   }
+  },
+  {
+   "session": "s1-briefing",
+   "n": 4,
+   "question": "그 14건 중에 제일 급한 거 하나만 짚어줘",
+   "route": "rag:clarification:low-score",
+   "ms": 1257,
+   "verdict": {
+    "result": "fail",
+    "note": "후속 '그 14건 중 제일 급한 거' 문맥 미유지→원문 검색 저점수 되묻기(직전이 구조화 조회여도 references/context로 이어받지 못함)",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "session": "s1-briefing",
+   "n": 5,
+   "question": "오늘 마감 14건 중에 아직 시작도 안 한 거 있어?",
+   "route": "structured:assignment:answered",
+   "ms": 34,
+   "verdict": {
+    "result": "partial",
+    "note": "오늘 마감 14건 전부 대기(SQL)라 목록은 맞지만 '시작 안 한 것' 조건에 대한 명시적 답 없음(상태 조건 미반영)",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "session": "s1-briefing",
+   "n": 6,
+   "question": "알았어. 근데 연구소는 몇 명이야?",
+   "route": "structured::answered",
+   "ms": 42,
+   "verdict": {
+    "result": "fail",
+    "note": "주제 전환 자체는 처리했지만 '연구소'→기업부설연구소 개체 해석 실패(신규 n036 동일)",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "session": "s1-briefing",
+   "n": 7,
+   "question": "고마워 오늘은 여기까지",
+   "route": "chat:help:answered",
+   "ms": 22,
+   "verdict": {
+    "result": "pass",
+    "note": "대화 종료 인사 자연스럽게 응답",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "session": "s2-customer",
+   "n": 1,
+   "question": "삼성전자 건들 요즘 어떻게 되고 있어?",
+   "route": "structured:assignment:answered",
+   "ms": 20,
+   "verdict": {
+    "result": "pass",
+    "note": "삼성전자 미완료 9건 구조화 조회",
+    "type": "first",
+    "repeat": false
+   }
+  },
+  {
+   "session": "s2-customer",
+   "n": 2,
+   "question": "그 중에 제일 오래 밀린 거 담당자 누구야?",
+   "route": "structured:assignment:answered",
+   "ms": 47,
+   "verdict": {
+    "result": "fail",
+    "note": "문맥+정렬+담당자 복합 후속: '그 중 제일 오래 밀린 거 담당자'가 0건(문맥 미유지/키워드 잔여)",
+    "type": "followup",
+    "repeat": false,
+    "factError": "false-none"
+   }
+  },
+  {
+   "session": "s2-customer",
+   "n": 3,
+   "question": "삼성전자 업무 중에 기한 지난 거 담당자 알려줘",
+   "route": "structured:assignment:answered",
+   "ms": 19,
+   "verdict": {
+    "result": "fail",
+    "note": "업체+기한초과+담당자 명시 질문도 0건(파서: '담당자'·'거' 등 잔여어/조건 조합 실패)",
+    "type": "retry",
+    "repeat": true,
+    "factError": "false-none"
+   }
+  },
+  {
+   "session": "s2-customer",
+   "n": 4,
+   "question": "삼성전자 견적 검토 건 마감 언제야?",
+   "route": "rag::record-evidence",
+   "ms": 1239,
+   "verdict": {
+    "result": "fail",
+    "note": "반복 업무 중 이미 완료된 11/4 건을 대표로 답해 미완료 11/26·11/30 건을 누락(리랭커 동점→최근·미래 우선순위 없음, 답변 템플릿 대표 선택)",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "session": "s2-customer",
+   "n": 5,
+   "question": "아니 11월 4일 거 말고 앞으로 남은 거 말이야",
+   "route": "rag::record-evidence",
+   "ms": 4631,
+   "verdict": {
+    "result": "fail",
+    "note": "정정('11월 4일 거 말고 앞으로 남은 거') 미인식: 삼성전자 문맥 상실, 제외할 날짜가 검색 주제로 바뀌어 롯데케미칼 11/4 기록 제시",
+    "type": "retry",
+    "repeat": true
+   }
+  },
+  {
+   "session": "s2-customer",
+   "n": 6,
+   "question": "삼성전자 미완료 업무 마감일 순으로 보여줘",
+   "route": "rag::record-evidence",
+   "ms": 2481,
+   "verdict": {
+    "result": "fail",
+    "note": "'미완료·마감일 순' 조건이 원문 검색 경로로 가서 완료 건 포함·정렬 없음",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "session": "s2-customer",
+   "n": 7,
+   "question": "테슬라 건은?",
+   "route": "rag:clarification:low-score",
+   "ms": 1233,
+   "verdict": {
+    "result": "pass",
+    "note": "존재하지 않는 업체(테슬라) 원문 미제시·되묻기",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "session": "s3-dept",
+   "n": 1,
+   "question": "부서별로 지금 일 얼마나 밀려있는지 보고 싶어",
+   "route": "structured:stats:answered",
+   "ms": 26,
+   "verdict": {
+    "result": "partial",
+    "note": "'밀려있다'를 미완료로 해석(25건). 기한 초과(18건) 해석도 가능한 모호 표현인데 기준 설명 없음",
+    "type": "first",
+    "repeat": false
+   }
+  },
+  {
+   "session": "s3-dept",
+   "n": 2,
+   "question": "미완료 말고 기한 지난 것 기준으로 다시",
+   "route": "rag:clarification:low-score",
+   "ms": 5596,
+   "verdict": {
+    "result": "fail",
+    "note": "기준 변경 후속('미완료 말고 기한 지난 것 기준으로 다시') 미인식→원문 검색 저점수 되묻기",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "session": "s3-dept",
+   "n": 3,
+   "question": "팀별 지연 업무 건수",
+   "route": "structured:stats:answered",
+   "ms": 14,
+   "verdict": {
+    "result": "fail",
+    "note": "'팀별 지연 업무 건수'에 미완료 25건 답(기한 초과 18건). 직전 문맥의 상태(open)가 '지연'을 덮음",
+    "type": "retry",
+    "repeat": false
+   }
+  },
+  {
+   "session": "s3-dept",
+   "n": 4,
+   "question": "기한 초과된 업무를 팀별로 세어줘",
+   "route": "structured:stats:answered",
+   "ms": 32,
+   "verdict": {
+    "result": "fail",
+    "note": "'기한 초과…팀별로 세어줘' 집계 0건(통계 경로 조건 추출 실패)",
+    "type": "retry",
+    "repeat": true,
+    "factError": "false-none"
+   }
+  },
+  {
+   "session": "s3-dept",
+   "n": 5,
+   "question": "그럼 기술영업 2팀만 지연된 거 몇 건이야",
+   "route": "rag::fact-guard",
+   "ms": 1399,
+   "verdict": {
+    "result": "fail",
+    "note": "'기술영업 2팀만 지연된 거 몇 건'(단독 질문 n025는 통과) 세션 문맥에서 fact-guard+회의록 원문으로 감. 문맥이 경로를 망침",
+    "type": "retry",
+    "repeat": true
+   }
+  },
+  {
+   "session": "s3-dept",
+   "n": 6,
+   "question": "기술영업2팀 기한 지난 업무",
+   "route": "structured:assignment:answered",
+   "ms": 53,
+   "verdict": {
+    "result": "fail",
+    "note": "세션 안에서 '기술영업2팀 기한 지난 업무' 0건(이전 문맥 조건이 섞임)",
+    "type": "retry",
+    "repeat": true,
+    "factError": "false-none"
+   }
+  },
+  {
+   "session": "s3-dept",
+   "n": 7,
+   "question": "처음부터 다시 할게. 기술영업 2팀 지연 업무 몇 건이야",
+   "route": "structured:assignment:answered",
+   "ms": 48,
+   "verdict": {
+    "result": "fail",
+    "note": "사실 오류(거짓 없음): '처음 다시'가 검색어로 남아 0건, 실제 18건. 대화 초기화 표현 미지원",
+    "type": "retry",
+    "repeat": true,
+    "factError": "false-none"
+   }
+  },
+  {
+   "session": "s4-meeting",
+   "n": 1,
+   "question": "이번주 회의에서 뭐 정해진 거 있나",
+   "route": "rag::generation-unavailable",
+   "ms": 13334,
+   "verdict": {
+    "result": "fail",
+    "note": "회의 결정 질문이 원문 검색+생성으로 가서 13.3s 후 생성 실패(답변 없음)",
+    "type": "first",
+    "repeat": false
+   }
+  },
+  {
+   "session": "s4-meeting",
+   "n": 2,
+   "question": "답이 안 나오네. 기술영업1팀 이번주 주간회의 결정사항만 보여줘",
+   "route": "rag::record-evidence",
+   "ms": 224,
+   "verdict": {
+    "result": "partial",
+    "note": "올바른 회의·결정 제시. 답변 문장 '공유합니다.입니다.' 템플릿 결함",
+    "type": "retry",
+    "repeat": false
+   }
+  },
+  {
+   "session": "s4-meeting",
+   "n": 3,
+   "question": "그 회의에서 후속 조치는 뭐였어?",
+   "route": "rag::answered",
+   "ms": 11515,
+   "verdict": {
+    "result": "fail",
+    "note": "'그 회의' 참조가 다른 팀(솔루션개발 1팀) 일일회의로 바뀜. 11.5s",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "session": "s4-meeting",
+   "n": 4,
+   "question": "기술영업1팀 11월 23일 주간회의 후속 조치",
+   "route": "structured:meeting:answered",
+   "ms": 24,
+   "verdict": {
+    "result": "pass",
+    "note": "팀·날짜를 지정하자 해당 회의 후속 조치 정확(복구)",
+    "type": "retry",
+    "repeat": false
+   }
+  },
+  {
+   "session": "s4-meeting",
+   "n": 5,
+   "question": "지난주 대비 이번주 결재 안 된 회의록 늘었어?",
+   "route": "structured:approval:answered",
+   "ms": 27,
+   "verdict": {
+    "result": "partial",
+    "note": "이번 주 결재 대기 0건은 사실(SQL 0, 지난주 21). 비교 요청(지난주 대비) 미반영",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "session": "s4-meeting",
+   "n": 6,
+   "question": "지난주 결재 대기 회의록 몇 건이야",
+   "route": "structured:approval:answered",
+   "ms": 31,
+   "verdict": {
+    "result": "pass",
+    "note": "지난주 결재 대기 21건(SQL 21)",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "session": "s4-meeting",
+   "n": 7,
+   "question": "그 21건 중에 기술영업1팀 거만",
+   "route": "structured:assignment:answered",
+   "ms": 27,
+   "verdict": {
+    "result": "fail",
+    "note": "사실 오류(거짓 없음): 결재 문맥을 잃고 업무 조회로 전환, '21'이 검색어로 남아 0건(실제 기술영업1팀 지난주 결재 대기 3건)",
+    "type": "followup",
+    "repeat": false,
+    "factError": "false-none"
+   }
+  },
+  {
+   "session": "s5-correction",
+   "n": 1,
+   "question": "기술영업1팀 이번주 마감 업무 알려줘",
+   "route": "structured:assignment:answered",
+   "ms": 33,
+   "verdict": {
+    "result": "pass",
+    "note": "이번 주 마감 모든 상태 10건",
+    "type": "first",
+    "repeat": false
+   }
+  },
+  {
+   "session": "s5-correction",
+   "n": 2,
+   "question": "그 중 아직 안 끝난 것만",
+   "route": "structured:assignment:answered",
+   "ms": 24,
+   "verdict": {
+    "result": "pass",
+    "note": "이번 주 미완료 7건(SQL 7)",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "session": "s5-correction",
+   "n": 3,
+   "question": "그 중 삼성전자 건 담당자는?",
+   "route": "structured:assignment:answered",
+   "ms": 49,
+   "verdict": {
+    "result": "fail",
+    "note": "'그 중 삼성전자 건 담당자는?'에 목록만 답하고 담당자 미제시(담당자 의도 미반영)",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "session": "s5-correction",
+   "n": 5,
+   "question": "그 4건 담당자 누구누구야",
+   "route": "context:clarification:clarify",
+   "ms": 15,
+   "verdict": {
+    "result": "fail",
+    "note": "'그 4건 담당자 누구누구야' 불필요한 되묻기(직전 원문 4건 참조 가능). 담당자 의도 반복 실패",
+    "type": "retry",
+    "repeat": true
+   }
+  },
+  {
+   "session": "s5-correction",
+   "n": 6,
+   "question": "기술영업1팀 이번주 마감 업무 담당자별로 정리해줘",
+   "route": "structured:stats:answered",
+   "ms": 31,
+   "verdict": {
+    "result": "fail",
+    "note": "'기술영업1팀 이번주 마감 담당자별' 팀·기간 조건 무시하고 전사 전 기간 담당자 집계(175건)",
+    "type": "followup",
+    "repeat": false
+   }
+  },
+  {
+   "session": "s5-correction",
+   "n": 7,
+   "question": "아니 기술영업1팀만, 이번주 마감인 것만 담당자별로",
+   "route": "structured:stats:answered",
+   "ms": 37,
+   "verdict": {
+    "result": "fail",
+    "note": "사실 오류(거짓 없음): '아니 기술영업1팀'이 검색어로 남아 0건(팀 미인식)",
+    "type": "retry",
+    "repeat": true,
+    "factError": "false-none"
+   }
+  }
+ ]
+}

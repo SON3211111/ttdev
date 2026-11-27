@@ -1,0 +1,65 @@
+{
+ "summary": {
+  "set": "sets/new.json",
+  "executed": 1,
+  "total": 110,
+  "pass": "0.0%",
+  "byDimension": {
+   "intent": "0/1",
+   "clarify": "-",
+   "fact": "0/1",
+   "retrieval": "-",
+   "hallucination": "-",
+   "permission": "-",
+   "api": "-"
+  },
+  "byCategory": {
+   "briefing": "0.0%"
+  },
+  "latencyMs": {
+   "p50": 15359,
+   "p90": 15359,
+   "max": 15359
+  }
+ },
+ "results": [
+  {
+   "id": "n001",
+   "category": "briefing",
+   "tags": [
+    "구어체",
+    "간접"
+   ],
+   "viewer": "ceo",
+   "question": "출근했어 오늘 회사 돌아가는 거 좀 요약해줘",
+   "turns": [],
+   "history": [],
+   "response": {
+    "status": 200,
+    "ms": 15359,
+    "mode": "rag",
+    "outcome": "no-source",
+    "score": null,
+    "kind": null,
+    "answer": "2026-11-26 ~ 2026-11-26 기간에 해당하는 원문을 열람 범위에서 찾지 못했습니다.",
+    "clarification": null,
+    "criteria": [],
+    "unavailable": false,
+    "sources": []
+   },
+   "pass": false,
+   "checks": [
+    {
+     "dimension": "intent",
+     "ok": false,
+     "detail": "rag::no-source"
+    },
+    {
+     "dimension": "fact",
+     "ok": false,
+     "detail": "expected one of 21/14건/명 in: 2026-11-26 ~ 2026-11-26 기간에 해당하는 원문을 열람 범위에서 찾지 못했습니다."
+    }
+   ]
+  }
+ ]
+}

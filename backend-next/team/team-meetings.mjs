@@ -1,7 +1,7 @@
 import { query, transaction } from '../db/db.mjs'
 import { ApiError, body, date, shiftDay, text, validate } from '../lib/validation.mjs'
 import { readWork } from './team-work.mjs'
-import { canManageTeam } from './team-auth.mjs'
+import { canManageTeam, isInitialAdmin, uniqueTitles } from './team-auth.mjs'
 
 const fields = ['agenda', 'decisions', 'followups']
 
@@ -35,7 +35,7 @@ export async function teamMeetings(db, request, [kind, value, ...extra], user, t
   return transaction(db, async tx => {
     const current = await meeting(tx, params, true)
     if (input.action === 'approve') {
-      if (!(user.isAdmin && ['대표', '본부장'].includes(user.title)) && !canManageTeam(user, team)) {
+      if (!(user.isAdmin && (isInitialAdmin(user) || uniqueTitles.includes(user.title))) && !canManageTeam(user, team)) {
         throw new ApiError(403, 'FORBIDDEN', '회사 관리자 또는 해당 팀의 팀장만 결재할 수 있습니다.')
       }
       if (current?.approvalStatus !== 'PENDING') throw new ApiError(409, 'INVALID_APPROVAL', '결재 대기 중인 보고서만 결재할 수 있습니다.')

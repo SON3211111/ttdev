@@ -1,0 +1,19 @@
+{
+	auto_https disable_redirects
+	default_sni {$TTECH_LAN_HOST}
+}
+
+https://{$TTECH_LAN_HOST}:8443 {
+	tls internal
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

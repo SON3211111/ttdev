@@ -1,0 +1,50 @@
+{
+  "version": "oracle-gold-v1.0-draft",
+  "status": "DRAFT_PENDING_APPROVAL",
+  "created_at": "2026-11-27T00:41:01.121Z",
+  "reference_datetime": "2026-11-26T10:00:00+09:00",
+  "timezone": "Asia/Seoul",
+  "database": "ttech_demo (dev-sqlserver, SELECT only via stress/sql.mjs)",
+  "data_snapshot": {
+    "team_work": 602,
+    "personal_work": 2,
+    "meetings": 364,
+    "active_users": 31,
+    "reports": 315
+  },
+  "counts": {
+    "single_turn_questions": 36,
+    "conversations": 4,
+    "dialogue_turns": 10,
+    "total_turns": 46,
+    "judgement": {
+      "mechanical": 27,
+      "policy_interpretation": 7,
+      "multiple_acceptable": 8,
+      "policy_pending": 4
+    },
+    "origin_diagnostic": 41,
+    "origin_new": 5
+  },
+  "files": {
+    "raw": {
+      "path": "D:/AI_LAB_PRIVATE/oracle_eval/gold_set.raw.jsonl",
+      "sha256": "e51606d5dd6a2e256df7422111b551cce6f05459e174681dbe4b885f36091a63"
+    },
+    "masked": {
+      "path": "AI_DOCS/oracle_eval/gold_set.jsonl",
+      "sha256": "12f59431cd388f9abf14f4153974cf332ab5d8ca69e09f4eeebdadcef89d30b4"
+    }
+  },
+  "select_statements": 53,
+  "generator": {
+    "path": "scratchpad oracle/gold-build.mjs (copied to private dir)",
+    "sha256": "f79c64496b8e7874e10d8a9abfc6c9a02859875501f59f44989ad6e1016432eb"
+  },
+  "change_log": [
+    {
+      "version": "oracle-gold-v1.0-draft",
+      "change": "initial draft before approval"
+    }
+  ]
+}
