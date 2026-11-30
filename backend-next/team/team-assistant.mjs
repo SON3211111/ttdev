@@ -1172,6 +1172,13 @@ async function assistantRoute(db, request, user) {
   if (cursor != null && (!Number.isSafeInteger(cursor.offset) || cursor.offset < workPageSize
     || cursor.offset % workPageSize !== 0 || typeof cursor.snapshot !== 'string' || !/^[a-f0-9]{64}$/u.test(cursor.snapshot))) validate('workCursor')
   const question = text(input.question, 'question', 500, true)
+  const requestsOtherPersonal = /개인\s*(?:업무|일정|캘린더)/u.test(question) && /직원|팀원|동료|타인|다른\s*(?:사람|팀|부서)/u.test(question)
+  const requestsCompanyWork = /전사|회사\s*(?:의\s*)?전체|전체\s*(?:팀|부서)|모든\s*(?:팀|부서)/u.test(question) && /업무|일정/u.test(question)
+  if (requestsOtherPersonal || (requestsCompanyWork && !canViewAll(user))) {
+    const answer = requestsOtherPersonal ? '개인 업무는 등록한 본인만 열람할 수 있습니다.'
+      : '회사 전체 업무를 열람할 권한이 없습니다. 소속 팀 업무와 본인 개인 업무를 조회할 수 있습니다.'
+    return diagnostics().finish(Response.json({ kind: 'assignment', answer, sources: [], unavailable: false }), 'structured', 'permission')
+  }
   const clarification = validateClarification(input.clarification)
   const standaloneHelp = (clarification?.field !== 'intent' && helpQuestion(question)) || Boolean(smallTalkKind(question))
   // 조건을 갖춘 별도 업무 질문은 이전 확인 질문과 문자열을 잇지 않는다.

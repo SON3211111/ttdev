@@ -18,6 +18,7 @@
 | P0-D-01 | 새 질문에 직전 확인 질문이 섞이는 사례 | COMPLETE · 단위 30/30, 인증 API·Playwright 각각 2/2 |
 | P0-E-01 | 업무 Query Plan의 기간 필드와 실제 SQL 조건 일치 | COMPLETE · 단위 84/84, 인증 API·Playwright 각각 8/8 |
 | P0-F-01 | 개인 업무 원문의 소유자 권한 | COMPLETE · 단위 58/58, 인증 API·Playwright 각각 3/3 |
+| P0-F-02 | 실사용 전사·타팀 개인 업무 요청의 권한 안내(T25~T27) | COMPLETE · API·Edge 각각 4/4, 소유자 권한 회귀 각각 3/3 |
 | P0-G-01 | 업무 답변의 전체 건수와 표시 건수 구분 | COMPLETE · 인증 API·Playwright 각각 9/9, 10건 단위 더 보기 |
 | NLU-S0 | 체크포인트(wip/pre-nlu 70a583f)·110문항 기준선(94/110)·미통과 원인 분류 | COMPLETE |
 | NLU-S1 | 라벨 스키마 nlu-1·합성 데이터(학습 2,400/검증 451/평가 450/수작성 100)·검사·검수 표본 | COMPLETE · 사용자 표본 검수 대기 |
