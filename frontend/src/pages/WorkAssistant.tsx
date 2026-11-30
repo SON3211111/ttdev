@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from 'react'
-import { AlertTriangle, ArrowLeft, ArrowRight, Bot, FileText, LoaderCircle, Send, Sparkles, ThumbsDown, ThumbsUp, X } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, ArrowRight, Bot, FileText, LoaderCircle, Plus, Send, Sparkles, ThumbsDown, ThumbsUp, X } from 'lucide-react'
 import { apiRequest } from '../api/request'
 import './WorkAssistant.css'
 
-import { answerTitles, approvalLabels, normalizeAnswer, type Answer, type Clarification, type InterpretationItem, type WorkContext } from '../api/assistantContract'
+import { answerTitles, approvalLabels, normalizeAnswer, type Answer, type Choice, type Clarification, type InterpretationItem, type Override, type PlanEdit, type QueryPlan, type WorkContext } from '../api/assistantContract'
 import { AssistantErrorBoundary } from '../components/AssistantErrorBoundary'
 
 const examples = [
@@ -11,8 +11,8 @@ const examples = [
   '우리 팀 주간 업무보고 보여줘',
   '부서별 인원 알려줘',
 ]
-type Override = Partial<Record<'domain' | 'intent' | 'status' | 'scope' | 'overdue' | 'date_field' | 'keyword', string | number | null>>
-type AssistantRequest = { question: string; context?: WorkContext; clarification?: Clarification; references: string[]; override?: Override }
+type AssistantRequest = { question: string; context?: WorkContext; clarification?: Clarification; references: string[]; override?: Override
+  plan?: QueryPlan; edit?: PlanEdit[]; origin?: string }
 
 export function AssistantLauncher() {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -44,6 +44,9 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
   const [loadingMore, setLoadingMore] = useState(false)
   const [context, setContext] = useState<WorkContext>()
   const [feedback, setFeedback] = useState<'up' | 'down' | 'sent' | null>(null)
+  // 열려 있는 조건 편집기(조건 칩 키 또는 'add:필드')와 입력 중인 값
+  const [editing, setEditing] = useState<string | null>(null)
+  const [draft, setDraft] = useState('')
   const clarification = useRef<Clarification>(undefined)
   const references = useRef<string[]>([])
   const active = useRef<AbortController>(null)
@@ -52,19 +55,40 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
 
   useEffect(() => () => active.current?.abort(), [])
 
-  async function submit(text: string, override?: Override) {
-    if (!text.trim() || active.current) return
+  // 처음 질문과 사용자의 확정 행동을 서버가 이어서 기록하도록 직전 답변의 trace를 함께 보낸다.
+  const origin = () => result?.interpretation?.traceId
+
+  function submit(text: string, override?: Override) {
+    if (!text.trim()) return
+    // 해석 수정·선택지는 직전 질문과 같은 문맥으로 다시 보낸다(서버가 허용 값만 받아들인다). 직접 수정한 Plan은 버리고 다시 해석한다.
+    const payload: AssistantRequest = override && replay.current
+      ? { ...replay.current, plan: undefined, edit: undefined, override: { ...replay.current.override, ...override }, origin: origin() }
+      : { question: text, context, clarification: clarification.current, references: references.current, origin: origin() }
+    void send(payload, text.trim())
+  }
+
+  // 조건 칩 수정: 실행된 Query Plan에 바꾼 조건만 적용해 다시 조회한다(질문을 다시 해석하지 않음).
+  function editPlan(edit: PlanEdit[]) {
+    if (!result?.plan) return
+    void send({ question: asked, plan: result.plan, edit, origin: origin(), references: references.current }, asked)
+  }
+
+  function choose(choice: Choice) {
+    if (choice.edit?.length) editPlan(choice.edit)
+    else if (choice.override) submit(asked, choice.override)
+  }
+
+  async function send(payload: AssistantRequest, shown: string) {
+    if (active.current) return
     const controller = new AbortController()
     active.current = controller
     setPending(true)
-    setAsked(text.trim())
+    setAsked(shown)
     setResult(undefined)
     setError('')
     setFeedback(null)
+    setEditing(null)
     log.current?.scrollTo({ top: 0 })
-    // 해석 수정은 직전 요청과 같은 문맥으로 다시 보낸다(서버가 허용 값만 받아들인다).
-    const payload: AssistantRequest = override && replay.current ? { ...replay.current, override: { ...replay.current.override, ...override } }
-      : { question: text, context, clarification: clarification.current, references: references.current }
     try {
       const answer = normalizeAnswer(await apiRequest<unknown>('/api/team/assistant', {
         method: 'POST', body: JSON.stringify(payload), signal: controller.signal,
@@ -192,8 +216,50 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
             </section>)}</div>}
           </article>}
 
+          {result.choices.length > 0 && <div className="sw-assistant-choices" role="group" aria-label="선택지">
+            {result.choices.map(choice => <button key={choice.text} type="button" disabled={pending} onClick={() => choose(choice)}>{choice.text}</button>)}
+          </div>}
+
+          {result.conditions && result.plan && <section className="sw-assistant-conditions" aria-label="조회 조건">
+            <h3>조회 조건 <span className="sw-assistant-muted">눌러서 바꾸거나 ✕로 뺄 수 있습니다</span></h3>
+            <ul>{result.conditions.items.map(item => {
+              const key = `${item.field}:${item.value ?? ''}`
+              const open = editing === key
+              return <li key={key} className={open ? 'is-open' : undefined}>
+                <button type="button" className="sw-assistant-chip" disabled={pending || (!item.options.length && !item.input)} aria-expanded={open}
+                  onClick={() => { setEditing(open ? null : key); setDraft('') }}>
+                  <span className="sw-assistant-chip-label">{item.label}</span> <strong>{item.text}</strong>
+                </button>
+                {item.removable && <button type="button" className="sw-assistant-chip-remove" disabled={pending} aria-label={`${item.label} 조건 빼기`}
+                  onClick={() => editPlan([{ field: item.field, op: 'remove', value: item.value }])}><X size={13} aria-hidden="true" /></button>}
+                {open && <div className="sw-assistant-editor">
+                  {item.options.filter(option => option.value !== item.value).map(option => <button key={option.value} type="button" disabled={pending}
+                    onClick={() => editPlan([{ field: item.field, op: 'set', value: option.value }])}>{option.text}</button>)}
+                  {item.input && <form onSubmit={event => { event.preventDefault(); if (draft.trim()) editPlan([{ field: item.field, op: 'set', value: draft.trim() }]) }}>
+                    <input aria-label={item.input} placeholder={item.input} value={draft} maxLength={80} onChange={event => setDraft(event.target.value)} />
+                    <button type="submit" disabled={pending || !draft.trim()}>적용</button>
+                  </form>}
+                </div>}
+              </li>
+            })}
+            {result.conditions.addable.length > 0 && <li className={editing === 'add' ? 'is-open' : undefined}>
+              <button type="button" className="sw-assistant-chip sw-assistant-chip-add" disabled={pending} aria-expanded={editing === 'add' || editing?.startsWith('add:')}
+                onClick={() => { setEditing(editing === 'add' ? null : 'add'); setDraft('') }}><Plus size={13} aria-hidden="true" /> 조건 추가</button>
+              {(editing === 'add' || editing?.startsWith('add:')) && <div className="sw-assistant-editor">
+                {result.conditions.addable.map(add => editing === 'add:' + add.field ? <form key={add.field} onSubmit={event => { event.preventDefault(); if (draft.trim()) editPlan([{ field: add.field, op: 'add', value: draft.trim() }]) }}>
+                  {add.options.length > 0 ? add.options.map(option => <button key={option.value} type="button" disabled={pending}
+                    onClick={() => editPlan([{ field: add.field, op: 'add', value: option.value }])}>{option.text}</button>)
+                    : <><input aria-label={add.input} placeholder={add.input} value={draft} maxLength={80} autoFocus onChange={event => setDraft(event.target.value)} />
+                      <button type="submit" disabled={pending || !draft.trim()}>추가</button></>}
+                </form> : editing === 'add' && <button key={add.field} type="button" disabled={pending}
+                  onClick={() => add.value ? editPlan([{ field: add.field, op: 'add', value: add.value }]) : (setEditing('add:' + add.field), setDraft(''))}>{add.label}</button>)}
+              </div>}
+            </li>}
+            </ul>
+          </section>}
+
           {result.interpretation && <section className="sw-assistant-interpretation" aria-label="질문 해석">
-            <h3>이렇게 이해했습니다{result.interpretation.decision === 'confirm' && <b> · 확인 필요</b>}</h3>
+            {result.interpretation.items.length > 0 && <h3>이렇게 이해했습니다{result.interpretation.decision === 'confirm' && <b> · 확인 필요</b>}</h3>}
             <ul>{result.interpretation.items.map(item => <li key={item.field}>
               <span className="sw-assistant-chip-label">{item.label}</span> <strong>{item.text}</strong>
               {!!item.alternatives?.length && <span className="sw-assistant-alternatives">{item.alternatives.map(alt =>
@@ -201,6 +267,9 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
             </li>)}</ul>
             {result.interpretation.unexplained.length > 0 && <p className="sw-assistant-muted">해석에 반영하지 못한 표현: {result.interpretation.unexplained.join(', ')}</p>}
             {result.interpretation.notes.map(note => <p key={note} className="sw-assistant-muted">{note}</p>)}
+            {result.interpretation.suggestions.length > 0 && <div className="sw-assistant-choices" role="group" aria-label="비슷한 확정 질문">
+              {result.interpretation.suggestions.map(suggestion => <button key={suggestion.text} type="button" disabled={pending} onClick={() => submit(asked, suggestion.override)}>{suggestion.text}</button>)}
+            </div>}
             <div className="sw-assistant-feedback" aria-label="답변 평가">
               {feedback === 'sent' ? <span className="sw-assistant-muted">의견을 받았습니다. 검토 후 개선에 반영합니다.</span> : <>
                 <button type="button" aria-label="정확함" aria-pressed={feedback === 'up'} onClick={() => void sendFeedback('up')}><ThumbsUp size={15} /></button>

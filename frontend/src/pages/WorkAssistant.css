@@ -143,3 +143,26 @@
 .sw-assistant-alternatives button:hover, .sw-assistant-feedback > button:hover { background: #f3f4f6; }
 .sw-assistant-feedback { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 .sw-assistant-feedback > button[aria-pressed='true'] { background: #eef2ff; border-color: #6366f1; }
+
+/* 조회 조건(실행된 Query Plan) 칩: 눌러서 값을 바꾸고 ✕로 뺀다 */
+.sw-assistant-conditions { border: 1px solid var(--sw-border, #e2e5ea); border-radius: 10px; padding: 10px 12px; margin: 10px 0; font-size: 13px; }
+.sw-assistant-conditions h3 { font-size: 13px; margin: 0 0 8px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.sw-assistant-conditions h3 .sw-assistant-muted { font-weight: 400; font-size: 12px; }
+.sw-assistant-conditions ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.sw-assistant-conditions li { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+.sw-assistant-conditions li.is-open { flex-basis: 100%; }
+.sw-assistant-chip { border: 1px solid #d1d5db; background: #fff; border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; color: inherit; }
+.sw-assistant-chip:hover:not(:disabled) { background: #f3f4f6; }
+.sw-assistant-chip:disabled { cursor: default; }
+.sw-assistant-chip[aria-expanded='true'] { border-color: #6366f1; background: #eef2ff; }
+.sw-assistant-chip .sw-assistant-chip-label { min-width: 0; margin-right: 2px; }
+.sw-assistant-chip-add { color: #4338ca; display: inline-flex; align-items: center; gap: 3px; }
+.sw-assistant-chip-remove { border: 0; background: transparent; color: #6b7280; cursor: pointer; padding: 2px; border-radius: 999px; display: inline-flex; }
+.sw-assistant-chip-remove:hover:not(:disabled) { background: #fee2e2; color: #b91c1c; }
+.sw-assistant-editor { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 0 2px 4px; }
+.sw-assistant-editor form { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.sw-assistant-editor input { border: 1px solid #d1d5db; border-radius: 6px; padding: 2px 8px; font-size: 12px; min-width: 140px; }
+.sw-assistant-editor button, .sw-assistant-choices button { border: 1px solid #d1d5db; background: transparent; border-radius: 999px; padding: 2px 10px; font-size: 12px; cursor: pointer; color: inherit; }
+.sw-assistant-editor button:hover:not(:disabled), .sw-assistant-choices button:hover:not(:disabled) { background: #f3f4f6; }
+.sw-assistant-choices { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.sw-assistant-choices button { padding: 4px 12px; font-size: 13px; border-color: #6366f1; color: #4338ca; }

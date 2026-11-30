@@ -10,10 +10,21 @@ export type Evidence = { title: string; message: string | null; quotes: (Pick<So
 export type WorkCursor = { offset: number; snapshot: string }
 export type WorkSummary = { total: number; displayed: number; byStatus: { done: number; progress: number; waiting: number }; nextCursor: WorkCursor | null; referenceRoutes?: string[] }
 export type InterpretationItem = { field: string; label: string; value: string | number | null; text: string; p?: number; alternatives?: { value: string | null; text: string }[] }
-export type Interpretation = { traceId: string; modelVersion: string; decision: 'execute' | 'confirm' | 'clarify' | 'unsupported'; items: InterpretationItem[]; unexplained: string[]; notes: string[] }
+export type Override = Partial<Record<'domain' | 'intent' | 'status' | 'scope' | 'overdue' | 'date_field' | 'keyword', string | number | null>>
+export type Suggestion = { text: string; override: Override }
+export type Interpretation = { traceId: string; modelVersion: string; decision: 'execute' | 'confirm' | 'clarify' | 'unsupported'; items: InterpretationItem[]; unexplained: string[]; notes: string[]; suggestions: Suggestion[] }
+// 실행된 업무 Query Plan(서버가 검증). 화면은 내용을 해석하지 않고 수정 요청에 그대로 돌려보낸다.
+export type QueryPlan = Record<string, unknown>
+export type PlanEdit = { field: string; op: 'set' | 'add' | 'remove'; value?: string | null }
+export type Option = { value: string; text: string }
+export type ConditionItem = { field: string; label: string; text: string; value: string | null; removable: boolean; options: Option[]; input?: string }
+export type AddableCondition = { field: string; label: string; options: Option[]; input?: string; value?: string }
+export type Conditions = { items: ConditionItem[]; addable: AddableCondition[] }
+export type Choice = { text: string; override?: Override; edit?: PlanEdit[] }
 export const answerTitles = { history: '변경 경위', assignment: '업무 조회', meeting: '회의 조회', weeklyReport: '주간 업무보고', reports: '보고서', clarification: '추가 확인', approval: '결재 조회', org: '조직 조회', stats: '업무 집계', help: '안내', chat: '안내' } as const
 export type Answer = { answer: string | null; sources: Source[]; unavailable: boolean; kind?: keyof typeof answerTitles; criteria?: string[]; context?: WorkContext;
-  clarification?: Clarification; evidence?: Evidence[]; workSummary?: WorkSummary; interpretation?: Interpretation; message?: string }
+  clarification?: Clarification; evidence?: Evidence[]; workSummary?: WorkSummary; interpretation?: Interpretation; message?: string
+  plan?: QueryPlan; conditions?: Conditions; choices: Choice[] }
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
@@ -39,7 +50,8 @@ function interpretation(v: unknown): Interpretation | undefined {
     field: str(i.field), label: str(i.label), text: str(i.text), value: typeof i.value === 'string' || typeof i.value === 'number' ? i.value : null,
     alternatives: Array.isArray(i.alternatives) ? i.alternatives.filter(isObj).map(a => ({ value: typeof a.value === 'string' ? a.value : null, text: str(a.text) })).filter(a => a.text) : [] }))
   const decision = ['execute', 'confirm', 'clarify', 'unsupported'].includes(String(v.decision)) ? v.decision as Interpretation['decision'] : 'execute'
-  return { traceId: v.traceId, modelVersion: str(v.modelVersion), decision, items, unexplained: strList(v.unexplained), notes: strList(v.notes).filter(Boolean) }
+  const suggestions = Array.isArray(v.suggestions) ? v.suggestions.filter(isObj).filter(x => typeof x.text === 'string' && isObj(x.override)).map(x => ({ text: str(x.text), override: x.override as Override })) : []
+  return { traceId: v.traceId, modelVersion: str(v.modelVersion), decision, items, unexplained: strList(v.unexplained), notes: strList(v.notes).filter(Boolean), suggestions }
 }
 function clarification(v: unknown): Clarification | undefined {
   if (!isObj(v) || typeof v.question !== 'string' || !['intent', 'team', 'period', 'status', 'subject'].includes(String(v.field))) return undefined
@@ -52,6 +64,21 @@ function evidence(v: unknown): Evidence[] | undefined {
       approvalStatus: typeof q.approvalStatus === 'string' && q.approvalStatus in approvalLabels ? q.approvalStatus as ApprovalStatus : null })) : [] }))
 }
 
+const options = (v: unknown): Option[] => Array.isArray(v) ? v.filter(isObj).filter(o => typeof o.value === 'string' && typeof o.text === 'string').map(o => ({ value: String(o.value), text: String(o.text) })) : []
+const edits = (v: unknown): PlanEdit[] | undefined => Array.isArray(v) ? v.filter(isObj).filter(e => typeof e.field === 'string' && ['set', 'add', 'remove'].includes(String(e.op)))
+  .map(e => ({ field: String(e.field), op: e.op as PlanEdit['op'], value: typeof e.value === 'string' ? e.value : null })) : undefined
+function conditions(v: unknown): Conditions | undefined {
+  if (!isObj(v) || !Array.isArray(v.items)) return undefined
+  const items = v.items.filter(isObj).filter(i => typeof i.field === 'string' && typeof i.label === 'string' && typeof i.text === 'string').map(i => ({
+    field: String(i.field), label: String(i.label), text: String(i.text), value: typeof i.value === 'string' ? i.value : null, removable: i.removable === true, options: options(i.options),
+    ...(typeof i.input === 'string' && { input: i.input }) }))
+  const addable = Array.isArray(v.addable) ? v.addable.filter(isObj).filter(a => typeof a.field === 'string' && typeof a.label === 'string').map(a => ({
+    field: String(a.field), label: String(a.label), options: options(a.options), ...(typeof a.input === 'string' && { input: a.input }), ...(typeof a.value === 'string' && { value: a.value }) })) : []
+  return { items, addable }
+}
+const choices = (v: unknown): Choice[] => Array.isArray(v) ? v.filter(isObj).filter(c => typeof c.text === 'string' && (isObj(c.override) || Array.isArray(c.edit)))
+  .map(c => ({ text: String(c.text), ...(isObj(c.override) && { override: c.override as Override }), ...(Array.isArray(c.edit) && { edit: edits(c.edit) }) })) : []
+
 export function normalizeAnswer(raw: unknown): Answer {
   const v = isObj(raw) ? raw : {}
   const kind = typeof v.kind === 'string' && v.kind in answerTitles ? v.kind as Answer['kind'] : undefined
@@ -59,5 +86,6 @@ export function normalizeAnswer(raw: unknown): Answer {
   const answer = typeof v.answer === 'string' ? v.answer : typeof v.message === 'string' ? v.message : null
   return { answer, sources, unavailable: v.unavailable === true, kind, criteria: strList(v.criteria),
     context: isObj(v.context) ? v.context as WorkContext : undefined, clarification: clarification(v.clarification), evidence: evidence(v.evidence),
-    workSummary: workSummary(v.workSummary), interpretation: interpretation(v.interpretation) }
+    workSummary: workSummary(v.workSummary), interpretation: interpretation(v.interpretation),
+    ...(isObj(v.plan) && { plan: v.plan }), conditions: conditions(v.conditions), choices: choices(v.choices) }
 }
