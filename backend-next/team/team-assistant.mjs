@@ -943,6 +943,8 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
 
   const frame = frameOf(nlu, override)
   const h = nlu.heads
+  // 개인 기록 판정은 확신이 높을 때만 조건으로 쓴다(낮으면 배정 업무 기준을 유지).
+  if (h.personal && !(h.personal.label === 1 && h.personal.p >= 0.8)) frame.personal = 0
   // 2) 후속 발화(조건 변경·정정): 검증된 이전 조건(context)이 있을 때만 업무 조회로 이어 간다.
   // 후속 판정: 모델의 대화 행위 + 결정론 신호(“그중”, 문맥이 있을 때 조건만 담은 짧은 말)
   const pre = extractConditions(stripCorrection(question), { viewerName: user.name, today })
@@ -953,7 +955,10 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   const modelFollowup = h.dialogue.label !== 'new' && h.dialogue.p >= 0.5
   const removals = context ? removalOps(question) : []
   const statusCorrection = context && /(?:라는|다는)\s*뜻이/u.test(question) && stateLock(question)
-  let followup = turn !== 'answer' && (modelFollowup || Boolean(removals.length) || (context && (referenceCue || shortCondition || statusCorrection)))
+  // 모델이 새 질문으로 확신하는 문장("우리 팀 업무 몇 건이야?")은 짧아도 이전 조건을 잇지 않는다. 지시어("그중")·제외·정정은 그대로 후속이다.
+  // 단, 모델이 업무 질문으로도 확신할 때만 적용한다("업체명이 오픈AI야"처럼 문맥 없이는 뜻이 없는 말은 계속 후속으로 본다).
+  const modelNew = h.dialogue.label === 'new' && h.dialogue.p >= 0.9 && h.domain.label === 'work' && h.domain.p >= 0.9
+  let followup = turn !== 'answer' && (modelFollowup || Boolean(removals.length) || (context && (referenceCue || (shortCondition && !modelNew) || statusCorrection)))
   // 문맥이 없는데 조건이 충분한 문장은 새 질문으로 처리한다(불필요한 되묻기 방지).
   if (followup && !context && (pre.team || pre.period || nlu.spans.length || h.scope.label !== 'none' || h.status.label !== 'none') && compact.length > 8) followup = false
   // 이어 갈 조건이 없는 짧은 말에서 사용자가 조회 대상을 직접 골랐으면 새 질문으로 실행한다.
@@ -1119,7 +1124,7 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
     if (frame.group_by !== 'none' || aggregateAsk.test(question.replace(asksWhichTeam, ' '))) {
       return done(await timing.measure('sql', () => aggregateWork(db, user, question, context)), 'execute')
     }
-    frame.intent = 'list'
+    frame.intent = [h.intent, ...h.intent.alternatives].map(x => x.label).find(label => ['list', 'count'].includes(label)) ?? 'list'
   }
   const normalized = await timing.measure('scope', () => normalizeMentionedTeam(db, followup ? stripCorrection(question) : question))
   const conditions = extractConditions(normalized, { viewerName: user.name, today })
@@ -1137,9 +1142,9 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   const combined = [target.company, target.keyword].filter(Boolean).join(' ') || null
   const targetText = override && 'keyword' in override ? override.keyword : forcedTarget ?? combined
   frame.target = override && 'keyword' in override ? override.keyword : forcedTarget ?? (wantsTarget || target.source === 'dictionary' || target.keyword ? targetText : null)
-  const unexplained = unexplainedWords(normalized, nlu, conditions, target)
+  const leftover = unexplainedWords(normalized, nlu, conditions, target)
   if (!followup && !forcedTarget && !(override && 'keyword' in override)) {
-    const candidate = workTitleModifier(normalized, [...unexplained, ...(target.keyword?.split(/\s+/u) ?? [])], conditions.words.map(contentWord).filter(Boolean))
+    const candidate = workTitleModifier(normalized, [...leftover, ...(target.keyword?.split(/\s+/u) ?? [])], conditions.words.map(contentWord).filter(Boolean))
     if (candidate && candidate !== target.keyword && (!target.keyword || candidate.includes(target.keyword))) {
       const [match] = await query(db, `SELECT TOP (1) 1 AS matched FROM ${assistantSourceRows} v
         WHERE ${visibleTo} AND v.workId IS NOT NULL AND CHARINDEX(@candidate,v.title)>0`, { ...viewerScope(user), candidate })
@@ -1169,19 +1174,25 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
     if (!within || locked === 'open') frame.status = locked
   }
   // 결과를 바꾸는 상태 의미가 불확실하면 실행 전에 확인한다(정책 기본값이 있는 '상태 미지정'은 제외).
+  // 상태 확신이 낮으면(규칙으로 확정된 상태 표현도 없으면) 실행하지 않고 후보 상태를 선택지로 묻는다.
+  // 후보: 모델의 상위 상태 중 확률 0.1 이상이고 실제 조회 결과가 달라지는 것(같은 의미는 하나로 합친다).
   if (!override?.status && !followup && !wantsRate && !locked && h.status.p < thresholds.status) {
-    const top = h.status.alternatives[0]
-    const differs = top && top.p >= 0.25 && effectiveStatus(top.label, frame.intent, frame.overdue) !== effectiveStatus(frame.status, frame.intent, frame.overdue)
-    if (differs) {
+    const seen = new Set()
+    const options = [h.status, ...h.status.alternatives].filter(c => c.p >= 0.1).filter(c => {
+      const key = effectiveStatus(c.label, frame.intent, frame.overdue)
+      return !seen.has(key) && seen.add(key)
+    }).slice(0, 3)
+    if (options.length > 1) {
       let resolved = false
       if (roles.has('select')) {
-        const candidates = [h.status, top].map(c => ({ id: c.label, text: describeStatus(effectiveStatus(c.label, frame.intent, 0)) + ' 업무' }))
+        const candidates = options.map(c => ({ id: c.label, text: describeStatus(effectiveStatus(c.label, frame.intent, 0)) + ' 업무' }))
         const picked = await timing.measure('llm_select', () => selectCandidate(question, candidates, { signal: request.signal }))
         llm.push({ role: 'select-status', result: picked.choice ?? picked.error ?? picked.skipped, ms: Math.round(picked.ms ?? 0) })
         if (picked.choice && picked.choice !== 'none') { frame.status = picked.choice; resolved = true }
       }
-      if (!resolved) return done({ ...clarificationReply(rawQuestion, 'status', `${describeStatus(effectiveStatus(frame.status, frame.intent, frame.overdue))} 업무와 ${describeStatus(effectiveStatus(top.label, frame.intent, frame.overdue))} 업무 중 어느 쪽을 확인할까요?`),
-        choices: [frame.status, top.label].map(label => ({ text: describeStatus(effectiveStatus(label, frame.intent, frame.overdue)) + ' 업무', override: { status: label } })) }, 'clarify')
+      const texts = options.map(c => describeStatus(effectiveStatus(c.label, frame.intent, frame.overdue)) + ' 업무')
+      if (!resolved) return done({ ...clarificationReply(rawQuestion, 'status', `어떤 상태의 업무를 찾으시나요? ${texts.join(', ')} 중에서 골라 주세요.`),
+        choices: options.map((c, i) => ({ text: texts[i], override: { status: c.label } })) }, 'clarify')
     }
   }
   // 모델이 마감 시점 표현(끝나는·끝날)을 완료로 읽어도 명시 상태가 없으면 마감일 조건으로 본다.
@@ -1224,6 +1235,8 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   if (/예정|계획|잡혀/u.test(normalized) && frame.status === 'none' && !frame.overdue) notes.push(pendingNotes['scheduled-status'])
   const result = await timing.measure('sql', () => assignedWork(db, user, filters, { urgent: frame.intent === 'priority', assignees: frame.intent === 'assignee', question: normalized, today, countOnly: countOnlyOf(frame), companyOnly: Boolean(target.source === 'dictionary' && !target.keyword && !freeText), freeText }))
   const low = Math.min(h.domain.p, h.intent.p, h.scope.p, frame.status === 'none' ? 1 : h.status.p) < thresholds.confirm
+  // 놓친 조건 후보: 조건으로 쓰지 못한 말 중 실제 조건이 될 수 있는 말만 남긴다(부사·서술어 같은 일반 표현은 확인 안내를 띄우지 않는다).
+  const unexplained = await missedConditionWords(db, user, leftover, h.has_target, filters)
   const decision = result.clarification ? 'clarify' : low || unexplained.length ? 'confirm' : 'execute'
   // 조건 보존: 질문에서 찾았지만 실행 조건에 반영하지 못한 말은 숨기지 않고 답변 첫머리에 밝힌다.
   const appliedText = [filters.keyword, filters.exclude, filters.team, filters.name, ...(filters.companies ?? [])].filter(Boolean).join(' ').replace(/\s+/gu, '')
@@ -1232,6 +1245,21 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
     result.answer = `‘${dropped.slice(0, 3).join('’, ‘')}’은(는) 조회 조건으로 확인하지 못해 적용하지 않았습니다.\n${result.answer}`
   }
   return done(result, decision, { filters, unexplained, countOnly: countOnlyOf(frame), plan })
+}
+
+// 조건으로 쓰지 못한 말이 실제로 놓친 검색 조건일 수 있는지 본다.
+// 모델이 검색 대상이 없다고 확신하면(has_target=0) 남은 말은 조건이 아니다. 그 밖에는 열람 가능한 업무의 제목·업체에 실제로 있는 말만 후보로 남긴다.
+async function missedConditionWords(db, user, words, hasTarget, filters) {
+  const applied = [filters?.keyword, filters?.exclude, filters?.team, filters?.name, ...(filters?.companies ?? [])].filter(Boolean).join(' ').replace(/\s+/gu, '')
+  const left = words.filter(word => !applied.includes(word.replace(/\s+/gu, '')))
+  if (!left.length || (hasTarget.label === 0 && hasTarget.p >= 0.9)) return []
+  const found = []
+  for (const word of left.slice(0, 4)) {
+    const [hit] = await query(db, `SELECT TOP (1) 1 AS hit FROM ${assistantSourceRows} v WHERE ${visibleTo} AND v.workId IS NOT NULL
+      AND (CHARINDEX(@word,v.title)>0 OR CHARINDEX(@word,ISNULL(v.company,N''))>0)`, { ...viewerScope(user), word })
+    if (hit) found.push(word)
+  }
+  return found
 }
 
 // 열람 범위의 업무에 등록된 업체 이름(권한 밖 업체 이름은 후보로도 보여주지 않는다).

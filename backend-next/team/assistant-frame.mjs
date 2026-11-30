@@ -116,6 +116,8 @@ export function workTitleModifier(question, words, subjectWords = []) {
 
 export function resolveWorkScope(predicted, question, override) {
   if (override) return override
+  // 모델이 '내 업무'로 읽은 요청은 '회사에서 배정해 준'처럼 회사가 출처로 나와도 회사 전체 범위가 아니다.
+  if (predicted === 'self') return predicted
   // '모든 팀원', '전체 팀원'은 팀 구성원(소속 팀 범위)이지 회사 전체가 아니다.
   if (/회사|전사|전\s*직원|(?:모든|전체)\s*(?:팀|부서)(?!\s*원)/u.test(question)) return 'company'
   return predicted === 'company' ? 'none' : predicted
@@ -131,7 +133,8 @@ export function workFiltersFromFrame(frame, conditions, viewerName) {
   else if (frame.scope === 'company') f.team = companyWorkScope
   if (frame.target) f.keyword = frame.target
   if (conditions.exclude) f.exclude = conditions.exclude
-  if (conditions.personal) f.personal = conditions.personal
+  // 개인 기록(본인이 직접 적은 업무): 결정론 표현 또는 모델 판정(frame.personal=1, 확신이 낮으면 서버가 0으로 둔다).
+  if (conditions.personal || frame.personal === 1) f.personal = 'only'
   if (conditions.period) f.period = conditions.period
   // 기한 초과는 상태와 독립 조건: "마감 지난 대기" = 대기 + 기한 초과. 상태를 말하지 않으면 미완료 전체 + 기한 초과.
   f.overdue = Boolean(frame.overdue)
