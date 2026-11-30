@@ -2,6 +2,7 @@
 // 모델 출력은 후보일 뿐이다. 개체 ID·권한·SQL은 기존 실행기(prepareWork, workFilter)가 정한다.
 // DB 접근 없음(순수 함수). LLM 보조는 assistant-llm-roles.mjs에서 서버 검증 후 반영한다.
 import { companyWorkScope, defaultScope, extractConditions, periodLabel, workPeriod } from './assistant-work-query.mjs'
+import { statusSlot } from './assistant-slots.mjs'
 
 export const nluEngine = () => ['legacy', 'shadow', 'trained'].includes(process.env.NLU_ENGINE) ? process.env.NLU_ENGINE : 'legacy'
 
@@ -42,6 +43,8 @@ export function validateOverride(value) {
 }
 
 // 텍스트에서 확인된 업체명(DB 사전)과 CRF span으로 검색 대상을 고른다. 남은 문자열은 검색어로 쓰지 않는다.
+export const relatedTarget = question => contentWord(question.match(/(?:^|\s)([\p{L}\p{N}]{2,})(?:(?:과|와)\s+관련|\s+쪽(?=\s|[?!.]|$))/u)?.[1] ?? '')
+
 export function searchTarget(question, nlu, knownCompanies = [], excluded = null) {
   const lower = question.toLowerCase().replace(/\s+/gu, '')
   const squash = s => s.toLowerCase().replace(/\s+/gu, '')
@@ -52,7 +55,7 @@ export function searchTarget(question, nlu, knownCompanies = [], excluded = null
   const clean = text => text ? stripParticles(text.replace(/\s*(?:관련|쪽|건)$/u, '')) || null : null
   const crfCompany = clean(nlu.spans.find(s => s.label === 'company' && notExcluded(s.text))?.text)
   const company = gazetteer[0] ?? crfCompany ?? null
-  const keyword = clean(nlu.spans.find(s => s.label === 'keyword')?.text)
+  const keyword = clean(nlu.spans.find(s => s.label === 'keyword')?.text) ?? (company ? null : relatedTarget(question))
   return { company, keyword, source: gazetteer[0] ? 'dictionary' : company || keyword ? 'crf' : null }
 }
 
@@ -83,6 +86,12 @@ export function unexplainedWords(question, nlu, conditions, target) {
     if (conditions.team && /(?:팀|부서|실|연구소|센터|지사|본부)$/u.test(w)) return false
     return !knownCue.test(w)
   })
+}
+
+export function resolveWorkScope(predicted, question, override) {
+  if (override) return override
+  if (/회사|전사|전\s*직원|(?:모든|전체)\s*(?:팀|부서)/u.test(question)) return 'company'
+  return predicted === 'company' ? 'none' : predicted
 }
 
 // 업무 프레임 → 기존 실행기 filters(defaultScope 모양)
@@ -164,6 +173,8 @@ export function renumberTeam(team, previousTeam) {
 // 애매하면 'unsure'(LLM 판정 대상, 꺼져 있으면 새 질문으로 처리).
 export function clarificationTurn(question, nlu, clarification, conditions) {
   if (!clarification) return 'none'
+  if (clarification.field === 'team' && conditions.team &&
+      stripParticles(stripCorrection(question)).replace(/\s/gu, '') === conditions.team.replace(/\s/gu, '')) return 'answer'
   const h = nlu.heads
   const compact = question.replace(/\s+/gu, '')
   const short = compact.length <= 10
@@ -224,8 +235,12 @@ const negTail = '(?:\\s*상태)?\\s*(?:인|인데)?\\s*(?:거|것|건|업무|일
 const groupRe = new RegExp(`((?:${Object.values(stateTerms).join('|')})(?:${joiner}(?:${Object.values(stateTerms).join('|')}))*)(${negTail})?`, 'gu')
 const which = text => { const out = new Set(); for (const m of text.matchAll(new RegExp(anyState, 'gu'))) for (const k of Object.keys(stateTerms)) if (m.groups[k]) out.add(k); return out }
 export function stateLock(text) {
+  if (statusSlot(text) === 'all') return 'all'
+  const unfinished = /미\s*완료|(?:안|못)\s*(?:끝난|끝낸|마친)|(?:끝나|끝내|마치|완료하)지\s*(?:않은|않는|못한)/gu
+  const remaining = text.replace(unfinished, ' ')
+  const open = remaining !== text
   const include = new Set(), negated = new Set()
-  for (const m of text.matchAll(groupRe)) {
+  for (const m of remaining.matchAll(groupRe)) {
     const states = which(m[1])
     for (const s of states) (m[2] ? negated : include).add(s)
   }
@@ -233,6 +248,7 @@ export function stateLock(text) {
   let set = null
   if (include.size) set = [...include]
   else if (negated.size) set = ['done', 'progress', 'waiting'].filter(s => !negated.has(s))
+  else if (open) set = statusSets.open
   if (!set || !set.length || set.length === 3) return null
   return statusKeyOf(set) ?? null
 }

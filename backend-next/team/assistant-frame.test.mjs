@@ -1,11 +1,24 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { clarificationTurn, effectiveStatus, mergeFollowup, renumberTeam, searchTarget, stripCorrection, validateOverride, workFiltersFromFrame } from './assistant-frame.mjs'
+import { clarificationTurn, effectiveStatus, mergeFollowup, renumberTeam, resolveWorkScope, searchTarget, stateLock, stripCorrection, validateOverride, workFiltersFromFrame } from './assistant-frame.mjs'
 
 const head = (label, p = 0.95, alternatives = []) => ({ label, p, alternatives, probs: [] })
 const nlu = (over = {}, spans = []) => ({ spans, heads: { domain: head('work'), intent: head('list'), status: head('none'), overdue: head(0), scope: head('none'),
   date_field: head('none'), group_by: head('none'), dialogue: head('new'), has_target: head(0), ...over } })
 const frame = over => ({ domain: 'work', intent: 'list', status: 'none', overdue: 0, scope: 'none', date_field: 'none', group_by: 'none', target: null, ...over })
+
+test('전체 업무는 전사 팀 업무로 한정하지 않고, 명시한 전사 범위만 적용한다', () => {
+  assert.equal(resolveWorkScope('company', '전체 업무를 알려줘'), 'none')
+  assert.equal(resolveWorkScope('company', '모든 업무 목록 보여줘'), 'none')
+  assert.equal(resolveWorkScope('my_team', '전사 업무 목록 보여줘'), 'company')
+  assert.equal(resolveWorkScope('company', '전체 업무를 알려줘', 'company'), 'company')
+})
+
+test('명시적인 미완료 표현에서 완료를 부분 일치시키지 않는다', () => {
+  assert.equal(stateLock('미완료 업무 건수'), 'open')
+  assert.equal(stateLock('안 끝난 업무 보여줘'), 'open')
+  assert.equal(stateLock('아직 마치지 않은 업무 중 대기만'), 'waiting')
+})
 
 test('정책 기본값: 상태 미지정 목록은 완료 포함 전체, 우선순위는 미완료, 지연은 기한 초과', () => {
   assert.equal(effectiveStatus('none', 'list', 0), 'all')
@@ -56,6 +69,8 @@ test('검색 대상: DB 사전 업체가 우선, 남은 문자열은 검색어�
   assert.equal(t.company, '삼성전자'); assert.equal(t.source, 'dictionary')
   const none = searchTarget('남은 일 몇 개야', nlu({}, []), ['삼성전자'])
   assert.equal(none.company, null); assert.equal(none.keyword, null)
+  assert.equal(searchTarget('오픈AI와 관련된 업무가 있어?', nlu(), []).keyword, '오픈AI')
+  assert.equal(searchTarget('테슬라 쪽 업무 있나 확인해줘', nlu(), []).keyword, '테슬라')
 })
 
 test('해석 수정 값은 허용 목록만 받는다(권한·실행기·SQL 필드 거부)', () => {

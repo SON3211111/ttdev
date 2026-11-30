@@ -13,14 +13,14 @@ import { clarificationReply, continueQuestion, interpretQuestion, validateClarif
 import { smallTalkKind, smallTalkReply } from './assistant-smalltalk.mjs'
 import { resolveTeam, resolveWorkSubject } from './assistant-entities.mjs'
 import { conflictingDecisions, validCount, validEvidenceRow, verifiedCitations } from './assistant-evidence.mjs'
-import { classifyIntent, dueWords, expressionSlots, historyAsk, splitCompound, statusSlot, stripExpressions, workStatusSet } from './assistant-slots.mjs'
+import { approvalTodo, classifyIntent, dueWords, expressionSlots, historyAsk, splitCompound, statusSlot, stripExpressions, workStatusSet } from './assistant-slots.mjs'
 import { createMeetingTools } from './assistant-meeting-tools.mjs'
 import { answerMeetingCount, answerMeetingList } from './assistant-meeting-count.mjs'
 import { filtersFromWorkPlan, independentWorkQuestion, isWorkCorrection, normalizeWorkText, pendingNotes, planWorkQuestion, workPlanFromFilters } from './assistant-work-plan.mjs'
 import { QueryPlanError } from './assistant-query-plan.mjs'
 import { briefing, delayRisk, generatedReport, monthRange, plannerSkill, weekRange, workload, workPlan } from './assistant-planner.mjs'
 import { analyzeText } from '../nlu/runtime/analyze.mjs'
-import { clarificationTurn, contentWord, describeStatus, stateLock, effectiveStatus, interpretation, mergeFollowup, nluEngine, removalOps, renumberTeam, searchTarget, statusKeyOf, stripCorrection, thresholds, unexplainedWords, validateOverride, workFiltersFromFrame } from './assistant-frame.mjs'
+import { clarificationTurn, contentWord, describeStatus, stateLock, effectiveStatus, interpretation, mergeFollowup, nluEngine, relatedTarget, removalOps, renumberTeam, resolveWorkScope, searchTarget, statusKeyOf, stripCorrection, thresholds, unexplainedWords, validateOverride, workFiltersFromFrame } from './assistant-frame.mjs'
 import { isClarificationAnswer, llmRoles, selectCandidate } from './assistant-llm-roles.mjs'
 import { logTrace, mask, newTraceId, recordFeedback } from './assistant-nlu-log.mjs'
 import { nearestVerified } from './assistant-verified.mjs'
@@ -914,7 +914,8 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
     && !/회의|결재|보고서|인원|구성원|명단|몇\s*명/u.test(question)
   const modelFollowup = h.dialogue.label !== 'new' && h.dialogue.p >= 0.5
   const removals = context ? removalOps(question) : []
-  let followup = turn !== 'answer' && (modelFollowup || Boolean(removals.length) || (context && (referenceCue || shortCondition)))
+  const statusCorrection = context && /(?:라는|다는)\s*뜻이/u.test(question) && stateLock(question)
+  let followup = turn !== 'answer' && (modelFollowup || Boolean(removals.length) || (context && (referenceCue || shortCondition || statusCorrection)))
   // 문맥이 없는데 조건이 충분한 문장은 새 질문으로 처리한다(불필요한 되묻기 방지).
   if (followup && !context && (pre.team || pre.period || nlu.spans.length || h.scope.label !== 'none' || h.status.label !== 'none') && compact.length > 8) followup = false
   if (followup) {
@@ -931,7 +932,9 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
 
   // 3) 도메인 확신 부족: Reasoning Path(후보 선택) → 실패 시 필요한 조건만 확인
   if (removals.length && context) { frame.domain = 'work'; frame.intent = 'list' }
-  if (!override?.domain && h.domain.p < thresholds.domain && !followup) {
+  const explicitApproval = !override?.domain && !followup && approvalQuestion(question) && approvalTodo.test(question) && !/업무|보고서/u.test(question)
+  const explicitWorkSearch = !override?.domain && !followup && frame.domain === 'work' && /업무|작업/u.test(question) && relatedTarget(question)
+  if (!override?.domain && !explicitApproval && !explicitWorkSearch && h.domain.p < thresholds.domain && !followup) {
     let chosen = null
     if (roles.has('select')) {
       const candidates = [h.domain, ...h.domain.alternatives].slice(0, 3).map(c => ({ id: c.label, text: { work: '업무 조회', meeting: '회의·회의록', report: '업무 보고서', org: '조직·구성원·인원', approval: '회의록 결재', document: '기록 내용 검색', briefing: '오늘의 브리핑', chat: '인사·잡담·기능 안내' }[c.label] }))
@@ -956,6 +959,8 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
 
   const done = (result, decision, extra = {}) => ({ traceId, nlu, frame, decision, result, llm, notes, ...extra })
   // 4) 도메인별 실행
+  if (explicitApproval) frame.domain = 'approval'
+  if (explicitWorkSearch) frame.domain = 'work'
   if (frame.domain === 'chat' && plannerSkill(frame.domain, frame.intent, question) === 'plan') { frame.domain = 'work'; frame.intent = 'priority' }
   if (frame.domain === 'chat') {
     if (frame.intent === 'help') return done({ kind: 'help', sources: [], unavailable: false, answer: supportedHelp }, 'execute')
@@ -1046,7 +1051,12 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   }
   // 완료율·비율·기간 비교는 아래 통계 실행기가 계산한다. 그룹 집계(팀별·담당자별)는 기존 집계 실행기.
   const wantsRate = !followup && rateAsk.test(question)
-  if (frame.intent === 'aggregate' && !wantsRate) return done(await timing.measure('sql', () => aggregateWork(db, user, question, context)), 'execute')
+  if (frame.intent === 'aggregate' && !wantsRate) {
+    if (frame.group_by !== 'none' || aggregateAsk.test(question.replace(asksWhichTeam, ' '))) {
+      return done(await timing.measure('sql', () => aggregateWork(db, user, question, context)), 'execute')
+    }
+    frame.intent = 'list'
+  }
   const normalized = await timing.measure('scope', () => normalizeMentionedTeam(db, followup ? stripCorrection(question) : question))
   const conditions = extractConditions(normalized, { viewerName: user.name, today })
   // 결정론 추출이 놓친 팀·담당자는 CRF span으로 보조한다(실제 존재·권한은 prepareWork가 DB로 확인).
@@ -1056,7 +1066,7 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
     ?? nlu.spans.find(s => s.label === 'person')?.text ?? null
   if (followup) conditions.team = renumberTeam(conditions.team ?? normalized.match(/(?:^|\s)(\d{1,2}\s*팀)(?=\s|[?!.]|$|[은는이가을를만])/u)?.[1] ?? null, context?.team)
   // "우리 회사", "회사 전체", "전사"는 회사 범위(모델이 '우리'를 우리 팀으로 읽어도 결정론 표현이 우선).
-  if (!conditions.team && /우리\s*회사|회사\s*전체|회사에서|회사의|회사\s*업무|전사|모든\s*(?:팀|부서)|전체\s*(?:팀|부서)/u.test(normalized)) frame.scope = 'company'
+  if (!conditions.team) frame.scope = resolveWorkScope(frame.scope, normalized, override?.scope)
   const target = searchTarget(normalized, nlu, await knownCompanies(db), conditions.exclude)
   const wantsTarget = h.has_target.label === 1 && h.has_target.p >= 0.6
   // 업체와 주제가 함께 있으면 둘 다 조건으로 쓴다("SK텔레콤 현장 지원").
@@ -1073,20 +1083,17 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   if (wantsTarget && !frame.target && !followup && !conditions.exclude) {
     return done(clarificationReply(rawQuestion, 'subject', '어떤 업체나 업무를 찾으시는지 업체명이나 업무 제목을 알려주세요.'), 'clarify')
   }
-  // 상태 잠금(결정론): 모델이 상태를 비웠으면 채우고, 모델과 양립하지 않으면 실행 전에 확인한다.
+  // 명시 상태와 제외 표현은 모델의 상태 추정보다 우선한다.
   const priorStatus = forcedTeam && statusSlot(clarification.question)
   const preservedStatus = !override?.status && ['all', 'open', 'done', 'waiting', 'progress'].includes(priorStatus)
   if (preservedStatus) frame.status = priorStatus
   const locked = override?.status || wantsRate ? null : preservedStatus ? priorStatus : stateLock(normalized)
-  if (locked && frame.status === 'none') frame.status = locked
   if (locked) {
     const members = workStatusMembers(locked === 'done+progress' || locked === 'done+waiting' ? { include: locked.split('+') } : locked)
     const modelKey = effectiveStatus(frame.status, frame.intent, 0)
     // 양립 가능성 검사: 모델 집합이 규칙 집합 안에 있으면(제외 + "진행 중인 것만") 모순이 아니다.
     const within = locked && modelKey !== 'all' && workStatusMembers(modelKey === 'done+progress' || modelKey === 'done+waiting' ? { include: modelKey.split('+') } : modelKey).every(s => members.includes(s))
-    if (locked && locked !== modelKey && !within) {
-      return done(clarificationReply(rawQuestion, 'status', `${describeStatus(locked)} 업무와 ${describeStatus(modelKey)} 업무 중 어느 쪽을 확인할까요?`), 'clarify', { conflict: { model: modelKey, rule: locked } })
-    }
+    if (!within || locked === 'open') frame.status = locked
   }
   // 결과를 바꾸는 상태 의미가 불확실하면 실행 전에 확인한다(정책 기본값이 있는 '상태 미지정'은 제외).
   if (!override?.status && !followup && !wantsRate && !locked && h.status.p < thresholds.status) {

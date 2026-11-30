@@ -102,7 +102,15 @@ export function checkOrigin(request) {
     }
     return
   }
-  const allowed = [process.env.TEAM_ORIGIN, new URL(request.url).origin, 'http://localhost:5173', 'http://127.0.0.1:5173']
+  const configured = process.env.TEAM_ORIGIN
+  const allowed = [configured, new URL(request.url).origin, 'http://localhost:5173', 'http://127.0.0.1:5173']
+  if (configured && URL.canParse(configured)) {
+    const loopback = new URL(configured)
+    if (loopback.hostname === 'localhost' || loopback.hostname === '127.0.0.1') {
+      loopback.hostname = loopback.hostname === 'localhost' ? '127.0.0.1' : 'localhost'
+      allowed.push(loopback.origin)
+    }
+  }
   if (request.headers.get('sec-fetch-site') === 'cross-site' || (origin && !allowed.includes(origin))) {
     throw new ApiError(403, 'FORBIDDEN', '허용되지 않은 요청 출처입니다.')
   }

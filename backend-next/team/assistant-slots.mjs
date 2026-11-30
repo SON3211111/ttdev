@@ -141,7 +141,7 @@ export function splitCompound(question) {
 
 // 의도 분류. 질문 전체의 단서를 점수로 매겨 높은 순으로 돌려준다. 동점은 기존 우선순위(order)를 따른다.
 const order = ['history', 'assignee', 'org', 'approval', 'aggregate', 'meeting', 'work']
-export const approvalTodo = /(?:승인|결재|검토)\s*(?:해야|할|대기|요청|올라온|기다리는)/u
+export const approvalTodo = /(?:승인|결재|검토)\s*(?:해야|할|대기|요청|올라온|기다리는)|(?:확인|처리|검토)\s*해야\s*할\s*결재/u
 export const historyAsk =/(?:변경|수정)\s*(?:이력|기록|내역|히스토리)|이력/u
 const groupByAsk = /(?:팀|부서|담당자|팀원|사람|인원)\s*별/u
 const rankTarget = /팀|부서|담당자|사람|누구|누가/u

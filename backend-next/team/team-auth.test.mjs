@@ -4,6 +4,25 @@ import * as authorization from './team-auth.mjs'
 import { hashPassword, verifyPassword, tokenHash, issueToken, invitedTitle } from './team-auth.mjs'
 import { loginLimiter } from './login-limit.mjs'
 
+test('데모의 같은 포트에서만 localhost와 IPv4 루프백을 같은 출처로 허용한다', t => {
+  const saved = { TEAM_ORIGIN: process.env.TEAM_ORIGIN, TEAM_SECURE_COOKIE: process.env.TEAM_SECURE_COOKIE }
+  t.after(() => {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
+  })
+  process.env.TEAM_ORIGIN = 'http://localhost:15174'
+  process.env.TEAM_SECURE_COOKIE = 'false'
+  const check = (origin, site = 'same-origin') => authorization.checkOrigin(new Request('http://backend:8080/api/team/auth/login', {
+    method: 'POST', headers: { origin, 'sec-fetch-site': site },
+  }))
+  assert.doesNotThrow(() => check('http://127.0.0.1:15174'))
+  assert.throws(() => check('http://127.0.0.1:15175'), { status: 403 })
+  assert.throws(() => check('http://127.0.0.1:15174', 'cross-site'), { status: 403 })
+  assert.throws(() => check('http://localhost.example:15174'), { status: 403 })
+})
+
 test('password hashes are salted and verify only the original password', async () => {
   const password = 'local-test-password'
   const encoded = await hashPassword(password)

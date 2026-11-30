@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { sql } from './sql.mjs'
 
-const origin = 'http://localhost:15174'
+const origin = process.env.STRESS_FRONTEND ?? 'http://localhost:15174'
 const password = process.env.STRESS_PASSWORD
 assert.ok(password, 'Missing demo authentication fixture')
 const credentials = { email: 'ceo@example.test', password }
