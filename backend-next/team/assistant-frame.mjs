@@ -2,7 +2,7 @@
 // 모델 출력은 후보일 뿐이다. 개체 ID·권한·SQL은 기존 실행기(prepareWork, workFilter)가 정한다.
 // DB 접근 없음(순수 함수). LLM 보조는 assistant-llm-roles.mjs에서 서버 검증 후 반영한다.
 import { companyWorkScope, defaultScope, extractConditions, periodLabel, workPeriod } from './assistant-work-query.mjs'
-import { statusSlot } from './assistant-slots.mjs'
+import { statusSlot, unfinishedWorkState } from './assistant-slots.mjs'
 
 export const nluEngine = () => ['legacy', 'shadow', 'trained'].includes(process.env.NLU_ENGINE) ? process.env.NLU_ENGINE : 'legacy'
 
@@ -245,8 +245,7 @@ const groupRe = new RegExp(`((?:${Object.values(stateTerms).join('|')})(?:${join
 const which = text => { const out = new Set(); for (const m of text.matchAll(new RegExp(anyState, 'gu'))) for (const k of Object.keys(stateTerms)) if (m.groups[k]) out.add(k); return out }
 export function stateLock(text) {
   if (statusSlot(text) === 'all') return 'all'
-  const unfinished = /미\s*완료|(?:안|못)\s*(?:끝난|끝낸|마친)|(?:끝나|끝내|마치|완료하)지\s*(?:않은|않는|못한)/gu
-  const remaining = text.replace(unfinished, ' ')
+  const remaining = text.replace(unfinishedWorkState, ' ').replace(/미\s*완료|(?:안|못)\s*(?:끝난|끝낸|마친)/gu, ' ')
   const open = remaining !== text
   const include = new Set(), negated = new Set()
   for (const m of remaining.matchAll(groupRe)) {

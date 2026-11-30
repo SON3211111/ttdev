@@ -11,6 +11,7 @@ test('복합 연결어와 비교·순위 표현을 조회 검색어와 분리한
   assert.deepEqual(splitCompound('오늘 마감이랑 밀린 업무 같이'), ['오늘 마감', '밀린 업무 같이'])
   assert.deepEqual(splitCompound('LG화학이랑 SK하이닉스 업무 각각'), ['LG화학', 'SK하이닉스 업무 각각'])
   assert.equal(splitCompound('검토 결과 확인'), null)
+  assert.equal(splitCompound('우리 팀에서 KT와 관련된 업무 중 아직 완료되지 않은 것들을 보여줘.'), null)
   assert.deepEqual(expressionSlots('지난달 대비 이번달 완료 건수 비교'), {
     count: true, sort: false, compare: true, each: false, together: false,
   })

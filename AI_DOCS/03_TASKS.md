@@ -7,7 +7,7 @@
 |---|---|---|
 | P0-A-01 | 기본 업무 목록의 전체·미완료·명시 상태 처리 | COMPLETE · 관련 단위 69/69, 데모 API·SQL 및 Playwright 각각 14/14 |
 | P0-A-02 | 명시적 업무 상태 조건과 유사 표현 | COMPLETE · 관련 단위 70/70, 데모 API·SQL 및 Playwright 각각 15/15 |
-| P0-A-03 | 미완료·미착수 단일 부정 표현 | COMPLETE · 상태 집합 제외는 P0-A-04로 분리 |
+| P0-A-03 | 미완료·미착수 단일 부정 표현 | COMPLETE · 실사용 T06 수동형 부정과 업체 조건 대조 API·Edge 각각 3/3, P0-C-02 회귀 각각 4/4 |
 | P0-A-04 | 상태 포함·제외 집합을 Query Plan과 SQL에서 지원 | COMPLETE · 단위 92/92, 인증 API·Playwright 각각 42/42 |
 | P0-B-01 | 기간 지정이 붙은 기한 초과 업무의 날짜 범위 | COMPLETE · 단위 93/93, 인증 API·Playwright 각각 46/46 |
 | P0-C-01 | 등록 팀 표현의 대상 식별 | COMPLETE · 단위 60/60, 인증 API·Playwright 각각 18/18 |

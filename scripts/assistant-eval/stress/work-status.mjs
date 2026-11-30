@@ -33,7 +33,7 @@ const a02 = [
  ['new-mixed','이번 달 대기 중인 남은 업무 알려줘','WAITING','month'],
  ...a01.filter(([key]) => ['wk','todo','month','reg-progress','own','deny'].includes(key)),
 ]
-const accounts = { ceo: 'ceo@example.test', member: 'team1.member1@example.test' }
+const accounts = { ceo: 'ceo@example.test', member: 'team1.member1@example.test', developmentMember: 'team5.member1@example.test' }
 const a03 = [
  ['exclude-done','이번 달 완료된 업무 빼고 알려줘','open','month'],
  ['not-finished','이번 달 아직 끝나지 않은 업무 알려줘','open','month'],
@@ -47,6 +47,11 @@ const a03 = [
  ...new Map([...a01, ...a02].map(row => [row[0], row])).values(),
 ]
 const [suite, mode] = process.argv.slice(2)
+const a03Passive = [
+ ['t06','우리 팀에서 KT와 관련된 업무 중 아직 완료되지 않은 것들을 보여줘.','open',null,5,'developmentMember','KT'],
+ ['t06-variation','우리 팀에서 KT 업무 중 아직 완료되지 못한 건들을 보여줘.','open',null,5,'developmentMember','KT'],
+ ['t06-completed','우리 팀에서 완료된 KT 업무를 보여줘.','DONE',null,5,'developmentMember','KT'],
+]
 const c02 = [
  ['status-independent','이번 달 상태에 상관없이 업무 알려줘','all','month'],
  ['only-work','이번 달 대기 일만 보여줘','WAITING','month'],
@@ -120,7 +125,7 @@ const userRegression = [
  ...g01, ...d01,
  ['fresh-count','이번 달에 아직 마무리 못 한 일이 몇 건이야?','open','month',null,'ceo',null,null,'솔루션개발2팀 이번 달 미완료 업무 조회',null,'correction'],
 ]
-const cases = { a01, a02, a03, a04, b01, c01, c02, c02Search, d01, e01, f01, g01, user15, userRegression }[suite]
+const cases = { a01, a02, a03, a03Passive, a04, b01, c01, c02, c02Search, d01, e01, f01, g01, user15, userRegression }[suite]
 if (!cases || !['db','api','browser'].includes(mode)) throw Error('Usage: node work-status.mjs <suite> <db|api|browser>')
 const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Seoul'}).format(new Date())
 const midnight = new Date(today + 'T00:00:00Z')

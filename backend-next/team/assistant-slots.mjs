@@ -30,14 +30,14 @@ export function workStatusSet(text) {
 
 export const stripWorkStatusSets = text => text.replace(stateSets, ' ')
 const notStarted = /(?:시작|착수)\s*하지\s*(?:않은|않는|못한)|손(?:도|을)?\s*(?:못\s*댄|대지\s*않은)/gu
-const notFinished = /(?:(?:완료|처리|마무리)\s*하지|(?:끝나|끝내|마치)지)\s*(?:않은|않는|못한)|(?:완료|처리|마무리)(?:를|도)?\s*(?:못|안)\s*한/gu
-export const stripWorkStatePhrases = text => text.replace(anyWorkState, ' ').replace(standaloneIndependence, ' ').replace(notStarted, ' ').replace(notFinished, ' ')
+export const unfinishedWorkState = /(?:(?:완료|처리|마무리)\s*(?:하지|되지)|(?:끝나|끝내|마치)지)\s*(?:않은|않는|못한)|(?:완료|처리|마무리)(?:를|도)?\s*(?:못|안)\s*한/gu
+export const stripWorkStatePhrases = text => text.replace(anyWorkState, ' ').replace(standaloneIndependence, ' ').replace(notStarted, ' ').replace(unfinishedWorkState, ' ')
 
 const statusPatterns = [
   ['all', new RegExp(`완료\\s*포함|모든\\s*상태|${anyWorkState.source}`, 'u')],
   ['overdue', /기한\s*초과|지연|밀린|밀려\S*|늦어진|(?:기한|마감|마감일|납기)\s*(?:이|을|가)?\s*(?:지난|지나간|넘[긴은어]|넘어간|넘겨진)|넘긴|넘겨진/u],
   ['waiting', new RegExp(notStarted.source, 'u')],
-  ['open', new RegExp(notFinished.source, 'u')],
+  ['open', new RegExp(unfinishedWorkState.source, 'u')],
   ['open', /미\s*완료|안\s*끝난|못\s*끝낸|안\s*끝낸|아직\s*(?:안|못)|끝나야|끝내야|(?:처리|완료|마무리)해야/u],
   ['done', /완료|끝낸|끝난|마친|마무리된|처리된|처리한|실적|성과/u],
   ['progress', /진행\s*중|진행하는|진행되는/u],
@@ -115,7 +115,7 @@ const conjunction = /(?<=[\p{L}\p{N})])(?:이랑|랑|하고|과|와)\s+|\s+(?:�
 const conjunctionHost = /(?:팀|부서|인원|업무|일정|마감|회의|결재|보고서|건수|완료|지연|밀린|[A-Z0-9]|[가-힣]{2,})$/u
 // "결과", "효과"처럼 '과·와'로 끝나는 명사를 잘못 나누지 않는다.
 const nounEndingWaGwa = /(?:결과|효과|성과|교과|부과|통과|과|사과|자과|분과|학과|이와|저와|나와)$/u
-const startsWithIndependence = new RegExp(`^${independenceAdverb.source}`, 'u')
+const continuesRelation = new RegExp(`^(?:${independenceAdverb.source}|관련)`, 'u')
 
 export function splitCompound(question) {
   const parts = []
@@ -128,7 +128,7 @@ export function splitCompound(question) {
     const word = head.split(/\s+/u).at(-1) ?? ''
     const joined = word + match[0].trim()
     if (/^[과와]$/u.test(match[0].trim()) && (nounEndingWaGwa.test(joined)
-      || startsWithIndependence.test(question.slice(match.index + match[0].length)))) continue
+      || continuesRelation.test(question.slice(match.index + match[0].length)))) continue
     if (/^하고$/u.test(match[0].trim()) && /(?:뭐|무엇|일|업무|진행)$/u.test(word)) continue
     if (!conjunctionHost.test(word) && !/[,，、/]|그리고|및/u.test(match[0])) continue
     parts.push(head.trim())

@@ -23,6 +23,9 @@ test('전체 업무는 전사 팀 업무로 한정하지 않고, 명시한 전�
 test('명시적인 미완료 표현에서 완료를 부분 일치시키지 않는다', () => {
   assert.equal(stateLock('미완료 업무 건수'), 'open')
   assert.equal(stateLock('안 끝난 업무 보여줘'), 'open')
+  assert.equal(stateLock('아직 완료되지 않은 업무'), 'open')
+  assert.equal(stateLock('완료되지 못한 건'), 'open')
+  assert.equal(stateLock('완료된 업무'), 'done')
   assert.equal(stateLock('아직 마치지 않은 업무 중 대기만'), 'waiting')
 })
 
