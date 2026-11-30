@@ -52,6 +52,10 @@ const c03 = [
  ['t07-alias','우리 팀에서 skt 관련 대기 업무 보여줘','WAITING',null,5,'developmentMember','SK텔레콤'],
  ['t07-kt','우리 팀에서 KT 관련 진행 중 업무 보여줘','IN_PROGRESS',null,5,'developmentMember','KT'],
 ]
+const c04Company = [
+ ['t08','우리 팀에서 KT랑 SKT 관련 업무 중 진행 중인 것만 보여줘. 기한이 지난 것도 포함해서.','IN_PROGRESS',null,5,'developmentMember',['KT','SK텔레콤'],null,null,null,'companies'],
+ ['t08-reversed','우리 팀의 SK텔레콤과 KT 관련 진행 중 업무를 보여줘.','IN_PROGRESS',null,5,'developmentMember',['KT','SK텔레콤'],null,null,null,'companies'],
+]
 const a03Passive = [
  ['t06','우리 팀에서 KT와 관련된 업무 중 아직 완료되지 않은 것들을 보여줘.','open',null,5,'developmentMember','KT'],
  ['t06-variation','우리 팀에서 KT 업무 중 아직 완료되지 못한 건들을 보여줘.','open',null,5,'developmentMember','KT'],
@@ -136,7 +140,7 @@ const userRegression = [
  ...g01, ...d01,
  ['fresh-count','이번 달에 아직 마무리 못 한 일이 몇 건이야?','open','month',null,'ceo',null,null,'솔루션개발2팀 이번 달 미완료 업무 조회',null,'correction'],
 ]
-const cases = { a01, a02, a03, a03Passive, a04, b01, c01, c02, c02Search, c02Title, c03, d01, e01, f01, g01, user15, userRegression }[suite]
+const cases = { a01, a02, a03, a03Passive, a04, b01, c01, c02, c02Search, c02Title, c03, c04Company, d01, e01, f01, g01, user15, userRegression }[suite]
 if (!cases || !['db','api','browser'].includes(mode)) throw Error('Usage: node work-status.mjs <suite> <db|api|browser>')
 const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Seoul'}).format(new Date())
 const midnight = new Date(today + 'T00:00:00Z')
@@ -172,7 +176,7 @@ if (mode === 'db') {
     else if (status === 'only-done') where.push("w.status NOT IN ('WAITING','IN_PROGRESS')")
     else if (status === 'overdue') where.push(`w.status<>'DONE' AND w.due_date<'${today}'`)
     else if (status !== 'all') where.push(`w.status='${status}'`)
-    if (company) where.push(`w.company=N'${company.replaceAll("'", "''")}'`)
+    if (company) where.push(`w.company IN (${[company].flat().map(name => `N'${name.replaceAll("'", "''")}'`).join(',')})`)
     if (title) where.push(`CHARINDEX(N'${title.replaceAll("'", "''")}',w.title)>0`)
     const rows = variant === 'help' ? [] : sql(`SELECT w.id,w.team_id AS team,w.personal_owner_id AS owner,w.status,CONVERT(char(10),w.start_date,23) AS [start],CONVERT(char(10),w.due_date,23) AS due FROM team_work w WHERE ${where.join(' AND ')} ORDER BY w.due_date,w.id`)
     const prior = variant === 'compare' && sql(`SELECT COUNT(*) AS total FROM team_work WHERE personal_owner_id IS NULL AND start_date<='${ranges.last[1]}' AND due_date>='${ranges.last[0]}'`)[0].total

@@ -327,10 +327,12 @@ function workFilter(user, filters, today, { ignoreStatus = false, dateFieldOverr
     : entities.teamIds ? "v.team IN (SELECT id FROM OPENJSON(@resolvedTeams) WITH (id int '$')) AND v.owner IS NULL"
       : company ? 'v.owner IS NULL' : teamMatch
   const sql = `${visibleTo} AND v.workId IS NOT NULL AND ${assignee} AND ${team}
+    ${filters.companies?.length ? 'AND v.company IN (SELECT value FROM OPENJSON(@companies))' : ''}
     ${matchKeyword}
     ${exclude ? 'AND CHARINDEX(@exclude,v.title)=0 AND CHARINDEX(@exclude,v.excerpt)=0' : ''}
     AND ${ignoreStatus ? '1=1' : stateClause}${range ? ' AND ' + dateSql : ''}`
   const params = { ...viewerScope(user), name, teamKey: company ? null : teamName?.replace(/\s/gu, '') ?? null, today, exclude,
+    ...(filters.companies?.length && { companies: JSON.stringify(filters.companies) }),
     ...(workStates && !ignoreStatus ? { workStates } : {}),
     ...(entities.person ? { assigneeId: entities.person.id } : {}), ...(entities.team ? { resolvedTeam: entities.team.id } : {}),
     ...(entities.teamIds ? { resolvedTeams: JSON.stringify(entities.teamIds) } : {}),
@@ -338,7 +340,7 @@ function workFilter(user, filters, today, { ignoreStatus = false, dateFieldOverr
     ...Object.fromEntries(keywords.map((word, i) => ['kw' + i, word])), ...(from && { from }), ...(to && { to }) }
   const dates = from && to ? from === to ? from : `${from} ~ ${to}` : from ? `${from}부터` : `${to}까지`
   const rangeLabel = range && `${periodLabel(period)} ${dateFields[dateField]} (${dates})`
-  const criteria = [name, teamName, keyword && `‘${keyword}’ 포함`, exclude && `‘${exclude}’ 제외`, rangeLabel,
+  const criteria = [name, teamName, filters.companies?.join(' 또는 '), keyword && `‘${keyword}’ 포함`, exclude && `‘${exclude}’ 제외`, rangeLabel,
     !ignoreStatus && workStatusLabel(status), !ignoreStatus && filters.overdue && status !== 'overdue' && '기한 초과'].filter(Boolean)
   return { sql, params, range, criteria, period, dateField }
 }
@@ -1044,7 +1046,9 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
 
   // ── 업무 ──
   // 여러 요청("오늘 마감이랑 밀린 업무", "인원이랑 이번 주 업무")은 기존 분해·부분 실행 경로를 쓴다(부분별 슬롯 검증 포함).
-  if (!followup && !override && /(?:랑|이랑|하고|그리고|및|각각|둘\s*다|\S(?:와|과)\s|,)/u.test(question)) {
+  const companies = await knownCompanies(db)
+  const coordinated = !expressionSlots(question).each && !expressionSlots(question).compare && searchTarget(question, nlu, companies).companies.length > 1
+  if (!coordinated && !followup && !override && /(?:랑|이랑|하고|그리고|및|각각|둘\s*다|\S(?:와|과)\s|,)/u.test(question)) {
     const multi = await timing.measure('scope', () => decomposeQuestion(db, user, question, today))
     const answered = multi && await timing.measure('sql', () => answerParts(db, user, multi, timing, countOnlyOf(frame)))
     if (answered && !answered.clarification) return done(answered, 'execute', { countOnly: countOnlyOf(frame) })
@@ -1067,7 +1071,7 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   if (followup) conditions.team = renumberTeam(conditions.team ?? normalized.match(/(?:^|\s)(\d{1,2}\s*팀)(?=\s|[?!.]|$|[은는이가을를만])/u)?.[1] ?? null, context?.team)
   // "우리 회사", "회사 전체", "전사"는 회사 범위(모델이 '우리'를 우리 팀으로 읽어도 결정론 표현이 우선).
   if (!conditions.team) frame.scope = resolveWorkScope(frame.scope, normalized, override?.scope)
-  const target = searchTarget(normalized, nlu, await knownCompanies(db), conditions.exclude)
+  const target = searchTarget(normalized, nlu, companies, conditions.exclude)
   const wantsTarget = h.has_target.label === 1 && h.has_target.p >= 0.6
   // 업체와 주제가 함께 있으면 둘 다 조건으로 쓴다("SK텔레콤 현장 지원").
   const combined = [target.company, target.keyword].filter(Boolean).join(' ') || null
@@ -1118,7 +1122,10 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
       if (!resolved) return done(clarificationReply(rawQuestion, 'status', `${describeStatus(effectiveStatus(frame.status, frame.intent, frame.overdue))} 업무와 ${describeStatus(effectiveStatus(top.label, frame.intent, frame.overdue))} 업무 중 어느 쪽을 확인할까요?`), 'clarify')
     }
   }
+  if (!override?.overdue && /(?:기한|마감(?:일)?)\s*(?:이|을|가)?\s*(?:지난|넘긴)\s*(?:것|업무|건)(?:도|까지)\s*포함/u.test(normalized)) frame.overdue = 0
+  if (coordinated && target.companies.length > 1 && !(override && 'keyword' in override)) frame.target = target.keyword
   let filters = followup ? mergeFollowup(context, frame, conditions, user.name, removals) : workFiltersFromFrame(frame, conditions, user.name)
+  if (coordinated && target.companies.length > 1 && !(override && 'keyword' in override)) filters.companies = target.companies
   if (filters.team === '우리팀' && !user.teamId) return done(clarificationReply(rawQuestion, 'team', '소속 팀이 없는 계정입니다. 어느 팀을 확인할까요?'), 'clarify')
   if (wantsRate || frame.intent === 'compare') {
     const stats = await timing.measure('sql', () => workStats(db, user, normalized, filters, frame, today))

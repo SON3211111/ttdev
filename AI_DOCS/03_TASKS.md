@@ -12,6 +12,7 @@
 | P0-B-01 | 기간 지정이 붙은 기한 초과 업무의 날짜 범위 | COMPLETE · 단위 93/93, 인증 API·Playwright 각각 46/46 |
 | P0-C-01 | 등록 팀 표현의 대상 식별 | COMPLETE · 단위 60/60, 인증 API·Playwright 각각 18/18 |
 | P0-C-03 | 단일 업체의 별칭 정규화와 토큰 경계 검증(T07) | COMPLETE · 독립 SQL 대조 API·Edge 각각 3/3 |
+| P0-C-04 | 복수 업체와 공통 상태 조건 결합(T08) | COMPLETE · 독립 SQL 대조 API·Edge 각각 2/2 |
 | P0-C-02 | 검색 대상어와 상태·의도·문법 표현 분리 | 기존 38/38. 실사용 T05 재개 검증에서 잔여 표현의 SQL 유입 제거, 독립 SQL·인증 API·Playwright 각각 4/4, 기존 실사용 50/50 |
 | P0-D-01 | 새 질문에 직전 확인 질문이 섞이는 사례 | COMPLETE · 단위 30/30, 인증 API·Playwright 각각 2/2 |
 | P0-E-01 | 업무 Query Plan의 기간 필드와 실제 SQL 조건 일치 | COMPLETE · 단위 84/84, 인증 API·Playwright 각각 8/8 |

@@ -58,7 +58,10 @@ export function searchTarget(question, nlu, knownCompanies = [], excluded = null
   const crfCompany = clean(nlu.spans.find(s => s.label === 'company' && notExcluded(s.text))?.text)
   const company = gazetteer[0] ?? crfCompany ?? null
   const keyword = clean(nlu.spans.find(s => s.label === 'keyword')?.text) ?? (company ? null : relatedTarget(question))
-  return { company, keyword, source: gazetteer[0] ? 'dictionary' : company || keyword ? 'crf' : null }
+  const names = gazetteer.map(RegExp.escape).join('|')
+  const coordinated = gazetteer.length > 1 && question.match(new RegExp(`(?<![a-z0-9])(?:${names})(?:(?:\\s*(?:이랑|랑|과|와|및|또는|,)\\s*)(?:${names}))+(?![a-z0-9])`, 'iu'))?.[0]
+  const companies = coordinated ? gazetteer.filter(name => new RegExp(`(?<![a-z0-9])${RegExp.escape(name)}(?![a-z0-9])`, 'iu').test(coordinated)) : []
+  return { company, keyword, companies, source: gazetteer[0] ? 'dictionary' : company || keyword ? 'crf' : null }
 }
 
 // 이해하지 못한 내용어: 결정론 추출·CRF·상태/의도 표현으로 설명되지 않는 단어. 검색어로 쓰지 않고 불확실 신호로만 쓴다.
@@ -147,7 +150,10 @@ export function mergeFollowup(previous, frame, conditions, viewerName, removals 
   for (const field of removals) {
     if (field === 'overdue') { f.overdue = false; if (f.dateField === 'due') f.dateField = 'overlap' }
     else if (field === 'status') f.status = 'all'
-    else f[field] = null
+    else {
+      f[field] = null
+      if (field === 'keyword') f.companies = null
+    }
   }
   if (removals.length) return f
   if (conditions.team) f.team = conditions.team
@@ -156,7 +162,7 @@ export function mergeFollowup(previous, frame, conditions, viewerName, removals 
   if (frame.scope === 'self') f.name = viewerName
   if (conditions.person) f.name = conditions.person
   if (conditions.period) f.period = conditions.period
-  if (frame.target) f.keyword = frame.target
+  if (frame.target) { f.keyword = frame.target; f.companies = null }
   // ADD: 기한 초과는 기존 상태를 덮지 않고 더한다. SET: 상태는 이전 집합과 교집합(“그중 대기만”).
   if (frame.overdue) f.overdue = true
   if (frame.status !== 'none' && !(frame.overdue && ['done', 'all'].includes(frame.status))) {
