@@ -44,6 +44,8 @@ export function validateOverride(value) {
 
 // 텍스트에서 확인된 업체명(DB 사전)과 CRF span으로 검색 대상을 고른다. 남은 문자열은 검색어로 쓰지 않는다.
 export const relatedTarget = question => contentWord(question.match(/(?:^|\s)([\p{L}\p{N}]{2,})(?:(?:과|와)\s+관련|\s+쪽(?=\s|[?!.]|$))/u)?.[1] ?? '')
+// "한화 건만", "현대 관련": 대상을 가리키는 명사 뒤의 '건·쪽·관련'. 등록 업체명과 대조할 후보로만 쓴다.
+const targetCandidate = question => question.match(/(?:^|\s)([\p{L}\p{N}]{2,})(?:과|와)?\s+(?:관련|쪽|건)(?:만|은|는|도|이|으로|에|의)?(?=\s|[?!.]|$)/u)?.[1] ?? null
 
 export function searchTarget(question, nlu, knownCompanies = [], excluded = null) {
   const lower = question.toLowerCase().replace(/\s+/gu, '')
@@ -56,12 +58,19 @@ export function searchTarget(question, nlu, knownCompanies = [], excluded = null
     .sort((a, b) => b.length - a.length)
   const clean = text => text ? stripParticles(text.replace(/\s*(?:관련|쪽|건)$/u, '')) || null : null
   const crfCompany = clean(nlu.spans.find(s => s.label === 'company' && notExcluded(s.text))?.text)
-  const company = gazetteer[0] ?? crfCompany ?? null
-  const keyword = clean(nlu.spans.find(s => s.label === 'keyword')?.text) ?? (company ? null : relatedTarget(question))
+  // 등록 업체명의 앞부분만 말한 경우("한화 건만" → 한화에어로스페이스): 대상 후보가 등록 업체명의 접두어이면 그 업체(여럿이면 모두)로 본다.
+  const prefixed = gazetteer.length ? [] : [...new Set([crfCompany, clean(nlu.spans.find(s => s.label === 'keyword')?.text), targetCandidate(question)].filter(Boolean))]
+    .map(word => squash(stripParticles(word) || word)).filter(word => word.length >= 2)
+    .flatMap(word => knownCompanies.filter(name => name && notExcluded(name) && squash(name).startsWith(word)))
+  const resolved = gazetteer.length ? gazetteer : [...new Set(prefixed)]
+  const company = resolved.length === 1 ? resolved[0] : gazetteer[0] ?? (resolved.length ? null : crfCompany) ?? null
+  const keyword = resolved.length ? null : clean(nlu.spans.find(s => s.label === 'keyword')?.text) ?? (company ? null : relatedTarget(question))
   const names = gazetteer.map(RegExp.escape).join('|')
-  const coordinated = gazetteer.length > 1 && question.match(new RegExp(`(?<![a-z0-9])(?:${names})(?:(?:\\s*(?:이랑|랑|과|와|및|또는|,)\\s*)(?:${names}))+(?![a-z0-9])`, 'iu'))?.[0]
-  const companies = coordinated ? gazetteer.filter(name => new RegExp(`(?<![a-z0-9])${RegExp.escape(name)}(?![a-z0-9])`, 'iu').test(coordinated)) : []
-  return { company, keyword, companies, source: gazetteer[0] ? 'dictionary' : company || keyword ? 'crf' : null }
+  // 여러 등록 업체를 접속어·쉼표·띄어쓰기로 나란히 말하면 업체 목록 조건이다("삼성전자랑 KT", "삼성전자 현대차 둘 다").
+  const coordinated = gazetteer.length > 1 && question.match(new RegExp(`(?<![a-z0-9])(?:${names})(?:(?:\\s*(?:이랑|랑|과|와|및|또는|,)\\s*|\\s+)(?:${names}))+(?![a-z0-9])`, 'iu'))?.[0]
+  const companies = coordinated ? gazetteer.filter(name => new RegExp(`(?<![a-z0-9])${RegExp.escape(name)}(?![a-z0-9])`, 'iu').test(coordinated))
+    : resolved.length > 1 && !gazetteer.length ? resolved : []
+  return { company, keyword, companies, source: resolved.length ? 'dictionary' : company || keyword ? 'crf' : null }
 }
 
 // 이해하지 못한 내용어: 결정론 추출·CRF·상태/의도 표현으로 설명되지 않는 단어. 검색어로 쓰지 않고 불확실 신호로만 쓴다.
@@ -121,11 +130,14 @@ export function workFiltersFromFrame(frame, conditions, viewerName) {
   else if (frame.scope === 'company') f.team = companyWorkScope
   if (frame.target) f.keyword = frame.target
   if (conditions.exclude) f.exclude = conditions.exclude
+  if (conditions.personal) f.personal = conditions.personal
   if (conditions.period) f.period = conditions.period
   // 기한 초과는 상태와 독립 조건: "마감 지난 대기" = 대기 + 기한 초과. 상태를 말하지 않으면 미완료 전체 + 기한 초과.
   f.overdue = Boolean(frame.overdue)
   f.status = toFilterStatus(frame.overdue ? (frame.status === 'none' || frame.status === 'done' || frame.status === 'all' ? 'open' : frame.status) : effectiveStatus(frame.status, frame.intent, 0))
   f.dateField = frame.date_field === 'due' ? 'due' : frame.date_field === 'start' ? 'start' : 'overlap'
+  // "X까지"는 기한 상한이다(완료 조회는 완료일 기준을 유지).
+  if (conditions.upTo && f.status !== 'done') f.dateField = 'due'
   return f
 }
 

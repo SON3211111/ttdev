@@ -13,7 +13,7 @@ import { clarificationReply, continueQuestion, interpretQuestion, validateClarif
 import { smallTalkKind, smallTalkReply } from './assistant-smalltalk.mjs'
 import { resolveTeam, resolveWorkSubject } from './assistant-entities.mjs'
 import { conflictingDecisions, validCount, validEvidenceRow, verifiedCitations } from './assistant-evidence.mjs'
-import { approvalTodo, classifyIntent, dueWords, expressionSlots, historyAsk, impliedOverdue, splitCompound, statusSlot, stripExpressions, workStatusSet } from './assistant-slots.mjs'
+import { approvalTodo, classifyIntent, deadlineVerb, dueWords, expressionSlots, historyAsk, impliedOverdue, splitCompound, statusSlot, stripExpressions, workStatusSet } from './assistant-slots.mjs'
 import { createMeetingTools } from './assistant-meeting-tools.mjs'
 import { answerMeetingCount, answerMeetingList } from './assistant-meeting-count.mjs'
 import { filtersFromWorkPlan, independentWorkQuestion, isWorkCorrection, normalizeWorkText, pendingNotes, planWorkQuestion, workPlanFromFilters } from './assistant-work-plan.mjs'
@@ -292,6 +292,16 @@ async function normalizeMentionedTeam(db, question) {
     const mention = new RegExp(`(^|\\s)${letters}(?:에서는|에서|에는|의|에|은|는|이|가)?(?=$|[\\s?!.,？！。]|오늘|내일|어제|이번|다음|지난|미완료|완료|진행|대기|예정|업무)`, 'u')
     if (mention.test(question)) return question.replace(mention, (_match, prefix) => prefix + key + ' ')
   }
+  // 등록 이름의 고유한 끝부분만 말한 경우("연구소" → 기업부설연구소). 다른 팀과 겹치지 않는 3자 이상 한글 끝부분만 인정한다.
+  const keys = teams.map(({ name }) => name.replace(/\s/gu, ''))
+  for (const key of keys) {
+    for (let i = 1; i <= key.length - 3; i++) {
+      const tail = key.slice(i)
+      if (!/^[가-힣]+$/u.test(tail) || keys.filter(other => other.endsWith(tail)).length !== 1) continue
+      const mention = new RegExp(`(^|\\s)${tail}(?:에서는|에서|에는|의|에|은|는|이|가)?(?=$|[\\s?!.,？！。])`, 'u')
+      if (mention.test(question)) return question.replace(mention, (_match, prefix) => prefix + key + ' ')
+    }
+  }
   return question
 }
 // 데모처럼 'OOO (팀명)' 형식으로 저장된 이름도 같은 사람으로 본다.
@@ -329,6 +339,7 @@ function workFilter(user, filters, today, { ignoreStatus = false, dateFieldOverr
       : company ? 'v.owner IS NULL' : teamMatch
   const sql = `${visibleTo} AND v.workId IS NOT NULL AND ${assignee} AND ${team}
     ${filters.companies?.length ? 'AND v.company IN (SELECT value FROM OPENJSON(@companies))' : ''}
+    ${filters.personal === 'only' ? 'AND v.owner=@owner' : ''}
     ${matchKeyword}
     ${exclude ? 'AND CHARINDEX(@exclude,v.title)=0 AND CHARINDEX(@exclude,v.excerpt)=0' : ''}
     AND ${ignoreStatus ? '1=1' : stateClause}${range ? ' AND ' + dateSql : ''}`
@@ -341,7 +352,7 @@ function workFilter(user, filters, today, { ignoreStatus = false, dateFieldOverr
     ...Object.fromEntries(keywords.map((word, i) => ['kw' + i, word])), ...(from && { from }), ...(to && { to }) }
   const dates = from && to ? from === to ? from : `${from} ~ ${to}` : from ? `${from}부터` : `${to}까지`
   const rangeLabel = range && `${periodLabel(period)} ${dateFields[dateField]} (${dates})`
-  const criteria = [name, teamName, filters.companies?.join(' 또는 '), keyword && `‘${keyword}’ 포함`, exclude && `‘${exclude}’ 제외`, rangeLabel,
+  const criteria = [name, teamName, filters.personal === 'only' && '개인 업무', filters.companies?.join(' 또는 '), keyword && `‘${keyword}’ 포함`, exclude && `‘${exclude}’ 제외`, rangeLabel,
     !ignoreStatus && workStatusLabel(status), !ignoreStatus && filters.overdue && status !== 'overdue' && '기한 초과'].filter(Boolean)
   return { sql, params, range, criteria, period, dateField }
 }
@@ -972,8 +983,7 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   }
   // 접근 판단: 해석된 요청 범위와 인증 사용자의 권한을 비교한다. SQL 열람 조건은 그대로 최종 보호 계층이다.
   const access = accessDecision(user, { scope: frame.domain === 'work' ? resolveWorkScope(frame.scope, question, override?.scope) : null, personalOwner: personalWorkOwner(question, user.name, mentionsPersonalRecord(question) ? await knownPeople(db) : []) })
-  if (access.decision === 'deny') return done({ kind: 'assignment', answer: access.answer, sources: [], unavailable: false }, 'execute', { outcome: 'permission' })
-  // P1·P2 업무 지원(브리핑·자동 보고서·계획 추천·업무량·지연 위험): 읽기 전용, 수치는 SQL 집계, 추천은 추천으로 표시
+  if (access.decision === 'deny') return done({ kind: 'assignment', answer: access.answer, sources: [], unavailable: false }, 'execute', { outcome: 'permission' })  // P1·P2 업무 지원(브리핑·자동 보고서·계획 추천·업무량·지연 위험): 읽기 전용, 수치는 SQL 집계, 추천은 추천으로 표시
   const skill = plannerSkill(frame.domain, frame.intent, question)
   if (skill) {
     if (['plan', 'workload', 'risk'].includes(skill)) { frame.domain = 'work'; frame.intent = skill === 'plan' ? 'priority' : 'aggregate' }
@@ -1097,7 +1107,8 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
     }
   }
   const freeText = Boolean(forcedTarget) || target.source !== 'dictionary' && Boolean(frame.target)
-  if (wantsTarget && !frame.target && !followup && !conditions.exclude) {
+  // 대상 신호가 이미 해석된 팀·담당자 개체로 설명되면 검색 대상을 되묻지 않는다.
+  if (wantsTarget && !frame.target && !followup && !conditions.exclude && !conditions.team && !conditions.person) {
     return done(clarificationReply(rawQuestion, 'subject', '어떤 업체나 업무를 찾으시는지 업체명이나 업무 제목을 알려주세요.'), 'clarify')
   }
   // 명시 상태와 제외 표현은 모델의 상태 추정보다 우선한다.
@@ -1126,6 +1137,11 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
       }
       if (!resolved) return done(clarificationReply(rawQuestion, 'status', `${describeStatus(effectiveStatus(frame.status, frame.intent, frame.overdue))} 업무와 ${describeStatus(effectiveStatus(top.label, frame.intent, frame.overdue))} 업무 중 어느 쪽을 확인할까요?`), 'clarify')
     }
+  }
+  // 모델이 마감 시점 표현(끝나는·끝날)을 완료로 읽어도 명시 상태가 없으면 마감일 조건으로 본다.
+  if (override?.status == null && deadlineVerb.test(normalized) && !statusSlot(normalized)) {
+    if (frame.status === 'done') frame.status = 'none'
+    if (frame.date_field === 'none' && override?.date_field == null) frame.date_field = 'due'
   }
   if (override?.overdue == null) {
     if (/(?:기한|마감(?:일)?)\s*(?:이|을|가)?\s*(?:지난|넘긴)\s*(?:것|업무|건)(?:도|까지)\s*포함/u.test(normalized)) frame.overdue = 0

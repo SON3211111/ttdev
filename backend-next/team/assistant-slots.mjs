@@ -64,7 +64,9 @@ export function statusSlot(text) {
 // 상태 표현이 부정된 경우("완료된 거 말고")는 제외 검색어가 아니라 상태 조건이다.
 export const negatedStatus = word => statusPatterns.some(([, pattern]) => pattern.test(word))
 
-export const dueWords = /마감|기한|까지|납기|끝나야|끝내야|끝낼|마무리해야/u
+export const dueWords = /마감|기한|까지|납기|끝나야|끝내야|끝낼|마무리해야|끝나는|끝날|마치는|마칠/u
+// 아직 일어나지 않은 종료("끝나는·끝날·마치는")는 완료 상태가 아니라 마감 시점이다. 과거형("끝난·마친")은 완료다.
+export const deadlineVerb = /(?:끝나|마치)는|끝날|마칠/u
 
 // 기간 사전에 없는 상대 날짜. 하루 단위로 YYYY-MM-DD를 돌려준다.
 const relativeDays = [[/내일\s*모레|모레/u, 2], [/글피/u, 3], [/그저께|그제/u, -2]]

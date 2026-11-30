@@ -1,0 +1,28 @@
+{
+ "note": "R1(기간 의미)·R2(개체 해석) 집중 검증용 공개 사례. 2026-11-30 실행 전에 기대 조건을 고정했다. 비공개 62문항의 문장은 쓰지 않았다.",
+ "cases": [
+  { "id": "r1-upto-friday", "viewer": "ceo", "question": "금요일까지 끝내야 하는 업무 보여줘",
+   "expect": { "intent": ["^structured:assignment"], "work": { "spec": { "status": "open", "range": "upToFriday", "field": "due" }, "conditions": { "status": "open", "field": "due", "exclude": null } } } },
+  { "id": "r1-upto-yesterday", "viewer": "ceo", "question": "어제까지 끝냈어야 했는데 아직 안 끝난 일 보여줘",
+   "expect": { "intent": ["^structured:assignment"], "work": { "spec": { "status": "overdue" } } } },
+  { "id": "r1-geumil", "viewer": "ceo", "question": "금일 마감 미완료 업무 보여줘",
+   "expect": { "intent": ["^structured:assignment"], "work": { "spec": { "status": "open", "range": "today", "field": "due" }, "conditions": { "status": "open", "period": "today", "field": "due" } } } },
+  { "id": "r1-deadline-verb", "viewer": "ceo", "question": "오늘 끝나는 업무 보여줘",
+   "expect": { "intent": ["^structured:assignment"], "work": { "spec": { "status": "all", "range": "today", "field": "due" }, "conditions": { "period": "today", "field": "due" } } } },
+  { "id": "r2-companies-space", "viewer": "ceo", "question": "기술영업 1팀 삼성전자 현대자동차 둘 다 진행 중 업무 보여줘",
+   "expect": { "intent": ["^structured:assignment"], "work": { "spec": { "team": "기술영업 1팀", "companies": ["삼성전자", "현대자동차"], "status": "progress" },
+    "conditions": { "team": "기술영업 1팀", "companies": ["삼성전자", "현대자동차"], "status": "progress", "exclude": null } } } },
+  { "id": "r2-company-prefix", "viewer": "ceo", "question": "기술영업 2팀 한화 건 미완료 업무 보여줘",
+   "expect": { "intent": ["^structured:assignment"], "work": { "spec": { "team": "기술영업 2팀", "company": "한화에어로스페이스", "status": "open" },
+    "conditions": { "team": "기술영업 2팀", "companies": ["한화에어로스페이스"], "status": "open", "exclude": null } } } },
+  { "id": "r2-exclude-filler", "viewer": "member1", "question": "우리 팀 업무 중 삼성전자 건 빼고 진행 중인 거 보여줘",
+   "expect": { "intent": ["^structured:assignment"], "work": { "spec": { "status": "progress", "excludeCompany": "삼성전자" },
+    "conditions": { "team": "viewer", "companies": [], "exclude": "삼성전자", "status": "progress" } } } },
+  { "id": "r2-personal-only", "viewer": "lead5", "question": "내 개인 업무 보여줘",
+   "expect": { "intent": ["^structured:assignment"], "work": { "spec": { "personal": "only", "status": "all" } } } },
+  { "id": "r2-team-suffix", "viewer": "ceo", "question": "지원팀 진행 중 업무 보여줘",
+   "expect": { "intent": ["^structured:assignment"], "work": { "spec": { "team": "경영지원팀", "status": "progress" }, "conditions": { "team": "경영지원팀", "status": "progress" } } } },
+  { "id": "r2-regression-plain", "viewer": "member1", "question": "우리 팀 진행 중 업무 보여줘",
+   "expect": { "intent": ["^structured:assignment"], "work": { "spec": { "status": "progress" }, "conditions": { "team": "viewer", "companies": [], "keyword": null, "exclude": null, "status": "progress", "period": null } } } }
+ ]
+}

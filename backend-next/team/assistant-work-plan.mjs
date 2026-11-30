@@ -134,6 +134,7 @@ export function workPlanFromFilters(filters, { question = '', today } = {}) {
     filters: {
       team: scope === 'team' ? filters.team : null, person: filters.name ?? null, keyword: filters.keyword ?? null,
       ...(filters.companies?.length && { companies: filters.companies }),
+      ...(filters.personal && { personal: filters.personal }),
       excludeKeywords: filters.exclude ? [filters.exclude] : [], status: filters.status ?? null, overdue: filters.overdue === true,
       period: range ? { start: range[0], end: range[1], field, ...(!filters.period.includes('~') && { key: filters.period }) } : null,
     },
@@ -146,6 +147,7 @@ export function filtersFromWorkPlan(plan, { dateField = 'overlap' } = {}) {
   const period = f.period
   return { name: f.person, team: plan.scope === 'company' ? companyWorkScope : f.team, keyword: f.keyword,
     ...(f.companies?.length && { companies: f.companies }),
+    ...(f.personal && { personal: f.personal }),
     exclude: f.excludeKeywords[0] ?? null, period: period ? period.key ?? `${period.start ?? ''}~${period.end ?? ''}` : null,
     ...(period && { periodBounds: [period.start, period.end] }), status: f.status ?? 'open', ...(f.overdue === true && { overdue: true }), dateField: period?.field ?? dateField }
 }

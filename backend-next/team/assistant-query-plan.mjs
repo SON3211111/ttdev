@@ -24,9 +24,9 @@ const dateFields = {
 const roles = ['executive', 'ceo', 'lead', 'member']
 const groups = { work: ['team', 'person', 'company', 'status'], org: ['team', 'role'], meeting: ['team', 'kind'], report: ['team'], approval: ['team', 'status'] }
 const sorts = { work: ['due', 'start', 'completed', 'count', 'name', 'completionRate'], org: ['count', 'name'], meeting: ['meeting', 'count'], report: ['report', 'count'], approval: ['meeting', 'count'] }
-const filterKeys = ['team', 'person', 'company', 'companies', 'excludeCompanies', 'excludeKeywords', 'keyword', 'status', 'overdue', 'period', 'role', 'excludeRoles', 'recordId', 'meetingKind', 'approvalStatus']
+const filterKeys = ['team', 'person', 'company', 'companies', 'personal', 'excludeCompanies', 'excludeKeywords', 'keyword', 'status', 'overdue', 'period', 'role', 'excludeRoles', 'recordId', 'meetingKind', 'approvalStatus']
 const allowed = {
-  work: ['team', 'person', 'company', 'companies', 'excludeCompanies', 'excludeKeywords', 'keyword', 'status', 'overdue', 'period', 'recordId'],
+  work: ['team', 'person', 'company', 'companies', 'personal', 'excludeCompanies', 'excludeKeywords', 'keyword', 'status', 'overdue', 'period', 'recordId'],
   meeting: ['team', 'keyword', 'period', 'meetingKind', 'approvalStatus', 'recordId'],
   report: ['team', 'keyword', 'period', 'recordId'],
   org: ['team', 'person', 'role', 'excludeRoles'],
@@ -128,6 +128,7 @@ export function validateQueryPlan(input) {
     team: text(raw.team, 'filters.team'), person: text(raw.person, 'filters.person'),
     company: text(raw.company, 'filters.company'),
     ...(raw.companies != null && { companies: list(raw.companies, 'filters.companies', (v, p) => text(v, p, 80)) }),
+    ...(raw.personal != null && { personal: raw.personal === 'only' ? 'only' : fail('filters.personal', 'expected only') }),
     excludeCompanies: list(raw.excludeCompanies, 'filters.excludeCompanies', text),
     ...(domain === 'work' && { excludeKeywords: list(raw.excludeKeywords, 'filters.excludeKeywords', (v, p) => text(v, p, 40)) }),
     ...(domain !== 'work' && raw.excludeKeywords != null && fail('filters.excludeKeywords', `not supported for ${domain}`)),

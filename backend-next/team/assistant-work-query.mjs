@@ -3,16 +3,19 @@ import { dueWords, expressionSlots, meaninglessWord, negatedStatus, relativeDate
 import { QueryPlanError, validateWorkStatus, workStatusMembers } from './assistant-query-plan.mjs'
 
 const periods = {
-  today: ['오늘', /오늘/u], tomorrow: ['내일', /내일/u], yesterday: ['어제', /어제/u],
-  thisWeek: ['이번 주', /이번\s*주/u], nextWeek: ['다음 주', /다음\s*주/u], lastWeek: ['지난 주', /지난\s*주/u],
-  thisMonth: ['이번 달', /이번\s*(?:달|월)/u], nextMonth: ['다음 달', /다음\s*(?:달|월)/u], lastMonth: ['지난 달', /지난\s*(?:달|월)/u],
+  // 같은 기간을 가리키는 업무 문서체 표현(금일·익일·금주·차주·전월 등)도 함께 인식한다.
+  today: ['오늘', /오늘|금일|당일/u], tomorrow: ['내일', /내일|명일|익일/u], yesterday: ['어제', /어제|전일/u],
+  thisWeek: ['이번 주', /이번\s*주|금주/u], nextWeek: ['다음 주', /다음\s*주|차주/u], lastWeek: ['지난 주', /지난\s*주|저번\s*주|전주/u],
+  thisMonth: ['이번 달', /이번\s*(?:달|월)|당월|금월/u], nextMonth: ['다음 달', /다음\s*(?:달|월)|익월|차월/u], lastMonth: ['지난 달', /지난\s*(?:달|월)|저번\s*달|전월/u],
 }
 export const statuses = { waiting: '대기', progress: '진행 중', done: '완료', overdue: '기한 초과', open: '미완료', all: '모든 상태' }
 export const workStatusLabel = status => typeof status === 'object'
   ? workStatusMembers(status).map(state => statuses[state]).join('·') : statuses[status]
 export const dateFields = { due: '마감일', start: '시작일', overlap: '업무 기간', completed: '완료일' }
 // overdue: 기한 초과 조건(마감일 < 오늘, 미완료). 업무 상태(status)와 독립적으로 함께 적용한다.
-export const defaultScope = { name: null, team: null, keyword: null, exclude: null, period: null, status: 'open', dateField: 'overlap', overdue: false, companies: null }
+export const defaultScope = { name: null, team: null, keyword: null, exclude: null, period: null, status: 'open', dateField: 'overlap', overdue: false, companies: null, personal: null }
+// 기록 종류: '개인 업무·일정·캘린더'는 등록한 본인만 보는 개인 기록만 조회한다(personal: 'only').
+export const personalRecordPattern = /개인\s*(?:업무|일정|캘린더|할\s*일)/u
 export const companyWorkScope = '회사 전체'
 const isoDate = /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/u
 const isoMonth = /^\d{4}-(?:0[1-9]|1[0-2])$/u
@@ -65,7 +68,8 @@ export function parseWorkRange(period) {
 const weekdayPattern = /(?:(?<week>이번|다음|지난)\s*주\s*)?(?<weekday>[월화수목금토일])요일/u
 const weekdays = '월화수목금토일'
 // "'삼성' 빼고", "삼성 들어간 거 제외하고"
-const excludePattern = /["'‘’“”]?(?<word>[\p{L}\p{N}]{2,20})["'‘’“”]?\s*(?:이|가)?\s*(?:들어간|포함된|관련된?)?\s*(?:거|것|업무)?\s*(?:빼고|제외(?:하고|한)?)/u
+// 제외 대상과 '빼고·제외' 사이에는 대상을 가리키는 말(관련·쪽·건·거·업무)이 올 수 있다: "삼성전자 건 빼고", "KT 관련 업무 제외하고"
+const excludePattern = /["'‘’“”]?(?<word>[\p{L}\p{N}]{2,20})["'‘’“”]?\s*(?:이|가)?\s*(?:들어간|포함된|관련된?)?(?:\s*(?:관련|쪽|건|거|것|업무|일)(?:들)?){0,2}\s*(?:은|는|을|를)?\s*(?:빼고|제외(?:하고|한)?)/u
 const english = [[/\bmy\s+(?:tasks?|work|todos?)\b/giu, '내 업무'], [/\bthis\s+week\b/giu, '이번 주'], [/\bnext\s+week\b/giu, '다음 주'],
   [/\blast\s+week\b/giu, '지난 주'], [/\btoday\b/giu, '오늘'], [/\btomorrow\b/giu, '내일'], [/\byesterday\b/giu, '어제'],
   [/\boverdue\b/giu, '지연'], [/\b(?:done|completed)\b/giu, '완료'], [/\b(?:tasks?|work|todos?)\b/giu, '업무'],
@@ -105,6 +109,7 @@ export function validateWorkContext(value) {
   if (value.companies != null && (!Array.isArray(value.companies) || value.companies.length > 10)) validate('context')
   return {
     ...(value.companies?.length && { companies: value.companies.map(name => text(name, 'context', 80)) }),
+    ...(value.personal != null && { personal: choice(value.personal, 'context', ['only']) }),
     name: text(value.name, 'context', 80),
     team: text(value.team, 'context', 60),
     overdue: value.overdue === true,
@@ -167,9 +172,18 @@ export function extractConditions(question, { viewerName = null, today = seoulTo
   const person = (take(rest.match(titledPerson)) ?? take(rest.match(assigningPerson)))?.groups.name ?? null
   const self = viewerName && take(rest.match(selfWord)) ? viewerName : null
   const dated = explicitDate(rest, today)
-  if (dated) rest = rest.replace(dated[1], ' ')
   const periodKey = dated ? null : Object.entries(periods).find(([, [, match]]) => match.test(rest))?.[0]
-  if (periodKey) rest = rest.replace(periods[periodKey][1], ' ')
+  const periodText = dated?.[1] ?? (periodKey ? rest.match(periods[periodKey][1])[0] : null)
+  // 지난 시점까지("어제까지였는데", "지난주까지")는 그 끝을 상한으로 하는 기한 구간(~끝)이다.
+  // 앞으로의 시점("내일까지", "금요일까지")은 기존 승인 기준대로 그날 마감이다(상한 포함 여부는 정책 미확정).
+  const at = periodText ? rest.indexOf(periodText) : -1
+  const after = at >= 0 ? rest.slice(at + periodText.length) : ''
+  const bound = after.match(/^\s*(?:까지|이전)/u)
+  const resolvedEnd = periodText && !String(dated?.[0] ?? '').includes('~') ? workPeriod(dated?.[0] ?? periodKey, today)?.[1] : null
+  const upTo = Boolean(bound) && Boolean(resolvedEnd) && resolvedEnd < today
+  if (at >= 0) rest = rest.slice(0, at) + ' ' + after.slice(bound?.[0].length ?? 0)
+  const resolvedPeriod = dated?.[0] ?? periodKey ?? null
+  const period = upTo ? '~' + resolvedEnd : resolvedPeriod
   if (extraFiller) rest = rest.replace(extraFiller, ' ')
   const expression = expressionSlots(rest)
   const ignored = []
@@ -185,7 +199,7 @@ export function extractConditions(question, { viewerName = null, today = seoulTo
     .filter(word => word && !particleOnly.test(word) && !shortFiller.test(word) && !longFiller.test(word) && !workItemNoun.test(word))
     // 서술어 활용형·부사처럼 대상을 가리키지 않는 말은 검색어 후보에서 뺀다(무시한 말은 ignored로 남긴다).
     .filter(word => meaninglessWord(word) ? (ignored.push(word), false) : true)
-  return { team, person, self, period: dated?.[0] ?? periodKey ?? null, exclude, words, expression, ignored }
+  return { team, person, self, period, upTo, exclude, words, expression, ignored, personal: personalRecordPattern.test(question) ? 'only' : null }
 }
 
 // 업무 목록 질문을 조건으로 바꾼다. 남은 단어가 1~2개면 키워드(사람 이름 또는 제목·내용 검색어)로 쓴다.
@@ -211,7 +225,7 @@ export function workQuestion(question, previous = null, viewerName = null, today
 
   const status = statusSlot(normalized)
   // 기간을 지정한 지연 조회는 별도의 시작일 조건이 없으면 마감일로 제한한다.
-  const dateField = dueWords.test(normalized.replace(dateRangePattern, ' ')) && !(status === 'overdue' && !period) ? 'due'
+  const dateField = (conditions.upTo && status !== 'done') || (dueWords.test(normalized.replace(dateRangePattern, ' ')) && !(status === 'overdue' && !period)) ? 'due'
     : /시작/u.test(stripWorkStatePhrases(normalized)) ? 'start'
     : status === 'overdue' && period ? 'due' : undefined
   const urgent = urgentWords.test(normalized)
@@ -235,6 +249,7 @@ export function workQuestion(question, previous = null, viewerName = null, today
     status: status ?? (followup ? base.status : team === companyWorkScope || (team && period && !person && !self && !keyword)
       ? 'all' : urgent ? defaultScope.status : defaultStatus),
     dateField: dateField ?? base.dateField,
+    ...((conditions.personal ?? base.personal) && { personal: conditions.personal ?? base.personal }),
   }
 }
 

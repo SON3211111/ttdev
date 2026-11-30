@@ -2,7 +2,7 @@
 // 데이터 보호는 SQL 열람 조건(visibleTo)이 최종적으로 맡는다. 이 판단은 권한 밖 요청을 실행 전에 안내하기 위한 것이며
 // 조회 범위를 넓히지 않는다(allow여도 SQL이 열람 가능한 행만 돌려준다).
 import { canViewAll } from './team-auth.mjs'
-import { extractConditions } from './assistant-work-query.mjs'
+import { extractConditions, personalRecordPattern } from './assistant-work-query.mjs'
 
 const personalRecord = /개인\s*(?:업무|일정|캘린더|할\s*일)/gu
 // 수식어를 찾을 때 이전 병렬 항목("팀 업무랑", "다른 팀 업무 말고")에서 멈춘다.
@@ -40,4 +40,4 @@ export function accessDecision(user, { scope = null, personalOwner = null } = {}
   return { decision: 'allow' }
 }
 
-export const mentionsPersonalRecord = question => /개인\s*(?:업무|일정|캘린더|할\s*일)/u.test(question)
+export const mentionsPersonalRecord = question => personalRecordPattern.test(question)

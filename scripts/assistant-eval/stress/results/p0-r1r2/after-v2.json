@@ -1,0 +1,112 @@
+{
+ "summary": {
+  "set": "sets/p0-r1r2.json",
+  "today": "2026-11-30",
+  "executed": 10,
+  "v1Pass": 10,
+  "v2Pass": 9,
+  "v2Fail": 1,
+  "v2Review": 0,
+  "changed": [
+   "r1-upto-friday:pass->fail"
+  ]
+ },
+ "cases": [
+  {
+   "id": "r1-upto-friday",
+   "v1": "pass",
+   "v2": "fail",
+   "overlay": null,
+   "failed": [
+    {
+     "dimension": "count",
+     "ok": false,
+     "detail": "total expected 175, got 0"
+    },
+    {
+     "dimension": "status-count",
+     "ok": false,
+     "detail": "byStatus expected {\"done\":0,\"progress\":112,\"waiting\":63}, got {\"done\":0,\"progress\":0,\"waiting\":0}"
+    },
+    {
+     "dimension": "ids",
+     "ok": false,
+     "detail": "missing 175 [1,2,11], extra 0 [], duplicates 0"
+    }
+   ],
+   "unverified": []
+  },
+  {
+   "id": "r1-upto-yesterday",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "r1-geumil",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "r1-deadline-verb",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "r2-companies-space",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "r2-company-prefix",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "r2-exclude-filler",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "r2-personal-only",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "r2-team-suffix",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "r2-regression-plain",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  }
+ ]
+}
