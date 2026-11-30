@@ -97,18 +97,23 @@ async function ask(viewer, question, state) {
   const ms = Math.round(performance.now() - began)
   // v2 채점용 구조화 결과: 전체 건수와 모든 결과 페이지의 원문 경로(응답 시간에는 첫 응답만 포함).
   const allRoutes = (data.sources ?? []).map(source => source.route)
+  // 페이지 수집 상태: 오류·한도 초과·건수 불일치는 v2에서 통과로 보지 않는다.
+  const paging = { pages: 1, complete: true, error: null, capped: false }
   let cursor = data.workSummary?.nextCursor
-  for (let pages = 0; cursor && pages < 60; pages++) {
+  const PAGE_LIMIT = 60
+  for (; cursor && paging.pages <= PAGE_LIMIT; paging.pages++) {
     const page = await timedFetch(base + '/api/team/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie },
-      body: JSON.stringify({ ...payload, workCursor: cursor }) })
-    const body = await page.json().catch(() => ({}))
-    if (!page.ok) break
+      body: JSON.stringify({ ...payload, workCursor: cursor }) }).catch(error => ({ ok: false, status: error.name }))
+    const body = page.ok ? await page.json().catch(() => null) : null
+    if (!page.ok || !body) { paging.complete = false; paging.error = 'HTTP ' + page.status; break }
     allRoutes.push(...(body.sources ?? []).map(source => source.route))
     cursor = body.workSummary?.nextCursor
   }
+  if (cursor && !paging.error) { paging.complete = false; paging.capped = true }
   return { status: response.status, ms, mode: response.headers.get('x-assistant-mode'),
     engine: response.headers.get('x-assistant-engine'), decision: response.headers.get('x-assistant-decision'), intentHeader: response.headers.get('x-assistant-intent'),
-    workSummary: data.workSummary ? { total: data.workSummary.total, byStatus: data.workSummary.byStatus } : null, allRoutes,
+    workSummary: data.workSummary ? { total: data.workSummary.total, byStatus: data.workSummary.byStatus, countOnly: Boolean(data.workSummary.referenceRoutes) } : null, allRoutes, paging,
+    context: data.context ?? null,
     interpretation: data.interpretation ?? null,
     outcome: response.headers.get('x-assistant-outcome'), score: response.headers.get('x-assistant-score'), kind: data.kind ?? null,
     answer: data.answer ?? null, clarification: data.clarification ?? null, criteria: data.criteria ?? [], unavailable: data.unavailable,

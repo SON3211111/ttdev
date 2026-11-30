@@ -67,3 +67,42 @@ function truth(spec, viewer) {
 
 
 export { today, accounts, viewerTeam, day, weekday, range, ranges, truth, q, workWhere }
+
+// ---- v2 구조 검증용 정답(추가). 위의 v1 정답 계산은 바꾸지 않는다. ----
+// 추가 평가 계정(개인 업무 소유자 포함). 기존 v1 문항은 이 계정을 쓰지 않는다.
+Object.assign(accounts, { lead5: 'team5.lead@example.test', member5: 'team5.member1@example.test' })
+Object.assign(viewerTeam, { lead5: '솔루션개발 2팀', member5: '솔루션개발 2팀' })
+const stateOf = { DONE: 'done', IN_PROGRESS: 'progress', WAITING: 'waiting' }
+const infoCache = new Map()
+// 인증 계정의 실제 권한 정보(조직 DB 기준)
+export function viewerInfo(viewer) {
+  if (!infoCache.has(viewer)) {
+    const [row] = sql(`SELECT id, team_id AS teamId, CAST(is_admin AS int) AS isAdmin FROM team_users WHERE email=${q(accounts[viewer])}`)
+    if (!row) throw new Error('unknown viewer ' + viewer)
+    infoCache.set(viewer, row)
+  }
+  return infoCache.get(viewer)
+}
+// 사용자가 열람할 수 있는 모든 업무(개인 업무는 소유자 본인, 팀 업무는 관리자 또는 같은 팀). 제품 SQL과 독립적으로 조직 규칙에서 계산한다.
+export function visibleWork(viewer) {
+  const v = viewerInfo(viewer)
+  const rows = sql(`SELECT w.id, w.personal_owner_id AS owner, w.team_id AS team FROM team_work w
+    WHERE w.personal_owner_id=${v.id} OR (w.personal_owner_id IS NULL AND (${v.isAdmin ? '1=1' : `w.team_id=${v.teamId ?? -1}`}))`)
+  return new Map(rows.map(r => [String(r.id), { owner: r.owner, team: r.team }]))
+}
+// 기대 업무 행(ID·상태). spec: workWhere 조건 + companies(복수 업체), range/field(due|overlap|start|completed), personal: exclude(기본)|own|only
+export function expectedWork(spec, viewer) {
+  const r = range(spec.range)
+  const field = spec.field ?? (r ? 'overlap' : null)
+  const period = !r ? [] : field === 'due' ? [`w.due_date BETWEEN '${r[0]}' AND '${r[1]}'`] : field === 'start' ? [`w.start_date BETWEEN '${r[0]}' AND '${r[1]}'`]
+    : field === 'completed' ? [`w.completed_date BETWEEN '${r[0]}' AND '${r[1]}'`] : [`w.start_date<='${r[1]}' AND w.due_date>='${r[0]}'`]
+  const companies = spec.companies?.length ? [`w.company IN (${spec.companies.map(q).join(',')})`] : []
+  const team = spec.personal === 'only' ? [] : [...workWhere(spec, viewer), ...companies, ...period]
+  const select = where => sql(`SELECT w.id, w.status FROM team_work w LEFT JOIN teams t ON t.id=w.team_id JOIN team_users u ON u.id=w.assignee_id WHERE ${where.join(' AND ')}`)
+  const rows = team.length ? select(team) : []
+  if (spec.personal === 'own' || spec.personal === 'only') {
+    const own = workWhere({ ...spec, team: undefined }, viewer).filter(c => c !== 'w.personal_owner_id IS NULL' && !c.startsWith('REPLACE(t.name'))
+    rows.push(...select([`w.personal_owner_id=${viewerInfo(viewer).id}`, ...own, ...companies, ...period]))
+  }
+  return rows.map(row => ({ id: String(row.id), status: stateOf[row.status] ?? row.status }))
+}

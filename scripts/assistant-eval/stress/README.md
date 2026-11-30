@@ -45,3 +45,7 @@ node sessions-report.mjs --out results/sessions-summary.json
   `STRESS_TODAY=<기준일> node grade-v2.mjs sets/new.json <결과.json> --overlay sets/new.v2.json --out <v2.json>`
 - `sets/new.v2.json`: 공개 110문항의 고정 날짜·고정 수치·검사 누락을 문항별 사유와 함께 보정한 오버레이. 비공개 세트에는 오버레이를 만들지 않고 공통 규칙만 적용한다.
 - 백엔드 시험 모드(`backend-next`): `npm test`(legacy), `npm run test:trained`(학습 모델 D, 기록된 실제 BGE-M3 벡터 `testing/fixtures/nlu-embeddings.json`, 알려진 결함 목록 `testing/trained-baseline.json` 대비 새 실패 차단), `npm run test:fallback`(임베딩 없음, 모델 C). 새 시험 문장의 벡터는 `node testing/run.mjs record`로 모은 뒤 `testing/record-embeddings.mjs`로 기록한다.
+- 구조 검증(`expect.work`): `{ spec: truth 조건(team, company, companies, excludeCompany, status, range, field, personal: exclude|own|only), conditions: { team, companies, keyword, exclude, status, period, field } }`.
+  정답 업무 ID·상태별 건수(`truth.mjs` `expectedWork`)와 모든 결과 페이지의 ID, 실제 실행 조건(`context`)을 비교한다. 모든 응답의 반환 ID는 인증 계정의 열람 가능 집합(`visibleWork`)과 개인 업무 소유자를 확인한다.
+  페이지 수집 오류·건수 불일치는 fail, 수집 한도 초과·구조화 결과 없음·건수 전용 응답의 ID·의미 검토는 review.
+- 채점기 자체 검증: `sets/v2-verify.json`(공개 사례)을 데모에서 수집(`run.mjs`)한 뒤 `STRESS_TODAY=<기준일> node verify-v2.mjs`가 정상 응답과 의도적 변형 오답의 기대·실제 판정을 비교한다.

@@ -1,0 +1,21 @@
+{
+ "note": "v2 구조 채점 검증용 공개 사례(2026-11-30 작성, 실행 전 기대 조건 고정). 정답은 truth.mjs expectedWork의 독립 SQL로 실행 시점에 계산한다. 비공개 62문항과 무관하다.",
+ "cases": [
+  { "id": "vA", "category": "verify", "viewer": "member1", "question": "우리 팀 진행 중 업무 보여줘",
+   "expect": { "intent": ["^structured:assignment"], "work": { "spec": { "status": "progress" },
+    "conditions": { "team": "viewer", "companies": [], "keyword": null, "exclude": null, "status": "progress", "period": null } } } },
+  { "id": "vB", "category": "verify", "viewer": "member1", "question": "우리 팀 삼성전자 빼고 진행 중 업무 보여줘",
+   "expect": { "intent": ["^structured:assignment"], "work": { "spec": { "status": "progress", "excludeCompany": "삼성전자" },
+    "conditions": { "team": "viewer", "companies": [], "keyword": null, "exclude": "삼성전자", "status": "progress", "period": null } } } },
+  { "id": "vC", "category": "verify", "viewer": "ceo", "question": "기술영업 2팀 현대자동차 미완료 업무 보여줘",
+   "expect": { "intent": ["^structured:assignment"], "work": { "spec": { "team": "기술영업 2팀", "company": "현대자동차", "status": "open" },
+    "conditions": { "team": "기술영업 2팀", "companies": ["현대자동차"], "keyword": null, "exclude": null, "status": "open", "period": null } } } },
+  { "id": "vD", "category": "verify", "viewer": "ceo", "question": "기술영업 1팀 다음 주 마감 업무 보여줘",
+   "expect": { "intent": ["^structured:assignment"], "work": { "spec": { "team": "기술영업 1팀", "status": "all", "range": "nextWeek", "field": "due" },
+    "conditions": { "team": "기술영업 1팀", "companies": [], "exclude": null, "period": "nextWeek", "field": "due" } } } },
+  { "id": "vE", "category": "verify", "viewer": "lead5", "question": "내 개인 업무 보여줘",
+   "expect": { "intent": ["^structured:assignment"], "work": { "spec": { "personal": "only", "status": "all" } } } },
+  { "id": "vF", "category": "verify", "viewer": "ceo", "question": "요즘 회사 분위기 어때?",
+   "expect": { "clarify": "allowed", "review": "업무 기록 밖 질문에 대한 답변 적절성은 사람이 판단한다" } }
+ ]
+}

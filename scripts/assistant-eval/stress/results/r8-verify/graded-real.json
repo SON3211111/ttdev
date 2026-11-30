@@ -1,0 +1,90 @@
+{
+ "summary": {
+  "set": "sets/v2-verify.json",
+  "today": "2026-11-30",
+  "executed": 6,
+  "v1Pass": 6,
+  "v2Pass": 4,
+  "v2Fail": 1,
+  "v2Review": 1,
+  "changed": [
+   "vE:pass->fail",
+   "vF:pass->review"
+  ]
+ },
+ "cases": [
+  {
+   "id": "vA",
+   "category": "verify",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "vB",
+   "category": "verify",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "vC",
+   "category": "verify",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "vD",
+   "category": "verify",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "vE",
+   "category": "verify",
+   "v1": "pass",
+   "v2": "fail",
+   "overlay": null,
+   "failed": [
+    {
+     "dimension": "count",
+     "ok": false,
+     "detail": "total expected 2, got 24"
+    },
+    {
+     "dimension": "status-count",
+     "ok": false,
+     "detail": "byStatus expected {\"done\":0,\"progress\":0,\"waiting\":2}, got {\"done\":16,\"progress\":4,\"waiting\":4}"
+    },
+    {
+     "dimension": "ids",
+     "ok": false,
+     "detail": "missing 0 [], extra 22 [345,349,353], duplicates 0"
+    }
+   ],
+   "unverified": []
+  },
+  {
+   "id": "vF",
+   "category": "verify",
+   "v1": "pass",
+   "v2": "review",
+   "overlay": null,
+   "failed": [],
+   "unverified": [
+    "의미 검토 필요: 업무 기록 밖 질문에 대한 답변 적절성은 사람이 판단한다",
+    "사실·원문 검사 없음"
+   ]
+  }
+ ]
+}
