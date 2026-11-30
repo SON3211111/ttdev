@@ -257,7 +257,7 @@ function grade(g, data, ui, seeded, { offset = 0, full = false } = {}) {
 const results = []
 const post = (url, body, cookie) => fetch(base + url, {method:'POST',headers:{'Content-Type':'application/json',Origin:base,...(cookie && {Cookie:cookie})},body:JSON.stringify(body),signal:AbortSignal.timeout(45000)})
 const equal = (left,right) => JSON.stringify(left) === JSON.stringify(right)
-const allPages = g => g.key === 'page-all'
+const allPages = g => g.key === 'page-all' || (suite === 'c02Title' && g.rows.length > 10)
 async function askOnPage(page, question) {
  await page.locator('#assistant-question').fill(question)
  const reply = page.waitForResponse(r=>r.url().endsWith('/api/team/assistant'),{timeout:45000})
