@@ -64,7 +64,8 @@ export function searchTarget(question, nlu, knownCompanies = [], excluded = null
     .flatMap(word => knownCompanies.filter(name => name && notExcluded(name) && squash(name).startsWith(word)))
   const resolved = gazetteer.length ? gazetteer : [...new Set(prefixed)]
   const company = resolved.length === 1 ? resolved[0] : gazetteer[0] ?? (resolved.length ? null : crfCompany) ?? null
-  const keyword = resolved.length ? null : clean(nlu.spans.find(s => s.label === 'keyword')?.text) ?? (company ? null : relatedTarget(question))
+  // 등록 업체명이 그대로 나오면 주제어(CRF keyword)는 기존대로 함께 쓴다("기아 납품 일정"). 접두어로 찾은 업체는 그 후보어가 곧 업체이므로 주제어로 다시 쓰지 않는다.
+  const keyword = prefixed.length ? null : clean(nlu.spans.find(s => s.label === 'keyword')?.text) ?? (company ? null : relatedTarget(question))
   const names = gazetteer.map(RegExp.escape).join('|')
   // 여러 등록 업체를 접속어·쉼표·띄어쓰기로 나란히 말하면 업체 목록 조건이다("삼성전자랑 KT", "삼성전자 현대차 둘 다").
   const coordinated = gazetteer.length > 1 && question.match(new RegExp(`(?<![a-z0-9])(?:${names})(?:(?:\\s*(?:이랑|랑|과|와|및|또는|,)\\s*|\\s+)(?:${names}))+(?![a-z0-9])`, 'iu'))?.[0]

@@ -459,7 +459,7 @@ async function assignedWork(db, user, filters, { urgent = false, assignees = fal
   }
   const resolvedName = entities.person?.name ?? name
   // 첫 줄은 실제 실행 조건(업체 목록·개인 기록·기한 초과 포함)을 그대로 밝힌다.
-  const subject = (filters.companies?.length ? `‘${filters.companies.join('·')}’ 관련 ` : keyword ? `‘${keyword}’ 관련 ` : '') + (filters.exclude ? `‘${filters.exclude}’ 제외 ` : '')
+  const subject = filters.companies?.length ? `‘${filters.companies.join('·')}’ 관련 ` : keyword ? `‘${keyword}’ 관련 ` : ''
   const stateText = status === 'overdue' && !range ? '현재 기한 초과' : `${filters.overdue && status !== 'overdue' ? '기한 초과 ' : ''}${workStatusLabel(status)}`
   const head = `${resolvedName ? resolvedName + '님의 ' : ''}${teamName ? teamName + ' ' : ''}${subject}${range ? periodLabel(period) + ' ' : ''}${filters.personal === 'only' ? '개인 ' : ''}${stateText} 업무 ${sources.length}건을 찾았습니다.`
   if (countOnly) return { kind: 'assignment', sources, criteria, context: filters, unavailable: false, answer: head, workList: true }
