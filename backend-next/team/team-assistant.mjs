@@ -18,13 +18,13 @@ import { createMeetingTools } from './assistant-meeting-tools.mjs'
 import { answerMeetingCount, answerMeetingList } from './assistant-meeting-count.mjs'
 import { filtersFromWorkPlan, independentWorkQuestion, isWorkCorrection, normalizeWorkText, pendingNotes, planWorkQuestion, workPlanFromFilters } from './assistant-work-plan.mjs'
 import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
-import { applyPlanEdits, planFields, planView, validatePlanEdits } from './assistant-plan-edit.mjs'
-import { briefing, delayRisk, generatedReport, monthRange, plannerSkill, weekRange, workload, workPlan } from './assistant-planner.mjs'
+import { applyPlanEdits, periodKeys, planFields, planView, validatePlanEdits } from './assistant-plan-edit.mjs'
+import { assignCandidates, briefing, delayRisk, generatedReport, meetingDigest, monthRange, plannerSkill, weekRange, weekSchedule, workload, workPlan } from './assistant-planner.mjs'
 import { analyzeText } from '../nlu/runtime/analyze.mjs'
 import { clarificationTurn, contentWord, describeStatus, stateLock, effectiveStatus, interpretation, mergeFollowup, nluEngine, overrideText, relatedTarget, removalOps, renumberTeam, resolveWorkScope, searchTarget, statusKeyOf, stripCorrection, thresholds, unexplainedWords, validateOverride, workFiltersFromFrame, workTitleModifier } from './assistant-frame.mjs'
 import { isClarificationAnswer, llmRoles, selectCandidate } from './assistant-llm-roles.mjs'
 import { accessDecision, mentionsPersonalRecord, personalWorkOwner } from './assistant-access.mjs'
-import { logTrace, mask, newTraceId, recordFeedback } from './assistant-nlu-log.mjs'
+import { logTrace, mask, newTraceId, recordFeedback, traceChain } from './assistant-nlu-log.mjs'
 import { nearestVerified } from './assistant-verified.mjs'
 import { enforceContract } from './assistant-contract.mjs'
 
@@ -1222,6 +1222,9 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   }
   // 두 엔진 모두 검증된 업무 Query Plan으로 실행한다(진단 헤더로 같은 실행 경로를 표시).
   timing.intent = [timing.intent, 'work_plan'].filter(Boolean).join(',')
+  // 같은 대상이 검색어(포함)와 제외에 함께 들어가면 질문에 명시된 제외를 따른다(포함 검색어를 뺀다).
+  const sameKey = value => String(value ?? '').normalize('NFKC').replace(/\s/gu, '').toLowerCase()
+  if (filters.keyword && filters.exclude && sameKey(filters.keyword) === sameKey(filters.exclude)) filters = { ...filters, keyword: null }
   // 이 Plan이 실행 기준이며 화면의 조건 칩과 직접 수정(applyPlanEdits)도 이 Plan을 쓴다.
   let plan
   try {
@@ -1231,6 +1234,19 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   } catch (error) {
     if (!(error instanceof QueryPlanError)) throw error
     return done(clarificationReply(rawQuestion, 'subject', '조회 조건을 확인하지 못했습니다. 팀·기간·업체 중 확인할 조건을 다시 알려주세요.'), 'clarify')
+  }
+  // 조건 출처: 사용자 확정(user) · AI 해석(ai) · 시스템 기본값(default) · 이전 대화 상속(inherited). 화면 칩에 표시한다.
+  const sources = conditionSources(plan, { context: followup ? context : null, confirmed, defaultStatus: frame.status === 'none' && !frame.overdue && !locked && !override?.status })
+  // 실행 전 확인(Plan 구조 기준): 제외 조건과 AI가 정한 상태가 함께 있거나, AI가 해석한 주요 조건이 3개 이상이면 먼저 확인한다.
+  // 상태를 질문의 명시 표현(규칙 잠금)이나 사용자가 정한 경우, 후속 질문·확인 응답은 확인하지 않는다.
+  // 기한 초과는 미완료를 뜻하므로 '기한 초과 + 미완료'는 조건 하나로 센다.
+  const impliedOpen = plan.filters.overdue && plan.filters.status === 'open'
+  // 의미가 뒤집히거나 빠질 수 있는 조건만 센다. 담당자·업체(DB 확인)와 기간(결정론 계산)은 넣지 않는다.
+  const aiConditions = ['status', 'overdue', 'exclude', 'keyword', 'personal'].filter(field => sources[field] === 'ai' && !(field === 'status' && impliedOpen))
+  const needsConfirm = !override && turn !== 'answer' && !followup && (((plan.filters.excludeKeywords?.length ?? 0) > 0 && sources.status === 'ai' && !locked) || aiConditions.length >= 3)
+  if (needsConfirm) {
+    return done({ kind: 'assignment', sources: [], unavailable: false, answer: '다음 조건으로 조회할까요? 조건이 다르면 아래 조회 조건에서 바꾼 뒤 실행해 주세요.',
+      choices: [{ text: '이 조건으로 조회', edit: [{ field: 'intent', op: 'set', value: plan.intent === 'priority' ? 'list' : plan.intent }] }] }, 'confirm', { filters, plan, sources, preconfirm: true })
   }
   if (/예정|계획|잡혀/u.test(normalized) && frame.status === 'none' && !frame.overdue) notes.push(pendingNotes['scheduled-status'])
   const result = await timing.measure('sql', () => assignedWork(db, user, filters, { urgent: frame.intent === 'priority', assignees: frame.intent === 'assignee', question: normalized, today, countOnly: countOnlyOf(frame), companyOnly: Boolean(target.source === 'dictionary' && !target.keyword && !freeText), freeText }))
@@ -1244,7 +1260,29 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   if (dropped.length && typeof result.answer === 'string' && !result.clarification) {
     result.answer = `‘${dropped.slice(0, 3).join('’, ‘')}’은(는) 조회 조건으로 확인하지 못해 적용하지 않았습니다.\n${result.answer}`
   }
-  return done(result, decision, { filters, unexplained, countOnly: countOnlyOf(frame), plan })
+  return done(result, decision, { filters, unexplained, countOnly: countOnlyOf(frame), plan, sources })
+}
+
+// 실행 Plan의 조건별 출처. 후속 질문에서 이전 조건과 같은 값은 상속, 사용자가 직접 정한 조건(칩 수정·선택지·확인 응답)은 user.
+function conditionSources(plan, { context = null, confirmed = [], defaultStatus = false } = {}) {
+  const f = plan.filters
+  let previous = null
+  try { previous = context ? workPlanFromFilters(context, { today: seoulToday() }).filters : null } catch { previous = null }
+  const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
+  const out = {}
+  const set = (field, has, prev, now) => { if (has) out[field] = confirmed.includes(field) ? 'user' : previous && same(prev, now) ? 'inherited' : 'ai' }
+  set('scope', true, previous && [previous.team], [f.team])
+  set('person', f.person, previous?.person, f.person)
+  set('company', f.companies?.length, previous?.companies, f.companies)
+  set('exclude', f.excludeKeywords?.length, previous?.excludeKeywords, f.excludeKeywords)
+  set('keyword', f.keyword, previous?.keyword, f.keyword)
+  set('status', true, previous?.status, f.status)
+  if (out.status === 'ai' && defaultStatus) out.status = 'default'
+  set('overdue', f.overdue, previous?.overdue, f.overdue)
+  set('period', f.period, previous?.period && [previous.period.start, previous.period.end, previous.period.field], f.period && [f.period.start, f.period.end, f.period.field])
+  set('personal', f.personal, previous?.personal, f.personal)
+  out.intent = confirmed.includes('intent') ? 'user' : 'ai'
+  return out
 }
 
 // 조건으로 쓰지 못한 말이 실제로 놓친 검색 조건일 수 있는지 본다.
@@ -1313,14 +1351,131 @@ async function editedPlanAnswer(db, user, input, question, cursor) {
   const filters = filtersFromWorkPlan(plan)
   const result = await timing.measure('sql', () => assignedWork(db, user, filters, { urgent: plan.intent === 'priority', question, today,
     countOnly: plan.intent === 'count', companyOnly: false, freeText: Boolean(filters.keyword) }))
-  const payload = { ...result, plan, conditions: planView(plan),
+  const changedFields = [...new Set(edits.map(e => e.field === 'dateField' ? 'period' : e.field))]
+  const parent = traceChain(input.origin, user)
+  const sources = { ...(parent?.sources ?? {}), ...Object.fromEntries(changedFields.map(field => [field, 'user'])) }
+  const payload = { ...result, plan, conditions: planView(plan, sources),
     interpretation: { traceId, modelVersion: 'plan-edit', decision: 'execute', items: [], unexplained: [], notes: ['바꾼 조건으로 다시 조회했습니다. 질문은 다시 해석하지 않았습니다.'], suggestions: [] } }
   const response = reply(payload, result.clarification ? 'clarify' : 'answered')
-  const changed = [...new Set(edits.map(e => e.field === 'dateField' ? 'period' : e.field))]
-  void logTrace({ traceId, origin: input.origin, ...(!cursor && { signal: 'plan-edit', plan, confirmed: changed, planFields: planFields(plan) }), engine: 'plan-edit',
+  void logTrace({ traceId, sources, origin: input.origin, ...(!cursor && { signal: 'plan-edit', plan, confirmed: changedFields, planFields: planFields(plan) }), engine: 'plan-edit',
     question: mask(question, [user.name]), frame: { edits: edits.map(e => `${e.field}:${e.op}`) }, decision: 'execute',
     timings: { total: Math.round(performance.now() - began) }, status: response.status }, user)
   if (!cursor) recordQuery(db, user, question, response, performance.now() - began)
+  return response
+}
+
+// ── AI 기능 직접 실행: 자연어 해석 없이 기능과 구조화된 조건으로 같은 실행기를 호출한다. ──
+// 권한: 범위 판단(accessDecision)과 각 실행기의 열람 조건(visibleTo·targetScope·resolveTeam)을 자연어 경로와 똑같이 쓴다.
+const runFeatures = {
+  stats: '업무 통계', compare: '기간 비교', report: '자동 보고서', briefing: '업무 브리핑', priority: '업무 우선순위',
+  workload: '업무량 분석', risk: '지연 위험', schedule: '스마트 일정', meetings: '회의 요약', assign: '업무 배정 참고',
+}
+const runScopes = ['self', 'my_team', 'team', 'company']
+const runStatuses = ['all', 'open', 'done', 'progress', 'waiting']
+const runGroups = ['none', 'team', 'person', 'status']
+function runParams(feature, raw) {
+  const p = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}
+  const pick = (key, values, fallback) => p[key] == null ? fallback : values.includes(p[key]) ? p[key] : validate(`params.${key}`)
+  const textOf = (key, max) => p[key] == null || p[key] === '' ? null : text(p[key], `params.${key}`, max)
+  const scope = pick('scope', runScopes, feature === 'priority' || feature === 'schedule' ? 'self' : 'my_team')
+  const team = scope === 'team' ? textOf('team', 60) ?? validate('params.team') : null
+  return {
+    scope, team,
+    period: pick('period', periodKeys, null), periodB: pick('periodB', periodKeys, null),
+    status: pick('status', runStatuses, feature === 'compare' ? 'done' : 'all'), groupBy: pick('groupBy', runGroups, 'none'),
+    metric: pick('metric', ['count', 'completionRate'], 'count'), unit: pick('unit', ['day', 'week', 'month'], 'week'),
+    kind: pick('kind', ['morning', 'evening'], 'morning'), horizon: pick('horizon', ['today', 'week'], 'today'), week: pick('week', ['this', 'next'], 'this'),
+    company: textOf('company', 80),
+  }
+}
+const runTarget = p => p.scope === 'self' ? { kind: 'self' } : p.scope === 'company' ? { kind: 'company' } : { kind: 'team', teamName: p.scope === 'team' ? p.team : '우리팀' }
+
+// 통계·비교의 업무 범위: 자연어 경로와 같은 prepareWork(팀 확인·권한)·workFilter(열람 조건)를 쓴다.
+async function runWorkScope(db, user, p, extra = {}) {
+  const filters = { ...defaultScope, team: p.scope === 'company' ? companyWorkScope : p.scope === 'my_team' ? '우리팀' : p.scope === 'team' ? p.team : null, ...extra }
+  if (p.scope === 'self') return { filters, entities: { person: { id: user.id, name: user.name } } }
+  return prepareWork(db, user, filters, '', false)
+}
+const statusCountSql = `COUNT(*) AS total, SUM(CASE WHEN v.workStatus='DONE' THEN 1 ELSE 0 END) AS done,
+  SUM(CASE WHEN v.workStatus='IN_PROGRESS' THEN 1 ELSE 0 END) AS progress, SUM(CASE WHEN v.workStatus='WAITING' THEN 1 ELSE 0 END) AS waiting`
+async function runStats(db, user, p, today) {
+  const rate = p.metric === 'completionRate'
+  const prepared = await runWorkScope(db, user, p, { period: p.period, status: rate ? 'all' : p.status, dateField: p.period ? (rate ? 'due' : 'overlap') : 'overlap' })
+  if (prepared.reply) return prepared.reply
+  const { sql, params, criteria } = workFilter(user, prepared.filters, today, { entities: prepared.entities, ...(rate && { ignoreStatus: true }) })
+  const label = { team: 'v.context', person: 'v.assigneeName', status: 'v.workStatus' }[p.groupBy]
+  const rows = await query(db, `SELECT ${label ? `${label} AS label,` : ''}${statusCountSql} FROM ${assistantSourceRows} v WHERE ${sql}${label ? ` GROUP BY ${label} ORDER BY total DESC, label` : ''}`, params)
+  if (!rows.every(r => validCount(r.total))) return inconsistentSql('stats', criteria)
+  const pctOf = r => r.total ? `${Math.round(r.done / r.total * 100)}% (${r.done}/${r.total}건)` : '대상 없음'
+  const describe = r => rate ? pctOf(r) : `${r.total}건 (완료 ${r.done ?? 0} · 진행 중 ${r.progress ?? 0} · 대기 ${r.waiting ?? 0})`
+  const statusName = { DONE: '완료', IN_PROGRESS: '진행 중', WAITING: '대기' }
+  const scopeText = criteria.slice(0, 1).join('') || '열람 가능한 업무'
+  const lines = label
+    ? [`${rate ? '완료율' : '업무 건수'} — ${{ team: '팀별', person: '담당자별', status: '상태별' }[p.groupBy]}`, ...rows.map(r => `· ${p.groupBy === 'status' ? statusName[r.label] ?? r.label : r.label ?? '-'}: ${describe(r)}`)]
+    : [`${rate ? '완료율' : '업무 건수'}: ${describe(rows[0] ?? { total: 0 })}`]
+  if (!rows.length || (rows.length === 1 && !rows[0].total)) lines.push('· 조건에 맞는 업무가 없습니다.')
+  return { kind: 'stats', sources: [], unavailable: false, answer: lines.join('\n'), context: prepared.filters,
+    criteria: [...criteria.filter(Boolean), rate ? '완료율 = 완료 / 전체(마감일 기준 기간)' : '건수는 열람 가능한 업무 기준'].filter((x, i, a) => a.indexOf(x) === i), _scope: scopeText }
+}
+async function runCompare(db, user, p, today) {
+  if (!p.period || !p.periodB || p.period === p.periodB) return { kind: 'clarification', sources: [], unavailable: false, answer: '비교할 두 기간을 서로 다르게 선택해 주세요.' }
+  const dateField = p.status === 'done' ? 'completed' : 'overlap'
+  const counts = []
+  for (const period of [p.period, p.periodB]) {
+    const prepared = await runWorkScope(db, user, p, { period, status: p.status, dateField })
+    if (prepared.reply) return prepared.reply
+    const { sql, params, criteria } = workFilter(user, prepared.filters, today, { entities: prepared.entities })
+    const [row] = await query(db, `SELECT COUNT(*) AS n FROM ${assistantSourceRows} v WHERE ${sql}`, params)
+    if (!validCount(row?.n)) return inconsistentSql('stats', criteria)
+    counts.push({ period, n: row.n, criteria })
+  }
+  const [a, b] = counts, diff = b.n - a.n
+  return { kind: 'stats', sources: [], unavailable: false,
+    answer: `${workStatusLabel(p.status)} 업무 비교(${dateFields[dateField]} 기준): ${periodLabel(a.period)} ${a.n}건 → ${periodLabel(b.period)} ${b.n}건, ${diff === 0 ? '변화 없음' : `${Math.abs(diff)}건 ${diff > 0 ? '증가' : '감소'}${a.n ? ` (${Math.round(Math.abs(diff) / a.n * 1000) / 10}%)` : ''}`}`,
+    criteria: [...new Set([...a.criteria.filter(c => !c.includes('(')), `${dateFields[dateField]} 기준`])] }
+}
+function reportRange(p, today) {
+  const anchor = p.period ? workPeriod(p.period, today)?.[0] ?? today : today
+  return p.unit === 'day' ? [anchor, anchor] : p.unit === 'month' ? monthRange(anchor) : weekRange(anchor)
+}
+
+export async function assistantRun(db, request, user) {
+  return enforceContract(await runRoute(db, request, user), issues => console.warn('assistant run contract', JSON.stringify(issues)))
+}
+
+async function runRoute(db, request, user) {
+  const began = performance.now()
+  const timing = diagnostics()
+  const today = seoulToday()
+  const input = await body(request, ['feature', 'params'])
+  if (!Object.hasOwn(runFeatures, input.feature)) validate('feature')
+  const feature = input.feature
+  const p = runParams(feature, input.params)
+  // 소속 팀이 없는 계정의 '우리 팀'은 회사 관리자면 회사 전체, 아니면 본인 업무로 본다(조건 칩·결과의 범위 표시로 드러난다).
+  if (p.scope === 'my_team' && !user.teamId) p.scope = canViewAll(user) ? 'company' : 'self'
+  // 범위 판단은 자연어 경로와 같은 accessDecision(회사 전체 = 관리자). 세부 열람 조건은 각 실행기가 다시 적용한다.
+  const access = accessDecision(user, { scope: p.scope === 'company' ? 'company' : null })
+  const run = async () => {
+    if (access.decision === 'deny') return { kind: 'assignment', answer: access.answer, sources: [], unavailable: false }
+    const target = runTarget(p)
+    if (feature === 'stats') return runStats(db, user, p, today)
+    if (feature === 'compare') return runCompare(db, user, p, today)
+    if (feature === 'report') return generatedReport(db, user, { period: p.unit, range: reportRange(p, today), target, today })
+    if (feature === 'briefing') return briefing(db, user, { kind: p.kind, today })
+    if (feature === 'priority') return workPlan(db, user, { horizon: p.horizon, today })
+    if (feature === 'workload') return workload(db, user, { target: target.kind === 'self' ? { kind: 'team', teamName: '우리팀' } : target, today })
+    if (feature === 'risk') return delayRisk(db, user, { target, today })
+    if (feature === 'schedule') return weekSchedule(db, user, { target, week: p.week, today })
+    if (feature === 'meetings') return meetingDigest(db, user, { target: target.kind === 'self' ? { kind: 'team', teamName: '우리팀' } : target, range: p.period ? workPeriod(p.period, today) : null, today })
+    return assignCandidates(db, user, { target: target.kind === 'self' ? { kind: 'team', teamName: '우리팀' } : target, company: p.company, today })
+  }
+  const { _scope, ...result } = await timing.measure('sql', run)
+  // 직접 실행은 사용자가 고른 기능·조건이 실행 기준이다. 화면은 같은 조건으로 다시 실행하거나 바꿀 수 있다.
+  const payload = { ...result, run: { feature, title: runFeatures[feature], params: p } }
+  delete payload.clarification
+  const response = timing.finish(Response.json(payload), 'structured', result.kind === 'clarification' ? 'clarify' : access.decision === 'deny' ? 'permission' : 'answered')
+  response.headers.set('X-Assistant-Engine', 'direct')
+  recordQuery(db, user, `[기능] ${runFeatures[feature]}`, response, performance.now() - began)
   return response
 }
 
@@ -1360,7 +1515,7 @@ async function assistantRoute(db, request, user) {
     const timing = diagnostics()
     const routed = await trainedAnswer(db, request, user, input, question, clarification, timing)
     if (routed) {
-      const { traceId, nlu, frame, decision, result, llm = [], notes = [], filters = null, unexplained = [], countOnly = false, outcome = null, plan = null, suggestions = [], signal = null, confirmed = [] } = routed
+      const { traceId, nlu, frame, decision, result, llm = [], notes = [], filters = null, unexplained = [], countOnly = false, outcome = null, plan = null, suggestions = [], signal = null, confirmed = [], sources = {}, preconfirm = false } = routed
       if (result.clarification && clarification && result.clarification.field === clarification.field) {
         delete result.clarification
         result.kind = 'help'
@@ -1369,8 +1524,8 @@ async function assistantRoute(db, request, user) {
       // 실행 Plan이 있으면 조건은 Plan의 조건 칩으로 보여주고, 해석 칩에는 대상·요청(다시 해석이 필요한 항목)만 둔다.
       const view = interpretation(frame, nlu, plan ? null : filters, seoulToday(), { unexplained, decision, notes, suggestions })
       const decorated = { ...result, interpretation: { traceId, modelVersion: nlu.modelVersion, ...view },
-        ...(plan && !result.clarification && { plan, conditions: planView(plan) }),
-        ...(decision === 'confirm' && result.answer && { answer: '다음과 같이 이해하고 조회했습니다. 다르면 아래 해석에서 바꿔 주세요.\n' + result.answer }) }
+        ...(plan && !result.clarification && { plan, conditions: planView(plan, sources) }),
+        ...(decision === 'confirm' && !preconfirm && result.answer && { answer: '다음과 같이 이해하고 조회했습니다. 다르면 아래 해석에서 바꿔 주세요.\n' + result.answer }) }
       // 모드·결과 헤더는 기존 계약(structured/chat/help, answered/clarify)을 유지하고, 신규 판정은 별도 헤더로 보낸다.
       const mode = frame.domain === 'chat' ? (frame.intent === 'help' ? 'help' : 'chat') : decision === 'clarify' ? 'context' : 'structured'
       const response = timing.finish(decorated.workList ? workPage(decorated, input.workCursor, countOnly)
@@ -1378,7 +1533,7 @@ async function assistantRoute(db, request, user) {
       response.headers.set('X-Assistant-Engine', `trained;${nlu.modelVersion}`)
       response.headers.set('X-Assistant-Decision', decision)
       // 처음 질문과의 연결(확정 후보의 짝)은 사용자 확정 행동이 있을 때만 이어 간다. 조건만 더한 후속 질문은 새 기준이 된다.
-      void logTrace({ traceId, origin: signal ? input.origin : null, ...(plan && !cursor && signal && { signal, plan, confirmed, planFields: planFields(plan) }), engine, modelVersion: nlu.modelVersion, embed: nlu.embedStatus, question: mask(question, [user.name, ...nlu.spans.filter(s => s.label === 'person').map(s => s.text)]),
+      void logTrace({ traceId, sources, origin: signal ? input.origin : null, ...(plan && !cursor && signal && { signal, plan, confirmed, planFields: planFields(plan) }), engine, modelVersion: nlu.modelVersion, embed: nlu.embedStatus, question: mask(question, [user.name, ...nlu.spans.filter(s => s.label === 'person').map(s => s.text)]),
         frame: { ...frame, target: frame.target ? '<target>' : null }, heads: Object.fromEntries(Object.entries(nlu.heads).map(([k, v]) => [k, [v.label, +v.p.toFixed(3)]])),
         decision, verified: frame.verified ?? null, llm, unexplained: unexplained.length, timings: { ...nlu.timings, total: Math.round(performance.now() - began) },
         status: response.status, sources: (await response.clone().json().catch(() => ({}))).workSummary?.total ?? null }, user)

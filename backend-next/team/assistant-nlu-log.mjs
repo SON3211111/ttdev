@@ -34,10 +34,10 @@ export async function logTrace(entry, user) {
   const parent = traceChain(entry.origin, user)
   recent.set(entry.traceId, { user: user.id, question: entry.question, frame: entry.frame, at: Date.now(),
     root: parent?.root ?? entry.traceId, rootQuestion: parent?.rootQuestion ?? entry.question,
-    confirmed: [...new Set([...(parent?.confirmed ?? []), ...(entry.confirmed ?? [])])] })
+    confirmed: [...new Set([...(parent?.confirmed ?? []), ...(entry.confirmed ?? [])])], sources: entry.sources ?? parent?.sources ?? {} })
   if (recent.size > 500) recent.delete(recent.keys().next().value)
   if (!logEnabled()) return
-  const { plan, ...rest } = entry
+  const { plan, sources, ...rest } = entry
   const line = JSON.stringify({ ...rest, user: userHash(user.id), ts: new Date().toISOString() }) + '\n'
   const chain = recent.get(entry.traceId)
   // 확정 후보: 사용자 행동(조건 칩 수정, 선택지·확인 질문 응답, '아니 ~' 정정)으로 실행 조건이 정해진 경우만 남긴다.

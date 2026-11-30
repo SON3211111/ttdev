@@ -196,3 +196,71 @@ export function plannerSkill(domain, intent, question) {
   if (/위험|리스크|늦어질|지연될|못\s*끝낼/u.test(question)) return 'risk'
   return null
 }
+
+// ── 6. 스마트 일정(최소 기능): 이번 주·다음 주 일자별 마감·시작 배치와 몰림 경고. 일정 데이터(회의 시각·가용 시간)가 없어 시간대 배치는 하지 않는다. ──
+export async function weekSchedule(db, user, { target = { kind: 'self' }, week = 'this', today }) {
+  const scope = await targetScope(db, user, target)
+  if (scope.issue) return { kind: 'clarification', unavailable: false, sources: [], answer: scope.issue }
+  const [from, to] = weekRange(week === 'next' ? shiftDay(today, 7) : today)
+  const items = await rows(db, user, scope, `w.status<>'DONE' AND ((w.due_date BETWEEN @from AND @to) OR (w.start_date BETWEEN @from AND @to))`, { from, to }, 'w.due_date, w.start_date, w.id')
+  const carried = week === 'this' ? await rows(db, user, scope, `w.status<>'DONE' AND w.due_date<@today`, { today }) : []
+  const names = ['월', '화', '수', '목', '금', '토', '일']
+  const lines = [`${scope.label} ${week === 'next' ? '다음 주' : '이번 주'} 업무 일정 (${from} ~ ${to}, 미완료 기준)`]
+  for (let i = 0; i < 7; i++) {
+    const day = shiftDay(from, i)
+    const due = items.filter(r => r.dueDate === day), start = items.filter(r => r.startDate === day && r.dueDate !== day)
+    if (!due.length && !start.length) continue
+    lines.push(`· ${md(day)}(${names[i]})${day === today ? ' 오늘' : ''}: 마감 ${due.length}건${start.length ? ` · 시작 ${start.length}건` : ''}${due.length >= 3 ? ' ⚠ 마감 몰림' : ''}`,
+      ...due.slice(0, 3).map(r => `   - ${r.title} (${statusKo[r.status]}, ${r.assignee ?? '-'})`))
+  }
+  if (lines.length === 1) lines.push('· 이 기간에 마감·시작하는 미완료 업무가 없습니다.')
+  if (carried.length) lines.push(`■ 이전에 기한이 지난 미완료 ${carried.length}건이 이번 주로 넘어와 있습니다(가장 오래된 것 ${days(carried[0].dueDate, today)}일 지남).`)
+  const crunch = [...new Set(items.map(r => r.dueDate))].filter(d => items.filter(r => r.dueDate === d).length >= 3)
+  if (crunch.length) lines.push(`■ 제안(일정 변경 아님): ${crunch.map(md).join(', ')} 마감이 몰려 있습니다. 대기 상태인 업무를 먼저 착수하거나 마감 조정을 검토하세요.`)
+  lines.push('※ 회의 시각·개인 가용 시간 데이터가 없어 시간대 배치와 일정 충돌 검사는 하지 않습니다. 실제 일정은 바꾸지 않습니다.')
+  return { kind: 'assignment', unavailable: false, answer: lines.join('\n'), sources: uniq([...carried.slice(0, 2), ...items.slice(0, 6)]).map(r => src(r)),
+    criteria: [scope.label, `${from} ~ ${to}`, '미완료 업무의 마감일·시작일 기준'] }
+}
+
+// ── 7. 회의 요약(최소 기능): 승인된 회의록의 안건·결정·후속 조치를 원문 그대로 모은다(생성형 요약 아님). ──
+export async function meetingDigest(db, user, { target = { kind: 'team' }, range, today }) {
+  const scope = target.kind === 'company' || target.kind === 'visible' ? await targetScope(db, user, target) : await targetScope(db, user, { kind: 'team', teamName: target.teamName })
+  if (scope.issue) return { kind: 'clarification', unavailable: false, sources: [], answer: scope.issue }
+  const [from, to] = range ?? weekRange(today)
+  const list = await query(db, `SELECT TOP 20 CONVERT(char(10),m.meeting_date,23) AS day, m.kind, m.team_id AS team, t.name AS teamName, m.agenda, m.decisions, m.followups
+    FROM team_meetings m JOIN teams t ON t.id=m.team_id WHERE m.approval_status='APPROVED' AND m.meeting_date BETWEEN @from AND @to
+      AND (@allTeams=1 OR m.team_id=@team) ${scope.teamId ? 'AND m.team_id=@scopeTeam' : ''} ORDER BY m.meeting_date DESC, t.name`, { ...scopeParams(user), ...scope.params, from, to })
+  const cut = text => (text ?? '').trim().replace(/\s+/gu, ' ').slice(0, 140)
+  const lines = [`${scope.label} 회의 요약 (${from} ~ ${to}, 승인된 회의록 ${list.length}건)`]
+  for (const m of list.slice(0, 8)) {
+    lines.push(`■ ${m.day} ${m.teamName} ${m.kind === 'weekly' ? '주간' : '일일'}회의`)
+    if (cut(m.decisions)) lines.push(`· 결정: “${cut(m.decisions)}”`)
+    if (cut(m.followups)) lines.push(`· 후속 조치: “${cut(m.followups)}”`)
+    if (!cut(m.decisions) && !cut(m.followups) && cut(m.agenda)) lines.push(`· 안건: “${cut(m.agenda)}”`)
+  }
+  if (!list.length) lines.push('· 이 기간에 승인된 회의록이 없습니다(초안·결재 대기 회의록은 포함하지 않음).')
+  if (list.length > 8) lines.push(`· 외 ${list.length - 8}건은 원문에서 확인하세요.`)
+  lines.push('※ 원문 문장을 그대로 인용했습니다(AI 생성 요약 아님).')
+  return { kind: 'meeting', unavailable: false, answer: lines.join('\n'),
+    sources: list.slice(0, 8).map(m => ({ route: `team-reports?kind=${m.kind}&date=${m.day}&team=${m.team}`, title: `${m.day} ${m.kind === 'weekly' ? '주간' : '일일'}회의`, context: m.teamName, date: m.day, excerpt: cut(m.decisions || m.agenda) })),
+    criteria: [scope.label, `${from} ~ ${to}`, '승인된 회의록만'] }
+}
+
+// ── 8. 업무 배정 참고(최소 기능): 후보만 보여주고 결정은 사용자. 점수·순위는 만들지 않고 객관 지표를 그대로 보여준다. ──
+export async function assignCandidates(db, user, { target = { kind: 'team' }, company = null, today }) {
+  const scope = await targetScope(db, user, target)
+  if (scope.issue) return { kind: 'clarification', unavailable: false, sources: [], answer: scope.issue }
+  if (!scope.teamId) return { kind: 'clarification', unavailable: false, sources: [], answer: '배정 참고는 팀 단위로만 볼 수 있습니다. 팀을 선택해 주세요.' }
+  const soon = shiftDay(today, 7)
+  const people = await query(db, `SELECT u.id, u.name,
+      SUM(CASE WHEN w.status<>'DONE' THEN 1 ELSE 0 END) AS [open], SUM(CASE WHEN w.status<>'DONE' AND w.due_date<@today THEN 1 ELSE 0 END) AS overdue,
+      SUM(CASE WHEN w.status<>'DONE' AND w.due_date BETWEEN @today AND @soon THEN 1 ELSE 0 END) AS soon,
+      SUM(CASE WHEN @company IS NOT NULL AND REPLACE(w.company,N' ',N'')=REPLACE(@company,N' ',N'') THEN 1 ELSE 0 END) AS sameCompany
+    FROM team_users u LEFT JOIN team_work w ON w.assignee_id=u.id AND w.personal_owner_id IS NULL AND w.team_id=@scopeTeam
+    WHERE u.team_id=@scopeTeam AND u.is_active=1 GROUP BY u.id, u.name ORDER BY [open], overdue, u.name`, { ...scope.params, today, soon, company })
+  if (!people.length) return { kind: 'stats', unavailable: false, sources: [], answer: `${scope.label}에 배정할 수 있는 구성원을 찾지 못했습니다.` }
+  const lines = [`${scope.label} 배정 참고${company ? ` (업체: ${company})` : ''} — 후보별 현재 업무 현황(추천 순위 아님)`,
+    ...people.map(p => `· ${p.name}: 미완료 ${p.open}건 · 기한 초과 ${p.overdue}건 · 7일 내 마감 ${p.soon}건${company ? ` · ${company} 업무 이력 ${p.sameCompany}건` : ''}`),
+    '※ 업무량은 건수 기준입니다. 역량·가용 시간·업무 난이도 데이터가 없어 적합성은 판단하지 않습니다. 최종 배정은 직접 결정하세요.']
+  return { kind: 'stats', unavailable: false, answer: lines.join('\n'), sources: [], criteria: [scope.label, '팀 업무 기준(개인 업무 제외)', '건수 지표만 표시'] }
+}

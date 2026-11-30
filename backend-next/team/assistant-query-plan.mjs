@@ -152,6 +152,9 @@ export function validateQueryPlan(input) {
   if (domain === 'chat' && scope !== 'authorized') fail('scope', 'chat uses authorized scope')
   const key = value => value.normalize('NFKC').replace(/\s/gu, '').toLowerCase()
   if (filters.company && filters.excludeCompanies.some(v => key(v) === key(filters.company))) fail('filters.excludeCompanies', 'contradicts company')
+  // 같은 대상을 검색어(포함)와 제외로 동시에 지정할 수 없다.
+  if (filters.keyword && (filters.excludeKeywords ?? []).some(v => key(v) === key(filters.keyword))) fail('filters.excludeKeywords', 'contradicts keyword')
+  if (filters.companies?.length && (filters.excludeKeywords ?? []).some(v => filters.companies.some(c => key(c) === key(v)))) fail('filters.excludeKeywords', 'contradicts companies')
   if (filters.role && filters.excludeRoles.includes(filters.role)) fail('filters.excludeRoles', 'contradicts role')
   const groupBy = choice(input.groupBy, groups[domain] ?? [], 'groupBy', true)
   let sort = null

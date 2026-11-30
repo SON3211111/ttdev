@@ -76,7 +76,7 @@ export function applyPlanEdits(input, edits, today) {
 const statusLabel = status => typeof status === 'object' && status ? describeStatus(statusKeyOf(status.include) ?? 'all') : describeStatus(status ?? 'open')
 
 // 화면의 조건 칩. 화면은 이 목록을 그대로 그리고, 바꾼 값은 edit 형식으로 다시 보낸다.
-export function planView(plan) {
+export function planView(plan, sources = {}) {
   const f = plan.filters
   const items = []
   items.push({ field: 'intent', label: '요청', text: intentText[plan.intent] ?? plan.intent, value: plan.intent,
@@ -107,6 +107,8 @@ export function planView(plan) {
     !f.overdue && { field: 'overdue', label: '기한 초과만', value: 'true' },
     f.personal !== 'only' && { field: 'personal', label: '개인 업무만', value: 'only' },
   ].filter(Boolean)
+  // 조건 출처(user·ai·default·inherited). 날짜 기준은 기간과 같은 출처, 업체 칩은 업체 조건의 출처.
+  for (const item of items) item.source = sources[item.field === 'dateField' ? 'period' : item.field] ?? 'ai'
   return { items, addable }
 }
 

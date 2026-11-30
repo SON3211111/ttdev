@@ -57,3 +57,20 @@ test('조건 칩은 실행 Plan의 조건을 모두 보여주고, 확정 후보�
   assert.ok(!addable.some(a => a.field === 'exclude' || a.field === 'personal'))
   assert.deepEqual(planFields(plan), ['intent', 'scope', 'exclude', 'status', 'period', 'personal'])
 })
+
+test('같은 대상을 검색어와 제외로 동시에 지정한 Plan은 실행 전에 거부한다', () => {
+  const withKeyword = edit({ field: 'keyword', op: 'set', value: '삼성전자' })
+  assert.throws(() => applyPlanEdits(withKeyword, validatePlanEdits([{ field: 'exclude', op: 'add', value: '삼성 전자' }]), today), QueryPlanError)
+  const withCompany = edit({ field: 'company', op: 'add', value: 'KT' })
+  assert.throws(() => applyPlanEdits(withCompany, validatePlanEdits([{ field: 'exclude', op: 'add', value: 'kt' }]), today), QueryPlanError)
+})
+
+test('조건 칩에 출처(사용자 확정·AI 해석·기본값·이전 대화)를 붙인다', () => {
+  const { items } = planView(base, { status: 'default', period: 'inherited', scope: 'user' })
+  const source = field => items.find(i => i.field === field).source
+  assert.equal(source('status'), 'default')
+  assert.equal(source('period'), 'inherited')
+  assert.equal(source('dateField'), 'inherited')
+  assert.equal(source('scope'), 'user')
+  assert.equal(source('intent'), 'ai')
+})
