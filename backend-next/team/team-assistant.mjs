@@ -1075,13 +1075,15 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   frame.target = override && 'keyword' in override ? override.keyword : forcedTarget ?? (wantsTarget || target.source === 'dictionary' || target.keyword ? targetText : null)
   const unexplained = unexplainedWords(normalized, nlu, conditions, target)
   if (!followup && !forcedTarget && !(override && 'keyword' in override)) {
-    const candidate = workTitleModifier(normalized, [...unexplained, ...(target.keyword?.split(/\s+/u) ?? [])])
+    const candidate = workTitleModifier(normalized, [...unexplained, ...(target.keyword?.split(/\s+/u) ?? [])], conditions.words.map(contentWord).filter(Boolean))
     if (candidate && candidate !== target.keyword && (!target.keyword || candidate.includes(target.keyword))) {
       const [match] = await query(db, `SELECT TOP (1) 1 AS matched FROM ${assistantSourceRows} v
         WHERE ${visibleTo} AND v.workId IS NOT NULL AND CHARINDEX(@candidate,v.title)>0`, { ...viewerScope(user), candidate })
       if (match) {
         target.keyword = candidate
         frame.target = [target.company, candidate].filter(Boolean).join(' ')
+      } else if (!frame.target) {
+        return done(clarificationReply(rawQuestion, 'subject', '열람 가능한 제목에서 검색 대상을 확인하지 못했습니다. 업무 제목이나 검색 주제를 확인해 주세요.'), 'clarify')
       }
     }
   }
