@@ -50,7 +50,9 @@ export function searchTarget(question, nlu, knownCompanies = [], excluded = null
   const squash = s => s.toLowerCase().replace(/\s+/gu, '')
   // "삼성전자 빼고"의 업체는 제외 조건이므로 검색 대상이 아니다.
   const notExcluded = name => !excluded || !(squash(excluded).includes(squash(name)) || squash(name).includes(squash(excluded)))
-  const gazetteer = knownCompanies.filter(name => name && name.length >= 2 && lower.includes(squash(name)) && notExcluded(name))
+  const folded = question.toLowerCase()
+  const gazetteer = knownCompanies.filter(name => name && name.length >= 2 && notExcluded(name) &&
+    (/^[a-z0-9]+$/iu.test(name) ? new RegExp(`(?<![a-z0-9])${squash(name)}(?![a-z0-9])`, 'u').test(folded) : lower.includes(squash(name))))
     .sort((a, b) => b.length - a.length)
   const clean = text => text ? stripParticles(text.replace(/\s*(?:관련|쪽|건)$/u, '')) || null : null
   const crfCompany = clean(nlu.spans.find(s => s.label === 'company' && notExcluded(s.text))?.text)

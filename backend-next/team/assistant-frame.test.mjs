@@ -74,6 +74,8 @@ test('확인 질문의 답은 대기 항목을 채워야 하고, 무관한 짧�
 })
 
 test('검색 대상: DB 사전 업체가 우선, 남은 문자열은 검색어가 되지 않는다', () => {
+  assert.equal(searchTarget('SKT 업무', nlu(), ['KT']).company, null)
+  assert.equal(searchTarget('KT와 관련된 업무', nlu(), ['KT']).company, 'KT')
   const t = searchTarget('삼성전자 쪽 일 어떻게 돌아가고 있어?', nlu({}, []), ['삼성전자', 'LG화학'])
   assert.equal(t.company, '삼성전자'); assert.equal(t.source, 'dictionary')
   const none = searchTarget('남은 일 몇 개야', nlu({}, []), ['삼성전자'])

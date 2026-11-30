@@ -47,6 +47,11 @@ const a03 = [
  ...new Map([...a01, ...a02].map(row => [row[0], row])).values(),
 ]
 const [suite, mode] = process.argv.slice(2)
+const c03 = [
+ ['t07','우리 팀에서 이번 달에 완료한 업무 중 SKT와 관련된 건 몇 개야?','DONE','month',5,'developmentMember','SK텔레콤'],
+ ['t07-alias','우리 팀에서 skt 관련 대기 업무 보여줘','WAITING',null,5,'developmentMember','SK텔레콤'],
+ ['t07-kt','우리 팀에서 KT 관련 진행 중 업무 보여줘','IN_PROGRESS',null,5,'developmentMember','KT'],
+]
 const a03Passive = [
  ['t06','우리 팀에서 KT와 관련된 업무 중 아직 완료되지 않은 것들을 보여줘.','open',null,5,'developmentMember','KT'],
  ['t06-variation','우리 팀에서 KT 업무 중 아직 완료되지 못한 건들을 보여줘.','open',null,5,'developmentMember','KT'],
@@ -131,7 +136,7 @@ const userRegression = [
  ...g01, ...d01,
  ['fresh-count','이번 달에 아직 마무리 못 한 일이 몇 건이야?','open','month',null,'ceo',null,null,'솔루션개발2팀 이번 달 미완료 업무 조회',null,'correction'],
 ]
-const cases = { a01, a02, a03, a03Passive, a04, b01, c01, c02, c02Search, c02Title, d01, e01, f01, g01, user15, userRegression }[suite]
+const cases = { a01, a02, a03, a03Passive, a04, b01, c01, c02, c02Search, c02Title, c03, d01, e01, f01, g01, user15, userRegression }[suite]
 if (!cases || !['db','api','browser'].includes(mode)) throw Error('Usage: node work-status.mjs <suite> <db|api|browser>')
 const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Seoul'}).format(new Date())
 const midnight = new Date(today + 'T00:00:00Z')
@@ -204,7 +209,7 @@ function grade(g, data, ui, seeded, { offset = 0, full = false } = {}) {
    if (!correct || data.sources?.length) issues.push('의도·집계·목록')
    return { key:g.key,count:data.sources?.length,reportedCount:data.workSummary?.total,issues }
  }
- const countOnly = /몇\s*건/u.test(g.question)
+ const countOnly = /몇\s*(?:건|개)/u.test(g.question)
  const visible = countOnly ? [] : full ? expected : expected.slice(offset, offset + 10)
  const summary = data.workSummary
  if (g.key !== 'deny') {
