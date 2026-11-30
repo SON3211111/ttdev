@@ -229,7 +229,7 @@ export function clarificationTurn(question, nlu, clarification, conditions) {
 }
 
 // 해석 칩. alternatives는 결과가 바뀌는 다른 해석 후보(모델 상위 후보).
-export function interpretation(frame, nlu, filters, today, { unexplained = [], decision, notes = [] } = {}) {
+export function interpretation(frame, nlu, filters, today, { unexplained = [], decision, notes = [], suggestions = [] } = {}) {
   const h = nlu.heads
   const items = [{ field: 'domain', label: '대상', value: frame.domain, text: domainText[frame.domain] ?? frame.domain, p: h.domain.p,
     alternatives: h.domain.alternatives.filter(a => a.p >= 0.08).map(a => ({ value: a.label, text: domainText[a.label] ?? a.label })) }]
@@ -254,7 +254,15 @@ export function interpretation(frame, nlu, filters, today, { unexplained = [], d
       if (filters.keyword) items.push({ field: 'keyword', label: '검색 대상', value: filters.keyword, text: filters.keyword, alternatives: [{ value: null, text: '검색 대상 없이' }] })
     }
   }
-  return { decision, items, unexplained, notes }
+  return { decision, items, unexplained, notes, suggestions }
+}
+
+// 검증된 유사 질문의 해석을 선택지로 보여줄 때의 설명(자동으로 적용하지 않는다).
+export function overrideText(override, intent = 'list') {
+  return Object.entries(override).map(([field, value]) => field === 'domain' ? domainText[value] : field === 'intent' ? intentText[value]
+    : field === 'status' ? statusText[effectiveStatus(value, intent, 0)] : field === 'overdue' ? (value ? '기한 초과만' : '기한 조건 없이')
+      : field === 'scope' ? scopeText[value] ?? '범위 지정 없음' : field === 'date_field' ? ({ due: '마감일 기준', start: '시작일 기준' }[value] ?? '업무 기간 기준') : null)
+    .filter(Boolean).join(' · ')
 }
 
 export const describeStatus = s => statusText[s] ?? s

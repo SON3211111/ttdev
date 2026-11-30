@@ -23,16 +23,34 @@ const recent = new Map()
 let writes = Promise.resolve()
 export function newTraceId() { return randomUUID() }
 
+// 같은 사용자의 직전 답변(trace)을 이어 받은 요청이면 처음 질문(root)과 사용자가 확정한 조건을 이어 간다.
+export function traceChain(origin, user) {
+  const parent = typeof origin === 'string' ? recent.get(origin) : null
+  return parent && parent.user === user.id ? parent : null
+}
+
 export async function logTrace(entry, user) {
   if (!entry?.traceId) return
-  recent.set(entry.traceId, { user: user.id, question: entry.question, frame: entry.frame, at: Date.now() })
+  const parent = traceChain(entry.origin, user)
+  recent.set(entry.traceId, { user: user.id, question: entry.question, frame: entry.frame, at: Date.now(),
+    root: parent?.root ?? entry.traceId, rootQuestion: parent?.rootQuestion ?? entry.question,
+    confirmed: [...new Set([...(parent?.confirmed ?? []), ...(entry.confirmed ?? [])])] })
   if (recent.size > 500) recent.delete(recent.keys().next().value)
   if (!logEnabled()) return
-  const line = JSON.stringify({ ...entry, user: userHash(user.id), ts: new Date().toISOString() }) + '\n'
+  const { plan, ...rest } = entry
+  const line = JSON.stringify({ ...rest, user: userHash(user.id), ts: new Date().toISOString() }) + '\n'
+  const chain = recent.get(entry.traceId)
+  // 확정 후보: 사용자 행동(조건 칩 수정, 선택지·확인 질문 응답, '아니 ~' 정정)으로 실행 조건이 정해진 경우만 남긴다.
+  // 처음 질문과 최종 Plan의 짝, 사용자가 직접 정한 조건(confirmed)과 시스템 추론 조건(inferred)을 구분한다. 검수 전에는 어디에도 쓰지 않는다.
+  const candidate = entry.signal && plan ? JSON.stringify({ id: entry.traceId, root: chain.root, question: chain.rootQuestion, signal: entry.signal,
+    plan: { ...plan, filters: { ...plan.filters, person: plan.filters.person ? '<person>' : null } },
+    confirmed: chain.confirmed, inferred: (entry.planFields ?? []).filter(field => !chain.confirmed.includes(field)),
+    user: userHash(user.id), status: 'pending', ts: new Date().toISOString() }) + '\n' : null
   // 동시 요청의 기록이 한 줄 안에서 섞이지 않도록 프로세스 안에서 순서대로 쓴다.
   writes = writes.then(async () => {
     await mkdir(dir(), { recursive: true })
     await appendFile(dir() + `trace-${day()}.jsonl`, line)
+    if (candidate) await appendFile(dir() + `confirmed-${day()}.jsonl`, candidate)
   }).catch(() => { /* 진단 로그 실패가 응답에 영향을 주지 않는다 */ })
   return writes
 }
