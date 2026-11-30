@@ -11,7 +11,8 @@ export const statuses = { waiting: '대기', progress: '진행 중', done: '완�
 export const workStatusLabel = status => typeof status === 'object'
   ? workStatusMembers(status).map(state => statuses[state]).join('·') : statuses[status]
 export const dateFields = { due: '마감일', start: '시작일', overlap: '업무 기간', completed: '완료일' }
-export const defaultScope = { name: null, team: null, keyword: null, exclude: null, period: null, status: 'open', dateField: 'overlap' }
+// overdue: 기한 초과 조건(마감일 < 오늘, 미완료). 업무 상태(status)와 독립적으로 함께 적용한다.
+export const defaultScope = { name: null, team: null, keyword: null, exclude: null, period: null, status: 'open', dateField: 'overlap', overdue: false }
 export const companyWorkScope = '회사 전체'
 const isoDate = /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/u
 const isoMonth = /^\d{4}-(?:0[1-9]|1[0-2])$/u
@@ -104,6 +105,7 @@ export function validateWorkContext(value) {
   return {
     name: text(value.name, 'context', 80),
     team: text(value.team, 'context', 60),
+    overdue: value.overdue === true,
     keyword: text(value.keyword, 'context', 40),
     exclude: text(value.exclude, 'context', 40),
     period,

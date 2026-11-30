@@ -3,24 +3,16 @@ import { AlertTriangle, ArrowLeft, ArrowRight, Bot, FileText, LoaderCircle, Send
 import { apiRequest } from '../api/request'
 import './WorkAssistant.css'
 
-const approvalLabels = { APPROVED: '승인 완료', PENDING: '결재 대기', DRAFT: '초안' }
+import { answerTitles, approvalLabels, normalizeAnswer, type Answer, type Clarification, type InterpretationItem, type WorkContext } from '../api/assistantContract'
+import { AssistantErrorBoundary } from '../components/AssistantErrorBoundary'
+
 const examples = [
   '이번 주 마감 업무 알려줘',
   '우리 팀 주간 업무보고 보여줘',
   '부서별 인원 알려줘',
 ]
-type Source = { route: string; title: string; context: string; date: string; excerpt: string; approvalStatus?: keyof typeof approvalLabels | null }
-type WorkContext = { name: string | null; team: string | null; keyword?: string | null; period: string | null; status: string | { include: ('done' | 'progress' | 'waiting')[] }; dateField: string }
-type Clarification = { question: string; field: 'intent' | 'team' | 'period' | 'status' | 'subject' }
-type Evidence = { title: string; message: string | null; quotes: (Pick<Source, 'route' | 'title' | 'approvalStatus'> & { text: string })[] }
-type WorkCursor = { offset: number; snapshot: string }
-type WorkSummary = { total: number; displayed: number; byStatus: { done: number; progress: number; waiting: number }; nextCursor: WorkCursor | null; referenceRoutes?: string[] }
 type Override = Partial<Record<'domain' | 'intent' | 'status' | 'scope' | 'overdue' | 'date_field' | 'keyword', string | number | null>>
-type InterpretationItem = { field: string; label: string; value: string | number | null; text: string; p?: number; alternatives?: { value: string | null; text: string }[] }
-type Interpretation = { traceId: string; modelVersion: string; decision: 'execute' | 'confirm' | 'clarify' | 'unsupported'; items: InterpretationItem[]; unexplained: string[]; notes: string[] }
 type AssistantRequest = { question: string; context?: WorkContext; clarification?: Clarification; references: string[]; override?: Override }
-const answerTitles = { history: '변경 경위', assignment: '업무 조회', meeting: '회의 조회', weeklyReport: '주간 업무보고', reports: '보고서 조회', clarification: '추가 확인', approval: '결재 조회', org: '조직 조회', stats: '업무 집계', help: '안내' }
-type Answer = { answer: string | null; sources: Source[]; unavailable: boolean; kind?: keyof typeof answerTitles; criteria?: string[]; context?: WorkContext; clarification?: Clarification; evidence?: Evidence[]; workSummary?: WorkSummary; interpretation?: Interpretation }
 
 export function AssistantLauncher() {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -36,7 +28,9 @@ export function AssistantLauncher() {
     <dialog id="assistant-dialog" className="sw-assistant-dialog" ref={dialog}
       aria-labelledby="assistant-title" onClose={() => setOpen(false)}
       onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}>
-      <WorkAssistant onClose={() => dialog.current?.close()} />
+      <AssistantErrorBoundary>
+        <WorkAssistant onClose={() => dialog.current?.close()} />
+      </AssistantErrorBoundary>
     </dialog>
   </>
 }
@@ -72,9 +66,9 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
     const payload: AssistantRequest = override && replay.current ? { ...replay.current, override: { ...replay.current.override, ...override } }
       : { question: text, context, clarification: clarification.current, references: references.current }
     try {
-      const answer = await apiRequest<Answer>('/api/team/assistant', {
+      const answer = normalizeAnswer(await apiRequest<unknown>('/api/team/assistant', {
         method: 'POST', body: JSON.stringify(payload), signal: controller.signal,
-      }, 45000)
+      }, 45000))
       replay.current = payload
       setResult(answer)
       clarification.current = answer.clarification
@@ -99,9 +93,9 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
     setLoadingMore(true)
     setError('')
     try {
-      const page = await apiRequest<Answer>('/api/team/assistant', {
+      const page = normalizeAnswer(await apiRequest<unknown>('/api/team/assistant', {
         method: 'POST', body: JSON.stringify({ ...replay.current, workCursor }), signal: controller.signal,
-      }, 45000)
+      }, 45000))
       setResult(previous => previous && { ...previous, sources: [...previous.sources, ...page.sources], workSummary: page.workSummary })
     } catch (error) {
       if (!controller.signal.aborted) setError(error instanceof Error ? error.message : '업무 원문을 더 불러오지 못했습니다.')
@@ -112,7 +106,7 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
   }
 
   function correct(item: InterpretationItem, value: string | null) {
-    const override: Override = item.field === 'status'
+    const override: Override = item.field === 'overdue' ? { overdue: value == null ? 0 : 1 } : item.field === 'status'
       ? value === 'overdue' ? { overdue: 1, status: 'none' } : { status: value, overdue: 0 }
       : { [item.field]: value }
     void submit(asked, override)
@@ -174,6 +168,7 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
           <LoaderCircle size={18} aria-hidden="true" /> 관련 기록을 찾아 답변을 작성하는 중입니다.</p>}
         {error && <p className="sw-error" role="alert">{error}</p>}
 
+        <AssistantErrorBoundary key={asked + (result ? '1' : '0')} onReset={() => setResult(undefined)}>
         {result && <>
           {result.unavailable && <p className="sw-assistant-notice" role="status">
             <AlertTriangle size={18} aria-hidden="true" /> 지금은 AI 답변을 만들 수 없습니다. 아래 관련 원문에서 확인해 주세요.</p>}
@@ -236,6 +231,7 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
           </section> : !result.answer && <p className="sw-assistant-notice" role="status">
             관련 업무나 회의를 찾지 못했습니다. 예: “이번 주 내 업무”, “우리 팀 오늘 마감인 업무”, “어제 일일회의 내용”처럼 기간·팀·업체명을 넣어 물어보세요.</p>}
         </>}
+        </AssistantErrorBoundary>
       </div>
 
       <form className="sw-assistant-composer" onSubmit={ask}>

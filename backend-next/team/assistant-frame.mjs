@@ -49,17 +49,34 @@ export function searchTarget(question, nlu, knownCompanies = [], excluded = null
   const notExcluded = name => !excluded || !(squash(excluded).includes(squash(name)) || squash(name).includes(squash(excluded)))
   const gazetteer = knownCompanies.filter(name => name && name.length >= 2 && lower.includes(squash(name)) && notExcluded(name))
     .sort((a, b) => b.length - a.length)
-  const crfCompany = nlu.spans.find(s => s.label === 'company' && notExcluded(s.text))?.text
+  const clean = text => text ? stripParticles(text.replace(/\s*(?:관련|쪽|건)$/u, '')) || null : null
+  const crfCompany = clean(nlu.spans.find(s => s.label === 'company' && notExcluded(s.text))?.text)
   const company = gazetteer[0] ?? crfCompany ?? null
-  const keyword = nlu.spans.find(s => s.label === 'keyword')?.text ?? null
+  const keyword = clean(nlu.spans.find(s => s.label === 'keyword')?.text)
   return { company, keyword, source: gazetteer[0] ? 'dictionary' : company || keyword ? 'crf' : null }
 }
 
 // 이해하지 못한 내용어: 결정론 추출·CRF·상태/의도 표현으로 설명되지 않는 단어. 검색어로 쓰지 않고 불확실 신호로만 쓴다.
 const knownCue = /챙기|챙겨|잡혀|일정|요즘|어떻게|됐|돼|되|없|세워|순서|순으로|퍼센트|비율|완료율|진척|같이|각각|둘|추려|골라|끝났|나머지|오늘|내일|어제|모레|이번|다음|지난|주|달|월|업무|일|작업|과제|태스크|건|목록|리스트|보여|알려|몇|개수|건수|완료|끝|마친|마무리|진행|대기|시작|착수|남은|미완료|빼|말고|제외|포함|전체|전부|모든|상태|마감|기한|지연|밀린|넘긴|급한|우선|먼저|담당|누가|누구|맡|팀별|부서별|별로|현황|요약|정리|어때|비교|대비|보다|늘|줄|많|이력|변경|수정|좀|혹시|지금|요즘|현재|그|음|저기|근데|아|쪽|관련|업체|고객사|거래처|프로젝트|뭐|있|해줘|줘|주세요|해|확인|조회|우리|저희|내|제|나|회사|전사|부서|정도|총|수량|나열|띄워|뽑아|찾아|해야|할|하는|하고|중|인|된|안|아직|이미|다|싹|의|이|가|은|는|을|를|에|에서|로|으로|만|도|거|것|게|데|요/u
+// 한국어 내용어 판별: 끝의 조사·서술격 조사·어미를 떼고, 남은 말이 용언(서술어)·의문사·보조 표현이면 내용어가 아니다.
+// "얼마야", "보고", "싶지", "말하는", "끝냈어", "가운데", "없네" → 내용어 아님 / "오픈AI야" → "오픈AI", "현장 지원과" → "현장 지원".
+const particleTail = /(?:이라고|라고|이에요|예요|입니다|이야|이요|이랑|에서는|에서|으로|부터|까지|이나|처럼|하고|라는|이란|란|야|요|은|는|이|가|을|를|과|와|랑|의|에|로|도|만|나)$/u
+export const stripParticles = word => { let w = word.trim(); for (let i = 0; i < 2 && w.length > 1; i++) { const n = w.replace(particleTail, ''); if (n === w || n.length < 1) break; w = n } return w }
+const nonContent = /^(?:얼마|몇|뭐|무엇|무슨|어디|언제|누구|어떻게|어떤|왜|뜻|말|거|것|건|게|좀|정말|진짜|너무|그냥|가운데|중|사이|정도|전부|다|모두|각각|혹시|제발|오늘|요즘|지금|정신|아니|아냐|그거|이거|저거|조건|기준|필터)$/u
+// 용언 = 어간 + 어미(어미가 실제로 붙은 경우만). "정보", "견적서" 같은 명사는 걸리지 않는다.
+const verbal = /(?:하|되|있|없|싶|보|주|알|찾|말하|끝내|끝냈|끝났|끝나|넘|넘긴|남|남았|많|바쁘|힘들|도와|해|했|할|한|된|될|돼|됐|겠)(?:어|어요|아|지|지만|고|게|면|네|니|냐|나|죠|는|은|다|요|던|를|어서|으면|는데|은데|래|줄래|줘|주세요|ㄹ래|는지|을까|ㄹ까|아줘|어줘|아봐|어봐|아주세요|어주세요)$|^(?:하는|되는|있는|없는|싶은|한|된|할|될)$/u
+export function contentWord(word) {
+  const raw = word.replace(/[?!.,]/gu, '').trim()
+  if (raw.length < 2) return null
+  const w = stripParticles(raw)
+  if (w.length < 2 || nonContent.test(w) || nonContent.test(raw)) return null
+  if (verbal.test(raw) || verbal.test(w)) return null
+  return w
+}
+
 export function unexplainedWords(question, nlu, conditions, target) {
   const covered = [target.company, target.keyword, conditions.team, conditions.person].filter(Boolean).map(s => s.replace(/\s+/gu, ''))
-  return (conditions.words ?? []).filter(word => {
+  return (conditions.words ?? []).map(contentWord).filter(Boolean).filter(word => {
     const w = word.replace(/\s+/gu, '')
     if (w.length < 2 || covered.some(c => c.includes(w) || w.includes(c))) return false
     // 팀을 이미 확인했으면 부서형 단어("영업팀", "지사")는 그 팀 표기의 일부로 본다.
@@ -79,14 +96,38 @@ export function workFiltersFromFrame(frame, conditions, viewerName) {
   if (frame.target) f.keyword = frame.target
   if (conditions.exclude) f.exclude = conditions.exclude
   if (conditions.period) f.period = conditions.period
-  f.status = toFilterStatus(effectiveStatus(frame.status, frame.intent, frame.overdue))
+  // 기한 초과는 상태와 독립 조건: "마감 지난 대기" = 대기 + 기한 초과. 상태를 말하지 않으면 미완료 전체 + 기한 초과.
+  f.overdue = Boolean(frame.overdue)
+  f.status = toFilterStatus(frame.overdue ? (frame.status === 'none' || frame.status === 'done' || frame.status === 'all' ? 'open' : frame.status) : effectiveStatus(frame.status, frame.intent, 0))
   f.dateField = frame.date_field === 'due' ? 'due' : frame.date_field === 'start' ? 'start' : 'overlap'
   return f
 }
 
+// 조건 제거 연산(REMOVE): "마감일 조건은 빼고", "기한 조건 없애줘", "업체 조건 풀어줘". 필드 이름 + 제거 동사의 조합만 본다.
+const removeVerb = /(?:빼|없애|제외|풀어|풀고|지워|해제|말고|상관\s*없|무시)/u
+const removableFields = [
+  ['overdue', /(?:마감일?|기한|지연|초과)/u], ['period', /(?:날짜|기간|일자)/u], ['keyword', /(?:업체|고객사|거래처|검색어|키워드)/u],
+  ['team', /(?:팀|부서)/u], ['status', /상태/u], ['name', /담당자?/u],
+]
+export function removalOps(question) {
+  const text = question.replace(/\s+/gu, ' ')
+  const m = text.match(/^(.*?)(?:조건|기준|필터)?\s*(?:은|는|을|를|이|가)?\s*(?:빼|없애|제외|풀어|풀고|지워|해제|상관\s*없|무시)/u)
+  if (!m || !removeVerb.test(text) || !/(?:조건|기준|필터)/u.test(text)) return []
+  return removableFields.filter(([, re]) => re.test(m[1])).map(([field]) => field)
+}
+
 // 이전 검증 조건(context) 위에 현재 발화가 명시한 조건만 바꾼다. 말하지 않은 조건은 유지한다.
-export function mergeFollowup(previous, frame, conditions, viewerName) {
+export function mergeFollowup(previous, frame, conditions, viewerName, removals = []) {
   const f = { ...defaultScope, ...previous }
+  // 이전 문맥의 상태값 'overdue'(구 형식)는 미완료 + 기한 초과로 바꿔 상태와 기한을 따로 다룬다.
+  if (f.status === 'overdue') { f.status = 'open'; f.overdue = true }
+  // REMOVE: 지정한 조건만 지운다(나머지는 KEEP).
+  for (const field of removals) {
+    if (field === 'overdue') { f.overdue = false; if (f.dateField === 'due') f.dateField = 'overlap' }
+    else if (field === 'status') f.status = 'all'
+    else f[field] = null
+  }
+  if (removals.length) return f
   if (conditions.team) f.team = conditions.team
   else if (frame.scope === 'my_team') f.team = '우리팀'
   else if (frame.scope === 'company') { f.team = companyWorkScope; f.name = null }
@@ -94,8 +135,9 @@ export function mergeFollowup(previous, frame, conditions, viewerName) {
   if (conditions.person) f.name = conditions.person
   if (conditions.period) f.period = conditions.period
   if (frame.target) f.keyword = frame.target
-  if (frame.overdue) f.status = 'overdue'
-  else if (frame.status !== 'none') {
+  // ADD: 기한 초과는 기존 상태를 덮지 않고 더한다. SET: 상태는 이전 집합과 교집합(“그중 대기만”).
+  if (frame.overdue) f.overdue = true
+  if (frame.status !== 'none' && !(frame.overdue && ['done', 'all'].includes(frame.status))) {
     // "완료한 건 빼줘": 이전 상태 집합에서 제외(모델은 결과 집합 open을 내므로 이전 집합과 교집합)
     const prev = typeof f.status === 'object' ? f.status.include : statusSets[f.status] ?? statusSets.all
     const next = statusSets[frame.status]
@@ -111,7 +153,7 @@ export function mergeFollowup(previous, frame, conditions, viewerName) {
 }
 
 // 정정 표현("아니", "그게 아니라")은 조건 추출 전에 떼어 낸다. "아니 2팀"이 팀 이름이 되지 않게 한다.
-export const stripCorrection = question => question.replace(/^(?:아니(?:요)?|아냐|아뇨|그게\s*아니라|그거\s*말고|말고)[\s,.!]*/u, '').replace(/\s*(?:말한\s*거야|말한\s*거|말이야|요)\s*[?!.]*$/u, '').trim()
+export const stripCorrection = question => question.replace(/^(?:아니(?:요)?|아냐|아뇨|그게\s*아니라|그거\s*말고|말고)[\s,.!]*/u, '').replace(/\s*(?:말(?:한|하는)\s*거(?:야|예요)?|말이야|요)\s*[?!.]*$/u, '').trim()
 // "아니 2팀": 직전 팀이 "기술영업 1팀"이면 같은 이름의 번호만 바꾼다.
 export function renumberTeam(team, previousTeam) {
   if (!team || !previousTeam || !/^\d{1,2}\s*팀$/u.test(team.trim()) || !/\d{1,2}\s*팀$/u.test(previousTeam)) return team
@@ -159,7 +201,8 @@ export function interpretation(frame, nlu, filters, today, { unexplained = [], d
       const alternativesStatus = h.status.alternatives.filter(a => a.p >= 0.08 && a.label !== 'none').map(a => ({ value: a.label, text: statusText[a.label] }))
       items.push({ field: 'status', label: '상태', value: frame.overdue ? 'overdue' : frame.status, text: statusText[eff] + (frame.status === 'none' && !frame.overdue && eff === effectiveStatus('none', frame.intent, 0) ? ' · 기본값' : ''), p: h.status.p,
         alternatives: [...alternativesStatus, ...['all', 'open', 'done'].filter(v => v !== eff && !alternativesStatus.some(a => a.value === v)).map(v => ({ value: v, text: statusText[v] }))].slice(0, 3) })
-      if (filters.dateField && filters.dateField !== 'overlap') items.push({ field: 'date_field', label: '날짜 기준', value: filters.dateField, text: filters.dateField === 'due' ? '마감일' : '시작일' })
+      if (filters.dateField && filters.dateField !== 'overlap') items.push({ field: 'date_field', label: '날짜 기준', value: filters.dateField, text: { due: '마감일', start: '시작일', completed: '완료일' }[filters.dateField] ?? filters.dateField })
+      if (filters.overdue) items.push({ field: 'overdue', label: '기한', value: 1, text: '기한 초과만', alternatives: [{ value: null, text: '기한 조건 없이' }] })
       if (filters.keyword) items.push({ field: 'keyword', label: '검색 대상', value: filters.keyword, text: filters.keyword, alternatives: [{ value: null, text: '검색 대상 없이' }] })
     }
   }
@@ -167,5 +210,31 @@ export function interpretation(frame, nlu, filters, today, { unexplained = [], d
 }
 
 export const describeStatus = s => statusText[s] ?? s
+
+// ── 상태 잠금(결정론 보조): 상태 표현과 부정 표지를 함께 읽는다. 모델이 상태를 비우거나 부정 구문을 놓칠 때 쓴다. ──
+// 나열된 상태 묶음("완료랑 진행 중인 건") 뒤에 부정("빼고/말고/제외/아닌/아니고/싫/보고 싶지 않/원하지 않/필요 없")이 오면 묶음 전체를 부정한다.
+const stateTerms = {
+  done: '완료(?:된|한)?|끝난|끝낸|끝마친|마친|마무리된|처리된|종료된',
+  progress: '진행\\s*중(?:인)?|진행중(?:인)?|진행하는|하고\\s*있는|작업\\s*중(?:인)?',
+  waiting: '대기(?:\\s*중)?(?:인)?|시작(?:하지|도)?\\s*않은|시작\\s*안\\s*한|착수(?:하지)?\\s*않은|착수\\s*안\\s*한|착수\\s*전(?:인)?|미착수|손(?:도|을)?\\s*안\\s*댄',
+}
+const anyState = Object.entries(stateTerms).map(([k, v]) => `(?<${k}>${v})`).join('|')
+const joiner = '\\s*(?:랑|이랑|과|와|하고|및|,|이나|나|또는)\\s*'
+const negTail = '(?:\\s*상태)?\\s*(?:인|인데)?\\s*(?:거|것|건|업무|일)?(?:들)?\\s*(?:은|는|이|가|을|를|도)?\\s*(?:아니고|아닌|아니면|말고|빼고|빼줘|제외|싫|보고\\s*싶지\\s*않|원하지\\s*않|필요\\s*없|안\\s*봐)'
+const groupRe = new RegExp(`((?:${Object.values(stateTerms).join('|')})(?:${joiner}(?:${Object.values(stateTerms).join('|')}))*)(${negTail})?`, 'gu')
+const which = text => { const out = new Set(); for (const m of text.matchAll(new RegExp(anyState, 'gu'))) for (const k of Object.keys(stateTerms)) if (m.groups[k]) out.add(k); return out }
+export function stateLock(text) {
+  const include = new Set(), negated = new Set()
+  for (const m of text.matchAll(groupRe)) {
+    const states = which(m[1])
+    for (const s of states) (m[2] ? negated : include).add(s)
+  }
+  for (const s of negated) include.delete(s)
+  let set = null
+  if (include.size) set = [...include]
+  else if (negated.size) set = ['done', 'progress', 'waiting'].filter(s => !negated.has(s))
+  if (!set || !set.length || set.length === 3) return null
+  return statusKeyOf(set) ?? null
+}
 // 상태 집합 → 라벨 키('open', 'done+waiting' 등). 결정론 파서 결과와 모델 결과를 비교할 때 쓴다.
 export const statusKeyOf = members => Object.entries(statusSets).find(([, v]) => v.length === members.length && v.every(s => members.includes(s)))?.[0] ?? null

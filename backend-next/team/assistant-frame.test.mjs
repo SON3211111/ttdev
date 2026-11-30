@@ -38,6 +38,11 @@ test('정정 표현 제거와 팀 번호 교체', () => {
   assert.equal(renumberTeam('마케팅팀', '기술영업 1팀'), '마케팅팀')
 })
 
+test('팀 확인 답변에서 정정 서술어를 팀 이름과 분리한다', () => {
+  assert.equal(stripCorrection('솔루션개발 2팀 말하는 거야.'), '솔루션개발 2팀')
+  assert.equal(stripCorrection('기술영업 1팀을 말하는 거예요.'), '기술영업 1팀을')
+})
+
 test('확인 질문의 답은 대기 항목을 채워야 하고, 무관한 짧은 말은 새 질문으로 본다(I-02)', () => {
   const pending = { field: 'team', question: '아니 2팀 말한 거야' }
   assert.equal(clarificationTurn('완료한 건 빼줘', nlu({ status: head('open') }), pending, {}), 'new')

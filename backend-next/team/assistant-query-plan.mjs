@@ -24,9 +24,9 @@ const dateFields = {
 const roles = ['executive', 'ceo', 'lead', 'member']
 const groups = { work: ['team', 'person', 'company', 'status'], org: ['team', 'role'], meeting: ['team', 'kind'], report: ['team'], approval: ['team', 'status'] }
 const sorts = { work: ['due', 'start', 'completed', 'count', 'name', 'completionRate'], org: ['count', 'name'], meeting: ['meeting', 'count'], report: ['report', 'count'], approval: ['meeting', 'count'] }
-const filterKeys = ['team', 'person', 'company', 'excludeCompanies', 'excludeKeywords', 'keyword', 'status', 'period', 'role', 'excludeRoles', 'recordId', 'meetingKind', 'approvalStatus']
+const filterKeys = ['team', 'person', 'company', 'excludeCompanies', 'excludeKeywords', 'keyword', 'status', 'overdue', 'period', 'role', 'excludeRoles', 'recordId', 'meetingKind', 'approvalStatus']
 const allowed = {
-  work: ['team', 'person', 'company', 'excludeCompanies', 'excludeKeywords', 'keyword', 'status', 'period', 'recordId'],
+  work: ['team', 'person', 'company', 'excludeCompanies', 'excludeKeywords', 'keyword', 'status', 'overdue', 'period', 'recordId'],
   meeting: ['team', 'keyword', 'period', 'meetingKind', 'approvalStatus', 'recordId'],
   report: ['team', 'keyword', 'period', 'recordId'],
   org: ['team', 'person', 'role', 'excludeRoles'],
@@ -131,6 +131,8 @@ export function validateQueryPlan(input) {
     ...(domain === 'work' && { excludeKeywords: list(raw.excludeKeywords, 'filters.excludeKeywords', (v, p) => text(v, p, 40)) }),
     ...(domain !== 'work' && raw.excludeKeywords != null && fail('filters.excludeKeywords', `not supported for ${domain}`)),
     keyword: text(raw.keyword, 'filters.keyword', 300),
+    ...(domain === 'work' && { overdue: raw.overdue == null ? false : typeof raw.overdue === 'boolean' ? raw.overdue : fail('filters.overdue', 'expected boolean') }),
+    ...(domain !== 'work' && raw.overdue != null && fail('filters.overdue', `not supported for ${domain}`)),
     status: domain === 'work' ? validateWorkStatus(raw.status) : choice(raw.status, statuses, 'filters.status', true),
     period: period(raw.period, domain),
     role: choice(raw.role, roles, 'filters.role', true),

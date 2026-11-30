@@ -3,6 +3,7 @@ import { canApproveCompanyMeetings, canViewAll, inviteRoleLabels, teamGet, teamW
 import TeamReports from './TeamReports'
 import OrgAdmin from './OrgAdmin'
 import WorkAssistant, { AssistantLauncher } from './WorkAssistant'
+import { AssistantErrorBoundary } from '../components/AssistantErrorBoundary'
 import TeamMeetings from './TeamMeetings'
 import TeamInvites, { LeadTransfer, RemoveTeamMember } from './TeamInvites'
 import WorkspaceHome from './WorkspaceHome'
@@ -306,7 +307,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
   if (view === 'chat') return withAssistant(<Suspense fallback={<p role="status">채팅을 불러오는 중…</p>}>
     <TeamChat onBack={() => navigate('team')} />
   </Suspense>)
-  if (!invite && user && view === 'assistant') return <WorkAssistant key={user.id} />
+  if (!invite && user && view === 'assistant') return <AssistantErrorBoundary><WorkAssistant key={user.id} /></AssistantErrorBoundary>
   if (detail && user) {
     const personal = detail[1] === 'personal-work'
     const teamId = !personal && detail[3] ? Number(detail[3]) : undefined
