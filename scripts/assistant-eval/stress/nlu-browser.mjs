@@ -43,15 +43,38 @@ try {
   check(`전체 건수 = 독립 SQL ${all}`, new RegExp(`${all}건`).test(first), first.split('\n')[0])
   await page.screenshot({ path: `${shots}/1-interpretation.png` })
 
-  const status = chips.locator('li').filter({ hasText: '상태' })
-  const reask = page.waitForResponse(r => r.url().endsWith('/api/team/assistant'))
-  await status.getByRole('button', { name: '미완료' }).click()
-  const body = await (await reask).request().postDataJSON()
-  await page.locator('.sw-assistant-answer-text').first().waitFor()
-  const corrected = (await page.locator('.sw-assistant-answer-text').first().textContent()) ?? ''
-  check('칩 수정은 허용 값 override로 재전송', body.override?.status === 'open' && body.question === '기술영업 1팀 이번주 업무')
-  check(`수정 후 미완료 = 독립 SQL ${open}`, new RegExp(`${open}건`).test(corrected), corrected.split('\n')[0])
+  // 조건 칩(실행 Query Plan): 상태 칩을 눌러 값을 바꾸면 질문을 다시 해석하지 않고 Plan 수정으로 재조회한다.
+  const conditions = page.locator('.sw-assistant-conditions')
+  const answerText = async () => { await page.locator('.sw-assistant-answer-text').first().waitFor(); return (await page.locator('.sw-assistant-answer-text').first().textContent()) ?? '' }
+  const editVia = async action => { const sent = page.waitForResponse(r => r.url().endsWith('/api/team/assistant')); await action(); const r = await sent; return { body: r.request().postDataJSON(), engine: r.headers()['x-assistant-engine'], text: await answerText() } }
+  check('조회 조건 칩 표시', await conditions.isVisible(), (await conditions.locator('li').allTextContents()).join(' / ').slice(0, 160))
+  await conditions.locator('li').filter({ hasText: '상태' }).locator('.sw-assistant-chip').click()
+  const edited = await editVia(() => conditions.locator('.sw-assistant-editor').getByRole('button', { name: '미완료' }).click())
+  check('칩 수정은 Query Plan 직접 수정으로 재전송', edited.body.plan?.domain === 'work' && edited.body.edit?.[0]?.field === 'status' && edited.body.edit[0].value === 'open' && edited.engine === 'plan-edit')
+  check(`수정 후 미완료 = 독립 SQL ${open}`, new RegExp(`${open}건`).test(edited.text), edited.text.split('\n')[0])
   await page.screenshot({ path: `${shots}/2-corrected.png` })
+  const removed = await editVia(() => conditions.getByRole('button', { name: '기간 조건 빼기' }).click())
+  const noPeriod = sql(`SELECT COUNT(*) AS n FROM team_work w WHERE w.personal_owner_id IS NULL AND w.team_id=${t1} AND w.status<>'DONE'`)[0].n
+  check(`기간 칩 ✕ 후 기간 없는 미완료 = 독립 SQL ${noPeriod}`, removed.body.edit?.[0]?.op === 'remove' && new RegExp(`${noPeriod}건`).test(removed.text), removed.text.split('\n')[0])
+  await conditions.getByRole('button', { name: /조건 추가/ }).click()
+  await conditions.locator('.sw-assistant-editor').getByRole('button', { name: '제외 조건' }).click()
+  await conditions.locator('.sw-assistant-editor input').fill('삼성')
+  const excluded = await editVia(() => conditions.locator('.sw-assistant-editor').getByRole('button', { name: '추가' }).click())
+  const withoutSamsung = sql(`SELECT COUNT(*) AS n FROM team_work w WHERE w.personal_owner_id IS NULL AND w.team_id=${t1} AND w.status<>'DONE' AND CHARINDEX(N'삼성',w.title)=0 AND CHARINDEX(N'삼성',ISNULL(w.company,N'')+ISNULL(w.notes,N''))=0`)[0].n
+  check(`제외 조건 추가 후 건수(독립 SQL 참고 ${withoutSamsung})`, excluded.body.edit?.[0]?.field === 'exclude' && /삼성.*제외/u.test(await conditions.textContent()), excluded.text.split('\n')[0])
+  await page.screenshot({ path: `${shots}/2b-conditions.png` })
+  const followup = await ask('그중 진행 중인 것만')
+  check('수정한 조건 위에서 자연어 후속 질문', /진행 중/u.test(followup) && /삼성.*제외/u.test(await conditions.textContent().catch(() => '')), followup.split('\n')[0])
+
+  // 앞 대화의 조건이 없는 새 대화에서 확인(문맥이 있으면 이어지는 질문으로 처리되는 것이 맞다).
+  await page.reload()
+  await page.getByRole('button', { name: 'AI 비서 열기' }).click()
+  const vague = await ask('기술영업 2팀 거')
+  const choices = page.locator('.sw-assistant-choices')
+  check('모호한 질문에 선택지 제공', await choices.isVisible(), vague.split('\n')[0])
+  const picked = await editVia(() => choices.getByRole('button', { name: '업무 조회' }).click())
+  check('선택지 응답으로 조건 확정 후 실행', picked.body.override?.domain === 'work' && /업무 \d+건/u.test(picked.text), picked.text.split('\n')[0])
+  await page.screenshot({ path: `${shots}/2c-choice.png` })
 
   const conflict = await ask('기술영업 1팀 이번 주 끝난 거 빼고 업무 몇 개야')
   check('모순 시 실행 전 확인 질문', /어느 쪽을 확인할까요|확인할까요/u.test(conflict), conflict)

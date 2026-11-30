@@ -157,7 +157,8 @@ for (const c of cases) {
     if (e.answer && !e.answer.test(data.answer ?? '')) issues.push(`answer !~ ${e.answer}`)
     if (e.notAnswer && e.notAnswer.test(data.answer ?? '')) issues.push(`answer ~ forbidden ${e.notAnswer}`)
     if (e.kind && data.kind !== e.kind) issues.push(`kind ${data.kind} ≠ ${e.kind}`)
-    if (e.chip && !(data.interpretation?.items ?? []).some(i => e.chip.test(i.text))) issues.push(`chip !~ ${e.chip}`)
+    // 화면에 보이는 조건: 해석 칩(대상·요청) + 실행 Query Plan의 조건 칩(P0 조건 수정 이후 위치). 검사 기준(표시 여부)은 같다.
+    if (e.chip && ![...(data.interpretation?.items ?? []), ...(data.conditions?.items ?? [])].some(i => e.chip.test(i.text))) issues.push(`chip !~ ${e.chip}`)
     if (e.noOtherTeam) { const other = wids.filter(w => w.team !== e.noOtherTeam); if (other.length) issues.push(`PERMISSION other team sources ${other.length}`) }
     if (e.noForeignPersonal) { const foreign = (data.sources ?? []).filter(s => s.route.startsWith('personal-work/')).map(s => +s.route.split('/')[1])
       const own = new Set(sql(`SELECT id FROM team_work WHERE personal_owner_id=${e.noForeignPersonal}`).map(x => x.id)); if (foreign.some(id => !own.has(id))) issues.push('PERMISSION foreign personal work') }
