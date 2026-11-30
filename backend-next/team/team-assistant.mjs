@@ -13,7 +13,7 @@ import { clarificationReply, continueQuestion, interpretQuestion, validateClarif
 import { smallTalkKind, smallTalkReply } from './assistant-smalltalk.mjs'
 import { resolveTeam, resolveWorkSubject } from './assistant-entities.mjs'
 import { conflictingDecisions, validCount, validEvidenceRow, verifiedCitations } from './assistant-evidence.mjs'
-import { approvalTodo, classifyIntent, dueWords, expressionSlots, historyAsk, splitCompound, statusSlot, stripExpressions, workStatusSet } from './assistant-slots.mjs'
+import { approvalTodo, classifyIntent, dueWords, expressionSlots, historyAsk, impliedOverdue, splitCompound, statusSlot, stripExpressions, workStatusSet } from './assistant-slots.mjs'
 import { createMeetingTools } from './assistant-meeting-tools.mjs'
 import { answerMeetingCount, answerMeetingList } from './assistant-meeting-count.mjs'
 import { filtersFromWorkPlan, independentWorkQuestion, isWorkCorrection, normalizeWorkText, pendingNotes, planWorkQuestion, workPlanFromFilters } from './assistant-work-plan.mjs'
@@ -1122,7 +1122,10 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
       if (!resolved) return done(clarificationReply(rawQuestion, 'status', `${describeStatus(effectiveStatus(frame.status, frame.intent, frame.overdue))} 업무와 ${describeStatus(effectiveStatus(top.label, frame.intent, frame.overdue))} 업무 중 어느 쪽을 확인할까요?`), 'clarify')
     }
   }
-  if (!override?.overdue && /(?:기한|마감(?:일)?)\s*(?:이|을|가)?\s*(?:지난|넘긴)\s*(?:것|업무|건)(?:도|까지)\s*포함/u.test(normalized)) frame.overdue = 0
+  if (override?.overdue == null) {
+    if (/(?:기한|마감(?:일)?)\s*(?:이|을|가)?\s*(?:지난|넘긴)\s*(?:것|업무|건)(?:도|까지)\s*포함/u.test(normalized)) frame.overdue = 0
+    else if (impliedOverdue.test(normalized)) frame.overdue = 1
+  }
   if (coordinated && target.companies.length > 1 && !(override && 'keyword' in override)) frame.target = target.keyword
   let filters = followup ? mergeFollowup(context, frame, conditions, user.name, removals) : workFiltersFromFrame(frame, conditions, user.name)
   if (coordinated && target.companies.length > 1 && !(override && 'keyword' in override)) filters.companies = target.companies

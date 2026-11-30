@@ -77,6 +77,11 @@ const c02Search = [
  ['t05-variation','우리 팀에서 기한이 지난 채로 계속 남아 있는 미완료 업무 목록을 보여줘','overdue',null,1,'member',null,null,null,null,'search-target'],
  ...c02.filter(([key]) => ['company-target','title-target'].includes(key)),
 ]
+const b02 = [
+ ['implicit-overdue','우리 팀에서 끝냈어야 하는데 아직도 남아 있는 일들을 한번 정리해 줘.','overdue',null,1,'member',null,null,null,null,'search-target'],
+ ['implicit-variation','우리 팀에서 마쳤어야 했는데 여전히 남아 있는 업무를 보여줘.','overdue',null,1,'member',null,null,null,null,'search-target'],
+ ['open-without-deadline','우리 팀에서 아직 남아 있는 미완료 업무를 보여줘.','open',null,1,'member'],
+]
 const c02Title = [
  ['title-subject','우리 팀에서 아직 끝나지 않은 대시보드 개선 업무가 어떤 것들이 있는지 보여줘.','open',null,5,'developmentMember',null,'대시보드 개선'],
  ['title-variation','우리 팀에서 미완료 장비 견적 업무에는 뭐가 있어?','open',null,1,'member',null,'장비 견적'],
@@ -140,7 +145,7 @@ const userRegression = [
  ...g01, ...d01,
  ['fresh-count','이번 달에 아직 마무리 못 한 일이 몇 건이야?','open','month',null,'ceo',null,null,'솔루션개발2팀 이번 달 미완료 업무 조회',null,'correction'],
 ]
-const cases = { a01, a02, a03, a03Passive, a04, b01, c01, c02, c02Search, c02Title, c03, c04Company, d01, e01, f01, g01, user15, userRegression }[suite]
+const cases = { a01, a02, a03, a03Passive, a04, b01, b02, c01, c02, c02Search, c02Title, c03, c04Company, d01, e01, f01, g01, user15, userRegression }[suite]
 if (!cases || !['db','api','browser'].includes(mode)) throw Error('Usage: node work-status.mjs <suite> <db|api|browser>')
 const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Seoul'}).format(new Date())
 const midnight = new Date(today + 'T00:00:00Z')

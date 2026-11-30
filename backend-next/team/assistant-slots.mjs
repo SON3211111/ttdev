@@ -32,6 +32,7 @@ export const stripWorkStatusSets = text => text.replace(stateSets, ' ')
 const notStarted = /(?:시작|착수)\s*하지\s*(?:않은|않는|못한)|손(?:도|을)?\s*(?:못\s*댄|대지\s*않은)/gu
 export const unfinishedWorkState = /(?:(?:완료|처리|마무리)\s*(?:하지|되지)|(?:끝나|끝내|마치)지)\s*(?:않은|않는|못한)|(?:완료|처리|마무리)(?:를|도)?\s*(?:못|안)\s*한/gu
 export const stripWorkStatePhrases = text => text.replace(anyWorkState, ' ').replace(standaloneIndependence, ' ').replace(notStarted, ' ').replace(unfinishedWorkState, ' ')
+export const impliedOverdue = /(?:끝냈|마쳤|완료했|처리했|마무리했)어야\s*(?:했|하)(?:는|았|었)?는데[^.!?]{0,30}(?:아직(?:도)?|여전히)\s*(?:남아|미완료|(?:안|못)\s*끝)/u
 
 const statusPatterns = [
   ['all', new RegExp(`완료\\s*포함|모든\\s*상태|${anyWorkState.source}`, 'u')],

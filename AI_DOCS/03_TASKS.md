@@ -10,6 +10,7 @@
 | P0-A-03 | 미완료·미착수 단일 부정 표현 | COMPLETE · 실사용 T06 수동형 부정과 업체 조건 대조 API·Edge 각각 3/3, P0-C-02 회귀 각각 4/4 |
 | P0-A-04 | 상태 포함·제외 집합을 Query Plan과 SQL에서 지원 | COMPLETE · 단위 92/92, 인증 API·Playwright 각각 42/42 |
 | P0-B-01 | 기간 지정이 붙은 기한 초과 업무의 날짜 범위 | COMPLETE · 단위 93/93, 인증 API·Playwright 각각 46/46 |
+| P0-B-02 | 간접적인 기한 초과 의미 해석 | COMPLETE · 독립 SQL 대조 API·Edge 각각 3/3 |
 | P0-C-01 | 등록 팀 표현의 대상 식별 | COMPLETE · 단위 60/60, 인증 API·Playwright 각각 18/18 |
 | P0-C-03 | 단일 업체의 별칭 정규화와 토큰 경계 검증(T07) | COMPLETE · 독립 SQL 대조 API·Edge 각각 3/3 |
 | P0-C-04 | 복수 업체와 공통 상태 조건 결합(T08) | COMPLETE · 독립 SQL 대조 API·Edge 각각 2/2 |
