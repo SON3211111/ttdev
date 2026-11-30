@@ -22,6 +22,7 @@ import { briefing, delayRisk, generatedReport, monthRange, plannerSkill, weekRan
 import { analyzeText } from '../nlu/runtime/analyze.mjs'
 import { clarificationTurn, contentWord, describeStatus, stateLock, effectiveStatus, interpretation, mergeFollowup, nluEngine, relatedTarget, removalOps, renumberTeam, resolveWorkScope, searchTarget, statusKeyOf, stripCorrection, thresholds, unexplainedWords, validateOverride, workFiltersFromFrame, workTitleModifier } from './assistant-frame.mjs'
 import { isClarificationAnswer, llmRoles, selectCandidate } from './assistant-llm-roles.mjs'
+import { accessDecision, mentionsPersonalRecord, personalWorkOwner } from './assistant-access.mjs'
 import { logTrace, mask, newTraceId, recordFeedback } from './assistant-nlu-log.mjs'
 import { nearestVerified } from './assistant-verified.mjs'
 import { enforceContract } from './assistant-contract.mjs'
@@ -969,6 +970,9 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
     const chat = ['greeting', 'thanks'].includes(frame.intent) ? await smallTalkReply(db, user, question, today) : null
     return done(chat ?? { kind: 'help', sources: [], unavailable: false, answer: chatReplies[frame.intent] ?? chatReplies.out_of_scope }, frame.intent === 'out_of_scope' || frame.intent === 'action' ? 'unsupported' : 'execute')
   }
+  // 접근 판단: 해석된 요청 범위와 인증 사용자의 권한을 비교한다. SQL 열람 조건은 그대로 최종 보호 계층이다.
+  const access = accessDecision(user, { scope: frame.domain === 'work' ? resolveWorkScope(frame.scope, question, override?.scope) : null, personalOwner: personalWorkOwner(question, user.name, mentionsPersonalRecord(question) ? await knownPeople(db) : []) })
+  if (access.decision === 'deny') return done({ kind: 'assignment', answer: access.answer, sources: [], unavailable: false }, 'execute', { outcome: 'permission' })
   // P1·P2 업무 지원(브리핑·자동 보고서·계획 추천·업무량·지연 위험): 읽기 전용, 수치는 SQL 집계, 추천은 추천으로 표시
   const skill = plannerSkill(frame.domain, frame.intent, question)
   if (skill) {
@@ -1175,15 +1179,13 @@ async function assistantRoute(db, request, user) {
   if (cursor != null && (!Number.isSafeInteger(cursor.offset) || cursor.offset < workPageSize
     || cursor.offset % workPageSize !== 0 || typeof cursor.snapshot !== 'string' || !/^[a-f0-9]{64}$/u.test(cursor.snapshot))) validate('workCursor')
   const question = text(input.question, 'question', 500, true)
-  const requestsOtherPersonal = /개인\s*(?:업무|일정|캘린더)/u.test(question) && /직원|팀원|동료|타인|다른\s*(?:사람|팀|부서)/u.test(question)
-  const requestsCompanyWork = /전사|회사\s*(?:의\s*)?전체|전체\s*(?:팀|부서)|모든\s*(?:팀|부서)/u.test(question) && /업무|일정/u.test(question)
-  if (requestsOtherPersonal || (requestsCompanyWork && !canViewAll(user))) {
-    const answer = requestsOtherPersonal ? '개인 업무는 등록한 본인만 열람할 수 있습니다.'
-      : '회사 전체 업무를 열람할 권한이 없습니다. 소속 팀 업무와 본인 개인 업무를 조회할 수 있습니다.'
-    return diagnostics().finish(Response.json({ kind: 'assignment', answer, sources: [], unavailable: false }), 'structured', 'permission')
-  }
   const clarification = validateClarification(input.clarification)
   const standaloneHelp = (clarification?.field !== 'intent' && helpQuestion(question)) || Boolean(smallTalkKind(question))
+  // legacy(롤백) 경로: 학습 엔진과 같은 접근 판단(요청 범위 대 인증 권한). 학습 엔진은 해석 뒤 trainedAnswer에서 판단한다.
+  if (nluEngine() !== 'trained' && !standaloneHelp) {
+    const access = accessDecision(user, { scope: /업무|일정/u.test(question) ? resolveWorkScope('none', question) : null, personalOwner: personalWorkOwner(question, user.name, mentionsPersonalRecord(question) ? await knownPeople(db) : []) })
+    if (access.decision === 'deny') return diagnostics().finish(Response.json({ kind: 'assignment', answer: access.answer, sources: [], unavailable: false }), 'structured', 'permission')
+  }
   // 조건을 갖춘 별도 업무 질문은 이전 확인 질문과 문자열을 잇지 않는다.
   const independent = Boolean(clarification) && workPlanEnabled() && independentWorkQuestion(question, seoulToday())
   const began = performance.now()

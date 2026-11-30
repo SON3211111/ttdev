@@ -106,7 +106,8 @@ export function workTitleModifier(question, words, subjectWords = []) {
 
 export function resolveWorkScope(predicted, question, override) {
   if (override) return override
-  if (/회사|전사|전\s*직원|(?:모든|전체)\s*(?:팀|부서)/u.test(question)) return 'company'
+  // '모든 팀원', '전체 팀원'은 팀 구성원(소속 팀 범위)이지 회사 전체가 아니다.
+  if (/회사|전사|전\s*직원|(?:모든|전체)\s*(?:팀|부서)(?!\s*원)/u.test(question)) return 'company'
   return predicted === 'company' ? 'none' : predicted
 }
 
