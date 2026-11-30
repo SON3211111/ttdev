@@ -58,6 +58,11 @@ const c02 = [
  ['title-target','이번 달 대시보드 일만 보여줘','all','month',null,'ceo',null,'대시보드'],
  ...a03.filter(([key]) => !['exclude-waiting','exclude-completed-progress'].includes(key)),
 ]
+const c02Search = [
+ ['t05','우리 팀에서 마감 날짜가 지났는데 여전히 처리하지 못한 일들이 있어?','overdue',null,1,'member',null,null,null,null,'search-target'],
+ ['t05-variation','우리 팀에서 기한이 지난 채로 계속 남아 있는 미완료 업무 목록을 보여줘','overdue',null,1,'member',null,null,null,null,'search-target'],
+ ...c02.filter(([key]) => ['company-target','title-target'].includes(key)),
+]
 const a04 = [
  ...a03.filter(([key]) => ['exclude-waiting','exclude-completed-progress'].includes(key)),
  ['include-statuses','이번 달 완료 또는 진행 중 업무 알려줘','not-waiting','month'],
@@ -115,7 +120,7 @@ const userRegression = [
  ...g01, ...d01,
  ['fresh-count','이번 달에 아직 마무리 못 한 일이 몇 건이야?','open','month',null,'ceo',null,null,'솔루션개발2팀 이번 달 미완료 업무 조회',null,'correction'],
 ]
-const cases = { a01, a02, a03, a04, b01, c01, c02, d01, e01, f01, g01, user15, userRegression }[suite]
+const cases = { a01, a02, a03, a04, b01, c01, c02, c02Search, d01, e01, f01, g01, user15, userRegression }[suite]
 if (!cases || !['db','api','browser'].includes(mode)) throw Error('Usage: node work-status.mjs <suite> <db|api|browser>')
 const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Seoul'}).format(new Date())
 const midnight = new Date(today + 'T00:00:00Z')
@@ -173,7 +178,7 @@ const statuses = { all:'모든 상태', open:'미완료', overdue:'기한 초과
 function grade(g, data, ui, seeded, { offset = 0, full = false } = {}) {
  const expected = g.rows.map(r => [r.owner === null ? `work/${r.id}?team=${r.team}` : `personal-work/${r.id}`,r.start,r.due,statuses[r.status]])
  const actual = data.sources?.map(s => [s.route,...(s.excerpt?.match(/ · 기간 (\d{4}-\d\d-\d\d) ~ (\d{4}-\d\d-\d\d) · (완료|대기|진행 중)(?: · |$)/u)?.slice(1) ?? [])])
- const head = (ui?.answer ?? data.answer ?? '').split('\n')[0]
+ const head = (ui?.answer ?? data.answer ?? '').replace(/^다음과 같이 이해하고 조회했습니다\. 다르면 아래 해석에서 바꿔 주세요\.\n/u, '').split('\n')[0]
  const criteria = ui?.criteria ?? data.criteria ?? []
  const issues = []
  if (['help','compare','rank'].includes(g.variant)) {
@@ -199,10 +204,12 @@ function grade(g, data, ui, seeded, { offset = 0, full = false } = {}) {
  if (g.seed && !seeded) issues.push('이전 확인 질문 미재현')
  if (JSON.stringify(actual) !== JSON.stringify(visible)) issues.push('업무 ID·팀·상태·일자')
  if (!expected.length && g.key !== 'deny') issues.push('DB 표본 없음')
- if (g.key === 'deny' ? !head.includes('열람 권한이 없는 팀') : !head.includes(`${statuses[g.status]} 업무 ${g.rows.length}건`)) issues.push('답변 의미')
+ if (g.variant === 'search-target') {
+   if (data.clarification || data.context?.keyword || data.context?.overdue !== true || !data.answer?.includes(`${g.rows.length}건`)) issues.push('검색 조건·답변 의미')
+ } else if (g.key === 'deny' ? !head.includes('열람 권한이 없는 팀') : !head.includes(`${statuses[g.status]} 업무 ${g.rows.length}건`)) issues.push('답변 의미')
  if (g.key !== 'deny' && !criteria.includes(statuses[g.status])) issues.push('상태 기준')
  if (g.range && !criteria.some(c => c.includes(g.range.join(' ~ ')) && c.includes(({ completed_date:'완료일', due_date:'마감일' })[g.dateField] ?? '업무 기간'))) issues.push('기간 기준')
- if (g.team && g.key !== 'deny' && !criteria.some(c => c.includes(({3:'서울지사',5:'솔루션개발 2팀',6:'경영지원팀'})[g.team]))) issues.push('팀 기준')
+ if (g.team && g.key !== 'deny' && !criteria.some(c => c.includes(({1:'기술영업 1팀',3:'서울지사',5:'솔루션개발 2팀',6:'경영지원팀'})[g.team]))) issues.push('팀 기준')
  if (ui && JSON.stringify(ui.routes) !== JSON.stringify(visible.map(r => '#' + r[0]))) issues.push('화면 원문 링크')
  if (ui && JSON.stringify(ui.details) !== JSON.stringify((data.sources ?? []).map(s => s.excerpt))) issues.push('화면 상태·일자')
  return { key:g.key, count:data.sources?.length, reportedCount:Number(head.match(/업무 (\d+)건/u)?.[1] ?? 0), denied:head.includes('열람 권한이 없는 팀'), status:criteria.find(c => Object.values(statuses).includes(c)), issues, actual }

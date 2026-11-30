@@ -1,11 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { clarificationTurn, effectiveStatus, mergeFollowup, renumberTeam, resolveWorkScope, searchTarget, stateLock, stripCorrection, validateOverride, workFiltersFromFrame } from './assistant-frame.mjs'
+import { clarificationTurn, effectiveStatus, mergeFollowup, renumberTeam, resolveWorkScope, searchTarget, stateLock, stripCorrection, validateOverride, workFiltersFromFrame, workTitleModifier } from './assistant-frame.mjs'
 
 const head = (label, p = 0.95, alternatives = []) => ({ label, p, alternatives, probs: [] })
 const nlu = (over = {}, spans = []) => ({ spans, heads: { domain: head('work'), intent: head('list'), status: head('none'), overdue: head(0), scope: head('none'),
   date_field: head('none'), group_by: head('none'), dialogue: head('new'), has_target: head(0), ...over } })
 const frame = over => ({ domain: 'work', intent: 'list', status: 'none', overdue: 0, scope: 'none', date_field: 'none', group_by: 'none', target: null, ...over })
+
+test('업무 조회는 제목 수식어와 문장 중간의 잔여 표현을 구분한다', () => {
+  assert.equal(workTitleModifier('이번 달 대시보드 일만 보여줘', ['대시보드']), '대시보드')
+  assert.equal(workTitleModifier('SK텔레콤 현장 지원 업무에서 담당자가 해야 할 일을 설명해 줘.', ['현장', '지원']), '현장 지원')
+  assert.equal(workTitleModifier('마감 날짜가 지났는데 여전히 처리하지 못한 일들이 있어?', ['날짜', '여전히']), null)
+})
 
 test('전체 업무는 전사 팀 업무로 한정하지 않고, 명시한 전사 범위만 적용한다', () => {
   assert.equal(resolveWorkScope('company', '전체 업무를 알려줘'), 'none')

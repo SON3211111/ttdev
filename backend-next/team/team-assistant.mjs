@@ -20,7 +20,7 @@ import { filtersFromWorkPlan, independentWorkQuestion, isWorkCorrection, normali
 import { QueryPlanError } from './assistant-query-plan.mjs'
 import { briefing, delayRisk, generatedReport, monthRange, plannerSkill, weekRange, workload, workPlan } from './assistant-planner.mjs'
 import { analyzeText } from '../nlu/runtime/analyze.mjs'
-import { clarificationTurn, contentWord, describeStatus, stateLock, effectiveStatus, interpretation, mergeFollowup, nluEngine, relatedTarget, removalOps, renumberTeam, resolveWorkScope, searchTarget, statusKeyOf, stripCorrection, thresholds, unexplainedWords, validateOverride, workFiltersFromFrame } from './assistant-frame.mjs'
+import { clarificationTurn, contentWord, describeStatus, stateLock, effectiveStatus, interpretation, mergeFollowup, nluEngine, relatedTarget, removalOps, renumberTeam, resolveWorkScope, searchTarget, statusKeyOf, stripCorrection, thresholds, unexplainedWords, validateOverride, workFiltersFromFrame, workTitleModifier } from './assistant-frame.mjs'
 import { isClarificationAnswer, llmRoles, selectCandidate } from './assistant-llm-roles.mjs'
 import { logTrace, mask, newTraceId, recordFeedback } from './assistant-nlu-log.mjs'
 import { nearestVerified } from './assistant-verified.mjs'
@@ -1074,12 +1074,18 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   const targetText = override && 'keyword' in override ? override.keyword : forcedTarget ?? combined
   frame.target = override && 'keyword' in override ? override.keyword : forcedTarget ?? (wantsTarget || target.source === 'dictionary' || target.keyword ? targetText : null)
   const unexplained = unexplainedWords(normalized, nlu, conditions, target)
-  // 해석하지 못한 내용어(명사)는 확인 질문으로 막지 않고 업체·제목·메모 자유 검색어로 쓴다(읽기 전용). 결과가 없으면 "없음"으로 답한다.
-  let freeText = Boolean(forcedTarget) || target.source !== 'dictionary' && Boolean(frame.target)
-  if (unexplained.length && !followup && !(override && 'keyword' in override)) {
-    const extra = unexplained.filter(w => !(frame.target ?? '').includes(w)).slice(0, 2)
-    if (extra.length) { frame.target = [frame.target, ...extra].filter(Boolean).join(' ').split(' ').slice(0, 2).join(' '); freeText = true }
+  if (!followup && !forcedTarget && !(override && 'keyword' in override)) {
+    const candidate = workTitleModifier(normalized, [...unexplained, ...(target.keyword?.split(/\s+/u) ?? [])])
+    if (candidate && candidate !== target.keyword && (!target.keyword || candidate.includes(target.keyword))) {
+      const [match] = await query(db, `SELECT TOP (1) 1 AS matched FROM ${assistantSourceRows} v
+        WHERE ${visibleTo} AND v.workId IS NOT NULL AND CHARINDEX(@candidate,v.title)>0`, { ...viewerScope(user), candidate })
+      if (match) {
+        target.keyword = candidate
+        frame.target = [target.company, candidate].filter(Boolean).join(' ')
+      }
+    }
   }
+  const freeText = Boolean(forcedTarget) || target.source !== 'dictionary' && Boolean(frame.target)
   if (wantsTarget && !frame.target && !followup && !conditions.exclude) {
     return done(clarificationReply(rawQuestion, 'subject', '어떤 업체나 업무를 찾으시는지 업체명이나 업무 제목을 알려주세요.'), 'clarify')
   }

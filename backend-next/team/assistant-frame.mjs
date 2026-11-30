@@ -88,6 +88,15 @@ export function unexplainedWords(question, nlu, conditions, target) {
   })
 }
 
+// 업무 명사를 직접 수식하는 말만 제목 후보가 된다. 실행기는 열람 가능한 제목과 대조한다.
+export function workTitleModifier(question, words) {
+  for (const noun of question.matchAll(/\s+(?:업무|작업|일)(?:에서|에는|만|을|를|이|은|는|들)?(?=\s|[?!.,]|$)/gu)) {
+    const adjacent = question.slice(0, noun.index).trim().split(/\s+/u).slice(-2)
+    if (words.includes(adjacent.at(-1))) return adjacent.filter(word => words.includes(word)).join(' ')
+  }
+  return null
+}
+
 export function resolveWorkScope(predicted, question, override) {
   if (override) return override
   if (/회사|전사|전\s*직원|(?:모든|전체)\s*(?:팀|부서)/u.test(question)) return 'company'
