@@ -17,14 +17,15 @@ export type Interpretation = { traceId: string; modelVersion: string; decision: 
 export type QueryPlan = Record<string, unknown>
 export type PlanEdit = { field: string; op: 'set' | 'add' | 'remove'; value?: string | null }
 export type Option = { value: string; text: string }
-export type ConditionItem = { field: string; label: string; text: string; value: string | null; removable: boolean; options: Option[]; input?: string }
+export type ConditionSource = 'user' | 'ai' | 'default' | 'inherited'
+export type ConditionItem = { field: string; label: string; text: string; value: string | null; removable: boolean; options: Option[]; input?: string; source: ConditionSource }
 export type AddableCondition = { field: string; label: string; options: Option[]; input?: string; value?: string }
 export type Conditions = { items: ConditionItem[]; addable: AddableCondition[] }
 export type Choice = { text: string; override?: Override; edit?: PlanEdit[] }
 export const answerTitles = { history: '변경 경위', assignment: '업무 조회', meeting: '회의 조회', weeklyReport: '주간 업무보고', reports: '보고서', clarification: '추가 확인', approval: '결재 조회', org: '조직 조회', stats: '업무 집계', help: '안내', chat: '안내' } as const
 export type Answer = { answer: string | null; sources: Source[]; unavailable: boolean; kind?: keyof typeof answerTitles; criteria?: string[]; context?: WorkContext;
   clarification?: Clarification; evidence?: Evidence[]; workSummary?: WorkSummary; interpretation?: Interpretation; message?: string
-  plan?: QueryPlan; conditions?: Conditions; choices: Choice[] }
+  plan?: QueryPlan; conditions?: Conditions; choices: Choice[]; run?: { feature: string; title: string; params: Record<string, string> } }
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
@@ -71,6 +72,7 @@ function conditions(v: unknown): Conditions | undefined {
   if (!isObj(v) || !Array.isArray(v.items)) return undefined
   const items = v.items.filter(isObj).filter(i => typeof i.field === 'string' && typeof i.label === 'string' && typeof i.text === 'string').map(i => ({
     field: String(i.field), label: String(i.label), text: String(i.text), value: typeof i.value === 'string' ? i.value : null, removable: i.removable === true, options: options(i.options),
+    source: (['user', 'ai', 'default', 'inherited'].includes(String(i.source)) ? i.source : 'ai') as ConditionSource,
     ...(typeof i.input === 'string' && { input: i.input }) }))
   const addable = Array.isArray(v.addable) ? v.addable.filter(isObj).filter(a => typeof a.field === 'string' && typeof a.label === 'string').map(a => ({
     field: String(a.field), label: String(a.label), options: options(a.options), ...(typeof a.input === 'string' && { input: a.input }), ...(typeof a.value === 'string' && { value: a.value }) })) : []
@@ -87,5 +89,6 @@ export function normalizeAnswer(raw: unknown): Answer {
   return { answer, sources, unavailable: v.unavailable === true, kind, criteria: strList(v.criteria),
     context: isObj(v.context) ? v.context as WorkContext : undefined, clarification: clarification(v.clarification), evidence: evidence(v.evidence),
     workSummary: workSummary(v.workSummary), interpretation: interpretation(v.interpretation),
-    ...(isObj(v.plan) && { plan: v.plan }), conditions: conditions(v.conditions), choices: choices(v.choices) }
+    ...(isObj(v.plan) && { plan: v.plan }), conditions: conditions(v.conditions), choices: choices(v.choices),
+    ...(isObj(v.run) && typeof v.run.feature === 'string' && { run: { feature: v.run.feature, title: str(v.run.title), params: isObj(v.run.params) ? Object.fromEntries(Object.entries(v.run.params).filter(([, x]) => typeof x === 'string')) as Record<string, string> : {} } }) }
 }

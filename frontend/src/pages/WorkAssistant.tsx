@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from 'react'
-import { AlertTriangle, ArrowLeft, ArrowRight, Bot, FileText, LoaderCircle, Plus, Send, Sparkles, ThumbsDown, ThumbsUp, X } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, ArrowRight, Bot, FileText, LayoutGrid, LoaderCircle, Plus, Send, Sparkles, ThumbsDown, ThumbsUp, X } from 'lucide-react'
 import { apiRequest } from '../api/request'
 import './WorkAssistant.css'
 
 import { answerTitles, approvalLabels, normalizeAnswer, type Answer, type Choice, type Clarification, type InterpretationItem, type Override, type PlanEdit, type QueryPlan, type WorkContext } from '../api/assistantContract'
 import { AssistantErrorBoundary } from '../components/AssistantErrorBoundary'
+import { FeatureRunner, type FeatureId, type RunParams } from './FeatureRunner'
 
 const examples = [
   '이번 주 마감 업무 알려줘',
   '우리 팀 주간 업무보고 보여줘',
   '부서별 인원 알려줘',
 ]
+// 조건 출처 표시: 사용자가 정한 조건·AI 해석·시스템 기본값·이전 대화에서 이어진 조건을 구분한다.
+const sourceText = { user: '직접 지정', ai: 'AI 해석', default: '기본값', inherited: '이전 대화' } as const
 type AssistantRequest = { question: string; context?: WorkContext; clarification?: Clarification; references: string[]; override?: Override
   plan?: QueryPlan; edit?: PlanEdit[]; origin?: string }
 
@@ -47,6 +50,9 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
   // 열려 있는 조건 편집기(조건 칩 키 또는 'add:필드')와 입력 중인 값
   const [editing, setEditing] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
+  // AI 기능 직접 실행 패널(자연어 없이 기능·조건 선택)과 마지막 실행 조건
+  const [showFeatures, setShowFeatures] = useState(false)
+  const [lastRun, setLastRun] = useState<{ feature: FeatureId; params: RunParams }>()
   const clarification = useRef<Clarification>(undefined)
   const references = useRef<string[]>([])
   const active = useRef<AbortController>(null)
@@ -78,7 +84,15 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
     else if (choice.override) submit(asked, choice.override)
   }
 
-  async function send(payload: AssistantRequest, shown: string) {
+  // 기능 직접 실행: 같은 서버 실행기·권한 검증을 쓰며 질문은 해석하지 않는다.
+  function runFeature(feature: FeatureId, params: RunParams, title: string) {
+    setLastRun({ feature, params })
+    setShowFeatures(false)
+    replay.current = null
+    void send({ feature, params } as unknown as AssistantRequest, `[기능] ${title}`, '/api/team/assistant/run')
+  }
+
+  async function send(payload: AssistantRequest, shown: string, url = '/api/team/assistant') {
     if (active.current) return
     const controller = new AbortController()
     active.current = controller
@@ -90,10 +104,10 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
     setEditing(null)
     log.current?.scrollTo({ top: 0 })
     try {
-      const answer = normalizeAnswer(await apiRequest<unknown>('/api/team/assistant', {
+      const answer = normalizeAnswer(await apiRequest<unknown>(url, {
         method: 'POST', body: JSON.stringify(payload), signal: controller.signal,
       }, 45000))
-      replay.current = payload
+      if (url === '/api/team/assistant') replay.current = payload
       setResult(answer)
       clarification.current = answer.clarification
       // 되묻는 답이나 원문 없는 답 뒤에도 이어지는 질문("그중", "그거")이 앞 조건·원문을 쓰도록 유지한다.
@@ -174,10 +188,12 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
           <h1 id="assistant-title">AI 비서</h1>
           <p>업무·회의 기록에서 찾아 원문과 함께 답합니다</p>
         </div>
+        <button type="button" className="sw-secondary sw-assistant-feature-toggle" aria-expanded={showFeatures} onClick={() => setShowFeatures(!showFeatures)}><LayoutGrid size={15} aria-hidden="true" /> 기능 선택</button>
         {onClose && <button type="button" className="sw-icon-button" onClick={onClose} aria-label="AI 비서 닫기"><X size={20} /></button>}
       </header>
 
       <div className="sw-assistant-log" ref={log}>
+        {(showFeatures || !asked) && <FeatureRunner key={lastRun ? lastRun.feature + JSON.stringify(lastRun.params) : 'new'} pending={pending} initial={lastRun} onRun={runFeature} />}
         {!asked && <div className="sw-assistant-intro">
           <h2>무엇을 확인할까요?</h2>
           <ul aria-label="질문 예시">{examples.map(example => <li key={example}>
@@ -216,6 +232,9 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
             </section>)}</div>}
           </article>}
 
+          {result.run && !showFeatures && <div className="sw-assistant-choices"><button type="button" disabled={pending} onClick={() => setShowFeatures(true)}>조건 바꿔서 다시 실행</button></div>}
+          {!result.run && !showFeatures && (result.unavailable || result.kind === 'help' || (!result.sources.length && !result.workSummary)) && <div className="sw-assistant-choices">
+            <button type="button" disabled={pending} onClick={() => setShowFeatures(true)}>원하는 기능을 직접 골라 실행하기</button></div>}
           {result.choices.length > 0 && <div className="sw-assistant-choices" role="group" aria-label="선택지">
             {result.choices.map(choice => <button key={choice.text} type="button" disabled={pending} onClick={() => choose(choice)}>{choice.text}</button>)}
           </div>}
@@ -229,6 +248,7 @@ export default function WorkAssistant({ onClose }: { onClose?: () => void }) {
                 <button type="button" className="sw-assistant-chip" disabled={pending || (!item.options.length && !item.input)} aria-expanded={open}
                   onClick={() => { setEditing(open ? null : key); setDraft('') }}>
                   <span className="sw-assistant-chip-label">{item.label}</span> <strong>{item.text}</strong>
+                  <small className={'sw-assistant-source sw-assistant-source-' + item.source}>{sourceText[item.source]}</small>
                 </button>
                 {item.removable && <button type="button" className="sw-assistant-chip-remove" disabled={pending} aria-label={`${item.label} 조건 빼기`}
                   onClick={() => editPlan([{ field: item.field, op: 'remove', value: item.value }])}><X size={13} aria-hidden="true" /></button>}
