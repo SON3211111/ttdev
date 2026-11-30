@@ -176,14 +176,18 @@ export function mergeFollowup(previous, frame, conditions, viewerName, removals 
   if (conditions.person) f.name = conditions.person
   if (conditions.period) f.period = conditions.period
   if (frame.target) { f.keyword = frame.target; f.companies = null }
+  // 제외(“포스코 건은 빼고”)는 이전 조건에 더한다. 상태를 말하지 않은 제외 후속은 이전 상태를 그대로 둔다.
+  if (conditions.exclude) f.exclude = conditions.exclude
+  const statusSpoken = !(conditions.exclude && !conditions.statedStatus)
   // ADD: 기한 초과는 기존 상태를 덮지 않고 더한다. SET: 상태는 이전 집합과 교집합(“그중 대기만”).
   if (frame.overdue) f.overdue = true
-  if (frame.status !== 'none' && !(frame.overdue && ['done', 'all'].includes(frame.status))) {
+  if (statusSpoken && frame.status !== 'none' && !(frame.overdue && ['done', 'all'].includes(frame.status))) {
     // "완료한 건 빼줘": 이전 상태 집합에서 제외(모델은 결과 집합 open을 내므로 이전 집합과 교집합)
     const prev = typeof f.status === 'object' ? f.status.include : statusSets[f.status] ?? statusSets.all
     const next = statusSets[frame.status]
     const both = prev.filter(s => next.includes(s))
-    const set = both.length ? both : next
+    // ADD("~도 포함")는 합집합, 그 밖의 상태 후속은 SET(교집합)이다.
+    const set = conditions.inclusive ? [...new Set([...prev, ...next])] : both.length ? both : next
     const key = Object.entries(statusSets).find(([, v]) => v.length === set.length && v.every(s => set.includes(s)))?.[0]
     f.status = key ? toFilterStatus(key) : { include: set }
   }

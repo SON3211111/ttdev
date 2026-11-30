@@ -16,6 +16,8 @@ export const dateFields = { due: '마감일', start: '시작일', overlap: '업�
 export const defaultScope = { name: null, team: null, keyword: null, exclude: null, period: null, status: 'open', dateField: 'overlap', overdue: false, companies: null, personal: null }
 // 기록 종류: '개인 업무·일정·캘린더'는 등록한 본인만 보는 개인 기록만 조회한다(personal: 'only').
 export const personalRecordPattern = /개인\s*(?:업무|일정|캘린더|할\s*일)/u
+// 포함 연산(ADD): "완료된 것도 포함해서", "대기도 같이" — 이전 조건에 더한다(좁히지 않는다).
+export const inclusionCue = /(?:도|까지)\s*(?:포함|같이|함께)|포함(?:해서|하여|해|시켜|한)/u
 export const companyWorkScope = '회사 전체'
 const isoDate = /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/u
 const isoMonth = /^\d{4}-(?:0[1-9]|1[0-2])$/u
@@ -199,7 +201,8 @@ export function extractConditions(question, { viewerName = null, today = seoulTo
     .filter(word => word && !particleOnly.test(word) && !shortFiller.test(word) && !longFiller.test(word) && !workItemNoun.test(word))
     // 서술어 활용형·부사처럼 대상을 가리키지 않는 말은 검색어 후보에서 뺀다(무시한 말은 ignored로 남긴다).
     .filter(word => meaninglessWord(word) ? (ignored.push(word), false) : true)
-  return { team, person, self, period, upTo, exclude, words, expression, ignored, personal: personalRecordPattern.test(question) ? 'only' : null }
+  return { team, person, self, period, upTo, exclude, words, expression, ignored, personal: personalRecordPattern.test(question) ? 'only' : null, inclusive: inclusionCue.test(question),
+    statedStatus: statusSlot(normalizeQuestion(question)) ?? null }
 }
 
 // 업무 목록 질문을 조건으로 바꾼다. 남은 단어가 1~2개면 키워드(사람 이름 또는 제목·내용 검색어)로 쓴다.

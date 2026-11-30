@@ -51,3 +51,16 @@ test('끝나는·끝날은 마감 시점, 끝난은 완료다', () => {
   assert.equal(statusSlot('어제 끝난 업무'), 'done')
   assert.equal(statusSlot('오늘 끝나는 업무'), undefined)
 })
+
+test('후속 질문: 포함은 합집합, "그중 ~만"은 교집합, 상태 없는 제외는 이전 상태를 유지한다', async () => {
+  const { mergeFollowup } = await import('./assistant-frame.mjs')
+  const prev = { name: null, team: '기술영업 2팀', keyword: null, exclude: null, period: 'thisWeek', status: 'open', dateField: 'overlap', overdue: true }
+  const frame = status => ({ status, overdue: 0, scope: 'none', date_field: 'none', target: null, intent: 'list' })
+  const merge = (q, status) => mergeFollowup(prev, frame(status), extractConditions(q, { today }), null)
+  assert.equal(merge('완료된 것도 포함해서 보여줘', 'done').status, 'all')
+  assert.equal(merge('그중 대기만', 'waiting').status, 'waiting')
+  const excluded = merge('포스코 건은 빼고', 'waiting')
+  assert.equal(excluded.exclude, '포스코')
+  assert.equal(excluded.status, 'open')
+  assert.equal(excluded.overdue, true)
+})

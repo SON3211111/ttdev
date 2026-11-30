@@ -454,7 +454,10 @@ async function assignedWork(db, user, filters, { urgent = false, assignees = fal
       answer: denied ? `${teamName}${topic(teamName)} 열람 권한이 없는 팀입니다. 소속 팀과 본인 개인 업무만 볼 수 있습니다.` : '선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다.' }
   }
   const resolvedName = entities.person?.name ?? name
-  const head = `${resolvedName ? resolvedName + '님의 ' : ''}${teamName ? teamName + ' ' : ''}${keyword ? `‘${keyword}’ 관련 ` : ''}${range ? periodLabel(period) + ' ' : ''}${status === 'overdue' && !range ? '현재 기한 초과' : workStatusLabel(status)} 업무 ${sources.length}건을 찾았습니다.`
+  // 첫 줄은 실제 실행 조건(업체 목록·개인 기록·기한 초과 포함)을 그대로 밝힌다.
+  const subject = (filters.companies?.length ? `‘${filters.companies.join('·')}’ 관련 ` : keyword ? `‘${keyword}’ 관련 ` : '') + (filters.exclude ? `‘${filters.exclude}’ 제외 ` : '')
+  const stateText = status === 'overdue' && !range ? '현재 기한 초과' : `${filters.overdue && status !== 'overdue' ? '기한 초과 ' : ''}${workStatusLabel(status)}`
+  const head = `${resolvedName ? resolvedName + '님의 ' : ''}${teamName ? teamName + ' ' : ''}${subject}${range ? periodLabel(period) + ' ' : ''}${filters.personal === 'only' ? '개인 ' : ''}${stateText} 업무 ${sources.length}건을 찾았습니다.`
   if (countOnly) return { kind: 'assignment', sources, criteria, context: filters, unavailable: false, answer: head, workList: true }
   if (assignees) {
     const groups = Object.groupBy(rows, row => `${row.context} · ${row.assigneeName || '담당자 미지정'}`)
@@ -1174,6 +1177,12 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   const result = await timing.measure('sql', () => assignedWork(db, user, filters, { urgent: frame.intent === 'priority', assignees: frame.intent === 'assignee', question: normalized, today, countOnly: countOnlyOf(frame), companyOnly: Boolean(target.source === 'dictionary' && !target.keyword && !freeText), freeText }))
   const low = Math.min(h.domain.p, h.intent.p, h.scope.p, frame.status === 'none' ? 1 : h.status.p) < thresholds.confirm
   const decision = result.clarification ? 'clarify' : low || unexplained.length ? 'confirm' : 'execute'
+  // 조건 보존: 질문에서 찾았지만 실행 조건에 반영하지 못한 말은 숨기지 않고 답변 첫머리에 밝힌다.
+  const appliedText = [filters.keyword, filters.exclude, filters.team, filters.name, ...(filters.companies ?? [])].filter(Boolean).join(' ').replace(/\s+/gu, '')
+  const dropped = unexplained.filter(word => !appliedText.includes(word.replace(/\s+/gu, '')))
+  if (dropped.length && typeof result.answer === 'string' && !result.clarification) {
+    result.answer = `‘${dropped.slice(0, 3).join('’, ‘')}’은(는) 조회 조건으로 확인하지 못해 적용하지 않았습니다.\n${result.answer}`
+  }
   return done(result, decision, { filters, unexplained, countOnly: countOnlyOf(frame) })
 }
 

@@ -1,0 +1,15 @@
+{
+ "note": "R3(조건 보존)·R4(문맥 연산) 집중 검증용 공개 사례. 2026-11-30 실행 전에 기대 조건을 고정했다. 비공개 62문항의 문장은 쓰지 않았다.",
+ "cases": [
+  { "id": "c1-add-done", "viewer": "ceo", "turns": ["경영지원팀 이번 주 미완료 업무 보여줘"], "question": "완료된 것도 포함해서 보여줘",
+   "expect": { "intent": ["^structured:assignment"], "work": { "spec": { "team": "경영지원팀", "status": "all", "range": "thisWeek" }, "conditions": { "team": "경영지원팀", "status": "all", "period": "thisWeek" } } } },
+  { "id": "c2-followup-prefix", "viewer": "ceo", "turns": ["기술영업 2팀 지연 업무 보여줘"], "question": "그 중 두산 쪽만 보여줘",
+   "expect": { "intent": ["^structured:assignment"], "work": { "spec": { "team": "기술영업 2팀", "company": "두산에너빌리티", "status": "overdue" }, "conditions": { "team": "기술영업 2팀", "companies": ["두산에너빌리티"], "status": "overdue" } } } },
+  { "id": "c3-set-waiting", "viewer": "ceo", "turns": ["기술영업 1팀 미완료 업무 보여줘"], "question": "그중 대기만",
+   "expect": { "intent": ["^structured:assignment"], "work": { "spec": { "team": "기술영업 1팀", "status": "waiting" }, "conditions": { "team": "기술영업 1팀", "status": "waiting" } } } },
+  { "id": "c4-followup-exclude", "viewer": "ceo", "turns": ["기술영업 2팀 지연 업무 보여줘"], "question": "포스코 건은 빼고",
+   "expect": { "intent": ["^structured:assignment"], "work": { "spec": { "team": "기술영업 2팀", "excludeCompany": "포스코", "status": "overdue" }, "conditions": { "team": "기술영업 2팀", "exclude": "포스코", "status": "overdue" } } } },
+  { "id": "c5-followup-period", "viewer": "member1", "turns": ["우리 팀 진행 중 업무 보여줘"], "question": "이번 주 것만",
+   "expect": { "intent": ["^structured:assignment"], "work": { "spec": { "status": "progress", "range": "thisWeek" }, "conditions": { "team": "viewer", "status": "progress", "period": "thisWeek" } } } }
+ ]
+}
