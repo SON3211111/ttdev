@@ -36,7 +36,8 @@ export function orgQuestion(question) {
   if (!/업무|일정|회의|마감|담당|참석/u.test(question) && companyRoster.test(question) && rosterAsk.test(question)) {
     return { type: 'companyMembers' }
   }
-  const type = leadAsk.test(question) ? 'lead' : membersAsk.test(question) ? 'members' : null
+  // 팀장을 묻는 조직 질문(누구·명단·"경영지원팀 팀장")은 팀장 조회다. 팀이 없으면 열람 가능한 모든 팀의 팀장을 보인다.
+  const type = leadAsk.test(question) || /팀\s*장/u.test(question) ? 'lead' : membersAsk.test(question) ? 'members' : null
   if (!type || /업무|일정|회의|마감/u.test(question)) return null
   const own = /(?:우리|내|저희)\s*팀/u.test(question)
   return { type, team: own ? '우리팀' : extractConditions(question.replace(/팀\s*장/gu, ' ')).team }

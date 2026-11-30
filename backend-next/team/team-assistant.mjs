@@ -74,15 +74,19 @@ function headcountTarget(question) {
   const trimmed = question.replace(/\s*[?!.？！。]+$/u, '').trim()
   const word = trimmed.match(headcountWord)
   if (!word || trimmed.length > 60 || notHeadcount.test(trimmed)) return null
-  const before = trimmed.slice(0, word.index)
+  // 직책 제외("대표 빼고 전체 인원"): 제외할 직책은 조건으로 따로 두고 대상 부서 해석에서는 뺀다.
+  const roleExclusion = trimmed.match(/(?<role>대표|본부장|팀장|임원)\s*(?:님)?\s*(?:은|는|을|를)?\s*(?:빼고|제외(?:하고|한)?)/u)
+  const excludeTitles = roleExclusion ? [roleExclusion.groups.role] : []
+  const before = trimmed.slice(0, word.index).replace(roleExclusion?.[0] ?? '\u0000', ' ')
   let subject = before.replace(/^(?:현재|지금)\s*/u, '').trim()
   while (subjectTail.test(subject)) subject = subject.replace(subjectTail, '').trim()
   if (/^팀/u.test(word[0]) && subject && !/\s$/u.test(before)) subject += '팀'
-  if (!subject) return companyWide.test(trimmed) ? { all: true } : null
-  if (ownDepartment.test(subject)) return { name: '우리팀' }
-  if (allDepartments.test(subject)) return { all: true }
+  const withRoles = target => target && excludeTitles.length ? { ...target, excludeTitles } : target
+  if (!subject) return withRoles(companyWide.test(trimmed) ? { all: true } : null)
+  if (ownDepartment.test(subject)) return withRoles({ name: '우리팀' })
+  if (allDepartments.test(subject)) return withRoles({ all: true })
   subject = subject.replace(/(\S)\s*부서$/u, '$1')
-  return departmentName.test(subject) ? { name: subject.replace(/\s/gu, '') } : null
+  return withRoles(departmentName.test(subject) ? { name: subject.replace(/\s/gu, '') } : null)
 }
 
 export const assistantSourceRows = `(
@@ -728,6 +732,17 @@ async function headcountResult(db, user, countTarget, timing) {
         ...lines].join('\n')
       return { sources: [], answer, unavailable: false, criteria: ['활성 소속 구성원 기준', '부서 미소속 제외'] }
     }
+    // 직책 제외: 같은 열람 범위의 활성 계정 중 해당 직책 인원을 SQL로 세어 뺀다.
+    if (countTarget.excludeTitles?.length) {
+      const [{ n } = { n: null }] = await timing.measure('sql', () => query(db, `SELECT COUNT(*) AS n FROM team_users u
+        WHERE u.is_active=1 AND (@allTeams=1 OR u.team_id=@team)
+          AND (u.title IN (SELECT value FROM OPENJSON(@titles)) OR (@lead=1 AND u.managed_team_id IS NOT NULL))`,
+      { allTeams: canViewAll(user) ? 1 : 0, team: user.teamId, titles: JSON.stringify(countTarget.excludeTitles), lead: countTarget.excludeTitles.includes('팀장') ? 1 : 0 }))
+      const base = members + (unassigned ?? 0)
+      if (!validCount(n) || n > base) return inconsistentSql('org', ['활성 계정 기준'])
+      return { sources: [], unavailable: false, criteria: ['활성 계정 기준', `${countTarget.excludeTitles.join('·')} 제외`],
+        answer: `${countTarget.excludeTitles.join('·')}${(countTarget.excludeTitles.at(-1).charCodeAt(countTarget.excludeTitles.at(-1).length - 1) - 0xAC00) % 28 ? '을' : '를'} 제외한${unassigned != null ? '활성 사원' : '열람할 수 있는 활성 구성원'}은 총 ${base - n}명입니다(전체 ${base}명 중 ${n}명 제외).` }
+    }
     // 전체 조회 권한이 있으면 부서 미소속(대표·본부장 등)까지 더한 회사 전체 사원 수를 답한다.
     const answer = unassigned != null
       ? [`현재 활성 사원은 총 ${members + unassigned}명입니다. 부서 소속 ${members}명${unassigned ? `, 부서 미소속 ${unassigned}명` : ''}입니다.`,
@@ -1073,6 +1088,11 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   }
   // 완료율·비율·기간 비교는 아래 통계 실행기가 계산한다. 그룹 집계(팀별·담당자별)는 기존 집계 실행기.
   const wantsRate = !followup && rateAsk.test(question)
+  // 그룹 집계(팀별·부서별·담당자별, "팀 줄 세워봐")는 완료율·비교를 포함해 기존 집계 실행기가 계산한다.
+  const grouped = /팀\s*별|부서\s*별|담당자\s*별|팀원\s*별|사람\s*별|인원\s*별/u.test(question) || (expressionSlots(question).sort && /팀|부서|담당자/u.test(question))
+  if (!followup && !override && grouped && ['aggregate', 'compare', 'list', 'count'].includes(frame.intent)) {
+    return done(await timing.measure('sql', () => aggregateWork(db, user, question, context)), 'execute')
+  }
   if (frame.intent === 'aggregate' && !wantsRate) {
     if (frame.group_by !== 'none' || aggregateAsk.test(question.replace(asksWhichTeam, ' '))) {
       return done(await timing.measure('sql', () => aggregateWork(db, user, question, context)), 'execute')

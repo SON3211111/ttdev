@@ -1,0 +1,119 @@
+{
+ "note": "R5 조직·통계 집중 확인(공개 110문항 일부 + 새 표현). o2 정답은 독립 SQL로 따로 확인.",
+ "cases": [
+  {
+   "id": "n029",
+   "category": "aggregate",
+   "tags": [
+    "집계",
+    "정렬"
+   ],
+   "question": "팀별로 지연 업무 몇 건인지 순서대로",
+   "expect": {
+    "intent": [
+     "^structured:stats"
+    ],
+    "include": [
+     "18\\s*건"
+    ]
+   }
+  },
+  {
+   "id": "n031",
+   "category": "aggregate",
+   "tags": [
+    "비교"
+   ],
+   "question": "부서별 이번주 완료율 비교",
+   "expect": {
+    "intent": [
+     "^structured:stats"
+    ],
+    "include": [
+     "%"
+    ]
+   }
+  },
+  {
+   "id": "n037",
+   "category": "org",
+   "tags": [
+    "간접"
+   ],
+   "question": "팀장들 명단 뽑아줘",
+   "expect": {
+    "include": [
+     "김지우 \\(기술영업 1팀\\)|기술영업 1팀.*김지우",
+     "기업부설연구소"
+    ]
+   }
+  },
+  {
+   "id": "n039",
+   "category": "headcount",
+   "tags": [
+    "제외"
+   ],
+   "question": "대표 빼고 전체 인원 몇명이야",
+   "expect": {
+    "counts": [
+     {
+      "value": 30,
+      "unit": "명"
+     }
+    ]
+   }
+  },
+  {
+   "id": "n067",
+   "category": "aggregate",
+   "tags": [
+    "정렬"
+   ],
+   "question": "지연 업무 많은 순으로 팀 줄 세워봐",
+   "expect": {
+    "intent": [
+     "^structured:stats"
+    ]
+   }
+  },
+  {
+   "id": "o1",
+   "category": "org",
+   "viewer": "ceo",
+   "question": "경영지원팀 팀장 누구야",
+   "expect": {
+    "intent": [
+     "org"
+    ],
+    "include": [
+     "경영지원팀"
+    ]
+   }
+  },
+  {
+   "id": "o2",
+   "category": "headcount",
+   "viewer": "ceo",
+   "question": "팀장 빼고 전체 인원 몇 명이야",
+   "expect": {
+    "counts": [
+     {
+      "value": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "s1",
+   "category": "aggregate",
+   "viewer": "ceo",
+   "question": "팀별 이번 달 완료율 알려줘",
+   "expect": {
+    "intent": [
+     "^structured:stats"
+    ]
+   }
+  }
+ ]
+}
