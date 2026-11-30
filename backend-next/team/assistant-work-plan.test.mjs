@@ -177,7 +177,7 @@ test('팀 인원 답변 뒤 "그 팀" 업무 질문은 그 팀으로 조회한�
   assert.equal(work.at(-1).params.from, '2026-11-30')
 })
 
-test('기능 플래그를 끄면 기존 업무 경로로 돌아간다', async t => {
+test('기능 플래그를 끄면 기존 업무 경로로 돌아간다', { skip: process.env.NLU_ENGINE === 'trained' && '학습 엔진은 플래그와 무관하게 Query Plan으로 실행한다(legacy 전용 계약)' }, async t => {
   fixClock(t)
   process.env.ASSISTANT_WORK_PLAN_V1 = 'false'
   t.after(() => { delete process.env.ASSISTANT_WORK_PLAN_V1 })

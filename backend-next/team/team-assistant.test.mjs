@@ -3,6 +3,7 @@ import test from 'node:test'
 import { assistant, completeSentences, recordEvidence } from './team-assistant.mjs'
 import { teamBriefing } from './team-work.mjs'
 import { workQuestion, workPeriod } from './assistant-work-query.mjs'
+import { lookupAware } from '../testing/db-double.mjs'
 
 test('검증되지 않은 업무 검색어가 0건이면 조건만 알리고 원문으로 넘어가지 않는다', async t => {
   const fetch = t.mock.method(globalThis, 'fetch', async () => { throw new Error('구조화 조회에서 끝나야 한다') })
@@ -359,7 +360,7 @@ test('반복 업무의 대표 기록은 같은 소속에서 날짜가 가까운 
 })
 
 test('SQL 반환 완료 건수가 전체보다 크면 비율을 단정하지 않는다', async () => {
-  const db = { request: () => ({ input() {}, async query() { return { recordset: [{ total: 2, done: 5 }] } } }) }
+  const db = { request: () => ({ input() {}, query: lookupAware(async () => ({ recordset: [{ total: 2, done: 5 }] })) }) }
   const response = await assistant(db, new Request('http://localhost/api/team/assistant', {
     method: 'POST', body: JSON.stringify({ question: '이번 주 완료율' }),
   }), { id: 3, teamId: 2 })
@@ -372,7 +373,7 @@ test('SQL 반환 완료 건수가 전체보다 크면 비율을 단정하지 않
 test('SQL의 미완료 요청과 충돌하는 완료 원문을 결과 건수에 포함하지 않는다', async () => {
   const row = { route: 'work/7?team=2', title: '정기 점검', context: '개발팀', date: '2026-11-26',
     excerpt: '담당자 정하늘 · 기간 2026-11-01 ~ 2026-11-26 · 완료' }
-  const db = { request: () => ({ input() {}, async query() { return { recordset: [row] } } }) }
+  const db = { request: () => ({ input() {}, query: lookupAware(async () => ({ recordset: [row] })) }) }
   const result = await (await assistant(db, new Request('http://localhost/api/team/assistant', {
     method: 'POST', body: JSON.stringify({ question: '미완료 업무' }),
   }), { id: 3, teamId: 2 })).json()
@@ -387,9 +388,9 @@ test('기간 밖 원문은 답변에 사용하지 않고 납품일은 업무 기
   const fetch = t.mock.method(globalThis, 'fetch', async () => { throw new Error('DB에서 바로 답해야 한다') })
   const db = { request() {
     const params = {}
-    return { input(name, _type, value) { params[name] = value }, async query() {
+    return { input(name, _type, value) { params[name] = value }, query: lookupAware(async () => {
       return { recordset: [{ ...row, matchPoints: 3 }, { ...row, route: 'work/16?team=2', title: '관련 없는 업무', matchPoints: 1 }] }
-    } }
+    }) }
   } }
   const ask = question => assistant(db, new Request('http://localhost/api/team/assistant', {
     method: 'POST', body: JSON.stringify({ question }),
@@ -509,9 +510,9 @@ test('이름과 직급이 붙은 담당 업무 질문을 DB에서 직접 조회�
   const fetch = t.mock.method(globalThis, 'fetch', async () => { throw new Error('Model should not run') })
   const bindings = {}
   const source = { route: 'work/7?team=2', title: '납품 확인', context: '기술영업', date: '2026-11-25', excerpt: '진행 중' }
-  const db = { request: () => ({ input(name, _type, value) { bindings[name] = value }, query: async sql => ({
+  const db = { request: () => ({ input(name, _type, value) { bindings[name] = value }, query: lookupAware(async sql => ({
     recordset: sql.startsWith('SELECT u.id,u.name') ? [{ id: 19, name: '손정익' }] : [source],
-  }) }) }
+  })) }) }
   const request = new Request('http://localhost/api/team/assistant', {
     method: 'POST', body: JSON.stringify({ question: '손정익프로가 지금 맡은 업무 뭐가 있어?' }),
   })
@@ -531,7 +532,7 @@ test('브리핑은 서울 날짜와 세 그룹의 전체 건수 및 원문 링�
     { groupName: 'dueToday', total: 5, route: 'work/7?team=2', title: '오늘 마감', dueDate: '2026-11-25' },
     { groupName: 'tomorrow', total: 1, route: 'personal-work/8', title: '내일 일정', dueDate: '2026-11-26' },
   ]
-  const db = { request: () => ({ input() {}, query: async () => ({ recordset: rows }) }) }
+  const db = { request: () => ({ input() {}, query: lookupAware(async () => ({ recordset: rows })) }) }
   const response = await teamBriefing(db, { id: 3, teamId: 2 }, '2026-11-25')
   const data = await response.json()
   assert.equal(data.date, '2026-11-25')

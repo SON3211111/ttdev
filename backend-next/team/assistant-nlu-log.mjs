@@ -20,6 +20,7 @@ export function mask(text, names = []) {
 
 // 같은 사용자만 자기 trace에 피드백을 남길 수 있도록 최근 trace를 메모리에 보관한다.
 const recent = new Map()
+let writes = Promise.resolve()
 export function newTraceId() { return randomUUID() }
 
 export async function logTrace(entry, user) {
@@ -27,10 +28,13 @@ export async function logTrace(entry, user) {
   recent.set(entry.traceId, { user: user.id, question: entry.question, frame: entry.frame, at: Date.now() })
   if (recent.size > 500) recent.delete(recent.keys().next().value)
   if (!logEnabled()) return
-  try {
+  const line = JSON.stringify({ ...entry, user: userHash(user.id), ts: new Date().toISOString() }) + '\n'
+  // 동시 요청의 기록이 한 줄 안에서 섞이지 않도록 프로세스 안에서 순서대로 쓴다.
+  writes = writes.then(async () => {
     await mkdir(dir(), { recursive: true })
-    await appendFile(dir() + `trace-${day()}.jsonl`, JSON.stringify({ ...entry, user: userHash(user.id), ts: new Date().toISOString() }) + '\n')
-  } catch { /* 진단 로그 실패가 응답에 영향을 주지 않는다 */ }
+    await appendFile(dir() + `trace-${day()}.jsonl`, line)
+  }).catch(() => { /* 진단 로그 실패가 응답에 영향을 주지 않는다 */ })
+  return writes
 }
 
 const ratings = ['up', 'down']

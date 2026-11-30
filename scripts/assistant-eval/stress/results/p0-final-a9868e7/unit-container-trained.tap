@@ -1,0 +1,2752 @@
+TAP version 13
+# Subtest: calendar bounds cover leap years and the last supported month
+ok 1 - calendar bounds cover leap years and the last supported month
+  ---
+  duration_ms: 4.123048
+  type: 'test'
+  ...
+# Subtest: nlu-model-text.json parity with Python
+ok 2 - nlu-model-text.json parity with Python
+  ---
+  duration_ms: 71.351536
+  type: 'test'
+  ...
+# max prob diff 5.00e-6
+# Subtest: nlu-model.json parity with Python
+ok 3 - nlu-model.json parity with Python
+  ---
+  duration_ms: 24195.563634
+  type: 'test'
+  ...
+# max prob diff 5.00e-6
+# Subtest: same domain different purposes yield different route candidates
+ok 4 - same domain different purposes yield different route candidates
+  ---
+  duration_ms: 2.296204
+  type: 'test'
+  ...
+# Subtest: document, briefing, chat, unknown and mixed routes
+ok 5 - document, briefing, chat, unknown and mixed routes
+  ---
+  duration_ms: 1.199869
+  type: 'test'
+  ...
+# Subtest: unknown labels and unsupported domain-purpose combinations rejected
+ok 6 - unknown labels and unsupported domain-purpose combinations rejected
+  ---
+  duration_ms: 1.921886
+  type: 'test'
+  ...
+# Subtest: extra keys SQL permissions or filter injection rejected
+ok 7 - extra keys SQL permissions or filter injection rejected
+  ---
+  duration_ms: 0.521566
+  type: 'test'
+  ...
+# Subtest: local endpoint and enum schema; only question passed as user input
+ok 8 - local endpoint and enum schema; only question passed as user input
+  ---
+  duration_ms: 2.293352
+  type: 'test'
+  ...
+# Subtest: HTTP error rejected
+ok 9 - HTTP error rejected
+  ---
+  duration_ms: 0.558125
+  type: 'test'
+  ...
+# Subtest: truncated output rejected
+ok 10 - truncated output rejected
+  ---
+  duration_ms: 0.546807
+  type: 'test'
+  ...
+# Subtest: wrong model and invalid question rejected
+ok 11 - wrong model and invalid question rejected
+  ---
+  duration_ms: 0.397031
+  type: 'test'
+  ...
+# Subtest: actual invalid model output rejected
+ok 12 - actual invalid model output rejected
+  ---
+  duration_ms: 1.097359
+  type: 'test'
+  ...
+# Subtest: challenge cases unique, valid and expected routes consistent with declared policy
+ok 13 - challenge cases unique, valid and expected routes consistent with declared policy
+  ---
+  duration_ms: 1.157552
+  type: 'test'
+  ...
+# Subtest: score keeps wrong routes distinct from pair errors and HTTP errors
+ok 14 - score keeps wrong routes distinct from pair errors and HTTP errors
+  ---
+  duration_ms: 0.669738
+  type: 'test'
+  ...
+# Subtest: 내부 신호만 있는 응답(missingKeyword)은 안전한 답변으로 바뀐다
+ok 15 - 내부 신호만 있는 응답(missingKeyword)은 안전한 답변으로 바뀐다
+  ---
+  duration_ms: 4.140772
+  type: 'test'
+  ...
+# Subtest: 잘못된 출처·종류·확인 질문은 걸러진다
+ok 16 - 잘못된 출처·종류·확인 질문은 걸러진다
+  ---
+  duration_ms: 1.040311
+  type: 'test'
+  ...
+# Subtest: 정상 응답·확인 질문·오류 응답은 의미가 유지된다
+ok 17 - 정상 응답·확인 질문·오류 응답은 의미가 유지된다
+  ---
+  duration_ms: 0.465925
+  type: 'test'
+  ...
+# Subtest: Response 상태와 헤더를 유지한다
+ok 18 - Response 상태와 헤더를 유지한다
+  ---
+  duration_ms: 86.405008
+  type: 'test'
+  ...
+# Subtest: 최종 승인, 이전 제안, 미기록 사유를 각 원문에 연결한다
+ok 19 - 최종 승인, 이전 제안, 미기록 사유를 각 원문에 연결한다
+  ---
+  duration_ms: 11.372045
+  type: 'test'
+  ...
+# Subtest: 다른 업무와 함께 연결된 문장은 대상을 확인할 수 있을 때만 쓰고 사유는 명시된 경우만 사용한다
+ok 20 - 다른 업무와 함께 연결된 문장은 대상을 확인할 수 있을 때만 쓰고 사유는 명시된 경우만 사용한다
+  ---
+  duration_ms: 1.143207
+  type: 'test'
+  ...
+# Subtest: 새 업무 건수 질문에 이전 대상 확인 문장이 섞이지 않는다
+ok 21 - 새 업무 건수 질문에 이전 대상 확인 문장이 섞이지 않는다
+  ---
+  duration_ms: 35.358931
+  type: 'test'
+  ...
+# Subtest: 독립 건수 질문 보존: team / 솔개2팀 이번주 기한초과업무는 몇건이야?
+ok 22 - 독립 건수 질문 보존: team / 솔개2팀 이번주 기한초과업무는 몇건이야?
+  ---
+  duration_ms: 1.816793
+  type: 'test'
+  ...
+# Subtest: 독립 건수 질문 보존: subject / 이번 주 우리팀 업무 몇 개?
+ok 23 - 독립 건수 질문 보존: subject / 이번 주 우리팀 업무 몇 개?
+  ---
+  duration_ms: 0.675534
+  type: 'test'
+  ...
+# Subtest: 독립 건수 질문 보존: subject / 지난달 완료 업무 건수
+ok 24 - 독립 건수 질문 보존: subject / 지난달 완료 업무 건수
+  ---
+  duration_ms: 1.007588
+  type: 'test'
+  ...
+# Subtest: 독립 건수 질문 보존: team / 전사 회의 건수
+ok 25 - 독립 건수 질문 보존: team / 전사 회의 건수
+  ---
+  duration_ms: 0.913429
+  type: 'test'
+  ...
+# Subtest: 독립 건수 질문 보존: subject / 승인 완료 결재 몇 건
+ok 26 - 독립 건수 질문 보존: subject / 승인 완료 결재 몇 건
+  ---
+  duration_ms: 0.661206
+  type: 'test'
+  ...
+# Subtest: 실제 팀 이름 답변은 기존 질문에 결합한다
+ok 27 - 실제 팀 이름 답변은 기존 질문에 결합한다
+  ---
+  duration_ms: 1.822006
+  type: 'test'
+  ...
+# Subtest: 실제 대상 이름 답변은 기존 질문에 결합한다
+ok 28 - 실제 대상 이름 답변은 기존 질문에 결합한다
+  ---
+  duration_ms: 0.818451
+  type: 'test'
+  ...
+# Subtest: 기간·상태·의도 추가 확인 동작 보존
+ok 29 - 기간·상태·의도 추가 확인 동작 보존
+  ---
+  duration_ms: 8.637715
+  type: 'test'
+  ...
+# Subtest: 이전 추가 확인이 없으면 원문을 유지한다
+ok 30 - 이전 추가 확인이 없으면 원문을 유지한다
+  ---
+  duration_ms: 1.212965
+  type: 'test'
+  ...
+# Subtest: existing Ollama embed endpoint, model, normalized vector
+ok 31 - existing Ollama embed endpoint, model, normalized vector
+  ---
+  duration_ms: 7.366028
+  type: 'test'
+  ...
+# Subtest: rejects HTTP error
+ok 32 - rejects HTTP error
+  ---
+  duration_ms: 2.969219
+  type: 'test'
+  ...
+# Subtest: rejects bad dimension, zero and NaN
+ok 33 - rejects bad dimension, zero and NaN
+  ---
+  duration_ms: 5.948711
+  type: 'test'
+  ...
+# Subtest: rejects wrong count
+ok 34 - rejects wrong count
+  ---
+  duration_ms: 0.70604
+  type: 'test'
+  ...
+# Subtest: index covers labels and batches no more than eight
+ok 35 - index covers labels and batches no more than eight
+  ---
+  duration_ms: 22.009967
+  type: 'test'
+  ...
+# Subtest: same-label examples do not occupy runner-up position
+ok 36 - same-label examples do not occupy runner-up position
+  ---
+  duration_ms: 2.433207
+  type: 'test'
+  ...
+# Subtest: rejects tied labels and low scores
+ok 37 - rejects tied labels and low scores
+  ---
+  duration_ms: 23.053345
+  type: 'test'
+  ...
+# Subtest: unknown winner remains unknown
+ok 38 - unknown winner remains unknown
+  ---
+  duration_ms: 0.741343
+  type: 'test'
+  ...
+# Subtest: classification sends only question, no expected label
+ok 39 - classification sends only question, no expected label
+  ---
+  duration_ms: 1.44005
+  type: 'test'
+  ...
+# Subtest: no exact shared question among prototype examples
+ok 40 - no exact shared question among prototype examples
+  ---
+  duration_ms: 0.835352
+  type: 'test'
+  ...
+# Subtest: 개체 해석은 표기와 유일한 약칭·오타를 처리하며 팀 번호는 바꾸지 않는다
+ok 41 - 개체 해석은 표기와 유일한 약칭·오타를 처리하며 팀 번호는 바꾸지 않는다
+  ---
+  duration_ms: 9.781795
+  type: 'test'
+  ...
+# Subtest: 사람의 소속 표기를 떼더라도 동명이인 ID를 유지한다
+ok 42 - 사람의 소속 표기를 떼더라도 동명이인 ID를 유지한다
+  ---
+  duration_ms: 1.225433
+  type: 'test'
+  ...
+# Subtest: 등록된 괄호 이름으로 팀을 찾고 공식 이름과 열람 권한을 우선한다
+ok 43 - 등록된 괄호 이름으로 팀을 찾고 공식 이름과 열람 권한을 우선한다
+  ---
+  duration_ms: 1.767856
+  type: 'test'
+  ...
+# Subtest: 인용은 제출한 동일 원문에 있는 온전한 줄만 허용한다
+ok 44 - 인용은 제출한 동일 원문에 있는 온전한 줄만 허용한다
+  ---
+  duration_ms: 3.603894
+  type: 'test'
+  ...
+# Subtest: 서로 다른 결정 내용이나 유효하지 않은 SQL 집계값을 식별한다
+ok 45 - 서로 다른 결정 내용이나 유효하지 않은 SQL 집계값을 식별한다
+  ---
+  duration_ms: 0.651116
+  type: 'test'
+  ...
+# Subtest: 업무 조회는 제목 수식어와 문장 중간의 잔여 표현을 구분한다
+ok 46 - 업무 조회는 제목 수식어와 문장 중간의 잔여 표현을 구분한다
+  ---
+  duration_ms: 10.331308
+  type: 'test'
+  ...
+# Subtest: 전체 업무는 전사 팀 업무로 한정하지 않고, 명시한 전사 범위만 적용한다
+ok 47 - 전체 업무는 전사 팀 업무로 한정하지 않고, 명시한 전사 범위만 적용한다
+  ---
+  duration_ms: 0.948257
+  type: 'test'
+  ...
+# Subtest: 명시적인 미완료 표현에서 완료를 부분 일치시키지 않는다
+ok 48 - 명시적인 미완료 표현에서 완료를 부분 일치시키지 않는다
+  ---
+  duration_ms: 18.946191
+  type: 'test'
+  ...
+# Subtest: 정책 기본값: 상태 미지정 목록은 완료 포함 전체, 우선순위는 미완료, 지연은 기한 초과
+ok 49 - 정책 기본값: 상태 미지정 목록은 완료 포함 전체, 우선순위는 미완료, 지연은 기한 초과
+  ---
+  duration_ms: 0.696847
+  type: 'test'
+  ...
+# Subtest: 상태 집합은 실행기 status로 바뀌고 범위·대상은 결정론 조건이 우선한다
+ok 50 - 상태 집합은 실행기 status로 바뀌고 범위·대상은 결정론 조건이 우선한다
+  ---
+  duration_ms: 6.75216
+  type: 'test'
+  ...
+# Subtest: 후속 발화: 기간은 유지하고 범위만 바꾸며, 제외는 이전 상태 집합과 교집합
+ok 51 - 후속 발화: 기간은 유지하고 범위만 바꾸며, 제외는 이전 상태 집합과 교집합
+  ---
+  duration_ms: 4.998677
+  type: 'test'
+  ...
+# Subtest: 정정 표현 제거와 팀 번호 교체
+ok 52 - 정정 표현 제거와 팀 번호 교체
+  ---
+  duration_ms: 1.648252
+  type: 'test'
+  ...
+# Subtest: 팀 확인 답변에서 정정 서술어를 팀 이름과 분리한다
+ok 53 - 팀 확인 답변에서 정정 서술어를 팀 이름과 분리한다
+  ---
+  duration_ms: 0.491368
+  type: 'test'
+  ...
+# Subtest: 확인 질문의 답은 대기 항목을 채워야 하고, 무관한 짧은 말은 새 질문으로 본다(I-02)
+ok 54 - 확인 질문의 답은 대기 항목을 채워야 하고, 무관한 짧은 말은 새 질문으로 본다(I-02)
+  ---
+  duration_ms: 5.168721
+  type: 'test'
+  ...
+# Subtest: 검색 대상: DB 사전 업체가 우선, 남은 문자열은 검색어가 되지 않는다
+ok 55 - 검색 대상: DB 사전 업체가 우선, 남은 문자열은 검색어가 되지 않는다
+  ---
+  duration_ms: 15.535873
+  type: 'test'
+  ...
+# Subtest: 해석 수정 값은 허용 목록만 받는다(권한·실행기·SQL 필드 거부)
+ok 56 - 해석 수정 값은 허용 목록만 받는다(권한·실행기·SQL 필드 거부)
+  ---
+  duration_ms: 0.977359
+  type: 'test'
+  ...
+# Subtest: 인사·짧은 질문은 안내로, 업무 질문은 안내로 보내지 않는다
+ok 57 - 인사·짧은 질문은 안내로, 업무 질문은 안내로 보내지 않는다
+  ---
+  duration_ms: 10.516551
+  type: 'test'
+  ...
+# Subtest: 팀장·구성원·대표 질문을 조직 조회로 나눈다
+ok 58 - 팀장·구성원·대표 질문을 조직 조회로 나눈다
+  ---
+  duration_ms: 91.088324
+  type: 'test'
+  ...
+# Subtest: 전사 명단과 부서 명단, 인원수 질문을 구분한다
+ok 59 - 전사 명단과 부서 명단, 인원수 질문을 구분한다
+  ---
+  duration_ms: 1.629469
+  type: 'test'
+  ...
+# Subtest: 결재·회의 질문을 구분한다
+ok 60 - 결재·회의 질문을 구분한다
+  ---
+  duration_ms: 0.998934
+  type: 'test'
+  ...
+# Subtest: 정확한 숫자·사람을 묻는데 조회로 답하지 못한 질문은 모델을 부르지 않고 원문만 보여준다
+not ok 61 - 정확한 숫자·사람을 묻는데 조회로 답하지 못한 질문은 모델을 부르지 않고 원문만 보여준다
+  ---
+  duration_ms: 434.598729
+  type: 'test'
+  location: '/app/team/assistant-insights.test.mjs:39:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /정확한 값은 .*관련 원문만 보여드립니다/. Input:
+    
+    '업무, 회의, 결재, 보고서, 구성원 중 무엇을 확인할까요?'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: '업무, 회의, 결재, 보고서, 구성원 중 무엇을 확인할까요?'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///app/team/assistant-insights.test.mjs:46:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: valid intent with schema and local endpoint
+ok 62 - valid intent with schema and local endpoint
+  ---
+  duration_ms: 8.40682
+  type: 'test'
+  ...
+# Subtest: rejects extra field
+ok 63 - rejects extra field
+  ---
+  duration_ms: 1.6556
+  type: 'test'
+  ...
+# Subtest: rejects unrecognized intent
+ok 64 - rejects unrecognized intent
+  ---
+  duration_ms: 0.705679
+  type: 'test'
+  ...
+# Subtest: rejects HTTP error
+ok 65 - rejects HTTP error
+  ---
+  duration_ms: 1.163108
+  type: 'test'
+  ...
+# Subtest: rejects truncated generation
+ok 66 - rejects truncated generation
+  ---
+  duration_ms: 1.907032
+  type: 'test'
+  ...
+# Subtest: rejects unknown model
+ok 67 - rejects unknown model
+  ---
+  duration_ms: 1.677417
+  type: 'test'
+  ...
+# Subtest: all fixed labels are valid
+ok 68 - all fixed labels are valid
+  ---
+  duration_ms: 0.833308
+  type: 'test'
+  ...
+# Subtest: 기존 팀 파서와 주간 기간을 Query Plan으로 연결
+ok 69 - 기존 팀 파서와 주간 기간을 Query Plan으로 연결
+  ---
+  duration_ms: 58.657032
+  type: 'test'
+  ...
+# Subtest: 기존 기본 상태 all/open을 명시 조건으로 바꾸지 않음
+ok 70 - 기존 기본 상태 all/open을 명시 조건으로 바꾸지 않음
+  ---
+  duration_ms: 5.773135
+  type: 'test'
+  ...
+# Subtest: 명시적인 전체 상태와 미완료 상태 보존
+ok 71 - 명시적인 전체 상태와 미완료 상태 보존
+  ---
+  duration_ms: 8.310438
+  type: 'test'
+  ...
+# Subtest: 모레 마감일과 조회 건수 보존
+ok 72 - 모레 마감일과 조회 건수 보존
+  ---
+  duration_ms: 1.403252
+  type: 'test'
+  ...
+# Subtest: 지연 상태와 명시 기간은 분리하고 누적 기간은 미지정
+ok 73 - 지연 상태와 명시 기간은 분리하고 누적 기간은 미지정
+  ---
+  duration_ms: 3.055857
+  type: 'test'
+  ...
+# Subtest: 업체 또는 사람일 수 있는 검색어를 고객사로 확정하지 않음
+ok 74 - 업체 또는 사람일 수 있는 검색어를 고객사로 확정하지 않음
+  ---
+  duration_ms: 9.781171
+  type: 'test'
+  ...
+# Subtest: 담당자 이름은 후보로 보존하며 본인은 이름 없이 표현
+ok 75 - 담당자 이름은 후보로 보존하며 본인은 이름 없이 표현
+  ---
+  duration_ms: 1.831777
+  type: 'test'
+  ...
+# Subtest: 우리팀은 서버에서 전달받은 팀 이름만 사용
+ok 76 - 우리팀은 서버에서 전달받은 팀 이름만 사용
+  ---
+  duration_ms: 2.322338
+  type: 'test'
+  ...
+# Subtest: 전사 범위는 후보에 보존하되 권한을 부여하지 않음
+ok 77 - 전사 범위는 후보에 보존하되 권한을 부여하지 않음
+  ---
+  duration_ms: 1.197922
+  type: 'test'
+  ...
+# Subtest: 다른 도메인과 복합 조건은 단일 업무 조회로 축소하지 않음
+ok 78 - 다른 도메인과 복합 조건은 단일 업무 조회로 축소하지 않음
+  ---
+  duration_ms: 4.763662
+  type: 'test'
+  ...
+# Subtest: 명시된 상태와 기간은 잠그되 기본 상태와 날짜 필드는 잠그지 않음
+ok 79 - 명시된 상태와 기간은 잠그되 기본 상태와 날짜 필드는 잠그지 않음
+  ---
+  duration_ms: 2.297655
+  type: 'test'
+  ...
+# Subtest: 실제 NLU에 연결해도 모델 없이는 불완전한 계획을 실행하지 않음
+ok 80 - 실제 NLU에 연결해도 모델 없이는 불완전한 계획을 실행하지 않음
+  ---
+  duration_ms: 4.391279
+  type: 'test'
+  ...
+# Subtest: 실제 NLU에서 명시 팀 변경 모델 후보를 거부
+ok 81 - 실제 NLU에서 명시 팀 변경 모델 후보를 거부
+  ---
+  duration_ms: 3.778512
+  type: 'test'
+  ...
+# Subtest: actual assistant handler uses new count and explicit filters when enabled
+not ok 82 - actual assistant handler uses new count and explicit filters when enabled
+  ---
+  duration_ms: 523.582178
+  type: 'test'
+  location: '/app/team/assistant-meeting-count-integration.test.mjs:30:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    ask (file:///app/team/assistant-meeting-count-integration.test.mjs:27:10)
+    async TestContext.<anonymous> (file:///app/team/assistant-meeting-count-integration.test.mjs:31:33)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: approved counts use approval state
+not ok 83 - approved counts use approval state
+  ---
+  duration_ms: 46.434904
+  type: 'test'
+  location: '/app/team/assistant-meeting-count-integration.test.mjs:36:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    ask (file:///app/team/assistant-meeting-count-integration.test.mjs:27:10)
+    async TestContext.<anonymous> (file:///app/team/assistant-meeting-count-integration.test.mjs:37:33)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: company denial terminates selected route
+not ok 84 - company denial terminates selected route
+  ---
+  duration_ms: 12.799178
+  type: 'test'
+  location: '/app/team/assistant-meeting-count-integration.test.mjs:41:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    ask (file:///app/team/assistant-meeting-count-integration.test.mjs:27:10)
+    async TestContext.<anonymous> (file:///app/team/assistant-meeting-count-integration.test.mjs:42:33)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: DB failure does not fall back or fabricate zero
+not ok 85 - DB failure does not fall back or fabricate zero
+  ---
+  duration_ms: 15.119112
+  type: 'test'
+  location: '/app/team/assistant-meeting-count-integration.test.mjs:45:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    ask (file:///app/team/assistant-meeting-count-integration.test.mjs:27:10)
+    async TestContext.<anonymous> (file:///app/team/assistant-meeting-count-integration.test.mjs:46:33)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: default off keeps legacy meeting route
+not ok 86 - default off keeps legacy meeting route
+  ---
+  duration_ms: 34.103444
+  type: 'test'
+  location: '/app/team/assistant-meeting-count-integration.test.mjs:49:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    ask (file:///app/team/assistant-meeting-count-integration.test.mjs:27:10)
+    async TestContext.<anonymous> (file:///app/team/assistant-meeting-count-integration.test.mjs:50:26)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: meeting summary is not intercepted when enabled
+not ok 87 - meeting summary is not intercepted when enabled
+  ---
+  duration_ms: 15.496076
+  type: 'test'
+  location: '/app/team/assistant-meeting-count-integration.test.mjs:53:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    ask (file:///app/team/assistant-meeting-count-integration.test.mjs:27:10)
+    async TestContext.<anonymous> (file:///app/team/assistant-meeting-count-integration.test.mjs:54:26)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: plan: 이번 달 우리 팀 회의 몇 건이야?
+ok 88 - plan: 이번 달 우리 팀 회의 몇 건이야?
+  ---
+  duration_ms: 51.617363
+  type: 'test'
+  ...
+# Subtest: plan: 전사 회의록 건수
+ok 89 - plan: 전사 회의록 건수
+  ---
+  duration_ms: 7.827514
+  type: 'test'
+  ...
+# Subtest: plan: 작년 3월 회의 몇 건
+ok 90 - plan: 작년 3월 회의 몇 건
+  ---
+  duration_ms: 8.676794
+  type: 'test'
+  ...
+# Subtest: plan: 이번 주 승인 완료 회의 몇 건
+ok 91 - plan: 이번 주 승인 완료 회의 몇 건
+  ---
+  duration_ms: 2.738298
+  type: 'test'
+  ...
+# Subtest: plan: 결재 대기 몇 건
+ok 92 - plan: 결재 대기 몇 건
+  ---
+  duration_ms: 3.361081
+  type: 'test'
+  ...
+# Subtest: plan: 우리팀 초안 결재 건수
+ok 93 - plan: 우리팀 초안 결재 건수
+  ---
+  duration_ms: 6.005334
+  type: 'test'
+  ...
+# Subtest: plan: 오늘 일일회의 몇 건
+ok 94 - plan: 오늘 일일회의 몇 건
+  ---
+  duration_ms: 1.494823
+  type: 'test'
+  ...
+# Subtest: plan: 2026-11-26 회의 몇 건
+ok 95 - plan: 2026-11-26 회의 몇 건
+  ---
+  duration_ms: 16.147964
+  type: 'test'
+  ...
+# Subtest: plan: 11/26 회의 몇 건
+ok 96 - plan: 11/26 회의 몇 건
+  ---
+  duration_ms: 1.341687
+  type: 'test'
+  ...
+# Subtest: plan: 경영지원팀 회의 건수
+ok 97 - plan: 경영지원팀 회의 건수
+  ---
+  duration_ms: 7.720113
+  type: 'test'
+  ...
+# Subtest: plan: 솔루션개발2팀 지난 달 주간회의 건수 알려줘
+ok 98 - plan: 솔루션개발2팀 지난 달 주간회의 건수 알려줘
+  ---
+  duration_ms: 8.34834
+  type: 'test'
+  ...
+# Subtest: plan: 회사 전체 결재 승인 완료 건수
+ok 99 - plan: 회사 전체 결재 승인 완료 건수
+  ---
+  duration_ms: 0.68371
+  type: 'test'
+  ...
+# Subtest: plan: 회의 몇건있어
+ok 100 - plan: 회의 몇건있어
+  ---
+  duration_ms: 0.73029
+  type: 'test'
+  ...
+# Subtest: plan: 다음 주 월요일 회의 몇 건
+ok 101 - plan: 다음 주 월요일 회의 몇 건
+  ---
+  duration_ms: 0.886698
+  type: 'test'
+  ...
+# Subtest: plan: 그저께 회의 건수
+ok 102 - plan: 그저께 회의 건수
+  ---
+  duration_ms: 9.268386
+  type: 'test'
+  ...
+# Subtest: not intercepted: 회의 목록 보여줘
+ok 103 - not intercepted: 회의 목록 보여줘
+  ---
+  duration_ms: 1.669664
+  type: 'test'
+  ...
+# Subtest: not intercepted: 회의 요약
+ok 104 - not intercepted: 회의 요약
+  ---
+  duration_ms: 0.594786
+  type: 'test'
+  ...
+# Subtest: not intercepted: 회의 몇 명
+ok 105 - not intercepted: 회의 몇 명
+  ---
+  duration_ms: 1.164444
+  type: 'test'
+  ...
+# Subtest: not intercepted: 삼성전자 회의 몇 건
+ok 106 - not intercepted: 삼성전자 회의 몇 건
+  ---
+  duration_ms: 0.846361
+  type: 'test'
+  ...
+# Subtest: not intercepted: 이번 주와 지난 주 회의 몇 건
+ok 107 - not intercepted: 이번 주와 지난 주 회의 몇 건
+  ---
+  duration_ms: 1.140609
+  type: 'test'
+  ...
+# Subtest: not intercepted: 내가 참석한 회의 몇 건
+ok 108 - not intercepted: 내가 참석한 회의 몇 건
+  ---
+  duration_ms: 0.595243
+  type: 'test'
+  ...
+# Subtest: not intercepted: 회의 몇 건이고 업무 몇 건
+ok 109 - not intercepted: 회의 몇 건이고 업무 몇 건
+  ---
+  duration_ms: 0.382071
+  type: 'test'
+  ...
+# Subtest: not intercepted: 회의 몇 건 말고 결재 몇 건
+ok 110 - not intercepted: 회의 몇 건 말고 결재 몇 건
+  ---
+  duration_ms: 0.297135
+  type: 'test'
+  ...
+# Subtest: not intercepted: 그중 회의 몇 건
+ok 111 - not intercepted: 그중 회의 몇 건
+  ---
+  duration_ms: 0.230225
+  type: 'test'
+  ...
+# Subtest: not intercepted: 지난 주 이번 주 회의 몇 건
+ok 112 - not intercepted: 지난 주 이번 주 회의 몇 건
+  ---
+  duration_ms: 0.679206
+  type: 'test'
+  ...
+# Subtest: not intercepted: 회의 일일 주간 몇 건
+ok 113 - not intercepted: 회의 일일 주간 몇 건
+  ---
+  duration_ms: 1.992002
+  type: 'test'
+  ...
+# Subtest: not intercepted: 승인 완료 빼고 결재 몇 건
+ok 114 - not intercepted: 승인 완료 빼고 결재 몇 건
+  ---
+  duration_ms: 2.154191
+  type: 'test'
+  ...
+# Subtest: not intercepted: 미승인 몇 건
+ok 115 - not intercepted: 미승인 몇 건
+  ---
+  duration_ms: 0.324782
+  type: 'test'
+  ...
+# Subtest: not intercepted: 결재 대기 승인 완료 몇 건
+ok 116 - not intercepted: 결재 대기 승인 완료 몇 건
+  ---
+  duration_ms: 1.34386
+  type: 'test'
+  ...
+# Subtest: not intercepted: 전사 우리팀 회의 몇 건
+ok 117 - not intercepted: 전사 우리팀 회의 몇 건
+  ---
+  duration_ms: 1.871387
+  type: 'test'
+  ...
+# Subtest: not intercepted: 회의 몇 건; DROP TABLE teams
+ok 118 - not intercepted: 회의 몇 건; DROP TABLE teams
+  ---
+  duration_ms: 0.522177
+  type: 'test'
+  ...
+# Subtest: not intercepted: 회의 몇 건이야 이유도 알려줘
+ok 119 - not intercepted: 회의 몇 건이야 이유도 알려줘
+  ---
+  duration_ms: 0.387296
+  type: 'test'
+  ...
+# Subtest: not intercepted: 완료 회의 몇 건
+ok 120 - not intercepted: 완료 회의 몇 건
+  ---
+  duration_ms: 0.208483
+  type: 'test'
+  ...
+# Subtest: not intercepted: 이번 주 결재 승인일 기준 몇 건
+ok 121 - not intercepted: 이번 주 결재 승인일 기준 몇 건
+  ---
+  duration_ms: 0.540836
+  type: 'test'
+  ...
+# Subtest: not intercepted: 팀별 회의 몇 건
+ok 122 - not intercepted: 팀별 회의 몇 건
+  ---
+  duration_ms: 0.218866
+  type: 'test'
+  ...
+# Subtest: missing approval status asks without querying
+ok 123 - missing approval status asks without querying
+  ---
+  duration_ms: 1.203615
+  type: 'test'
+  ...
+# Subtest: execution: 전사 회의 건수
+ok 124 - execution: 전사 회의 건수
+  ---
+  duration_ms: 5.023659
+  type: 'test'
+  ...
+# Subtest: execution: 이번 달 우리팀 일일회의 몇 건
+ok 125 - execution: 이번 달 우리팀 일일회의 몇 건
+  ---
+  duration_ms: 1.058161
+  type: 'test'
+  ...
+# Subtest: execution: 작년 3월 승인 완료 건수
+ok 126 - execution: 작년 3월 승인 완료 건수
+  ---
+  duration_ms: 1.113805
+  type: 'test'
+  ...
+# Subtest: execution: 경영지원팀 결재 대기 건수
+ok 127 - execution: 경영지원팀 결재 대기 건수
+  ---
+  duration_ms: 2.222045
+  type: 'test'
+  ...
+# Subtest: denied: 전사 회의 건수
+ok 128 - denied: 전사 회의 건수
+  ---
+  duration_ms: 0.960501
+  type: 'test'
+  ...
+# Subtest: denied: 경영지원팀 회의 건수
+ok 129 - denied: 경영지원팀 회의 건수
+  ---
+  duration_ms: 0.74071
+  type: 'test'
+  ...
+# Subtest: invalid result: [] false
+ok 130 - invalid result: [] false
+  ---
+  duration_ms: 1.012921
+  type: 'test'
+  ...
+# Subtest: invalid result: [{"total":-1}] false
+ok 131 - invalid result: [{"total":-1}] false
+  ---
+  duration_ms: 0.515468
+  type: 'test'
+  ...
+# Subtest: invalid result: [{"total":0}] true
+ok 132 - invalid result: [{"total":0}] true
+  ---
+  duration_ms: 1.826207
+  type: 'test'
+  ...
+# Subtest: invalid date clarification: 2026년 2월 30일 회의 몇 건
+ok 133 - invalid date clarification: 2026년 2월 30일 회의 몇 건
+  ---
+  duration_ms: 9.902335
+  type: 'test'
+  ...
+# Subtest: invalid date clarification: 13월 회의 몇 건
+ok 134 - invalid date clarification: 13월 회의 몇 건
+  ---
+  duration_ms: 0.886719
+  type: 'test'
+  ...
+# Subtest: invalid date clarification: 2026-13-05 회의 몇 건
+ok 135 - invalid date clarification: 2026-13-05 회의 몇 건
+  ---
+  duration_ms: 0.416469
+  type: 'test'
+  ...
+# Subtest: pending state with participle
+ok 136 - pending state with participle
+  ---
+  duration_ms: 0.346163
+  type: 'test'
+  ...
+# Subtest: list tool uses actual assistant handler and source contract
+not ok 137 - list tool uses actual assistant handler and source contract
+  ---
+  duration_ms: 502.924011
+  type: 'test'
+  location: '/app/team/assistant-meeting-list-integration.test.mjs:19:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    ask (file:///app/team/assistant-meeting-list-integration.test.mjs:16:9)
+    async TestContext.<anonymous> (file:///app/team/assistant-meeting-list-integration.test.mjs:19:86)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: approval list status
+not ok 138 - approval list status
+  ---
+  duration_ms: 18.006705
+  type: 'test'
+  location: '/app/team/assistant-meeting-list-integration.test.mjs:20:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    ask (file:///app/team/assistant-meeting-list-integration.test.mjs:16:9)
+    async TestContext.<anonymous> (file:///app/team/assistant-meeting-list-integration.test.mjs:20:47)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: company list permission stops SQL
+not ok 139 - company list permission stops SQL
+  ---
+  duration_ms: 12.746767
+  type: 'test'
+  location: '/app/team/assistant-meeting-list-integration.test.mjs:21:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    ask (file:///app/team/assistant-meeting-list-integration.test.mjs:16:9)
+    async TestContext.<anonymous> (file:///app/team/assistant-meeting-list-integration.test.mjs:21:60)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: count preserved with both flags on
+not ok 140 - count preserved with both flags on
+  ---
+  duration_ms: 15.696152
+  type: 'test'
+  location: '/app/team/assistant-meeting-list-integration.test.mjs:22:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    ask (file:///app/team/assistant-meeting-list-integration.test.mjs:16:9)
+    async TestContext.<anonymous> (file:///app/team/assistant-meeting-list-integration.test.mjs:22:61)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: summary not intercepted
+not ok 141 - summary not intercepted
+  ---
+  duration_ms: 20.966847
+  type: 'test'
+  location: '/app/team/assistant-meeting-list-integration.test.mjs:23:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    ask (file:///app/team/assistant-meeting-list-integration.test.mjs:16:9)
+    async TestContext.<anonymous> (file:///app/team/assistant-meeting-list-integration.test.mjs:23:50)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: list disabled keeps previous route
+not ok 142 - list disabled keeps previous route
+  ---
+  duration_ms: 14.560475
+  type: 'test'
+  location: '/app/team/assistant-meeting-list-integration.test.mjs:24:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    ask (file:///app/team/assistant-meeting-list-integration.test.mjs:16:9)
+    async TestContext.<anonymous> (file:///app/team/assistant-meeting-list-integration.test.mjs:24:61)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: selected list failure does not fall back
+not ok 143 - selected list failure does not fall back
+  ---
+  duration_ms: 10.722957
+  type: 'test'
+  location: '/app/team/assistant-meeting-list-integration.test.mjs:25:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    ask (file:///app/team/assistant-meeting-list-integration.test.mjs:16:9)
+    async TestContext.<anonymous> (file:///app/team/assistant-meeting-list-integration.test.mjs:25:67)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: list plan: 전사 회의 목록
+ok 144 - list plan: 전사 회의 목록
+  ---
+  duration_ms: 17.600895
+  type: 'test'
+  ...
+# Subtest: list plan: 회의목록 보여줘
+ok 145 - list plan: 회의목록 보여줘
+  ---
+  duration_ms: 3.208723
+  type: 'test'
+  ...
+# Subtest: list plan: 기술영업1팀 지난주 회의록 보여줘
+ok 146 - list plan: 기술영업1팀 지난주 회의록 보여줘
+  ---
+  duration_ms: 30.663734
+  type: 'test'
+  ...
+# Subtest: list plan: 작년 3월 회의록 보여줘
+ok 147 - list plan: 작년 3월 회의록 보여줘
+  ---
+  duration_ms: 6.808073
+  type: 'test'
+  ...
+# Subtest: list plan: 우리팀 오늘 일일회의 목록
+ok 148 - list plan: 우리팀 오늘 일일회의 목록
+  ---
+  duration_ms: 4.301066
+  type: 'test'
+  ...
+# Subtest: list plan: 이번 달 주간회의 리스트
+ok 149 - list plan: 이번 달 주간회의 리스트
+  ---
+  duration_ms: 1.117055
+  type: 'test'
+  ...
+# Subtest: list plan: 전사 승인 완료 목록
+ok 150 - list plan: 전사 승인 완료 목록
+  ---
+  duration_ms: 0.734192
+  type: 'test'
+  ...
+# Subtest: list plan: 결재 대기 목록
+ok 151 - list plan: 결재 대기 목록
+  ---
+  duration_ms: 0.611937
+  type: 'test'
+  ...
+# Subtest: list plan: 회의록 초안 목록
+ok 152 - list plan: 회의록 초안 목록
+  ---
+  duration_ms: 0.779663
+  type: 'test'
+  ...
+# Subtest: list plan: 승인 완료 회의록 보여줘
+ok 153 - list plan: 승인 완료 회의록 보여줘
+  ---
+  duration_ms: 0.63159
+  type: 'test'
+  ...
+# Subtest: list plan: 우리팀 이번 주 결재 대기 중인 회의록 목록
+ok 154 - list plan: 우리팀 이번 주 결재 대기 중인 회의록 목록
+  ---
+  duration_ms: 1.133133
+  type: 'test'
+  ...
+# Subtest: list plan: 11/26 회의 목록
+ok 155 - list plan: 11/26 회의 목록
+  ---
+  duration_ms: 12.649901
+  type: 'test'
+  ...
+# Subtest: not intercepted: 회의 건수
+ok 156 - not intercepted: 회의 건수
+  ---
+  duration_ms: 0.267554
+  type: 'test'
+  ...
+# Subtest: not intercepted: 회의 내용 보여줘
+ok 157 - not intercepted: 회의 내용 보여줘
+  ---
+  duration_ms: 1.604639
+  type: 'test'
+  ...
+# Subtest: not intercepted: 회의 요약
+ok 158 - not intercepted: 회의 요약
+  ---
+  duration_ms: 0.42262
+  type: 'test'
+  ...
+# Subtest: not intercepted: 오늘 회의 결정사항
+ok 159 - not intercepted: 오늘 회의 결정사항
+  ---
+  duration_ms: 0.502492
+  type: 'test'
+  ...
+# Subtest: not intercepted: 삼성전자 회의록 보여줘
+ok 160 - not intercepted: 삼성전자 회의록 보여줘
+  ---
+  duration_ms: 0.231807
+  type: 'test'
+  ...
+# Subtest: not intercepted: 그중 회의록 보여줘
+ok 161 - not intercepted: 그중 회의록 보여줘
+  ---
+  duration_ms: 0.788367
+  type: 'test'
+  ...
+# Subtest: not intercepted: 회의록 보여줘 그리고 업무 목록
+ok 162 - not intercepted: 회의록 보여줘 그리고 업무 목록
+  ---
+  duration_ms: 0.630691
+  type: 'test'
+  ...
+# Subtest: not intercepted: 회의 목록 말고 업무
+ok 163 - not intercepted: 회의 목록 말고 업무
+  ---
+  duration_ms: 0.476023
+  type: 'test'
+  ...
+# Subtest: not intercepted: 내가 참석한 회의 목록
+ok 164 - not intercepted: 내가 참석한 회의 목록
+  ---
+  duration_ms: 0.323197
+  type: 'test'
+  ...
+# Subtest: not intercepted: 회의 목록에서 결정 알려줘
+ok 165 - not intercepted: 회의 목록에서 결정 알려줘
+  ---
+  duration_ms: 0.281157
+  type: 'test'
+  ...
+# Subtest: not intercepted: 회의 목록; DROP TABLE teams
+ok 166 - not intercepted: 회의 목록; DROP TABLE teams
+  ---
+  duration_ms: 0.180991
+  type: 'test'
+  ...
+# Subtest: not intercepted: 이번 주 지난 주 회의 목록
+ok 167 - not intercepted: 이번 주 지난 주 회의 목록
+  ---
+  duration_ms: 0.427624
+  type: 'test'
+  ...
+# Subtest: not intercepted: 전사 우리팀 회의 목록
+ok 168 - not intercepted: 전사 우리팀 회의 목록
+  ---
+  duration_ms: 0.182621
+  type: 'test'
+  ...
+# Subtest: not intercepted: 승인 완료 빼고 회의록 목록
+ok 169 - not intercepted: 승인 완료 빼고 회의록 목록
+  ---
+  duration_ms: 0.208541
+  type: 'test'
+  ...
+# Subtest: not intercepted: 결재 대기 승인 완료 목록
+ok 170 - not intercepted: 결재 대기 승인 완료 목록
+  ---
+  duration_ms: 0.238981
+  type: 'test'
+  ...
+# Subtest: not intercepted: 회의록 목록과 업무 목록
+ok 171 - not intercepted: 회의록 목록과 업무 목록
+  ---
+  duration_ms: 0.16671
+  type: 'test'
+  ...
+# Subtest: not intercepted: 회의 목록 오래된 순으로
+ok 172 - not intercepted: 회의 목록 오래된 순으로
+  ---
+  duration_ms: 0.094317
+  type: 'test'
+  ...
+# Subtest: not intercepted: 회의 승인일 기준 목록
+ok 173 - not intercepted: 회의 승인일 기준 목록
+  ---
+  duration_ms: 0.130206
+  type: 'test'
+  ...
+# Subtest: clarify without SQL: 결재 목록
+ok 174 - clarify without SQL: 결재 목록
+  ---
+  duration_ms: 1.65074
+  type: 'test'
+  ...
+# Subtest: clarify without SQL: 13월 회의 목록
+ok 175 - clarify without SQL: 13월 회의 목록
+  ---
+  duration_ms: 3.306068
+  type: 'test'
+  ...
+# Subtest: clarify without SQL: 2026년 2월 30일 회의록 보여줘
+ok 176 - clarify without SQL: 2026년 2월 30일 회의록 보여줘
+  ---
+  duration_ms: 6.767144
+  type: 'test'
+  ...
+# Subtest: clarify without SQL: 2026-13-05 회의 목록
+ok 177 - clarify without SQL: 2026-13-05 회의 목록
+  ---
+  duration_ms: 1.23666
+  type: 'test'
+  ...
+# Subtest: actual source mapping, filters, state and order
+ok 178 - actual source mapping, filters, state and order
+  ---
+  duration_ms: 4.582607
+  type: 'test'
+  ...
+# Subtest: truncation is explicit; source cap and no false total
+ok 179 - truncation is explicit; source cap and no false total
+  ---
+  duration_ms: 2.69736
+  type: 'test'
+  ...
+# Subtest: empty list is true zero
+ok 180 - empty list is true zero
+  ---
+  duration_ms: 1.800102
+  type: 'test'
+  ...
+# Subtest: permission: 전사 회의 목록
+ok 181 - permission: 전사 회의 목록
+  ---
+  duration_ms: 1.414072
+  type: 'test'
+  ...
+# Subtest: permission: 경영지원팀 결재 대기 목록
+ok 182 - permission: 경영지원팀 결재 대기 목록
+  ---
+  duration_ms: 1.298994
+  type: 'test'
+  ...
+# Subtest: no fallback: SQL failure
+ok 183 - no fallback: SQL failure
+  ---
+  duration_ms: 1.234127
+  type: 'test'
+  ...
+# Subtest: no fallback: wrong scope
+ok 184 - no fallback: wrong scope
+  ---
+  duration_ms: 0.985205
+  type: 'test'
+  ...
+# Subtest: no fallback: wrong status
+ok 185 - no fallback: wrong status
+  ---
+  duration_ms: 0.933046
+  type: 'test'
+  ...
+# Subtest: no fallback: duplicate
+ok 186 - no fallback: duplicate
+  ---
+  duration_ms: 1.466618
+  type: 'test'
+  ...
+# Subtest: four read-only tools, unique names
+ok 187 - four read-only tools, unique names
+  ---
+  duration_ms: 4.498005
+  type: 'test'
+  ...
+# Subtest: count uses full SQL count without TOP, no model, viewer bound
+ok 188 - count uses full SQL count without TOP, no model, viewer bound
+  ---
+  duration_ms: 6.225069
+  type: 'test'
+  ...
+# Subtest: explicit company denied for ordinary viewer before SQL
+ok 189 - explicit company denied for ordinary viewer before SQL
+  ---
+  duration_ms: 5.879507
+  type: 'test'
+  ...
+# Subtest: authorized company count for admin
+ok 190 - authorized company count for admin
+  ---
+  duration_ms: 1.034449
+  type: 'test'
+  ...
+# Subtest: exact team parameterized, scope applied twice
+ok 191 - exact team parameterized, scope applied twice
+  ---
+  duration_ms: 1.467857
+  type: 'test'
+  ...
+# Subtest: unknown or ambiguous team does not widen query
+ok 192 - unknown or ambiguous team does not widen query
+  ---
+  duration_ms: 1.749201
+  type: 'test'
+  ...
+# Subtest: unexpected inaccessible team result blocked
+ok 193 - unexpected inaccessible team result blocked
+  ---
+  duration_ms: 1.000168
+  type: 'test'
+  ...
+# Subtest: our team uses authenticated team, not model identity
+ok 194 - our team uses authenticated team, not model identity
+  ---
+  duration_ms: 1.019465
+  type: 'test'
+  ...
+# Subtest: unassigned viewer cannot resolve own team
+ok 195 - unassigned viewer cannot resolve own team
+  ---
+  duration_ms: 1.827579
+  type: 'test'
+  ...
+# Subtest: date bounds independent, status and kind explicit
+ok 196 - date bounds independent, status and kind explicit
+  ---
+  duration_ms: 7.019463
+  type: 'test'
+  ...
+# Subtest: approval missing status, unsupported keyword, self, group and mismatched plans rejected
+ok 197 - approval missing status, unsupported keyword, self, group and mismatched plans rejected
+  ---
+  duration_ms: 18.007696
+  type: 'test'
+  ...
+# Subtest: unknown tools and injected permissions rejected
+ok 198 - unknown tools and injected permissions rejected
+  ---
+  duration_ms: 2.673838
+  type: 'test'
+  ...
+# Subtest: list limit has explicit truncation and no fake total
+ok 199 - list limit has explicit truncation and no fake total
+  ---
+  duration_ms: 9.280264
+  type: 'test'
+  ...
+# Subtest: empty list distinct from errors and supports ascending
+ok 200 - empty list distinct from errors and supports ascending
+  ---
+  duration_ms: 2.007252
+  type: 'test'
+  ...
+# Subtest: malformed count results rejected, not zero
+ok 201 - malformed count results rejected, not zero
+  ---
+  duration_ms: 3.117791
+  type: 'test'
+  ...
+# Subtest: out of scope, duplicate and wrong status rows rejected
+ok 202 - out of scope, duplicate and wrong status rows rejected
+  ---
+  duration_ms: 1.296833
+  type: 'test'
+  ...
+# Subtest: invalid authenticated viewer and missing dependency blocked
+ok 203 - invalid authenticated viewer and missing dependency blocked
+  ---
+  duration_ms: 0.578053
+  type: 'test'
+  ...
+# Subtest: DB error is not interpreted as empty result
+ok 204 - DB error is not interpreted as empty result
+  ---
+  duration_ms: 0.5601
+  type: 'test'
+  ...
+# Subtest: 완전한 규칙 계획은 모델을 부르지 않는다
+ok 205 - 완전한 규칙 계획은 모델을 부르지 않는다
+  ---
+  duration_ms: 8.343134
+  type: 'test'
+  ...
+# Subtest: 미완성 규칙 계획은 모델로 보완한다
+ok 206 - 미완성 규칙 계획은 모델로 보완한다
+  ---
+  duration_ms: 5.009734
+  type: 'test'
+  ...
+# Subtest: 명시적인 기간을 바꾸는 모델 계획 거부
+ok 207 - 명시적인 기간을 바꾸는 모델 계획 거부
+  ---
+  duration_ms: 1.39497
+  type: 'test'
+  ...
+# Subtest: 명시적인 팀과 상태 조건을 보존
+ok 208 - 명시적인 팀과 상태 조건을 보존
+  ---
+  duration_ms: 1.44005
+  type: 'test'
+  ...
+# Subtest: 복합 계획 수가 달라지면 명시 조건의 대응 관계를 추측하지 않음
+ok 209 - 복합 계획 수가 달라지면 명시 조건의 대응 관계를 추측하지 않음
+  ---
+  duration_ms: 1.203921
+  type: 'test'
+  ...
+# Subtest: 규칙 결과가 없어도 검증된 모델 후보를 반환
+ok 210 - 규칙 결과가 없어도 검증된 모델 후보를 반환
+  ---
+  duration_ms: 0.908758
+  type: 'test'
+  ...
+# Subtest: 모델이 임의로 권한 또는 SQL을 추가하면 거부
+ok 211 - 모델이 임의로 권한 또는 SQL을 추가하면 거부
+  ---
+  duration_ms: 9.117182
+  type: 'test'
+  ...
+# Subtest: 유효하지 않은 날짜 모델 계획 거부
+ok 212 - 유효하지 않은 날짜 모델 계획 거부
+  ---
+  duration_ms: 0.941255
+  type: 'test'
+  ...
+# Subtest: 복합 계획 하나라도 잘못되면 전체 거부
+ok 213 - 복합 계획 하나라도 잘못되면 전체 거부
+  ---
+  duration_ms: 3.281607
+  type: 'test'
+  ...
+# Subtest: 모델 연결이 없을 때 불완전한 규칙 계획을 실행 후보로 반환하지 않음
+ok 214 - 모델 연결이 없을 때 불완전한 규칙 계획을 실행 후보로 반환하지 않음
+  ---
+  duration_ms: 5.322309
+  type: 'test'
+  ...
+# Subtest: 모델 타임아웃은 무한 대기하지 않음
+ok 215 - 모델 타임아웃은 무한 대기하지 않음
+  ---
+  duration_ms: 28.523047
+  type: 'test'
+  ...
+# Subtest: 모델 오류는 미해결 상태로 반환
+ok 216 - 모델 오류는 미해결 상태로 반환
+  ---
+  duration_ms: 9.211415
+  type: 'test'
+  ...
+# Subtest: 허용된 되묻기 필드만 반환
+ok 217 - 허용된 되묻기 필드만 반환
+  ---
+  duration_ms: 4.333837
+  type: 'test'
+  ...
+# Subtest: 규칙의 명시적 되묻기는 모델 호출 없이 반환
+ok 218 - 규칙의 명시적 되묻기는 모델 호출 없이 반환
+  ---
+  duration_ms: 2.582121
+  type: 'test'
+  ...
+# Subtest: 모델이 모른다고 응답하면 광범위 조회로 바꾸지 않음
+ok 219 - 모델이 모른다고 응답하면 광범위 조회로 바꾸지 않음
+  ---
+  duration_ms: 0.510424
+  type: 'test'
+  ...
+# Subtest: 입력 날짜와 질문을 검증
+ok 220 - 입력 날짜와 질문을 검증
+  ---
+  duration_ms: 1.02798
+  type: 'test'
+  ...
+# Subtest: 모델의 힌트 변경이 원래 명시 조건을 변경하지 않음
+ok 221 - 모델의 힌트 변경이 원래 명시 조건을 변경하지 않음
+  ---
+  duration_ms: 2.148947
+  type: 'test'
+  ...
+# Subtest: 이미 취소된 요청은 분석하지 않음
+ok 222 - 이미 취소된 요청은 분석하지 않음
+  ---
+  duration_ms: 0.424995
+  type: 'test'
+  ...
+# Subtest: 로컬 Ollama에 모델과 JSON 요청 및 취소 신호 전달
+ok 223 - 로컬 Ollama에 모델과 JSON 요청 및 취소 신호 전달
+  ---
+  duration_ms: 4.532478
+  type: 'test'
+  ...
+# Subtest: 잘못된 모델 또는 외부 주소 거부
+ok 224 - 잘못된 모델 또는 외부 주소 거부
+  ---
+  duration_ms: 0.823515
+  type: 'test'
+  ...
+# Subtest: HTTP 오류 거부
+ok 225 - HTTP 오류 거부
+  ---
+  duration_ms: 2.554146
+  type: 'test'
+  ...
+# Subtest: 잘린 생성 결과 거부
+ok 226 - 잘린 생성 결과 거부
+  ---
+  duration_ms: 7.368606
+  type: 'test'
+  ...
+# Subtest: 잘못된 JSON 거부
+ok 227 - 잘못된 JSON 거부
+  ---
+  duration_ms: 0.897579
+  type: 'test'
+  ...
+# Subtest: SQL 및 권한 필드 거부
+ok 228 - SQL 및 권한 필드 거부
+  ---
+  duration_ms: 1.153894
+  type: 'test'
+  ...
+# Subtest: 알 수 없는 응답 및 되묻기 필드 거부
+ok 229 - 알 수 없는 응답 및 되묻기 필드 거부
+  ---
+  duration_ms: 1.091993
+  type: 'test'
+  ...
+# Subtest: 정상 되묻기와 unknown 보존
+ok 230 - 정상 되묻기와 unknown 보존
+  ---
+  duration_ms: 4.207838
+  type: 'test'
+  ...
+# Subtest: 실제 NLU 모듈과 검증된 후보 연결
+ok 231 - 실제 NLU 모듈과 검증된 후보 연결
+  ---
+  duration_ms: 8.930475
+  type: 'test'
+  ...
+# Subtest: NLU의 명시 조건 충돌 검증 유지
+ok 232 - NLU의 명시 조건 충돌 검증 유지
+  ---
+  duration_ms: 3.193822
+  type: 'test'
+  ...
+# Subtest: 기간 계산: 주는 월~일, 월은 말일까지
+ok 233 - 기간 계산: 주는 월~일, 월은 말일까지
+  ---
+  duration_ms: 5.305917
+  type: 'test'
+  ...
+# Subtest: 하위 기능 선택: NLU가 고른 도메인 안에서만, 등록 요청은 계획으로 바꾸지 않음
+ok 234 - 하위 기능 선택: NLU가 고른 도메인 안에서만, 등록 요청은 계획으로 바꾸지 않음
+  ---
+  duration_ms: 2.363527
+  type: 'test'
+  ...
+# Subtest: 미지정 상태와 명시적인 모든 상태를 구별
+ok 235 - 미지정 상태와 명시적인 모든 상태를 구별
+  ---
+  duration_ms: 14.678386
+  type: 'test'
+  ...
+# Subtest: 팀, 지연, 기간, 업체 제외를 독립적으로 보존
+ok 236 - 팀, 지연, 기간, 업체 제외를 독립적으로 보존
+  ---
+  duration_ms: 14.295164
+  type: 'test'
+  ...
+# Subtest: 누적 지연은 기간 미지정으로 보존
+ok 237 - 누적 지연은 기간 미지정으로 보존
+  ---
+  duration_ms: 1.098404
+  type: 'test'
+  ...
+# Subtest: 어제까지는 상한만 있는 기간으로 표현 가능
+ok 238 - 어제까지는 상한만 있는 기간으로 표현 가능
+  ---
+  duration_ms: 0.818533
+  type: 'test'
+  ...
+# Subtest: 작년 3월의 확정된 기간을 변경하지 않음
+ok 239 - 작년 3월의 확정된 기간을 변경하지 않음
+  ---
+  duration_ms: 1.254494
+  type: 'test'
+  ...
+# Subtest: 전사 브리핑과 일반 인사를 구분
+ok 240 - 전사 브리핑과 일반 인사를 구분
+  ---
+  duration_ms: 0.914367
+  type: 'test'
+  ...
+# Subtest: 대표 제외 인원 조회
+ok 241 - 대표 제외 인원 조회
+  ---
+  duration_ms: 1.719098
+  type: 'test'
+  ...
+# Subtest: 미완료 업무 우선순위와 정렬 방향 보존
+ok 242 - 미완료 업무 우선순위와 정렬 방향 보존
+  ---
+  duration_ms: 0.829268
+  type: 'test'
+  ...
+# Subtest: 복합 요청은 독립 계획 배열
+ok 243 - 복합 요청은 독립 계획 배열
+  ---
+  duration_ms: 1.583236
+  type: 'test'
+  ...
+# Subtest: 잘못된 버전, 의도, 범위 거부
+ok 244 - 잘못된 버전, 의도, 범위 거부
+  ---
+  duration_ms: 5.461652
+  type: 'test'
+  ...
+# Subtest: LLM이 권한 및 SQL을 추가할 수 없음
+ok 245 - LLM이 권한 및 SQL을 추가할 수 없음
+  ---
+  duration_ms: 0.742345
+  type: 'test'
+  ...
+# Subtest: 팀 필수 조건 및 범위 충돌 거부
+ok 246 - 팀 필수 조건 및 범위 충돌 거부
+  ---
+  duration_ms: 3.592959
+  type: 'test'
+  ...
+# Subtest: 잘못된 상태와 날짜 필드 거부
+ok 247 - 잘못된 상태와 날짜 필드 거부
+  ---
+  duration_ms: 1.301037
+  type: 'test'
+  ...
+# Subtest: 존재하지 않는 날짜, 역전 기간 거부
+ok 248 - 존재하지 않는 날짜, 역전 기간 거부
+  ---
+  duration_ms: 0.987112
+  type: 'test'
+  ...
+# Subtest: 동일 업체 포함 및 제외 충돌 거부
+ok 249 - 동일 업체 포함 및 제외 충돌 거부
+  ---
+  duration_ms: 8.902159
+  type: 'test'
+  ...
+# Subtest: 도메인에 맞지 않는 필터 및 정렬 거부
+ok 250 - 도메인에 맞지 않는 필터 및 정렬 거부
+  ---
+  duration_ms: 0.64672
+  type: 'test'
+  ...
+# Subtest: 정규화 결과를 다시 검증해도 동일
+ok 251 - 정규화 결과를 다시 검증해도 동일
+  ---
+  duration_ms: 0.865095
+  type: 'test'
+  ...
+# Subtest: 복합 요청의 잘못된 계획은 전체 검증 실패
+ok 252 - 복합 요청의 잘못된 계획은 전체 검증 실패
+  ---
+  duration_ms: 0.660949
+  type: 'test'
+  ...
+# Subtest: 복합 연결어와 비교·순위 표현을 조회 검색어와 분리한다
+ok 253 - 복합 연결어와 비교·순위 표현을 조회 검색어와 분리한다
+  ---
+  duration_ms: 15.123267
+  type: 'test'
+  ...
+# Subtest: 상태 부정과 업체 제외를 분리하고 상대 날짜를 마감 조건으로 해석한다
+ok 254 - 상태 부정과 업체 제외를 분리하고 상대 날짜를 마감 조건으로 해석한다
+  ---
+  duration_ms: 27.033202
+  type: 'test'
+  ...
+# Subtest: 착수 전은 대기 상태로 적용하고 업무 검색어에서 제외한다
+ok 255 - 착수 전은 대기 상태로 적용하고 업무 검색어에서 제외한다
+  ---
+  duration_ms: 3.206048
+  type: 'test'
+  ...
+# Subtest: 서술형 업무 상태 부정은 상태 조건으로만 적용한다
+ok 256 - 서술형 업무 상태 부정은 상태 조건으로만 적용한다
+  ---
+  duration_ms: 3.363741
+  type: 'test'
+  ...
+# Subtest: 업무 상태와 일반 업무 명사의 조사는 검색 대상어에 섞이지 않는다
+ok 257 - 업무 상태와 일반 업무 명사의 조사는 검색 대상어에 섞이지 않는다
+  ---
+  duration_ms: 3.519884
+  type: 'test'
+  ...
+# Subtest: 오늘 마감과 기한 초과를 별도 조회로 실행한다
+not ok 258 - 오늘 마감과 기한 초과를 별도 조회로 실행한다
+  ---
+  duration_ms: 980.411444
+  type: 'test'
+  location: '/app/team/assistant-slots.test.mjs:88:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    3 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 3
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///app/team/assistant-slots.test.mjs:96:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 명사 어미 과와 접속 조사 과를 구분해 복합 대상을 나눈다
+ok 259 - 명사 어미 과와 접속 조사 과를 구분해 복합 대상을 나눈다 # TODO
+  ---
+  duration_ms: 1.434662
+  type: 'test'
+  ...
+# Subtest: 슬래시 날짜의 구분자를 복합 질문의 접속어로 나누지 않는다
+ok 260 - 슬래시 날짜의 구분자를 복합 질문의 접속어로 나누지 않는다 # TODO
+  ---
+  duration_ms: 0.236271
+  type: 'test'
+  ...
+# Subtest: 두 기간의 완료 업무를 각각 SQL로 조회해 원문 건수 차이를 답한다
+not ok 261 - 두 기간의 완료 업무를 각각 SQL로 조회해 원문 건수 차이를 답한다
+  ---
+  duration_ms: 651.626224
+  type: 'test'
+  location: '/app/team/assistant-slots.test.mjs:107:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /v\.workStatus='DONE'/u. Input:
+    
+    'SELECT name FROM teams ORDER BY LEN(name) DESC,id'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'SELECT name FROM teams ORDER BY LEN(name) DESC,id'
+  operator: 'match'
+  stack: |-
+    file:///app/team/assistant-slots.test.mjs:112:12
+    Object.query (file:///app/team/assistant-slots.test.mjs:80:27)
+    query (file:///app/db/db.mjs:292:25)
+    normalizeMentionedTeam (file:///app/team/team-assistant.mjs:287:23)
+    file:///app/team/team-assistant.mjs:1064:58
+    Object.measure (file:///app/team/team-assistant.mjs:245:26)
+    trainedAnswer (file:///app/team/team-assistant.mjs:1064:35)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async assistantRoute (file:///app/team/team-assistant.mjs:1190:20)
+    async assistant (file:///app/team/team-assistant.mjs:1165:20)
+  ...
+# Subtest: 팀별 업무 순위는 SQL 집계 값과 정렬을 사용한다
+ok 262 - 팀별 업무 순위는 SQL 집계 값과 정렬을 사용한다
+  ---
+  duration_ms: 713.365709
+  type: 'test'
+  ...
+# Subtest: 벡터 검색 범위는 자기 개인 업무와 열람 가능한 팀으로 제한한다
+ok 263 - 벡터 검색 범위는 자기 개인 업무와 열람 가능한 팀으로 제한한다
+  ---
+  duration_ms: 5.920863
+  type: 'test'
+  ...
+# Subtest: 현재 원문과 일치하는 벡터만 키워드 결과와 합친다
+ok 264 - 현재 원문과 일치하는 벡터만 키워드 결과와 합친다
+  ---
+  duration_ms: 2.362878
+  type: 'test'
+  ...
+# Subtest: 임베딩 문장에서 담당자·기간·상태를 빼고 회의록은 항목별로 나눈다
+ok 265 - 임베딩 문장에서 담당자·기간·상태를 빼고 회의록은 항목별로 나눈다
+  ---
+  duration_ms: 0.833906
+  type: 'test'
+  ...
+# Subtest: 키워드와 벡터 순위를 RRF로 합치고 양쪽에 있는 원문을 앞에 둔다
+ok 266 - 키워드와 벡터 순위를 RRF로 합치고 양쪽에 있는 원문을 앞에 둔다
+  ---
+  duration_ms: 0.994832
+  type: 'test'
+  ...
+# Subtest: 질문 기간은 Qdrant 날짜 필터로 적용한다
+ok 267 - 질문 기간은 Qdrant 날짜 필터로 적용한다
+  ---
+  duration_ms: 0.993044
+  type: 'test'
+  ...
+# Subtest: 인사말은 업무 요청과 분리하고 업무 요청이 없으면 그대로 둔다
+ok 268 - 인사말은 업무 요청과 분리하고 업무 요청이 없으면 그대로 둔다
+  ---
+  duration_ms: 12.061756
+  type: 'test'
+  ...
+# Subtest: 기간 표현의 한 글자 자모 오타를 바로잡고 다른 단어는 바꾸지 않는다
+ok 269 - 기간 표현의 한 글자 자모 오타를 바로잡고 다른 단어는 바꾸지 않는다
+  ---
+  duration_ms: 1.381551
+  type: 'test'
+  ...
+# Subtest: 한정어가 붙은 팀 이름을 여러 단어로 말해도 등록된 팀 이름으로 바꾼다
+ok 270 - 한정어가 붙은 팀 이름을 여러 단어로 말해도 등록된 팀 이름으로 바꾼다
+  ---
+  duration_ms: 1.751602
+  type: 'test'
+  ...
+# Subtest: 새 질문·후속·정정·팀 참조를 구분한다
+ok 271 - 새 질문·후속·정정·팀 참조를 구분한다
+  ---
+  duration_ms: 58.63783
+  type: 'test'
+  ...
+# Subtest: 새 질문은 이전 조건을 버리고, 정정·참조는 바꾼 조건만 덮어쓴다
+ok 272 - 새 질문은 이전 조건을 버리고, 정정·참조는 바꾼 조건만 덮어쓴다
+  ---
+  duration_ms: 16.884796
+  type: 'test'
+  ...
+# Subtest: 부정된 완료 상태는 미완료 조건으로 해석한다
+ok 273 - 부정된 완료 상태는 미완료 조건으로 해석한다
+  ---
+  duration_ms: 2.976795
+  type: 'test'
+  ...
+# Subtest: 업무 목록은 상태를 지정하지 않으면 완료까지 조회한다
+ok 274 - 업무 목록은 상태를 지정하지 않으면 완료까지 조회한다
+  ---
+  duration_ms: 4.679293
+  type: 'test'
+  ...
+# Subtest: 해야 할 일과 남은 업무는 미완료로 조회하고 명시적인 상태를 유지한다
+ok 275 - 해야 할 일과 남은 업무는 미완료로 조회하고 명시적인 상태를 유지한다
+  ---
+  duration_ms: 4.130942
+  type: 'test'
+  ...
+# Subtest: 업무 filters와 Query Plan V1을 오가도 조건이 같고 검증기를 통과한다
+ok 276 - 업무 filters와 Query Plan V1을 오가도 조건이 같고 검증기를 통과한다
+  ---
+  duration_ms: 6.09421
+  type: 'test'
+  ...
+# Subtest: 예정처럼 정책이 정해지지 않은 상태 표현은 기존 조회를 유지하되 미확정으로 표시한다
+ok 277 - 예정처럼 정책이 정해지지 않은 상태 표현은 기존 조회를 유지하되 미확정으로 표시한다
+  ---
+  duration_ms: 2.031357
+  type: 'test'
+  ...
+# Subtest: 실제 핸들러가 업무 Plan 생성기를 거쳐 기존 업무 실행기로 조회한다
+not ok 278 - 실제 핸들러가 업무 Plan 생성기를 거쳐 기존 업무 실행기로 조회한다
+  ---
+  duration_ms: 1016.005601
+  type: 'test'
+  location: '/app/team/assistant-work-plan.test.mjs:122:1'
+  failureType: 'testCodeFailure'
+  error: '서울지사 영업팀 미완료 업무'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: ''
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///app/team/assistant-work-plan.test.mjs:132:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 업무 Plan 경로도 다른 팀 열람 권한을 확인하고 거부 시 조회하지 않는다
+ok 279 - 업무 Plan 경로도 다른 팀 열람 권한을 확인하고 거부 시 조회하지 않는다
+  ---
+  duration_ms: 678.032352
+  type: 'test'
+  ...
+# Subtest: 검증을 통과하지 못한 Plan은 기존 경로로 실행하지 않고 다시 묻는다
+not ok 280 - 검증을 통과하지 못한 Plan은 기존 경로로 실행하지 않고 다시 묻는다
+  ---
+  duration_ms: 3108.397274
+  type: 'test'
+  location: '/app/team/assistant-work-plan.test.mjs:149:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /work_plan/u. Input:
+    
+    ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: ''
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///app/team/assistant-work-plan.test.mjs:154:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 이전 확인 질문이 남아 있어도 독립된 업무 질문은 문자열을 이어 붙이지 않는다
+ok 281 - 이전 확인 질문이 남아 있어도 독립된 업무 질문은 문자열을 이어 붙이지 않는다
+  ---
+  duration_ms: 476.115229
+  type: 'test'
+  ...
+# Subtest: 팀 인원 답변 뒤 "그 팀" 업무 질문은 그 팀으로 조회한다
+ok 282 - 팀 인원 답변 뒤 "그 팀" 업무 질문은 그 팀으로 조회한다
+  ---
+  duration_ms: 1266.097433
+  type: 'test'
+  ...
+# Subtest: 기능 플래그를 끄면 기존 업무 경로로 돌아간다
+ok 283 - 기능 플래그를 끄면 기존 업무 경로로 돌아간다
+  ---
+  duration_ms: 14.990431
+  type: 'test'
+  ...
+# Subtest: Plan을 끈 업무 목록에서도 완료 제외 요청은 미완료로 조회한다
+ok 284 - Plan을 끈 업무 목록에서도 완료 제외 요청은 미완료로 조회한다
+  ---
+  duration_ms: 700.703113
+  type: 'test'
+  ...
+# Subtest: 복수 상태는 집합으로 검증하고 기존 권한 조건을 유지해 SQL에 바인딩한다
+ok 285 - 복수 상태는 집합으로 검증하고 기존 권한 조건을 유지해 SQL에 바인딩한다
+  ---
+  duration_ms: 919.873364
+  type: 'test'
+  ...
+# Subtest: 상태 집합의 잘못된 상태, 빈 집합, 알 수 없는 필드를 거부한다
+ok 286 - 상태 집합의 잘못된 상태, 빈 집합, 알 수 없는 필드를 거부한다
+  ---
+  duration_ms: 1.621579
+  type: 'test'
+  ...
+# Subtest: 서울 월요일 자정의 지정 주간과 누적 기한 초과를 따로 바인딩한다
+not ok 287 - 서울 월요일 자정의 지정 주간과 누적 기한 초과를 따로 바인딩한다
+  ---
+  duration_ms: 2480.417297
+  type: 'test'
+  location: '/app/team/assistant-work-plan.test.mjs:220:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /v\.\[date\] BETWEEN @from AND @to/u. Input:
+    
+    'SELECT v.route,v.title,v.context,v.[date],v.excerpt\n' +
+      '    FROM (\n' +
+      "      SELECT CASE WHEN w.personal_owner_id IS NULL THEN CONCAT('work/',w.id,'?team=',w.team_id)\n" +
+      "                  ELSE CONCAT('personal-work/',w.id) END AS route,\n" +
+      '        w.id AS workId, w.personal_owner_id AS owner, w.team_id AS team,\n' +
+      '        a.name AS assigneeName, w.status AS workStatus, w.start_date AS starts, w.completed_date AS completed, NULL AS approvalStatus,w.company,\n' +
+      "        w.title, COALESCE(t.name,N'개인 캘린더') AS context, CONVERT(char(10),w.due_date,23) AS [date],\n" +
+      "        CONCAT_WS(N' · ', NULLIF(w.company,N''), CONCAT(N'담당자 ',a.name),\n" +
+      "          CONCAT(N'기간 ',CONVERT(char(10),w.start_date,23),N' ~ ',CONVERT(char(10),w.due_date,23)),\n" +
+      "          CASE w.status WHEN 'DONE' THEN N'완료' WHEN 'IN_PROGRESS' THEN N'진행 중' ELSE N'대기' END,\n" +
+      "          NULLIF(w.notes,N'')) AS excerpt,\n" +
+      "        CONCAT_WS(N' · ', NULLIF(w.company,N''), NULLIF(w.notes,N'')) AS body,w.assignee_id AS assigneeId\n" +
+      '      FROM team_work w JOIN team_users a ON a.id=w.assignee_id LEFT JOIN teams t ON t.id=w.team_id\n' +
+      '      UNION ALL\n' +
+      "      SELECT CONCAT('team-reports?kind=',m.kind,'&date=',CONVERT(char(10),m.meeting_date,23),'&team=',m.team_id),\n" +
+      '        NULL,NULL,m.team_id,NULL,NULL,NULL,NULL,m.approval_status,NULL,\n' +
+      "        CONCAT(CONVERT(char(10),m.meeting_date,23),CASE m.kind WHEN 'daily' THEN N' 일일회의' ELSE N' 주간회의' END),\n" +
+      '        t.name, CONVERT(char(10),m.meeting_date,23),\n' +
+      "        CONCAT_WS(NCHAR(10), CASE WHEN m.agenda<>N'' THEN CONCAT(N'안건: ',CONVERT(nvarchar(max),m.agenda)) END,\n" +
+      "          CASE WHEN m.decisions<>N'' THEN CONCAT(N'결정: ',m.decisions) END,\n" +
+      "          CASE WHEN m.followups<>N'' THEN CONCAT(N'후속 조치: ',m.followups) END),\n" +
+      '        NULL,NULL\n' +
+      '      FROM team_meetings m JOIN teams t ON t.id=m.team_id\n' +
+      "    ) v WHERE (v.owner=@owner OR (v.owner IS NULL AND (@allTeams=1 OR v.team=@team))) AND v.workId IS NOT NULL AND (@name IS NULL OR v.assigneeName=@name OR v.assigneeName LIKE @name+N' (%') AND (@teamKey IS NULL OR (v.owner IS NULL AND (\n" +
+      "  REPLACE(v.context,N' ',N'')=@teamKey\n" +
+      "  OR (@teamKey=N'우리팀' AND v.team=@team)\n" +
+      "  OR (RIGHT(@teamKey,1)=N'팀' AND LEN(@teamKey)>2 AND NOT EXISTS (SELECT 1 FROM teams x WHERE REPLACE(x.name,N' ',N'')=@teamKey)\n" +
+      "    AND LEFT(REPLACE(v.context,N' ',N''),LEN(@teamKey)-1)=LEFT(@teamKey,LEN(@teamKey)-1)))))\n" +
+      '    \n' +
+      '    \n' +
+      '    \n' +
+      "    AND v.workStatus<>'DONE' AND v.workStatus<>'DONE' AND v.[date]<@today AND v.starts<=@to AND v.[date]>=@from ORDER BY v.[date],v.workId"
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    SELECT v.route,v.title,v.context,v.[date],v.excerpt
+        FROM (
+          SELECT CASE WHEN w.personal_owner_id IS NULL THEN CONCAT('work/',w.id,'?team=',w.team_id)
+                      ELSE CONCAT('personal-work/',w.id) END AS route,
+            w.id AS workId, w.personal_owner_id AS owner, w.team_id AS team,
+            a.name AS assigneeName, w.status AS workStatus, w.start_date AS starts, w.completed_date AS completed, NULL AS approvalStatus,w.company,
+            w.title, COALESCE(t.name,N'개인 캘린더') AS context, CONVERT(char(10),w.due_date,23) AS [date],
+            CONCAT_WS(N' · ', NULLIF(w.company,N''), CONCAT(N'담당자 ',a.name),
+              CONCAT(N'기간 ',CONVERT(char(10),w.start_date,23),N' ~ ',CONVERT(char(10),w.due_date,23)),
+              CASE w.status WHEN 'DONE' THEN N'완료' WHEN 'IN_PROGRESS' THEN N'진행 중' ELSE N'대기' END,
+              NULLIF(w.notes,N'')) AS excerpt,
+            CONCAT_WS(N' · ', NULLIF(w.company,N''), NULLIF(w.notes,N'')) AS body,w.assignee_id AS assigneeId
+          FROM team_work w JOIN team_users a ON a.id=w.assignee_id LEFT JOIN teams t ON t.id=w.team_id
+          UNION ALL
+          SELECT CONCAT('team-reports?kind=',m.kind,'&date=',CONVERT(char(10),m.meeting_date,23),'&team=',m.team_id),
+            NULL,NULL,m.team_id,NULL,NULL,NULL,NULL,m.approval_status,NULL,
+            CONCAT(CONVERT(char(10),m.meeting_date,23),CASE m.kind WHEN 'daily' THEN N' 일일회의' ELSE N' 주간회의' END),
+            t.name, CONVERT(char(10),m.meeting_date,23),
+            CONCAT_WS(NCHAR(10), CASE WHEN m.agenda<>N'' THEN CONCAT(N'안건: ',CONVERT(nvarchar(max),m.agenda)) END,
+              CASE WHEN m.decisions<>N'' THEN CONCAT(N'결정: ',m.decisions) END,
+              CASE WHEN m.followups<>N'' THEN CONCAT(N'후속 조치: ',m.followups) END),
+            NULL,NULL
+          FROM team_meetings m JOIN teams t ON t.id=m.team_id
+        ) v WHERE (v.owner=@owner OR (v.owner IS NULL AND (@allTeams=1 OR v.team=@team))) AND v.workId IS NOT NULL AND (@name IS NULL OR v.assigneeName=@name OR v.assigneeName LIKE @name+N' (%') AND (@teamKey IS NULL OR (v.owner IS NULL AND (
+      REPLACE(v.context,N' ',N'')=@teamKey
+      OR (@teamKey=N'우리팀' AND v.team=@team)
+      OR (RIGHT(@teamKey,1)=N'팀' AND LEN(@teamKey)>2 AND NOT EXISTS (SELECT 1 FROM teams x WHERE REPLACE(x.name,N' ',N'')=@teamKey)
+        AND LEFT(REPLACE(v.context,N' ',N''),LEN(@teamKey)-1)=LEFT(@teamKey,LEN(@teamKey)-1)))))
+        
+        
+        
+        AND v.workStatus<>'DONE' AND v.workStatus<>'DONE' AND v.[date]<@today AND v.starts<=@to AND v.[date]>=@from ORDER BY v.[date],v.workId
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///app/team/assistant-work-plan.test.mjs:233:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 절대 기간은 상대 키와 무관하며 API가 정확한 SQL 경계를 바인딩한다
+ok 288 - 절대 기간은 상대 키와 무관하며 API가 정확한 SQL 경계를 바인딩한다
+  ---
+  duration_ms: 698.87803
+  type: 'test'
+  ...
+# Subtest: 전체 집계와 정렬된 원문 페이지를 분리하고 건수 질문은 원문을 생략한다
+ok 289 - 전체 집계와 정렬된 원문 페이지를 분리하고 건수 질문은 원문을 생략한다
+  ---
+  duration_ms: 1308.809797
+  type: 'test'
+  ...
+# Subtest: 업무 명사와 기간·상태 문법을 분리하고 거부한 기간은 상속하지 않는다
+ok 290 - 업무 명사와 기간·상태 문법을 분리하고 거부한 기간은 상속하지 않는다
+  ---
+  duration_ms: 3.542241
+  type: 'test'
+  ...
+# Subtest: 쉼표가 있는 기간 정정은 복합 조회 대신 직전 팀과 상태를 유지한다
+not ok 291 - 쉼표가 있는 기간 정정은 복합 조회 대신 직전 팀과 상태를 유지한다
+  ---
+  duration_ms: 684.13163
+  type: 'test'
+  location: '/app/team/assistant-work-plan.test.mjs:293:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'thisMonth'
+    - 'lastMonth'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'lastMonth'
+  actual: 'thisMonth'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///app/team/assistant-work-plan.test.mjs:298:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 검증되지 않은 업무 검색어가 0건이면 조건만 알리고 원문으로 넘어가지 않는다
+not ok 292 - 검증되지 않은 업무 검색어가 0건이면 조건만 알리고 원문으로 넘어가지 않는다
+  ---
+  duration_ms: 473.063774
+  type: 'test'
+  location: '/app/team/team-assistant.test.mjs:7:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /오타검증/u. Input:
+    
+    '비교할 두 기간을 알려주세요. 예: “지난달과 이번 달 완료 업무 비교”'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: '비교할 두 기간을 알려주세요. 예: “지난달과 이번 달 완료 업무 비교”'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///app/team/team-assistant.test.mjs:14:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 기간 밖에 존재하는 업무 검색어는 조건 안에서 실제 0건으로 답한다
+not ok 293 - 기간 밖에 존재하는 업무 검색어는 조건 안에서 실제 0건으로 답한다
+  ---
+  duration_ms: 19.80602
+  type: 'test'
+  location: '/app/team/team-assistant.test.mjs:19:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'clarification'
+    - 'assignment'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'assignment'
+  actual: 'clarification'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///app/team/team-assistant.test.mjs:36:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 해석하지 못한 업무 집계 조건을 전체 범위 집계로 바꾸지 않는다
+ok 294 - 해석하지 못한 업무 집계 조건을 전체 범위 집계로 바꾸지 않는다
+  ---
+  duration_ms: 567.595342
+  type: 'test'
+  ...
+# Subtest: 회사 전체와 부서 업무 조회에서 기간과 명시한 상태를 분리한다
+ok 295 - 회사 전체와 부서 업무 조회에서 기간과 명시한 상태를 분리한다
+  ---
+  duration_ms: 5.358062
+  type: 'test'
+  ...
+# Subtest: 팀의 보고서는 주간 업무보고와 회의 보고서를 한 번에 조회한다
+not ok 296 - 팀의 보고서는 주간 업무보고와 회의 보고서를 한 번에 조회한다
+  ---
+  duration_ms: 11.485222
+  type: 'test'
+  location: '/app/team/team-assistant.test.mjs:79:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /일일회의 보고서/u. Input:
+    
+    '기술영업 1팀 주간 업무보고 (2026-11-30 ~ 2026-12-06)\n주요 성과 — 주간 성과'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    기술영업 1팀 주간 업무보고 (2026-11-30 ~ 2026-12-06)
+    주요 성과 — 주간 성과
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///app/team/team-assistant.test.mjs:100:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 모호한 질문을 되묻고 조회 종류를 답하면 앞서 지정한 팀과 기간을 유지한다
+not ok 297 - 모호한 질문을 되묻고 조회 종류를 답하면 앞서 지정한 팀과 기간을 유지한다
+  ---
+  duration_ms: 12.843772
+  type: 'test'
+  location: '/app/team/team-assistant.test.mjs:104:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'assignment'
+    - 'clarification'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'clarification'
+  actual: 'assignment'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///app/team/team-assistant.test.mjs:126:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 이번 주 주간업무보고는 열람 가능한 팀의 게시된 보고서를 조회한다
+not ok 298 - 이번 주 주간업무보고는 열람 가능한 팀의 게시된 보고서를 조회한다
+  ---
+  duration_ms: 32.625056
+  type: 'test'
+  location: '/app/team/team-assistant.test.mjs:137:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    3 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 3
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///app/team/team-assistant.test.mjs:163:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 담당자를 묻는 표현은 업무 검색어가 아닌 답변 유형으로 처리한다
+not ok 299 - 담당자를 묻는 표현은 업무 검색어가 아닌 답변 유형으로 처리한다
+  ---
+  duration_ms: 24.28449
+  type: 'test'
+  location: '/app/team/team-assistant.test.mjs:166:1'
+  failureType: 'testCodeFailure'
+  error: '솔루션개발 2팀 LG화학 건 맡은 사람 알려줘'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    다음과 같이 이해하고 조회했습니다. 다르면 아래 해석에서 바꿔 주세요.
+    솔루션개발 2팀 모든 상태 업무 1건을 찾았습니다.
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///app/team/team-assistant.test.mjs:188:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 팀의 업체별 미완료 업무 질문은 정확한 키워드를 유지하고 0건도 DB 결과로 답한다
+not ok 300 - 팀의 업체별 미완료 업무 질문은 정확한 키워드를 유지하고 0건도 DB 결과로 답한다
+  ---
+  duration_ms: 9.792001
+  type: 'test'
+  location: '/app/team/team-assistant.test.mjs:207:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    null !== '현대자동차'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '현대자동차'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///app/team/team-assistant.test.mjs:225:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 팀명 가운데 공백이 있어도 이번 주 예정 업무를 해당 팀 SQL로 조회한다
+not ok 301 - 팀명 가운데 공백이 있어도 이번 주 예정 업무를 해당 팀 SQL로 조회한다
+  ---
+  duration_ms: 9.774506
+  type: 'test'
+  location: '/app/team/team-assistant.test.mjs:231:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///app/team/team-assistant.test.mjs:250:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 단일 원문의 후속 마감일 질문은 최신 DB 값을 바로 답한다
+ok 302 - 단일 원문의 후속 마감일 질문은 최신 DB 값을 바로 답한다
+  ---
+  duration_ms: 6.048121
+  type: 'test'
+  ...
+# Subtest: 모든 상태의 업무 목록은 완료 업무를 가장 이른 마감으로 강조하지 않는다
+ok 303 - 모든 상태의 업무 목록은 완료 업무를 가장 이른 마감으로 강조하지 않는다
+  ---
+  duration_ms: 563.428108
+  type: 'test'
+  ...
+# Subtest: 원문을 가리키는 설명 질문은 제목으로 검색을 보강하고 질문과 원문을 따로 전달한다
+ok 304 - 원문을 가리키는 설명 질문은 제목으로 검색을 보강하고 질문과 원문을 따로 전달한다
+  ---
+  duration_ms: 31.10418
+  type: 'test'
+  ...
+# Subtest: 반복 업무의 대표 기록은 같은 소속에서 날짜가 가까운 미완료 업무를 우선한다
+ok 305 - 반복 업무의 대표 기록은 같은 소속에서 날짜가 가까운 미완료 업무를 우선한다
+  ---
+  duration_ms: 1.132614
+  type: 'test'
+  ...
+# Subtest: SQL 반환 완료 건수가 전체보다 크면 비율을 단정하지 않는다
+not ok 306 - SQL 반환 완료 건수가 전체보다 크면 비율을 단정하지 않는다
+  ---
+  duration_ms: 2954.780523
+  type: 'test'
+  location: '/app/team/team-assistant.test.mjs:361:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'replace')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    normalizeMentionedTeam (file:///app/team/team-assistant.mjs:289:22)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Object.measure (file:///app/team/team-assistant.mjs:245:20)
+    async trainedAnswer (file:///app/team/team-assistant.mjs:1064:22)
+    async assistantRoute (file:///app/team/team-assistant.mjs:1190:20)
+    async assistant (file:///app/team/team-assistant.mjs:1165:20)
+    async TestContext.<anonymous> (file:///app/team/team-assistant.test.mjs:363:20)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: SQL의 미완료 요청과 충돌하는 완료 원문을 결과 건수에 포함하지 않는다
+not ok 307 - SQL의 미완료 요청과 충돌하는 완료 원문을 결과 건수에 포함하지 않는다
+  ---
+  duration_ms: 496.208044
+  type: 'test'
+  location: '/app/team/team-assistant.test.mjs:372:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'replace')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    normalizeMentionedTeam (file:///app/team/team-assistant.mjs:289:22)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Object.measure (file:///app/team/team-assistant.mjs:245:20)
+    async trainedAnswer (file:///app/team/team-assistant.mjs:1064:22)
+    async assistantRoute (file:///app/team/team-assistant.mjs:1190:20)
+    async assistant (file:///app/team/team-assistant.mjs:1165:20)
+    async TestContext.<anonymous> (file:///app/team/team-assistant.test.mjs:376:25)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 기간 밖 원문은 답변에 사용하지 않고 납품일은 업무 기록 그대로 답한다
+not ok 308 - 기간 밖 원문은 답변에 사용하지 않고 납품일은 업무 기록 그대로 답한다
+  ---
+  duration_ms: 5.040016
+  type: 'test'
+  location: '/app/team/team-assistant.test.mjs:384:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'replace')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    normalizeMentionedTeam (file:///app/team/team-assistant.mjs:289:22)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Object.measure (file:///app/team/team-assistant.mjs:245:20)
+    async trainedAnswer (file:///app/team/team-assistant.mjs:1064:22)
+    async assistantRoute (file:///app/team/team-assistant.mjs:1190:20)
+    async assistant (file:///app/team/team-assistant.mjs:1165:20)
+    async TestContext.<anonymous> (file:///app/team/team-assistant.test.mjs:397:29)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 띄어쓰기가 빠진 팀 인원 질문은 팀 조회 범위에서 DB 건수를 반환한다
+not ok 309 - 띄어쓰기가 빠진 팀 인원 질문은 팀 조회 범위에서 DB 건수를 반환한다
+  ---
+  duration_ms: 59.806778
+  type: 'test'
+  location: '/app/team/team-assistant.test.mjs:412:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    11 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 11
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///app/team/team-assistant.test.mjs:431:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 부서를 특정하지 않은 총인원 질문은 조회 가능한 부서 합계와 부서별 인원을 반환한다
+not ok 310 - 부서를 특정하지 않은 총인원 질문은 조회 가능한 부서 합계와 부서별 인원을 반환한다
+  ---
+  duration_ms: 27.503248
+  type: 'test'
+  location: '/app/team/team-assistant.test.mjs:434:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    회사 전체 인원은?
+    + actual - expected
+    
+    + '어떤 조회를 기준으로 바꿀까요? 조건을 포함해 다시 질문해 주세요.'
+    - '현재 활성 사원은 총 7명입니다. 부서 소속 5명, 부서 미소속 2명입니다.\n' +
+    -   '· 기술영업 1팀 3명\n' +
+    -   '· 기업부설연구소 2명\n' +
+    -   '· 부서 미소속 2명'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: |-
+    현재 활성 사원은 총 7명입니다. 부서 소속 5명, 부서 미소속 2명입니다.
+    · 기술영업 1팀 3명
+    · 기업부설연구소 2명
+    · 부서 미소속 2명
+  actual: '어떤 조회를 기준으로 바꿀까요? 조건을 포함해 다시 질문해 주세요.'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///app/team/team-assistant.test.mjs:448:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 여러 부서를 묶는 이름은 정확한 부서가 없을 때 앞부분이 같은 부서를 합산한다
+ok 311 - 여러 부서를 묶는 이름은 정확한 부서가 없을 때 앞부분이 같은 부서를 합산한다
+  ---
+  duration_ms: 2124.911531
+  type: 'test'
+  ...
+# Subtest: 팀으로 끝나지 않는 부서와 우리 부서 인원 질문도 팀 조회로 보낸다
+ok 312 - 팀으로 끝나지 않는 부서와 우리 부서 인원 질문도 팀 조회로 보낸다
+  ---
+  duration_ms: 3354.24481
+  type: 'test'
+  ...
+# Subtest: 팀 이름과 인원 단어가 있어도 업무·회의·명단 질문은 인원수로 답하지 않는다
+ok 313 - 팀 이름과 인원 단어가 있어도 업무·회의·명단 질문은 인원수로 답하지 않는다
+  ---
+  duration_ms: 44.408073
+  type: 'test'
+  ...
+# Subtest: 다른 표현과 날짜 후속 질문을 같은 구조로 읽는다
+ok 314 - 다른 표현과 날짜 후속 질문을 같은 구조로 읽는다
+  ---
+  duration_ms: 3.506481
+  type: 'test'
+  ...
+# Subtest: 이름과 직급이 붙은 담당 업무 질문을 DB에서 직접 조회한다
+not ok 315 - 이름과 직급이 붙은 담당 업무 질문을 DB에서 직접 조회한다
+  ---
+  duration_ms: 2.650687
+  type: 'test'
+  location: '/app/team/team-assistant.test.mjs:508:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'replace')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    normalizeMentionedTeam (file:///app/team/team-assistant.mjs:289:22)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Object.measure (file:///app/team/team-assistant.mjs:245:20)
+    async trainedAnswer (file:///app/team/team-assistant.mjs:1064:22)
+    async assistantRoute (file:///app/team/team-assistant.mjs:1190:20)
+    async assistant (file:///app/team/team-assistant.mjs:1165:20)
+    async TestContext.<anonymous> (file:///app/team/team-assistant.test.mjs:518:25)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 브리핑은 서울 날짜와 세 그룹의 전체 건수 및 원문 링크를 제공한다
+ok 316 - 브리핑은 서울 날짜와 세 그룹의 전체 건수 및 원문 링크를 제공한다
+  ---
+  duration_ms: 0.758804
+  type: 'test'
+  ...
+# Subtest: 벡터 서비스 장애와 키워드 미일치 시 생성 호출 없이 빈 결과를 돌려준다
+not ok 317 - 벡터 서비스 장애와 키워드 미일치 시 생성 호출 없이 빈 결과를 돌려준다
+  ---
+  duration_ms: 7.67194
+  type: 'test'
+  location: '/app/team/team-assistant.test.mjs:544:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'field')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///app/team/team-assistant.test.mjs:564:35)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: “어떻게 돼”·“할 일”·“내 업무” 기간 질문은 업무 DB 조회로 읽는다
+ok 318 - “어떻게 돼”·“할 일”·“내 업무” 기간 질문은 업무 DB 조회로 읽는다
+  ---
+  duration_ms: 2.85144
+  type: 'test'
+  ...
+# Subtest: 생성 한도로 끊긴 답은 마지막 완결 문장까지만 남긴다
+ok 319 - 생성 한도로 끊긴 답은 마지막 완결 문장까지만 남긴다
+  ---
+  duration_ms: 0.773547
+  type: 'test'
+  ...
+# Subtest: 팀 띄어쓰기·예정·날짜·요일·사람 이름·키워드가 섞인 업무 질문을 조건으로 나눈다
+ok 320 - 팀 띄어쓰기·예정·날짜·요일·사람 이름·키워드가 섞인 업무 질문을 조건으로 나눈다
+  ---
+  duration_ms: 1.407906
+  type: 'test'
+  ...
+# Subtest: 생성 답의 인사말과 자기소개 문장을 걷어낸다
+ok 321 - 생성 답의 인사말과 자기소개 문장을 걷어낸다
+  ---
+  duration_ms: 0.21208
+  type: 'test'
+  ...
+# Subtest: 리랭커 점수가 낮은 원문은 키워드가 맞아도 보여주지 않는다
+ok 322 - 리랭커 점수가 낮은 원문은 키워드가 맞아도 보여주지 않는다
+  ---
+  duration_ms: 6.881133
+  type: 'test'
+  ...
+# Subtest: 모든 후보의 리랭커 점수가 기준 미만이면 원문 대신 되묻는다
+ok 323 - 모든 후보의 리랭커 점수가 기준 미만이면 원문 대신 되묻는다
+  ---
+  duration_ms: 4.715282
+  type: 'test'
+  ...
+# Subtest: 리랭커가 실패하면 이전 검색 순서로 원문을 보여준다
+ok 324 - 리랭커가 실패하면 이전 검색 순서로 원문을 보여준다
+  ---
+  duration_ms: 3.795546
+  type: 'test'
+  ...
+# Subtest: 질문 기록은 route만 남기고 개인 업무가 섞이면 질문 문장을 저장하지 않는다
+not ok 325 - 질문 기록은 route만 남기고 개인 업무가 섞이면 질문 문장을 저장하지 않는다
+  ---
+  duration_ms: 41.174973
+  type: 'test'
+  location: '/app/team/team-assistant.test.mjs:668:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '병원 예약 언제였지'
+    - null
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual: '병원 예약 언제였지'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///app/team/team-assistant.test.mjs:688:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 팀을 되물은 뒤 다른 질문을 하면 이전 질문과 합치지 않는다
+ok 326 - 팀을 되물은 뒤 다른 질문을 하면 이전 질문과 합치지 않는다
+  ---
+  duration_ms: 5.535593
+  type: 'test'
+  ...
+# Subtest: 인사·감사·잡담·민감 정보는 모델 없이 대화로 답하고 업무 문장은 조회로 보낸다
+not ok 327 - 인사·감사·잡담·민감 정보는 모델 없이 대화로 답하고 업무 문장은 조회로 보낸다
+  ---
+  duration_ms: 17.584562
+  type: 'test'
+  location: '/app/team/team-assistant.test.mjs:701:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /업무 비서/u. Input:
+    
+    '조회만 할 수 있으며 기록을 바꾸지 않습니다. 이렇게 물어보세요.\n' +
+      '· 업무: “우리 팀 이번 주 미완료 업무”, “삼성전자 관련 업무 몇 건”, “김지우 담당 지연 업무”\n' +
+      '· 집계·비교: “팀별 완료율”, “지난달 대비 이번 달 완료 건수”\n' +
+      '· 회의·결재·보고서·조직: “어제 일일회의 내용”, “결재 대기 회의록”, “기술영업 1팀 주간 업무보고”, “경영지원팀 인원”\n' +
+      '· 브리핑: “출근 브리핑”, “퇴근 전에 정리해줘”\n' +
+      '· 자동 보고서: “우리 팀 주간 보고서 만들어줘”, “이번 달 월간 보고서 작성해줘”\n' +
+      '· 계획·분석(추천): “오늘 업무 계획 짜줘”, “우리 팀 업무량 불균형 있어?”, “지연 위험 업무 알려줘”\n' +
+      '지원하지 않음: 업무 등록·수정·승인, 일정 자동 배치(소요 시간 데이터 없음), 반복 업무 자동화, 알림 발송.'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    조회만 할 수 있으며 기록을 바꾸지 않습니다. 이렇게 물어보세요.
+    · 업무: “우리 팀 이번 주 미완료 업무”, “삼성전자 관련 업무 몇 건”, “김지우 담당 지연 업무”
+    · 집계·비교: “팀별 완료율”, “지난달 대비 이번 달 완료 건수”
+    · 회의·결재·보고서·조직: “어제 일일회의 내용”, “결재 대기 회의록”, “기술영업 1팀 주간 업무보고”, “경영지원팀 인원”
+    · 브리핑: “출근 브리핑”, “퇴근 전에 정리해줘”
+    · 자동 보고서: “우리 팀 주간 보고서 만들어줘”, “이번 달 월간 보고서 작성해줘”
+    · 계획·분석(추천): “오늘 업무 계획 짜줘”, “우리 팀 업무량 불균형 있어?”, “지연 위험 업무 알려줘”
+    지원하지 않음: 업무 등록·수정·승인, 일정 자동 배치(소요 시간 데이터 없음), 반복 업무 자동화, 알림 발송.
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///app/team/team-assistant.test.mjs:713:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 직전 업무 조회를 팀·담당자로 좁히는 짧은 후속 질문은 기간·상태를 이어받는다
+ok 328 - 직전 업무 조회를 팀·담당자로 좁히는 짧은 후속 질문은 기간·상태를 이어받는다
+  ---
+  duration_ms: 1.068423
+  type: 'test'
+  ...
+# Subtest: 데모의 같은 포트에서만 localhost와 IPv4 루프백을 같은 출처로 허용한다
+ok 329 - 데모의 같은 포트에서만 localhost와 IPv4 루프백을 같은 출처로 허용한다
+  ---
+  duration_ms: 49.638395
+  type: 'test'
+  ...
+# Subtest: password hashes are salted and verify only the original password
+ok 330 - password hashes are salted and verify only the original password
+  ---
+  duration_ms: 571.1158
+  type: 'test'
+  ...
+# Subtest: invitation and session tokens can be stored without storing their plaintext
+ok 331 - invitation and session tokens can be stored without storing their plaintext
+  ---
+  duration_ms: 2.216571
+  type: 'test'
+  ...
+# Subtest: invited accounts get the title assigned by their invitation role
+ok 332 - invited accounts get the title assigned by their invitation role
+  ---
+  duration_ms: 0.600828
+  type: 'test'
+  ...
+# Subtest: company scope and team management are independent
+ok 333 - company scope and team management are independent
+  ---
+  duration_ms: 0.977091
+  type: 'test'
+  ...
+# Subtest: login attempts pause per account and resume after the window
+ok 334 - login attempts pause per account and resume after the window
+  ---
+  duration_ms: 1.240769
+  type: 'test'
+  ...
+# Subtest: 본부장은 대표의 직급이나 계정 상태를 변경할 수 없다
+ok 335 - 본부장은 대표의 직급이나 계정 상태를 변경할 수 없다
+  ---
+  duration_ms: 61.056753
+  type: 'test'
+  ...
+# Subtest: 본부장은 자신의 소속팀만 저장하고 변경 이력을 남긴다
+ok 336 - 본부장은 자신의 소속팀만 저장하고 변경 이력을 남긴다
+  ---
+  duration_ms: 7.830409
+  type: 'test'
+  ...
+# Subtest: 팀장은 담당 팀의 프로를 소속 해제하고 변경 이력을 남긴다
+ok 337 - 팀장은 담당 팀의 프로를 소속 해제하고 변경 이력을 남긴다
+  ---
+  duration_ms: 2.110686
+  type: 'test'
+  ...
+# Subtest: 팀장 권한이 없거나 내보낼 수 없는 대상이면 조직을 변경하지 않는다
+ok 338 - 팀장 권한이 없거나 내보낼 수 없는 대상이면 조직을 변경하지 않는다
+  ---
+  duration_ms: 14.604057
+  type: 'test'
+  ...
+# Subtest: work attachments accept PDF bytes and reject a mismatched file type
+ok 339 - work attachments accept PDF bytes and reject a mismatched file type
+  ---
+  duration_ms: 89.456885
+  type: 'test'
+  ...
+1..339
+# tests 339
+# suites 0
+# pass 300
+# fail 37
+# cancelled 0
+# skipped 0
+# todo 2
+# duration_ms 25248.589966

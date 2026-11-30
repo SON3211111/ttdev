@@ -1,0 +1,20 @@
+{
+ "note": "v2 오버레이(공개 110문항 전용). v1 sets/new.json은 그대로 보존한다. 각 항목은 v1 기대값이 실행 기준일·데이터와 맞지 않거나 사실 검사가 없던 사유를 적고, 정답은 독립 SQL로 실행 시점에 계산한다. 기대를 낮추지 않고 자연스러운 1순위 해석만 정답으로 둔다.",
+ "created": "2026-11-30",
+ "cases": {
+  "n005": { "reason": "v1 anyOf가 '어제 마감 미완료 0건'도 허용했다. '어제까지였는데 아직 안 끝난'의 자연 해석은 마감 경과 미완료(기한 초과)다.",
+   "expect": { "intent": ["^structured:assignment"], "counts": [{ "work": { "status": "overdue" } }] } },
+  "n029": { "reason": "v1 include '18건'은 작성 시점 수치. 팀별 기한 초과를 독립 SQL로 계산한다.",
+   "expect": { "intent": ["^structured:stats"], "counts": [{ "work": { "status": "overdue", "team": "기술영업 1팀" } }], "include": ["팀별"] } },
+  "n047": { "reason": "v1 sources.min=1은 작성 시점 데이터. 어제 일일회의 건수를 독립 SQL로 계산한다(0건이면 없음 응답이 정답).",
+   "expect": { "intent": ["meeting"], "counts": [{ "meetings": { "range": "yesterday", "kind": "daily" } }] } },
+  "n060": { "reason": "v1 기간이 고정 날짜(2026-11-28). '모레'를 실행 기준일에서 다시 계산한다.",
+   "expect": { "intent": ["^structured:assignment"], "counts": [{ "anyOf": [{ "work": { "range": "dayAfterTomorrow", "field": "due", "status": "open" } }, { "work": { "range": "dayAfterTomorrow", "field": "due", "status": "all" } }] }] } },
+  "n061": { "reason": "v1은 의도 경로만 검사해 '없음' 오답이 통과했다. '금요일까지 끝내야 하는'은 금요일 이전 마감 미완료(오늘~금 또는 기한 초과 포함)다.",
+   "expect": { "intent": ["^structured:assignment"], "counts": [{ "anyOf": [{ "work": { "range": "todayToFriday", "field": "due", "status": "open" } }, { "work": { "range": "upToFriday", "field": "due", "status": "open" } }] }] } },
+  "n067": { "reason": "v1은 의도만 검사했다. 지연 업무 순위의 첫 줄은 기한 초과 기준을 밝혀야 한다.",
+   "expect": { "intent": ["^structured:stats", "^structured:assignment"], "counts": [{ "work": { "status": "overdue" } }], "firstLine": ["기한\\s*초과|지연"] } },
+  "n074": { "reason": "v1은 '삼성전자' 언급만 검사해 0건 오답도 통과했다. 두 업체의 진행 중 업무 합계와 두 업체 조건 반영을 확인한다.",
+   "expect": { "intent": ["^structured:assignment"], "counts": [{ "sum": [{ "work": { "status": "progress", "company": "삼성전자" } }, { "work": { "status": "progress", "company": "현대자동차" } }] }], "mention": ["삼성전자", "현대자동차"] } }
+ }
+}

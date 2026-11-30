@@ -4,6 +4,7 @@ import { classifyIntent, expressionSlots, relativeDate, splitCompound, stripExpr
 import { workQuestion, workPeriod } from './assistant-work-query.mjs'
 import { assistant } from './team-assistant.mjs'
 import { seoulToday } from '../lib/validation.mjs'
+import { lookupAware } from '../testing/db-double.mjs'
 
 process.env.ASSISTANT_QUERY_LOG = 'false'
 
@@ -76,9 +77,7 @@ test('업무 상태와 일반 업무 명사의 조사는 검색 대상어에 섞
 function ask(sqlQuery, question) {
   const db = { request() {
     const params = {}
-    return { input(name, _type, value) { params[name] = value }, async query(sql) {
-      return { recordset: sqlQuery(sql, params) }
-    } }
+    return { input(name, _type, value) { params[name] = value }, query: lookupAware(async sql => ({ recordset: sqlQuery(sql, params) })) }
   } }
   return assistant(db, new Request('http://localhost/api/team/assistant', {
     method: 'POST', body: JSON.stringify({ question }),

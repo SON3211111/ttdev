@@ -1,15 +1,17 @@
 {
-    "name":  "backend-next",
-    "private":  true,
-    "scripts":  {
-                    "test":  "node --test",
-                    "build":  "next build",
-                    "start":  "next start --hostname 0.0.0.0 --port 8080"
-                },
-    "dependencies":  {
-                         "mssql":  "^12.8.1",
-                         "next":  "^16.4.6",
-                         "react":  "^19.3.1",
-                         "react-dom":  "^19.3.1"
-                     }
+  "name": "backend-next",
+  "private": true,
+  "scripts": {
+    "test": "node testing/run.mjs legacy",
+    "build": "next build",
+    "start": "next start --hostname 0.0.0.0 --port 8080",
+    "test:trained": "node testing/run.mjs trained --gate",
+    "test:fallback": "node testing/run.mjs fallback"
+  },
+  "dependencies": {
+    "mssql": "^12.8.1",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
 }

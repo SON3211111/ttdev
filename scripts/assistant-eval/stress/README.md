@@ -36,3 +36,12 @@ node suite.mjs --holdout --label 2026-12-01  # 별도 평가 세션에서만
 node sessions-report.mjs --out results/sessions-summary.json
 ```
 기준일이 바뀌면 `STRESS_TODAY`로 고정하거나 정답(상대 날짜)이 자동으로 다시 계산된다. 데모 데이터는 시드 시점 기준 상대 날짜라 시드를 다시 하면 수치가 달라질 수 있다.
+
+## v2 채점과 시험 모드 (2026-11-30, R8)
+
+- v1 채점(`run.mjs`)과 기대값(`sets/new.json`, 비공개 세트)은 그대로 보존한다. 정답 SQL은 `truth.mjs`로 옮겼고 v1 재채점 결과는 110문항 전부 동일했다.
+- `run.mjs`는 응답의 `workSummary`(전체·상태별 건수), 모든 결과 페이지의 원문 경로(`allRoutes`), 엔진·결정 헤더를 함께 저장한다. 응답 시간은 첫 응답만 잰다.
+- `grade-v2.mjs`: 저장된 응답을 다시 채점한다. 구조화 전체 건수와 독립 SQL 비교, 0건의 구조 판정, 자연어와 구조화 결과의 모순 검사, 사실 검사가 없는 문항은 `review`로 분리.
+  `STRESS_TODAY=<기준일> node grade-v2.mjs sets/new.json <결과.json> --overlay sets/new.v2.json --out <v2.json>`
+- `sets/new.v2.json`: 공개 110문항의 고정 날짜·고정 수치·검사 누락을 문항별 사유와 함께 보정한 오버레이. 비공개 세트에는 오버레이를 만들지 않고 공통 규칙만 적용한다.
+- 백엔드 시험 모드(`backend-next`): `npm test`(legacy), `npm run test:trained`(학습 모델 D, 기록된 실제 BGE-M3 벡터 `testing/fixtures/nlu-embeddings.json`, 알려진 결함 목록 `testing/trained-baseline.json` 대비 새 실패 차단), `npm run test:fallback`(임베딩 없음, 모델 C). 새 시험 문장의 벡터는 `node testing/run.mjs record`로 모은 뒤 `testing/record-embeddings.mjs`로 기록한다.

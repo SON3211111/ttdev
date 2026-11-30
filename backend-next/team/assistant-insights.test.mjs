@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { approvalQuestion, helpQuestion, meetingQuestion, orgQuestion } from './assistant-insights.mjs'
 import { assistant } from './team-assistant.mjs'
+import { lookupAware } from '../testing/db-double.mjs'
 
 test('인사·짧은 질문은 안내로, 업무 질문은 안내로 보내지 않는다', () => {
   for (const question of ['안녕', 'ㅎㅇ', '업무', '도움말', 'hi']) assert.equal(helpQuestion(question), true, question)
@@ -39,7 +40,7 @@ test('결재·회의 질문을 구분한다', () => {
 test('정확한 숫자·사람을 묻는데 조회로 답하지 못한 질문은 모델을 부르지 않고 원문만 보여준다', async t => {
   const fetch = t.mock.method(globalThis, 'fetch', async () => { throw new Error('Model should not run') })
   const source = { route: 'work/1?team=5', title: '삼성 견적', context: '기술영업 1팀', date: '2026-11-25', excerpt: '견적', owner: null, team: 5 }
-  const db = { request: () => ({ input() {}, query: async () => ({ recordset: [source] }) }) }
+  const db = { request: () => ({ input() {}, query: lookupAware(async () => ({ recordset: [source] })) }) }
   const request = new Request('http://localhost/api/team/assistant', { method: 'POST', body: JSON.stringify({ question: '삼성 견적 평균 금액 통계 알려줘' }) })
   const response = await assistant(db, request, { id: 1, teamId: 5, isAdmin: true })
   const body = await response.json()

@@ -1,0 +1,447 @@
+{
+ "executed": 110,
+ "failed": 16,
+ "severities": [
+  {
+   "name": "사실 오류: 실제 있는 데이터를 없다고 답함",
+   "count": 7,
+   "ofFailures": "43.8%",
+   "ofAll": "6.4%"
+  },
+  {
+   "name": "사실 오류: 틀린 수치",
+   "count": 4,
+   "ofFailures": "25.0%",
+   "ofAll": "3.6%"
+  },
+  {
+   "name": "경로/표현: 불필요한 되묻기",
+   "count": 4,
+   "ofFailures": "25.0%",
+   "ofAll": "3.6%"
+  },
+  {
+   "name": "경로/표현: 의도와 다른 응답(사실 단정 없음)",
+   "count": 1,
+   "ofFailures": "6.3%",
+   "ofAll": "0.9%"
+  }
+ ],
+ "layers": [
+  {
+   "name": "SQL 조회·개체 해석",
+   "count": 9,
+   "ofFailures": "56.3%",
+   "ofAll": "8.2%"
+  },
+  {
+   "name": "규칙 파서(의도 분류)",
+   "count": 3,
+   "ofFailures": "18.8%",
+   "ofAll": "2.7%"
+  },
+  {
+   "name": "RAG 검색·리랭커",
+   "count": 1,
+   "ofFailures": "6.3%",
+   "ofAll": "0.9%"
+  },
+  {
+   "name": "SQL 집계(조건 반영)",
+   "count": 1,
+   "ofFailures": "6.3%",
+   "ofAll": "0.9%"
+  },
+  {
+   "name": "규칙 파서(조건 추출)",
+   "count": 1,
+   "ofFailures": "6.3%",
+   "ofAll": "0.9%"
+  },
+  {
+   "name": "문맥 처리",
+   "count": 1,
+   "ofFailures": "6.3%",
+   "ofAll": "0.9%"
+  }
+ ],
+ "groups": [
+  {
+   "tag": "SQL/조건: 구조화 조회 0건",
+   "count": 5,
+   "cases": [
+    {
+     "id": "n005",
+     "file": "C:/Users/전찬빈/AppData/Local/Temp/claude/4770acc3d7bcc157/17a86a44-3083-49cc-9a8d-28d773fe9778/scratchpad/p0final-110.json",
+     "question": "어제까지였는데 아직 안 끝난 일들",
+     "route": "structured:assignment:answered",
+     "answer": "선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다.",
+     "severity": "사실 오류: 실제 있는 데이터를 없다고 답함",
+     "layer": "SQL 조회·개체 해석",
+     "failed": [
+      {
+       "dimension": "fact",
+       "ok": false,
+       "detail": "expected one of 161/0건/명 in: 선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다."
+      }
+     ]
+    },
+    {
+     "id": "n008",
+     "file": "C:/Users/전찬빈/AppData/Local/Temp/claude/4770acc3d7bcc157/17a86a44-3083-49cc-9a8d-28d773fe9778/scratchpad/p0final-110.json",
+     "question": "다음주에 끝나야 하는 업무들 쭉 보여줘",
+     "route": "structured:assignment:answered",
+     "answer": "선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다.",
+     "severity": "사실 오류: 실제 있는 데이터를 없다고 답함",
+     "layer": "SQL 조회·개체 해석",
+     "failed": [
+      {
+       "dimension": "fact",
+       "ok": false,
+       "detail": "expected one of 0건/명 in: 선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다."
+      }
+     ]
+    },
+    {
+     "id": "n060",
+     "file": "C:/Users/전찬빈/AppData/Local/Temp/claude/4770acc3d7bcc157/17a86a44-3083-49cc-9a8d-28d773fe9778/scratchpad/p0final-110.json",
+     "question": "모레 마감 업무 뭐 있지",
+     "route": "structured:assignment:answered",
+     "answer": "선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다.",
+     "severity": "사실 오류: 실제 있는 데이터를 없다고 답함",
+     "layer": "SQL 조회·개체 해석",
+     "failed": [
+      {
+       "dimension": "fact",
+       "ok": false,
+       "detail": "expected one of 7건/명 in: 선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다."
+      }
+     ]
+    },
+    {
+     "id": "n102",
+     "file": "C:/Users/전찬빈/AppData/Local/Temp/claude/4770acc3d7bcc157/17a86a44-3083-49cc-9a8d-28d773fe9778/scratchpad/p0final-110.json",
+     "question": "그중에 완료된 건?",
+     "route": "structured:assignment:answered",
+     "answer": "선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다.",
+     "severity": "사실 오류: 실제 있는 데이터를 없다고 답함",
+     "layer": "SQL 조회·개체 해석",
+     "failed": [
+      {
+       "dimension": "fact",
+       "ok": false,
+       "detail": "expected one of 0건/명 in: 선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다."
+      }
+     ]
+    },
+    {
+     "id": "n106",
+     "file": "C:/Users/전찬빈/AppData/Local/Temp/claude/4770acc3d7bcc157/17a86a44-3083-49cc-9a8d-28d773fe9778/scratchpad/p0final-110.json",
+     "question": "다음주는?",
+     "route": "structured:assignment:answered",
+     "answer": "다음과 같이 이해하고 조회했습니다. 다르면 아래 해석에서 바꿔 주세요.\n선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다.",
+     "severity": "사실 오류: 실제 있는 데이터를 없다고 답함",
+     "layer": "SQL 조회·개체 해석",
+     "failed": [
+      {
+       "dimension": "fact",
+       "ok": false,
+       "detail": "expected one of 0건/명 in: 다음과 같이 이해하고 조회했습니다. 다르면 아래 해석에서 바꿔 주세요.\n선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "대화/파서: 명확한 질문에 불필요한 되묻기",
+   "count": 4,
+   "cases": [
+    {
+     "id": "n031",
+     "file": "C:/Users/전찬빈/AppData/Local/Temp/claude/4770acc3d7bcc157/17a86a44-3083-49cc-9a8d-28d773fe9778/scratchpad/p0final-110.json",
+     "question": "부서별 이번주 완료율 비교",
+     "route": "context:clarification:clarify",
+     "answer": "비교할 두 기간을 알려주세요. 예: “지난달과 이번 달 완료 업무 비교”",
+     "severity": "경로/표현: 불필요한 되묻기",
+     "layer": "규칙 파서(의도 분류)",
+     "failed": [
+      {
+       "dimension": "clarify",
+       "ok": false,
+       "detail": "unnecessary clarification: 비교할 두 기간을 알려주세요. 예: “지난달과 이번 달 완료 업무 비교”"
+      },
+      {
+       "dimension": "intent",
+       "ok": false,
+       "detail": "context:clarification:clarify"
+      },
+      {
+       "dimension": "fact",
+       "ok": false,
+       "detail": "missing /%/ in: 비교할 두 기간을 알려주세요. 예: “지난달과 이번 달 완료 업무 비교”"
+      }
+     ]
+    },
+    {
+     "id": "n037",
+     "file": "C:/Users/전찬빈/AppData/Local/Temp/claude/4770acc3d7bcc157/17a86a44-3083-49cc-9a8d-28d773fe9778/scratchpad/p0final-110.json",
+     "question": "팀장들 명단 뽑아줘",
+     "route": "context:clarification:clarify",
+     "answer": "어느 팀의 구성원을 볼까요?",
+     "severity": "경로/표현: 불필요한 되묻기",
+     "layer": "규칙 파서(의도 분류)",
+     "failed": [
+      {
+       "dimension": "clarify",
+       "ok": false,
+       "detail": "unnecessary clarification: 어느 팀의 구성원을 볼까요?"
+      },
+      {
+       "dimension": "fact",
+       "ok": false,
+       "detail": "missing /김지우 \\(기술영업 1팀\\)|기술영업 1팀.*김지우/ in: 어느 팀의 구성원을 볼까요?"
+      },
+      {
+       "dimension": "fact",
+       "ok": false,
+       "detail": "missing /기업부설연구소/ in: 어느 팀의 구성원을 볼까요?"
+      }
+     ]
+    },
+    {
+     "id": "n039",
+     "file": "C:/Users/전찬빈/AppData/Local/Temp/claude/4770acc3d7bcc157/17a86a44-3083-49cc-9a8d-28d773fe9778/scratchpad/p0final-110.json",
+     "question": "대표 빼고 전체 인원 몇명이야",
+     "route": "context:clarification:clarify",
+     "answer": "어느 팀의 구성원이나 인원을 볼까요?",
+     "severity": "경로/표현: 불필요한 되묻기",
+     "layer": "규칙 파서(의도 분류)",
+     "failed": [
+      {
+       "dimension": "clarify",
+       "ok": false,
+       "detail": "unnecessary clarification: 어느 팀의 구성원이나 인원을 볼까요?"
+      },
+      {
+       "dimension": "fact",
+       "ok": false,
+       "detail": "expected one of 30명 in: 어느 팀의 구성원이나 인원을 볼까요?"
+      }
+     ]
+    },
+    {
+     "id": "n109",
+     "file": "C:/Users/전찬빈/AppData/Local/Temp/claude/4770acc3d7bcc157/17a86a44-3083-49cc-9a8d-28d773fe9778/scratchpad/p0final-110.json",
+     "question": "기술영업1팀 것만",
+     "route": "context:clarification:clarify",
+     "answer": "어떤 조회를 기준으로 바꿀까요? 조건을 포함해 다시 질문해 주세요.",
+     "severity": "경로/표현: 불필요한 되묻기",
+     "layer": "문맥 처리",
+     "failed": [
+      {
+       "dimension": "clarify",
+       "ok": false,
+       "detail": "unnecessary clarification: 어떤 조회를 기준으로 바꿀까요? 조건을 포함해 다시 질문해 주세요."
+      },
+      {
+       "dimension": "retrieval",
+       "ok": false,
+       "detail": "sources 0 < 1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "답변: 수치·내용 불일치(기타)",
+   "count": 3,
+   "cases": [
+    {
+     "id": "n074",
+     "file": "C:/Users/전찬빈/AppData/Local/Temp/claude/4770acc3d7bcc157/17a86a44-3083-49cc-9a8d-28d773fe9778/scratchpad/p0final-110.json",
+     "question": "삼성전자 현대차 둘 다 진행 상황 알려줘",
+     "route": "structured:assignment:answered",
+     "answer": "다음과 같이 이해하고 조회했습니다. 다르면 아래 해석에서 바꿔 주세요.\n‘현대자동차’ 관련 진행 중 업무 4건을 찾았습니다.\n· 가장 이른 마감: [테스트] 현대자동차 납품 일정 확인 (2026-10-02, 59일 지남)",
+     "severity": "사실 오류: 틀린 수치",
+     "layer": "규칙 파서(조건 추출)",
+     "failed": [
+      {
+       "dimension": "fact",
+       "ok": false,
+       "detail": "missing /삼성전자/ in: 다음과 같이 이해하고 조회했습니다. 다르면 아래 해석에서 바꿔 주세요.\n‘현대자동차’ 관련 진행 중 업무 4건을 찾았습니다.\n· 가장 이른 마감: [테스트] 현대"
+      }
+     ]
+    },
+    {
+     "id": "n090",
+     "file": "C:/Users/전찬빈/AppData/Local/Temp/claude/4770acc3d7bcc157/17a86a44-3083-49cc-9a8d-28d773fe9778/scratchpad/p0final-110.json",
+     "question": "작년 3월 회의록 보여줘",
+     "route": "structured:meeting:answered",
+     "answer": "현재 계정의 열람 가능 범위 · 2025-03-01 ~ 2025-03-31 기준 회의록은 0건입니다.",
+     "severity": "사실 오류: 틀린 수치",
+     "layer": "SQL 조회·개체 해석",
+     "failed": [
+      {
+       "dimension": "fact",
+       "ok": false,
+       "detail": "현재 계정의 열람 가능 범위 · 2025-03-01 ~ 2025-03-31 기준 회의록은 0건입니다."
+      }
+     ]
+    },
+    {
+     "id": "n101",
+     "file": "C:/Users/전찬빈/AppData/Local/Temp/claude/4770acc3d7bcc157/17a86a44-3083-49cc-9a8d-28d773fe9778/scratchpad/p0final-110.json",
+     "question": "내 업무 뭐 있어",
+     "route": "structured:assignment:answered",
+     "answer": "이민준 (기술영업 1팀)님의 모든 상태 업무 22건을 찾았습니다.\n· 가장 이른 마감: [테스트] 현대자동차 납품 일정 확인 (2026-10-02, 59일 지남)",
+     "severity": "사실 오류: 틀린 수치",
+     "layer": "SQL 조회·개체 해석",
+     "failed": [
+      {
+       "dimension": "fact",
+       "ok": false,
+       "detail": "expected one of 7건/명 in: 이민준 (기술영업 1팀)님의 모든 상태 업무 22건을 찾았습니다.\n· 가장 이른 마감: [테스트] 현대자동차 납품 일정 확인 (2026-10-02, 59일 지남)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "LLM: 생성·해석 대기 초과(응답 없음/지연)",
+   "count": 1,
+   "cases": [
+    {
+     "id": "n015",
+     "file": "C:/Users/전찬빈/AppData/Local/Temp/claude/4770acc3d7bcc157/17a86a44-3083-49cc-9a8d-28d773fe9778/scratchpad/p0final-110.json",
+     "question": "포스코 관련해서 이번 주에 뭐 있어",
+     "route": "rag::no-source",
+     "answer": "2026-11-30 ~ 2026-12-06 기간에 해당하는 원문을 열람 범위에서 찾지 못했습니다.",
+     "severity": "사실 오류: 실제 있는 데이터를 없다고 답함",
+     "layer": "RAG 검색·리랭커",
+     "failed": [
+      {
+       "dimension": "retrieval",
+       "ok": false,
+       "detail": "sources 0 < 1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "경로 선택: 기간 질문이 원문 검색으로 가서 없음 응답",
+   "count": 1,
+   "cases": [
+    {
+     "id": "n015",
+     "file": "C:/Users/전찬빈/AppData/Local/Temp/claude/4770acc3d7bcc157/17a86a44-3083-49cc-9a8d-28d773fe9778/scratchpad/p0final-110.json",
+     "question": "포스코 관련해서 이번 주에 뭐 있어",
+     "route": "rag::no-source",
+     "answer": "2026-11-30 ~ 2026-12-06 기간에 해당하는 원문을 열람 범위에서 찾지 못했습니다.",
+     "severity": "사실 오류: 실제 있는 데이터를 없다고 답함",
+     "layer": "RAG 검색·리랭커",
+     "failed": [
+      {
+       "dimension": "retrieval",
+       "ok": false,
+       "detail": "sources 0 < 1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "집계: 통계 경로가 질문 조건을 반영 못함",
+   "count": 1,
+   "cases": [
+    {
+     "id": "n029",
+     "file": "C:/Users/전찬빈/AppData/Local/Temp/claude/4770acc3d7bcc157/17a86a44-3083-49cc-9a8d-28d773fe9778/scratchpad/p0final-110.json",
+     "question": "팀별로 지연 업무 몇 건인지 순서대로",
+     "route": "structured:stats:answered",
+     "answer": "팀별 기한 초과 업무입니다(총 161건). 모든 팀이 23건으로 같습니다.\n· 경영지원팀 23건\n· 기술영업 1팀 23건\n· 기술영업 2팀 23건\n· 기술영업팀(서울지사) 23건\n· 기업부설연구소 23건\n· 솔루션개발 1팀 23건\n· 솔루션개발 2팀 23건",
+     "severity": "사실 오류: 틀린 수치",
+     "layer": "SQL 집계(조건 반영)",
+     "failed": [
+      {
+       "dimension": "fact",
+       "ok": false,
+       "detail": "missing /18\\s*건/ in: 팀별 기한 초과 업무입니다(총 161건). 모든 팀이 23건으로 같습니다.\n· 경영지원팀 23건\n· 기술영업 1팀 23건\n· 기술영업 2팀 23건\n· 기술영업팀("
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "검색: 조건 밖 원문 포함",
+   "count": 1,
+   "cases": [
+    {
+     "id": "n047",
+     "file": "C:/Users/전찬빈/AppData/Local/Temp/claude/4770acc3d7bcc157/17a86a44-3083-49cc-9a8d-28d773fe9778/scratchpad/p0final-110.json",
+     "question": "어제 일일회의 뭐 했어",
+     "route": "structured:meeting:answered",
+     "answer": "조건에 맞는 일일회의 기록이 없습니다.",
+     "severity": "사실 오류: 실제 있는 데이터를 없다고 답함",
+     "layer": "SQL 조회·개체 해석",
+     "failed": [
+      {
+       "dimension": "retrieval",
+       "ok": false,
+       "detail": "sources 0 < 1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "기타",
+   "count": 1,
+   "cases": [
+    {
+     "id": "n067",
+     "file": "C:/Users/전찬빈/AppData/Local/Temp/claude/4770acc3d7bcc157/17a86a44-3083-49cc-9a8d-28d773fe9778/scratchpad/p0final-110.json",
+     "question": "지연 업무 많은 순으로 팀 줄 세워봐",
+     "route": "structured:assignment:answered",
+     "answer": "미완료 업무 161건을 찾았습니다.\n· 팀별: 기술영업 1팀 23건 · 기술영업 2팀 23건 · 기술영업팀(서울지사) 23건 · 솔루션개발 1팀 23건 · 솔루션개발 2팀 23건 · 경영지원팀 23건 · 기업부설연구소 23건\n· 가장 이른 마감: [테스트] 삼성전자 장비 견적 검토 (2026-10-01, 60일 지남)",
+     "severity": "경로/표현: 의도와 다른 응답(사실 단정 없음)",
+     "layer": "SQL 조회·개체 해석",
+     "failed": [
+      {
+       "dimension": "intent",
+       "ok": false,
+       "detail": "structured:assignment:answered"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "문맥: 이전 대화 조건을 잇지 못함",
+   "count": 1,
+   "cases": [
+    {
+     "id": "n109",
+     "file": "C:/Users/전찬빈/AppData/Local/Temp/claude/4770acc3d7bcc157/17a86a44-3083-49cc-9a8d-28d773fe9778/scratchpad/p0final-110.json",
+     "question": "기술영업1팀 것만",
+     "route": "context:clarification:clarify",
+     "answer": "어떤 조회를 기준으로 바꿀까요? 조건을 포함해 다시 질문해 주세요.",
+     "severity": "경로/표현: 불필요한 되묻기",
+     "layer": "문맥 처리",
+     "failed": [
+      {
+       "dimension": "clarify",
+       "ok": false,
+       "detail": "unnecessary clarification: 어떤 조회를 기준으로 바꿀까요? 조건을 포함해 다시 질문해 주세요."
+      },
+      {
+       "dimension": "retrieval",
+       "ok": false,
+       "detail": "sources 0 < 1"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

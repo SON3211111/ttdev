@@ -999,16 +999,17 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   if (['approval', 'meeting'].includes(frame.domain) && meetingRefs.length && (referenceCue || modelFollowup) && /결재|승인|초안|반려/u.test(question)) {
     return done(await timing.measure('sql', () => meetingApprovalFollowup(db, user, meetingRefs, question)), 'execute')
   }
-  if (frame.domain === 'approval') return done(await timing.measure('sql', () => readApprovals(db, user, question, today)), 'execute')
-  if (frame.domain === 'meeting') {
+  if (frame.domain === 'meeting' || frame.domain === 'approval') {
+    // 회의·결재 건수와 목록은 두 엔진 모두 같은 Tool(검증된 Plan, 권한·장애 계약)을 쓴다.
     if (process.env.ASSISTANT_MEETING_COUNT_V1 === 'true' && frame.intent === 'count') {
       const counted = await timing.measure('meeting_count', () => answerMeetingCount({ db, user, question, today, execute: executeMeetingCount }))
-      if (counted) return done(counted.result, 'execute')
+      if (counted) { timing.intent = counted.tool; return done(counted.result, 'execute', { outcome: counted.outcome }) }
     }
     if (process.env.ASSISTANT_MEETING_LIST_V1 === 'true' && frame.intent === 'list') {
       const listed = await timing.measure('meeting_list', () => answerMeetingList({ db, user, question, today, execute: executeMeetingCount }))
-      if (listed) return done(listed.result, 'execute')
+      if (listed) { timing.intent = listed.tool; return done(listed.result, 'execute', { outcome: listed.outcome }) }
     }
+    if (frame.domain === 'approval') return done(await timing.measure('sql', () => readApprovals(db, user, question, today)), 'execute')
     const meetingText = question.split(/\s+/u).filter(t => contentWord(t) !== null || /회의|결재|승인|오늘|어제|내일|이번|지난|다음|주|달|월|일|팀/u.test(t)).join(' ')
     const meetings = await timing.measure('sql', () => readMeetings(db, user, meetingText, today))
     if (meetings?.missingKeyword) {
@@ -1140,6 +1141,8 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
       return done(clarificationReply(rawQuestion, 'period', '비교할 두 기간을 알려주세요. 예: “지난달과 이번 달 완료 업무 비교”'), 'clarify')
     }
   }
+  // 두 엔진 모두 검증된 업무 Query Plan으로 실행한다(진단 헤더로 같은 실행 경로를 표시).
+  timing.intent = [timing.intent, 'work_plan'].filter(Boolean).join(',')
   try {
     const plan = workPlanFromFilters(filters, { question: normalized, today })
     filters = { ...filtersFromWorkPlan(plan, { dateField: filters.dateField }), ...(filters.status === 'overdue' && { status: 'overdue' }) }
@@ -1189,7 +1192,7 @@ async function assistantRoute(db, request, user) {
     const timing = diagnostics()
     const routed = await trainedAnswer(db, request, user, input, question, clarification, timing)
     if (routed) {
-      const { traceId, nlu, frame, decision, result, llm = [], notes = [], filters = null, unexplained = [], countOnly = false } = routed
+      const { traceId, nlu, frame, decision, result, llm = [], notes = [], filters = null, unexplained = [], countOnly = false, outcome = null } = routed
       if (result.clarification && clarification && result.clarification.field === clarification.field) {
         delete result.clarification
         result.kind = 'help'
@@ -1201,7 +1204,7 @@ async function assistantRoute(db, request, user) {
       // 모드·결과 헤더는 기존 계약(structured/chat/help, answered/clarify)을 유지하고, 신규 판정은 별도 헤더로 보낸다.
       const mode = frame.domain === 'chat' ? (frame.intent === 'help' ? 'help' : 'chat') : decision === 'clarify' ? 'context' : 'structured'
       const response = timing.finish(decorated.workList ? workPage(decorated, input.workCursor, countOnly)
-        : input.workCursor ? staleWorkPage() : Response.json(decorated), mode, decision === 'clarify' ? 'clarify' : 'answered')
+        : input.workCursor ? staleWorkPage() : Response.json(decorated), mode, outcome ?? (decision === 'clarify' ? 'clarify' : result.unavailable ? 'unavailable' : 'answered'))
       response.headers.set('X-Assistant-Engine', `trained;${nlu.modelVersion}`)
       response.headers.set('X-Assistant-Decision', decision)
       void logTrace({ traceId, engine, modelVersion: nlu.modelVersion, embed: nlu.embedStatus, question: mask(question, [user.name, ...nlu.spans.filter(s => s.label === 'person').map(s => s.text)]),
