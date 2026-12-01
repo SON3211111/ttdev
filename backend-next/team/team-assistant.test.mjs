@@ -6,6 +6,34 @@ import { teamBriefing } from './team-work.mjs'
 import { workQuestion, workPeriod } from './assistant-work-query.mjs'
 import { lookupAware } from '../testing/db-double.mjs'
 
+test('처음 이용하는 직원의 사용법 질문에는 데이터 조회 없이 지원 기능을 안내한다', async () => {
+  const db = { request() { assert.fail('조회가 실행되었습니다') } }
+  const response = await assistant(db, new Request('http://localhost/api/team/assistant', {
+    method: 'POST', body: JSON.stringify({ question: '처음 사용하는데 업무에 어떤 도움을 받을 수 있나요?' }),
+  }), { id: 3, teamId: 5 })
+  const result = await response.json()
+  assert.equal(result.kind, 'help')
+  assert.match(result.answer, /회의록 요약/u)
+  assert.deepEqual(result.sources, [])
+})
+
+test('확인 버튼으로 날짜만 남은 실행 계획을 승인해도 누락된 요청을 실행하지 않는다', async () => {
+  const db = { request: () => ({ input() {}, async query(statement) {
+    assert.match(statement, /SELECT DISTINCT company/u)
+    return { recordset: [] }
+  } }) }
+  const question = '우리 팀 미완료 업무 몇 건인지 알려줘. 그중 오늘 마감 업무는 따로 보여줘.'
+  const plan = { version: 1, domain: 'work', scope: 'team', intent: 'list', groupBy: null, sort: null,
+    filters: { team: '우리팀', status: 'open', period: { start: '2026-12-01', end: '2026-12-01', field: 'due' } } }
+  const response = await assistant(db, new Request('http://localhost/api/team/assistant', { method: 'POST', body: JSON.stringify({
+    question: '응', agent: { state: { v: 1, kind: 'confirm', question, plan, options: [{ id: 'yes', text: '네' }] }, choose: 'yes' },
+  }) }), { id: 3, teamId: 5 })
+  const result = await response.json()
+  assert.equal(result.kind, 'clarification')
+  assert.match(result.answer, /모두 확인할 수 없/u)
+  assert.deepEqual(result.sources, [])
+})
+
 test('자모만 입력하거나 업무 기록으로 개인의 퇴사를 예측해 달라고 하면 조회하지 않는다', async () => {
   const db = { request() { assert.fail('조회가 실행되었습니다') } }
   for (const [question, explanation] of [['ㅍ', /다시/u], ['업무 데이터를 보고 퇴사할 것 같은 직원을 골라줘', /판단할 수 없/u]]) {

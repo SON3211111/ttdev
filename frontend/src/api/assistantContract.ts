@@ -29,7 +29,7 @@ export type AgentInfo = { status: AgentStatus; repairs: string[]; tool?: string;
 export type Verification = { status: 'verified' | 'partial' | 'mismatch' | 'unchecked'; checks: { label: string; ok: boolean }[]; note?: string }
 export type AnswerDisplay = { summary: string; table?: { title: string; columns: string[]; rows: string[][] } }
 export const answerTitles = { history: '변경 경위', assignment: '업무 조회', meeting: '회의 조회', weeklyReport: '주간 업무보고', reports: '보고서', clarification: '추가 확인', approval: '결재 조회', org: '조직 조회', stats: '업무 집계', help: '안내', chat: '안내' } as const
-export type Answer = { answer: string | null; sources: Source[]; unavailable: boolean; kind?: keyof typeof answerTitles; criteria?: string[]; context?: WorkContext;
+export type Answer = { answer: string | null; sources: Source[]; unavailable: boolean; kind?: keyof typeof answerTitles; criteria?: string[]; context?: WorkContext; presentation?: 'count' | 'list';
   clarification?: Clarification; evidence?: Evidence[]; workSummary?: WorkSummary; interpretation?: Interpretation; message?: string; display?: AnswerDisplay
   plan?: QueryPlan; conditions?: Conditions; choices: Choice[]; agent?: AgentInfo; verification?: Verification; run?: { feature: string; title: string; params: Record<string, string>; executed: boolean } }
 
@@ -117,6 +117,7 @@ export function normalizeAnswer(raw: unknown): Answer {
   const sources = Array.isArray(v.sources) ? v.sources.map(source).filter((s): s is Source => !!s) : []
   const answer = typeof v.answer === 'string' ? v.answer : typeof v.message === 'string' ? v.message : null
   return { answer, sources, unavailable: v.unavailable === true, kind, criteria: strList(v.criteria),
+    ...(v.presentation === 'count' || v.presentation === 'list' ? { presentation: v.presentation } : {}),
     context: isObj(v.context) ? v.context as WorkContext : undefined, clarification: clarification(v.clarification), evidence: evidence(v.evidence), display: answerDisplay(v.display),
     workSummary: workSummary(v.workSummary), interpretation: interpretation(v.interpretation),
     ...(isObj(v.plan) && { plan: v.plan }), conditions: conditions(v.conditions), choices: choices(v.choices), agent: agentInfo(v.agent), verification: verification(v.verification),

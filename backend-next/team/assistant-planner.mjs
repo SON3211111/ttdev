@@ -302,6 +302,62 @@ export async function meetingDigest(db, user, { target = { kind: 'team' }, range
     criteria: [scope.label, `${from} ~ ${to}`, '승인된 회의록만'] }
 }
 
+// 기록에 저장된 날짜와 문구를 조회한다. 배정 기간과 실제 작업 시간은 서로 다른 지표다.
+export async function reviewWorkRecords(db, user, { kind, target, range, today }) {
+  if (target.kind === 'self' && ['reportIssues', 'meetingIssues'].includes(kind)) {
+    return { kind: 'clarification', unavailable: false, sources: [], answer: '팀 회의록이나 업무보고를 확인하려면 어느 팀인지 알려주세요.' }
+  }
+  const scope = await targetScope(db, user, target)
+  if (scope.issue) return { kind: 'clarification', unavailable: false, sources: [], answer: scope.issue }
+  const [from, to] = range ?? [null, null]
+  const criteria = [scope.label, from && to ? `${from} ~ ${to}` : from ? `${from} 이후` : to ? `${to}까지` : '전체 기간']
+  const result = (answer, sources = [], basis) => ({ kind: 'stats', unavailable: false, answer, sources, criteria: [...criteria, basis] })
+  const lines = (items, format) => [
+    ...items.slice(0, 10).map(format),
+    ...(items.length > 10 ? [`앞 10건을 표시했습니다. 나머지 ${items.length - 10}건은 원문에서 확인할 수 있습니다.`] : []),
+  ]
+  const duration = kind === 'assignedDays' || kind === 'meanAssignedDays'
+  if (duration || kind === 'lateRecords') {
+    const items = await rows(db, user, scope, duration
+      ? "w.status='DONE' AND (@from IS NULL OR w.completed_date>=@from) AND (@to IS NULL OR w.completed_date<=@to)"
+      : '(@from IS NULL OR w.due_date>=@from) AND (@to IS NULL OR w.due_date<=@to) AND (w.completed_date>w.due_date OR (w.status<>\'DONE\' AND w.due_date<@today))', { from, to, today })
+    if (!duration) return result(items.length
+      ? [`기간 중 마감일을 넘긴 업무는 ${items.length}건입니다.`, ...lines(items, r => `· ${r.title} (마감 ${r.dueDate})`)].join('\n')
+      : '이 기간에 마감일을 넘긴 업무가 없습니다.', items.map(r => src(r)), '마감일 기준 · 늦게 완료했거나 현재 기한 초과')
+    const elapsed = items.map(r => days(r.startDate, r.dueDate) + 1)
+    if (elapsed.some(n => !Number.isSafeInteger(n) || n < 1)) return { kind: 'help', unavailable: true, sources: [], answer: '시작일과 마감일이 일치하지 않는 기록이 있어 배정 기간을 확인할 수 없습니다.' }
+    const basis = '완료일 기준 · 배정 기간은 시작일과 마감일을 포함한 달력 일수'
+    if (!elapsed.length) return result('이 기간에 완료한 업무가 없습니다.', [], basis)
+    if (kind === 'meanAssignedDays') {
+      const mean = Math.round(elapsed.reduce((sum, n) => sum + n, 0) * 10 / elapsed.length) / 10
+      return result(`완료 업무 ${elapsed.length}건의 평균 배정 기간은 ${mean}일입니다.`, items.map(r => src(r)), basis)
+    }
+    return result([`완료 업무 ${elapsed.length}건의 배정 기간입니다.`,
+      ...lines(items, (r, i) => `· ${r.title} ${elapsed[i]}일 (${r.startDate} ~ ${r.dueDate})`)].join('\n'), items.map(r => src(r)), basis)
+  }
+  const p = { ...scopeParams(user), ...scope.params, from, to }
+  const report = kind === 'reportIssues'
+  const records = report ? await query(db, `SELECT CONVERT(char(10),r.week_start,23) AS day,r.team_id AS team,t.name AS teamName,r.issues AS text
+    FROM team_reports r JOIN teams t ON t.id=r.team_id WHERE r.kind='team' AND r.submitted_at IS NOT NULL AND LEN(TRIM(r.issues))>0
+      AND (@from IS NULL OR r.week_start>=@from) AND (@to IS NULL OR r.week_start<=@to)
+      AND (@allTeams=1 OR r.team_id=@team) ${scope.teamId ? 'AND r.team_id=@scopeTeam' : ''} ORDER BY r.week_start DESC,r.team_id`, p)
+    : await query(db, `SELECT CONVERT(char(10),m.meeting_date,23) AS day,m.team_id AS team,t.name AS teamName,m.kind,m.agenda,m.decisions,m.followups
+    FROM team_meetings m JOIN teams t ON t.id=m.team_id WHERE m.approval_status='APPROVED'
+      AND (@from IS NULL OR m.meeting_date>=@from) AND (@to IS NULL OR m.meeting_date<=@to)
+      AND (@allTeams=1 OR m.team_id=@team) ${scope.teamId ? 'AND m.team_id=@scopeTeam' : ''} ORDER BY m.meeting_date DESC,m.team_id`, p)
+  const relevant = /문제|이슈|장애|오류|결함|지연|위험|리스크|차질/u
+  const quotes = records.flatMap(row => {
+    const text = report ? row.text?.trim() : [row.agenda, row.decisions, row.followups].flatMap(value => String(value ?? '').split(/\n+/u))
+      .filter(entry => relevant.test(entry)).join(' ').trim()
+    return text ? [{ ...row, text }] : []
+  })
+  const topic = report ? '업무보고에 기록된 이슈' : '회의록에서 문제 관련 표현을 찾은 기록'
+  const sources = quotes.map(row => ({ route: `team-reports?kind=${report ? 'personal' : row.kind}&date=${row.day}&team=${row.team}`,
+    title: `${row.day} ${report ? '주간 업무보고' : row.kind === 'weekly' ? '주간회의' : '일일회의'}`, context: row.teamName, date: row.day, excerpt: row.text }))
+  return result(quotes.length ? [`${topic} ${quotes.length}건입니다.`, ...lines(quotes, r => `· ${r.day} “${r.text.slice(0, 180)}”`)].join('\n')
+    : `이 기간에 ‘${topic}’에 해당하는 기록을 찾지 못했습니다.`, sources, report ? '게시된 팀 주간 업무보고의 이슈 항목' : '승인된 회의록의 문제·지연·장애 등 표현이 있는 기록')
+}
+
 // ── 8. 업무 배정 참고(최소 기능): 후보만 보여주고 결정은 사용자. 점수·순위는 만들지 않고 객관 지표를 그대로 보여준다. ──
 export async function assignCandidates(db, user, { target = { kind: 'team' }, company = null, today }) {
   const scope = await targetScope(db, user, target)

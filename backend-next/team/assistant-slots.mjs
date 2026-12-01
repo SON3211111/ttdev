@@ -29,7 +29,7 @@ export function workStatusSet(text) {
 }
 
 export const stripWorkStatusSets = text => text.replace(stateSets, ' ')
-const notStarted = /(?:시작|착수)\s*하지\s*(?:않은|않는|못한)|손(?:도|을)?\s*(?:못\s*댄|대지\s*않은)/gu
+const notStarted = /(?:시작|착수)\s*(?:하지\s*(?:않은|않는|못한)|도?\s*(?:안|못)\s*한)|손(?:도|을)?\s*(?:못\s*댄|대지\s*않은)/gu
 export const unfinishedWorkState = /(?:(?:완료|처리|마무리)\s*(?:하지|되지)|(?:끝나|끝내|마치)지)\s*(?:않은|않는|못한)|(?:완료|처리|마무리)(?:를|도)?\s*(?:못|안)\s*한/gu
 const completed = String.raw`(?:완료(?:된|한)?|끝낸|끝난|마친|처리한|마무리한)`
 const pending = String.raw`(?:미\s*완료(?:된)?|(?:아직\s*)?(?:(?:안|못)\s*(?:끝난|끝낸|마친)|남은|끝내야\s*할)|${unfinishedWorkState.source})`
@@ -44,8 +44,8 @@ const statusPatterns = [
   ['waiting', new RegExp(notStarted.source, 'u')],
   ['open', new RegExp(unfinishedWorkState.source, 'u')],
   ['open', /미\s*완료|안\s*끝난|못\s*끝낸|안\s*끝낸|아직\s*(?:안|못)|끝나야|끝내야|(?:처리|완료|마무리)해야/u],
-  ['done', /완료|끝낸|끝난|마친|마무리된|처리된|처리한|실적|성과/u],
-  ['progress', /(?:진행|처리|작업)\s*중|진행하는|진행되는/u],
+  ['done', /완료|끝낸|끝난|마친|마무리(?:된|한)|처리된|처리한|실적|성과/u],
+  ['progress', /(?:진행|처리|작업)\s*중|진행하는|진행되는|진행하고\s*있는/u],
   ['waiting', /대기|시작\s*전|착수\s*전/u],
   ['open', /(?:완료|끝난|끝낸|마친|처리된)\S*\s*(?:거|것|건|업무)?(?:들)?(?:은|는)?\s*(?:말고|빼고|제외|아닌)/u],
   ['open', /남은|해야\s*(?:할|될)\s*(?:일|업무|작업|건)|(?:^|\s)할\s*일/u],

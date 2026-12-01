@@ -1,3 +1,7 @@
+import { dueWords, expressionSlots, statusSlot } from './assistant-slots.mjs'
+import { extractConditions, workPeriod } from './assistant-work-query.mjs'
+import { workStatusMembers } from './assistant-query-plan.mjs'
+
 // AI 업무 에이전트 계층: 도구 등록부 · 요청 요건 분석 · 실행 계획 교차 검증/자동 복구 · 확인 질문 상태 · 답변 첫 문장.
 // 원칙
 // - NLU가 고른 도구·조건을 바로 믿지 않고, 질문에서 결정적으로 확인할 수 있는 요건(제외 대상, 요청한 집계 축, 결재 상태, 기간)과 대조한다.
@@ -29,6 +33,11 @@ export const agentTools = Object.freeze({
   meetingSearch: { title: '회의 조회', purpose: '회의 목록·내용 검색(결재 상태 구분 없음)', answers: ['meeting-list'], conditions: ['team', 'period', 'keyword'], permission: '소속 팀 회의', returns: '회의 원문', verify: [] },
   approvals: { title: '결재 조회', purpose: '결재 대기·초안 회의록 목록', answers: ['approval-list'], approval: ['PENDING', 'DRAFT'], conditions: ['team', 'period'], permission: '소속 팀 회의', returns: '회의록 목록', verify: [] },
   assign: { title: '업무 배정 참고', purpose: '팀원별 현재 업무 현황(배정 참고)', answers: ['assign'], conditions: ['scope', 'team', 'company'], permission: '팀 단위', returns: '팀원별 건수', verify: [] },
+  assignedDays: { title: '업무별 배정 기간' },
+  meanAssignedDays: { title: '평균 배정 기간' },
+  lateRecords: { title: '마감일을 넘긴 업무' },
+  meetingIssues: { title: '회의록에서 언급된 문제' },
+  reportIssues: { title: '업무보고에 기록된 이슈' },
 })
 export const toolTitle = tool => agentTools[tool]?.title ?? null
 
@@ -38,8 +47,8 @@ export const stripJosa = word => String(word ?? '').replace(josa, '')
 
 // ── 1) 제외 절: "<대상>(을/는) 제외하고·빼고·말고·제외하면" ──
 // 대상 구는 앞쪽의 가장 가까운 절 경계(“중”, “에서”, 쉼표, 문장 시작) 뒤부터 연산자 앞까지다.
-const exclusionOperator = /\s*(?:은|는|을|를|이|가|도)?\s*(?:제외(?:하고|하면|한|해서|해|하여|시키고)?|빼고|빼면|빼서|빼줘|빼|말고)(?=$|[\s?!.,]|하고|하면|한)/gu
-const clauseBoundary = /(?:\s중(?:에서|에)?\s|가운데\s|에서\s|,\s*|\.\s*|\s그리고\s|(?:싶은데|싶지만|하되)\s+)/gu
+const exclusionOperator = /\s*(?:은|는|을|를|이|가|도)?\s*(?:제외(?:하고|하면|한|해서|해|하여|시키고)?|빼고|빼면|빼서|빼줘|빼|말고|필요\s*없(?:어(?:요)?|습니다|는|고))(?=$|[\s?!.,]|하고|하면|한)/gu
+const clauseBoundary = /(?:\s중(?:에서|에)?\s|가운데\s|에서\s|,\s*|\.\s*|\s그리고\s|(?:싶은데|싶지만|싶고|하되)\s+)/gu
 export function exclusionClauses(question) {
   const text = String(question ?? '')
   const clauses = []
@@ -91,23 +100,207 @@ const cues = {
   meeting: /회의록?|미팅/u,
   summary: /요약|정리|결정|논의|내용/u,
 }
-export function analyzeRequest(question, { companies = [] } = {}) {
+// 특정 분류 확률 대신 원문에 드러난 요청 사이의 관계를 남긴다. 독립 조건을 판별하기 어려우면 기존 해석 후보를 사용한다.
+function explicitWorkRequests(text, { today, viewerName, companies, includedCompanies, excluded, remainder, previous }) {
+  if (!today || /회의|보고서|결재/u.test(text)) return []
+  const original = extractConditions(text, { today, viewerName })
+  const scope = { team: original.team, person: original.person ?? original.self }
+  const make = (evidence, output, status, period = null, extra = {}) =>
+    ({ ...scope, evidence, output, status, period, companies: includedCompanies, excludeCompanies: [], ...extra })
+  const otherScope = /(?:전사|회사\s*(?:전체|모든)|다른\s*(?:부서|팀)|개인\s*(?:업무|일정))/u.test(text)
+  const unknownTarget = /제목|메모|설명|원인|우선순위|고객사|[“”"]/u.test(text)
+  if (previous && statusOnlyReply(text) && (previous.team || previous.name)) {
+    const inherited = workPeriod(previous.period, today)
+    const period = inherited ? { start: inherited[0], end: inherited[1], field: previous.dateField,
+      key: previous.period.includes('~') ? null : previous.period } : null
+    if (!previous.keyword && !previous.exclude && !previous.personal && !previous.overdue && previous.team !== '회사 전체') {
+      return [make(text, expressionSlots(text).count ? 'count' : 'list', statusSlot(text), period, {
+        team: previous.team, person: previous.name, companies: previous.companies ?? [],
+        excludeCompanies: previous.excludeCompanies ?? [],
+      })]
+    }
+  }
+  const bySubset = /[,.!?。]\s*그\s*중(?:에서|에)?\s*|\s+그\s*중(?:에서|에)?\s*/u.exec(text)
+  if (bySubset) {
+    const parent = text.slice(0, bySubset.index)
+    const subset = text.slice(bySubset.index + bySubset[0].length)
+    const parentScope = extractConditions(parent, { today, viewerName })
+    const child = extractConditions(subset, { today, viewerName })
+    const status = statusSlot(parent)
+    if ((parentScope.team || parentScope.self) && (expressionSlots(parent).count || /얼마나\s*(?:되는|남았|남아)/u.test(parent))
+      && typeof status === 'string' && /업무|작업|할\s*일|(?:일|것|거|건)(?:도|을|은|이|까지|만)/u.test(subset) && dueWords.test(subset)) {
+      const base = { team: parentScope.team, person: parentScope.person ?? parentScope.self }
+      const parentCompanies = mentionedCompanies(withoutExclusions(parent), companies)
+      const childCompanies = mentionedCompanies(withoutExclusions(subset), companies)
+      const requiresClarification = exclusionClauses(parent).length || exclusionClauses(subset).length || otherScope || unknownTarget
+        || /왜/u.test(text)
+      const parentExclusions = requiresClarification ? '전체 건수를 셀 때 어떤 조건을 함께 적용할까요?' : null
+      const [start, end] = workPeriod(child.period, today) ?? []
+      const until = /까지/u.test(subset)
+      const parentPeriod = periodRequirement(parentScope.period, today, parent).period
+      const childPeriod = end ? { start: until ? null : start, end, field: 'due', key: until ? null : child.period } : null
+      const scopeConflict = (child.team && child.team !== base.team)
+        || ((child.person ?? child.self) && (child.person ?? child.self) !== base.person)
+        || (parentCompanies.length && childCompanies.some(company => !parentCompanies.includes(company)))
+      const baseStates = workStatusMembers(status)
+      const childStatus = statusSlot(subset)
+      const subsetStates = childStatus ? workStatusMembers(childStatus).filter(state => baseStates.includes(state)) : baseStates
+      const bothDateAxes = parentPeriod && parentPeriod.field !== 'due'
+      if (childPeriod && parentPeriod?.field === 'due') {
+        childPeriod.start = [childPeriod.start, parentPeriod.start].filter(Boolean).sort().at(-1) ?? null
+        childPeriod.end = [childPeriod.end, parentPeriod.end].filter(Boolean).sort()[0] ?? null
+        childPeriod.key = null
+      }
+      const incompatible = (childPeriod?.start && childPeriod.start > childPeriod.end) || !subsetStates.length
+      const problem = parentExclusions ?? (scopeConflict ? '마감 업무도 앞에서 요청하신 범위로 볼까요?'
+        : bothDateAxes ? '앞의 기간 조건도 유지하면서 마감일을 확인할까요? 두 조건을 함께 적용하는 조회 범위를 확인해야 합니다.'
+        : incompatible ? '앞의 조건과 마감 업무 조건이 겹치지 않습니다. 어느 조건을 바꿀까요?'
+        : end ? null : '어느 날짜까지 마감인 업무를 따로 볼까요?')
+      return [
+        make(parent, 'count', status, parentPeriod ?? null, { ...base, companies: parentCompanies, unresolved: parentExclusions }),
+        make(subset, expressionSlots(subset).count ? 'count' : 'list',
+          childStatus === 'overdue' && !problem ? 'overdue' : !childStatus || subsetStates.length === baseStates.length ? status : { include: subsetStates }, childPeriod,
+          { ...base, companies: childCompanies.length ? childCompanies : parentCompanies,
+            unresolved: problem, clarifyField: !end && !parentExclusions && !scopeConflict && !bothDateAxes && !incompatible ? 'period' : 'subject' }),
+      ]
+    }
+  }
+  const relativeMonths = [...text.matchAll(/(?<![\p{L}\p{N}])(한|두|세|네|\d{1,2})\s*(?:달|개월)\s*전/gu)]
+  const compare = /보다|대비|에\s*비해/u.exec(text)
+  if (compare && relativeMonths.length === 2 && relativeMonths[0].index < compare.index && relativeMonths[1].index > compare.index
+    && statusSlot(text) === 'done' && /업무|작업|일(?:을|이|은|도)|건/u.test(text)) {
+    return relativeMonths.map((month, index) => {
+      const offset = ({ 한: 1, 두: 2, 세: 3, 네: 4 })[month[1]] ?? Number(month[1])
+      const date = new Date(today + 'T00:00:00Z')
+      date.setUTCDate(1)
+      date.setUTCMonth(date.getUTCMonth() - offset)
+      const key = date.toISOString().slice(0, 7)
+      const [start, end] = workPeriod(key, today)
+      return make(month[0], 'count', 'done', { start, end, field: 'completed', key }, { comparison: index === 0 ? 'base' : 'target',
+        unresolved: excluded.length || otherScope || unknownTarget ? '비교할 두 달에 어떤 조회 범위와 조건을 적용할까요?' : null })
+    })
+  }
+  const typedExclusions = excluded.filter(clause => !clause.companies.length && !clause.companyScope && !clause.personal)
+  const lookupScope = { team: scope.team ?? previous?.team, person: scope.person ?? previous?.name }
+  if (includedCompanies.length && typedExclusions.length && /(?:건|업무|일)\s*만/u.test(remainder) && (lookupScope.team || lookupScope.person)) {
+    const includeStatus = statusSlot(remainder) ?? previous?.status ?? 'all'
+    const excludedStates = typedExclusions.flatMap(clause => clause.phrase.split(/(?:이랑|랑|하고|과|와)\s+|\s*(?:그리고|및|[,·])\s*/u).map(statusSlot))
+    if (includeStatus && includeStatus !== 'overdue'
+      && excludedStates.every(state => ['waiting', 'progress', 'done'].includes(state))) {
+      const remaining = workStatusMembers(includeStatus).filter(state => !excludedStates.includes(state))
+      const inheritedPeriod = previous?.period && workPeriod(previous.period, today)
+      const period = periodRequirement(original.period, today, text).period ?? (inheritedPeriod ? {
+        start: inheritedPeriod[0], end: inheritedPeriod[1], field: previous.dateField, key: previous.period.includes('~') ? null : previous.period,
+      } : null)
+      const excludeCompanies = [...new Set([...(previous?.excludeCompanies ?? []), ...excluded.flatMap(clause => clause.companies)])]
+      const conflict = previous?.keyword || previous?.exclude || previous?.personal || previous?.overdue || lookupScope.team === '회사 전체'
+        || (previous?.companies?.length && includedCompanies.some(company => !previous.companies.includes(company)))
+        || includedCompanies.some(company => excludeCompanies.includes(company))
+      return [make(text, expressionSlots(text).count ? 'count' : 'list', remaining.length === 1 ? remaining[0] : { include: remaining }, null,
+        { ...lookupScope, period, excludeCompanies, excludedStates,
+          unresolved: !remaining.length ? '포함과 제외가 같은 업무 상태에 적용됩니다. 어떤 상태를 볼까요?'
+            : otherScope || unknownTarget || conflict ? '앞에서 정한 조회 범위와 검색 조건 중 무엇을 유지할까요?' : null })]
+    }
+  }
+  const conflictingBinding = excluded.some(clause => clause.companies.length && statusSlot(clause.phrase)
+    && /(?:건|업무|일)\s*만\s*(?:보|찾|조회|확인)/u.test(clause.phrase))
+  if (conflictingBinding) return [make(text, 'list', 'all', null, {
+    unresolved: '업체는 포함하고 업무 상태만 제외할까요? 확인할 업체와 제외할 상태를 말씀해 주세요.',
+  })]
+  return []
+}
+
+function periodRequirement(key, today, text) {
+  const range = workPeriod(key, today)
+  return range ? { period: { start: range[0], end: range[1], key, field: dueWords.test(text) ? 'due' : statusSlot(text) === 'done' ? 'completed' : 'overlap' } } : {}
+}
+
+export function verifyWorkRequests(requests, plans) {
+  return requests.flatMap((part, index) => {
+    const plan = plans[index]
+    if (part.unresolved || !plan || plan.domain !== 'work') return [index]
+    const f = plan.filters
+    const same = (a, b) => JSON.stringify(a.map(key).sort()) === JSON.stringify(b.map(key).sort())
+    const period = f.period
+    const dates = part.period
+    return plan.intent === part.output && plan.scope === (part.team ? 'team' : 'authorized')
+      && key(f.team) === key(part.team) && key(f.person) === key(part.person)
+      && !f.keyword && !f.excludeKeywords?.length && !f.overdue && !f.personal
+      && same([f.company, ...(f.companies ?? [])].filter(Boolean), part.companies)
+      && same(f.excludeCompanies ?? [], part.excludeCompanies)
+      && (f.status === 'overdue') === (part.status === 'overdue') && same(workStatusMembers(f.status), workStatusMembers(part.status))
+      && (dates ? period?.start === dates.start && period?.end === dates.end && period?.field === dates.field : !period)
+      ? [] : [index]
+  })
+}
+
+export function unsupportedWorkInference(text) {
+  if (/퇴사|이직|사직/u.test(text) && /예측|가능성|확률|것\s*같|할\s*사람|할\s*직원|누가[^.!?]*(?:할까|할지)/u.test(text)) {
+    return '직원 개인의 퇴사나 이직 가능성'
+  }
+  if (/능력|역량|실력|유능|무능/u.test(text) && /직원|팀원|구성원|사람|누가|누구/u.test(text)
+    && /판단|평가|순위|떨어지|뛰어나|부족|가장|제일/u.test(text)) {
+    return '직원 개인의 업무 역량'
+  }
+  return null
+}
+
+export const recordReviewChoices = {
+  duration: [
+    { id: 'average', text: '평균 배정 기간', tools: ['meanAssignedDays'] },
+    { id: 'items', text: '업무별 배정 기간', tools: ['assignedDays'] },
+  ],
+  issues: [
+    { id: 'late', text: '마감일을 넘긴 업무', tools: ['lateRecords'] },
+    { id: 'meetings', text: '회의록에서 언급된 문제', tools: ['meetingIssues'] },
+    { id: 'reports', text: '업무보고에 기록된 이슈', tools: ['reportIssues'] },
+    { id: 'both', text: '확인 가능한 문제 전체', tools: ['lateRecords', 'meetingIssues', 'reportIssues'] },
+  ],
+}
+
+export function recordReviewIntent(text) {
+  if (/업무|작업|할\s*일/u.test(text) && /실제(?:로)?[^.!?]{0,35}(?:시간|며칠)|(?:투입|소요|작업)\s*시간|몇\s*시간[^.!?]{0,15}(?:썼|들었|걸렸)/u.test(text)) return 'duration'
+  if (/문제|이슈|장애/u.test(text) && /정리|요약|알려|보여|뭐|있었/u.test(text)
+    && !/회의|보고|마감|기한|원인|왜|제목|등록|수정/u.test(text)) return 'issues'
+  return null
+}
+
+export const onboardingQuestion = text => /처음|시작|신규/u.test(text)
+  && /(?:뭐|무엇|어떻게)\s*(?:물어|질문|쓰|사용)|어떤\s*도움|사용법/u.test(text)
+  && !/몇\s*건|마감|완료\s*업무|보고서\s*(?:써|작성해)/u.test(text)
+
+export const statusOnlyReply = text => /^(?:(?:지금|현재|아직)\s*)?(?:진행\s*중(?:인)?|진행하고\s*있는|완료(?:된|한)?|미\s*완료|대기(?:\s*중(?:인)?)?)\s*(?:업무|일|건|것|거)?\s*만(?:\s*(?:보여|알려|조회해)(?:\s*줘|\s*주세요|요)?)?[.?!\s]*$/u.test(text)
+
+export function analyzeRequest(question, { companies = [], today, viewerName, previous } = {}) {
   const text = String(question ?? '')
-  const clauses = exclusionClauses(text)
+  const clauses = exclusionClauses(text).map(clause => {
+    // ‘업체만 보고/조회하고 … 상태는 제외’의 업체는 앞선 조회 동사의 목적어다.
+    // 문장 경계 형태가 달라도, 포함 목적어와 이후 제외 상태가 각각 확인될 때만 경계를 나눈다.
+    const include = [...clause.phrase.matchAll(/(?:건|업무|일)\s*만\s*(?:보|찾|조회하|확인하)/gu)].at(-1)
+    if (!include || !mentionedCompanies(clause.phrase.slice(0, include.index), companies).length) return clause
+    const end = include.index + include[0].length
+    const after = clause.phrase.slice(end)
+    const state = statusSlot(after)
+    if (!['waiting', 'progress', 'done'].includes(state) || mentionedCompanies(after, companies).length) return clause
+    return { ...clause, start: clause.start + text.slice(clause.start, clause.end).indexOf(clause.phrase) + end, phrase: after }
+  })
   const excluded = clauses.map(clause => ({
     phrase: clause.phrase,
     companies: mentionedCompanies(clause.phrase, companies),
     companyScope: /회사|전사|전체\s*공개/u.test(clause.phrase),
     personal: /개인/u.test(clause.phrase),
   }))
-  const rest = withoutExclusions(text)
+  let rest = text
+  for (const clause of [...clauses].reverse()) rest = rest.slice(0, clause.start) + ' ' + rest.slice(clause.end)
+  const includedCompanies = mentionedCompanies(rest, companies)
   const byDate = cues.byDate.test(rest), byPerson = cues.byPerson.test(rest)
   const meeting = cues.meeting.test(rest)
   const approval = meeting || /결재|승인/u.test(rest) ? cues.approved.test(rest) ? 'APPROVED' : cues.draft.test(rest) ? 'DRAFT' : cues.pending.test(rest) ? 'PENDING' : null : null
   return {
     excluded,
     excludedCompanies: [...new Set(excluded.flatMap(item => item.companies))],
-    includedCompanies: mentionedCompanies(rest, companies),
+    includedCompanies,
+    workRequests: explicitWorkRequests(text, { today, viewerName, companies, includedCompanies, excluded, remainder: rest, previous }),
     needs: { byDate, byPerson, concentration: !byDate && !byPerson && cues.concentration.test(rest) && /업무|일|일정|마감/u.test(rest),
       meetingSummary: meeting && cues.summary.test(rest) },
     approval,
@@ -126,6 +319,9 @@ export function verifyCandidate(request, candidate) {
   const issues = []
   const tool = candidate.tool
   const spec = agentTools[tool]
+  if (request.workRequests?.length && verifyWorkRequests(request.workRequests, tool === 'work' && candidate.plan ? [candidate.plan] : []).length) {
+    return { status: 'CLARIFY', issues: [{ code: 'REQUEST_COVERAGE', detail: '실행 계획이 요청한 모든 결과와 조건을 충족하지 않습니다.' }], repair: null, ask: null }
+  }
   // A. 의도: 요청 요건을 선택한 도구가 충족하는가
   if (request.needs.byDate && request.needs.byPerson && !['workload', 'schedule'].includes(tool)) {
     issues.push({ code: 'TOOL_PURPOSE', detail: '담당자별 부담과 날짜별 일정을 함께 요청했습니다.' })
@@ -217,6 +413,10 @@ export function resolvePendingReply(state, reply, choose = null) {
   if (deny.test(text) && text.replace(deny, '').replace(/^[s,.!~요]+/u, '').trim().length >= 2) return { kind: 'revise', text: text.replace(deny, '').replace(/^[s,.!~요]+/u, '').trim() }
   const bothOption = options.find(item => item.id === 'both')
   if (both.test(text) && bothOption) return { kind: 'option', option: bothOption }
+  const reviewWords = { average: /평균/u, items: /업무\s*별|건\s*별|각각/u, late: /마감|기한|지연|밀린/u,
+    meetings: /회의/u, reports: /보고/u }
+  const reviewMatches = options.filter(option => reviewWords[option.id]?.test(text))
+  if (reviewMatches.length === 1) return { kind: 'option', option: reviewMatches[0] }
   for (let i = 0; i < ordinals.length; i++) if (ordinals[i].test(text) && options[i]) return { kind: 'option', option: options[i] }
   // 선택지 문구의 핵심어가 답에 있으면 그 선택지("담당자별로", "날짜 기준으로")
   const words = option => option.text.split(/\s+/u).map(word => stripJosa(word).replace(/별$/u, '')).filter(word => word.length >= 2 && !/확인|업무$/u.test(word))
@@ -240,7 +440,7 @@ export function validateAgentState(raw) {
   if (typeof raw !== 'object' || Array.isArray(raw) || raw.v !== 1 || !['tool', 'confirm', 'plans'].includes(raw.kind)) return null
   if (typeof raw.question !== 'string' || raw.question.length > 500 || !Array.isArray(raw.options) || raw.options.length > AGENT_LIMITS.maxOptions + 1) return null
   const options = raw.options.filter(o => o && typeof o.id === 'string' && /^[a-z]{1,12}$/u.test(o.id) && typeof o.text === 'string' && o.text.length <= 60)
-    .map(o => ({ id: o.id, text: o.text, ...(Array.isArray(o.tools) && { tools: o.tools.filter(t => Object.hasOwn(agentTools, t)).slice(0, 2) }) }))
+    .map(o => ({ id: o.id, text: o.text, ...(Array.isArray(o.tools) && { tools: o.tools.filter(t => Object.hasOwn(agentTools, t)).slice(0, 3) }) }))
   if (options.length !== raw.options.length) return null
   const scope = runScopeValues.includes(raw.scope) ? raw.scope : null
   const team = scope === 'team' && typeof raw.team === 'string' && raw.team.length <= 60 ? raw.team : null

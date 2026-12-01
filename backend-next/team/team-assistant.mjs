@@ -19,7 +19,7 @@ import { answerMeetingCount, answerMeetingList } from './assistant-meeting-count
 import { filtersFromWorkPlan, independentWorkQuestion, isWorkCorrection, normalizeWorkText, pendingNotes, planWorkQuestion, workPlanFromFilters } from './assistant-work-plan.mjs'
 import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
 import { applyPlanEdits, periodKeys, planFields, planView, validatePlanEdits } from './assistant-plan-edit.mjs'
-import { assignCandidates, briefing, delayRisk, generatedReport, meetingDigest, monthRange, plannerSkill, weekRange, weekSchedule, workload, workPlan } from './assistant-planner.mjs'
+import { assignCandidates, briefing, delayRisk, generatedReport, meetingDigest, monthRange, plannerSkill, reviewWorkRecords, weekRange, weekSchedule, workload, workPlan } from './assistant-planner.mjs'
 import { analyzeText } from '../nlu/runtime/analyze.mjs'
 import { clarificationTurn, contentWord, describeStatus, stateLock, effectiveStatus, interpretation, mergeFollowup, nluEngine, overrideText, relatedTarget, removalOps, renumberTeam, resolveWorkScope, searchTarget, statusKeyOf, stripCorrection, thresholds, unexplainedWords, validateOverride, workFiltersFromFrame, workTitleModifier } from './assistant-frame.mjs'
 import { composeOrder, extractExclusions, isClarificationAnswer, judgeableTools, judgeTool, llmRoles, selectCandidate, warmLlm } from './assistant-llm-roles.mjs'
@@ -27,7 +27,7 @@ import { accessDecision, mentionsPersonalRecord, personalWorkOwner } from './ass
 import { logTrace, mask, newTraceId, recordFeedback, traceChain } from './assistant-nlu-log.mjs'
 import { nearestVerified } from './assistant-verified.mjs'
 import { enforceContract } from './assistant-contract.mjs'
-import { AGENT_LIMITS, agentTools, analyzeRequest, cueTools, decideToolJudgment, exclusionClauses, mentionedCompanies, nluToolCandidates, planQuestion, summaryFacts, resolvePendingReply, stripJosa, subjectJosa, validateAgentState, verifyCandidate, withoutExclusions, workLead } from './assistant-agent.mjs'
+import { AGENT_LIMITS, agentTools, analyzeRequest, cueTools, decideToolJudgment, exclusionClauses, mentionedCompanies, nluToolCandidates, onboardingQuestion, planQuestion, recordReviewChoices, recordReviewIntent, statusOnlyReply, summaryFacts, resolvePendingReply, stripJosa, subjectJosa, unsupportedWorkInference, validateAgentState, verifyCandidate, verifyWorkRequests, withoutExclusions, workLead } from './assistant-agent.mjs'
 
 // 업무 Plan 경로(PHASE 1). ASSISTANT_WORK_PLAN_V1=false로 기존 workQuestion 경로로 되돌린다.
 const workPlanEnabled = () => process.env.ASSISTANT_WORK_PLAN_V1 !== 'false'
@@ -181,7 +181,7 @@ function workPage(result, cursor, countOnly) {
   if (cursor && (countOnly || cursor.snapshot !== snapshot || offset >= sources.length)) return staleWorkPage()
   const page = countOnly ? [] : sources.slice(offset, offset + workPageSize)
   const next = offset + page.length
-  return Response.json({ ...answer, sources: page, workSummary: {
+  return Response.json({ ...answer, ...(countOnly && { presentation: 'count' }), sources: page, workSummary: {
     total: sources.length, byStatus, displayed: page.length, nextCursor: !countOnly && next < sources.length ? { offset: next, snapshot } : null,
     ...(countOnly && { referenceRoutes: sources.slice(0, 5).map(source => source.route) }),
   } }, { headers: personal ? { 'X-Assistant-Private-Work': '1' } : undefined })
@@ -1003,6 +1003,10 @@ async function runAgentTools(db, user, tools, ctx, today, question) {
   const parts = []
   for (const tool of tools.slice(0, 2)) {
     if (tool === 'approvals') { parts.push({ tool, result: await readApprovals(db, user, question, today), params: {} }); continue }
+    if (!Object.hasOwn(runFeatures, tool)) {
+      parts.push({ tool, result: { kind: 'clarification', sources: [], unavailable: false, answer: '어떤 기록을 확인할지 다시 말씀해 주세요.' }, params: {} })
+      continue
+    }
     let p
     try { p = runParams(tool, agentToolParams(tool, ctx, user)) } catch (error) {
       if (!(error instanceof ApiError)) throw error
@@ -1017,6 +1021,15 @@ async function runAgentTools(db, user, tools, ctx, today, question) {
   return { result: { ...merged, run: { feature: parts[0].tool, title: parts.map(p => agentTools[p.tool]?.title).join(' + '), params: parts[0].params,
     executed: parts.every(p => p.result.kind !== 'clarification') } }, tools: parts.map(p => p.tool), last }
 }
+const onboardingAnswer = [
+  '안녕하세요! 업무 현황 확인, 회의록 요약, 업무보고 작성, 오늘 할 일의 우선순위 정리를 도와드릴 수 있어요.',
+  '동료에게 묻듯 편하게 말씀해 주세요.',
+  '· 오늘 내가 먼저 처리해야 할 일이 뭐야?',
+  '· 우리 팀에서 밀린 업무를 정리해 줘.',
+  '· 지난주 회의에서 결정된 사항을 알려줘.',
+  '· 팀장님께 전달할 주간 업무보고를 작성해 줘.',
+  '업무 등록과 수정은 캘린더에서 직접 할 수 있어요.',
+].join('\n')
 function agentAsk(ask, ctx, question, asked = 0) {
   const state = { v: 1, kind: ask.kind, question, options: ask.options, scope: ctx.scope, team: ctx.team, period: ctx.period, week: ctx.week, asked: asked + 1, ...(ask.plan && { plan: ask.plan }) }
   return { kind: 'clarification', sources: [], unavailable: false, answer: ask.question,
@@ -1032,6 +1045,89 @@ async function executeWorkPlan(db, user, rawPlan, question, today) {
   const filters = filtersFromWorkPlan(plan)
   const result = await assignedWork(db, user, filters, { urgent: plan.intent === 'priority', question, today, countOnly: plan.intent === 'count', companyOnly: false, freeText: Boolean(filters.keyword) })
   return { plan, result, filters }
+}
+
+async function analyzeWorkRequest(db, user, question, today, previous = null) {
+  const expanded = expandAliases(question)
+  const possibleRelations = exclusionClauses(expanded).length || /보다|대비|비해|그\s*중/u.test(expanded)
+  return analyzeRequest(expanded, { today, viewerName: user.name, previous,
+    companies: possibleRelations ? await knownCompanies(db) : [] })
+}
+
+async function answerWorkRequests(db, user, requests, question, today, cursor) {
+  const timing = diagnostics()
+  const plans = requests.map(part => {
+    if (part.unresolved) return null
+    const period = part.period
+    const base = workPlanFromFilters({ ...defaultScope, team: part.team, name: part.person, status: part.status,
+      companies: part.companies, excludeCompanies: part.excludeCompanies }, { today })
+    return validateQueryPlan({ ...base, intent: part.output, filters: { ...base.filters, period } })
+  })
+  const missing = verifyWorkRequests(requests, plans)
+  const parts = []
+  for (let index = 0; index < plans.length; index++) {
+    if (missing.includes(index)) continue
+    const ran = await timing.measure('sql', () => executeWorkPlan(db, user, plans[index], requests[index].evidence, today))
+    if (ran.denied || ran.result.clarification) {
+      return timing.finish(Response.json(ran.result), 'structured', ran.result.clarification ? 'clarify' : 'permission')
+    }
+    if (!ran.result.workList) {
+      return timing.finish(Response.json({ ...unconfirmedResult(), agent: { status: 'ERROR', repairs: [] } }), 'structured', 'unavailable')
+    }
+    const verification = await timing.measure('verify', () => verifyOutcome(db, user, { tool: 'work', plan: ran.plan, result: ran.result, today }))
+    if (verification.status === 'mismatch') {
+      return timing.finish(Response.json({ ...unconfirmedResult(), agent: { status: 'ERROR', repairs: [] } }), 'structured', 'unavailable')
+    }
+    parts.push({ ...ran, verification, index })
+  }
+  const finish = (response, decision) => {
+    response.headers.set('X-Assistant-Engine', 'structured-request')
+    response.headers.set('X-Assistant-Decision', decision)
+    response.headers.set('X-Assistant-LLM', 'none')
+    return timing.finish(response, decision === 'clarify' ? 'context' : 'structured', decision === 'clarify' ? 'clarify' : 'answered')
+  }
+  if (missing.length) {
+    if (cursor) return staleWorkPage()
+    const unresolved = requests[missing[0]]
+    const pending = clarificationReply(question, unresolved.clarifyField ?? 'subject',
+      unresolved.unresolved ?? '요청하신 조건을 확인하지 못했습니다. 어떤 범위로 조회할까요?')
+    return finish(Response.json({ ...pending,
+      answer: [...parts.map(part => part.result.answer), pending.answer].join('\n\n'),
+      ...(parts.length && { agent: { status: 'PARTIAL', repairs: [] } }) }), 'clarify')
+  }
+  if (parts.length === 1) {
+    const [{ result, plan, verification }] = parts
+    const label = await teamLabel(db, user, plan.filters.team)
+    const summary = workLead(plan, { total: result.sources.length, byStatus: sourceStatusCounts(result.sources) }, label)
+    const excluded = requests[0].excludedStates?.map(workStatusLabel).join('·')
+    const answer = [summary ?? result.answer, excluded && `${excluded} 상태의 업무는 제외했습니다.`].filter(Boolean).join('\n')
+    return finish(workPage({ ...result, answer, plan, conditions: planView(plan), verification,
+      presentation: plan.intent }, cursor, plan.intent === 'count'), 'execute')
+  }
+  if (cursor) return staleWorkPage()
+  const verification = { status: parts.every(part => part.verification.status === 'verified') ? 'verified' : 'partial',
+    checks: parts.flatMap(part => part.verification.checks) }
+  if (requests[0].comparison === 'base' && requests[1].comparison === 'target') {
+    const [base, target] = parts
+    const [a, b] = parts.map(part => part.result.sources.length)
+    const diff = b - a
+    const rate = pct(diff, a)
+    const answer = `완료일 기준 ${base.plan.filters.period.key} ${a}건 → ${target.plan.filters.period.key} ${b}건. ${diff === 0
+      ? '같습니다.' : `${Math.abs(diff)}건 ${diff > 0 ? '많습니다' : '적습니다'}${rate == null ? '' : `(${rate > 0 ? '+' : ''}${rate}%)`}.`}`
+    return finish(Response.json({ kind: 'stats', answer, sources: [], unavailable: false, verification,
+      criteria: base.result.criteria?.filter(item => !item.includes(base.plan.filters.period.key)) }), 'execute')
+  }
+  const sections = parts.map(({ result, plan }, index) => {
+    const count = result.sources.length
+    const { period } = plan.filters
+    const heading = plan.intent === 'count' && !period ? '전체' : period?.field === 'due'
+      ? `마감일 ${period.start ?? ''}${period.start === period.end ? '' : `~ ${period.end ?? ''}`}` : `조회 ${index + 1}`
+    return [`${heading} · ${count ? `${count}건` : '해당 업무가 없습니다.'}`, ...(plan.intent === 'list' ? result.sources.slice(0, 10).map(source => `· ${source.title} (${source.date})`) : []),
+      ...(plan.intent === 'list' && count > 10 ? [`나머지 ${count - 10}건은 관련 원문에서 확인할 수 있습니다.`] : [])].join('\n')
+  })
+  return finish(Response.json({ kind: 'assignment', unavailable: false, verification, answer: sections.join('\n\n'),
+    sources: parts.filter(part => part.plan.intent === 'list').flatMap(part => part.result.sources),
+    context: parts[0].result.context, criteria: parts[0].result.criteria }), 'execute')
 }
 
 // 계층 C 데이터 검증: 업무 실행기(workFilter)와 독립된 SQL로 다시 센다. 같은 집계 함수를 두 번 부르지 않는다.
@@ -2027,7 +2123,7 @@ async function composeLead(question, tool, result, budget, llm, timing, signal) 
   return (order ?? facts.map((_, i) => i).slice(0, 3)).map(i => facts[i]).join(' ')
 }
 
-async function agentReply(db, user, pending, question, choose, signal) {
+async function agentReply(db, user, pending, question, choose, signal, previous) {
   const today = seoulToday()
   const timing = diagnostics()
   let resolved = resolvePendingReply(pending, question, choose)
@@ -2069,8 +2165,32 @@ async function agentReply(db, user, pending, question, choose, signal) {
       ...(plan && { context: planContext(plan), plan, conditions: planView(plan) }) }, 'clarify')
   }
   const option = resolved.option
+  const review = recordReviewIntent(pending.question)
+  if (review) {
+    const selected = recordReviewChoices[review].find(item => item.id === option.id)
+    if (!selected) return finish(clarificationReply(pending.question, 'subject', '어떤 기록을 확인할지 다시 말씀해 주세요.'), 'clarify')
+    const conditions = extractConditions(pending.question, { today, viewerName: user.name })
+    const scope = resolveWorkScope('none', pending.question)
+    const target = scope === 'company' ? { kind: 'company' }
+      : scope === 'self' || conditions.self ? { kind: 'self' }
+        : { kind: 'team', teamName: conditions.team ?? '우리팀' }
+    const range = workPeriod(conditions.period, today)
+    const parts = []
+    for (const kind of selected.tools) {
+      const reviewed = await timing.measure('sql', () => reviewWorkRecords(db, user, { kind, target, range, today }))
+      if (reviewed.unavailable || reviewed.kind === 'clarification') return finish(reviewed, reviewed.unavailable ? 'unavailable' : 'clarify')
+      parts.push({ tool: kind, result: reviewed })
+    }
+    return finish({ ...mergeToolResults(parts), agent: { status: 'EXECUTE', repairs: [], selected: option.text } })
+  }
   let result, plan = null, tool
   try {
+    const { workRequests } = await analyzeWorkRequest(db, user, pending.question, today, previous)
+    const selectedPlan = pending.kind === 'plans' ? pending.plans?.[option.id] : pending.kind === 'confirm' ? pending.plan : null
+    if (workRequests.length && verifyWorkRequests(workRequests, selectedPlan ? [validateQueryPlan(selectedPlan)] : []).length) {
+      return finish({ ...clarificationReply(pending.question, 'subject', '이 선택으로는 처음 요청하신 조건이나 결과를 모두 확인할 수 없습니다. 어느 부분부터 확인할까요?'),
+        agent: { status: 'CLARIFY', repairs: [] } }, 'clarify')
+    }
     if (pending.kind === 'plans' && pending.plans?.[option.id]) {
       const ran = await timing.measure('sql', () => executeWorkPlan(db, user, pending.plans[option.id], pending.question, today))
       result = ran.result; plan = ran.plan; tool = 'work'
@@ -2124,11 +2244,11 @@ async function assistantRoute(db, request, user) {
     || cursor.offset % workPageSize !== 0 || typeof cursor.snapshot !== 'string' || !/^[a-f0-9]{64}$/u.test(cursor.snapshot))) validate('workCursor')
   let question = text(input.question, 'question', 500, true)
   const noQuestion = /^[\p{Script=Hangul}\p{P}\p{S}\s]+$/u.test(question) && !/[가-힣]/u.test(question)
-  const personalPrediction = /퇴사|이직|사직/u.test(question) &&
-    /예측|가능성|확률|것\s*같|할\s*사람|할\s*직원|누가[^.!?]*(?:할까|할지)/u.test(question)
-  if (noQuestion || personalPrediction) return Response.json({ kind: 'help', sources: [], unavailable: false,
+  const unsupported = unsupportedWorkInference(question)
+  if (noQuestion || unsupported) return Response.json({ kind: 'help', sources: [], unavailable: false,
     answer: noQuestion ? '질문을 읽기 어려워요. 확인하고 싶은 업무나 회의를 다시 말씀해 주세요.'
-      : '업무 기록으로 직원 개인의 퇴사나 이직 가능성을 판단할 수 없습니다. 팀의 업무량이나 지연 업무 현황은 확인할 수 있어요.' })
+      : `업무 기록으로 ${unsupported}을 판단할 수 없습니다. 팀의 업무량이나 지연 업무 현황은 확인할 수 있어요.` })
+  if (onboardingQuestion(question)) return Response.json({ kind: 'help', sources: [], unavailable: false, answer: onboardingAnswer })
   if (input.origin != null && !(typeof input.origin === 'string' && /^[0-9a-f-]{36}$/u.test(input.origin))) validate('origin')
   // 조건 칩 직접 수정: 질문을 다시 해석하지 않고 수정된 Query Plan을 검증해 실행한다(엔진과 무관).
   if (input.plan != null) return editedPlanAnswer(db, user, input, question, cursor)
@@ -2141,6 +2261,50 @@ async function assistantRoute(db, request, user) {
     return timing.finish(Response.json({ kind: 'org', ...result }), 'structured', 'answered')
   }
   const clarification = validateClarification(input.clarification)
+  const today = seoulToday()
+  const review = !cursor && recordReviewIntent(question)
+  if (review) {
+    const conditions = extractConditions(question, { today })
+    const range = workPeriod(conditions.period, today)
+    const label = await teamLabel(db, user, conditions.team)
+    const when = range ? `${range[0]} ~ ${range[1]}` : '전체 기간'
+    const intro = review === 'duration'
+      ? '업무 기록에는 실제로 작업한 시간이 남아 있지 않습니다. 시작일과 마감일로 배정 기간을 계산할 수 있어요. 완료 업무의 평균 기간과 업무별 기간 중 무엇을 확인할까요?'
+      : `${label ?? '소속 팀'}에서 어떤 종류의 문제를 확인할까요?`
+    const asked = agentAsk({ kind: 'tool', options: recordReviewChoices[review], question: intro }, agentContext(user, { question, today }), question)
+    return Response.json({ ...asked, criteria: [label, when].filter(Boolean) })
+  }
+  const explicitFollowup = /^(?:아니(?:요)?(?:[,.!\s]|$)|그\s*중|거기서)/u
+  const statusReply = statusOnlyReply(question) && !input.agent?.state && (!clarification || clarification.field === 'status')
+  let previous = explicitFollowup.test(question) || statusReply ? validateWorkContext(input.context) : null
+  if (statusReply && clarification?.field === 'status') {
+    const original = expandAliases(clarification.question)
+    const { team, person, self, period, exclude, personal } = extractConditions(original, { today, viewerName: user.name })
+    const request = analyzeRequest(original, { today, companies: await knownCompanies(db), viewerName: user.name })
+    if (request.workRequests.length <= 1 && request.includedCompanies.length && (team || person || self) && !exclude && !personal
+      && !/제목|메모|내용/u.test(original)) {
+      previous = { ...defaultScope, team, name: person ?? self, period,
+        dateField: dueWords.test(original) ? 'due' : 'overlap',
+        companies: request.includedCompanies, excludeCompanies: request.excludedCompanies }
+    }
+  }
+  let analyzed = await analyzeWorkRequest(db, user, question, today, previous)
+  if (!analyzed.workRequests.length && clarification?.field === 'period' && question.length <= 25 && !/업무|작업|회의|보고서/u.test(question)
+    && extractConditions(question, { today }).period) {
+    const original = await analyzeWorkRequest(db, user, clarification.question, today)
+    if (original.workRequests.some(part => part.clarifyField === 'period' && part.unresolved)) {
+      question = `${clarification.question} ${question}`.slice(0, 500)
+      analyzed = await analyzeWorkRequest(db, user, question, today)
+    }
+  }
+  if (analyzed.workRequests.length) {
+    try {
+      return await answerWorkRequests(db, user, analyzed.workRequests, question, today, cursor)
+    } catch (error) {
+      if (!(error instanceof QueryPlanError)) throw error
+      return Response.json(clarificationReply(question, 'subject', '조회 조건이 서로 충돌합니다. 포함할 대상과 제외할 조건을 확인해 주세요.'))
+    }
+  }
   const standaloneHelp = (clarification?.field !== 'intent' && helpQuestion(question)) || Boolean(smallTalkKind(question))
   // legacy(롤백) 경로: 학습 엔진과 같은 접근 판단(요청 범위 대 인증 권한). 학습 엔진은 해석 뒤 trainedAnswer에서 판단한다.
   if (nluEngine() !== 'trained' && !standaloneHelp) {
@@ -2157,12 +2321,22 @@ async function assistantRoute(db, request, user) {
   const pending = !cursor && validateAgentState(input.agent?.state)
   if (pending) {
     const choose = typeof input.agent.choose === 'string' && /^[a-z]{1,12}$/u.test(input.agent.choose) ? input.agent.choose : null
-    const handled = await agentReply(db, user, pending, question, choose, request.signal)
+    const handled = await agentReply(db, user, pending, question, choose, request.signal,
+      explicitFollowup.test(pending.question) ? validateWorkContext(input.context) : null)
     if (handled?.revise) {
       // 고친 내용만 새 질문으로 보내고, 대기 중이던 계획의 조건을 문맥으로 잇는다.
       input.context = handled.context ?? input.context
       question = handled.revise
       input.agent = null
+      analyzed = await analyzeWorkRequest(db, user, question, today, validateWorkContext(input.context))
+      if (analyzed.workRequests.length) {
+        try {
+          return await answerWorkRequests(db, user, analyzed.workRequests, question, today, cursor)
+        } catch (error) {
+          if (!(error instanceof QueryPlanError)) throw error
+          return Response.json(clarificationReply(question, 'subject', '바꾸신 조건이 서로 충돌합니다. 포함할 대상과 제외할 조건을 확인해 주세요.'))
+        }
+      }
     } else if (handled) {
       handled.headers.set('X-Assistant-Engine', 'agent')
       recordQuery(db, user, question, handled, performance.now() - began)
@@ -2172,10 +2346,8 @@ async function assistantRoute(db, request, user) {
   if (engine === 'trained') {
     warmLlm()
     const timing = diagnostics()
-    const today = seoulToday()
-    // 등록 업체 목록은 제외 절이 있을 때만 읽는다(업체 제외 방향 검증용). 그 밖의 요청에는 DB 조회를 더하지 않는다.
-    const expanded = expandAliases(question)
-    const agent = { request: analyzeRequest(expanded, { companies: exclusionClauses(expanded).length ? await knownCompanies(db) : [] }),
+    // 대기 중인 계획을 자연어로 수정했다면 현재 발화에서 다시 근거를 추출한다.
+    const agent = { request: analyzed,
       // 질문당 LLM 호출 상한(의미 판단·문장 구성 포함). CPU 환경에서 반복 호출을 막는다.
       budget: { used: 0, max: Number(process.env.NLU_LLM_MAX_CALLS ?? 2) } }
     const routed = await trainedAnswer(db, request, user, input, question, clarification, timing, agent)

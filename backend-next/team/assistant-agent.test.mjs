@@ -1,6 +1,41 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { agentTools, analyzeRequest, decideToolJudgment, exclusionClauses, nluToolCandidates, summaryFacts, mentionedCompanies, planQuestion, resolvePendingReply, validateAgentState, verifyCandidate, withoutExclusions, workLead } from './assistant-agent.mjs'
+import { agentTools, analyzeRequest, decideToolJudgment, exclusionClauses, nluToolCandidates, summaryFacts, mentionedCompanies, planQuestion, resolvePendingReply, validateAgentState, verifyCandidate, verifyWorkRequests, withoutExclusions, workLead } from './assistant-agent.mjs'
+
+test('요청별 출력과 기한을 보존하고 단일 마감 계획으로 전체 건수를 대체하지 않는다', () => {
+  const { workRequests } = analyzeRequest('우리 부서 미완료 업무가 몇 건인지 알려주고, 그중 오늘까지 마감할 업무도 따로 정리해 줘.', { today: '2026-12-01' })
+  assert.deepEqual(workRequests.map(part => [part.output, part.team, part.status, part.period?.field]), [
+    ['count', '우리팀', 'open', undefined], ['list', '우리팀', 'open', 'due'],
+  ])
+  assert.equal(verifyWorkRequests(workRequests, []).length, 2)
+  const plan = part => ({ domain: 'work', scope: 'team', intent: part.output,
+    filters: { team: part.team, person: part.person, status: part.status, period: part.period } })
+  assert.deepEqual(verifyWorkRequests(workRequests, workRequests.map(plan)), [])
+  assert.deepEqual(verifyWorkRequests(workRequests, [plan(workRequests[1])]), [0, 1])
+})
+
+test('업체 포함은 상태 제외와 별개의 근거를 가진다', () => {
+  const { workRequests } = analyzeRequest('우리 팀 남은 업무 중 가온 건만 보고 싶고 착수하지 않은 업무는 빼줘.', { companies: ['가온'], today: '2026-12-01' })
+  assert.deepEqual(workRequests[0].companies, ['가온'])
+  assert.deepEqual(workRequests[0].excludeCompanies, [])
+  assert.equal(workRequests[0].status, 'progress')
+})
+
+test('나열된 제외 상태를 업체 포함과 분리하고 하위 목록의 생략된 대상을 상속한다', () => {
+  const today = '2026-12-01'
+  const { workRequests } = analyzeRequest('우리 팀 가나다 관련 업무만 모아줘. 끝낸 일과 손도 못 댄 건 필요 없어.', { companies: ['가나다'], today })
+  assert.equal(workRequests[0]?.status, 'progress')
+  assert.deepEqual(workRequests[0]?.companies, ['가나다'])
+  const subset = analyzeRequest('우리 부서 진행 중인 일 총 몇 개야? 그리고 그중 이번 달에 마감되는 것만 따로 보여줘.', { today }).workRequests
+  assert.deepEqual(subset.map(part => [part.output, part.status, part.period?.field]), [['count', 'progress', undefined], ['list', 'progress', 'due']])
+})
+
+test('비교 기준과 대상의 순서를 보존하고 연도 경계에서 실제 기간과 대조한다', () => {
+  const { workRequests } = analyzeRequest('한 달 전보다 두 달 전에 마친 업무가 많아?', { today: '2026-01-04' })
+  assert.deepEqual(workRequests.map(part => [part.comparison, part.period.key, part.period.field]), [
+    ['base', '2025-12', 'completed'], ['target', '2025-11', 'completed'],
+  ])
+})
 import { resolveWorkScope } from './assistant-frame.mjs'
 import { workPlanFromFilters } from './assistant-work-plan.mjs'
 import { validateQueryPlan } from './assistant-query-plan.mjs'

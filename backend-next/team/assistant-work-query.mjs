@@ -157,7 +157,7 @@ function explicitDate(question, today) {
 export const normalizeQuestion = question => english.reduce((value, [pattern, word]) => value.replace(pattern, word), question.normalize('NFKC'))
   .replace(/(?<![\p{L}\p{N}])울\s*팀(?![장원])/gu, '우리팀')
   .replace(/(기한|마감)\s*넘은/gu, '$1 지난')
-  .replace(/(우리|내|저희)\s+팀(?![장원])/gu, '$1팀')
+  .replace(/(우리|내|저희)\s+(?:팀(?![장원])|부서)/gu, '$1팀')
 
 export function incompleteWorkConditions(question, conditions) {
   return !reasonWords.test(question) && /업무|일정|할\s*일|작업/u.test(question)

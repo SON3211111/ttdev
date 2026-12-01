@@ -350,7 +350,7 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
                 {row.map((cell, j) => j === 0 ? <th key={j} scope="row">{cell}</th> : <td key={j}>{cell}</td>)}
               </tr>)}</tbody>
             </table>}
-            {!!result.workSummary?.total && <dl className="sw-assistant-counts" aria-label="상태별 업무 건수">
+            {!!result.workSummary?.total && !result.presentation && <dl className="sw-assistant-counts" aria-label="상태별 업무 건수">
               {Object.entries({ 전체: result.workSummary.total, 완료: result.workSummary.byStatus.done, '진행 중': result.workSummary.byStatus.progress, 대기: result.workSummary.byStatus.waiting })
                 .map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}건</dd></div>)}
             </dl>}
@@ -452,8 +452,8 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
           </details>}
           </details> : null}
 
-          {result.sources.length > 0 ? <details className="sw-assistant-sources">
-            <summary>관련 원문 <span>{result.sources.length}{result.workSummary && ` / ${result.workSummary.total}건`}</span></summary>
+          {result.sources.length > 0 ? <details className="sw-assistant-sources" open={result.presentation === 'list' || undefined}>
+            <summary>{result.presentation === 'list' ? '업무 목록' : '관련 원문'} <span>{result.sources.length}{result.workSummary && ` / ${result.workSummary.total}건`}</span></summary>
             <ul>{result.sources.map(source => <li key={source.route}>
               <a href={'#' + source.route} onClick={closeForLink}>
                 <FileText size={16} aria-hidden="true" />
@@ -461,7 +461,7 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
                   <span className="sw-assistant-source-title">{source.title}</span>
                   <small>{source.context}{source.date && ` · ${source.date}`}
                     {source.approvalStatus && <b className={'sw-assistant-status-' + source.approvalStatus.toLowerCase()}>{approvalLabels[source.approvalStatus]}</b>}</small>
-                  {source.excerpt && <p className="sw-assistant-excerpt">{source.excerpt}</p>}
+                  {source.excerpt && result.presentation !== 'list' && <p className="sw-assistant-excerpt">{source.excerpt}</p>}
                 </div>
                 <ArrowRight size={14} aria-hidden="true" />
               </a>
