@@ -27,6 +27,7 @@ import { accessDecision, mentionsPersonalRecord, personalWorkOwner } from './ass
 import { logTrace, mask, newTraceId, recordFeedback, traceChain } from './assistant-nlu-log.mjs'
 import { nearestVerified } from './assistant-verified.mjs'
 import { enforceContract } from './assistant-contract.mjs'
+import { applyCoverage, evaluativeAnswer, personRanking } from './assistant-coverage.mjs'
 import { AGENT_LIMITS, agentTools, analyzeRequest, cueTools, decideToolJudgment, exclusionClauses, mentionedCompanies, nluToolCandidates, onboardingQuestion, planQuestion, recordReviewChoices, recordReviewIntent, statusOnlyReply, summaryFacts, resolvePendingReply, stripJosa, subjectJosa, unsupportedWorkInference, validateAgentState, verifyCandidate, verifyWorkRequests, withoutExclusions, workLead } from './assistant-agent.mjs'
 
 // 업무 Plan 경로(PHASE 1). ASSISTANT_WORK_PLAN_V1=false로 기존 workQuestion 경로로 되돌린다.
@@ -2261,8 +2262,22 @@ export async function assistantFeedback(db, request, user) {
 
 // 모든 응답(학습 NLU·기존 경로·확인 질문·오류)은 공통 응답 계약을 거쳐 나간다(assistant-contract.mjs).
 export async function assistant(db, request, user) {
+  // 요청 충족 검사는 모든 경로의 최종 응답에 적용한다(질문 원문은 본문을 읽기 전에 복사해 둔다).
+  const asked = request.clone().json().then(data => typeof data?.question === 'string' ? data.question : '', () => '')
   const response = await assistantRoute(db, request, user)
-  return enforceContract(response, issues => console.warn('assistant contract', JSON.stringify(issues)))
+  return enforceContract(await withCoverage(response, await asked), issues => console.warn('assistant contract', JSON.stringify(issues)))
+}
+
+async function withCoverage(response, question) {
+  if (response.status !== 200 || !question || !(response.headers.get('content-type') ?? '').includes('application/json')) return response
+  let payload
+  try { payload = await response.clone().json() } catch { return response }
+  const covered = applyCoverage(question, payload)
+  if (covered === payload) return response
+  const headers = new Headers(response.headers)
+  headers.delete('content-length')
+  if (covered.coverage?.status === 'unmet') headers.set('X-Assistant-Coverage', 'unmet')
+  return new Response(JSON.stringify(covered), { status: response.status, headers })
 }
 
 async function assistantRoute(db, request, user) {
@@ -2276,6 +2291,8 @@ async function assistantRoute(db, request, user) {
   if (historicalLimit) return Response.json(historicalLimit)
   const noQuestion = /^[\p{Script=Hangul}\p{P}\p{S}\s]+$/u.test(question) && !/[가-힣]/u.test(question)
   const unsupported = unsupportedWorkInference(question)
+  const ranking = !unsupported && personRanking(question)
+  if (ranking?.kind === 'evaluative') return Response.json({ kind: 'help', sources: [], unavailable: false, answer: evaluativeAnswer(ranking.phrase) })
   if (noQuestion || unsupported) return Response.json({ kind: 'help', sources: [], unavailable: false,
     answer: noQuestion ? '질문을 읽기 어려워요. 확인하고 싶은 업무나 회의를 다시 말씀해 주세요.'
       : `업무 기록으로 ${unsupported}을 판단할 수 없습니다. 팀의 업무량이나 지연 업무 현황은 확인할 수 있어요.` })

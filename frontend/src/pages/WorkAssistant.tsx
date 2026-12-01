@@ -273,6 +273,8 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
   const needsConfirmation = !!result?.clarification || result?.interpretation?.decision === 'confirm'
   const trust = result && (needsConfirmation || result.kind === 'clarification' || result.agent?.status === 'CLARIFY' ? '추가 확인 필요'
     : result.unavailable || result.agent?.status === 'ERROR' || result.agent?.status === 'DENIED' || result.agent?.status === 'UNSUPPORTED' ? '확인할 수 없음'
+    // 수치 검산과 요청 충족은 따로 표시한다: 수치가 맞아도 요청한 형태(담당자별·전달용 문장 등)가 빠졌으면 완료로 보이지 않는다.
+    : result.coverage?.status === 'unmet' ? (result.verification?.status === 'verified' ? '수치는 대조함 · 요청 일부 미처리' : '요청 일부 미처리')
     : result.verification?.status === 'verified' ? '조회 수치 대조 완료'
     : result.verification?.status === 'partial' ? '일부 정보 확인'
     : result.verification?.status === 'unchecked' ? '조회 결과' : null)

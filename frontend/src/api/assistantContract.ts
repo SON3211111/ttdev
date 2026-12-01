@@ -26,12 +26,13 @@ export type Choice = { text: string; override?: Override; edit?: PlanEdit[]; age
 export type AgentStatus = 'EXECUTE' | 'REPAIR' | 'CLARIFY' | 'PARTIAL' | 'UNSUPPORTED' | 'DENIED' | 'ERROR'
 export type AgentInfo = { status: AgentStatus; repairs: string[]; tool?: string; toolTitle?: string; selected?: string; state?: Record<string, unknown> }
 // 결과 검산: 실제로 수행한 검사만 표시한다(verified 독립 검산 일치, partial 일부만, mismatch 불일치, unchecked 검산 안 함).
+export type Coverage = { status: 'met' | 'unmet'; missing: string[] }
 export type Verification = { status: 'verified' | 'partial' | 'mismatch' | 'unchecked'; checks: { label: string; ok: boolean }[]; note?: string }
 export type AnswerDisplay = { summary: string; table?: { title: string; columns: string[]; rows: string[][] } }
 export const answerTitles = { history: '변경 경위', assignment: '업무 조회', meeting: '회의 조회', weeklyReport: '주간 업무보고', reports: '보고서', clarification: '추가 확인', approval: '결재 조회', org: '조직 조회', stats: '업무 집계', help: '안내', chat: '안내' } as const
 export type Answer = { answer: string | null; sources: Source[]; unavailable: boolean; kind?: keyof typeof answerTitles; criteria?: string[]; context?: WorkContext; presentation?: 'count' | 'list';
   clarification?: Clarification; evidence?: Evidence[]; workSummary?: WorkSummary; interpretation?: Interpretation; message?: string; display?: AnswerDisplay
-  plan?: QueryPlan; conditions?: Conditions; choices: Choice[]; agent?: AgentInfo; verification?: Verification; run?: { feature: string; title: string; params: Record<string, string>; executed: boolean } }
+  plan?: QueryPlan; conditions?: Conditions; choices: Choice[]; agent?: AgentInfo; verification?: Verification; coverage?: Coverage; run?: { feature: string; title: string; params: Record<string, string>; executed: boolean } }
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
@@ -121,5 +122,6 @@ export function normalizeAnswer(raw: unknown): Answer {
     context: isObj(v.context) ? v.context as WorkContext : undefined, clarification: clarification(v.clarification), evidence: evidence(v.evidence), display: answerDisplay(v.display),
     workSummary: workSummary(v.workSummary), interpretation: interpretation(v.interpretation),
     ...(isObj(v.plan) && { plan: v.plan }), conditions: conditions(v.conditions), choices: choices(v.choices), agent: agentInfo(v.agent), verification: verification(v.verification),
+    ...(isObj(v.coverage) && (v.coverage.status === 'met' || v.coverage.status === 'unmet') && { coverage: { status: v.coverage.status, missing: strList(v.coverage.missing) } }),
     ...(isObj(v.run) && typeof v.run.feature === 'string' && { run: { feature: v.run.feature, title: str(v.run.title), executed: v.run.executed !== false, params: isObj(v.run.params) ? Object.fromEntries(Object.entries(v.run.params).filter(([, x]) => typeof x === 'string')) as Record<string, string> : {} } }) }
 }
