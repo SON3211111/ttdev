@@ -29,6 +29,8 @@ export function personRanking(question) {
   return null
 }
 
+// 결과에 담당자 정보를 함께 달라는 요청(“담당자도 같이”, “누가 맡았는지도”). 목록의 각 항목에 담당자가 있어야 한다.
+export const asksAssignee = text => /담당자\s*(?:도|랑|와|하고|까지|이름|정보)|누가\s*(?:맡|담당)[^.?!]{0,8}(?:도|까지|같이|함께)/u.test(String(text ?? ''))
 const draftCue = /(?:전달|공유|보고(?=할|드릴|하기|해야|용)|보낼|보내|올릴|붙여\s*넣)[^.?!]{0,12}(?:수\s*있게|용으로|용|하게)|보고문|(?:문장|메시지|메일|글|문서)\s*(?:로|으로)\s*(?:써|작성|정리)|작성해\s*(?:줘|주세요|줄래)|써\s*(?:줘|주세요|줄래)/u
 const causeCue = /왜|원인|이유|사유/u
 const forecastCue = /예측|전망|(?:늘어|줄어|증가|감소)[날할]지|(?:늘어|줄어)날까/u
@@ -41,6 +43,7 @@ export function requiredOutputs(question) {
   const person = personRanking(text)
   if (person?.kind === 'measure') out.push({ shape: 'byPerson', done: person.done, label: person.done ? '담당자별 완료 건수' : '담당자별 비교',
     hint: person.done ? '“우리 팀 담당자별 지난달 완료 건수 알려줘”처럼 물어보시면 담당자별로 셉니다.' : '“우리 팀 담당자별 업무량 알려줘”처럼 물어보시면 담당자별로 셉니다.' })
+  if (asksAssignee(text) && !person) out.push({ shape: 'assignee', label: '담당자', hint: '“담당자별로 보여줘”처럼 물어보시면 담당자를 함께 표시합니다.' })
   if (draftCue.test(text)) out.push({ shape: 'draft', label: '전달용 문장', hint: '전달용 문장은 “이번 주 우리 팀 주간 보고서 써줘”처럼 요청하시면 보고서 형식으로 만들어 드립니다.' })
   if (causeCue.test(text)) out.push({ shape: 'cause', label: '원인', hint: '업무 기록에는 지연·문제의 사유가 남아 있지 않아 원인은 확인할 수 없습니다.' })
   if (forecastCue.test(text)) out.push({ shape: 'forecast', label: '앞으로의 예측', hint: '등록된 업무 기록만 보여 드리며, 앞으로의 변화는 예측하지 않습니다.' })
@@ -59,6 +62,7 @@ function satisfied(need, payload, tool) {
     if (need.done) return perPerson(payload) && /완료/u.test(String(payload.answer ?? '').split('\n')[0])
     return tool === 'workload' || perPerson(payload)
   }
+  if (need.shape === 'assignee') return tool === 'workload' || perPerson(payload) || /^· .+ · .+ \(\d+건\)/mu.test(String(payload.answer ?? ''))
   if (need.shape === 'draft') return tool === 'report'
   // 원인·예측·소요 시간은 제공하는 기능이 없다(지연 위험은 현재 상태 기준이라 예측으로 보지 않는다).
   return false

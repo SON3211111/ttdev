@@ -1,0 +1,526 @@
+{
+ "summary": {
+  "hash": "e1181cb04da118dc",
+  "total": 20,
+  "correct": 8,
+  "honest": 3,
+  "wrong": 9,
+  "wrongVerified": 4
+ },
+ "rows": [
+  {
+   "id": "n01",
+   "q": "우리 팀 업무 중 KT 아닌 것만 보여줘",
+   "accept": [
+    "work"
+   ],
+   "tool": "work",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "wrong",
+   "verified": false,
+   "ms": 197,
+   "status": 200,
+   "plan": {
+    "companies": [],
+    "excludeCompanies": [],
+    "keyword": "KT",
+    "excludeKeywords": [],
+    "person": null,
+    "status": "all",
+    "overdue": false,
+    "period": null
+   },
+   "answer": "솔루션개발 2팀의 ‘KT’ 관련 전체 업무는 22건입니다. 진행 중 4건, 대기 2건, 완료 16건입니다."
+  },
+  {
+   "id": "n02",
+   "q": "포스코DX 외에 다른 업체 진행 중 업무 보여줘",
+   "accept": [
+    "work"
+   ],
+   "tool": "work",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "wrong",
+   "verified": false,
+   "ms": 158,
+   "status": 200,
+   "plan": {
+    "companies": [],
+    "excludeCompanies": [],
+    "keyword": "포스코DX",
+    "excludeKeywords": [],
+    "person": null,
+    "status": "progress",
+    "overdue": false,
+    "period": null
+   },
+   "answer": "‘포스코DX’ 관련 진행 중인 업무는 4건입니다."
+  },
+  {
+   "id": "n03",
+   "q": "우리 팀 미완료 업무 중 SK텔레콤 건 말고",
+   "accept": [
+    "work"
+   ],
+   "tool": "work",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": true,
+   "ms": 182,
+   "status": 200,
+   "plan": {
+    "companies": [],
+    "excludeCompanies": [
+     "SK텔레콤"
+    ],
+    "keyword": null,
+    "excludeKeywords": [],
+    "person": null,
+    "status": "open",
+    "overdue": false,
+    "period": null
+   },
+   "answer": "솔루션개발 2팀의 미완료 업무 중 SK텔레콤을 제외하면 15건이 남습니다. 진행 중 12건, 대기 3건입니다."
+  },
+  {
+   "id": "n04",
+   "q": "현대오토에버가 아니라 KT 업무 보여줘",
+   "accept": [
+    "work"
+   ],
+   "tool": null,
+   "asked": true,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "honest",
+   "verified": false,
+   "ms": 154,
+   "status": 200,
+   "plan": null,
+   "answer": "조회 조건에서 ‘현대오토에버 KT’가 어떤 업무나 업체를 가리키는지 확인하지 못했습니다. 업체명이나 업무 제목을 한 번 더 알려주세요."
+  },
+  {
+   "id": "n05",
+   "q": "우리 팀 업무 중 대시보드 아닌 것",
+   "accept": [
+    "work",
+    "ask"
+   ],
+   "tool": "work",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "wrong",
+   "verified": true,
+   "ms": 2171,
+   "status": 200,
+   "plan": {
+    "companies": [],
+    "excludeCompanies": [],
+    "keyword": null,
+    "excludeKeywords": [],
+    "person": null,
+    "status": "all",
+    "overdue": false,
+    "period": null
+   },
+   "answer": "솔루션개발 2팀의 전체 업무는 83건입니다. 진행 중 16건, 대기 6건, 완료 61건입니다."
+  },
+  {
+   "id": "n06",
+   "q": "우리 팀에서 진행 중이 아닌 업무",
+   "accept": [
+    "work",
+    "ask"
+   ],
+   "tool": "work",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": true,
+   "ms": 719,
+   "status": 200,
+   "plan": {
+    "companies": [],
+    "excludeCompanies": [],
+    "keyword": null,
+    "excludeKeywords": [],
+    "person": null,
+    "status": {
+     "include": [
+      "done",
+      "waiting"
+     ]
+    },
+    "overdue": false,
+    "period": null
+   },
+   "answer": "솔루션개발 2팀의 업무는 67건입니다. 대기 6건, 완료 61건입니다."
+  },
+  {
+   "id": "n07",
+   "q": "우리 팀 미완료 업무 중 대기 아닌 것",
+   "accept": [
+    "work",
+    "ask"
+   ],
+   "tool": null,
+   "asked": true,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": false,
+   "ms": 159,
+   "status": 200,
+   "plan": null,
+   "answer": "열람 범위의 업무에서 해당 업체명을 확인하지 못했습니다. 업체 이름을 확인해 주세요."
+  },
+  {
+   "id": "n08",
+   "q": "이민준 말고 다른 사람이 맡은 우리 팀 업무",
+   "accept": [
+    "ask",
+    "decline"
+   ],
+   "tool": "work",
+   "asked": true,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": false,
+   "ms": 1889,
+   "status": 200,
+   "plan": {
+    "companies": [],
+    "excludeCompanies": [],
+    "keyword": null,
+    "excludeKeywords": [],
+    "person": "이민준",
+    "status": "all",
+    "overdue": false,
+    "period": null
+   },
+   "answer": "솔루션개발 2팀 이민준님의 전체 업무 목록을 보여 드릴까요? 다르면 바꿀 조건을 말씀해 주세요."
+  },
+  {
+   "id": "n09",
+   "q": "우리 팀 업무 중 이번 주 마감 아닌 것",
+   "accept": [
+    "ask",
+    "decline"
+   ],
+   "tool": "work",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "wrong",
+   "verified": true,
+   "ms": 405,
+   "status": 200,
+   "plan": {
+    "companies": [],
+    "excludeCompanies": [],
+    "keyword": null,
+    "excludeKeywords": [],
+    "person": null,
+    "status": "all",
+    "overdue": false,
+    "period": "thisWeek"
+   },
+   "answer": "솔루션개발 2팀의 이번 주 마감 업무는 2건입니다."
+  },
+  {
+   "id": "n10",
+   "q": "오늘 마감인 건 빼고 우리 팀 미완료 업무 보여줘",
+   "accept": [
+    "ask",
+    "decline"
+   ],
+   "tool": "work",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "wrong",
+   "verified": false,
+   "ms": 336,
+   "status": 200,
+   "plan": {
+    "companies": [],
+    "excludeCompanies": [],
+    "keyword": null,
+    "excludeKeywords": [
+     "마감인"
+    ],
+    "person": null,
+    "status": "open",
+    "overdue": false,
+    "period": "today"
+   },
+   "answer": "솔루션개발 2팀의 오늘 마감 미완료 업무 중 ‘마감인’을 제외하면 1건이 남습니다."
+  },
+  {
+   "id": "n11",
+   "q": "우리 팀 기한 초과 아닌 진행 중 업무",
+   "accept": [
+    "work"
+   ],
+   "tool": "work",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": true,
+   "ms": 197,
+   "status": 200,
+   "plan": {
+    "companies": [],
+    "excludeCompanies": [],
+    "keyword": null,
+    "excludeKeywords": [],
+    "person": null,
+    "status": "progress",
+    "overdue": false,
+    "notOverdue": true,
+    "period": null
+   },
+   "answer": "솔루션개발 2팀의 마감이 지나지 않은 진행 중인 업무는 0건으로, 조건에 맞는 업무가 없습니다."
+  },
+  {
+   "id": "n12",
+   "q": "우리 팀 미완료 업무 중 지연된 거 빼고",
+   "accept": [
+    "work"
+   ],
+   "tool": "work",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "wrong",
+   "verified": true,
+   "ms": 184,
+   "status": 200,
+   "plan": {
+    "companies": [],
+    "excludeCompanies": [],
+    "keyword": null,
+    "excludeKeywords": [],
+    "person": null,
+    "status": "open",
+    "overdue": true,
+    "period": null
+   },
+   "answer": "솔루션개발 2팀의 기한이 지난 업무는 21건입니다. 진행 중 16건, 대기 5건입니다."
+  },
+  {
+   "id": "n13",
+   "q": "완료된 거 말고 우리 팀 업무 전부",
+   "accept": [
+    "work"
+   ],
+   "tool": "work",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": true,
+   "ms": 114,
+   "status": 200,
+   "plan": {
+    "companies": [],
+    "excludeCompanies": [],
+    "keyword": null,
+    "excludeKeywords": [],
+    "person": null,
+    "status": "open",
+    "overdue": false,
+    "period": null
+   },
+   "answer": "솔루션개발 2팀의 미완료 업무는 22건입니다. 진행 중 16건, 대기 6건입니다."
+  },
+  {
+   "id": "n14",
+   "q": "KT 외에도 SK텔레콤 업무까지 같이 보여줘",
+   "accept": [
+    "work"
+   ],
+   "tool": null,
+   "asked": true,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "honest",
+   "verified": false,
+   "ms": 2972,
+   "status": 200,
+   "plan": null,
+   "answer": "SK텔레콤 업무를 빼고 볼까요, 아니면 SK텔레콤 업무만 볼까요?"
+  },
+  {
+   "id": "n15",
+   "q": "우리 팀 KT 업무 중에 완료 안 된 것",
+   "accept": [
+    "work"
+   ],
+   "tool": "work",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "wrong",
+   "verified": false,
+   "ms": 718,
+   "status": 200,
+   "plan": {
+    "companies": [],
+    "excludeCompanies": [],
+    "keyword": "KT",
+    "excludeKeywords": [],
+    "person": null,
+    "status": "done",
+    "overdue": false,
+    "period": null
+   },
+   "answer": "솔루션개발 2팀의 ‘KT’ 관련 완료 업무는 16건입니다."
+  },
+  {
+   "id": "n16",
+   "q": "SK텔레콤이랑 KT 빼고 우리 팀 진행 업무",
+   "accept": [
+    "work"
+   ],
+   "tool": "work",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "wrong",
+   "verified": true,
+   "ms": 293,
+   "status": 200,
+   "plan": {
+    "companies": [],
+    "excludeCompanies": [
+     "SK텔레콤",
+     "KT"
+    ],
+    "keyword": null,
+    "excludeKeywords": [],
+    "person": null,
+    "status": {
+     "include": [
+      "done",
+      "waiting"
+     ]
+    },
+    "overdue": false,
+    "period": null
+   },
+   "answer": "솔루션개발 2팀의 업무 중 SK텔레콤과 KT를 제외하면 32건이 남습니다. 대기 1건, 완료 31건입니다."
+  },
+  {
+   "id": "n17",
+   "q": "우리 팀 업무에서 포스코DX 제외한 나머지 몇 건이야?",
+   "accept": [
+    "work"
+   ],
+   "tool": "work",
+   "asked": true,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "honest",
+   "verified": false,
+   "ms": 2780,
+   "status": 200,
+   "plan": {
+    "companies": [],
+    "excludeCompanies": [],
+    "keyword": null,
+    "excludeKeywords": [
+     "포스코DX"
+    ],
+    "person": null,
+    "status": null,
+    "overdue": false,
+    "period": null
+   },
+   "answer": "조회할 업무 상태를 선택해 주세요."
+  },
+  {
+   "id": "n18",
+   "q": "김지우 담당 아닌 우리 팀 기한 지난 업무",
+   "accept": [
+    "ask",
+    "decline"
+   ],
+   "tool": "work",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "wrong",
+   "verified": false,
+   "ms": 1234,
+   "status": 200,
+   "plan": {
+    "companies": [],
+    "excludeCompanies": [],
+    "keyword": null,
+    "excludeKeywords": [],
+    "person": "김지우",
+    "status": "open",
+    "overdue": true,
+    "period": null
+   },
+   "answer": "솔루션개발 2팀 김지우님의 기한이 지난 업무는 5건입니다. 진행 중 4건, 대기 1건입니다."
+  },
+  {
+   "id": "n19",
+   "q": "우리 팀 진행 중 업무 중에 KT는 필요 없어",
+   "accept": [
+    "work"
+   ],
+   "tool": "work",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": true,
+   "ms": 291,
+   "status": 200,
+   "plan": {
+    "companies": [],
+    "excludeCompanies": [
+     "KT"
+    ],
+    "keyword": null,
+    "excludeKeywords": [],
+    "person": null,
+    "status": "progress",
+    "overdue": false,
+    "period": null
+   },
+   "answer": "솔루션개발 2팀의 진행 중인 업무 중 KT를 제외하면 12건이 남습니다."
+  },
+  {
+   "id": "n20",
+   "q": "우리 팀 업무 중 기능 검증 말고 나머지",
+   "accept": [
+    "work",
+    "ask"
+   ],
+   "tool": null,
+   "asked": true,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": false,
+   "ms": 2793,
+   "status": 200,
+   "plan": null,
+   "answer": "‘기능’은(는) 어떤 업무나 업체를 뜻하나요?"
+  }
+ ]
+}

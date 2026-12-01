@@ -1,5 +1,5 @@
 import { calendarMonth, choice, seoulToday, shiftDay, text, validate } from '../lib/validation.mjs'
-import { dueWords, expressionSlots, meaninglessWord, negatedStatus, relativeDate, statusSlot, stripExpressions, stripWorkStatePhrases, stripWorkStatusSets } from './assistant-slots.mjs'
+import { dueWords, expressionSlots, meaninglessWord, negatedStatus, relativeDate, statusSlot, stripExpressions, stripWorkStatePhrases, stripWorkStatusSets, deadlineNotPassed, explicitOpenState } from './assistant-slots.mjs'
 import { QueryPlanError, validateWorkStatus, workStatusMembers } from './assistant-query-plan.mjs'
 
 const periods = {
@@ -13,7 +13,7 @@ export const workStatusLabel = status => typeof status === 'object'
   ? workStatusMembers(status).map(state => statuses[state]).join('·') : statuses[status]
 export const dateFields = { due: '마감일', start: '시작일', overlap: '업무 기간', completed: '완료일' }
 // overdue: 기한 초과 조건(마감일 < 오늘, 미완료). 업무 상태(status)와 독립적으로 함께 적용한다.
-export const defaultScope = { name: null, team: null, keyword: null, exclude: null, period: null, status: 'open', dateField: 'overlap', overdue: false, companies: null, personal: null }
+export const defaultScope = { name: null, team: null, keyword: null, exclude: null, period: null, status: 'open', dateField: 'overlap', overdue: false, notOverdue: false, companies: null, personal: null, referents: null }
 // 기록 종류: '개인 업무·일정·캘린더'는 등록한 본인만 보는 개인 기록만 조회한다(personal: 'only').
 export const personalRecordPattern = /개인\s*(?:업무|일정|캘린더|할\s*일)/u
 // 포함 연산(ADD): "완료된 것도 포함해서", "대기도 같이" — 이전 조건에 더한다(좁히지 않는다).
@@ -118,6 +118,8 @@ export function validateWorkContext(value) {
     name: text(value.name, 'context', 80),
     team: text(value.team, 'context', 60),
     overdue: value.overdue === true,
+    ...(value.notOverdue === true && value.overdue !== true && { notOverdue: true }),
+    ...(Array.isArray(value.referents) && value.referents.length && { referents: value.referents.slice(0, 5).map(name => text(name, 'context', 80, true)) }),
     keyword: text(value.keyword, 'context', 40),
     exclude: text(value.exclude, 'context', 40),
     period,
@@ -206,7 +208,7 @@ export function extractConditions(question, { viewerName = null, today = seoulTo
     .filter(word => word && !particleOnly.test(word) && !shortFiller.test(word) && !longFiller.test(word) && !workItemNoun.test(word))
     // 서술어 활용형·부사처럼 대상을 가리키지 않는 말은 검색어 후보에서 뺀다(무시한 말은 ignored로 남긴다).
     .filter(word => meaninglessWord(word) ? (ignored.push(word), false) : true)
-  return { team, person, self, period, upTo, exclude, words, expression, ignored, personal: personalRecordPattern.test(question) ? 'only' : null, inclusive: inclusionCue.test(question),
+  return { team, person, self, period, upTo, exclude, words, expression, ignored, notOverdue: deadlineNotPassed.test(normalizeQuestion(question)), openState: explicitOpenState(normalizeQuestion(question)), personal: personalRecordPattern.test(question) ? 'only' : null, inclusive: inclusionCue.test(question),
     statedStatus: statusSlot(normalizeQuestion(question)) ?? null }
 }
 

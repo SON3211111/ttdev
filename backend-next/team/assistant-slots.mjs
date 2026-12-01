@@ -30,12 +30,23 @@ export function workStatusSet(text) {
 
 export const stripWorkStatusSets = text => text.replace(stateSets, ' ')
 const notStarted = /(?:시작|착수)\s*(?:하지\s*(?:않은|않는|못한)|도?\s*(?:안|못)\s*한)|손(?:도|을)?\s*(?:못\s*댄|대지\s*않은)/gu
-export const unfinishedWorkState = /(?:(?:완료|처리|마무리)\s*(?:하지|되지)|(?:끝나|끝내|마치)지)\s*(?:않은|않는|못한)|(?:완료|처리|마무리)(?:를|도)?\s*(?:못|안)\s*한/gu
+export const unfinishedWorkState = /(?:(?:완료|처리|마무리)\s*(?:하지|되지)|(?:끝나|끝내|마치)지)\s*(?:않은|않는|못한)|(?:완료|처리|마무리)(?:를|도|가|는)?\s*(?:못|안)\s*(?:한|된|됐)/gu
 const completed = String.raw`(?:완료(?:된|한)?|끝낸|끝난|마친|처리한|마무리한)`
 const pending = String.raw`(?:미\s*완료(?:된)?|(?:아직\s*)?(?:(?:안|못)\s*(?:끝난|끝낸|마친)|남은|끝내야\s*할)|${unfinishedWorkState.source})`
 const stateConjunction = String.raw`\s*(?:업무|작업|일|건|것)(?:들)?\s*(?:뿐만\s*아니라|하고|이랑|랑|과|와|및|,\s*(?:그리고\s*)?)\s*`
 const combinedWorkStates = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:${completed}${stateConjunction}${pending}|${pending}${stateConjunction}${completed})(?:\s*(?:업무|작업|일|건|것)(?:들)?(?:도|까지|을|를)?)`, 'gu')
 export const stripWorkStatePhrases = text => text.replace(combinedWorkStates, ' ').replace(anyWorkState, ' ').replace(standaloneIndependence, ' ').replace(notStarted, ' ').replace(unfinishedWorkState, ' ')
+// 기한 부정(“마감이 지나지 않은”, “기한 남은”, “기한 내”, “기한 초과 아닌”): 기한 초과의 반대 조건(마감일 ≥ 오늘, 미완료).
+const deadlineWord = String.raw`(?:기한|마감일?|납기|만기)`
+export const deadlineNotPassed = new RegExp(String.raw`${deadlineWord}\s*(?:이|가|을|은|는|도)?\s*(?:아직\s*)?(?:(?:안|못)\s*(?:지난|지나간|넘은|넘긴|넘어간|된|됐|온)|지나지\s*(?:않|안)|넘지\s*(?:않|안)|도래하지\s*(?:않|안)|남[은아았]|여유)|${deadlineWord}\s*(?:내|전|안|이내)(?:에|의|인)?(?=\s|$|[?!.,])|(?:기한\s*초과|지연|연체)\s*(?:가|이|는|은)?\s*(?:아닌|안\s*된|되지\s*않은|말고|빼고|제외)|(?:안|덜)\s*밀린|밀리지\s*않은`, 'u')
+// 질문에 진행 중·대기를 직접 말했는가(모델 추정이 아닌 문장 근거). 기한 조건과 함께 쓰일 때 상태를 좁힐지 판단한다.
+export function explicitOpenState(text) {
+  const value = String(text ?? '')
+  // 진행 중의 근거는 ‘하고 있는 일’을 뜻하는 동사(진행·처리·작업·손대다)다. ‘맡고 있는’(배정)은 상태 근거가 아니다.
+  if (/(?:진행|처리|작업)\s*(?:중|하는|되는|하고\s*있|되고\s*있)|손\s*(?:대고|댄)\s*있|하고\s*있는\s*(?:중|것|거|일|업무)(?!.*맡)/u.test(value)) return 'progress'
+  if (new RegExp(notStarted.source, 'u').test(value) || /대기|시작\s*전|착수\s*전/u.test(value)) return 'waiting'
+  return null
+}
 export const impliedOverdue = /(?:끝냈|마쳤|완료했|처리했|마무리했)어야\s*(?:했|하)(?:는|았|었)?는데[^.!?]{0,30}(?:아직(?:도)?|여전히)\s*(?:남아|미완료|(?:안|못)\s*끝)/u
 
 const statusPatterns = [

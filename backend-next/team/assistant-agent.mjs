@@ -1,3 +1,4 @@
+import { polarityCheck, repairPolarity } from './assistant-polarity.mjs'
 import { dueWords, expressionSlots, statusSlot } from './assistant-slots.mjs'
 import { extractConditions, workPeriod } from './assistant-work-query.mjs'
 import { workStatusMembers } from './assistant-query-plan.mjs'
@@ -45,10 +46,12 @@ const key = value => String(value ?? '').normalize('NFKC').replace(/\s/gu, '').t
 const josa = /(?:을|를|은|는|이|가|와|과|랑|이랑|하고|도|만|의|에|로|으로|까지|부터|및)$/u
 export const stripJosa = word => String(word ?? '').replace(josa, '')
 
-// ── 1) 제외 절: "<대상>(을/는) 제외하고·빼고·말고·제외하면" ──
+// ── 1) 제외(부정) 절: "<대상>(을/는) 제외하고·빼고·말고·제외하면·아닌·외에" ──
+// 모든 조건 종류(업체·검색어·담당자·상태·기간·기한)에 같은 연산자를 쓴다. 극성 검사는 assistant-polarity.mjs.
 // 대상 구는 앞쪽의 가장 가까운 절 경계(“중”, “에서”, 쉼표, 문장 시작) 뒤부터 연산자 앞까지다.
-const exclusionOperator = /\s*(?:은|는|을|를|이|가|도)?\s*(?:제외(?:하고|하면|한|해서|해|하여|시키고)?|빼고|빼면|빼서|빼줘|빼|말고|필요\s*없(?:어(?:요)?|습니다|는|고))(?=$|[\s?!.,]|하고|하면|한)/gu
-const clauseBoundary = /(?:\s중(?:에서|에)?\s|가운데\s|에서\s|,\s*|\.\s*|\s그리고\s|(?:싶은데|싶지만|싶고|하되)\s+)/gu
+const exclusionOperator = /\s*(?:은|는|을|를|이|가|도)?\s*(?:제외(?:하고|하면|한|해서|해|하여|시키고)?|빼고|빼면|빼서|빼줘|빼|말고|필요\s*없(?:어(?:요)?|습니다|는|고)|아닌|아니고|아니라|외(?:에|의)?(?!도)|이외(?:의|에)?)(?=$|[\s?!.,]|하고|하면|한)/gu
+// 조회 동사 + 연결 어미(“만 보되”, “조회하면서”, “만 보고”)도 절 경계다: 그 앞은 포함 대상, 뒤가 제외 대상이다.
+const clauseBoundary = /(?:\s중(?:에서|에)?\s|가운데\s|에서\s|,\s*|\.\s*|\s그리고\s|(?:싶은데|싶지만|싶고|하되)\s+|(?:보|찾|조회하|확인하)(?:되|면서|며)\s+|만\s*(?:보|찾|조회하|확인하)고\s+)/gu
 export function exclusionClauses(question) {
   const text = String(question ?? '')
   const clauses = []
@@ -297,6 +300,7 @@ export function analyzeRequest(question, { companies = [], today, viewerName, pr
   const meeting = cues.meeting.test(rest)
   const approval = meeting || /결재|승인/u.test(rest) ? cues.approved.test(rest) ? 'APPROVED' : cues.draft.test(rest) ? 'DRAFT' : cues.pending.test(rest) ? 'PENDING' : null : null
   return {
+    question: text,
     excluded,
     excludedCompanies: [...new Set(excluded.flatMap(item => item.companies))],
     includedCompanies,
@@ -377,6 +381,14 @@ export function verifyCandidate(request, candidate) {
     if (scopeWords.length) {
       issues.push({ code: 'SCOPE_AS_KEYWORD', detail: `범위 제외 표현의 ‘${scopeWords.join('’, ‘')}’가 제목 검색어 제외로 들어갔습니다.` })
       f = { ...f, excludeKeywords: f.excludeKeywords.filter(word => !scopeWords.includes(word)) }
+    }
+    // 공통 극성 검사: 부정 절 안의 말이 검색어·상태·기한 초과의 긍정 조건으로 들어갔으면 반대로 고친다.
+    // 담당자·팀·기간 제외처럼 지원하지 않는 부정은 고치지 않는다(최종 응답에서 확정 답을 막는다).
+    const polarity = polarityCheck(request.question ?? '', f)
+    const fixable = polarity.conflicts.filter(c => c.repairable && c.type !== 'company')
+    if (fixable.length && !polarity.conflicts.some(c => !c.repairable)) {
+      issues.push({ code: 'POLARITY', detail: fixable.map(c => `빼 달라고 한 ‘${c.phrase}’가 포함 조건으로 들어갔습니다.`).join(' ') })
+      f = repairPolarity(f, fixable)
     }
     // 기한 초과는 미완료를 뜻한다. 완료 상태가 함께 들어간 계획은 모순이다.
     const states = typeof f.status === 'string' ? [f.status] : f.status?.include ?? []
@@ -471,7 +483,8 @@ function planSubject(plan, scopeName) {
   const f = plan.filters
   const status = typeof f.status === 'string' ? f.status : null
   const when = periodText(f.period)
-  const base = f.overdue && status !== 'done' ? `기한이 지난${['progress', 'waiting'].includes(status) ? ' ' + statusPhrase[status] : ''}` : status === 'all' && when ? '' : statusPhrase[status] ?? ''
+  const base = f.overdue && status !== 'done' ? `기한이 지난${['progress', 'waiting'].includes(status) ? ' ' + statusPhrase[status] : ''}`
+    : f.notOverdue && status !== 'done' ? `마감이 지나지 않은 ${statusPhrase[status] ?? '미완료'}` : status === 'all' && when ? '' : statusPhrase[status] ?? ''
   const statusText = [when, base].filter(Boolean).join(' ')
   const owner = f.person ? `${String(f.person).replace(/\s+\([^)]*\)$/u, '')}님의 ` : ''
   const scope = scopeName ? `${scopeName}${owner ? ' ' : '의 '}` : ''

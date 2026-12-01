@@ -83,7 +83,7 @@ const particleTail = /(?:이라고|라고|이에요|예요|입니다|이야|이�
 export const stripParticles = word => { let w = word.trim(); for (let i = 0; i < 2 && w.length > 1; i++) { const n = w.replace(particleTail, ''); if (n === w || n.length < 1) break; w = n } return w }
 const nonContent = /^(?:얼마|몇|뭐|무엇|무슨|어디|언제|누구|어떻게|어떤|왜|뜻|말|거|것|건|게|좀|정말|진짜|너무|그냥|가운데|중|사이|정도|전부|다|모두|각각|혹시|제발|오늘|요즘|지금|정신|아니|아냐|그거|이거|저거|조건|기준|필터)$/u
 // 용언 = 어간 + 어미(어미가 실제로 붙은 경우만). "정보", "견적서" 같은 명사는 걸리지 않는다.
-const verbal = /(?:하|되|있|없|싶|보|주|알|찾|말하|끝내|끝냈|끝났|끝나|넘|넘긴|남|남았|많|바쁘|힘들|도와|해|했|할|한|된|될|돼|됐|겠)(?:어|어요|아|지|지만|고|게|면|네|니|냐|나|죠|는|은|다|요|던|를|어서|으면|는데|은데|래|줄래|줘|주세요|ㄹ래|는지|을까|ㄹ까|아줘|어줘|아봐|어봐|아주세요|어주세요)$|^(?:하는|되는|있는|없는|싶은|한|된|할|될)$/u
+const verbal = /(?:하|되|있|없|싶|보|주|알|찾|말하|끝내|끝냈|끝났|끝나|넘|넘긴|남|남았|많|바쁘|힘들|도와|해|했|할|한|된|될|돼|됐|겠)(?:어|어요|아|지|지만|고|게|면|네|니|냐|나|죠|는|은|다|요|던|를|어서|으면|는데|은데|래|줄래|줘|주세요|ㄹ래|는지|을까|ㄹ까|아줘|어줘|아봐|어봐|아주세요|어주세요)$|^(?:하는|되는|있는|없는|싶은|한|된|할|될)$|^(?:못|안)(?:한|된|하는|되는|할|될|했|됐|하고|하지)$|^않(?:은|는|았|고|아|지|을)$/u
 export function contentWord(word) {
   const raw = word.replace(/[?!.,]/gu, '').trim()
   if (raw.length < 2) return null
@@ -139,7 +139,11 @@ export function workFiltersFromFrame(frame, conditions, viewerName) {
   if (conditions.personal || frame.personal === 1) f.personal = 'only'
   if (conditions.period) f.period = conditions.period
   // 기한 초과는 상태와 독립 조건: "마감 지난 대기" = 대기 + 기한 초과. 상태를 말하지 않으면 미완료 전체 + 기한 초과.
-  f.overdue = Boolean(frame.overdue)
+  const notOverdue = conditions.notOverdue && frame.status !== 'done'
+  f.overdue = Boolean(frame.overdue) && !notOverdue
+  // 기한 부정(“마감이 지나지 않은”): 미완료 중 마감일이 오늘 이후(오늘 포함)인 업무.
+  if (notOverdue) { f.notOverdue = true; if (['none', 'all'].includes(frame.status)) frame = { ...frame, status: 'open' } }
+  if ((f.overdue || notOverdue) && conditions.openState === null && ['progress', 'waiting'].includes(frame.status)) frame = { ...frame, status: 'open' }
   f.status = toFilterStatus(frame.overdue ? (frame.status === 'none' || frame.status === 'done' || frame.status === 'all' ? 'open' : frame.status) : effectiveStatus(frame.status, frame.intent, 0))
   f.dateField = frame.date_field === 'due' ? 'due' : frame.date_field === 'start' ? 'start' : 'overlap'
   // "X까지"는 기한 상한이다(완료 조회는 완료일 기준을 유지).
@@ -186,8 +190,12 @@ export function mergeFollowup(previous, frame, conditions, viewerName, removals 
   if (conditions.exclude) f.exclude = conditions.exclude
   const statusSpoken = !(conditions.exclude && !conditions.statedStatus)
   // ADD: 기한 초과는 기존 상태를 덮지 않고 더한다. SET: 상태는 이전 집합과 교집합(“그중 대기만”).
-  if (frame.overdue) f.overdue = true
-  if (statusSpoken && frame.status !== 'none' && !(frame.overdue && ['done', 'all'].includes(frame.status))) {
+  // 기한 초과와 기한 미도래는 동시에 참일 수 없다. 새로 말한 쪽이 이전 조건을 대신한다.
+  if (conditions.notOverdue && frame.status !== 'done') { f.notOverdue = true; f.overdue = false }
+  else if (frame.overdue) { f.overdue = true; f.notOverdue = false }
+  // 기한 조건과 함께 온 진행 중·대기가 문장에 없고 모델 추정뿐이면 이전 상태를 좁히지 않는다.
+  const guessedState = (frame.overdue || conditions.notOverdue) && conditions.openState === null && ['progress', 'waiting'].includes(frame.status)
+  if (!guessedState && statusSpoken && frame.status !== 'none' && !(frame.overdue && ['done', 'all'].includes(frame.status))) {
     // "완료한 건 빼줘": 이전 상태 집합에서 제외(모델은 결과 집합 open을 내므로 이전 집합과 교집합)
     const prev = typeof f.status === 'object' ? f.status.include : statusSets[f.status] ?? statusSets.all
     const next = statusSets[frame.status]

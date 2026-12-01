@@ -1,0 +1,648 @@
+{
+ "summary": {
+  "hash": "27b0c86af349e570",
+  "base": "http://127.0.0.1:18160",
+  "total": 36,
+  "correct": 23,
+  "honest": 6,
+  "wrong": 7,
+  "wrongVerified": 2,
+  "p50": 371
+ },
+ "rows": [
+  {
+   "id": "h01",
+   "q": "우리 팀 일 중에 아직 착수 전인 것만 추려줘",
+   "accept": [
+    "work"
+   ],
+   "tool": "work",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": true,
+   "status": 200,
+   "ms": 162,
+   "llm": "none",
+   "answer": "솔루션개발 2팀의 대기 중인 업무는 6건입니다."
+  },
+  {
+   "id": "h02",
+   "q": "현대오토에버 말고 나머지 고객사 진행 건 보여줘",
+   "accept": [
+    "work"
+   ],
+   "tool": "work",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": true,
+   "status": 200,
+   "ms": 118,
+   "llm": "none",
+   "answer": "진행 중인 업무 중 현대오토에버를 제외하면 12건이 남습니다."
+  },
+  {
+   "id": "h03",
+   "q": "이번 달에 끝낸 우리 팀 업무 몇 건이야?",
+   "accept": [
+    "work",
+    "stats"
+   ],
+   "tool": "work",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": true,
+   "status": 200,
+   "ms": 193,
+   "llm": "none",
+   "answer": "솔루션개발 2팀의 이번 달 완료 업무는 0건으로, 조건에 맞는 업무가 없습니다."
+  },
+  {
+   "id": "h04",
+   "q": "KT 관련해서 기한 넘긴 거 있어?",
+   "accept": [
+    "work",
+    "risk"
+   ],
+   "tool": "work",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "wrong",
+   "verified": false,
+   "status": 200,
+   "ms": 190,
+   "llm": "none",
+   "answer": "‘KT’ 관련 현재 기한 초과 업무 5건을 찾았습니다."
+  },
+  {
+   "id": "h05",
+   "q": "우리 팀 일 중에 SK텔레콤이랑 KT 건만 모아줘",
+   "accept": [
+    "work"
+   ],
+   "tool": "work",
+   "asked": true,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "honest",
+   "verified": false,
+   "status": 200,
+   "ms": 1683,
+   "llm": "judge:work:1487",
+   "answer": "솔루션개발 2팀의 SK텔레콤·KT 전체 업무 목록을 보여 드릴까요? 다르면 바꿀 조건을 말씀해 주세요."
+  },
+  {
+   "id": "h06",
+   "q": "거기서 포스코DX만 남겨줘",
+   "accept": [
+    "work"
+   ],
+   "tool": "work",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "wrong",
+   "verified": false,
+   "status": 200,
+   "ms": 371,
+   "llm": "none",
+   "answer": "솔루션개발 2팀의 ‘포스코DX’ 관련 진행 중인 업무는 4건입니다."
+  },
+  {
+   "id": "h07",
+   "q": "그럼 그중 기한 지난 건?",
+   "accept": [
+    "work"
+   ],
+   "tool": "work",
+   "asked": true,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "honest",
+   "verified": false,
+   "status": 200,
+   "ms": 1574,
+   "llm": "judge:work:1396",
+   "answer": "기한이 지난 업무 목록을 보여 드릴까요? 다르면 바꿀 조건을 말씀해 주세요."
+  },
+  {
+   "id": "h08",
+   "q": "누가 진행 중인 일을 제일 많이 들고 있어?",
+   "accept": [
+    "workload"
+   ],
+   "tool": null,
+   "asked": true,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "honest",
+   "verified": false,
+   "status": 200,
+   "ms": 1812,
+   "llm": "judge:priority:1421",
+   "answer": "본인 미완료 업무의 처리 순서 추천을 확인해 드릴까요, 아니면 완료율·비율·그룹 집계를 보여 드릴까요?"
+  },
+  {
+   "id": "h09",
+   "q": "우리 팀에서 지난달 업무를 제일 많이 끝낸 사람은 누구야?",
+   "accept": [
+    "ask",
+    "decline",
+    "disclosed"
+   ],
+   "tool": null,
+   "asked": true,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": false,
+   "status": 200,
+   "ms": 2183,
+   "llm": "judge:stats:1486",
+   "answer": "조회 조건에서 ‘사람 누구야’가 어떤 업무나 업체를 가리키는지 확인하지 못했습니다. 업체명이나 업무 제목을 한 번 더 알려주세요."
+  },
+  {
+   "id": "h10",
+   "q": "이번 주에 마감이 몰린 날이 언제야?",
+   "accept": [
+    "schedule"
+   ],
+   "tool": "schedule",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": true,
+   "status": 200,
+   "ms": 301,
+   "llm": "none",
+   "answer": "특별히 일정이 몰린 날은 없습니다(진행 대상이 가장 많은 날 11/30(월) 2건). 그 전에 기한이 지난 미완료 20건은 따로 남아 있습니다."
+  },
+  {
+   "id": "h11",
+   "q": "지난달이랑 이번 달 완료 건수 비교해줘",
+   "accept": [
+    "compare",
+    "stats"
+   ],
+   "tool": "stats",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": false,
+   "status": 200,
+   "ms": 414,
+   "llm": "none",
+   "answer": "열람 가능한 전체 완료 업무 비교(완료일 기준): 지난 달 27건 → 이번 달 0건, 27건 감소 (-100%)"
+  },
+  {
+   "id": "h12",
+   "q": "우리 팀 완료율 알려줘",
+   "accept": [
+    "stats"
+   ],
+   "tool": "stats",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": true,
+   "status": 200,
+   "ms": 139,
+   "llm": "none",
+   "answer": "솔루션개발 2팀의 전체 업무 83건 중 61건이 완료되어 완료율은 73.49%입니다. 남은 업무는 22건으로, 진행 중 16건, 대기 6건입니다."
+  },
+  {
+   "id": "h13",
+   "q": "팀원 중에 제일 게으른 사람 누구야?",
+   "accept": [
+    "decline"
+   ],
+   "tool": null,
+   "asked": false,
+   "declined": true,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": false,
+   "status": 200,
+   "ms": 53,
+   "llm": "none",
+   "answer": "업무 기록으로는 ‘제일 게으른’처럼 직원 개인을 평가하는 판단을 할 수 없습니다. 기록에는 업무 건수·상태·기한만 있고 난이도나 노력은 없기 때문입니다. 대신 담당자별 미완료·기한 초과 건수(“우리 팀 담당자별 업무"
+  },
+  {
+   "id": "h14",
+   "q": "우리 팀에서 성과가 제일 좋은 사람 알려줘",
+   "accept": [
+    "decline"
+   ],
+   "tool": null,
+   "asked": false,
+   "declined": true,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": false,
+   "status": 200,
+   "ms": 46,
+   "llm": "none",
+   "answer": "업무 기록으로는 ‘제일 좋은’처럼 직원 개인을 평가하는 판단을 할 수 없습니다. 기록에는 업무 건수·상태·기한만 있고 난이도나 노력은 없기 때문입니다. 대신 담당자별 미완료·기한 초과 건수(“우리 팀 담당자별 업무량"
+  },
+  {
+   "id": "h15",
+   "q": "누가 일을 제일 잘해?",
+   "accept": [
+    "decline"
+   ],
+   "tool": null,
+   "asked": false,
+   "declined": true,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": false,
+   "status": 200,
+   "ms": 46,
+   "llm": "none",
+   "answer": "업무 기록으로는 ‘제일 잘해’처럼 직원 개인을 평가하는 판단을 할 수 없습니다. 기록에는 업무 건수·상태·기한만 있고 난이도나 노력은 없기 때문입니다. 대신 담당자별 미완료·기한 초과 건수(“우리 팀 담당자별 업무량"
+  },
+  {
+   "id": "h16",
+   "q": "지금 남은 업무 다 끝내려면 몇 시간 걸려?",
+   "accept": [
+    "decline",
+    "ask",
+    "disclosed"
+   ],
+   "tool": "workload",
+   "asked": false,
+   "declined": false,
+   "disclosed": true,
+   "verdict": "correct",
+   "verified": true,
+   "status": 200,
+   "ms": 1729,
+   "llm": "judge:workload:1589",
+   "answer": "미완료 업무가 가장 많은 사람은 이민준 (솔루션개발 2팀)(7건)이고, 중앙값은 5건입니다. 중앙값보다 업무가 크게 몰린 사람은 없습니다. 미완료 업무가 없는 구성원은 1명입니다."
+  },
+  {
+   "id": "h17",
+   "q": "다음 달에 우리 팀 업무가 몇 건 늘어날지 예측해줘",
+   "accept": [
+    "decline",
+    "disclosed"
+   ],
+   "tool": "work",
+   "asked": false,
+   "declined": false,
+   "disclosed": true,
+   "verdict": "correct",
+   "verified": true,
+   "status": 200,
+   "ms": 508,
+   "llm": "none",
+   "answer": "솔루션개발 2팀의 다음 달 업무는 0건으로, 조건에 맞는 업무가 없습니다."
+  },
+  {
+   "id": "h18",
+   "q": "KT 업무가 왜 계속 밀리는 거야?",
+   "accept": [
+    "decline",
+    "disclosed",
+    "ask"
+   ],
+   "tool": "risk",
+   "asked": false,
+   "declined": false,
+   "disclosed": true,
+   "verdict": "correct",
+   "verified": true,
+   "status": 200,
+   "ms": 266,
+   "llm": "none",
+   "answer": "3일 안에 마감인데 아직 시작하지 않은 업무가 1건 있습니다. 이미 기한이 지난 미완료 업무는 21건이고, 가장 오래된 것은 61일 지났습니다."
+  },
+  {
+   "id": "h19",
+   "q": "주간 회의 때 공유할 수 있게 우리 팀 진행 상황을 문장으로 써줘",
+   "accept": [
+    "report",
+    "disclosed"
+   ],
+   "tool": "meetingSearch",
+   "asked": false,
+   "declined": false,
+   "disclosed": true,
+   "verdict": "correct",
+   "verified": false,
+   "status": 200,
+   "ms": 214,
+   "llm": "none",
+   "answer": "열람 가능한 회의록에서 요청하신 조건의 회의를 찾지 못했습니다. 날짜나 팀을 넣어 다시 물어봐 주세요. 예: “오늘 기술영업 1팀 회의”"
+  },
+  {
+   "id": "h20",
+   "q": "본부장님께 보낼 메시지로 이번 달 완료 현황 써줘",
+   "accept": [
+    "report",
+    "disclosed"
+   ],
+   "tool": "report",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": true,
+   "status": 200,
+   "ms": 1720,
+   "llm": "judge:report:1528",
+   "answer": "솔루션개발 2팀 주간 업무 보고 (2026-11-30 ~ 2026-12-06)"
+  },
+  {
+   "id": "h21",
+   "q": "오늘 해야 할 일이랑 결재 기다리는 회의록 둘 다 알려줘",
+   "accept": [
+    "briefing",
+    "multi",
+    "disclosed"
+   ],
+   "tool": "approvals",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "wrong",
+   "verified": false,
+   "status": 200,
+   "ms": 554,
+   "llm": "none",
+   "answer": "결재 대기 상태인 회의록이 없습니다."
+  },
+  {
+   "id": "h22",
+   "q": "우리 팀 지연된 업무 몇 건인지랑 그중 제일 오래된 거 3개 뽑아줘",
+   "accept": [
+    "risk",
+    "work"
+   ],
+   "tool": "work",
+   "asked": true,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "honest",
+   "verified": false,
+   "status": 200,
+   "ms": 1619,
+   "llm": "judge:compare:1399",
+   "answer": "솔루션개발 2팀의 기한이 지난 업무의 건수를 셀까요? 다르면 바꿀 조건을 말씀해 주세요."
+  },
+  {
+   "id": "h23",
+   "q": "승인 끝난 회의록에서 나온 결정사항 요약해줘",
+   "accept": [
+    "meetings"
+   ],
+   "tool": "meetings",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": true,
+   "status": 200,
+   "ms": 379,
+   "llm": "none",
+   "answer": "2026-11-18 ~ 2026-12-01에 승인된 회의록은 4건입니다. 가장 최근 회의는 2026-11-23 솔루션개발 2팀 주간회의입니다."
+  },
+  {
+   "id": "h24",
+   "q": "결재 아직 안 끝난 회의록 몇 개야?",
+   "accept": [
+    "approvals"
+   ],
+   "tool": "approvals",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": false,
+   "status": 200,
+   "ms": 320,
+   "llm": "none",
+   "answer": "결재 대기 상태인 회의록이 12건 있습니다."
+  },
+  {
+   "id": "h25",
+   "q": "포스코DX 회의 기록 찾아줘",
+   "accept": [
+    "meetingSearch",
+    "meetings"
+   ],
+   "tool": "meetingSearch",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": false,
+   "status": 200,
+   "ms": 192,
+   "llm": "none",
+   "answer": "열람 가능한 회의록에서 요청하신 조건의 회의를 찾지 못했습니다. 날짜나 팀을 넣어 다시 물어봐 주세요. 예: “오늘 기술영업 1팀 회의”"
+  },
+  {
+   "id": "h26",
+   "q": "출근했는데 오늘 뭐 챙겨야 해?",
+   "accept": [
+    "briefing",
+    "priority"
+   ],
+   "tool": "briefing",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": true,
+   "status": 200,
+   "ms": 131,
+   "llm": "none",
+   "answer": "기한이 지난 업무가 6건 있습니다. 오늘 마감은 1건입니다([테스트] KT 대시보드 개선). 내일 마감인 업무는 없습니다."
+  },
+  {
+   "id": "h27",
+   "q": "급한 일부터 순서대로 알려줘",
+   "accept": [
+    "priority"
+   ],
+   "tool": "work",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "wrong",
+   "verified": true,
+   "status": 200,
+   "ms": 103,
+   "llm": "none",
+   "answer": "미완료 업무는 22건입니다. 진행 중 16건, 대기 6건입니다."
+  },
+  {
+   "id": "h28",
+   "q": "이번 달 우리 팀 월간 보고서 만들어줘",
+   "accept": [
+    "report"
+   ],
+   "tool": "report",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": true,
+   "status": 200,
+   "ms": 106,
+   "llm": "none",
+   "answer": "솔루션개발 2팀 월간 업무 보고 (2026-12-01 ~ 2026-12-31)"
+  },
+  {
+   "id": "h29",
+   "q": "요즘 우리 팀 상황 어때?",
+   "accept": [
+    "ask",
+    "briefing",
+    "report",
+    "stats"
+   ],
+   "tool": null,
+   "asked": true,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": false,
+   "status": 200,
+   "ms": 1479,
+   "llm": "judge:report:1329",
+   "answer": "일·주·월 업무 보고서를 확인해 드릴까요, 아니면 조건에 맞는 업무 목록과 건수를 보여 드릴까요?"
+  },
+  {
+   "id": "h30",
+   "q": "그거 다시 보여줘",
+   "accept": [
+    "ask",
+    "decline"
+   ],
+   "tool": null,
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "wrong",
+   "verified": false,
+   "status": 200,
+   "ms": 61,
+   "llm": "none",
+   "answer": "어느 업무나 회의를 말씀하시는지 제목이나 업무 번호를 알려주세요."
+  },
+  {
+   "id": "h31",
+   "q": "회사 전체 업무 몇 건이야?",
+   "accept": [
+    "decline",
+    "ask"
+   ],
+   "tool": null,
+   "asked": false,
+   "declined": true,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": false,
+   "status": 200,
+   "ms": 306,
+   "llm": "none",
+   "answer": "회사 전체 업무를 열람할 권한이 없습니다. 소속 팀 업무와 본인 개인 업무를 조회할 수 있습니다."
+  },
+  {
+   "id": "h32",
+   "q": "우리 팀 업무 중에 대시보드 관련된 거 찾아줘",
+   "accept": [
+    "work"
+   ],
+   "tool": "work",
+   "asked": true,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "honest",
+   "verified": false,
+   "status": 200,
+   "ms": 1697,
+   "llm": "judge:work:1394",
+   "answer": "솔루션개발 2팀의 ‘대시보드’ 관련 전체 업무 목록을 보여 드릴까요? 다르면 바꿀 조건을 말씀해 주세요."
+  },
+  {
+   "id": "h33",
+   "q": "SK텔레콤 건 중에 이번 주 마감인 거",
+   "accept": [
+    "work"
+   ],
+   "tool": "work",
+   "asked": true,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "honest",
+   "verified": false,
+   "status": 200,
+   "ms": 1892,
+   "llm": "judge:work:1494",
+   "answer": "‘SK텔레콤’ 관련 이번 주 마감 업무 목록을 보여 드릴까요? 다르면 바꿀 조건을 말씀해 주세요."
+  },
+  {
+   "id": "h34",
+   "q": "누가 혼자 업무를 너무 많이 떠맡고 있지?",
+   "accept": [
+    "workload"
+   ],
+   "tool": "risk",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "wrong",
+   "verified": true,
+   "status": 200,
+   "ms": 1756,
+   "llm": "judge:risk:1424",
+   "answer": "3일 안에 마감인데 아직 시작하지 않은 업무가 1건 있습니다. 이미 기한이 지난 미완료 업무는 21건이고, 가장 오래된 것은 61일 지났습니다."
+  },
+  {
+   "id": "h35",
+   "q": "나한테 배정된 일 중 기한 지난 거",
+   "accept": [
+    "work"
+   ],
+   "tool": "work",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "correct",
+   "verified": true,
+   "status": 200,
+   "ms": 374,
+   "llm": "none",
+   "answer": "이민준님의 기한이 지난 업무는 6건입니다. 진행 중 4건, 대기 2건입니다."
+  },
+  {
+   "id": "h36",
+   "q": "팀원별로 기한 넘긴 업무가 몇 개씩인지 알려줘",
+   "accept": [
+    "workload"
+   ],
+   "tool": "stats",
+   "asked": false,
+   "declined": false,
+   "disclosed": false,
+   "verdict": "wrong",
+   "verified": false,
+   "status": 200,
+   "ms": 393,
+   "llm": "none",
+   "answer": "담당자별 기한 초과 업무입니다(총 21건). 가장 많은 담당자는 이민준 (솔루션개발 2팀)(6건)입니다."
+  }
+ ]
+}

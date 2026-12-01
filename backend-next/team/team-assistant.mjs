@@ -27,7 +27,8 @@ import { accessDecision, mentionsPersonalRecord, personalWorkOwner } from './ass
 import { logTrace, mask, newTraceId, recordFeedback, traceChain } from './assistant-nlu-log.mjs'
 import { nearestVerified } from './assistant-verified.mjs'
 import { enforceContract } from './assistant-contract.mjs'
-import { applyCoverage, evaluativeAnswer, personRanking } from './assistant-coverage.mjs'
+import { applyCoverage, asksAssignee, evaluativeAnswer, personRanking } from './assistant-coverage.mjs'
+import { polarityGuard } from './assistant-polarity.mjs'
 import { AGENT_LIMITS, agentTools, analyzeRequest, cueTools, decideToolJudgment, exclusionClauses, mentionedCompanies, nluToolCandidates, onboardingQuestion, planQuestion, recordReviewChoices, recordReviewIntent, statusOnlyReply, summaryFacts, resolvePendingReply, stripJosa, subjectJosa, unsupportedWorkInference, validateAgentState, verifyCandidate, verifyWorkRequests, withoutExclusions, workLead } from './assistant-agent.mjs'
 
 // 업무 Plan 경로(PHASE 1). ASSISTANT_WORK_PLAN_V1=false로 기존 workQuestion 경로로 되돌린다.
@@ -329,6 +330,7 @@ function workFilter(user, filters, today, { ignoreStatus = false, dateFieldOverr
     : null
   // 기한 초과는 상태와 독립 조건이다(예: 대기 + 기한 초과).
   const stateClause = (workStates ? 'v.workStatus IN (SELECT value FROM OPENJSON(@workStates))' : statusSql[status]) + (filters.overdue && status !== 'overdue' ? " AND v.workStatus<>'DONE' AND v.[date]<@today" : '')
+    + (filters.notOverdue && !filters.overdue && status !== 'overdue' ? " AND v.workStatus<>'DONE' AND v.[date]>=@today" : '')
   const [from, to] = range ?? []
   const column = { due: 'v.[date]', start: 'v.starts', completed: 'v.completed' }[dateField]
   const dateSql = dateField === 'overlap'
@@ -365,7 +367,7 @@ function workFilter(user, filters, today, { ignoreStatus = false, dateFieldOverr
   const dates = from && to ? from === to ? from : `${from} ~ ${to}` : from ? `${from}부터` : `${to}까지`
   const rangeLabel = range && `${periodLabel(period)} ${dateFields[dateField]} (${dates})`
   const criteria = [name, teamName, filters.personal === 'only' && '개인 업무', filters.companies?.join(' 또는 '), filters.excludeCompanies?.length && `업체 ‘${filters.excludeCompanies.join(', ')}’ 제외`, keyword && `‘${keyword}’ 포함`, exclude && `‘${exclude}’ 제외`, rangeLabel,
-    !ignoreStatus && workStatusLabel(status), !ignoreStatus && filters.overdue && status !== 'overdue' && '기한 초과'].filter(Boolean)
+    !ignoreStatus && workStatusLabel(status), !ignoreStatus && filters.overdue && status !== 'overdue' && '기한 초과', !ignoreStatus && filters.notOverdue && !filters.overdue && '마감일 오늘 이후(기한 미도래)'].filter(Boolean)
   return { sql, params, range, criteria, period, dateField }
 }
 
@@ -448,9 +450,12 @@ async function assignedWork(db, user, filters, { urgent = false, assignees = fal
   const { sql, params, range, criteria: rawCriteria, period, dateField } = workFilter(user, filters, today, { entities, periodBounds })
   const teamName = entities.team?.name ?? await teamLabel(db, user, filters.team)
   const criteria = rawCriteria.map(item => item === filters.team ? teamName : item)
-  const rows = await query(db, `SELECT v.route,v.title,v.context,v.[date],v.excerpt${assignees ? ',v.assigneeName' : ''}
+  const rows = await query(db, `SELECT v.route,v.title,v.context,v.[date],v.excerpt,v.assigneeName
     FROM ${assistantSourceRows} v WHERE ${sql} ORDER BY v.[date],v.workId`, params)
-  const sources = assignees ? rows.map(({ assigneeName, ...source }) => source) : rows
+  const sources = rows.map(({ assigneeName, ...source }) => source)
+  // 답에 나온 담당자: 다음 질문의 “그 담당자/그 사람”을 이 목록에서만 해석한다(추측하지 않는다).
+  const shownPeople = [...new Set(rows.map(row => row.assigneeName).filter(Boolean))]
+  if (shownPeople.length && shownPeople.length <= 5) filters = { ...filters, referents: shownPeople }
   const validSources = sources.filter(source => workEvidenceMatches(source, status, range, dateField, today))
   const uniqueSources = [...new Map(validSources.map(source => [source.route, source])).values()]
   if (uniqueSources.length !== rows.length) return inconsistentSql('assignment', criteria, uniqueSources)
@@ -468,7 +473,7 @@ async function assignedWork(db, user, filters, { urgent = false, assignees = fal
   const resolvedName = entities.person?.name ?? name
   // 첫 줄은 실제 실행 조건(업체 목록·개인 기록·기한 초과 포함)을 그대로 밝힌다.
   const subject = filters.companies?.length ? `‘${filters.companies.join('·')}’ 관련 ` : keyword ? `‘${keyword}’ 관련 ` : ''
-  const stateText = status === 'overdue' && !range ? '현재 기한 초과' : `${filters.overdue && status !== 'overdue' ? '기한 초과 ' : ''}${workStatusLabel(status)}`
+  const stateText = status === 'overdue' && !range ? '현재 기한 초과' : `${filters.overdue && status !== 'overdue' ? '기한 초과 ' : filters.notOverdue ? '마감이 지나지 않은 ' : ''}${workStatusLabel(status)}`
   const head = `${resolvedName ? resolvedName + '님의 ' : ''}${teamName ? teamName + ' ' : ''}${subject}${range ? periodLabel(period) + ' ' : ''}${filters.personal === 'only' ? '개인 ' : ''}${stateText} 업무 ${sources.length}건을 찾았습니다.`
   if (countOnly) return { kind: 'assignment', sources, criteria, context: filters, unavailable: false, answer: head, workList: true }
   if (assignees) {
@@ -1177,6 +1182,7 @@ async function independentWorkCount(db, user, plan, today) {
   }
   if (f.personal === 'only') where.push('w.personal_owner_id=@me')
   if (f.overdue || f.status === 'overdue') where.push("w.status<>'DONE' AND w.due_date<@today")
+  else if (f.notOverdue) where.push("w.status<>'DONE' AND w.due_date>=@today")
   const included = [f.company, ...(f.companies ?? [])].filter(Boolean)
   if (included.length) { where.push("REPLACE(ISNULL(w.company,N''),N' ',N'') IN (SELECT value FROM OPENJSON(@inc))"); params.inc = JSON.stringify(included.map(c => c.replace(/\s/gu, ''))) }
   if (f.excludeCompanies?.length) { where.push("REPLACE(ISNULL(w.company,N''),N' ',N'') NOT IN (SELECT value FROM OPENJSON(@exc))"); params.exc = JSON.stringify(f.excludeCompanies.map(c => c.replace(/\s/gu, ''))) }
@@ -1318,6 +1324,10 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
     turn = judged.kind === 'answer' ? 'answer' : 'new'
   } else if (turn === 'unsure') turn = 'new'
   let forcedTarget = null, forcedTeam = null
+  // 담당자 지시어 확인(“어느 담당자의 업무를 볼까요?”)에 직전 답의 담당자 이름으로 답했으면 그 사람으로 확정한다(검색어로 쓰지 않는다).
+  const bareName = name => name.replace(/\s+\([^)]*\)$/u, '')
+  const chosenReferent = clarification?.field === 'subject' && (context?.referents ?? []).find(name => [name, bareName(name)].includes(question.trim().replace(/(?:님|씨)?(?:요|이요)?[.?!]?$/u, ''))) || null
+  if (chosenReferent) { question = clarification.question; turn = 'resolved'; nlu = await timing.measure('nlu', () => analyzeText(question, { signal: request.signal })) }
   if (turn === 'answer') {
     if (clarification.field === 'team') forcedTeam = extractConditions(stripCorrection(question), { viewerName: user.name, today }).team ?? nlu.spans.find(s => s.label === 'team')?.text ?? null
     if (clarification.field === 'subject') forcedTarget = question.split(/\s+/u).map(contentWord).filter(w => w && !/^(?:업체명?|업체\s*이름|회사|회사명|이름|제목|업무명|고객사|거래처)$/u.test(w)).join(' ').slice(0, 40) || null
@@ -1337,7 +1347,8 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   const scopeFollowup = scopeReference.test(stripCorrection(question)) && !/회의|결재|보고서|인원|명단/u.test(question)
   const scopeChange = override?.scope ?? (pre.self ? 'self'
     : /전사|회사\s*전체|(?:전체|모든)\s*(?:팀|부서)(?!\s*원)/u.test(withoutExclusions(question)) ? 'company' : 'none')
-  const referenceCue = scopeFollowup || /^(?:그\s*중|그중|거기서|이\s*중|그\s*팀|그\s*사람|그\s*업체)/u.test(question.trim())
+  const personReference = /(?:^|\s)(?:그|해당|이|저|위|방금)\s*(?:담당자|사람|분|직원|팀원)(?:님)?(?=$|[\s,.?!]|[이가은는을를의도만께에])/u.test(question)
+  const referenceCue = scopeFollowup || personReference || /^(?:그\s*중|그중|거기서|이\s*중|그\s*팀|그\s*사람|그\s*업체)/u.test(question.trim())
   const shortCondition = compact.length <= 12 && Boolean(pre.team || pre.person || pre.period || nlu.spans.length || h.status.label !== 'none' || h.overdue.label === 1 || h.scope.label !== 'none')
     && !/회의|결재|보고서|인원|구성원|명단|몇\s*명/u.test(question)
   const modelFollowup = h.dialogue.label !== 'new' && h.dialogue.p >= 0.5
@@ -1351,6 +1362,16 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   if (followup && !scopeFollowup && !context && (pre.team || pre.period || nlu.spans.length || h.scope.label !== 'none' || h.status.label !== 'none') && compact.length > 8) followup = false
   // 이어 갈 조건이 없는 짧은 말에서 사용자가 조회 대상을 직접 골랐으면 새 질문으로 실행한다.
   if (followup && !context && override?.domain) followup = false
+  // 사람 지시어는 직전 답에 나온 담당자로만 해석한다.
+  let referencedPerson = null
+  if (followup && personReference && context) {
+    const shown = context.referents ?? []
+    if (chosenReferent) referencedPerson = chosenReferent
+    else if (shown.length === 1) referencedPerson = shown[0]
+    else return { traceId, nlu, frame, decision: 'clarify', result: clarificationReply(rawQuestion, 'subject', shown.length
+      ? `직전 답에 담당자가 ${shown.length}명(${shown.map(name => name.replace(/\s+\([^)]*\)$/u, '')).join(', ')}) 있습니다. 어느 담당자의 업무를 볼까요?`
+      : '직전 답에서 가리키는 담당자를 확인하지 못했습니다. 담당자 이름을 알려주세요.') }
+  }
   if (followup) {
     if (!context) return { traceId, nlu, frame, decision: 'clarify', result: { ...clarificationReply(rawQuestion, 'intent', '어떤 내용을 찾으시나요? 아래에서 고르시거나 조건을 넣어 다시 질문해 주세요.'),
       choices: [...new Set(['work', h.domain.label, ...h.domain.alternatives.map(c => c.label)])].filter(d => ['work', 'meeting', 'report', 'approval'].includes(d)).slice(0, 3)
@@ -1618,6 +1639,7 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   // 결정론 추출이 놓친 팀·담당자는 CRF span으로 보조한다(실제 존재·권한은 prepareWork가 DB로 확인).
   if (forcedTeam) conditions.team = forcedTeam
   if (!conditions.team && !scopeFollowup) conditions.team = nlu.spans.find(s => s.label === 'team')?.text ?? null
+  if (referencedPerson) conditions.person = referencedPerson
   if (!conditions.person && !conditions.self) conditions.person = (await knownPeople(db)).filter(name => normalized.includes(name)).sort((a, b) => b.length - a.length)[0]
     ?? nlu.spans.find(s => s.label === 'person')?.text ?? null
   if (followup) conditions.team = renumberTeam(conditions.team ?? normalized.match(/(?:^|\s)(\d{1,2}\s*팀)(?=\s|[?!.]|$|[은는이가을를만])/u)?.[1] ?? null, context?.team)
@@ -1822,7 +1844,7 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   if (dropped.length) {
     return done(clarificationReply(rawQuestion, 'subject', `‘${dropped[0]}’은(는) 어떤 업무나 업체를 뜻하나요?`), 'clarify', { unexplained: dropped })
   }
-  const result = await timing.measure('sql', () => assignedWork(db, user, filters, { urgent: frame.intent === 'priority', assignees: frame.intent === 'assignee', question: normalized, today, countOnly: countOnlyOf(frame), companyOnly: Boolean(target.source === 'dictionary' && !target.keyword && !freeText), freeText }))
+  const result = await timing.measure('sql', () => assignedWork(db, user, filters, { urgent: frame.intent === 'priority', assignees: frame.intent === 'assignee' || asksAssignee(question), question: normalized, today, countOnly: countOnlyOf(frame), companyOnly: Boolean(target.source === 'dictionary' && !target.keyword && !freeText), freeText }))
   return done(result, result.clarification ? 'clarify' : 'execute', { filters, countOnly: countOnlyOf(frame), plan, sources, agentInfo })
 }
 
@@ -2272,11 +2294,12 @@ async function withCoverage(response, question) {
   if (response.status !== 200 || !question || !(response.headers.get('content-type') ?? '').includes('application/json')) return response
   let payload
   try { payload = await response.clone().json() } catch { return response }
-  const covered = applyCoverage(question, payload)
+  const covered = applyCoverage(question, polarityGuard(question, payload))
   if (covered === payload) return response
   const headers = new Headers(response.headers)
   headers.delete('content-length')
   if (covered.coverage?.status === 'unmet') headers.set('X-Assistant-Coverage', 'unmet')
+  if (covered.polarity) headers.set('X-Assistant-Polarity', covered.polarity.status)
   return new Response(JSON.stringify(covered), { status: response.status, headers })
 }
 

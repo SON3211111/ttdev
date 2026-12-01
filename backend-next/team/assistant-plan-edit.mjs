@@ -96,6 +96,7 @@ export function planView(plan, sources = {}) {
   items.push({ field: 'status', label: '상태', text: f.status == null ? '선택 필요' : statusLabel(f.status), value: typeof f.status === 'string' ? f.status : null,
     options: statusValues.map(value => ({ value, text: describeStatus(value) })) })
   if (f.overdue) items.push({ field: 'overdue', label: '기한', text: '기한 초과만', value: 'true', removable: true })
+  if (f.notOverdue) items.push({ field: 'notOverdue', label: '기한', text: '마감 전(오늘 포함)만', value: 'true' })
   if (f.period) {
     items.push({ field: 'period', label: '기간', text: `${periodLabel(f.period.key ?? '') ?? '지정 기간'} (${f.period.start} ~ ${f.period.end})`, value: f.period.key ?? null, removable: true,
       options: periodKeys.map(value => ({ value, text: periodLabel(value) })) })
