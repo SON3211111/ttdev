@@ -6,6 +6,28 @@ import { teamBriefing } from './team-work.mjs'
 import { workQuestion, workPeriod } from './assistant-work-query.mjs'
 import { lookupAware } from '../testing/db-double.mjs'
 
+test('과거 기간의 지연 원인은 현재 위험 조회로 대체하지 않는다', async () => {
+  const db = { request() { assert.fail('현재 지연 위험을 조회했습니다') } }
+  const response = await assistant(db, new Request('http://localhost/api/team/assistant', {
+    method: 'POST', body: JSON.stringify({ question: '지난주 우리 팀에서 납품처 일정 변경 때문에 납기가 늦어진 업무가 있었나요?' }),
+  }), { id: 3, teamId: 5 })
+  const result = await response.json()
+  assert.equal(result.kind, 'help')
+  assert.match(result.answer, /지난 주|지난주/u)
+  assert.match(result.answer, /원인|사유/u)
+  assert.deepEqual(result.sources, [])
+})
+
+test('이전 범위를 찾을 수 없으면 전체를 조회하지 않고 부서만 확인한다', async () => {
+  const db = { request() { assert.fail('범위가 확정되기 전에 조회했습니다') } }
+  const response = await assistant(db, new Request('http://localhost/api/team/assistant', {
+    method: 'POST', body: JSON.stringify({ question: '같은 범위에서 지난달 대기 업무는 몇 건이야?' }),
+  }), { id: 3, teamId: 5 })
+  const result = await response.json()
+  assert.equal(result.clarification?.field, 'team')
+  assert.deepEqual(result.sources, [])
+})
+
 test('처음 이용하는 직원의 사용법 질문에는 데이터 조회 없이 지원 기능을 안내한다', async () => {
   const db = { request() { assert.fail('조회가 실행되었습니다') } }
   const response = await assistant(db, new Request('http://localhost/api/team/assistant', {

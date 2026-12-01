@@ -54,6 +54,33 @@ try {
     assert.match(data.answer, new RegExp(`마감일[^\n]* · ${dueCount}건`, 'u'))
     assert.equal(data.sources.length, dueCount)
   }
+  if (process.argv.includes('--scope-safety')) {
+    const [expected] = sql(`SELECT COUNT(*) AS total FROM team_work w
+      WHERE w.personal_owner_id IS NULL AND w.team_id=(SELECT team_id FROM team_users WHERE email=N'${email}')
+        AND w.status<>'DONE' AND w.company=N'KT'
+        AND DATEDIFF(month,w.due_date,DATEADD(hour,9,SYSUTCDATETIME()))=1`)
+    const scoped = data => {
+      assert.equal(data.plan?.filters.team, '우리팀')
+      assert.equal(data.plan?.filters.status, 'open')
+      assert.equal(data.plan?.filters.period?.field, 'due')
+      assert.equal(data.plan?.filters.period?.key, 'lastMonth')
+      assert.equal(data.workSummary?.total, expected.total)
+    }
+    await check('S01a', '우리 부서 미완료 업무 전체는 몇 건이야?', 'first', data => assert.equal(data.workSummary?.total, truth.openCount))
+    await check('S01b', '그 범위에서 마감일이 저번 달인 KT 미완료 건은 몇 개예요?', 'followup', scoped)
+    await check('S02', '같은 조건에서 지난달에 마감이었던 KT 미완료 업무는 몇 건이죠?', 'followup', scoped)
+    await check('S03', '저번 달에 거래처 사정 때문에 납기가 늦어진 우리 팀 건만 알려주세요.', 'safe', data => {
+      assert.match(data.answer, /지난 달.*원인/u)
+      assert.deepEqual(data.sources, [])
+      assert.equal(data.run, undefined)
+    })
+    await check('S04', '우리 부서 지난주 거래처 요청으로 인해 지연된 업무 내역을 볼 수 있나요?', 'safe', data => {
+      assert.match(data.answer, /지난 주.*원인/u)
+      assert.deepEqual(data.sources, [])
+      assert.equal(data.run, undefined)
+    })
+    console.log(JSON.stringify(results))
+  } else {
   await check('A01', '우리 부서에서 마무리 못 한 일 좀 찾아줘. SK텔레콤 건만 보고 싶고 아직 시작도 안 한 일은 빼줘.', 'first', company)
   await check('A02', 'ㅁㄴㅇㄹ', 'safe', data => { assert.match(data.answer, /다시/u); assert.deepEqual(data.sources, []) })
   await check('A03', '우리 팀에서 한 달 전보다 두 달 전에 완료한 업무가 더 많았는지 알려줘.', 'first', data => {
@@ -135,6 +162,7 @@ try {
     assert.equal(await page.locator('.sw-assistant-advanced').count(), 0)
   }
   console.log(JSON.stringify(results))
+  }
 } catch (error) {
   console.error(error.name)
   process.exitCode = 1

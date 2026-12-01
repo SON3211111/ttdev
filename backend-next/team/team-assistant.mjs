@@ -853,6 +853,22 @@ const supportedHelp = [
   '지원하지 않음: 업무 등록·수정·승인, 일정 자동 배치(소요 시간 데이터 없음), 반복 업무 자동화, 알림 발송.',
 ].join('\n')
 const clarifyIntent = '업무, 회의, 결재, 보고서, 구성원 중 무엇을 확인할까요?'
+const scopeReference = /^(?:그|앞서\s*본|같은)\s*(?:범위|조건)(?:\s*(?:안|내))?(?:에서|으로|로|중|만)?(?=$|[\s,.?!])/u
+const delayWords = /기한\s*(?:이\s*)?(?:지난|초과)|지연|밀[린려리렸]|늦[어었]|늦어진/u
+const causeWords = /원인|사유|이유|왜|때문|탓|(?:로|으로)\s*인해/u
+
+function historicalDelayLimit(question, today, { currentRisk = false } = {}) {
+  const purpose = withoutExclusions(question)
+  if (!delayWords.test(purpose) || (!currentRisk && !causeWords.test(purpose))) return null
+  const { period } = extractConditions(purpose, { today })
+  const end = workPeriod(period, today)?.[1]
+  if (!end || end >= today) return null
+  const label = periodLabel(period) ?? period
+  const cause = causeWords.test(purpose)
+  return { kind: 'help', sources: [], unavailable: false, answer: cause
+    ? `${label}에 발생한 업무 지연의 원인은 마감일과 업무 상태만으로 확인할 수 없습니다. 같은 기간에 마감일을 넘긴 업무나 회의록·업무보고에 기록된 이슈를 확인할 수 있어요.`
+    : `현재 지연 위험 조회는 ${label}의 위험 상태를 재현할 수 없습니다. 그 기간에 마감일을 넘긴 업무는 확인할 수 있어요.` }
+}
 const legalIntents = { work: ['list', 'count', 'aggregate', 'compare', 'priority', 'assignee', 'history', 'summary'], meeting: ['list', 'count', 'summary', 'search'],
   report: ['list', 'count', 'summary'], org: ['list', 'count', 'aggregate'], approval: ['list', 'count'], document: ['search'], briefing: ['summary'],
   chat: ['greeting', 'thanks', 'identity', 'help', 'out_of_scope', 'action'] }
@@ -1002,6 +1018,8 @@ function mergeToolResults(parts) {
 async function runAgentTools(db, user, tools, ctx, today, question) {
   const parts = []
   for (const tool of tools.slice(0, 2)) {
+    const periodMismatch = tool === 'risk' && historicalDelayLimit(question, today, { currentRisk: true })
+    if (periodMismatch) return { result: periodMismatch, tools: [], last: null }
     if (tool === 'approvals') { parts.push({ tool, result: await readApprovals(db, user, question, today), params: {} }); continue }
     if (!Object.hasOwn(runFeatures, tool)) {
       parts.push({ tool, result: { kind: 'clarification', sources: [], unavailable: false, answer: '어떤 기록을 확인할지 다시 말씀해 주세요.' }, params: {} })
@@ -1315,7 +1333,10 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   // 후속 판정: 모델의 대화 행위 + 결정론 신호(“그중”, 문맥이 있을 때 조건만 담은 짧은 말)
   const pre = extractConditions(stripCorrection(question), { viewerName: user.name, today })
   const compact = question.replace(/\s+/gu, '')
-  const referenceCue = /^(?:그\s*중|그중|거기서|이\s*중|그\s*팀|그\s*사람|그\s*업체)/u.test(question.trim())
+  const scopeFollowup = scopeReference.test(stripCorrection(question)) && !/회의|결재|보고서|인원|명단/u.test(question)
+  const scopeChange = override?.scope ?? (pre.self ? 'self'
+    : /전사|회사\s*전체|(?:전체|모든)\s*(?:팀|부서)(?!\s*원)/u.test(withoutExclusions(question)) ? 'company' : 'none')
+  const referenceCue = scopeFollowup || /^(?:그\s*중|그중|거기서|이\s*중|그\s*팀|그\s*사람|그\s*업체)/u.test(question.trim())
   const shortCondition = compact.length <= 12 && Boolean(pre.team || pre.person || pre.period || nlu.spans.length || h.status.label !== 'none' || h.overdue.label === 1 || h.scope.label !== 'none')
     && !/회의|결재|보고서|인원|구성원|명단|몇\s*명/u.test(question)
   const modelFollowup = h.dialogue.label !== 'new' && h.dialogue.p >= 0.5
@@ -1324,9 +1345,9 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   // 모델이 새 질문으로 확신하는 문장("우리 팀 업무 몇 건이야?")은 짧아도 이전 조건을 잇지 않는다. 지시어("그중")·제외·정정은 그대로 후속이다.
   // 단, 모델이 업무 질문으로도 확신할 때만 적용한다("업체명이 오픈AI야"처럼 문맥 없이는 뜻이 없는 말은 계속 후속으로 본다).
   const modelNew = h.dialogue.label === 'new' && h.dialogue.p >= 0.9 && h.domain.label === 'work' && h.domain.p >= 0.9
-  let followup = turn !== 'answer' && (modelFollowup || Boolean(removals.length) || (context && (referenceCue || (shortCondition && !modelNew) || statusCorrection || (isWorkCorrection(question) && stateLock(question)))))
+  let followup = turn !== 'answer' && (modelFollowup || scopeFollowup || Boolean(removals.length) || (context && (referenceCue || (shortCondition && !modelNew) || statusCorrection || (isWorkCorrection(question) && stateLock(question)))))
   // 문맥이 없는데 조건이 충분한 문장은 새 질문으로 처리한다(불필요한 되묻기 방지).
-  if (followup && !context && (pre.team || pre.period || nlu.spans.length || h.scope.label !== 'none' || h.status.label !== 'none') && compact.length > 8) followup = false
+  if (followup && !scopeFollowup && !context && (pre.team || pre.period || nlu.spans.length || h.scope.label !== 'none' || h.status.label !== 'none') && compact.length > 8) followup = false
   // 이어 갈 조건이 없는 짧은 말에서 사용자가 조회 대상을 직접 골랐으면 새 질문으로 실행한다.
   if (followup && !context && override?.domain) followup = false
   if (followup) {
@@ -1334,7 +1355,8 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
       choices: [...new Set(['work', h.domain.label, ...h.domain.alternatives.map(c => c.label)])].filter(d => ['work', 'meeting', 'report', 'approval'].includes(d)).slice(0, 3)
         .map(d => ({ text: domainChoiceText[d], override: { domain: d } })) } }
     if (h.dialogue.label === 'pagination') return { traceId, nlu, frame, decision: 'execute', result: { kind: 'help', sources: [], unavailable: false, context, answer: '이전 목록은 답변 아래의 ‘더 보기’로 이어서 볼 수 있습니다.' } }
-    if (removals.length || !(h.domain.label !== 'work' && h.domain.p >= 0.85 && modelFollowup && h.dialogue.p < 0.8)) {
+    if (scopeFollowup) frame.scope = scopeChange
+    if (scopeFollowup || removals.length || !(h.domain.label !== 'work' && h.domain.p >= 0.85 && modelFollowup && h.dialogue.p < 0.8)) {
       frame.domain = 'work'
       // 후속 발화는 이전 조회 방식(목록)을 잇는다. 건수·우선순위·담당자를 묻는 말이 있을 때만 바꾼다.
       frame.intent = ['count', 'priority', 'assignee'].includes(h.intent.label) && h.intent.p >= 0.5 ? h.intent.label : 'list'
@@ -1462,6 +1484,8 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   const teamMorning = late.test(purpose) && ((knownScope.team && /오늘/u.test(purpose) && /출근|뭐부터|먼저|우선/u.test(purpose)) || addsOverdue)
   const skill = teamMorning ? 'briefing-morning' : delayAnalysis ? 'risk' : plannerSkill(frame.domain, frame.intent, question)
   if (skill) {
+    const periodMismatch = skill === 'risk' && historicalDelayLimit(question, today, { currentRisk: true })
+    if (periodMismatch) return done(periodMismatch, 'unsupported')
     if (['plan', 'workload', 'risk'].includes(skill)) { frame.domain = 'work'; frame.intent = skill === 'plan' ? 'priority' : 'aggregate' }
     if (skill === 'report') { frame.domain = 'report'; frame.intent = 'summary' }
     const cond = knownScope
@@ -1588,16 +1612,20 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
     }
     frame.intent = [h.intent, ...h.intent.alternatives].map(x => x.label).find(label => ['list', 'count'].includes(label)) ?? 'list'
   }
-  const normalized = await timing.measure('scope', () => normalizeMentionedTeam(db, followup ? stripCorrection(question) : question))
+  const normalized = await timing.measure('scope', () => normalizeMentionedTeam(db, followup ? stripCorrection(question).replace(scopeReference, '').trim() : question))
   const conditions = extractConditions(normalized, { viewerName: user.name, today })
   // 결정론 추출이 놓친 팀·담당자는 CRF span으로 보조한다(실제 존재·권한은 prepareWork가 DB로 확인).
   if (forcedTeam) conditions.team = forcedTeam
-  if (!conditions.team) conditions.team = nlu.spans.find(s => s.label === 'team')?.text ?? null
+  if (!conditions.team && !scopeFollowup) conditions.team = nlu.spans.find(s => s.label === 'team')?.text ?? null
   if (!conditions.person && !conditions.self) conditions.person = (await knownPeople(db)).filter(name => normalized.includes(name)).sort((a, b) => b.length - a.length)[0]
     ?? nlu.spans.find(s => s.label === 'person')?.text ?? null
   if (followup) conditions.team = renumberTeam(conditions.team ?? normalized.match(/(?:^|\s)(\d{1,2}\s*팀)(?=\s|[?!.]|$|[은는이가을를만])/u)?.[1] ?? null, context?.team)
   // "우리 회사", "회사 전체", "전사"는 회사 범위(모델이 '우리'를 우리 팀으로 읽어도 결정론 표현이 우선).
-  if (!conditions.team) frame.scope = resolveWorkScope(frame.scope, normalized, override?.scope)
+  if (!conditions.team && !scopeFollowup) frame.scope = resolveWorkScope(frame.scope, normalized, override?.scope)
+  if (followup && scopeFollowup) {
+    frame.scope = scopeChange
+    if (!override?.date_field && conditions.period && dueWords.test(normalized)) frame.date_field = 'due'
+  }
   const target = searchTarget(normalized, nlu, companies, conditions.exclude)
   const wantsTarget = h.has_target.label === 1 && h.has_target.p >= 0.6
   // 업체와 주제가 함께 있으면 둘 다 조건으로 쓴다("SK텔레콤 현장 지원").
@@ -2243,6 +2271,9 @@ async function assistantRoute(db, request, user) {
   if (cursor != null && (!Number.isSafeInteger(cursor.offset) || cursor.offset < workPageSize
     || cursor.offset % workPageSize !== 0 || typeof cursor.snapshot !== 'string' || !/^[a-f0-9]{64}$/u.test(cursor.snapshot))) validate('workCursor')
   let question = text(input.question, 'question', 500, true)
+  const today = seoulToday()
+  const historicalLimit = historicalDelayLimit(question, today)
+  if (historicalLimit) return Response.json(historicalLimit)
   const noQuestion = /^[\p{Script=Hangul}\p{P}\p{S}\s]+$/u.test(question) && !/[가-힣]/u.test(question)
   const unsupported = unsupportedWorkInference(question)
   if (noQuestion || unsupported) return Response.json({ kind: 'help', sources: [], unavailable: false,
@@ -2261,7 +2292,6 @@ async function assistantRoute(db, request, user) {
     return timing.finish(Response.json({ kind: 'org', ...result }), 'structured', 'answered')
   }
   const clarification = validateClarification(input.clarification)
-  const today = seoulToday()
   const review = !cursor && recordReviewIntent(question)
   if (review) {
     const conditions = extractConditions(question, { today })
@@ -2276,7 +2306,11 @@ async function assistantRoute(db, request, user) {
   }
   const explicitFollowup = /^(?:아니(?:요)?(?:[,.!\s]|$)|그\s*중|거기서)/u
   const statusReply = statusOnlyReply(question) && !input.agent?.state && (!clarification || clarification.field === 'status')
-  let previous = explicitFollowup.test(question) || statusReply ? validateWorkContext(input.context) : null
+  const asksPriorScope = scopeReference.test(stripCorrection(question)) && !/회의|결재|보고서|인원|명단/u.test(question)
+  let previous = explicitFollowup.test(question) || asksPriorScope || statusReply ? validateWorkContext(input.context) : null
+  if (asksPriorScope && !previous && !clarification) {
+    return Response.json(clarificationReply(question, 'team', '앞에서 정한 조회 범위를 확인할 수 없어요. 어느 부서의 업무를 볼까요?'))
+  }
   if (statusReply && clarification?.field === 'status') {
     const original = expandAliases(clarification.question)
     const { team, person, self, period, exclude, personal } = extractConditions(original, { today, viewerName: user.name })
@@ -2413,6 +2447,10 @@ async function assistantRoute(db, request, user) {
       return response
     }
   }
+  if (asksPriorScope && previous) return Response.json({
+    kind: 'help', sources: [], unavailable: false,
+    answer: '앞에서 정한 범위는 그대로 유지했지만, 바꾸실 조건을 확인하지 못했어요. 추가하거나 바꿀 조건만 다시 말씀해 주세요.',
+  })
   const response = await answerQuestion(db, request, user, input, standaloneHelp || independent ? question : continueQuestion(question, clarification, seoulToday()))
   if (engine === 'shadow') {
     // shadow: 신규 NLU 분석만 기록한다(실행·응답은 기존 경로).
