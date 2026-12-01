@@ -50,7 +50,7 @@ if (process.argv[2] === 'browser') {
     const login = page.waitForResponse(r => r.url().endsWith('/api/team/auth/login'))
     await page.locator('button[type=submit]').filter({ hasText: '로그인' }).click()
     assert.ok((await login).ok(), 'Browser login failed')
-    await page.getByRole('button', { name: 'AI 비서 열기' }).click()
+    await page.getByRole('button', { name: '테크 열기' }).click()
     async function ask(question) {
       const reply = page.waitForResponse(r => r.url().endsWith('/api/team/assistant') && r.request().method() === 'POST')
       await page.locator('#assistant-question').fill(question)

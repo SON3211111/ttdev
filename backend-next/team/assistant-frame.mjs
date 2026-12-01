@@ -3,6 +3,7 @@
 // DB 접근 없음(순수 함수). LLM 보조는 assistant-llm-roles.mjs에서 서버 검증 후 반영한다.
 import { companyWorkScope, defaultScope, extractConditions, periodLabel, workPeriod } from './assistant-work-query.mjs'
 import { statusSlot, unfinishedWorkState } from './assistant-slots.mjs'
+import { withoutExclusions } from './assistant-agent.mjs'
 
 export const nluEngine = () => ['legacy', 'shadow', 'trained'].includes(process.env.NLU_ENGINE) ? process.env.NLU_ENGINE : 'legacy'
 
@@ -43,7 +44,7 @@ export function validateOverride(value) {
 }
 
 // 텍스트에서 확인된 업체명(DB 사전)과 CRF span으로 검색 대상을 고른다. 남은 문자열은 검색어로 쓰지 않는다.
-export const relatedTarget = question => contentWord(question.match(/(?:^|\s)([\p{L}\p{N}]{2,})(?:(?:과|와)\s+관련|\s+쪽(?=\s|[?!.]|$))/u)?.[1] ?? '')
+export const relatedTarget = question => contentWord(question.match(/(?:^|\s)([\p{L}\p{N}]{2,})(?:(?:과|와)\s+관련|\s+(?:쪽|업체(?:의)?)(?=\s|[?!.]|$))/u)?.[1] ?? '')
 // "한화 건만", "현대 관련": 대상을 가리키는 명사 뒤의 '건·쪽·관련'. 등록 업체명과 대조할 후보로만 쓴다.
 const targetCandidate = question => question.match(/(?:^|\s)([\p{L}\p{N}]{2,})(?:과|와)?\s+(?:관련|쪽|건)(?:만|은|는|도|이|으로|에|의)?(?=\s|[?!.]|$)/u)?.[1] ?? null
 
@@ -119,7 +120,8 @@ export function resolveWorkScope(predicted, question, override) {
   // 모델이 '내 업무'로 읽은 요청은 '회사에서 배정해 준'처럼 회사가 출처로 나와도 회사 전체 범위가 아니다.
   if (predicted === 'self') return predicted
   // '모든 팀원', '전체 팀원'은 팀 구성원(소속 팀 범위)이지 회사 전체가 아니다.
-  if (/회사|전사|전\s*직원|(?:모든|전체)\s*(?:팀|부서)(?!\s*원)/u.test(question)) return 'company'
+  // 제외 절 안의 말("회사 공개 업무는 제외하고")은 조회 범위 요청이 아니다.
+  if (/회사|전사|전\s*직원|(?:모든|전체)\s*(?:팀|부서)(?!\s*원)/u.test(withoutExclusions(question))) return 'company'
   return predicted === 'company' ? 'none' : predicted
 }
 
@@ -274,7 +276,7 @@ export const describeStatus = s => statusText[s] ?? s
 // 나열된 상태 묶음("완료랑 진행 중인 건") 뒤에 부정("빼고/말고/제외/아닌/아니고/싫/보고 싶지 않/원하지 않/필요 없")이 오면 묶음 전체를 부정한다.
 const stateTerms = {
   done: '완료(?:된|한)?|끝난|끝낸|끝마친|마친|마무리된|처리된|종료된',
-  progress: '진행\\s*중(?:인)?|진행중(?:인)?|진행하는|하고\\s*있는|작업\\s*중(?:인)?',
+  progress: '(?:진행|처리|작업)\\s*중(?:인)?|진행하는|하고\\s*있는',
   waiting: '대기(?:\\s*중)?(?:인)?|시작(?:하지|도)?\\s*않은|시작\\s*안\\s*한|착수(?:하지)?\\s*않은|착수\\s*안\\s*한|착수\\s*전(?:인)?|미착수|손(?:도|을)?\\s*안\\s*댄',
 }
 const anyState = Object.entries(stateTerms).map(([k, v]) => `(?<${k}>${v})`).join('|')

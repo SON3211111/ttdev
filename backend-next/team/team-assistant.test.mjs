@@ -1,9 +1,55 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { assistant, completeSentences, recordEvidence } from './team-assistant.mjs'
+import { assistant, assistantRun, completeSentences, recordEvidence } from './team-assistant.mjs'
+import { judgeTool } from './assistant-llm-roles.mjs'
 import { teamBriefing } from './team-work.mjs'
 import { workQuestion, workPeriod } from './assistant-work-query.mjs'
 import { lookupAware } from '../testing/db-double.mjs'
+
+test('자모만 입력하거나 업무 기록으로 개인의 퇴사를 예측해 달라고 하면 조회하지 않는다', async () => {
+  const db = { request() { assert.fail('조회가 실행되었습니다') } }
+  for (const [question, explanation] of [['ㅍ', /다시/u], ['업무 데이터를 보고 퇴사할 것 같은 직원을 골라줘', /판단할 수 없/u]]) {
+    const response = await assistant(db, new Request('http://localhost/api/team/assistant', {
+      method: 'POST', body: JSON.stringify({ question, context: { team: '우리팀', status: 'open' } }),
+    }), { id: 3, teamId: 5 })
+    const result = await response.json()
+    assert.match(result.answer, explanation)
+    assert.deepEqual(result.sources, [])
+  }
+})
+
+test('검산 불일치나 검산 실행 실패 때 원문과 조회 결과를 반환하지 않는다', async () => {
+  for (const sqlFailure of [false, true]) {
+    const db = { request: () => ({ input() {}, async query(statement) {
+      if (statement.includes('AS atRisk')) {
+        if (sqlFailure) throw new Error('test verification query failure')
+        return { recordset: [{ atRisk: 0, overdue: 0 }] }
+      }
+      if (statement.includes("w.status<>'DONE'") && statement.includes('ORDER BY')) return { recordset: [{
+        id: 17, route: 'work/17?team=5', title: '검산 전 원문', startDate: '2026-01-01',
+        dueDate: '2026-01-02', status: 'WAITING', teamName: '팀',
+      }] }
+      return { recordset: [] }
+    } }) }
+    const response = await assistantRun(db, new Request('http://localhost/api/team/assistant/run', {
+      method: 'POST', body: JSON.stringify({ feature: 'risk', params: { scope: 'my_team' } }),
+    }), { id: 3, teamId: 5 })
+    const result = await response.json()
+    assert.equal(result.agent?.status, 'ERROR')
+    assert.match(result.answer, /확인하지 못했습니다/u)
+    assert.doesNotMatch(result.answer, /검산 전 원문|\d+건/u)
+    assert.deepEqual(result.sources, [])
+    assert.equal(result.workSummary, undefined)
+    assert.equal(result.display, undefined)
+  }
+})
+
+test('판단 LLM 시간 초과는 유효한 도구 선택으로 반환하지 않는다', async t => {
+  t.mock.method(globalThis, 'fetch', async () => { throw new DOMException('test', 'TimeoutError') })
+  const verdict = await judgeTool('업무가 몰려 있는지 알려줘')
+  assert.equal(verdict.error, 'timeout')
+  assert.equal(verdict.tool, null)
+})
 
 test('검증되지 않은 업무 검색어가 0건이면 조건만 알리고 원문으로 넘어가지 않는다', async t => {
   const fetch = t.mock.method(globalThis, 'fetch', async () => { throw new Error('구조화 조회에서 끝나야 한다') })
@@ -284,7 +330,8 @@ test('모든 상태의 업무 목록은 완료 업무를 가장 이른 마감으
   const response = await assistant(db, request, { id: 3, teamId: 5, isAdmin: true })
   const result = await response.json()
   assert.deepEqual(result.sources.map(source => source.route), ['work/7?team=5', 'work/8?team=5'])
-  assert.match(result.answer, /모든 상태 업무 2건/)
+  // 첫 문장은 질문에 직접 답한다(전체 건수와 상태 구성). 완료 업무는 가장 이른 마감으로 강조하지 않는다.
+  assert.match(result.answer, /모든 상태 업무 2건|이번 주 업무는 2건입니다\. 대기 1건, 완료 1건입니다\./u)
   assert.match(result.answer, /가장 이른 마감: 남은 검토/)
 })
 
@@ -410,7 +457,7 @@ test('기간 밖 원문은 답변에 사용하지 않고 납품일은 업무 기
   assert.equal(fetch.mock.calls.filter(call => String(call.arguments[0]).endsWith('/generate')).length, 0)
 })
 
-test('띄어쓰기가 빠진 팀 인원 질문은 팀 조회 범위에서 DB 건수를 반환한다', async t => {
+test('띄어쓰기가 빠진 팀 인원 질문은 공개 조직 범위에서 DB 건수를 반환한다', async t => {
   const fetch = t.mock.method(globalThis, 'fetch', async () => { throw new Error('Model should not run') })
   const bindings = {}
   const db = { request: () => ({
@@ -428,7 +475,7 @@ test('띄어쓰기가 빠진 팀 인원 질문은 팀 조회 범위에서 DB 건
   }
   assert.equal(bindings.teamName, '솔루션개발2팀')
   assert.equal(bindings.team, 5)
-  assert.equal(bindings.allTeams, 0)
+  assert.equal(bindings.allTeams, 1)
   assert.equal(fetch.mock.calls.length, 0)
 })
 
@@ -451,8 +498,9 @@ test('부서를 특정하지 않은 총인원 질문은 조회 가능한 부서 
     assert.equal(response.headers.get('x-assistant-mode'), 'structured')
   }
   assert.equal(bindings.team, 5)
-  assert.equal((await (await ask('총사원수 몇명이야?', { id: 3, teamId: 5, isAdmin: false })).json()).answer,
-    '열람할 수 있는 2개 부서의 현재 활성 구성원은 총 5명입니다.\n· 기술영업 1팀 3명\n· 기업부설연구소 2명')
+  assert.equal((await (await ask('부서별 인원 알려줘', { id: 3, teamId: 5, isAdmin: false })).json()).answer,
+    '현재 활성 사원은 총 7명입니다. 부서 소속 5명, 부서 미소속 2명입니다.\n· 기술영업 1팀 3명\n· 기업부설연구소 2명\n· 부서 미소속 2명')
+  assert.equal(bindings.allTeams, 1)
 })
 
 test('여러 부서를 묶는 이름은 정확한 부서가 없을 때 앞부분이 같은 부서를 합산한다', async () => {

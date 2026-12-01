@@ -50,13 +50,12 @@ export async function readOrg(db, user, target) {
     return { kind: 'org', sources: [], unavailable: false, criteria: ['조직관리 기준'],
       answer: people.length ? `${target.title}${topic} ${people.map(person => person.name).join(', ')}입니다.` : `등록된 ${target.title}${target.title === '대표' ? '가' : '이'} 없습니다.` }
   }
-  const allTeams = canViewAll(user)
   const company = target.type === 'companyMembers'
-  const team = target.team ?? (user.teamId && !allTeams ? '우리팀' : null)
+  const team = target.team ?? (target.type === 'members' && user.teamId && !canViewAll(user) ? '우리팀' : null)
   if (target.type === 'members' && !team) {
     return { kind: 'org', sources: [], unavailable: false, answer: '어느 팀의 구성원을 볼까요? 예: 솔루션개발 2팀 구성원 누구야?' }
   }
-  const params = { ...scope(user), teamKey: teamKey(team) }
+  const params = { team: user.teamId, allTeams: 1, teamKey: teamKey(team) }
   if (target.type === 'lead') {
     const rows = await query(db, `SELECT t.name AS team,u.name FROM teams t
       LEFT JOIN team_users u ON u.managed_team_id=t.id AND u.is_active=1
@@ -66,7 +65,7 @@ export async function readOrg(db, user, target) {
       : ['팀별 팀장입니다.', ...rows.map(row => `· ${row.team}: ${row.name ?? '미지정'}`)].join('\n')
     return { kind: 'org', sources: [], unavailable: false, answer, criteria: ['조직관리 기준'] }
   }
-  const companyOnly = company && allTeams
+  const companyOnly = company
   const rows = await query(db, `SELECT COALESCE(t.name,CASE WHEN u.is_admin=1 THEN N'회사' ELSE N'소속 팀 없음' END) AS team,
     u.name,COALESCE(u.title,CASE WHEN u.is_admin=1 THEN N'관리자' END) AS title,
     CASE WHEN u.managed_team_id=t.id THEN 0 ELSE 1 END AS lead

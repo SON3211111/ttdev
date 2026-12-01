@@ -1,4 +1,4 @@
-﻿import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -303,7 +303,7 @@ if (mode === 'api') {
    for (const g of gold.filter(g => g.viewer === viewer)) {
     try {
      await page.goto(base)
-     const launcher = page.getByRole('button',{name:'AI 비서 열기'})
+     const launcher = page.getByRole('button',{name:'테크 열기'})
      if (g === gold.find(item => item.viewer === viewer)) {
       await page.getByRole('button',{name:'로그인',exact:true}).first().click()
       await page.locator('input[name=email]').fill(accounts[viewer])

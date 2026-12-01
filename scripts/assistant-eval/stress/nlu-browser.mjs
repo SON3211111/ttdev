@@ -35,7 +35,7 @@ try {
   const login = page.waitForResponse(r => r.url().endsWith('/api/team/auth/login'))
   await page.locator('button[type=submit]').filter({ hasText: '로그인' }).click()
   check('로그인', (await login).ok())
-  await page.getByRole('button', { name: 'AI 비서 열기' }).click()
+  await page.getByRole('button', { name: '테크 열기' }).click()
 
   const first = await ask('기술영업 1팀 이번주 업무')
   const chips = page.locator('.sw-assistant-interpretation')
@@ -68,7 +68,7 @@ try {
 
   // 앞 대화의 조건이 없는 새 대화에서 확인(문맥이 있으면 이어지는 질문으로 처리되는 것이 맞다).
   await page.reload()
-  await page.getByRole('button', { name: 'AI 비서 열기' }).click()
+  await page.getByRole('button', { name: '테크 열기' }).click()
   const vague = await ask('기술영업 2팀 거')
   const choices = page.getByRole('group', { name: '선택지' })
   check('모호한 질문에 선택지 제공', await choices.isVisible(), vague.split('\n')[0])

@@ -8,6 +8,27 @@ const today = '2026-11-30'
 const base = workPlanFromFilters({ name: null, team: '우리팀', keyword: null, exclude: null, period: 'thisWeek', status: 'open', dateField: 'due', overdue: false }, { question: '우리 팀 이번 주 마감 미완료', today })
 const edit = (...items) => applyPlanEdits(base, validatePlanEdits(items), today)
 
+test('업체 조건과 같은 방향의 중복 검색어만 제거한다', () => {
+  const plan = edit({ field: 'company', op: 'add', value: 'KT' }, { field: 'company', op: 'add', value: 'SKT' },
+    { field: 'keyword', op: 'set', value: 'K T' }, { field: 'excludeCompany', op: 'add', value: '삼성전자' },
+    { field: 'exclude', op: 'set', value: '삼성 전자' })
+  assert.deepEqual(plan.filters.companies, ['KT', 'SKT'])
+  assert.deepEqual(plan.filters.excludeCompanies, ['삼성전자'])
+  assert.equal(plan.filters.keyword, null)
+  assert.deepEqual(plan.filters.excludeKeywords, [])
+  assert.equal(applyPlanEdits(plan, [{ field: 'keyword', op: 'set', value: '현장 점검' }], today).filters.keyword, '현장 점검')
+})
+
+test('복합 상태와 업체 제외를 직접 지정하고 다시 제거할 수 있다', () => {
+  const plan = edit({ field: 'status', op: 'set', value: 'done+progress' }, { field: 'excludeCompany', op: 'add', value: 'KT' })
+  assert.deepEqual(plan.filters.status, { include: ['done', 'progress'] })
+  assert.deepEqual(filtersFromWorkPlan(plan).excludeCompanies, ['KT'])
+  assert.ok(planView(plan).items.some(item => item.field === 'excludeCompany' && item.value === 'KT'))
+  const removed = applyPlanEdits(plan, validatePlanEdits([{ field: 'excludeCompany', op: 'remove', value: 'KT' }]), today)
+  assert.deepEqual(removed.filters.excludeCompanies, [])
+  assert.throws(() => applyPlanEdits(plan, validatePlanEdits([{ field: 'company', op: 'add', value: 'KT' }]), today), QueryPlanError)
+})
+
 test('조건 칩 편집은 Query Plan의 해당 조건만 바꾸고 나머지는 유지한다', () => {
   const plan = edit({ field: 'status', op: 'set', value: 'all' })
   assert.equal(plan.filters.status, 'all')

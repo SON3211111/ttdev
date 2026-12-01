@@ -61,10 +61,10 @@ export function matchEntity(input, entities, kind, approximate = true) {
 const scopeOf = user => ({ owner: user.id, team: user.teamId, allTeams: canViewAll(user) ? 1 : 0 })
 const visibleWork = '(w.personal_owner_id=@owner OR (w.personal_owner_id IS NULL AND ((@allTeams=1 AND w.team_id IS NOT NULL) OR w.team_id=@team)))'
 
-export async function resolveTeam(db, user, input) {
+export async function resolveTeam(db, user, input, { directory = false } = {}) {
   const teams = await query(db, 'SELECT name,id FROM teams ORDER BY id')
   const candidates = teams.filter(team => Number.isInteger(team.id) && typeof team.name === 'string')
-  const visible = team => canViewAll(user) || team.id === user.teamId
+  const visible = team => directory || canViewAll(user) || team.id === user.teamId
   const exact = matchEntity(input, candidates, 'team', false)
   if (exact.length === 1) return visible(exact[0]) ? { team: exact[0] } : { denied: true }
   if (exact.length > 1) return { issue: 'ambiguous' }

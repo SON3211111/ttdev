@@ -6,11 +6,12 @@ import { periodLabel, workPeriod } from './assistant-work-query.mjs'
 import { describeStatus, statusKeyOf } from './assistant-frame.mjs'
 
 export const periodKeys = ['today', 'tomorrow', 'yesterday', 'thisWeek', 'nextWeek', 'lastWeek', 'thisMonth', 'nextMonth', 'lastMonth']
-const statusValues = ['open', 'progress', 'waiting', 'done', 'all']
+const compoundStates = { 'done+progress': ['done', 'progress'], 'done+waiting': ['done', 'waiting'] }
+const statusValues = ['open', 'progress', 'waiting', 'done', 'all', ...Object.keys(compoundStates)]
 const dateFieldText = { overlap: '업무 기간', due: '마감일', start: '시작일', completed: '완료일' }
 const intentValues = { list: '목록', count: '건수' }
 const intentText = { ...intentValues, priority: '우선순위' }
-const editFields = ['intent', 'scope', 'person', 'company', 'exclude', 'keyword', 'status', 'overdue', 'period', 'dateField', 'personal']
+const editFields = ['intent', 'scope', 'person', 'company', 'excludeCompany', 'exclude', 'keyword', 'status', 'overdue', 'period', 'dateField', 'personal']
 const ops = ['set', 'add', 'remove']
 
 // 요청 본문의 편집 목록 형식만 검사한다. 값의 허용 여부는 적용 뒤 Query Plan 검증이 판단한다.
@@ -51,11 +52,14 @@ export function applyPlanEdits(input, edits, today) {
     else if (field === 'company') {
       const list = (f.companies ?? []).filter(name => name !== value)
       f.companies = remove ? list : [...list, value]
+    } else if (field === 'excludeCompany') {
+      const list = f.excludeCompanies.filter(name => name !== value)
+      f.excludeCompanies = remove ? list : [...list, value]
     } else if (field === 'exclude') f.excludeKeywords = remove ? [] : [value]
     else if (field === 'keyword') f.keyword = remove ? null : value
     else if (field === 'status') {
       if (remove || !statusValues.includes(value)) throw new QueryPlanError('filters.status', 'invalid value')
-      f.status = value
+      f.status = compoundStates[value] ? { include: compoundStates[value] } : value
     } else if (field === 'overdue') f.overdue = !remove
     else if (field === 'period') {
       if (!remove && !periodKeys.includes(value)) throw new QueryPlanError('filters.period', 'invalid value')
@@ -86,9 +90,10 @@ export function planView(plan, sources = {}) {
     options: [['company', '회사 전체'], ['my_team', '우리 팀'], ['authorized', '열람 가능한 전체']].map(([value, text]) => ({ value, text })), input: '팀 이름' })
   if (f.person) items.push({ field: 'person', label: '담당', text: f.person, value: f.person, removable: true, input: '담당자 이름' })
   for (const name of f.companies ?? []) items.push({ field: 'company', label: '업체', text: name, value: name, removable: true })
+  for (const name of f.excludeCompanies) items.push({ field: 'excludeCompany', label: '제외 업체', text: name, value: name, removable: true })
   if (f.excludeKeywords?.length) items.push({ field: 'exclude', label: '제외', text: `${f.excludeKeywords[0]} 제외`, value: f.excludeKeywords[0], removable: true, input: '제외할 업체·단어' })
   if (f.keyword) items.push({ field: 'keyword', label: '검색어', text: f.keyword, value: f.keyword, removable: true, input: '업무 제목·메모 검색어' })
-  items.push({ field: 'status', label: '상태', text: statusLabel(f.status), value: typeof f.status === 'string' ? f.status : null,
+  items.push({ field: 'status', label: '상태', text: f.status == null ? '선택 필요' : statusLabel(f.status), value: typeof f.status === 'string' ? f.status : null,
     options: statusValues.map(value => ({ value, text: describeStatus(value) })) })
   if (f.overdue) items.push({ field: 'overdue', label: '기한', text: '기한 초과만', value: 'true', removable: true })
   if (f.period) {
@@ -100,6 +105,7 @@ export function planView(plan, sources = {}) {
   if (f.personal === 'only') items.push({ field: 'personal', label: '구분', text: '개인 업무만', value: 'only', removable: true })
   const addable = [
     { field: 'company', label: '업체 추가', input: '업체 이름' },
+    { field: 'excludeCompany', label: '제외 업체', input: '제외할 업체 이름' },
     !f.excludeKeywords?.length && { field: 'exclude', label: '제외 조건', input: '제외할 업체·단어' },
     !f.keyword && { field: 'keyword', label: '검색어', input: '업무 제목·메모 검색어' },
     !f.person && { field: 'person', label: '담당자', input: '담당자 이름' },
@@ -113,7 +119,7 @@ export function planView(plan, sources = {}) {
 }
 
 // 확정 후보 기록용: 사용자가 직접 정한 조건과 시스템이 추론한 조건을 구분한다.
-const editFieldOfPlan = { intent: 'intent', scope: 'scope', person: 'person', companies: 'company', excludeKeywords: 'exclude', keyword: 'keyword', status: 'status', overdue: 'overdue', period: 'period', personal: 'personal' }
+const editFieldOfPlan = { intent: 'intent', scope: 'scope', person: 'person', companies: 'company', excludeCompanies: 'excludeCompany', excludeKeywords: 'exclude', keyword: 'keyword', status: 'status', overdue: 'overdue', period: 'period', personal: 'personal' }
 export function planFields(plan) {
   const f = plan.filters
   return Object.entries(editFieldOfPlan).filter(([key]) => key === 'intent' || key === 'scope' || key === 'status'

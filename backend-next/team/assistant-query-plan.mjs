@@ -151,7 +151,13 @@ export function validateQueryPlan(input) {
   if (scope === 'self' && filters.person) fail('filters.person', 'self scope cannot name another person')
   if (domain === 'chat' && scope !== 'authorized') fail('scope', 'chat uses authorized scope')
   const key = value => value.normalize('NFKC').replace(/\s/gu, '').toLowerCase()
+  if (domain === 'work') {
+    const included = [filters.company, ...(filters.companies ?? [])].filter(Boolean)
+    if (filters.keyword && included.some(value => key(value) === key(filters.keyword))) filters.keyword = null
+    filters.excludeKeywords = filters.excludeKeywords.filter(word => !filters.excludeCompanies.some(value => key(value) === key(word)))
+  }
   if (filters.company && filters.excludeCompanies.some(v => key(v) === key(filters.company))) fail('filters.excludeCompanies', 'contradicts company')
+  if (filters.companies?.some(company => filters.excludeCompanies.some(value => key(company) === key(value)))) fail('filters.excludeCompanies', 'contradicts companies')
   // 같은 대상을 검색어(포함)와 제외로 동시에 지정할 수 없다.
   if (filters.keyword && (filters.excludeKeywords ?? []).some(v => key(v) === key(filters.keyword))) fail('filters.excludeKeywords', 'contradicts keyword')
   if (filters.companies?.length && (filters.excludeKeywords ?? []).some(v => filters.companies.some(c => key(c) === key(v)))) fail('filters.excludeKeywords', 'contradicts companies')

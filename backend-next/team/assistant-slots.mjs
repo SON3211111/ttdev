@@ -31,7 +31,11 @@ export function workStatusSet(text) {
 export const stripWorkStatusSets = text => text.replace(stateSets, ' ')
 const notStarted = /(?:시작|착수)\s*하지\s*(?:않은|않는|못한)|손(?:도|을)?\s*(?:못\s*댄|대지\s*않은)/gu
 export const unfinishedWorkState = /(?:(?:완료|처리|마무리)\s*(?:하지|되지)|(?:끝나|끝내|마치)지)\s*(?:않은|않는|못한)|(?:완료|처리|마무리)(?:를|도)?\s*(?:못|안)\s*한/gu
-export const stripWorkStatePhrases = text => text.replace(anyWorkState, ' ').replace(standaloneIndependence, ' ').replace(notStarted, ' ').replace(unfinishedWorkState, ' ')
+const completed = String.raw`(?:완료(?:된|한)?|끝낸|끝난|마친|처리한|마무리한)`
+const pending = String.raw`(?:미\s*완료(?:된)?|(?:아직\s*)?(?:(?:안|못)\s*(?:끝난|끝낸|마친)|남은|끝내야\s*할)|${unfinishedWorkState.source})`
+const stateConjunction = String.raw`\s*(?:업무|작업|일|건|것)(?:들)?\s*(?:뿐만\s*아니라|하고|이랑|랑|과|와|및|,\s*(?:그리고\s*)?)\s*`
+const combinedWorkStates = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:${completed}${stateConjunction}${pending}|${pending}${stateConjunction}${completed})(?:\s*(?:업무|작업|일|건|것)(?:들)?(?:도|까지|을|를)?)`, 'gu')
+export const stripWorkStatePhrases = text => text.replace(combinedWorkStates, ' ').replace(anyWorkState, ' ').replace(standaloneIndependence, ' ').replace(notStarted, ' ').replace(unfinishedWorkState, ' ')
 export const impliedOverdue = /(?:끝냈|마쳤|완료했|처리했|마무리했)어야\s*(?:했|하)(?:는|았|었)?는데[^.!?]{0,30}(?:아직(?:도)?|여전히)\s*(?:남아|미완료|(?:안|못)\s*끝)/u
 
 const statusPatterns = [
@@ -41,7 +45,7 @@ const statusPatterns = [
   ['open', new RegExp(unfinishedWorkState.source, 'u')],
   ['open', /미\s*완료|안\s*끝난|못\s*끝낸|안\s*끝낸|아직\s*(?:안|못)|끝나야|끝내야|(?:처리|완료|마무리)해야/u],
   ['done', /완료|끝낸|끝난|마친|마무리된|처리된|처리한|실적|성과/u],
-  ['progress', /진행\s*중|진행하는|진행되는/u],
+  ['progress', /(?:진행|처리|작업)\s*중|진행하는|진행되는/u],
   ['waiting', /대기|시작\s*전|착수\s*전/u],
   ['open', /(?:완료|끝난|끝낸|마친|처리된)\S*\s*(?:거|것|건|업무)?(?:들)?(?:은|는)?\s*(?:말고|빼고|제외|아닌)/u],
   ['open', /남은|해야\s*(?:할|될)\s*(?:일|업무|작업|건)|(?:^|\s)할\s*일/u],
@@ -51,6 +55,7 @@ const statusPatterns = [
 const negated = /^[가-힣]*?\s*(?:거|것|건|업무)?(?:들)?(?:은|는|이|가)?\s*(?:말고|빼고|제외|아닌)/u
 
 export function statusSlot(text) {
+  if (new RegExp(combinedWorkStates.source, 'u').test(text)) return 'all'
   const set = workStatusSet(text)
   if (set) return set
   for (const [status, pattern] of statusPatterns) {

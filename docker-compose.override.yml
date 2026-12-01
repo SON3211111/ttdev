@@ -26,7 +26,11 @@ services:
       NLU_ENGINE: trained
       NLU_TRACE_LOG: "true"            # 개발 전용 진단·피드백 로그(backend-next/nlu/feedback, git 제외)
       NLU_EMBED_TIMEOUT_MS: "${TTECH_DEMO_NLU_EMBED_TIMEOUT_MS:-8000}" # CPU의 BGE 초기 로드 시간 포함
-      NLU_LLM_ROLES: ""                # LLM 역할(select,clarify). 측정 결과 개선이 확인된 역할만 켠다
+      # LLM 역할(개발·데모 전용). judge: 복구 신호가 있을 때만 기능 재판단, exclude: 포함·제외 방향 재확인,
+      # select: 확인 질문의 자유 답을 선택지 안에서 해석, compose: 서버 사실 문장의 순서 선택. 질문당 최대 NLU_LLM_MAX_CALLS회.
+      NLU_LLM_ROLES: "${TTECH_DEMO_NLU_LLM_ROLES:-judge,exclude,select,compose}"
+      NLU_LLM_MAX_CALLS: "2"
+      NLU_LLM_TIMEOUT_MS: "4000"
       AI_SERVICE_URL: http://ai:8000
       WATCHPACK_POLLING: "true"
     volumes:

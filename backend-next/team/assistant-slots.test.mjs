@@ -1,12 +1,27 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { classifyIntent, expressionSlots, relativeDate, splitCompound, stripExpressions } from './assistant-slots.mjs'
-import { workQuestion, workPeriod } from './assistant-work-query.mjs'
+import { classifyIntent, expressionSlots, relativeDate, splitCompound, statusSlot, stripExpressions } from './assistant-slots.mjs'
+import { extractConditions, workQuestion, workPeriod } from './assistant-work-query.mjs'
 import { assistant } from './team-assistant.mjs'
 import { seoulToday } from '../lib/validation.mjs'
 import { lookupAware } from '../testing/db-double.mjs'
 
 process.env.ASSISTANT_QUERY_LOG = 'false'
+
+test('구어체 팀·진행 상태와 상대 연도를 조건으로 읽는다', () => {
+  assert.equal(extractConditions('울팀 업무', { today: '2026-12-01' }).team, '우리팀')
+  assert.equal(statusSlot('처리 중인 업무'), 'progress')
+  assert.equal(extractConditions('내년 1월 마감 업무', { today: '2026-12-01' }).period, '2027-01')
+  assert.equal(extractConditions('작년 12월 3일 마감 업무', { today: '2026-01-01' }).period, '2025-12-03')
+})
+
+test('완료와 미완료를 함께 요청할 때 모든 상태를 조회한다', () => {
+  assert.equal(statusSlot('우리 팀 지금 업무 상황이 어때? 끝낸 일하고 아직 남은 일도 알려줘.'), 'all')
+  assert.equal(statusSlot('끝낸 일뿐만 아니라 아직 안 끝난 일까지 같이 알려달라고.'), 'all')
+  assert.equal(statusSlot('미완료 업무와 마친 작업을 함께 알려줘.'), 'all')
+  assert.equal(statusSlot('완료 업무 말고 남은 일 보여줘.'), 'open')
+  assert.equal(statusSlot('완료 업무는 지난달, 미완료 업무는 이번 달 보여줘.'), 'open')
+})
 
 test('복합 연결어와 비교·순위 표현을 조회 검색어와 분리한다', () => {
   assert.deepEqual(splitCompound('오늘 마감이랑 밀린 업무 같이'), ['오늘 마감', '밀린 업무 같이'])

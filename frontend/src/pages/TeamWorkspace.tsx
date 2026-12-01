@@ -238,12 +238,12 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
   const detail = user ? workDetailRoute.exec(view) : null
   const withAssistant = (page: ReactNode) => <>
     {page}
-    {user && <AssistantLauncher key={user.id} />}
+    {user && <AssistantLauncher key={user.id} admin={!!user.isAdmin} />}
   </>
   if (view === 'chat') return withAssistant(<Suspense fallback={<p role="status">채팅을 불러오는 중…</p>}>
     <TeamChat onBack={() => navigate('team')} />
   </Suspense>)
-  if (user && view === 'assistant') return <AssistantErrorBoundary><WorkAssistant key={user.id} /></AssistantErrorBoundary>
+  if (user && view === 'assistant') return <AssistantErrorBoundary><WorkAssistant key={user.id} admin={!!user.isAdmin} /></AssistantErrorBoundary>
   if (detail && user) {
     const personal = detail[1] === 'personal-work'
     const companySpace = detail[1] === 'company-work'

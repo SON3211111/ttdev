@@ -21,7 +21,7 @@ export const inclusionCue = /(?:도|까지)\s*(?:포함|같이|함께)|포함(?:
 export const companyWorkScope = '회사 전체'
 const isoDate = /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/u
 const isoMonth = /^\d{4}-(?:0[1-9]|1[0-2])$/u
-const monthPattern = /(?:(?<year>\d{4})\s*년\s*)?(?<month>1[0-2]|0?[1-9])\s*월(?!\s*\d)/u
+const monthPattern = /(?:(?:(?<year>\d{4})\s*년|(?<relativeYear>내년|올해|금년|작년|재작년))\s*)?(?<month>1[0-2]|0?[1-9])\s*월(?!\s*\d)/u
 
 // 업무 목록 질문임을 알려 주는 말. 이 말이 없으면 업무 조회로 보지 않는다.
 const listWords = /업무|일정|실적|성과|담당|맡|건|마감|시작|완료|진행|대기|지연|밀린|밀려|기한|끝[나내난낸]|(?:^|\s)일들?(?=\s|$)|할\s*일|작업|일거리|뭐\s*(?:해|하|맡)|급한|급해|우선순위|임박|(?:할|해야\s*할|해야\s*될|챙길|챙겨야\s*할|확인할|끝낼|끝내야\s*(?:할|하는)|끝나야\s*(?:할|하는)|처리할)\s*(?:거|것|일)/u
@@ -50,16 +50,17 @@ const teamPattern = /(?:^|\s)(?<team>[\p{L}·]{1,30}(?:\s?\d{1,2})?(?:팀|부서
 const companyScopePattern = /(?:^|\s)(?:회사\s*(?:의\s*)?(?:전체|모든)(?:적으로)?|전사적(?:으로|인)?|전사(?:\s*전체)?|전체\s*(?:부서|팀))(?:의)?(?=\s|업무|일정|$)/u
 const ownTeam = /^(?:우리|내|저희)\s*(?:팀|부서)$/u
 const titledPerson = /(?:^|\s)(?<name>[가-힣]{2,4}|[가-힣]\s[가-힣]{1,3})\s*(?:프로|팀장|본부장|대표|님|씨)(?:님)?(?:가|이|은|는|의|한테)?(?=\s|$)/u
-const assigningPerson = /(?:^|\s)(?<name>[가-힣]{2,4})(?:가|이|은|는|의)\s*(?=(?:지금\s*|현재\s*|요즘\s*)?(?:맡|담당|진행|하고\s*있|하는\s))/u
+const assigningPerson = /(?:^|\s)(?!(?:사람|담당자|팀원|직원)(?:가|이|은|는|의)\s)(?<name>[가-힣]{2,4})(?:가|이|은|는|의)\s*(?=(?:지금\s*|현재\s*|요즘\s*)?(?:맡|담당|진행|하고\s*있|하는\s))/u
 // "내 업무", "내가 해야 할 일"처럼 질문한 사람 본인을 가리키는 말. "내일"의 "내"는 제외한다.
 const selfWord = /(?:^|\s)(?:(?:내|제|나의|저의)\s*(?=업무|일정|담당|할\s*일|마감|건|작업)|(?:내가|제가|나는|저는|나한테|저한테|나|저)(?=\s|$))/u
-const datePattern = /(?:(?<year>\d{4})\s*(?:년|[-./])\s*)?(?<month>\d{1,2})\s*(?:월|[-./])\s*(?<day>\d{1,2})\s*일?/u
+const datePattern = /(?:(?:(?<year>\d{4})\s*(?:년|[-./])|(?<relativeYear>내년|올해|금년|작년|재작년))\s*)?(?<month>\d{1,2})\s*(?:월|[-./])\s*(?<day>\d{1,2})\s*일?/u
 const dateToken = datePattern.source.replace(/\(\?<\w+>/gu, '(?:')
 const dateRangePattern = new RegExp(String.raw`(?<from>${dateToken})\s*(?:[~〜～]|부터)\s*(?<to>${dateToken}|\d{1,2}\s*일)(?:\s*까지)?`, 'u')
 const rejectedRelativePeriod = new RegExp(String.raw`(?:${Object.values(periods).map(([, pattern]) => pattern.source).join('|')})(?:에|은|는)?\s*(?:말고|빼고|제외하고)`, 'gu')
 export const stripRejectedWorkPeriod = question => question.replace(rejectedRelativePeriod, ' ')
 const validDay = value => isoDate.test(value) && new Date(value + 'T00:00:00Z').toISOString().startsWith(value)
-const canonicalDay = ({ year, month, day }, fallbackYear) => `${year ?? fallbackYear}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
+const calendarYear = ({ year, relativeYear }, current) => year ?? (relativeYear ? String(+current + ({ 내년: 1, 올해: 0, 금년: 0, 작년: -1, 재작년: -2 })[relativeYear]) : current)
+const canonicalDay = (groups, fallbackYear) => `${calendarYear(groups, fallbackYear)}-${groups.month.padStart(2, '0')}-${groups.day.padStart(2, '0')}`
 export function parseWorkRange(period) {
   if (typeof period !== 'string' || !period.includes('~')) return null
   const dates = period.split('~')
@@ -97,7 +98,7 @@ const particleTail = /(?:에서는|에서|에는|으로|에게|까지|부터|이
 
 export function validateWorkContext(value) {
   if (value == null) return null
-  if (typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(key => !Object.hasOwn(defaultScope, key))) validate('context')
+  if (typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(key => key !== 'excludeCompanies' && !Object.hasOwn(defaultScope, key))) validate('context')
   const period = value.period == null ? null : isoDate.test(value.period) || isoMonth.test(value.period) || parseWorkRange(value.period)
     ? value.period : choice(value.period, 'context', Object.keys(periods))
   let status
@@ -109,8 +110,10 @@ export function validateWorkContext(value) {
   }
   if (status == null) validate('context')
   if (value.companies != null && (!Array.isArray(value.companies) || value.companies.length > 10)) validate('context')
+  if (value.excludeCompanies != null && (!Array.isArray(value.excludeCompanies) || value.excludeCompanies.length > 10)) validate('context')
   return {
     ...(value.companies?.length && { companies: value.companies.map(name => text(name, 'context', 80)) }),
+    ...(value.excludeCompanies?.length && { excludeCompanies: value.excludeCompanies.map(name => text(name, 'context', 80, true)) }),
     ...(value.personal != null && { personal: choice(value.personal, 'context', ['only']) }),
     name: text(value.name, 'context', 80),
     team: text(value.team, 'context', 60),
@@ -129,7 +132,7 @@ function explicitDate(question, today) {
   if (range) {
     const from = canonicalDay(range.groups.from.match(datePattern).groups, today.slice(0, 4))
     const end = range.groups.to.match(datePattern)?.groups
-    const to = end ? canonicalDay(end, from.slice(0, 4)) : `${from.slice(0, 8)}${range.groups.to.match(/\d+/u)[0].padStart(2, '0')}`
+    const to = end ? canonicalDay(end, end.relativeYear ? today.slice(0, 4) : from.slice(0, 4)) : `${from.slice(0, 8)}${range.groups.to.match(/\d+/u)[0].padStart(2, '0')}`
     return [`${from}~${to}`, range[0]]
   }
   const relative = relativeDate(question, today)
@@ -147,11 +150,13 @@ function explicitDate(question, today) {
   }
   // "11월 실적"처럼 달만 말하면 그 달 전체(YYYY-MM)다.
   const month = question.match(monthPattern)
-  if (month) return [`${month.groups.year ?? today.slice(0, 4)}-${month.groups.month.padStart(2, '0')}`, month[0]]
+  if (month) return [`${calendarYear(month.groups, today.slice(0, 4))}-${month.groups.month.padStart(2, '0')}`, month[0]]
   return null
 }
 
 export const normalizeQuestion = question => english.reduce((value, [pattern, word]) => value.replace(pattern, word), question.normalize('NFKC'))
+  .replace(/(?<![\p{L}\p{N}])울\s*팀(?![장원])/gu, '우리팀')
+  .replace(/(기한|마감)\s*넘은/gu, '$1 지난')
   .replace(/(우리|내|저희)\s+팀(?![장원])/gu, '$1팀')
 
 export function incompleteWorkConditions(question, conditions) {
