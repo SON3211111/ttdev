@@ -7,7 +7,7 @@ import { canViewAll } from './team-auth.mjs'
 import { resolveTeam } from './assistant-entities.mjs'
 import { shiftDay } from '../lib/validation.mjs'
 
-const visible = `(w.personal_owner_id=@owner OR (w.personal_owner_id IS NULL AND (@allTeams=1 OR w.team_id=@team)))`
+const visible = `(w.personal_owner_id=@owner OR (w.personal_owner_id IS NULL AND ((@allTeams=1 AND w.team_id IS NOT NULL) OR w.team_id=@team)))`
 const scopeParams = user => ({ owner: user.id, team: user.teamId ?? -1, allTeams: canViewAll(user) ? 1 : 0 })
 const route = `CASE WHEN w.personal_owner_id IS NULL THEN CONCAT('work/',w.id,'?team=',w.team_id) ELSE CONCAT('personal-work/',w.id) END`
 const rowFields = `w.id, w.title, ${route} AS route, CONVERT(char(10),w.start_date,23) AS startDate, CONVERT(char(10),w.due_date,23) AS dueDate,

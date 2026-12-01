@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as authorization from './team-auth.mjs'
-import { hashPassword, verifyPassword, tokenHash, issueToken, invitedTitle } from './team-auth.mjs'
+import { hashPassword, verifyPassword, tokenHash, issueToken, auth } from './team-auth.mjs'
 import { loginLimiter } from './login-limit.mjs'
 
 test('데모의 같은 포트에서만 localhost와 IPv4 루프백을 같은 출처로 허용한다', t => {
@@ -38,9 +38,10 @@ test('invitation and session tokens can be stored without storing their plaintex
   assert.notEqual(token, issueToken())
 })
 
-test('invited accounts get the title assigned by their invitation role', () => {
-  assert.equal(invitedTitle('LEAD'), '팀장')
-  assert.equal(invitedTitle('MEMBER'), '프로')
+test('invitation acceptance and issuance are disabled', async () => {
+  for (const action of ['accept', 'invite', 'invites', 'invite-cancel']) {
+    await assert.rejects(auth({}, {}, action), { status: 410, code: 'INVITES_DISABLED' })
+  }
 })
 
 test('company scope and team management are independent', () => {

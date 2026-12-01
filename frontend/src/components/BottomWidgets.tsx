@@ -22,15 +22,15 @@ function period(task: Task) {
   return task.start === task.end ? task.start : task.start + ' ~ ' + task.end
 }
 
-export default function BottomWidgets({ today, todayTitle = '오늘의 업무', notifications, overdue, open, toggle, navigate, canEdit, pendingId }: {
-  today: Task[]; todayTitle?: string; notifications: Task[]; overdue: Task[]; open: (task: Task) => void; toggle: (task: Task) => void; navigate: (view: View) => void
+export default function BottomWidgets({ today, notifications, overdue, open, toggle, navigate, canEdit, pendingId }: {
+  today: Task[]; notifications: Task[]; overdue: Task[]; open: (task: Task) => void; toggle: (task: Task) => void; navigate: (view: View) => void
   canEdit: (task: Task) => boolean; pendingId?: string
 }) {
   const widgets = [
-    ['today', todayTitle, today, ClipboardList], ['notifications', '알림', notifications, Bell], ['overdue', '기한 초과 업무', overdue, CircleAlert],
+    ['today', '오늘의 업무', today, ClipboardList], ['notifications', '알림', notifications, Bell], ['overdue', '기한 초과 업무', overdue, CircleAlert],
   ] as const
   return <div className="sw-widgets">{widgets.map(([id, name, tasks, Icon]) => <section className="sw-card" key={id}>
-    <header><h2><Icon size={17} />{name} <span>({tasks.length}건)</span></h2><button type="button" onClick={() => navigate(id)} aria-label={name + ' 전체 보기'}>전체 보기 ›</button></header>
+    <header><h3><Icon size={17} />{name} <span>({tasks.length}건)</span></h3><button type="button" onClick={() => navigate(id)} aria-label={name + ' 전체 보기'}>전체 보기 ›</button></header>
     <WorkList tasks={tasks} open={open} toggle={toggle} kind={id} canEdit={canEdit} pendingId={pendingId} />
   </section>)}</div>
 }

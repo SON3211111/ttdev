@@ -32,7 +32,7 @@ async function todayCounts(db, user, today) {
       SUM(CASE WHEN w.due_date=@today THEN 1 ELSE 0 END) AS dueToday,
       SUM(CASE WHEN w.due_date<@today THEN 1 ELSE 0 END) AS overdue
     FROM team_work w
-    WHERE w.status<>'DONE' AND (w.personal_owner_id=@owner OR (w.personal_owner_id IS NULL AND (@allTeams=1 OR w.team_id=@team)))`,
+    WHERE w.status<>'DONE' AND (w.personal_owner_id=@owner OR (w.personal_owner_id IS NULL AND ((@allTeams=1 AND w.team_id IS NOT NULL) OR w.team_id=@team)))`,
   { today, owner: user.id, team: user.teamId ?? null, allTeams: canViewAll(user) ? 1 : 0 })
   return { dueToday: row?.dueToday ?? 0, overdue: row?.overdue ?? 0 }
 }

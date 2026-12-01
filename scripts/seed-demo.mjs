@@ -41,8 +41,9 @@ try {
         team, managed: title === '팀장' ? team : null, admin, passwordHash })
       return id
     }
-    const ceo = await account('ceo', '정하늘', '대표', null, 1)
-    await account('director', '윤서진', '본부장', null, 1)
+    await account('admin@example.test', '데모 관리자', null, null, 1)
+    const ceo = await account('ceo', '정하늘', '대표', null)
+    await account('director', '윤서진', '본부장', null)
     let work = 0, daily = 0, weekly = 0
     for (const [index, team] of teams.entries()) {
       const people = []

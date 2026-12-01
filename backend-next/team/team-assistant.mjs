@@ -102,6 +102,7 @@ export const assistantSourceRows = `(
           NULLIF(w.notes,N'')) AS excerpt,
         CONCAT_WS(N' · ', NULLIF(w.company,N''), NULLIF(w.notes,N'')) AS body,w.assignee_id AS assigneeId
       FROM team_work w JOIN team_users a ON a.id=w.assignee_id LEFT JOIN teams t ON t.id=w.team_id
+      WHERE w.team_id IS NOT NULL OR w.personal_owner_id IS NOT NULL
       UNION ALL
       SELECT CONCAT('team-reports?kind=',m.kind,'&date=',CONVERT(char(10),m.meeting_date,23),'&team=',m.team_id),
         NULL,NULL,m.team_id,NULL,NULL,NULL,NULL,m.approval_status,NULL,
@@ -114,7 +115,7 @@ export const assistantSourceRows = `(
       FROM team_meetings m JOIN teams t ON t.id=m.team_id
     )`
 
-const visibleTo = '(v.owner=@owner OR (v.owner IS NULL AND (@allTeams=1 OR v.team=@team)))'
+const visibleTo = '(v.owner=@owner OR (v.owner IS NULL AND ((@allTeams=1 AND v.team IS NOT NULL) OR v.team=@team)))'
 const viewerScope = user => ({ owner: user.id, team: user.teamId, allTeams: canViewAll(user) ? 1 : 0 })
 const sourceFields = 'v.route,v.title,v.context,v.[date],v.excerpt,v.approvalStatus'
 const referencePrefix = /^(?:그거|그건|그\s*(?:업무|일정|회의|건))(?:는|은|이|가|의)?(?=\s|[?!.]|$)/u
@@ -336,7 +337,7 @@ function workFilter(user, filters, today, { ignoreStatus = false, dateFieldOverr
   // 열람 가능한 업무에 등록된 정확한 업체명이면 업체 필드로 보고, 메모에 그 이름이 언급된 다른 업체는 제외한다.
   const matchKeyword = entities.company ? "AND REPLACE(v.company,N' ',N'')=@companyKey" : keyword ? `AND (REPLACE(v.company,N' ',N'')=@companyKey OR (
     NOT EXISTS (SELECT 1 FROM team_work c WHERE REPLACE(c.company,N' ',N'')=@companyKey
-      AND (c.personal_owner_id=@owner OR (c.personal_owner_id IS NULL AND (@allTeams=1 OR c.team_id=@team))))
+      AND (c.personal_owner_id=@owner OR (c.personal_owner_id IS NULL AND ((@allTeams=1 AND c.team_id IS NOT NULL) OR c.team_id=@team))))
     AND ${containsKeywords}))` : ''
   const assignee = entities.person ? 'v.assigneeId=@assigneeId' : assigneeMatch
   const team = entities.team ? 'v.team=@resolvedTeam AND v.owner IS NULL'

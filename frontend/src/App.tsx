@@ -3,7 +3,7 @@ import TeamWorkspace from './pages/TeamWorkspace'
 import { reportDetailRoute, smartViews, workDetailRoute } from './components/smartwork-data'
 
 function readLocation() {
-  return window.location.hash.slice(1) || (new URLSearchParams(window.location.search).has('invite') ? 'team' : 'portal')
+  return window.location.hash.slice(1) || 'portal'
 }
 
 export default function App() {
@@ -30,7 +30,7 @@ export default function App() {
   }
 
   const smartView = section.startsWith('smart-') ? section.slice(6) : ''
-  const workspaceRoute = smartViews.has(smartView) || workDetailRoute.test(section) || reportDetailRoute.test(section) || section.startsWith('personal-') ||
+  const workspaceRoute = smartViews.has(smartView) || workDetailRoute.test(section) || reportDetailRoute.test(section) || section.startsWith('personal-') || section.startsWith('company-') ||
     ['team', 'workspaces', 'team-calendar', 'team-reports', 'team-settings', 'assistant', 'chat'].includes(section)
   return <TeamWorkspace view={workspaceRoute ? section : 'portal'} navigate={navigate} onOpenChat={() => navigate('chat')} />
 }

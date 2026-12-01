@@ -10,7 +10,7 @@ import { assistant, assistantFeedback, assistantRun } from '../../../team/team-a
 export const runtime = 'nodejs'
 
 // 팀 데이터는 기본으로 요청한 사용자의 팀으로 범위를 제한합니다.
-// ?team=ID로 다른 팀을 고르면 관리자와 팀장 이상(팀장·본부장·대표)만, 읽기 전용으로 볼 수 있습니다.
+// 회사 관리자는 다른 팀의 공간을 읽기 전용으로 열 수 있습니다.
 async function teamScope(db, request, user, search, approval) {
   const value = search.get('team')
   if (value === null) {
@@ -38,6 +38,7 @@ async function teamRequest(db, request, [resource, ...path], search) {
     if (path[0] === 'work') return teamWork(db, request, path.slice(1), search, user, scope)
     if (path.length === 1 && path[0] === 'dashboard' && request.method === 'GET') return teamDashboard(db, scope)
   }
+  if (resource === 'company' && path[0] === 'work') return teamWork(db, request, path.slice(1), search, user, { company: true })
   if (resource === 'teams') return teams(db, request, path, user)
   if (resource === 'users') return orgUsers(db, request, path, user)
   if (!['work', 'reports', 'meetings', 'dashboard', 'members'].includes(resource)) return

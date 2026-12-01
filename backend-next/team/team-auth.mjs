@@ -9,7 +9,6 @@ const cookieName = 'ttech_session'
 const lifetime = 60 * 60 * 24 * 7
 const credentials = ['email', 'password']
 const invalidLogin = () => new ApiError(401, 'UNAUTHORIZED', '이메일 또는 비밀번호를 확인해 주세요.')
-const inviteDays = 7
 const checkLoginAttempts = loginLimiter()
 // 세션과 로그인 응답에 쓰는 사용자 정보입니다. 관리자는 소속 팀이 없습니다.
 const userColumns = `u.id,u.name,u.email,CASE WHEN u.managed_team_id IS NULL THEN 'MEMBER' ELSE 'LEAD' END AS role,
@@ -32,13 +31,13 @@ export async function verifyPassword(password, encoded) {
   return timingSafeEqual(await derive(password, salt, 64), Buffer.from(key, 'hex'))
 }
 
-function emailOf(value) {
+export function emailOf(value) {
   const email = text(value, 'email', 254, true).toLowerCase()
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) validate('email', '이메일 주소를 확인해 주세요.')
   return email
 }
 
-function passwordOf(value, minimum) {
+export function passwordOf(value, minimum) {
   if (typeof value !== 'string' || value.length < minimum || value.length > 128) validate('password', '비밀번호 길이를 확인해 주세요.')
   return value
 }
@@ -76,16 +75,14 @@ export function requireAdmin(user) {
   if (!user.isAdmin) throw new ApiError(403, 'FORBIDDEN', '관리자 권한이 필요합니다.')
 }
 
-// 관리자와 팀장 이상(팀장·본부장·대표)은 모든 팀을 읽기 전용으로 볼 수 있습니다.
+// 회사 관리자만 다른 팀을 읽기 전용으로 볼 수 있습니다.
 export const titles = ['대표', '본부장', '팀장', '프로']
 export const canViewAll = user => !!user.isAdmin
 export const canManageTeam = (user, teamId) => teamId != null && user.managedTeamId === teamId
 
 // 대표·본부장은 회사 전체에 각각 1명만 둘 수 있습니다. exceptId는 직급을 바꾸는 본인을 제외할 때 씁니다.
 export const uniqueTitles = ['대표', '본부장']
-export const invitedTitle = role => role === 'LEAD' ? '팀장' : '프로'
 export const isInitialAdmin = user => !!user?.isAdmin && user.title === null
-const executiveTitle = role => role === 'PRESIDENT' ? '대표' : role === 'DIRECTOR' ? '본부장' : null
 export async function assertTitleAvailable(tx, title, exceptId = 0) {
   if (!uniqueTitles.includes(title)) return
   const [holder] = await query(tx, 'SELECT id FROM team_users WITH (UPDLOCK,HOLDLOCK) WHERE title=@title AND id<>@exceptId', { title, exceptId })
@@ -142,6 +139,9 @@ async function loginResponse(db, user, request, verifiedHash) {
 }
 
 export async function auth(db, request, action) {
+  if (['invite', 'invites', 'invite-cancel', 'accept'].includes(action)) {
+    throw new ApiError(410, 'INVITES_DISABLED', '관리자에게 계정 생성을 요청해 주세요.')
+  }
   if (request.method === 'GET' && action === 'session') {
     // 사용자가 없는 처음 설치에서만 최초 관리자 가입을 허용합니다.
     const [{ users }] = await query(db, 'SELECT COUNT(*) AS users FROM team_users')
@@ -150,28 +150,6 @@ export async function auth(db, request, action) {
     const takenTitles = (await query(db, "SELECT DISTINCT title FROM team_users WHERE title IN (N'대표',N'본부장')")).map(row => row.title)
     return Response.json({ user: await currentUser(db, request), setupRequired: users === 0,
       setupTokenRequired: users === 0 && setupTokenRequired(), teams, takenTitles })
-  }
-  if (request.method === 'GET' && action === 'invite') {
-    // 초대 수락 화면에서 어느 팀에 어떤 자리(팀장·팀원)로 초대됐는지 보여주기 위한 조회입니다. 유효한 토큰만 답합니다.
-    const token = new URL(request.url).searchParams.get('token') ?? ''
-    if (!/^[a-f0-9]{64}$/.test(token)) throw new ApiError(400, 'INVALID_INVITE', '초대 링크를 확인해 주세요.')
-    const [invite] = await query(db, `SELECT i.email,i.role,COALESCE(t.name,N'회사') AS teamName FROM team_invites i LEFT JOIN teams t ON t.id=i.team_id
-      WHERE i.token_hash=@hash AND i.consumed_at IS NULL AND i.expires_at>SYSUTCDATETIME()
-        AND NOT EXISTS (SELECT 1 FROM team_users u WHERE u.email=i.email)`, { hash: tokenHash(token) })
-    if (!invite) throw new ApiError(400, 'INVALID_INVITE', '만료되었거나 이미 사용한 초대입니다.')
-    return Response.json(invite)
-  }
-  if (request.method === 'GET' && action === 'invites') {
-    // 아직 수락하지 않은 유효한 초대 목록입니다. 관리자는 전체, 팀장은 자기 팀 팀원 초대, 팀원은 본인이 보낸 초대만 봅니다.
-    const viewer = await requireUser(db, request)
-    const scope = viewer.isAdmin ? 'ALL' : viewer.role === 'LEAD' ? 'TEAM' : 'OWN'
-    return Response.json(await query(db, `SELECT i.email,i.role,i.team_id AS teamId,COALESCE(t.name,N'회사') AS teamName,
-      CONVERT(varchar(33),i.expires_at,126) AS expiresAt,inviter.name AS invitedByName FROM team_invites i
-      LEFT JOIN teams t ON t.id=i.team_id LEFT JOIN team_users inviter ON inviter.id=i.invited_by
-      WHERE i.consumed_at IS NULL AND i.expires_at>SYSUTCDATETIME()
-        AND ((@scope='ALL' AND (i.team_id IS NOT NULL OR @initial=1)) OR (i.team_id=@team AND i.role='MEMBER' AND (@scope='TEAM' OR i.invited_by=@viewer)))
-        AND NOT EXISTS (SELECT 1 FROM team_users u WHERE u.email=i.email) ORDER BY i.expires_at DESC`,
-      { scope, team: viewer.teamId, viewer: viewer.id, initial: isInitialAdmin(viewer) ? 1 : 0 }))
   }
   if (request.method !== 'POST') return
   if (action === 'profile') {
@@ -212,102 +190,18 @@ export async function auth(db, request, action) {
     })
     return new Response(null, { status: 204, headers: { 'Set-Cookie': cookie('', 0) } })
   }
-  if (action === 'invite' || action === 'invite-cancel') {
-    // 관리자는 팀(생략하면 자기 팀)과 역할(팀장·팀원)을 지정하고, 팀장·팀원은 자기 팀의 팀원만 초대합니다. 다시 초대하면 이전 링크는 무효가 됩니다.
-    // 팀원은 본인이 보낸 초대만 다시 보내거나 취소하고, 다른 사람이 보낸 대기 중 초대는 덮어쓰지 못합니다. 팀장은 자기 팀 팀원 초대를 모두 관리합니다.
-    const inviter = await requireUser(db, request)
-    const lead = !inviter.isAdmin && inviter.role === 'LEAD'
-    const member = !inviter.isAdmin && !lead
-    if (member && !inviter.teamId) throw new ApiError(403, 'FORBIDDEN', '소속 팀이 있어야 초대할 수 있습니다.')
-    const input = await body(request, action === 'invite' ? ['email', 'teamId', 'role'] : ['email', 'teamId'])
-    const email = emailOf(input.email)
-    const admin = !!inviter.isAdmin
-    const role = admin ? input.role ?? 'MEMBER' : 'MEMBER'
-    const title = executiveTitle(role)
-    const companyInvite = !!title || (action === 'invite-cancel' && input.teamId === null)
-    if (companyInvite && !isInitialAdmin(inviter)) throw new ApiError(403, 'FORBIDDEN', '최초 관리자만 회사 직급 초대를 관리할 수 있습니다.')
-    if (companyInvite && input.teamId != null) validate('teamId', '회사 직급은 소속 팀을 지정하지 않습니다.')
-    const teamId = companyInvite ? null : admin ? input.teamId ?? inviter.teamId : inviter.teamId
-    if (!companyInvite && (!Number.isSafeInteger(teamId) || teamId < 1)) validate('teamId', '팀을 선택해 주세요.')
-    if (!admin && input.teamId !== undefined && input.teamId !== inviter.teamId) throw new ApiError(403, 'FORBIDDEN', '자기 팀에만 초대할 수 있습니다.')
-    if (action === 'invite-cancel') {
-      await query(db, `DELETE FROM team_invites WHERE email=@email AND (team_id=@teamId OR (team_id IS NULL AND @teamId IS NULL)) AND consumed_at IS NULL
-        AND (@admin=1 OR role='MEMBER') AND (@member=0 OR invited_by=@inviter)`, { email, teamId, admin: admin ? 1 : 0, member: member ? 1 : 0, inviter: inviter.id })
-      return new Response(null, { status: 204 })
-    }
-    if (!admin && input.role !== undefined && input.role !== 'MEMBER') throw new ApiError(403, 'FORBIDDEN', '팀장·팀원은 팀원만 초대할 수 있습니다.')
-    if (!title && !['LEAD', 'MEMBER'].includes(role)) validate('role')
-    const token = issueToken()
-    await transaction(db, async tx => {
-      if (title) await assertTitleAvailable(tx, title)
-      else {
-        const [team] = await query(tx, 'SELECT id FROM teams WHERE id=@teamId', { teamId })
-        if (!team) validate('teamId', '팀을 선택해 주세요.')
-      }
-      const [existing] = await query(tx, 'SELECT id FROM team_users WITH (UPDLOCK,HOLDLOCK) WHERE email=@email', { email })
-      if (existing) throw new ApiError(409, 'ALREADY_MEMBER', '이미 참여한 사용자입니다.')
-      if (!admin) {
-        const [pendingLead] = await query(tx, `SELECT 1 AS pending FROM team_invites WHERE email=@email AND team_id=@teamId
-          AND role='LEAD' AND consumed_at IS NULL AND expires_at>SYSUTCDATETIME()`, { email, teamId })
-        if (pendingLead) throw new ApiError(409, 'LEAD_INVITE_PENDING', '관리자가 보낸 팀장 초대가 대기 중입니다.')
-      }
-      if (member) {
-        const [others] = await query(tx, `SELECT 1 AS pending FROM team_invites WHERE email=@email AND team_id=@teamId AND consumed_at IS NULL
-          AND expires_at>SYSUTCDATETIME() AND (invited_by IS NULL OR invited_by<>@inviter)`, { email, teamId, inviter: inviter.id })
-        if (others) throw new ApiError(409, 'INVITE_PENDING', '다른 사람이 보낸 초대가 이미 대기 중입니다. 팀장에게 확인해 주세요.')
-      }
-      if (role === 'LEAD') await assertNoLead(tx, teamId)
-      await query(tx, `DELETE FROM team_invites WHERE email=@email AND (team_id=@teamId OR (team_id IS NULL AND @teamId IS NULL)) AND consumed_at IS NULL
-          AND (@admin=1 OR role='MEMBER');
-        INSERT INTO team_invites (token_hash,email,expires_at,team_id,role,invited_by) VALUES (@hash,@email,DATEADD(day,@days,SYSUTCDATETIME()),@teamId,@role,@inviter);`,
-      { email, hash: tokenHash(token), days: inviteDays, teamId, role, admin: admin ? 1 : 0, inviter: inviter.id })
-    })
-    return Response.json({ token, expiresInDays: inviteDays }, { status: 201 })
-  }
-  if (action !== 'setup' && action !== 'accept') return
-  const setup = action === 'setup'
-  // 처음 설치에서는 직급 없이 회사 관리자 권한을 부여합니다. 그 뒤로는 초대로만 가입합니다.
-  const input = await body(request, setup ? [...credentials, 'name', 'setupToken'] : ['name', 'password', 'token', 'title'])
-  if (setup) checkSetupToken(input.setupToken)
-  if (!setup && (typeof input.token !== 'string' || !/^[a-f0-9]{64}$/.test(input.token))) {
-    throw new ApiError(400, 'INVALID_INVITE', '초대 링크를 확인해 주세요.')
-  }
+  if (action !== 'setup') return
+  const input = await body(request, [...credentials, 'name', 'setupToken'])
+  checkSetupToken(input.setupToken)
   const name = text(input.name, 'name', 80, true)
+  const email = emailOf(input.email)
   const passwordHash = await hashPassword(passwordOf(input.password, 12))
   const user = await transaction(db, async tx => {
-    let email, role = 'MEMBER', teamId = null, title = null
-    let isAdmin = setup ? 1 : 0
-    if (setup) {
-      email = emailOf(input.email)
-      const [{ users }] = await query(tx, 'SELECT COUNT(*) AS users FROM team_users WITH (UPDLOCK,HOLDLOCK)')
-      if (users > 0) throw new ApiError(409, 'SETUP_COMPLETE', '이미 처음 설정을 마쳤습니다. 초대 링크로 가입해 주세요.')
-    } else {
-      const [invite] = await query(tx, `UPDATE team_invites SET consumed_at=SYSUTCDATETIME() OUTPUT inserted.email,inserted.team_id AS teamId,inserted.role
-        WHERE token_hash=@hash AND consumed_at IS NULL AND expires_at>SYSUTCDATETIME()`, { hash: tokenHash(input.token) })
-      if (!invite) throw new ApiError(400, 'INVALID_INVITE', '만료되었거나 이미 사용한 초대입니다.')
-      ;({ email, teamId } = invite)
-      const executive = executiveTitle(invite.role)
-      role = executive ? 'MEMBER' : invite.role
-      isAdmin = executive ? 1 : 0
-      const assignedTitle = executive ?? invitedTitle(role)
-      if (input.title !== undefined && input.title !== assignedTitle) {
-        throw new ApiError(400, 'INVITE_TITLE', '초대에서 지정된 직급으로 가입해 주세요.', 'title')
-      }
-      title = assignedTitle
-      if (role === 'LEAD') await assertNoLead(tx, teamId)
-    }
-    const [existing] = await query(tx, 'SELECT id FROM team_users WITH (UPDLOCK,HOLDLOCK) WHERE email=@email', { email })
-    if (existing) throw new ApiError(409, 'ALREADY_MEMBER', '이미 참여한 사용자입니다.')
-    await assertTitleAvailable(tx, title)
+    const [{ users }] = await query(tx, 'SELECT COUNT(*) AS users FROM team_users WITH (UPDLOCK,HOLDLOCK)')
+    if (users > 0) throw new ApiError(409, 'SETUP_COMPLETE', '이미 처음 설정을 마쳤습니다.')
     const [created] = await query(tx, `INSERT INTO team_users (email,name,password_hash,role,team_id,is_admin,title,managed_team_id)
-      OUTPUT inserted.id VALUES (@email,@name,@passwordHash,@role,@teamId,@isAdmin,@title,@managedTeamId)`,
-    { email, name, passwordHash, role, teamId, isAdmin, title, managedTeamId: role === 'LEAD' ? teamId : null })
+      OUTPUT inserted.id VALUES (@email,@name,@passwordHash,'MEMBER',NULL,1,NULL,NULL)`, { email, name, passwordHash })
     return created
   })
   return loginResponse(db, user, request, passwordHash)
-}
-
-async function assertNoLead(tx, teamId) {
-  const [lead] = await query(tx, "SELECT id FROM team_users WITH (UPDLOCK,HOLDLOCK) WHERE managed_team_id=@teamId", { teamId })
-  if (lead) throw new ApiError(409, 'LEAD_EXISTS', '이 팀에는 이미 팀장이 있습니다.')
 }

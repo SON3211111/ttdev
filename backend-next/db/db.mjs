@@ -108,7 +108,7 @@ async function connect() {
           ALTER TABLE dbo.team_users DROP CONSTRAINT team_users_membership_optional;
         IF OBJECT_ID(N'dbo.team_users_membership_director', N'C') IS NOT NULL
           ALTER TABLE dbo.team_users DROP CONSTRAINT team_users_membership_director;
-        IF OBJECT_ID(N'dbo.team_users_membership_admin', N'C') IS NULL
+        IF OBJECT_ID(N'dbo.team_users_membership_admin', N'C') IS NULL AND OBJECT_ID(N'dbo.team_users_membership_by_title', N'C') IS NULL
         BEGIN
           DROP INDEX team_users_unique_title ON dbo.team_users;
           ALTER TABLE dbo.team_users ALTER COLUMN title nvarchar(10) NULL;
@@ -133,6 +133,27 @@ async function connect() {
         target_id int NOT NULL REFERENCES dbo.team_users(id), changes nvarchar(2000) NOT NULL,
         changed_at datetime2 NOT NULL DEFAULT SYSUTCDATETIME()
       )`)
+      await tx.request().batch(`IF COL_LENGTH('dbo.team_work','company_visible') IS NULL
+        ALTER TABLE dbo.team_work ADD company_visible bit NOT NULL CONSTRAINT team_work_company_default DEFAULT 0;`)
+      await tx.request().batch(`IF OBJECT_ID(N'dbo.team_work_visibility',N'C') IS NULL
+      BEGIN
+        ALTER TABLE dbo.team_work DROP CONSTRAINT team_work_scope;
+        ALTER TABLE dbo.team_work ADD CONSTRAINT team_work_visibility CHECK (
+          (company_visible=1 AND personal_owner_id IS NULL AND team_id IS NULL) OR
+          (company_visible=0 AND ((personal_owner_id IS NULL AND team_id IS NOT NULL)
+            OR (personal_owner_id IS NOT NULL AND team_id IS NULL))));
+      END;`)
+      await migrateSingleAdmin(tx)
+      await tx.request().batch(`IF OBJECT_ID(N'dbo.team_users_membership_by_title', N'C') IS NULL
+      BEGIN
+        ALTER TABLE dbo.team_users DROP CONSTRAINT team_users_membership_admin;
+        ALTER TABLE dbo.team_users ADD CONSTRAINT team_users_membership_by_title CHECK (
+          (is_admin=1 AND title IS NULL AND role='MEMBER' AND team_id IS NULL AND managed_team_id IS NULL) OR
+          (is_admin=0 AND title IS NOT NULL AND (
+            (title IN (N'대표',N'프로') AND role='MEMBER' AND managed_team_id IS NULL) OR
+            (title=N'본부장' AND role='MEMBER') OR
+            (title=N'팀장' AND role='LEAD' AND managed_team_id IS NOT NULL AND team_id IS NOT NULL AND managed_team_id=team_id))));
+      END;`)
       await tx.request().batch(`IF OBJECT_ID(N'dbo.team_reports_team_pk', N'PK') IS NULL
       BEGIN
         DECLARE @oldPk sysname = (SELECT name FROM sys.key_constraints
@@ -151,6 +172,26 @@ async function connect() {
     await pool.close()
     throw error
   }
+}
+
+async function migrateSingleAdmin(tx) {
+  const [index] = await query(tx, "SELECT 1 AS ready FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.team_users') AND name=N'team_users_single_admin'")
+  if (index?.ready) return
+  const [{ count }] = await query(tx, 'SELECT COUNT(*) AS count FROM dbo.team_users WITH (UPDLOCK,HOLDLOCK)')
+  const [admin] = await query(tx, 'SELECT TOP (1) id FROM dbo.team_users WHERE is_admin=1 AND is_active=1 AND title IS NULL ORDER BY id')
+  if (count && !admin) {
+    if (!process.env.TEAM_ADMIN_EMAIL || !process.env.TEAM_ADMIN_PASSWORD) {
+      throw new Error('Set TEAM_ADMIN_EMAIL and TEAM_ADMIN_PASSWORD to migrate a database without a dedicated administrator')
+    }
+    const { emailOf, hashPassword, passwordOf } = await import('../team/team-auth.mjs')
+    const email = emailOf(process.env.TEAM_ADMIN_EMAIL)
+    const passwordHash = await hashPassword(passwordOf(process.env.TEAM_ADMIN_PASSWORD, 12))
+    await query(tx, `INSERT INTO dbo.team_users(email,name,password_hash,role,is_admin,title)
+      VALUES (@email,N'관리자',@passwordHash,'MEMBER',1,NULL)`, { email, passwordHash })
+  }
+  if (count) await query(tx, `UPDATE dbo.team_users SET is_admin=0,title=COALESCE(title,N'프로')
+    WHERE is_admin=1 AND id<>(SELECT TOP (1) id FROM dbo.team_users WHERE is_admin=1 AND is_active=1 AND title IS NULL ORDER BY id)`)
+  await tx.request().batch('CREATE UNIQUE INDEX team_users_single_admin ON dbo.team_users(is_admin) WHERE is_admin=1;')
 }
 
 // 여러 팀 조직 구조로 바꿉니다. 관리자(ADMIN)는 팀이 없고, 팀장(LEAD)은 팀마다 1명입니다.

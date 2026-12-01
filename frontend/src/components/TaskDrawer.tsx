@@ -6,7 +6,7 @@ import { KindContext } from './kind-context'
 import { alertOptions, categoriesByKind, workCode, type Category, type Task, type WorkStatus } from './smartwork-data'
 
 export type DrawerState = { date: string; task?: Task; source?: Task }
-export type SaveTarget = 'team' | 'personal'
+export type SaveTarget = 'team' | 'personal' | 'company'
 const statuses: WorkStatus[] = ['대기', '진행 중', '완료']
 const historyLabels: Record<string, string> = {
   startDate: '시작일', dueDate: '종료일', time: '시작 시각', endTime: '종료 시각', status: '상태', assigneeId: '담당자',
@@ -113,9 +113,9 @@ export default function TaskDrawer({ state, dismiss, save, remove, canEdit, memb
     <form onSubmit={submit}>
       <fieldset className="sw-drawer-fields" disabled={!canEdit || pending}>
         {error && <p role="alert" className="sw-error">{error}</p>}
-        {choosing && <fieldset><legend>등록할 캘린더</legend><div className="sw-mode sw-save-target" role="group" aria-label="등록할 캘린더">{targets!.map(item =>
+        {choosing && <fieldset><legend>공개 범위</legend><div className="sw-mode sw-save-target" role="group" aria-label="공개 범위">{targets!.map(item =>
           <button type="button" key={item.value} aria-pressed={target === item.value} onClick={() => setTarget(item.value)}>{item.label}</button>)}</div>
-          <p className="sw-hint">{target === 'team' ? '팀원 모두가 팀 캘린더에서 봅니다.' : '본인만 개인 캘린더에서 봅니다.'}</p></fieldset>}
+          <p className="sw-hint">{target === 'team' ? '소속 팀원이 팀 캘린더에서 볼 수 있습니다.' : target === 'company' ? '모든 회사원이 팀 캘린더에서 볼 수 있습니다.' : '본인만 개인 캘린더에서 볼 수 있습니다.'}</p></fieldset>}
         {task && <p>{workCode(task.id)} · 등록자 {task.createdByName || '미정'}
           {task.createdAt && <> · <time dateTime={task.createdAt}>{localDateTime.format(new Date(task.createdAt))}</time></>}</p>}
         <fieldset><legend>업무구분</legend><div className="sw-categories">{choices.map(value =>

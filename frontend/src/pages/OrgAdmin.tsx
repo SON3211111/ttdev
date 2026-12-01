@@ -1,6 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { inviteRoleLabels, isExecutiveInvite, teamGet, teamKindLabels, teamWrite, titleLabel, titles, uniqueTitles, type InviteRole, type Team, type TeamKind, type TeamUser, type Title } from '../api/team'
-import { InviteLink, PendingInvites } from './TeamInvites'
+import { teamGet, teamKindLabels, teamWrite, titleLabel, titles, uniqueTitles, type Team, type TeamKind, type TeamUser, type Title } from '../api/team'
 
 type Account = { id: number; name: string; email: string; isAdmin: boolean; isActive: boolean; title: Title | null; teamId: number | null; managedTeamId: number | null; teamName: string }
 type OrgChange = { id: number; actor: string; target: string; changedAt: string; changes: Record<string, { before: string | number | boolean | null; after: string | number | boolean | null }> }
@@ -11,18 +10,16 @@ function message(error: unknown) {
   return error instanceof Error ? error.message : '다시 시도해 주세요.'
 }
 
-// 관리자 전용 조직 관리: 팀 정보 수정·추가, 팀·역할을 지정한 초대, 사용자 팀 이동·팀장 지정·직급 수정·관리자 권한.
-export default function OrgAdmin({ teams, reloadTeams, user, onSessionChanged }: {
-  teams: Team[]; reloadTeams: () => Promise<void>; user: TeamUser; onSessionChanged: () => Promise<void>
+// 관리자 전용 팀과 계정 관리.
+export default function OrgAdmin({ teams, reloadTeams, user }: {
+  teams: Team[]; reloadTeams: () => Promise<void>; user: TeamUser
 }) {
   const [accounts, setAccounts] = useState<Account[]>()
   const [error, setError] = useState('')
   const [feedback, setFeedback] = useState('')
   const [pending, setPending] = useState(false)
-  const [inviteUrl, setInviteUrl] = useState('')
   const [editing, setEditing] = useState<number>()
-  const [inviteVersion, setInviteVersion] = useState(0)
-  const [inviteRole, setInviteRole] = useState<InviteRole>('MEMBER')
+  const [newTitle, setNewTitle] = useState<Title>('프로')
   const [pickedTitles, setPickedTitles] = useState<Record<number, Title>>({})
   const [history, setHistory] = useState<OrgChange[]>()
 
@@ -87,8 +84,6 @@ export default function OrgAdmin({ teams, reloadTeams, user, onSessionChanged }:
     if (currentLead && !replaceLead) return
     void run(async () => {
       await teamWrite('users/' + account.id, 'PUT', { teamId, title, managedTeamId, replaceLead })
-      await onSessionChanged()
-      if (user.title && !uniqueTitles.includes(user.title) && title && uniqueTitles.includes(title)) return '회사 관리 권한을 이전했습니다.'
       setAccounts(await teamGet<Account[]>('users'))
       setPickedTitles({})
       if (history) loadHistory()
@@ -97,30 +92,21 @@ export default function OrgAdmin({ teams, reloadTeams, user, onSessionChanged }:
     })
   }
 
-  function saveOwnMembership(event: FormEvent<HTMLFormElement>) {
+  function createAccount(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const teamId = Number(new FormData(event.currentTarget).get('teamId')) || null
+    const form = event.currentTarget
+    const data = new FormData(form)
     void run(async () => {
-      await teamWrite('users/my-membership', 'PUT', { teamId })
-      const [updated] = await Promise.all([teamGet<Account[]>('users'), onSessionChanged(), reloadTeams()])
-      setAccounts(updated)
+      const account = await teamWrite<Account>('users', 'POST', {
+        name: data.get('name'), email: data.get('email'), password: data.get('password'), title: newTitle,
+        teamId: Number(data.get('teamId')) || null,
+      })
+      form.reset()
+      setNewTitle('프로')
+      setAccounts(await teamGet<Account[]>('users'))
+      await reloadTeams()
       if (history) loadHistory()
-      return '내 소속팀을 저장했습니다.'
-    })
-  }
-
-  function invite(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const data = new FormData(event.currentTarget)
-    const input = { email: String(data.get('email')), teamId: isExecutiveInvite(inviteRole) ? null : Number(data.get('teamId')), role: inviteRole }
-    setInviteUrl('')
-    void run(async () => {
-      const { token } = await teamWrite<{ token: string }>('auth/invite', 'POST', input)
-      const url = new URL(location.pathname, location.origin)
-      url.searchParams.set('invite', token)
-      setInviteUrl(url.toString())
-      setInviteVersion(value => value + 1)
-      return '초대 링크를 만들었습니다.'
+      return account.name + ' 계정을 만들었습니다.'
     })
   }
 
@@ -167,21 +153,22 @@ export default function OrgAdmin({ teams, reloadTeams, user, onSessionChanged }:
       </form>
     </section>
 
-    <section className="ttech-panel" aria-labelledby="org-invite-title">
-      <h2 id="org-invite-title">초대</h2>
-      <form className="ttech-inline-form" onSubmit={invite}>
-        <label>초대할 이메일<input name="email" type="email" required maxLength={254} /></label>
-        {isExecutiveInvite(inviteRole) ? <span>소속 회사</span> : <label>팀<select name="teamId" aria-label="팀" required defaultValue={user.teamId ?? teams[0]?.id}>{teamOptions}</select></label>}
-        <label>역할<select name="role" aria-label="역할" value={inviteRole} onChange={event => setInviteRole(event.target.value as InviteRole)}>
-          <option value="MEMBER">팀원</option><option value="LEAD">팀장</option>
-          {user.title === null && <><option value="PRESIDENT">{inviteRoleLabels.PRESIDENT}</option><option value="DIRECTOR">{inviteRoleLabels.DIRECTOR}</option></>}
+    <section className="ttech-panel" aria-labelledby="org-create-account-title">
+      <h2 id="org-create-account-title">계정 생성</h2>
+      <form className="ttech-inline-form" onSubmit={createAccount} aria-labelledby="org-create-account-title">
+        <label>이름<input name="name" required maxLength={80} /></label>
+        <label>이메일<input name="email" type="email" required maxLength={254} /></label>
+        <label>초기 비밀번호<input name="password" type="password" required minLength={12} maxLength={128} autoComplete="new-password" /></label>
+        <label>직급<select name="title" value={newTitle} onChange={event => setNewTitle(event.target.value as Title)}>
+          {titles.map(title => <option key={title} value={title} disabled={uniqueTitles.includes(title) && accounts?.some(account => account.title === title)}>{title}</option>)}
         </select></label>
-        <button type="submit" disabled={pending}>초대 링크 만들기</button>
+        <label>부서<select name="teamId" required={newTitle === '팀장'} defaultValue="">
+          <option value="" disabled={newTitle === '팀장'}>{newTitle === '팀장' ? '팀 선택' : '팀 미지정'}</option>
+          {teamOptions}
+        </select></label>
+        <button type="submit" disabled={pending}>계정 만들기</button>
       </form>
-      {inviteUrl && <InviteLink url={inviteUrl} />}
     </section>
-
-    <PendingInvites admin version={inviteVersion} />
 
     <section className="ttech-panel" aria-labelledby="org-users-title">
       <h2 id="org-users-title">사용자 {accounts && `(${accounts.length})`}</h2>
@@ -191,20 +178,12 @@ export default function OrgAdmin({ teams, reloadTeams, user, onSessionChanged }:
         <tbody>{accounts.map(account => {
           const title = pickedTitles[account.id] ?? account.title
           const ownAccount = account.id === user.id
-          const higherRank = account.title === null || (user.title === '본부장' && account.title === '대표')
+          const higherRank = account.isAdmin
           const membershipKey = teams.some(team => team.id === account.teamId) ? account.teamId : 'no-membership-option'
           const director = title === '본부장'
           return <tr key={account.id}>
           <td>{account.name}{ownAccount && <small className="ttech-own-account">내 계정</small>}</td><td>{account.email}</td>
-          <td>{ownAccount && account.title === '본부장'
-            ? <form className="ttech-inline-form ttech-account-form" onSubmit={saveOwnMembership} aria-label="내 소속팀 변경">
-              <span>{titleLabel(account)}</span>
-              <select key={membershipKey} name="teamId" aria-label="내 소속팀" defaultValue={account.teamId ?? ''}>
-                <option value="">회사 소속</option>{teamOptions}
-              </select>
-              <button type="submit" disabled={pending || teams.length === 0}>저장</button>
-            </form>
-            : ownAccount || higherRank ? <div className="ttech-account-form">
+          <td>{ownAccount || higherRank ? <div className="ttech-account-form">
               <span>{titleLabel(account)}</span>
               <span>{account.teamName}</span>
             </div>
@@ -214,12 +193,11 @@ export default function OrgAdmin({ teams, reloadTeams, user, onSessionChanged }:
                 const holder = uniqueTitles.includes(title) && accounts.find(other => other.title === title && other.id !== account.id)
                 return <option key={title} value={title} disabled={!!holder}>{title}{holder ? ` (${holder.name})` : ''}</option>
               })}</select>
-              {title === '대표' ? <span>회사</span>
-                : <select key={`${director}:${membershipKey}`} name="teamId" aria-label={account.name + ' 팀'} required={!director}
+              <select key={`${director}:${membershipKey}`} name="teamId" aria-label={account.name + ' 팀'} required={title === '팀장'}
                     defaultValue={director && account.title !== '본부장' ? '' : account.teamId ?? ''}>
-                  <option value="" disabled={!director}>{director ? '회사 소속' : account.teamId ? '팀 선택' : '소속 없음 · 팀 선택'}</option>
+                  <option value="" disabled={title === '팀장'}>{director ? '회사 소속' : title === '팀장' ? '팀 선택' : '팀 미지정'}</option>
                   {teamOptions}
-                </select>}
+                </select>
               <button type="submit" disabled={pending || teams.length === 0}>저장</button>
             </form>}</td>
           <td className="ttech-account-status">

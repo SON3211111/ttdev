@@ -18,10 +18,6 @@ export type Team = {
 
 export const titles: Title[] = ['대표', '본부장', '팀장', '프로']
 export const uniqueTitles: Title[] = ['대표', '본부장']
-export const roleLabels: Record<Role, string> = { LEAD: '팀장', MEMBER: '팀원' }
-export const inviteRoleLabels = { ...roleLabels, PRESIDENT: '대표', DIRECTOR: '본부장' }
-export type InviteRole = keyof typeof inviteRoleLabels
-export const isExecutiveInvite = (role: InviteRole) => role === 'PRESIDENT' || role === 'DIRECTOR'
 // 화면 표기: 기술(기술영업), 개발(솔루션개발), 연구(기업부설연구소), 경영(경영지원). 내부 코드는 SALES·DEV·TECH·SUPPORT입니다.
 export const teamKindLabels: Record<TeamKind, string> = { SALES: '기술', DEV: '개발', TECH: '연구', SUPPORT: '경영' }
 

@@ -16,6 +16,8 @@ services:
       TEAM_ORIGIN: https://${TTECH_LAN_HOST:?Set TTECH_LAN_HOST}:8443
       TEAM_SECURE_COOKIE: "true"
       TEAM_SETUP_TOKEN: ${TTECH_PROD_SETUP_TOKEN:?Set TTECH_PROD_SETUP_TOKEN}
+      TEAM_ADMIN_EMAIL: ${TTECH_PROD_ADMIN_EMAIL:-}
+      TEAM_ADMIN_PASSWORD: ${TTECH_PROD_ADMIN_PASSWORD:-}
   assistant-index:
     image: ttech-production-backend
     environment:

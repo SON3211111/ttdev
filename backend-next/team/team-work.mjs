@@ -16,7 +16,7 @@ export const alertOptions = ['90일 전', '30일 전', '7일 전', '3일 전', '
 const statuses = ['WAITING', 'IN_PROGRESS', 'DONE']
 const fields = ['title', 'company', 'category', 'startDate', 'dueDate', 'notes', 'status', 'assigneeId', 'time', 'endTime', 'alerts', 'repeat']
 const deliveryFields = ['title', 'startDate', 'dueDate', 'assigneeId', 'time', 'endTime', 'alerts', 'repeat']
-const projection = `w.id,w.title,w.company,w.category,w.notes,w.status,w.assignee_id AS assigneeId,
+const projection = `w.id,w.title,w.company,w.category,w.notes,w.status,w.company_visible AS companyVisible,w.assignee_id AS assigneeId,
   w.created_by AS createdBy,creator.name AS createdByName,w.created_at AS createdAt,
   u.name AS assigneeName,w.source_quote_id AS sourceQuoteId,CONVERT(char(10),w.start_date,23) AS startDate,
   CONVERT(char(10),w.due_date,23) AS dueDate,CONVERT(char(10),w.completed_date,23) AS completedDate,
@@ -24,7 +24,6 @@ const projection = `w.id,w.title,w.company,w.category,w.notes,w.status,w.assigne
   w.reminder_offsets AS alertJson,w.reminder_repeat AS repeat`
 const forbidden = () => new ApiError(403, 'FORBIDDEN', '업무를 변경할 권한이 없습니다.')
 
-// scope는 { team: 팀 ID } 또는 { owner: 개인 공간 소유자 ID }입니다. 모든 업무 조회는 둘 중 하나로 범위를 제한합니다.
 export async function teamDashboard(db, scope) {
   const today = seoulToday()
   const weekEnd = shiftDay(today, (7 - new Date(today).getUTCDay()) % 7)
@@ -67,12 +66,13 @@ export async function teamBriefing(db, user, today = seoulToday()) {
 }
 
 export async function readWork(db, where, parameters, lock, scope) {
-  if (!scope?.team && !scope?.owner) throw new Error('Work scope is required')
-  const condition = scope.owner ? 'w.personal_owner_id=@workspaceOwner' : 'w.team_id=@workspaceTeam AND w.personal_owner_id IS NULL'
+  if (!scope?.team && !scope?.owner && !scope?.company) throw new Error('Work scope is required')
+  const condition = scope.company ? 'w.company_visible=1' : scope.owner ? 'w.personal_owner_id=@workspaceOwner'
+    : `(w.team_id=@workspaceTeam AND w.personal_owner_id IS NULL${scope.includeCompany ? ' OR w.company_visible=1' : ''})`
   const rows = await query(db, `SELECT ${projection} FROM team_work w ${lock ? 'WITH (UPDLOCK,HOLDLOCK)' : ''}
     JOIN team_users u ON u.id=w.assignee_id JOIN team_users creator ON creator.id=w.created_by
     WHERE (${where}) AND ${condition} ORDER BY w.due_date,w.id`,
-  scope.owner ? { ...parameters, workspaceOwner: scope.owner } : { ...parameters, workspaceTeam: scope.team })
+  scope.company ? parameters : scope.owner ? { ...parameters, workspaceOwner: scope.owner } : { ...parameters, workspaceTeam: scope.team })
   const today = seoulToday()
   return rows.map(({ alertJson, ...row }) => ({ ...row, alerts: JSON.parse(alertJson), overdue: row.status !== 'DONE' && row.dueDate < today }))
 }
@@ -131,10 +131,10 @@ function workValues(input, current, allowed) {
 async function create(db, input, user, scope, sourceQuoteId = null) {
   const value = workValues(input, null, categoriesByKind[await workKind(db, scope, user)])
   const assigneeId = await assignee(db, user, input.assigneeId, user.id, scope)
-  const [{ id }] = await query(db, `INSERT INTO team_work(title,company,notes,category,start_date,due_date,status,assignee_id,created_by,source_quote_id,completed_date,personal_owner_id,team_id,work_time,end_time,reminder_offsets,reminder_repeat)
+  const [{ id }] = await query(db, `INSERT INTO team_work(title,company,notes,category,start_date,due_date,status,assignee_id,created_by,source_quote_id,completed_date,personal_owner_id,team_id,work_time,end_time,reminder_offsets,reminder_repeat,company_visible)
     OUTPUT inserted.id VALUES (@title,@company,@notes,@category,@startDate,@dueDate,@status,@assigneeId,@createdBy,@sourceQuoteId,
-    CASE WHEN @status='DONE' THEN CONVERT(date,@today) END,@owner,@team,@time,@endTime,@alertJson,@repeat)`,
-  { ...value, assigneeId, createdBy: user.id, sourceQuoteId, owner: scope.owner ?? null, team: scope.owner ? null : scope.team })
+    CASE WHEN @status='DONE' THEN CONVERT(date,@today) END,@owner,@team,@time,@endTime,@alertJson,@repeat,@companyVisible)`,
+  { ...value, assigneeId, createdBy: user.id, sourceQuoteId, owner: scope.owner ?? null, team: scope.team ?? null, companyVisible: scope.company ? 1 : 0 })
   return Response.json((await readWork(db, 'w.id=@id', { id }, false, scope))[0], { status: 201 })
 }
 
@@ -172,7 +172,7 @@ function rangeCondition(params, bindings) {
 }
 
 async function list(db, params, scope) {
-  queryKeys(params, ['month', 'from', 'to', 'completed', 'assignee', 'category', 'status', 'search', 'scope'])
+  queryKeys(params, ['month', 'from', 'to', 'completed', 'assignee', 'category', 'status', 'search', 'scope', 'includeCompany'])
   const bindings = {}
   const conditions = [rangeCondition(params, bindings)]
   if (params.has('assignee')) {
@@ -192,7 +192,9 @@ async function list(db, params, scope) {
     bindings.search = search
     conditions.push('(CHARINDEX(@search,w.title)>0 OR CHARINDEX(@search,w.company)>0)')
   }
-  return Response.json(await readWork(db, conditions.join(' AND '), bindings, false, scope))
+  const includeCompany = params.has('includeCompany')
+  if (includeCompany && (!scope.team || params.get('includeCompany') !== '1' || !params.has('from') || !params.has('to'))) invalid()
+  return Response.json(await readWork(db, conditions.join(' AND '), bindings, false, { ...scope, includeCompany }))
 }
 
 export async function teamWork(db, request, path, params, user, scope) {

@@ -4,6 +4,7 @@ import type { TeamKind } from '../api/team'
 export type Category = 'estimate' | 'meeting' | 'delivery' | 'etc' | 'develop' | 'test' | 'field' | 'purchase' | 'approval' | 'hr' | 'accounting'
 export type WorkStatus = '대기' | '진행 중' | '완료'
 export type Task = {
+  companyVisible?: boolean
   id: string; category: Category; company: string; start: string; end: string; notes: string
   alerts: string[]; repeat: string; status: WorkStatus; time?: string; title?: string
   assigneeId?: number; assigneeName?: string; completedDate?: string
@@ -12,8 +13,8 @@ export type Task = {
 }
 export type View = 'portal' | 'calendar' | 'clients' | 'reports' | 'settings' | 'today' | 'notifications' | 'overdue' | 'completed' | 'workspace'
 export const smartViews = new Set<string>(['portal', 'calendar', 'clients', 'reports', 'settings', 'today', 'notifications', 'overdue', 'completed', 'workspace'])
-export const workDetailRoute = /^(work|personal-work)\/(\d+)(?:\?team=(\d+))?$/
-export type WorkDetailLocation = `work/${string}` | `personal-work/${string}`
+export const workDetailRoute = /^(work|personal-work|company-work)\/(\d+)(?:\?team=(\d+))?$/
+export type WorkDetailLocation = `work/${string}` | `personal-work/${string}` | `company-work/${string}`
 export const reportDetailRoute = /^team-reports\?kind=(daily|weekly|personal)&date=(\d{4}-\d{2}-\d{2})(?:&team=(\d+))?$/
 export const workCode = (id: string) => 'TSK-' + id.padStart(4, '0')
 export const categoriesByKind: Record<TeamKind, Category[]> = {

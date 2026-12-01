@@ -60,7 +60,7 @@ export async function readDecisionHistory(db, user, question, workId, reference)
     CASE WHEN w.personal_owner_id IS NULL THEN CONCAT('work/',w.id,'?team=',w.team_id)
       ELSE CONCAT('personal-work/',w.id) END AS route
     FROM team_work w LEFT JOIN teams t ON t.id=w.team_id
-    WHERE (w.personal_owner_id=@owner OR (w.personal_owner_id IS NULL AND (@allTeams=1 OR w.team_id=@team)))
+    WHERE (w.personal_owner_id=@owner OR (w.personal_owner_id IS NULL AND ((@allTeams=1 AND w.team_id IS NOT NULL) OR w.team_id=@team)))
       AND ((@target IS NOT NULL AND w.id=@target) OR (@target IS NULL AND
         ((LEN(w.title)>=2 AND CHARINDEX(REPLACE(w.title,N' ',N''),@question)>0)
           OR (LEN(w.company)>=2 AND CHARINDEX(REPLACE(w.company,N' ',N''),@question)>0))))

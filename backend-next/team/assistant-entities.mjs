@@ -59,7 +59,7 @@ export function matchEntity(input, entities, kind, approximate = true) {
 }
 
 const scopeOf = user => ({ owner: user.id, team: user.teamId, allTeams: canViewAll(user) ? 1 : 0 })
-const visibleWork = '(w.personal_owner_id=@owner OR (w.personal_owner_id IS NULL AND (@allTeams=1 OR w.team_id=@team)))'
+const visibleWork = '(w.personal_owner_id=@owner OR (w.personal_owner_id IS NULL AND ((@allTeams=1 AND w.team_id IS NOT NULL) OR w.team_id=@team)))'
 
 export async function resolveTeam(db, user, input) {
   const teams = await query(db, 'SELECT name,id FROM teams ORDER BY id')
