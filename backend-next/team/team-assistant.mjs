@@ -20,7 +20,7 @@ import { answerNumbersFit, llmAnswer, llmEngineOf, llmPlanCalls, meetingPlanFrom
 import { companyKey as companyNameKey } from './assistant-work-definitions.mjs'
 import { requirementCoverage, requirementSpec } from './assistant-requirements.mjs'
 import { analyzeWorkRequests, checkCandidate, verifyWorkRequests } from './assistant-work-requests.mjs'
-import { answerMeetingCount, answerMeetingList } from './assistant-meeting-count.mjs'
+import { answerMeetingCount, answerMeetingList, parseMeetingDigestRequest } from './assistant-meeting-count.mjs'
 import { filtersFromWorkPlan, independentWorkQuestion, isWorkCorrection, normalizeWorkText, pendingNotes, planWorkQuestion, workPlanFromFilters } from './assistant-work-plan.mjs'
 import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
 import { applyPlanEdits, periodKeys, planFields, planView, validatePlanEdits } from './assistant-plan-edit.mjs'
@@ -1448,13 +1448,17 @@ async function verifyOutcome(db, user, { tool, plan, result, today }) {
       checks.push({ label: `기간 내 완료 ${row?.n ?? 0}건 독립 SQL 일치`, ok: (row?.n ?? 0) === f.completed })
     } else if (tool === 'meetings' && result.facts) {
       const f = result.facts
-      // 인용 문장이 실제 승인된 회의록의 원문에 있고 기간 안인지, 승인 회의록 건수가 맞는지 확인한다.
-      const rows = await query(db, `SELECT CONVERT(char(10),m.meeting_date,23) AS day, m.team_id AS team, m.kind, m.approval_status AS status, m.decisions, m.followups
-        FROM team_meetings m WHERE m.meeting_date BETWEEN @from AND @to AND (@all=1 OR m.team_id=@myTeam) ${f.scopeTeamId ? 'AND m.team_id=@scopeTeam' : ''}`,
-      { from: f.from, to: f.to, all: canViewAll(user) ? 1 : 0, myTeam: user.teamId ?? -1, scopeTeam: f.scopeTeamId ?? -1 })
+      if (plan) checks.push({ label: '요청한 기간·날짜 기준·회의 종류가 실행 결과와 일치',
+        ok: plan.range[0] === f.from && plan.range[1] === f.to && plan.basis === f.basis && plan.kind === f.kind })
+      const dayColumn = (plan?.basis ?? f.basis) === 'approved' ? 'CONVERT(date,DATEADD(hour,9,m.approved_at))' : 'm.meeting_date'
+      const rows = await query(db, `SELECT CONVERT(char(10),m.meeting_date,23) AS day, m.team_id AS team, m.kind, m.approval_status AS status, m.agenda, m.decisions, m.followups
+        FROM team_meetings m WHERE (@from IS NULL OR ${dayColumn}>=@from) AND (@to IS NULL OR ${dayColumn}<=@to)
+        AND (@kind IS NULL OR m.kind=@kind) AND (@all=1 OR m.team_id=@myTeam) ${f.scopeTeamId ? 'AND m.team_id=@scopeTeam' : ''}`,
+      { from: plan?.range[0] ?? f.from, to: plan?.range[1] ?? f.to, kind: f.kind, all: canViewAll(user) ? 1 : 0, myTeam: user.teamId ?? -1, scopeTeam: f.scopeTeamId ?? -1 })
       const norm = text => (text ?? '').trim().replace(/\s+/gu, ' ')
-      checks.push({ label: `인용 ${f.quotes.length}건 모두 승인된 회의록 원문과 일치`, ok: f.quotes.every(q => rows.some(r => r.day === q.day && r.team === q.team && r.kind === q.kind && r.status === 'APPROVED' && norm(r[q.field]).startsWith(q.text))) })
-      if (!f.capped) checks.push({ label: `승인된 회의록 ${f.count}건(결재 대기·초안 제외) 독립 집계 일치`, ok: rows.filter(r => r.status === 'APPROVED').length === f.count })
+      const approved = rows.filter(r => r.status === 'APPROVED')
+      checks.push({ label: `인용 ${f.quotes.length}건 모두 승인된 회의록 원문과 일치`, ok: f.quotes.every(q => approved.some(r => r.day === q.day && r.team === q.team && r.kind === q.kind && norm(r[q.field]).startsWith(q.text))) })
+      checks.push({ label: `승인된 회의록 ${f.count}건 독립 집계 일치`, ok: approved.length === f.count })
     } else if (tool === 'risk' && result.facts) {
       const f = result.facts
       const [row] = await query(db, `SELECT SUM(CASE WHEN w.status='WAITING' AND w.due_date BETWEEN @today AND @near THEN 1 ELSE 0 END) AS atRisk, SUM(CASE WHEN w.due_date<@today THEN 1 ELSE 0 END) AS overdue
@@ -2523,6 +2527,30 @@ async function withCoverage(response, question) {
   return new Response(JSON.stringify(covered), { status: response.status, headers })
 }
 
+async function answerApprovedMeetings(db, user, question, plan, today) {
+  const timing = diagnostics()
+  if (plan.issue) {
+    const prompt = {
+      status: '어떤 결재 상태의 회의록을 볼까요? 건수와 내용을 함께 확인하려면 승인 완료 회의록인지 알려주세요.',
+      period: '회의록 건수와 내용을 확인할 기간을 하나로 정해 다시 질문해 주세요.',
+      team: '어느 팀 범위로 회의록을 확인할까요?',
+      subject: '회의록에 적용할 조건을 확인하지 못했습니다. 팀·기간·회의 종류를 지정해 질문해 주세요.',
+    }[plan.issue]
+    return timing.finish(Response.json(clarificationReply(question, plan.issue, prompt)), 'structured', 'clarify')
+  }
+  if (plan.target.kind === 'company' && !canViewAll(user)) {
+    return timing.finish(Response.json({ kind: 'meeting', sources: [], unavailable: false,
+      answer: '전사 회의록을 열람할 권한이 없습니다. 소속 팀 회의록은 확인할 수 있습니다.' }), 'structured', 'permission')
+  }
+  const result = await timing.measure('sql', () => meetingDigest(db, user, { ...plan, today }))
+  if (result.kind === 'clarification') return timing.finish(Response.json(result), 'structured', 'clarify')
+  const verification = await timing.measure('verify', () => verifyOutcome(db, user, { tool: 'meetings', plan, result, today }))
+  if (verification?.status === 'mismatch') return timing.finish(Response.json(unconfirmedResult()), 'structured', 'unavailable')
+  delete result.facts
+  return timing.finish(Response.json({ ...result, verification,
+    agent: { status: 'EXECUTE', tool: 'meetings', toolTitle: plan.outputs.length ? '회의 요약' : '회의록 건수' } }), 'structured', 'answered')
+}
+
 async function assistantRoute(db, request, user) {
   const input = await body(request, ['question', 'context', 'references', 'clarification', 'workCursor', 'override', 'plan', 'edit', 'origin', 'agent', 'lastResult'])
   const cursor = input.workCursor
@@ -2642,6 +2670,12 @@ async function assistantRoute(db, request, user) {
       recordQuery(db, user, question, handled, performance.now() - began)
       return handled
     }
+  }
+  const meetingPlan = !cursor && !input.override && parseMeetingDigestRequest(question, today)
+  if (meetingPlan) {
+    const response = await answerApprovedMeetings(db, user, question, meetingPlan, today)
+    recordQuery(db, user, question, response, performance.now() - began)
+    return response
   }
   if (engine === 'trained') {
     warmLlm()

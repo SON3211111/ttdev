@@ -276,30 +276,45 @@ export async function weekSchedule(db, user, { target = { kind: 'self' }, week =
 }
 
 // ── 7. 회의 요약(최소 기능): 승인된 회의록의 안건·결정·후속 조치를 원문 그대로 모은다(생성형 요약 아님). ──
-export async function meetingDigest(db, user, { target = { kind: 'team' }, range, today }) {
+const meetingDigestLabels = { agenda: '안건', decisions: '결정', followups: '후속 조치' }
+
+export async function meetingDigest(db, user, { target = { kind: 'team' }, range, today, basis = 'meeting', kind = null, outputs = null }) {
   const scope = target.kind === 'company' || target.kind === 'visible' ? await targetScope(db, user, target) : await targetScope(db, user, { kind: 'team', teamName: target.teamName })
   if (scope.issue) return { kind: 'clarification', unavailable: false, sources: [], answer: scope.issue }
   // 기간을 말하지 않으면 최근 2주(오늘 포함)의 승인된 회의록을 모은다.
   const [from, to] = range ?? [shiftDay(today, -13), today]
-  const list = await query(db, `SELECT TOP 20 CONVERT(char(10),m.meeting_date,23) AS day, m.kind, m.team_id AS team, t.name AS teamName, m.agenda, m.decisions, m.followups
-    FROM team_meetings m JOIN teams t ON t.id=m.team_id WHERE m.approval_status='APPROVED' AND m.meeting_date BETWEEN @from AND @to
-      AND (@allTeams=1 OR m.team_id=@team) ${scope.teamId ? 'AND m.team_id=@scopeTeam' : ''} ORDER BY m.meeting_date DESC, t.name`, { ...scopeParams(user), ...scope.params, from, to })
+  const dayColumn = basis === 'approved' ? 'CAST(DATEADD(hour,9,m.approved_at) AS date)' : 'm.meeting_date'
+  const list = await query(db, `SELECT TOP 8 COUNT(*) OVER() AS total, CONVERT(char(10),m.meeting_date,23) AS day, m.kind, m.team_id AS team, t.name AS teamName, m.agenda, m.decisions, m.followups
+    FROM team_meetings m JOIN teams t ON t.id=m.team_id WHERE m.approval_status='APPROVED'
+      AND (@from IS NULL OR ${dayColumn}>=@from) AND (@to IS NULL OR ${dayColumn}<=@to) AND (@kind IS NULL OR m.kind=@kind)
+      AND (@allTeams=1 OR m.team_id=@team) ${scope.teamId ? 'AND m.team_id=@scopeTeam' : ''} ORDER BY m.meeting_date DESC,t.name,m.kind`,
+  { ...scopeParams(user), ...scope.params, from, to, kind })
+  const total = list[0]?.total ?? 0
   const cut = text => (text ?? '').trim().replace(/\s+/gu, ' ').slice(0, 140)
-  const lines = [`${scope.label} 회의 요약 (${from} ~ ${to}, 승인된 회의록 ${list.length}건)`]
-  for (const m of list.slice(0, 8)) {
+  const dateLabel = `${from ?? '제한 없음'} ~ ${to ?? '제한 없음'}`
+  const meetingLabel = { daily: '일일회의록', weekly: '주간회의록' }[kind] ?? '회의록'
+  const dateBasis = basis === 'approved' ? '승인일 기준' : '회의일 기준'
+  const lines = [`${scope.label} ${dateLabel}에 해당하는 승인 완료 ${meetingLabel}은 ${total}건입니다. (${dateBasis})`]
+  const shown = outputs?.length === 0 ? [] : list
+  const quotes = []
+  for (const m of shown) {
     lines.push(`■ ${m.day} ${m.teamName} ${m.kind === 'weekly' ? '주간' : '일일'}회의`)
-    if (cut(m.decisions)) lines.push(`· 결정: “${cut(m.decisions)}”`)
-    if (cut(m.followups)) lines.push(`· 후속 조치: “${cut(m.followups)}”`)
-    if (!cut(m.decisions) && !cut(m.followups) && cut(m.agenda)) lines.push(`· 안건: “${cut(m.agenda)}”`)
+    const fields = outputs ?? (cut(m.decisions) || cut(m.followups) ? ['decisions', 'followups'] : ['agenda'])
+    for (const field of fields) {
+      const text = cut(m[field])
+      if (text) {
+        lines.push(`· ${meetingDigestLabels[field]}: “${text}”`)
+        quotes.push({ day: m.day, team: m.team, kind: m.kind, field, text })
+      } else if (outputs) lines.push(`· 기록된 ${meetingDigestLabels[field]} 없음`)
+    }
   }
-  if (!list.length) lines.push('· 이 기간에 승인된 회의록이 없습니다(초안·결재 대기 회의록은 포함하지 않음).')
-  if (list.length > 8) lines.push(`· 외 ${list.length - 8}건은 원문에서 확인하세요.`)
-  lines.push('※ 원문 문장을 그대로 인용했습니다(AI 생성 요약 아님).')
+  if (shown.length && total > shown.length) lines.push(`· 전체 ${total}건 중 최근 ${shown.length}건의 기록을 표시했습니다.`)
+  if (quotes.length) lines.push('※ 회의록에 기록된 내용을 인용했습니다.')
   return { kind: 'meeting', unavailable: false, answer: lines.join('\n'),
-    sources: list.slice(0, 8).map(m => ({ route: `team-reports?kind=${m.kind}&date=${m.day}&team=${m.team}`, title: `${m.day} ${m.kind === 'weekly' ? '주간' : '일일'}회의`, context: m.teamName, date: m.day, excerpt: cut(m.decisions || m.agenda) })),
-    facts: { from, to, scopeTeamId: scope.teamId ?? null, count: list.length, capped: list.length >= 20, latest: list[0] ? `${list[0].day} ${list[0].teamName} ${list[0].kind === 'weekly' ? '주간' : '일일'}회의` : null,
-      quotes: list.slice(0, 8).flatMap(m => [cut(m.decisions) && { day: m.day, team: m.team, kind: m.kind, field: 'decisions', text: cut(m.decisions) }, cut(m.followups) && { day: m.day, team: m.team, kind: m.kind, field: 'followups', text: cut(m.followups) }].filter(Boolean)) },
-    criteria: [scope.label, `${from} ~ ${to}`, '승인된 회의록만'] }
+    sources: shown.map(m => ({ route: `team-reports?kind=${m.kind}&date=${m.day}&team=${m.team}`, title: `${m.day} ${m.kind === 'weekly' ? '주간' : '일일'}회의`, context: m.teamName, date: m.day,
+      approvalStatus: 'APPROVED', excerpt: cut((outputs ?? ['decisions', 'agenda']).map(field => m[field]).find(value => cut(value))) })),
+    facts: { from, to, basis, kind, scopeTeamId: scope.teamId ?? null, count: total, latest: list[0] ? `${list[0].day} ${list[0].teamName} ${list[0].kind === 'weekly' ? '주간' : '일일'}회의` : null, quotes },
+    criteria: [scope.label, dateLabel, dateBasis, kind && meetingLabel, '승인된 회의록만'].filter(Boolean) }
 }
 
 // 기록에 저장된 날짜와 문구를 조회한다. 배정 기간과 실제 작업 시간은 서로 다른 지표다.

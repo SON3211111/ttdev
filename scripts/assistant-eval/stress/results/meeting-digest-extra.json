@@ -1,0 +1,378 @@
+[
+  {
+    "id": "H01",
+    "api": {
+      "kind": "meeting",
+      "tool": "meetings",
+      "decision": "EXECUTE",
+      "criteria": [
+        "솔루션개발 2팀",
+        "2025-11-01 ~ 2025-11-30",
+        "회의일 기준",
+        "승인된 회의록만"
+      ],
+      "sources": [],
+      "verification": "verified",
+      "matched": 0,
+      "noteRows": 0,
+      "checks": {
+        "period": true,
+        "basis": true,
+        "count": true,
+        "sources": true,
+        "status": true,
+        "notes": true,
+        "verified": true
+      },
+      "passed": true
+    },
+    "browser": {
+      "kind": "meeting",
+      "tool": "meetings",
+      "decision": "EXECUTE",
+      "criteria": [
+        "솔루션개발 2팀",
+        "2025-11-01 ~ 2025-11-30",
+        "회의일 기준",
+        "승인된 회의록만"
+      ],
+      "sources": [],
+      "verification": "verified",
+      "matched": 0,
+      "noteRows": 0,
+      "checks": {
+        "period": true,
+        "basis": true,
+        "count": true,
+        "sources": true,
+        "status": true,
+        "notes": true,
+        "verified": true
+      },
+      "passed": true
+    }
+  },
+  {
+    "id": "H02",
+    "api": {
+      "kind": "clarification",
+      "sources": [],
+      "matched": 2,
+      "noteRows": 2,
+      "checks": {
+        "period": false,
+        "basis": true,
+        "count": false,
+        "sources": false,
+        "status": true,
+        "notes": false,
+        "verified": false
+      },
+      "passed": false
+    },
+    "browser": {
+      "kind": "clarification",
+      "sources": [],
+      "matched": 2,
+      "noteRows": 2,
+      "checks": {
+        "period": false,
+        "basis": true,
+        "count": false,
+        "sources": false,
+        "status": true,
+        "notes": false,
+        "verified": false
+      },
+      "passed": false
+    }
+  },
+  {
+    "id": "H03",
+    "api": {
+      "kind": "clarification",
+      "sources": [],
+      "matched": 2,
+      "noteRows": 2,
+      "checks": {
+        "period": false,
+        "basis": true,
+        "count": false,
+        "sources": false,
+        "status": true,
+        "notes": false,
+        "verified": false
+      },
+      "passed": false
+    },
+    "browser": {
+      "kind": "clarification",
+      "sources": [],
+      "matched": 2,
+      "noteRows": 2,
+      "checks": {
+        "period": false,
+        "basis": true,
+        "count": false,
+        "sources": false,
+        "status": true,
+        "notes": false,
+        "verified": false
+      },
+      "passed": false
+    }
+  },
+  {
+    "id": "H04",
+    "api": {
+      "kind": "meeting",
+      "tool": "meetings",
+      "decision": "EXECUTE",
+      "criteria": [
+        "솔루션개발 2팀",
+        "2026-11-30 ~ 2026-12-06",
+        "회의일 기준",
+        "승인된 회의록만"
+      ],
+      "sources": [],
+      "verification": "verified",
+      "matched": 0,
+      "noteRows": 0,
+      "checks": {
+        "period": true,
+        "basis": true,
+        "count": true,
+        "sources": true,
+        "status": true,
+        "notes": true,
+        "verified": true
+      },
+      "passed": true
+    },
+    "browser": {
+      "kind": "meeting",
+      "tool": "meetings",
+      "decision": "EXECUTE",
+      "criteria": [
+        "솔루션개발 2팀",
+        "2026-11-30 ~ 2026-12-06",
+        "회의일 기준",
+        "승인된 회의록만"
+      ],
+      "sources": [],
+      "verification": "verified",
+      "matched": 0,
+      "noteRows": 0,
+      "checks": {
+        "period": true,
+        "basis": true,
+        "count": true,
+        "sources": true,
+        "status": true,
+        "notes": true,
+        "verified": true
+      },
+      "passed": true
+    }
+  },
+  {
+    "id": "H05",
+    "api": {
+      "kind": "meeting",
+      "tool": "meetings",
+      "decision": "EXECUTE",
+      "criteria": [
+        "솔루션개발 2팀",
+        "2026-11-19 ~ 2026-11-23",
+        "회의일 기준",
+        "승인된 회의록만"
+      ],
+      "sources": [
+        "team-reports?kind=daily&date=2026-11-23&team=5",
+        "team-reports?kind=weekly&date=2026-11-23&team=5",
+        "team-reports?kind=daily&date=2026-11-19&team=5"
+      ],
+      "verification": "verified",
+      "matched": 3,
+      "noteRows": 3,
+      "checks": {
+        "period": true,
+        "basis": true,
+        "count": true,
+        "sources": true,
+        "status": true,
+        "notes": true,
+        "verified": true
+      },
+      "passed": true
+    },
+    "browser": {
+      "kind": "meeting",
+      "tool": "meetings",
+      "decision": "EXECUTE",
+      "criteria": [
+        "솔루션개발 2팀",
+        "2026-11-19 ~ 2026-11-23",
+        "회의일 기준",
+        "승인된 회의록만"
+      ],
+      "sources": [
+        "team-reports?kind=daily&date=2026-11-23&team=5",
+        "team-reports?kind=weekly&date=2026-11-23&team=5",
+        "team-reports?kind=daily&date=2026-11-19&team=5"
+      ],
+      "verification": "verified",
+      "matched": 3,
+      "noteRows": 3,
+      "checks": {
+        "period": true,
+        "basis": true,
+        "count": true,
+        "sources": true,
+        "status": true,
+        "notes": true,
+        "verified": true
+      },
+      "passed": true
+    }
+  },
+  {
+    "id": "H06",
+    "api": {
+      "kind": "meeting",
+      "tool": "meetings",
+      "decision": "EXECUTE",
+      "criteria": [
+        "솔루션개발 2팀",
+        "2026-11-23 ~ 2026-11-29",
+        "회의일 기준",
+        "주간회의록",
+        "승인된 회의록만"
+      ],
+      "sources": [
+        "team-reports?kind=weekly&date=2026-11-23&team=5"
+      ],
+      "verification": "verified",
+      "matched": 1,
+      "noteRows": 1,
+      "checks": {
+        "period": true,
+        "basis": true,
+        "count": true,
+        "sources": true,
+        "status": true,
+        "notes": true,
+        "verified": true
+      },
+      "passed": true
+    },
+    "browser": {
+      "kind": "meeting",
+      "tool": "meetings",
+      "decision": "EXECUTE",
+      "criteria": [
+        "솔루션개발 2팀",
+        "2026-11-23 ~ 2026-11-29",
+        "회의일 기준",
+        "주간회의록",
+        "승인된 회의록만"
+      ],
+      "sources": [
+        "team-reports?kind=weekly&date=2026-11-23&team=5"
+      ],
+      "verification": "verified",
+      "matched": 1,
+      "noteRows": 1,
+      "checks": {
+        "period": true,
+        "basis": true,
+        "count": true,
+        "sources": true,
+        "status": true,
+        "notes": true,
+        "verified": true
+      },
+      "passed": true
+    }
+  },
+  {
+    "id": "H07",
+    "api": {
+      "kind": "meeting",
+      "tool": "meetings",
+      "decision": "EXECUTE",
+      "criteria": [
+        "솔루션개발 2팀",
+        "2026-11-23 ~ 2026-11-29",
+        "회의일 기준",
+        "승인된 회의록만"
+      ],
+      "sources": [
+        "team-reports?kind=daily&date=2026-11-23&team=5",
+        "team-reports?kind=weekly&date=2026-11-23&team=5"
+      ],
+      "verification": "verified",
+      "matched": 2,
+      "noteRows": 2,
+      "checks": {
+        "period": true,
+        "basis": true,
+        "count": true,
+        "sources": true,
+        "status": true,
+        "notes": true,
+        "verified": true
+      },
+      "passed": true
+    },
+    "browser": {
+      "kind": "meeting",
+      "tool": "meetings",
+      "decision": "EXECUTE",
+      "criteria": [
+        "솔루션개발 2팀",
+        "2026-11-23 ~ 2026-11-29",
+        "회의일 기준",
+        "승인된 회의록만"
+      ],
+      "sources": [
+        "team-reports?kind=daily&date=2026-11-23&team=5",
+        "team-reports?kind=weekly&date=2026-11-23&team=5"
+      ],
+      "verification": "verified",
+      "matched": 2,
+      "noteRows": 2,
+      "checks": {
+        "period": true,
+        "basis": true,
+        "count": true,
+        "sources": true,
+        "status": true,
+        "notes": true,
+        "verified": true
+      },
+      "passed": true
+    }
+  },
+  {
+    "id": "H08",
+    "api": {
+      "kind": "clarification",
+      "sources": [],
+      "checks": {
+        "noRecords": true,
+        "meaning": true
+      },
+      "passed": true
+    },
+    "browser": {
+      "kind": "clarification",
+      "sources": [],
+      "checks": {
+        "noRecords": true,
+        "meaning": true
+      },
+      "passed": true
+    }
+  }
+]

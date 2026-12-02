@@ -1,11 +1,25 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parseMeetingCount, answerMeetingCount } from './assistant-meeting-count.mjs'
+import { parseMeetingCount, answerMeetingCount, parseMeetingDigestRequest } from './assistant-meeting-count.mjs'
 import { createMeetingTools } from './assistant-meeting-tools.mjs'
 const today = '2026-11-26'
 const admin = { id: 1, teamId: 5, isAdmin: true }
 const member = { id: 2, teamId: 5, isAdmin: false }
 const parse = q => parseMeetingCount(q, today)
+
+test('복합 회의록 요청은 범위·승인일·회의 종류·요청한 원문 필드를 함께 보존한다', () => {
+  const question = '승인 날짜 기준 2026-10-02부터 10월 12일까지 저희 부서의 승인받은 주간회의록 건수와 안건 및 후속 조치를 알려주세요.'
+  assert.deepEqual(parseMeetingDigestRequest(question, today), {
+    status: 'APPROVED', outputs: ['followups', 'agenda'], range: ['2026-10-02', '2026-10-12'],
+    basis: 'approved', kind: 'weekly', target: { kind: 'team', teamName: '우리팀' },
+  })
+})
+
+test('회의록 건수와 결정을 물을 때 날짜가 잘못됐거나 본문 조건이 남으면 전체를 조회하지 않는다', () => {
+  assert.deepEqual(parseMeetingDigestRequest('2026-10-12부터 10월 2일까지 승인 완료 회의록 건수와 결정 사항', today), { issue: 'period' })
+  assert.deepEqual(parseMeetingDigestRequest('지난주 우리 팀 승인 완료 회의록 중 물류 관련 건수와 결정 사항', today), { issue: 'subject' })
+  assert.deepEqual(parseMeetingDigestRequest('지난주 결재 대기와 승인 완료 회의록 건수와 결정 사항', today), { issue: 'status' })
+})
 const cases = [
   ['이번 달 우리 팀 회의 몇 건이야?', 'meeting','team','우리팀','2026-11-01','2026-11-30',null,null],
   ['전사 회의록 건수','meeting','company',null,null,null,null,null],

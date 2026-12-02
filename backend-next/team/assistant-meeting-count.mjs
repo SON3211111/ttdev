@@ -116,6 +116,49 @@ function parseMeeting(question, today, intent) {
 export const parseMeetingCount = (question, today) => parseMeeting(question, today, 'count')
 export const parseMeetingList = (question, today) => parseMeeting(question, today, 'list')
 
+const meetingRecord = /회의(?:록)?|미팅/u
+const approvalTerm = /승인|결재/u
+const approved = /(?:최종\s*)?(?:승인|결재)\s*(?:(?:이|가|을|를|까지|도)\s*)?(?:완료(?:된|한|된\s*상태)?|끝(?:난|낸|냈|났)|마친|받(?:은|았)|된|됐|난)|승인(?=\s+(?:(?:일일|주간)\s*)?회의록)/gu
+const approvalDate = /(?:승인|결재)\s*(?:일(?:자)?|날짜)\s*(?:을|를)?\s*기준(?:으로)?/gu
+const meetingDate = /회의\s*(?:일(?:자)?|날짜)\s*(?:을|를)?\s*기준(?:으로)?/gu
+const allCompany = /전사(?:\s*전체)?|회사\s*(?:의\s*)?전체|(?:전체|모든)\s*(?:팀|부서)/gu
+const digestOutputs = {
+  decisions: /결정(?:\s*(?:사항|내용)|된|한|했\S*)?|합의(?:\s*(?:사항|내용)|한|된)?|결론(?:이|은|을)?(?:\s*났\S*)?/gu,
+  followups: /후속\s*(?:조치|업무|사항)/gu,
+  agenda: /안건/gu,
+}
+
+// Only this plan may reach the approved digest. A recognised condition cannot be passed to a different executor as a keyword.
+export function parseMeetingDigestRequest(question, today) {
+  const normalized = normalizeQuestion(question).replace(/(?<=\d)\.(?=\d)/gu, '-')
+  if (!meetingRecord.test(normalized) || !approvalTerm.test(normalized) || !expressionSlots(normalized).count) return null
+  if (/(?:^|\s)(?:그\s*중|거기서|앞에서)(?:\s|[,.!?]|$)/u.test(normalized)) return null
+  const outputs = Object.entries(digestOutputs).filter(([, pattern]) => normalized.search(pattern) >= 0).map(([field]) => field)
+  const unresolved = issue => outputs.length ? { issue } : null
+  const approvedBasis = normalized.search(approvalDate) >= 0
+  const company = normalized.search(allCompany) >= 0
+  let remaining = normalized.replace(approvalDate, ' ').replace(meetingDate, ' ').replace(allCompany, ' ')
+  if (remaining.search(approved) < 0 || /대기|초안|반려|미승인|미결재|안\s*(?:됐|된)|받지\s*못|빼고|제외|말고|아닌|아니라/u.test(remaining)) {
+    return unresolved('status')
+  }
+  if ((approvedBasis && normalized.search(meetingDate) >= 0) || /비교|대비|각\s*기간/u.test(remaining)) return unresolved('period')
+  remaining = remaining.replace(approved, ' ')
+  for (const pattern of Object.values(digestOutputs)) remaining = remaining.replace(pattern, ' ')
+  const daily = /일일\s*(?:회의|미팅)|데일리/u.test(remaining)
+  const weekly = /주간\s*(?:회의|미팅)|위클리/u.test(remaining)
+  if (daily && weekly) return unresolved('subject')
+  const conditions = extractConditions(remaining, { today, extraFiller: /(?:일일|주간)\s*(?=회의|미팅)|데일리|위클리|회의록?\S*|미팅\S*|주요|간단하게|간단히|내용\S*|개요\S*|뭘|무슨|각각|총계|(?<!\S)(?:및|랑|하고|와|과)(?!\S)/gu })
+  const range = workPeriod(conditions.period, today)
+  if (!range || conditions.words.some(word => /\d|(?:이번|지난|다음|저번)\s*(?:주|달)|오늘|어제/u.test(word))) return unresolved('period')
+  if (company && conditions.team) return unresolved('team')
+  if (conditions.words.length || conditions.exclude || remaining.search(approvalTerm) >= 0) return unresolved('subject')
+  return {
+    status: 'APPROVED', outputs, range, basis: approvedBasis ? 'approved' : 'meeting',
+    kind: daily ? 'daily' : weekly ? 'weekly' : null,
+    target: company ? { kind: 'company' } : { kind: 'team', teamName: conditions.team ?? '우리팀' },
+  }
+}
+
 const stateLabel = { draft: '초안', pending: '결재 대기', approved: '승인 완료' }
 const kindLabel = { daily: '일일회의록', weekly: '주간회의록' }
 export async function answerMeetingCount({ db, user, question, today, execute }) {

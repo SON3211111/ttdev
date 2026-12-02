@@ -1,0 +1,257 @@
+{
+  "environment": "localhost:15174 / ttech_demo",
+  "referenceDate": "2026-12-02",
+  "independentSql": {
+    "meetings": {
+      "requestedMeetingDays": 2,
+      "requestedApprovalDays": 2,
+      "fallbackMeetingDays": 3,
+      "requestedWithDecision": 2
+    },
+    "work": {
+      "waiting": 6,
+      "progress": 16,
+      "overdueProgress": 16,
+      "upcomingProgress": 0
+    }
+  },
+  "browser": [
+    {
+      "id": "M1",
+      "http": 200,
+      "timing": "nlu, sql, total",
+      "kind": "meeting",
+      "decision": "EXECUTE",
+      "sourceCount": 0,
+      "sourceDates": [],
+      "answerHasMeetingDecision": false,
+      "answerHasNoMeeting": true,
+      "answerHasOverdue": false,
+      "heading": "열람 가능한 회의록에서 요청하신 조건의 회의를 찾지 못했습니다. 날짜나 팀을 넣어 다시 물어봐 주세요. 예: “오늘 기술영업 1팀 회의”",
+      "renderedHasMeetingDecision": false
+    },
+    {
+      "id": "M2",
+      "http": 200,
+      "timing": "nlu, meeting_count, agent_repair, verify, total",
+      "kind": "meeting",
+      "tool": "meetings",
+      "decision": "REPAIR",
+      "feature": "meetings",
+      "params": {
+        "scope": "team",
+        "team": "솔루션개발 2팀"
+      },
+      "verification": "verified",
+      "sourceCount": 3,
+      "sourceDates": [
+        "2026-11-23",
+        "2026-11-19"
+      ],
+      "answerHasMeetingDecision": true,
+      "answerHasNoMeeting": false,
+      "answerHasOverdue": false,
+      "heading": "2026-11-19 ~ 2026-12-02에 승인된 회의록은 3건입니다. ",
+      "renderedHasMeetingDecision": true
+    },
+    {
+      "id": "R1",
+      "http": 200,
+      "timing": "nlu, scope, llm_judge, agent_repair, verify, total",
+      "kind": "stats",
+      "tool": "risk",
+      "decision": "REPAIR",
+      "feature": "risk",
+      "params": {
+        "scope": "my_team"
+      },
+      "verification": "verified",
+      "coverage": {
+        "status": "unmet",
+        "missing": [
+          "원인"
+        ]
+      },
+      "sourceCount": 5,
+      "sourceDates": [
+        "2026-10-01",
+        "2026-10-02",
+        "2026-10-08",
+        "2026-10-09",
+        "2026-10-15"
+      ],
+      "answerHasMeetingDecision": false,
+      "answerHasNoMeeting": false,
+      "answerHasOverdue": true,
+      "heading": "3일 안에 마감인데 시작하지 않은 업무는 없습니다. 이미 기한이 지난 미완료 업무는 22건이고, 가장 오래된 것은 62일 지났습니다.",
+      "choices": [
+        "업무 목록으로 보기"
+      ],
+      "renderedHasMeetingDecision": false
+    },
+    {
+      "id": "D1",
+      "http": 200,
+      "timing": "nlu, scope, sql, verify, total",
+      "kind": "assignment",
+      "tool": "work",
+      "decision": "EXECUTE",
+      "period": null,
+      "status": "waiting",
+      "overdue": false,
+      "verification": "verified",
+      "sourceCount": 0,
+      "sourceDates": [],
+      "answerHasMeetingDecision": false,
+      "answerHasNoMeeting": false,
+      "answerHasOverdue": false,
+      "total": 6,
+      "heading": "솔루션개발 2팀의 대기 중인 업무는 6건입니다.",
+      "renderedHasMeetingDecision": false
+    },
+    {
+      "id": "D2",
+      "http": 200,
+      "timing": "nlu, scope, total",
+      "kind": "assignment",
+      "decision": "CLARIFY",
+      "period": null,
+      "status": "waiting",
+      "overdue": false,
+      "sourceCount": 0,
+      "sourceDates": [],
+      "answerHasMeetingDecision": false,
+      "answerHasNoMeeting": false,
+      "answerHasOverdue": false,
+      "heading": "솔루션개발 2팀의 대기 중인 업무 목록을 보여 드릴까요? 다르면 바꿀 조건을 말씀해 주세요.",
+      "choices": [
+        "네, 이대로 조회",
+        "아니요, 조건을 수정할게요"
+      ],
+      "renderedHasMeetingDecision": false
+    },
+    {
+      "id": "D2b",
+      "http": 200,
+      "timing": "sql, verify, total",
+      "kind": "assignment",
+      "tool": "work",
+      "decision": "EXECUTE",
+      "period": null,
+      "status": "waiting",
+      "overdue": false,
+      "verification": "verified",
+      "sourceCount": 6,
+      "sourceDates": [
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-30",
+        "2026-12-01"
+      ],
+      "answerHasMeetingDecision": false,
+      "answerHasNoMeeting": false,
+      "answerHasOverdue": true,
+      "total": 6,
+      "heading": "솔루션개발 2팀의 대기 중인 업무는 6건입니다.",
+      "renderedHasMeetingDecision": false
+    },
+    {
+      "id": "D3",
+      "http": 200,
+      "kind": "clarification",
+      "decision": "CLARIFY",
+      "sourceCount": 0,
+      "sourceDates": [],
+      "answerHasMeetingDecision": false,
+      "answerHasNoMeeting": false,
+      "answerHasOverdue": false,
+      "heading": "솔루션개발 2팀에서 어떤 종류의 문제를 확인할까요?",
+      "choices": [
+        "마감일을 넘긴 업무",
+        "회의록에서 언급된 문제",
+        "업무보고에 기록된 이슈",
+        "확인 가능한 문제 전체"
+      ],
+      "renderedHasMeetingDecision": false
+    },
+    {
+      "id": "M3",
+      "http": 200,
+      "timing": "nlu, meeting_count, agent_repair, verify, total",
+      "kind": "meeting",
+      "tool": "meetings",
+      "decision": "REPAIR",
+      "feature": "meetings",
+      "params": {
+        "scope": "my_team",
+        "period": "lastWeek"
+      },
+      "verification": "verified",
+      "sourceCount": 2,
+      "sourceDates": [
+        "2026-11-23"
+      ],
+      "answerHasMeetingDecision": true,
+      "answerHasNoMeeting": false,
+      "answerHasOverdue": false,
+      "heading": "2026-11-23 ~ 2026-11-29에 승인된 회의록은 2건입니다. ",
+      "renderedHasMeetingDecision": true
+    },
+    {
+      "id": "M4",
+      "http": 200,
+      "timing": "nlu, meeting_list, agent_repair, verify, total",
+      "kind": "meeting",
+      "tool": "meetings",
+      "decision": "REPAIR",
+      "feature": "meetings",
+      "params": {
+        "scope": "my_team",
+        "period": "lastWeek"
+      },
+      "verification": "verified",
+      "sourceCount": 2,
+      "sourceDates": [
+        "2026-11-23"
+      ],
+      "answerHasMeetingDecision": true,
+      "answerHasNoMeeting": false,
+      "answerHasOverdue": false,
+      "heading": "2026-11-23 ~ 2026-11-29에 승인된 회의록은 2건입니다. ",
+      "renderedHasMeetingDecision": true
+    },
+    {
+      "id": "R2",
+      "http": 200,
+      "timing": "nlu, sql, verify, total",
+      "kind": "stats",
+      "tool": "risk",
+      "decision": "EXECUTE",
+      "feature": "risk",
+      "params": {
+        "scope": "my_team"
+      },
+      "verification": "verified",
+      "coverage": {
+        "status": "unmet",
+        "missing": [
+          "원인"
+        ]
+      },
+      "sourceCount": 5,
+      "sourceDates": [
+        "2026-10-01",
+        "2026-10-02",
+        "2026-10-08",
+        "2026-10-09",
+        "2026-10-15"
+      ],
+      "answerHasMeetingDecision": false,
+      "answerHasNoMeeting": false,
+      "answerHasOverdue": true,
+      "heading": "3일 안에 마감인데 시작하지 않은 업무는 없습니다. 이미 기한이 지난 미완료 업무는 22건이고, 가장 오래된 것은 62일 지났습니다.",
+      "renderedHasMeetingDecision": false
+    }
+  ]
+}
