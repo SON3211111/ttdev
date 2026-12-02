@@ -1,0 +1,105 @@
+{
+ "summary": {
+  "set": "sets/p0-r5.json",
+  "today": "2026-11-30",
+  "executed": 8,
+  "v1Pass": 6,
+  "v2Pass": 4,
+  "v2Fail": 2,
+  "v2Review": 2,
+  "changed": [
+   "n067:pass->review",
+   "s1:pass->review"
+  ]
+ },
+ "cases": [
+  {
+   "id": "n029",
+   "category": "aggregate",
+   "v1": "fail",
+   "v2": "fail",
+   "overlay": null,
+   "failed": [
+    {
+     "dimension": "fact",
+     "ok": false,
+     "detail": "missing /18\\s*건/"
+    }
+   ],
+   "unverified": []
+  },
+  {
+   "id": "n031",
+   "category": "aggregate",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n037",
+   "category": "org",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n039",
+   "category": "headcount",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n067",
+   "category": "aggregate",
+   "v1": "pass",
+   "v2": "review",
+   "overlay": null,
+   "failed": [],
+   "unverified": [
+    "사실·원문 검사 없음"
+   ]
+  },
+  {
+   "id": "o1",
+   "category": "org",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "o2",
+   "category": "headcount",
+   "v1": "fail",
+   "v2": "fail",
+   "overlay": null,
+   "failed": [
+    {
+     "dimension": "fact",
+     "ok": false,
+     "detail": "expected , structured total=-: 팀장을 제외한활성 사원은 총 24명입니다(전체 31명 중 7명 제외)."
+    }
+   ],
+   "unverified": []
+  },
+  {
+   "id": "s1",
+   "category": "aggregate",
+   "v1": "pass",
+   "v2": "review",
+   "overlay": null,
+   "failed": [],
+   "unverified": [
+    "사실·원문 검사 없음"
+   ]
+  }
+ ]
+}

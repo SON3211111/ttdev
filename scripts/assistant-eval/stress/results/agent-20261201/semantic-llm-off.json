@@ -1,0 +1,121 @@
+{
+ "summary": {
+  "base": "http://127.0.0.1:18171",
+  "correct": 8,
+  "asked": 2,
+  "wrong": 2,
+  "total": 12,
+  "p50": 90,
+  "maxMs": 141
+ },
+ "rows": [
+  {
+   "q": "다음 주에 언제가 제일 바빠?",
+   "want": "schedule",
+   "tool": "work",
+   "verdict": "wrong",
+   "ms": 141,
+   "llm": "none",
+   "agent": "EXECUTE"
+  },
+  {
+   "q": "이번 주 어느 요일에 할 일이 몰려 있어?",
+   "want": "schedule",
+   "tool": "schedule",
+   "verdict": "correct",
+   "ms": 85,
+   "llm": "none",
+   "agent": "REPAIR"
+  },
+  {
+   "q": "팀에서 혼자 일 떠안은 사람 있어?",
+   "want": "workload",
+   "tool": null,
+   "verdict": "asked",
+   "ms": 91,
+   "llm": "none",
+   "agent": "CLARIFY"
+  },
+  {
+   "q": "누가 제일 일이 많아?",
+   "want": "workload",
+   "tool": null,
+   "verdict": "asked",
+   "ms": 84,
+   "llm": "none",
+   "agent": "EXECUTE"
+  },
+  {
+   "q": "아침인데 오늘 챙길 거 정리해줘",
+   "want": "briefing",
+   "tool": "briefing",
+   "verdict": "correct",
+   "ms": 85,
+   "llm": "none",
+   "agent": "EXECUTE"
+  },
+  {
+   "q": "늦어질 것 같은 일 있어?",
+   "want": "risk",
+   "tool": "risk",
+   "verdict": "correct",
+   "ms": 91,
+   "llm": "none",
+   "agent": "EXECUTE"
+  },
+  {
+   "q": "결재 끝난 회의 내용 정리해줘",
+   "want": "meetings",
+   "tool": "meetings",
+   "verdict": "correct",
+   "ms": 76,
+   "llm": "none",
+   "agent": "REPAIR"
+  },
+  {
+   "q": "아직 결재 안 된 회의록 뭐 있어",
+   "want": "approvals",
+   "tool": "approvals",
+   "verdict": "correct",
+   "ms": 82,
+   "llm": "none",
+   "agent": "EXECUTE"
+  },
+  {
+   "q": "오늘 뭐부터 하면 돼?",
+   "want": "priority",
+   "tool": null,
+   "verdict": "wrong",
+   "ms": 77,
+   "llm": "none",
+   "agent": "UNSUPPORTED"
+  },
+  {
+   "q": "이번 달 업무 정리해서 보고용으로 만들어줘",
+   "want": "report",
+   "tool": "report",
+   "verdict": "correct",
+   "ms": 97,
+   "llm": "none",
+   "agent": "EXECUTE"
+  },
+  {
+   "q": "우리 팀 미완료 업무 알려줘",
+   "want": "work",
+   "tool": "work",
+   "verdict": "correct",
+   "ms": 90,
+   "llm": "none",
+   "agent": "EXECUTE"
+  },
+  {
+   "q": "KT 업무 몇 건이야?",
+   "want": "work",
+   "tool": "work",
+   "verdict": "correct",
+   "ms": 102,
+   "llm": "none",
+   "agent": "EXECUTE"
+  }
+ ]
+}

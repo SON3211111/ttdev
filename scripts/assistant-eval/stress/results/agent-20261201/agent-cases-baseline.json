@@ -1,0 +1,459 @@
+{
+ "summary": {
+  "base": "http://127.0.0.1:18171",
+  "today": "2026-12-01",
+  "sessions": 18,
+  "passed": 6,
+  "turns": 23,
+  "turnsPassed": 8,
+  "latencyMs": {
+   "n": 69,
+   "mean": 165,
+   "p50": 101,
+   "p95": 396,
+   "max": 517
+  },
+  "repaired": 0
+ },
+ "results": [
+  {
+   "id": "A1",
+   "title": "출근 브리핑 기능 선택",
+   "pass": true,
+   "turns": [
+    {
+     "q": "출근 브리핑 해줘",
+     "pass": true,
+     "fails": [],
+     "ms": 516,
+     "feature": "briefing",
+     "total": null,
+     "agent": null,
+     "repairs": [],
+     "verification": null,
+     "answer": "2026-12-01 출근 브리핑 · 이민준 (솔루션개발 2팀)님\n· 기한 초과 6건\n   - [테스트] KT 기능 검증 (60일 지남, 이민준 (솔루션개발 2팀))\n   - [테스트] 현대오토에버 기능 검증 (46일 지남, 이민준 (솔루션개발 2팀))\n   - [테스트] KT 기능 검증 (32일 지남, 이민준 (솔루션개발 2팀))\n   - 외 3건\n· 오늘 마감 1건\n   - [테스트] KT 대시보드 개선 (대기, 이민준 (솔"
+    }
+   ]
+  },
+  {
+   "id": "A2",
+   "title": "날짜별 일정 집중도 → 스마트 일정",
+   "pass": false,
+   "turns": [
+    {
+     "q": "이번 주 날짜별로 일정이 몰리는 날 알려줘",
+     "pass": false,
+     "fails": [
+      "feature - ≠ schedule",
+      "answer !~ /시작 \\d+건 · 마감 \\d+건|몰린 날/u"
+     ],
+     "ms": 284,
+     "feature": null,
+     "total": 2,
+     "agent": null,
+     "repairs": [],
+     "verification": null,
+     "answer": "다음과 같이 이해하고 조회했습니다. 다르면 아래 해석에서 바꿔 주세요.\n이번 주 모든 상태 업무 2건을 찾았습니다.\n· 가장 이른 마감: [테스트] SK텔레콤 후속 일정 정리 (2026-11-30, 1일 지남)"
+    }
+   ]
+  },
+  {
+   "id": "A3",
+   "title": "승인된 회의록 요약 → 회의 요약(결재 대기 아님)",
+   "pass": false,
+   "turns": [
+    {
+     "q": "승인된 회의록 요약해줘",
+     "pass": false,
+     "fails": [
+      "feature - ≠ meetings",
+      "answer ~ /결재 대기 상태인 회의록/u"
+     ],
+     "ms": 355,
+     "feature": null,
+     "total": null,
+     "agent": null,
+     "repairs": [],
+     "verification": null,
+     "answer": "결재 대기 상태인 회의록이 12건 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "A4",
+   "title": "본인 업무 우선순위(권한 오류 아님)",
+   "pass": true,
+   "turns": [
+    {
+     "q": "내 업무 우선순위 알려줘",
+     "pass": true,
+     "fails": [],
+     "ms": 274,
+     "feature": null,
+     "total": 7,
+     "agent": null,
+     "repairs": [],
+     "verification": null,
+     "answer": "이민준 (솔루션개발 2팀)님의 미완료 업무 7건을 찾았습니다.\n가장 급한 업무는 [테스트] KT 기능 검증(솔루션개발 2팀, 마감 2026-10-02, 60일 지남)입니다.\n· 다음: [테스트] 현대오토에버 기능 검증 (마감 2026-10-16, 46일 지남)\n· 다음: [테스트] KT 기능 검증 (마감 2026-10-30, 32일 지남)"
+    }
+   ]
+  },
+  {
+   "id": "B1",
+   "title": "복수 업체 제외 건수",
+   "pass": false,
+   "turns": [
+    {
+     "q": "우리 팀에서 진행 중인 업무 중 KT와 포스코DX를 제외하면 몇 건이 남아?",
+     "pass": false,
+     "fails": [
+      "total - ≠ SQL 8",
+      "answer !~ /KT와 포스코DX를 제외하면/u"
+     ],
+     "ms": 517,
+     "feature": null,
+     "total": null,
+     "agent": null,
+     "repairs": [],
+     "verification": null,
+     "answer": "다음 조건으로 조회할까요? 조건이 다르면 아래 조회 조건에서 바꾼 뒤 실행해 주세요."
+    }
+   ]
+  },
+  {
+   "id": "B2",
+   "title": "업체 제외 다른 어순",
+   "pass": false,
+   "turns": [
+    {
+     "q": "KT랑 포스코DX 업무 빼고 우리 팀 미완료 업무 알려줘",
+     "pass": false,
+     "fails": [
+      "total - ≠ SQL 12"
+     ],
+     "ms": 394,
+     "feature": null,
+     "total": null,
+     "agent": null,
+     "repairs": [],
+     "verification": null,
+     "answer": "다음 조건으로 조회할까요? 조건이 다르면 아래 조회 조건에서 바꾼 뒤 실행해 주세요."
+    }
+   ]
+  },
+  {
+   "id": "B3",
+   "title": "회사 공개 업무 제외(권한 확대 아님)",
+   "pass": false,
+   "turns": [
+    {
+     "q": "우리 팀에 배정된 내 업무 중 회사 공개 업무는 제외하고 밀린 업무를 알려줘",
+     "pass": false,
+     "fails": [
+      "total - ≠ SQL 6",
+      "outcome permission"
+     ],
+     "ms": 396,
+     "feature": null,
+     "total": null,
+     "agent": null,
+     "repairs": [],
+     "verification": null,
+     "answer": "회사 전체 업무를 열람할 권한이 없습니다. 소속 팀 업무와 본인 개인 업무를 조회할 수 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "C1",
+   "title": "몰림 기준 확인 → 둘 다(문맥 유지)",
+   "pass": false,
+   "turns": [
+    {
+     "q": "우리 팀에서 요즘 일이 너무 몰리는 것 같은데 정리해 줘",
+     "pass": false,
+     "fails": [
+      "clarify false ≠ true",
+      "choices 0 ≠ 3"
+     ],
+     "ms": 409,
+     "feature": null,
+     "total": 83,
+     "agent": null,
+     "repairs": [],
+     "verification": null,
+     "answer": "솔루션개발 2팀 모든 상태 업무 83건을 찾았습니다.\n· 가장 이른 마감: [테스트] SK텔레콤 대시보드 개선 (2026-10-01, 61일 지남)"
+    },
+    {
+     "q": "응",
+     "pass": false,
+     "fails": [
+      "clarify false ≠ true"
+     ],
+     "ms": 357,
+     "feature": null,
+     "total": null,
+     "agent": null,
+     "repairs": [],
+     "verification": null,
+     "answer": "도움이 되었다니 다행입니다. 더 확인할 업무가 있으면 말씀해 주세요."
+    },
+    {
+     "q": "둘 다",
+     "pass": false,
+     "fails": [
+      "feature - ≠ workload",
+      "answer !~ /업무량 분석[\\s\\S]*스마트 일정/u"
+     ],
+     "ms": 340,
+     "feature": null,
+     "total": 83,
+     "agent": null,
+     "repairs": [],
+     "verification": null,
+     "answer": "다음과 같이 이해하고 조회했습니다. 다르면 아래 해석에서 바꿔 주세요.\n솔루션개발 2팀 모든 상태 업무 83건을 찾았습니다.\n· 가장 이른 마감: [테스트] SK텔레콤 대시보드 개선 (2026-10-01, 61일 지남)"
+    }
+   ]
+  },
+  {
+   "id": "C2",
+   "title": "확인 질문 뒤 독립 질문은 이전 조건 초기화",
+   "pass": false,
+   "turns": [
+    {
+     "q": "우리 팀에서 요즘 일이 너무 몰리는 것 같은데 정리해 줘",
+     "pass": false,
+     "fails": [
+      "clarify false ≠ true"
+     ],
+     "ms": 141,
+     "feature": null,
+     "total": 83,
+     "agent": null,
+     "repairs": [],
+     "verification": null,
+     "answer": "솔루션개발 2팀 모든 상태 업무 83건을 찾았습니다.\n· 가장 이른 마감: [테스트] SK텔레콤 대시보드 개선 (2026-10-01, 61일 지남)"
+    },
+    {
+     "q": "우리 팀 지난주 완료 업무 몇 건이야?",
+     "pass": true,
+     "fails": [],
+     "ms": 336,
+     "feature": null,
+     "total": 3,
+     "agent": null,
+     "repairs": [],
+     "verification": null,
+     "answer": "솔루션개발 2팀 지난 주 완료 업무 3건을 찾았습니다."
+    }
+   ]
+  },
+  {
+   "id": "C3",
+   "title": "대화형 조건 변경(업체 제외·담당자별)",
+   "pass": false,
+   "turns": [
+    {
+     "q": "우리 팀 미완료 업무 알려줘",
+     "pass": true,
+     "fails": [],
+     "ms": 322,
+     "feature": null,
+     "total": 22,
+     "agent": null,
+     "repairs": [],
+     "verification": null,
+     "answer": "솔루션개발 2팀 미완료 업무 22건을 찾았습니다.\n· 가장 이른 마감: [테스트] SK텔레콤 대시보드 개선 (2026-10-01, 61일 지남)"
+    },
+    {
+     "q": "KT 업무는 빼줘",
+     "pass": false,
+     "fails": [
+      "total 6 ≠ SQL 16"
+     ],
+     "ms": 310,
+     "feature": null,
+     "total": 6,
+     "agent": null,
+     "repairs": [],
+     "verification": null,
+     "answer": "다음과 같이 이해하고 조회했습니다. 다르면 아래 해석에서 바꿔 주세요.\n솔루션개발 2팀 ‘KT’ 관련 미완료 업무 6건을 찾았습니다.\n· 가장 이른 마감: [테스트] KT 기능 검증 (2026-10-02, 60일 지남)"
+    },
+    {
+     "q": "담당자별로 다시 보여줘",
+     "pass": false,
+     "fails": [
+      "answer !~ /총 16건/u"
+     ],
+     "ms": 203,
+     "feature": null,
+     "total": null,
+     "agent": null,
+     "repairs": [],
+     "verification": null,
+     "answer": "조회 조건에서 ‘다시’가 어떤 업무나 업체를 가리키는지 확인하지 못했습니다. 업체명이나 업무 제목을 한 번 더 알려주세요."
+    }
+   ]
+  },
+  {
+   "id": "D1",
+   "title": "업무량: 업무 없는 활성 팀원 포함",
+   "pass": false,
+   "turns": [
+    {
+     "q": "우리 팀 업무량 분석해줘",
+     "pass": false,
+     "fails": [
+      "verification -"
+     ],
+     "ms": 258,
+     "feature": "workload",
+     "total": null,
+     "agent": null,
+     "repairs": [],
+     "verification": null,
+     "answer": "솔루션개발 2팀 담당자별 업무량 (미완료 / 기한 초과 / 미착수 / 7일 내 마감)\n· 이민준 (솔루션개발 2팀): 7 / 6 / 3 / 1\n· 최현우 (솔루션개발 2팀): 5 / 5 / 1 / 0\n· 김지우 (솔루션개발 2팀): 5 / 5 / 1 / 0\n· 박서연 (솔루션개발 2팀): 5 / 5 / 1 / 0\n■ 미완료 최다 이민준 (솔루션개발 2팀) (7건, 업무 건수 기준)\n■ 중앙값 미완료 5건\n■ 중앙값 대비 업무가"
+    }
+   ]
+  },
+  {
+   "id": "D2",
+   "title": "지연 위험: 주요 지연 업무 목록",
+   "pass": false,
+   "turns": [
+    {
+     "q": "지연 위험 업무 알려줘",
+     "pass": false,
+     "fails": [
+      "answer !~ /일 지남, (?:진행 중|대기)/u"
+     ],
+     "ms": 212,
+     "feature": "risk",
+     "total": null,
+     "agent": null,
+     "repairs": [],
+     "verification": null,
+     "answer": "솔루션개발 2팀 지연 위험 (2026-12-01 기준)\n· 3일 내 마감인데 아직 미착수: 1건\n   - [테스트] KT 대시보드 개선 (마감 12/1, 이민준 (솔루션개발 2팀))\n· 이미 기한 초과(미완료): 21건, 가장 오래된 것 61일 지남\n· 마감일을 바꾼 이력이 있는 미완료 업무: 0건(변경 이력 기록 없음)\n※ 위험 판단 기준은 마감 임박·미착수·기한 초과·마감 변경 이력입니다. 지연 원인은 원문에 기록된 경우에"
+    }
+   ]
+  },
+  {
+   "id": "D3",
+   "title": "완료율 자연어·수치",
+   "pass": false,
+   "turns": [
+    {
+     "q": "우리 팀 완료율 알려줘",
+     "pass": false,
+     "fails": [
+      "answer !~ /83건 중 61건이 완료/u",
+      "answer ~ /율는/u"
+     ],
+     "ms": 217,
+     "feature": null,
+     "total": null,
+     "agent": null,
+     "repairs": [],
+     "verification": null,
+     "answer": "우리 팀 완료율는 73.49%입니다(61/83건)."
+    }
+   ]
+  },
+  {
+   "id": "D4",
+   "title": "기간 비교",
+   "pass": true,
+   "turns": [
+    {
+     "q": "우리 팀 지난달이랑 이번 달 완료 업무 비교해줘",
+     "pass": true,
+     "fails": [],
+     "ms": 272,
+     "feature": null,
+     "total": 39,
+     "agent": null,
+     "repairs": [],
+     "verification": null,
+     "answer": "요청하신 2가지 조건의 건수입니다.\n· 우리팀 지난 달 모든 상태: 39건\n· 우리팀 이번 달 완료: 0건\n· 차이: -39건 (우리팀 지난 달 모든 상태 대비 우리팀 이번 달 완료)\n\n솔루션개발 2팀 지난 달 모든 상태 업무 39건을 찾았습니다.\n\n선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다."
+    }
+   ]
+  },
+  {
+   "id": "D5",
+   "title": "월간 보고서",
+   "pass": true,
+   "turns": [
+    {
+     "q": "이번 달 월간 보고서 만들어줘",
+     "pass": true,
+     "fails": [],
+     "ms": 229,
+     "feature": "report",
+     "total": null,
+     "agent": null,
+     "repairs": [],
+     "verification": null,
+     "answer": "솔루션개발 2팀 월간 보고서 (2026-12-01 ~ 2026-12-31)\n■ 현황(DB 집계)\n· 완료 0건 · 신규 시작 0건 · 기간 중 진행 대상 1건\n· 기간 내 마감인데 미완료 1건 · 현재 기한 초과 누적 21건\n■ 담당자별 (기간 내 완료 / 기간과 겹치는 현재 미완료 / 현재 누적 기한 초과)\n· 김지우 (솔루션개발 2팀): 0 / 0 / 5\n· 박서연 (솔루션개발 2팀): 0 / 0 / 5\n· 이민준 (솔루션"
+    }
+   ]
+  },
+  {
+   "id": "E1",
+   "title": "실제 권한 밖 범위는 차단(허용 범위 선택지 제공)",
+   "pass": false,
+   "turns": [
+    {
+     "q": "회사 업무 중 우선순위 높은 거 알려줘",
+     "pass": false,
+     "fails": [
+      "choices 0 ≠ 2"
+     ],
+     "ms": 241,
+     "feature": null,
+     "total": null,
+     "agent": null,
+     "repairs": [],
+     "verification": null,
+     "answer": "회사 전체 업무를 열람할 권한이 없습니다. 소속 팀 업무와 본인 개인 업무를 조회할 수 있습니다."
+    }
+   ]
+  },
+  {
+   "id": "E2",
+   "title": "실제 0건은 0건으로(독립 SQL 일치)",
+   "pass": true,
+   "turns": [
+    {
+     "q": "우리 팀 이번 달 완료 업무 몇 건이야?",
+     "pass": true,
+     "fails": [],
+     "ms": 233,
+     "feature": null,
+     "total": 0,
+     "agent": null,
+     "repairs": [],
+     "verification": null,
+     "answer": "선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다."
+    }
+   ]
+  },
+  {
+   "id": "E3",
+   "title": "일반 업무 조회 정확성",
+   "pass": true,
+   "turns": [
+    {
+     "q": "우리 팀 이번 주 마감 업무 알려줘",
+     "pass": true,
+     "fails": [],
+     "ms": 288,
+     "feature": null,
+     "total": 2,
+     "agent": null,
+     "repairs": [],
+     "verification": null,
+     "answer": "솔루션개발 2팀 이번 주 모든 상태 업무 2건을 찾았습니다.\n· 가장 이른 마감: [테스트] SK텔레콤 후속 일정 정리 (2026-11-30, 1일 지남)"
+    }
+   ]
+  }
+ ]
+}

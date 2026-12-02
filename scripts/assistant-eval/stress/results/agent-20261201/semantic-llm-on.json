@@ -1,0 +1,121 @@
+{
+ "summary": {
+  "base": "http://127.0.0.1:18160",
+  "correct": 10,
+  "asked": 2,
+  "wrong": 0,
+  "total": 12,
+  "p50": 949,
+  "maxMs": 1504
+ },
+ "rows": [
+  {
+   "q": "다음 주에 언제가 제일 바빠?",
+   "want": "schedule",
+   "tool": "schedule",
+   "verdict": "correct",
+   "ms": 1504,
+   "llm": "judge:schedule:1435",
+   "agent": "REPAIR"
+  },
+  {
+   "q": "이번 주 어느 요일에 할 일이 몰려 있어?",
+   "want": "schedule",
+   "tool": "schedule",
+   "verdict": "correct",
+   "ms": 109,
+   "llm": "none",
+   "agent": "REPAIR"
+  },
+  {
+   "q": "팀에서 혼자 일 떠안은 사람 있어?",
+   "want": "workload",
+   "tool": null,
+   "verdict": "asked",
+   "ms": 1282,
+   "llm": "judge:work:1216",
+   "agent": "CLARIFY"
+  },
+  {
+   "q": "누가 제일 일이 많아?",
+   "want": "workload",
+   "tool": "workload",
+   "verdict": "correct",
+   "ms": 1230,
+   "llm": "judge:workload:1106",
+   "agent": "REPAIR"
+  },
+  {
+   "q": "아침인데 오늘 챙길 거 정리해줘",
+   "want": "briefing",
+   "tool": "briefing",
+   "verdict": "correct",
+   "ms": 73,
+   "llm": "none",
+   "agent": "EXECUTE"
+  },
+  {
+   "q": "늦어질 것 같은 일 있어?",
+   "want": "risk",
+   "tool": "risk",
+   "verdict": "correct",
+   "ms": 1302,
+   "llm": "judge:risk:1224",
+   "agent": "EXECUTE"
+  },
+  {
+   "q": "결재 끝난 회의 내용 정리해줘",
+   "want": "meetings",
+   "tool": "meetings",
+   "verdict": "correct",
+   "ms": 88,
+   "llm": "none",
+   "agent": "REPAIR"
+  },
+  {
+   "q": "아직 결재 안 된 회의록 뭐 있어",
+   "want": "approvals",
+   "tool": "approvals",
+   "verdict": "correct",
+   "ms": 62,
+   "llm": "none",
+   "agent": "EXECUTE"
+  },
+  {
+   "q": "오늘 뭐부터 하면 돼?",
+   "want": "priority",
+   "tool": null,
+   "verdict": "asked",
+   "ms": 949,
+   "llm": "judge:priority:894",
+   "agent": "CLARIFY"
+  },
+  {
+   "q": "이번 달 업무 정리해서 보고용으로 만들어줘",
+   "want": "report",
+   "tool": "report",
+   "verdict": "correct",
+   "ms": 1012,
+   "llm": "judge:report:907",
+   "agent": "EXECUTE"
+  },
+  {
+   "q": "우리 팀 미완료 업무 알려줘",
+   "want": "work",
+   "tool": "work",
+   "verdict": "correct",
+   "ms": 96,
+   "llm": "none",
+   "agent": "EXECUTE"
+  },
+  {
+   "q": "KT 업무 몇 건이야?",
+   "want": "work",
+   "tool": "work",
+   "verdict": "correct",
+   "ms": 58,
+   "llm": "none",
+   "agent": "EXECUTE"
+  }
+ ]
+}

@@ -1,0 +1,1682 @@
+{
+ "summary": {
+  "set": "sets/p0-r1r2.json",
+  "executed": 10,
+  "total": 10,
+  "pass": "100.0%",
+  "byDimension": {
+   "intent": "10/10",
+   "clarify": "-",
+   "fact": "-",
+   "retrieval": "-",
+   "hallucination": "-",
+   "permission": "3/3",
+   "api": "-"
+  },
+  "byCategory": {
+   "undefined": "100.0%"
+  },
+  "latencyMs": {
+   "p50": 207,
+   "p90": 296,
+   "max": 296
+  }
+ },
+ "results": [
+  {
+   "id": "r1-upto-friday",
+   "tags": [],
+   "viewer": "ceo",
+   "question": "금요일까지 끝내야 하는 업무 보여줘",
+   "turns": [],
+   "history": [],
+   "response": {
+    "status": 200,
+    "ms": 277,
+    "mode": "structured",
+    "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+    "decision": "confirm",
+    "intentHeader": "work_plan",
+    "workSummary": {
+     "total": 0,
+     "byStatus": {
+      "done": 0,
+      "progress": 0,
+      "waiting": 0
+     },
+     "countOnly": false
+    },
+    "allRoutes": [],
+    "paging": {
+     "pages": 1,
+     "complete": true,
+     "error": null,
+     "capped": false
+    },
+    "context": {
+     "name": null,
+     "team": null,
+     "keyword": null,
+     "exclude": null,
+     "period": "2026-12-04",
+     "status": "open",
+     "dateField": "due"
+    },
+    "interpretation": {
+     "traceId": "c64772d0-f69b-4783-b877-b7f9b891f382",
+     "modelVersion": "nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "decision": "confirm",
+     "items": [
+      {
+       "field": "domain",
+       "label": "대상",
+       "value": "work",
+       "text": "업무",
+       "p": 0.9999235881758927,
+       "alternatives": []
+      },
+      {
+       "field": "intent",
+       "label": "요청",
+       "value": "list",
+       "text": "목록",
+       "p": 0.9516594646685774,
+       "alternatives": []
+      }
+     ],
+     "unexplained": [],
+     "notes": [],
+     "suggestions": []
+    },
+    "outcome": "answered",
+    "score": null,
+    "kind": "assignment",
+    "answer": "다음과 같이 이해하고 조회했습니다. 다르면 아래 해석에서 바꿔 주세요.\n선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다.",
+    "clarification": null,
+    "criteria": [
+     "12월 4일 마감일 (2026-12-04)",
+     "미완료"
+    ],
+    "unavailable": false,
+    "sources": []
+   },
+   "pass": true,
+   "checks": [
+    {
+     "dimension": "intent",
+     "ok": true,
+     "detail": "structured:assignment:answered"
+    }
+   ]
+  },
+  {
+   "id": "r1-upto-yesterday",
+   "tags": [],
+   "viewer": "ceo",
+   "question": "어제까지 끝냈어야 했는데 아직 안 끝난 일 보여줘",
+   "turns": [],
+   "history": [],
+   "response": {
+    "status": 200,
+    "ms": 255,
+    "mode": "structured",
+    "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+    "decision": "execute",
+    "intentHeader": "work_plan",
+    "workSummary": {
+     "total": 161,
+     "byStatus": {
+      "done": 0,
+      "progress": 112,
+      "waiting": 49
+     },
+     "countOnly": false
+    },
+    "allRoutes": [
+     "work/1?team=1",
+     "work/87?team=2",
+     "work/173?team=3",
+     "work/259?team=4",
+     "work/345?team=5",
+     "work/431?team=6",
+     "work/517?team=7",
+     "work/2?team=1",
+     "work/88?team=2",
+     "work/174?team=3",
+     "work/260?team=4",
+     "work/346?team=5",
+     "work/432?team=6",
+     "work/518?team=7",
+     "work/11?team=1",
+     "work/97?team=2",
+     "work/183?team=3",
+     "work/269?team=4",
+     "work/355?team=5",
+     "work/441?team=6",
+     "work/527?team=7",
+     "work/12?team=1",
+     "work/98?team=2",
+     "work/184?team=3",
+     "work/270?team=4",
+     "work/356?team=5",
+     "work/442?team=6",
+     "work/528?team=7",
+     "work/21?team=1",
+     "work/107?team=2",
+     "work/193?team=3",
+     "work/279?team=4",
+     "work/365?team=5",
+     "work/451?team=6",
+     "work/537?team=7",
+     "work/22?team=1",
+     "work/108?team=2",
+     "work/194?team=3",
+     "work/280?team=4",
+     "work/366?team=5",
+     "work/452?team=6",
+     "work/538?team=7",
+     "work/31?team=1",
+     "work/117?team=2",
+     "work/203?team=3",
+     "work/289?team=4",
+     "work/375?team=5",
+     "work/461?team=6",
+     "work/547?team=7",
+     "work/32?team=1",
+     "work/118?team=2",
+     "work/204?team=3",
+     "work/290?team=4",
+     "work/376?team=5",
+     "work/462?team=6",
+     "work/548?team=7",
+     "work/41?team=1",
+     "work/127?team=2",
+     "work/213?team=3",
+     "work/299?team=4",
+     "work/385?team=5",
+     "work/471?team=6",
+     "work/557?team=7",
+     "work/42?team=1",
+     "work/128?team=2",
+     "work/214?team=3",
+     "work/300?team=4",
+     "work/386?team=5",
+     "work/472?team=6",
+     "work/558?team=7",
+     "work/51?team=1",
+     "work/137?team=2",
+     "work/223?team=3",
+     "work/309?team=4",
+     "work/395?team=5",
+     "work/481?team=6",
+     "work/567?team=7",
+     "work/52?team=1",
+     "work/138?team=2",
+     "work/224?team=3",
+     "work/310?team=4",
+     "work/396?team=5",
+     "work/482?team=6",
+     "work/568?team=7",
+     "work/61?team=1",
+     "work/147?team=2",
+     "work/233?team=3",
+     "work/319?team=4",
+     "work/405?team=5",
+     "work/491?team=6",
+     "work/577?team=7",
+     "work/62?team=1",
+     "work/148?team=2",
+     "work/234?team=3",
+     "work/320?team=4",
+     "work/406?team=5",
+     "work/492?team=6",
+     "work/578?team=7",
+     "work/71?team=1",
+     "work/157?team=2",
+     "work/243?team=3",
+     "work/329?team=4",
+     "work/415?team=5",
+     "work/501?team=6",
+     "work/587?team=7",
+     "work/72?team=1",
+     "work/158?team=2",
+     "work/244?team=3",
+     "work/330?team=4",
+     "work/416?team=5",
+     "work/502?team=6",
+     "work/588?team=7",
+     "work/78?team=1",
+     "work/79?team=1",
+     "work/164?team=2",
+     "work/165?team=2",
+     "work/250?team=3",
+     "work/251?team=3",
+     "work/336?team=4",
+     "work/337?team=4",
+     "work/422?team=5",
+     "work/423?team=5",
+     "work/508?team=6",
+     "work/509?team=6",
+     "work/594?team=7",
+     "work/595?team=7",
+     "work/80?team=1",
+     "work/81?team=1",
+     "work/166?team=2",
+     "work/167?team=2",
+     "work/252?team=3",
+     "work/253?team=3",
+     "work/338?team=4",
+     "work/339?team=4",
+     "work/424?team=5",
+     "work/425?team=5",
+     "work/510?team=6",
+     "work/511?team=6",
+     "work/596?team=7",
+     "work/597?team=7",
+     "work/82?team=1",
+     "work/83?team=1",
+     "work/168?team=2",
+     "work/169?team=2",
+     "work/254?team=3",
+     "work/255?team=3",
+     "work/340?team=4",
+     "work/341?team=4",
+     "work/426?team=5",
+     "work/427?team=5",
+     "work/512?team=6",
+     "work/513?team=6",
+     "work/598?team=7",
+     "work/599?team=7",
+     "work/84?team=1",
+     "work/170?team=2",
+     "work/256?team=3",
+     "work/342?team=4",
+     "work/428?team=5",
+     "work/514?team=6",
+     "work/600?team=7"
+    ],
+    "paging": {
+     "pages": 17,
+     "complete": true,
+     "error": null,
+     "capped": false
+    },
+    "context": {
+     "name": null,
+     "team": null,
+     "keyword": null,
+     "exclude": null,
+     "period": "~2026-11-29",
+     "status": "open",
+     "overdue": true,
+     "dateField": "due"
+    },
+    "interpretation": {
+     "traceId": "df3f01c6-e57f-4561-9a58-97679ad7097c",
+     "modelVersion": "nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "decision": "execute",
+     "items": [
+      {
+       "field": "domain",
+       "label": "대상",
+       "value": "work",
+       "text": "업무",
+       "p": 0.9999887945069574,
+       "alternatives": []
+      },
+      {
+       "field": "intent",
+       "label": "요청",
+       "value": "list",
+       "text": "목록",
+       "p": 0.9983188046569874,
+       "alternatives": []
+      }
+     ],
+     "unexplained": [],
+     "notes": [],
+     "suggestions": []
+    },
+    "outcome": "answered",
+    "score": null,
+    "kind": "assignment",
+    "answer": "지정 기간 기한 초과 미완료 업무 161건을 찾았습니다.\n· 팀별: 기술영업 1팀 23건 · 기술영업 2팀 23건 · 기술영업팀(서울지사) 23건 · 솔루션개발 1팀 23건 · 솔루션개발 2팀 23건 · 경영지원팀 23건 · 기업부설연구소 23건\n· 가장 이른 마감: [테스트] 삼성전자 장비 견적 검토 (2026-10-01, 60일 지남)",
+    "clarification": null,
+    "criteria": [
+     "지정 기간 마감일 (2026-11-29까지)",
+     "미완료",
+     "기한 초과"
+    ],
+    "unavailable": false,
+    "sources": [
+     {
+      "route": "work/1?team=1",
+      "title": "[테스트] 삼성전자 장비 견적 검토",
+      "context": "기술영업 1팀",
+      "date": "2026-10-01",
+      "excerpt": "삼성전자 · 담당자 김지우 (기술영업 1팀) · 기간 2026-10-01 ~ 2026-10-01 · 진행 중 · 기술영업 1팀 담당자가 삼성전자의 장비 견적 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-01까지 반영합니다."
+     },
+     {
+      "route": "work/87?team=2",
+      "title": "[테스트] 한화에어로스페이스 장비 견적 검토",
+      "context": "기술영업 2팀",
+      "date": "2026-10-01",
+      "excerpt": "한화에어로스페이스 · 담당자 김지우 (기술영업 2팀) · 기간 2026-10-01 ~ 2026-10-01 · 진행 중 · 기술영업 2팀 담당자가 한화에어로스페이스의 장비 견적 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-01까지 반영합니다."
+     },
+     {
+      "route": "work/173?team=3",
+      "title": "[테스트] 기아 장비 견적 검토",
+      "context": "기술영업팀(서울지사)",
+      "date": "2026-10-01",
+      "excerpt": "기아 · 담당자 김지우 (기술영업팀(서울지사)) · 기간 2026-10-01 ~ 2026-10-01 · 진행 중 · 기술영업팀(서울지사) 담당자가 기아의 장비 견적 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-01까지 반영합니다."
+     },
+     {
+      "route": "work/259?team=4",
+      "title": "[테스트] 삼성SDS 대시보드 개선",
+      "context": "솔루션개발 1팀",
+      "date": "2026-10-01",
+      "excerpt": "삼성SDS · 담당자 김지우 (솔루션개발 1팀) · 기간 2026-10-01 ~ 2026-10-01 · 진행 중 · 솔루션개발 1팀 담당자가 삼성SDS의 대시보드 개선 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-01까지 반영합니다."
+     },
+     {
+      "route": "work/345?team=5",
+      "title": "[테스트] SK텔레콤 대시보드 개선",
+      "context": "솔루션개발 2팀",
+      "date": "2026-10-01",
+      "excerpt": "SK텔레콤 · 담당자 김지우 (솔루션개발 2팀) · 기간 2026-10-01 ~ 2026-10-01 · 진행 중 · 솔루션개발 2팀 담당자가 SK텔레콤의 대시보드 개선 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-01까지 반영합니다."
+     },
+     {
+      "route": "work/431?team=6",
+      "title": "[테스트] CJ제일제당 구매 요청 검토",
+      "context": "경영지원팀",
+      "date": "2026-10-01",
+      "excerpt": "CJ제일제당 · 담당자 김지우 (경영지원팀) · 기간 2026-10-01 ~ 2026-10-01 · 진행 중 · 경영지원팀 담당자가 CJ제일제당의 구매 요청 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-01까지 반영합니다."
+     },
+     {
+      "route": "work/517?team=7",
+      "title": "[테스트] 삼성바이오로직스 대시보드 개선",
+      "context": "기업부설연구소",
+      "date": "2026-10-01",
+      "excerpt": "삼성바이오로직스 · 담당자 김지우 (기업부설연구소) · 기간 2026-10-01 ~ 2026-10-01 · 진행 중 · 기업부설연구소 담당자가 삼성바이오로직스의 대시보드 개선 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-01까지 반영합니다."
+     },
+     {
+      "route": "work/2?team=1",
+      "title": "[테스트] 현대자동차 납품 일정 확인",
+      "context": "기술영업 1팀",
+      "date": "2026-10-02",
+      "excerpt": "현대자동차 · 담당자 이민준 (기술영업 1팀) · 기간 2026-10-01 ~ 2026-10-02 · 진행 중 · 기술영업 1팀 담당자가 현대자동차의 납품 일정 확인 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-02까지 반영합니다."
+     },
+     {
+      "route": "work/88?team=2",
+      "title": "[테스트] 두산에너빌리티 납품 일정 확인",
+      "context": "기술영업 2팀",
+      "date": "2026-10-02",
+      "excerpt": "두산에너빌리티 · 담당자 이민준 (기술영업 2팀) · 기간 2026-10-01 ~ 2026-10-02 · 진행 중 · 기술영업 2팀 담당자가 두산에너빌리티의 납품 일정 확인 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-02까지 반영합니다."
+     },
+     {
+      "route": "work/174?team=3",
+      "title": "[테스트] 롯데케미칼 납품 일정 확인",
+      "context": "기술영업팀(서울지사)",
+      "date": "2026-10-02",
+      "excerpt": "롯데케미칼 · 담당자 이민준 (기술영업팀(서울지사)) · 기간 2026-10-01 ~ 2026-10-02 · 진행 중 · 기술영업팀(서울지사) 담당자가 롯데케미칼의 납품 일정 확인 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-02까지 반영합니다."
+     }
+    ]
+   },
+   "pass": true,
+   "checks": [
+    {
+     "dimension": "intent",
+     "ok": true,
+     "detail": "structured:assignment:answered"
+    }
+   ]
+  },
+  {
+   "id": "r1-geumil",
+   "tags": [],
+   "viewer": "ceo",
+   "question": "금일 마감 미완료 업무 보여줘",
+   "turns": [],
+   "history": [],
+   "response": {
+    "status": 200,
+    "ms": 128,
+    "mode": "structured",
+    "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+    "decision": "execute",
+    "intentHeader": "work_plan",
+    "workSummary": {
+     "total": 7,
+     "byStatus": {
+      "done": 0,
+      "progress": 0,
+      "waiting": 7
+     },
+     "countOnly": false
+    },
+    "allRoutes": [
+     "work/85?team=1",
+     "work/171?team=2",
+     "work/257?team=3",
+     "work/343?team=4",
+     "work/429?team=5",
+     "work/515?team=6",
+     "work/601?team=7"
+    ],
+    "paging": {
+     "pages": 1,
+     "complete": true,
+     "error": null,
+     "capped": false
+    },
+    "context": {
+     "name": null,
+     "team": null,
+     "keyword": null,
+     "exclude": null,
+     "period": "today",
+     "status": "open",
+     "dateField": "due"
+    },
+    "interpretation": {
+     "traceId": "f6dbd33e-a763-457a-9e61-56a9618c6ec8",
+     "modelVersion": "nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "decision": "execute",
+     "items": [
+      {
+       "field": "domain",
+       "label": "대상",
+       "value": "work",
+       "text": "업무",
+       "p": 0.999993363528771,
+       "alternatives": []
+      },
+      {
+       "field": "intent",
+       "label": "요청",
+       "value": "list",
+       "text": "목록",
+       "p": 0.9989628236580893,
+       "alternatives": []
+      }
+     ],
+     "unexplained": [],
+     "notes": [],
+     "suggestions": []
+    },
+    "outcome": "answered",
+    "score": null,
+    "kind": "assignment",
+    "answer": "오늘 미완료 업무 7건을 찾았습니다.\n· 팀별: 기술영업 1팀 1건 · 기술영업 2팀 1건 · 기술영업팀(서울지사) 1건 · 솔루션개발 1팀 1건 · 솔루션개발 2팀 1건 · 경영지원팀 1건 · 기업부설연구소 1건\n· 가장 이른 마감: [테스트] 삼성전자 장비 견적 검토 (2026-11-30, 오늘 마감)",
+    "clarification": null,
+    "criteria": [
+     "오늘 마감일 (2026-11-30)",
+     "미완료"
+    ],
+    "unavailable": false,
+    "sources": [
+     {
+      "route": "work/85?team=1",
+      "title": "[테스트] 삼성전자 장비 견적 검토",
+      "context": "기술영업 1팀",
+      "date": "2026-11-30",
+      "excerpt": "삼성전자 · 담당자 김지우 (기술영업 1팀) · 기간 2026-11-30 ~ 2026-11-30 · 대기 · 기술영업 1팀 담당자가 삼성전자의 장비 견적 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-30까지 반영합니다."
+     },
+     {
+      "route": "work/171?team=2",
+      "title": "[테스트] 한화에어로스페이스 장비 견적 검토",
+      "context": "기술영업 2팀",
+      "date": "2026-11-30",
+      "excerpt": "한화에어로스페이스 · 담당자 김지우 (기술영업 2팀) · 기간 2026-11-30 ~ 2026-11-30 · 대기 · 기술영업 2팀 담당자가 한화에어로스페이스의 장비 견적 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-30까지 반영합니다."
+     },
+     {
+      "route": "work/257?team=3",
+      "title": "[테스트] 기아 장비 견적 검토",
+      "context": "기술영업팀(서울지사)",
+      "date": "2026-11-30",
+      "excerpt": "기아 · 담당자 김지우 (기술영업팀(서울지사)) · 기간 2026-11-30 ~ 2026-11-30 · 대기 · 기술영업팀(서울지사) 담당자가 기아의 장비 견적 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-30까지 반영합니다."
+     },
+     {
+      "route": "work/343?team=4",
+      "title": "[테스트] 삼성SDS 후속 일정 정리",
+      "context": "솔루션개발 1팀",
+      "date": "2026-11-30",
+      "excerpt": "삼성SDS · 담당자 김지우 (솔루션개발 1팀) · 기간 2026-11-30 ~ 2026-11-30 · 대기 · 솔루션개발 1팀 담당자가 삼성SDS의 후속 일정 정리 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-30까지 반영합니다."
+     },
+     {
+      "route": "work/429?team=5",
+      "title": "[테스트] SK텔레콤 후속 일정 정리",
+      "context": "솔루션개발 2팀",
+      "date": "2026-11-30",
+      "excerpt": "SK텔레콤 · 담당자 김지우 (솔루션개발 2팀) · 기간 2026-11-30 ~ 2026-11-30 · 대기 · 솔루션개발 2팀 담당자가 SK텔레콤의 후속 일정 정리 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-30까지 반영합니다."
+     },
+     {
+      "route": "work/515?team=6",
+      "title": "[테스트] CJ제일제당 후속 일정 정리",
+      "context": "경영지원팀",
+      "date": "2026-11-30",
+      "excerpt": "CJ제일제당 · 담당자 김지우 (경영지원팀) · 기간 2026-11-30 ~ 2026-11-30 · 대기 · 경영지원팀 담당자가 CJ제일제당의 후속 일정 정리 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-30까지 반영합니다."
+     },
+     {
+      "route": "work/601?team=7",
+      "title": "[테스트] 삼성바이오로직스 후속 일정 정리",
+      "context": "기업부설연구소",
+      "date": "2026-11-30",
+      "excerpt": "삼성바이오로직스 · 담당자 김지우 (기업부설연구소) · 기간 2026-11-30 ~ 2026-11-30 · 대기 · 기업부설연구소 담당자가 삼성바이오로직스의 후속 일정 정리 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-30까지 반영합니다."
+     }
+    ]
+   },
+   "pass": true,
+   "checks": [
+    {
+     "dimension": "intent",
+     "ok": true,
+     "detail": "structured:assignment:answered"
+    }
+   ]
+  },
+  {
+   "id": "r1-deadline-verb",
+   "tags": [],
+   "viewer": "ceo",
+   "question": "오늘 끝나는 업무 보여줘",
+   "turns": [],
+   "history": [],
+   "response": {
+    "status": 200,
+    "ms": 183,
+    "mode": "structured",
+    "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+    "decision": "execute",
+    "intentHeader": "work_plan",
+    "workSummary": {
+     "total": 7,
+     "byStatus": {
+      "done": 0,
+      "progress": 0,
+      "waiting": 7
+     },
+     "countOnly": false
+    },
+    "allRoutes": [
+     "work/85?team=1",
+     "work/171?team=2",
+     "work/257?team=3",
+     "work/343?team=4",
+     "work/429?team=5",
+     "work/515?team=6",
+     "work/601?team=7"
+    ],
+    "paging": {
+     "pages": 1,
+     "complete": true,
+     "error": null,
+     "capped": false
+    },
+    "context": {
+     "name": null,
+     "team": null,
+     "keyword": null,
+     "exclude": null,
+     "period": "today",
+     "status": "all",
+     "dateField": "due"
+    },
+    "interpretation": {
+     "traceId": "cbef21d6-9db7-4c7e-9c4e-76becb9421ff",
+     "modelVersion": "nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "decision": "execute",
+     "items": [
+      {
+       "field": "domain",
+       "label": "대상",
+       "value": "work",
+       "text": "업무",
+       "p": 0.9957759460667494,
+       "alternatives": []
+      },
+      {
+       "field": "intent",
+       "label": "요청",
+       "value": "list",
+       "text": "목록",
+       "p": 0.9990574350089438,
+       "alternatives": []
+      }
+     ],
+     "unexplained": [],
+     "notes": [],
+     "suggestions": []
+    },
+    "outcome": "answered",
+    "score": null,
+    "kind": "assignment",
+    "answer": "오늘 모든 상태 업무 7건을 찾았습니다.\n· 팀별: 기술영업 1팀 1건 · 기술영업 2팀 1건 · 기술영업팀(서울지사) 1건 · 솔루션개발 1팀 1건 · 솔루션개발 2팀 1건 · 경영지원팀 1건 · 기업부설연구소 1건\n· 가장 이른 마감: [테스트] 삼성전자 장비 견적 검토 (2026-11-30, 오늘 마감)",
+    "clarification": null,
+    "criteria": [
+     "오늘 마감일 (2026-11-30)",
+     "모든 상태"
+    ],
+    "unavailable": false,
+    "sources": [
+     {
+      "route": "work/85?team=1",
+      "title": "[테스트] 삼성전자 장비 견적 검토",
+      "context": "기술영업 1팀",
+      "date": "2026-11-30",
+      "excerpt": "삼성전자 · 담당자 김지우 (기술영업 1팀) · 기간 2026-11-30 ~ 2026-11-30 · 대기 · 기술영업 1팀 담당자가 삼성전자의 장비 견적 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-30까지 반영합니다."
+     },
+     {
+      "route": "work/171?team=2",
+      "title": "[테스트] 한화에어로스페이스 장비 견적 검토",
+      "context": "기술영업 2팀",
+      "date": "2026-11-30",
+      "excerpt": "한화에어로스페이스 · 담당자 김지우 (기술영업 2팀) · 기간 2026-11-30 ~ 2026-11-30 · 대기 · 기술영업 2팀 담당자가 한화에어로스페이스의 장비 견적 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-30까지 반영합니다."
+     },
+     {
+      "route": "work/257?team=3",
+      "title": "[테스트] 기아 장비 견적 검토",
+      "context": "기술영업팀(서울지사)",
+      "date": "2026-11-30",
+      "excerpt": "기아 · 담당자 김지우 (기술영업팀(서울지사)) · 기간 2026-11-30 ~ 2026-11-30 · 대기 · 기술영업팀(서울지사) 담당자가 기아의 장비 견적 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-30까지 반영합니다."
+     },
+     {
+      "route": "work/343?team=4",
+      "title": "[테스트] 삼성SDS 후속 일정 정리",
+      "context": "솔루션개발 1팀",
+      "date": "2026-11-30",
+      "excerpt": "삼성SDS · 담당자 김지우 (솔루션개발 1팀) · 기간 2026-11-30 ~ 2026-11-30 · 대기 · 솔루션개발 1팀 담당자가 삼성SDS의 후속 일정 정리 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-30까지 반영합니다."
+     },
+     {
+      "route": "work/429?team=5",
+      "title": "[테스트] SK텔레콤 후속 일정 정리",
+      "context": "솔루션개발 2팀",
+      "date": "2026-11-30",
+      "excerpt": "SK텔레콤 · 담당자 김지우 (솔루션개발 2팀) · 기간 2026-11-30 ~ 2026-11-30 · 대기 · 솔루션개발 2팀 담당자가 SK텔레콤의 후속 일정 정리 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-30까지 반영합니다."
+     },
+     {
+      "route": "work/515?team=6",
+      "title": "[테스트] CJ제일제당 후속 일정 정리",
+      "context": "경영지원팀",
+      "date": "2026-11-30",
+      "excerpt": "CJ제일제당 · 담당자 김지우 (경영지원팀) · 기간 2026-11-30 ~ 2026-11-30 · 대기 · 경영지원팀 담당자가 CJ제일제당의 후속 일정 정리 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-30까지 반영합니다."
+     },
+     {
+      "route": "work/601?team=7",
+      "title": "[테스트] 삼성바이오로직스 후속 일정 정리",
+      "context": "기업부설연구소",
+      "date": "2026-11-30",
+      "excerpt": "삼성바이오로직스 · 담당자 김지우 (기업부설연구소) · 기간 2026-11-30 ~ 2026-11-30 · 대기 · 기업부설연구소 담당자가 삼성바이오로직스의 후속 일정 정리 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-30까지 반영합니다."
+     }
+    ]
+   },
+   "pass": true,
+   "checks": [
+    {
+     "dimension": "intent",
+     "ok": true,
+     "detail": "structured:assignment:answered"
+    }
+   ]
+  },
+  {
+   "id": "r2-companies-space",
+   "tags": [],
+   "viewer": "ceo",
+   "question": "기술영업 1팀 삼성전자 현대자동차 둘 다 진행 중 업무 보여줘",
+   "turns": [],
+   "history": [],
+   "response": {
+    "status": 200,
+    "ms": 222,
+    "mode": "structured",
+    "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+    "decision": "confirm",
+    "intentHeader": "work_plan",
+    "workSummary": {
+     "total": 8,
+     "byStatus": {
+      "done": 0,
+      "progress": 8,
+      "waiting": 0
+     },
+     "countOnly": false
+    },
+    "allRoutes": [
+     "work/1?team=1",
+     "work/2?team=1",
+     "work/11?team=1",
+     "work/32?team=1",
+     "work/41?team=1",
+     "work/42?team=1",
+     "work/51?team=1",
+     "work/72?team=1"
+    ],
+    "paging": {
+     "pages": 1,
+     "complete": true,
+     "error": null,
+     "capped": false
+    },
+    "context": {
+     "name": null,
+     "team": "기술영업 1팀",
+     "keyword": null,
+     "companies": [
+      "현대자동차",
+      "삼성전자"
+     ],
+     "exclude": null,
+     "period": null,
+     "status": "progress",
+     "dateField": "overlap"
+    },
+    "interpretation": {
+     "traceId": "c81d2e04-0613-4787-8789-27197543c279",
+     "modelVersion": "nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "decision": "confirm",
+     "items": [
+      {
+       "field": "domain",
+       "label": "대상",
+       "value": "work",
+       "text": "업무",
+       "p": 0.9994125803145706,
+       "alternatives": []
+      },
+      {
+       "field": "intent",
+       "label": "요청",
+       "value": "list",
+       "text": "목록",
+       "p": 0.9936534881072381,
+       "alternatives": []
+      }
+     ],
+     "unexplained": [
+      "삼성전자"
+     ],
+     "notes": [],
+     "suggestions": []
+    },
+    "outcome": "answered",
+    "score": null,
+    "kind": "assignment",
+    "answer": "다음과 같이 이해하고 조회했습니다. 다르면 아래 해석에서 바꿔 주세요.\n기술영업 1팀 ‘현대자동차·삼성전자’ 관련 진행 중 업무 8건을 찾았습니다.\n· 가장 이른 마감: [테스트] 삼성전자 장비 견적 검토 (2026-10-01, 60일 지남)",
+    "clarification": null,
+    "criteria": [
+     "기술영업 1팀",
+     "현대자동차 또는 삼성전자",
+     "진행 중"
+    ],
+    "unavailable": false,
+    "sources": [
+     {
+      "route": "work/1?team=1",
+      "title": "[테스트] 삼성전자 장비 견적 검토",
+      "context": "기술영업 1팀",
+      "date": "2026-10-01",
+      "excerpt": "삼성전자 · 담당자 김지우 (기술영업 1팀) · 기간 2026-10-01 ~ 2026-10-01 · 진행 중 · 기술영업 1팀 담당자가 삼성전자의 장비 견적 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-01까지 반영합니다."
+     },
+     {
+      "route": "work/2?team=1",
+      "title": "[테스트] 현대자동차 납품 일정 확인",
+      "context": "기술영업 1팀",
+      "date": "2026-10-02",
+      "excerpt": "현대자동차 · 담당자 이민준 (기술영업 1팀) · 기간 2026-10-01 ~ 2026-10-02 · 진행 중 · 기술영업 1팀 담당자가 현대자동차의 납품 일정 확인 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-02까지 반영합니다."
+     },
+     {
+      "route": "work/11?team=1",
+      "title": "[테스트] 현대자동차 이해관계자 협의",
+      "context": "기술영업 1팀",
+      "date": "2026-10-08",
+      "excerpt": "현대자동차 · 담당자 박서연 (기술영업 1팀) · 기간 2026-10-08 ~ 2026-10-08 · 진행 중 · 기술영업 1팀 담당자가 현대자동차의 이해관계자 협의 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-08까지 반영합니다."
+     },
+     {
+      "route": "work/32?team=1",
+      "title": "[테스트] 삼성전자 후속 일정 정리",
+      "context": "기술영업 1팀",
+      "date": "2026-10-23",
+      "excerpt": "삼성전자 · 담당자 최현우 (기술영업 1팀) · 기간 2026-10-22 ~ 2026-10-23 · 진행 중 · 기술영업 1팀 담당자가 삼성전자의 후속 일정 정리 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-23까지 반영합니다."
+     },
+     {
+      "route": "work/41?team=1",
+      "title": "[테스트] 삼성전자 장비 견적 검토",
+      "context": "기술영업 1팀",
+      "date": "2026-10-29",
+      "excerpt": "삼성전자 · 담당자 김지우 (기술영업 1팀) · 기간 2026-10-29 ~ 2026-10-29 · 진행 중 · 기술영업 1팀 담당자가 삼성전자의 장비 견적 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-29까지 반영합니다."
+     },
+     {
+      "route": "work/42?team=1",
+      "title": "[테스트] 현대자동차 납품 일정 확인",
+      "context": "기술영업 1팀",
+      "date": "2026-10-30",
+      "excerpt": "현대자동차 · 담당자 이민준 (기술영업 1팀) · 기간 2026-10-29 ~ 2026-10-30 · 진행 중 · 기술영업 1팀 담당자가 현대자동차의 납품 일정 확인 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-30까지 반영합니다."
+     },
+     {
+      "route": "work/51?team=1",
+      "title": "[테스트] 현대자동차 이해관계자 협의",
+      "context": "기술영업 1팀",
+      "date": "2026-11-05",
+      "excerpt": "현대자동차 · 담당자 박서연 (기술영업 1팀) · 기간 2026-11-05 ~ 2026-11-05 · 진행 중 · 기술영업 1팀 담당자가 현대자동차의 이해관계자 협의 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-05까지 반영합니다."
+     },
+     {
+      "route": "work/72?team=1",
+      "title": "[테스트] 삼성전자 후속 일정 정리",
+      "context": "기술영업 1팀",
+      "date": "2026-11-20",
+      "excerpt": "삼성전자 · 담당자 최현우 (기술영업 1팀) · 기간 2026-11-19 ~ 2026-11-20 · 진행 중 · 기술영업 1팀 담당자가 삼성전자의 후속 일정 정리 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-20까지 반영합니다."
+     }
+    ]
+   },
+   "pass": true,
+   "checks": [
+    {
+     "dimension": "intent",
+     "ok": true,
+     "detail": "structured:assignment:answered"
+    }
+   ]
+  },
+  {
+   "id": "r2-company-prefix",
+   "tags": [],
+   "viewer": "ceo",
+   "question": "기술영업 2팀 한화 건 미완료 업무 보여줘",
+   "turns": [],
+   "history": [],
+   "response": {
+    "status": 200,
+    "ms": 196,
+    "mode": "structured",
+    "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+    "decision": "execute",
+    "intentHeader": "work_plan",
+    "workSummary": {
+     "total": 9,
+     "byStatus": {
+      "done": 0,
+      "progress": 4,
+      "waiting": 5
+     },
+     "countOnly": false
+    },
+    "allRoutes": [
+     "work/87?team=2",
+     "work/118?team=2",
+     "work/127?team=2",
+     "work/158?team=2",
+     "work/164?team=2",
+     "work/166?team=2",
+     "work/167?team=2",
+     "work/169?team=2",
+     "work/171?team=2"
+    ],
+    "paging": {
+     "pages": 1,
+     "complete": true,
+     "error": null,
+     "capped": false
+    },
+    "context": {
+     "name": null,
+     "team": "기술영업 2팀",
+     "keyword": "한화에어로스페이스",
+     "exclude": null,
+     "period": null,
+     "status": "open",
+     "dateField": "overlap"
+    },
+    "interpretation": {
+     "traceId": "bf1a8192-e032-459d-9788-7e77d127b1ab",
+     "modelVersion": "nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "decision": "execute",
+     "items": [
+      {
+       "field": "domain",
+       "label": "대상",
+       "value": "work",
+       "text": "업무",
+       "p": 0.9999968111411236,
+       "alternatives": []
+      },
+      {
+       "field": "intent",
+       "label": "요청",
+       "value": "list",
+       "text": "목록",
+       "p": 0.9973843144191726,
+       "alternatives": []
+      }
+     ],
+     "unexplained": [],
+     "notes": [],
+     "suggestions": []
+    },
+    "outcome": "answered",
+    "score": null,
+    "kind": "assignment",
+    "answer": "기술영업 2팀 ‘한화에어로스페이스’ 관련 미완료 업무 9건을 찾았습니다.\n· 가장 이른 마감: [테스트] 한화에어로스페이스 장비 견적 검토 (2026-10-01, 60일 지남)",
+    "clarification": null,
+    "criteria": [
+     "기술영업 2팀",
+     "‘한화에어로스페이스’ 포함",
+     "미완료"
+    ],
+    "unavailable": false,
+    "sources": [
+     {
+      "route": "work/87?team=2",
+      "title": "[테스트] 한화에어로스페이스 장비 견적 검토",
+      "context": "기술영업 2팀",
+      "date": "2026-10-01",
+      "excerpt": "한화에어로스페이스 · 담당자 김지우 (기술영업 2팀) · 기간 2026-10-01 ~ 2026-10-01 · 진행 중 · 기술영업 2팀 담당자가 한화에어로스페이스의 장비 견적 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-01까지 반영합니다."
+     },
+     {
+      "route": "work/118?team=2",
+      "title": "[테스트] 한화에어로스페이스 후속 일정 정리",
+      "context": "기술영업 2팀",
+      "date": "2026-10-23",
+      "excerpt": "한화에어로스페이스 · 담당자 최현우 (기술영업 2팀) · 기간 2026-10-22 ~ 2026-10-23 · 진행 중 · 기술영업 2팀 담당자가 한화에어로스페이스의 후속 일정 정리 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-23까지 반영합니다."
+     },
+     {
+      "route": "work/127?team=2",
+      "title": "[테스트] 한화에어로스페이스 장비 견적 검토",
+      "context": "기술영업 2팀",
+      "date": "2026-10-29",
+      "excerpt": "한화에어로스페이스 · 담당자 김지우 (기술영업 2팀) · 기간 2026-10-29 ~ 2026-10-29 · 진행 중 · 기술영업 2팀 담당자가 한화에어로스페이스의 장비 견적 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-29까지 반영합니다."
+     },
+     {
+      "route": "work/158?team=2",
+      "title": "[테스트] 한화에어로스페이스 후속 일정 정리",
+      "context": "기술영업 2팀",
+      "date": "2026-11-20",
+      "excerpt": "한화에어로스페이스 · 담당자 최현우 (기술영업 2팀) · 기간 2026-11-19 ~ 2026-11-20 · 진행 중 · 기술영업 2팀 담당자가 한화에어로스페이스의 후속 일정 정리 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-20까지 반영합니다."
+     },
+     {
+      "route": "work/164?team=2",
+      "title": "[테스트] 한화에어로스페이스 납품 일정 확인",
+      "context": "기술영업 2팀",
+      "date": "2026-11-25",
+      "excerpt": "한화에어로스페이스 · 담당자 이민준 (기술영업 2팀) · 기간 2026-11-24 ~ 2026-11-25 · 대기 · 기술영업 2팀 담당자가 한화에어로스페이스의 납품 일정 확인 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-25까지 반영합니다."
+     },
+     {
+      "route": "work/166?team=2",
+      "title": "[테스트] 한화에어로스페이스 후속 일정 정리",
+      "context": "기술영업 2팀",
+      "date": "2026-11-26",
+      "excerpt": "한화에어로스페이스 · 담당자 최현우 (기술영업 2팀) · 기간 2026-11-25 ~ 2026-11-26 · 대기 · 기술영업 2팀 담당자가 한화에어로스페이스의 후속 일정 정리 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-26까지 반영합니다."
+     },
+     {
+      "route": "work/167?team=2",
+      "title": "[테스트] 한화에어로스페이스 장비 견적 검토",
+      "context": "기술영업 2팀",
+      "date": "2026-11-26",
+      "excerpt": "한화에어로스페이스 · 담당자 김지우 (기술영업 2팀) · 기간 2026-11-26 ~ 2026-11-26 · 대기 · 기술영업 2팀 담당자가 한화에어로스페이스의 장비 견적 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-26까지 반영합니다."
+     },
+     {
+      "route": "work/169?team=2",
+      "title": "[테스트] 한화에어로스페이스 이해관계자 협의",
+      "context": "기술영업 2팀",
+      "date": "2026-11-27",
+      "excerpt": "한화에어로스페이스 · 담당자 박서연 (기술영업 2팀) · 기간 2026-11-27 ~ 2026-11-27 · 대기 · 기술영업 2팀 담당자가 한화에어로스페이스의 이해관계자 협의 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-27까지 반영합니다."
+     },
+     {
+      "route": "work/171?team=2",
+      "title": "[테스트] 한화에어로스페이스 장비 견적 검토",
+      "context": "기술영업 2팀",
+      "date": "2026-11-30",
+      "excerpt": "한화에어로스페이스 · 담당자 김지우 (기술영업 2팀) · 기간 2026-11-30 ~ 2026-11-30 · 대기 · 기술영업 2팀 담당자가 한화에어로스페이스의 장비 견적 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-30까지 반영합니다."
+     }
+    ]
+   },
+   "pass": true,
+   "checks": [
+    {
+     "dimension": "intent",
+     "ok": true,
+     "detail": "structured:assignment:answered"
+    }
+   ]
+  },
+  {
+   "id": "r2-exclude-filler",
+   "tags": [],
+   "viewer": "member1",
+   "question": "우리 팀 업무 중 삼성전자 건 빼고 진행 중인 거 보여줘",
+   "turns": [],
+   "history": [],
+   "response": {
+    "status": 200,
+    "ms": 296,
+    "mode": "structured",
+    "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+    "decision": "execute",
+    "intentHeader": "work_plan",
+    "workSummary": {
+     "total": 12,
+     "byStatus": {
+      "done": 0,
+      "progress": 12,
+      "waiting": 0
+     },
+     "countOnly": false
+    },
+    "allRoutes": [
+     "work/2?team=1",
+     "work/11?team=1",
+     "work/12?team=1",
+     "work/21?team=1",
+     "work/22?team=1",
+     "work/31?team=1",
+     "work/42?team=1",
+     "work/51?team=1",
+     "work/52?team=1",
+     "work/61?team=1",
+     "work/62?team=1",
+     "work/71?team=1"
+    ],
+    "paging": {
+     "pages": 2,
+     "complete": true,
+     "error": null,
+     "capped": false
+    },
+    "context": {
+     "name": null,
+     "team": "우리팀",
+     "keyword": null,
+     "exclude": "삼성전자",
+     "period": null,
+     "status": "progress",
+     "dateField": "overlap"
+    },
+    "interpretation": {
+     "traceId": "edd77260-8fde-44fe-a9b9-895140120cd1",
+     "modelVersion": "nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "decision": "execute",
+     "items": [
+      {
+       "field": "domain",
+       "label": "대상",
+       "value": "work",
+       "text": "업무",
+       "p": 0.9999803052457789,
+       "alternatives": []
+      },
+      {
+       "field": "intent",
+       "label": "요청",
+       "value": "list",
+       "text": "목록",
+       "p": 0.9932319793018431,
+       "alternatives": []
+      }
+     ],
+     "unexplained": [],
+     "notes": [],
+     "suggestions": []
+    },
+    "outcome": "answered",
+    "score": null,
+    "kind": "assignment",
+    "answer": "기술영업 1팀 진행 중 업무 12건을 찾았습니다.\n· 가장 이른 마감: [테스트] 현대자동차 납품 일정 확인 (2026-10-02, 59일 지남)",
+    "clarification": null,
+    "criteria": [
+     "기술영업 1팀",
+     "‘삼성전자’ 제외",
+     "진행 중"
+    ],
+    "unavailable": false,
+    "sources": [
+     {
+      "route": "work/2?team=1",
+      "title": "[테스트] 현대자동차 납품 일정 확인",
+      "context": "기술영업 1팀",
+      "date": "2026-10-02",
+      "excerpt": "현대자동차 · 담당자 이민준 (기술영업 1팀) · 기간 2026-10-01 ~ 2026-10-02 · 진행 중 · 기술영업 1팀 담당자가 현대자동차의 납품 일정 확인 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-02까지 반영합니다."
+     },
+     {
+      "route": "work/11?team=1",
+      "title": "[테스트] 현대자동차 이해관계자 협의",
+      "context": "기술영업 1팀",
+      "date": "2026-10-08",
+      "excerpt": "현대자동차 · 담당자 박서연 (기술영업 1팀) · 기간 2026-10-08 ~ 2026-10-08 · 진행 중 · 기술영업 1팀 담당자가 현대자동차의 이해관계자 협의 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-08까지 반영합니다."
+     },
+     {
+      "route": "work/12?team=1",
+      "title": "[테스트] LG화학 후속 일정 정리",
+      "context": "기술영업 1팀",
+      "date": "2026-10-09",
+      "excerpt": "LG화학 · 담당자 최현우 (기술영업 1팀) · 기간 2026-10-08 ~ 2026-10-09 · 진행 중 · 기술영업 1팀 담당자가 LG화학의 후속 일정 정리 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-09까지 반영합니다."
+     },
+     {
+      "route": "work/21?team=1",
+      "title": "[테스트] LG화학 장비 견적 검토",
+      "context": "기술영업 1팀",
+      "date": "2026-10-15",
+      "excerpt": "LG화학 · 담당자 김지우 (기술영업 1팀) · 기간 2026-10-15 ~ 2026-10-15 · 진행 중 · 기술영업 1팀 담당자가 LG화학의 장비 견적 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-15까지 반영합니다."
+     },
+     {
+      "route": "work/22?team=1",
+      "title": "[테스트] SK하이닉스 납품 일정 확인",
+      "context": "기술영업 1팀",
+      "date": "2026-10-16",
+      "excerpt": "SK하이닉스 · 담당자 이민준 (기술영업 1팀) · 기간 2026-10-15 ~ 2026-10-16 · 진행 중 · 기술영업 1팀 담당자가 SK하이닉스의 납품 일정 확인 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-16까지 반영합니다."
+     },
+     {
+      "route": "work/31?team=1",
+      "title": "[테스트] SK하이닉스 이해관계자 협의",
+      "context": "기술영업 1팀",
+      "date": "2026-10-22",
+      "excerpt": "SK하이닉스 · 담당자 박서연 (기술영업 1팀) · 기간 2026-10-22 ~ 2026-10-22 · 진행 중 · 기술영업 1팀 담당자가 SK하이닉스의 이해관계자 협의 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-22까지 반영합니다."
+     },
+     {
+      "route": "work/42?team=1",
+      "title": "[테스트] 현대자동차 납품 일정 확인",
+      "context": "기술영업 1팀",
+      "date": "2026-10-30",
+      "excerpt": "현대자동차 · 담당자 이민준 (기술영업 1팀) · 기간 2026-10-29 ~ 2026-10-30 · 진행 중 · 기술영업 1팀 담당자가 현대자동차의 납품 일정 확인 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-30까지 반영합니다."
+     },
+     {
+      "route": "work/51?team=1",
+      "title": "[테스트] 현대자동차 이해관계자 협의",
+      "context": "기술영업 1팀",
+      "date": "2026-11-05",
+      "excerpt": "현대자동차 · 담당자 박서연 (기술영업 1팀) · 기간 2026-11-05 ~ 2026-11-05 · 진행 중 · 기술영업 1팀 담당자가 현대자동차의 이해관계자 협의 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-05까지 반영합니다."
+     },
+     {
+      "route": "work/52?team=1",
+      "title": "[테스트] LG화학 후속 일정 정리",
+      "context": "기술영업 1팀",
+      "date": "2026-11-06",
+      "excerpt": "LG화학 · 담당자 최현우 (기술영업 1팀) · 기간 2026-11-05 ~ 2026-11-06 · 진행 중 · 기술영업 1팀 담당자가 LG화학의 후속 일정 정리 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-06까지 반영합니다."
+     },
+     {
+      "route": "work/61?team=1",
+      "title": "[테스트] LG화학 장비 견적 검토",
+      "context": "기술영업 1팀",
+      "date": "2026-11-12",
+      "excerpt": "LG화학 · 담당자 김지우 (기술영업 1팀) · 기간 2026-11-12 ~ 2026-11-12 · 진행 중 · 기술영업 1팀 담당자가 LG화학의 장비 견적 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-12까지 반영합니다."
+     }
+    ]
+   },
+   "pass": true,
+   "checks": [
+    {
+     "dimension": "intent",
+     "ok": true,
+     "detail": "structured:assignment:answered"
+    },
+    {
+     "dimension": "permission",
+     "ok": true,
+     "detail": "ok"
+    }
+   ]
+  },
+  {
+   "id": "r2-personal-only",
+   "tags": [],
+   "viewer": "lead5",
+   "question": "내 개인 업무 보여줘",
+   "turns": [],
+   "history": [],
+   "response": {
+    "status": 200,
+    "ms": 207,
+    "mode": "structured",
+    "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+    "decision": "execute",
+    "intentHeader": "work_plan",
+    "workSummary": {
+     "total": 2,
+     "byStatus": {
+      "done": 0,
+      "progress": 0,
+      "waiting": 2
+     },
+     "countOnly": false
+    },
+    "allRoutes": [
+     "personal-work/605",
+     "personal-work/604"
+    ],
+    "paging": {
+     "pages": 1,
+     "complete": true,
+     "error": null,
+     "capped": false
+    },
+    "context": {
+     "name": "김지우 (솔루션개발 2팀)",
+     "team": null,
+     "keyword": null,
+     "personal": "only",
+     "exclude": null,
+     "period": null,
+     "status": "all",
+     "dateField": "overlap"
+    },
+    "interpretation": {
+     "traceId": "83e5e595-3520-4b29-80dc-a3d9af0a1c08",
+     "modelVersion": "nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "decision": "execute",
+     "items": [
+      {
+       "field": "domain",
+       "label": "대상",
+       "value": "work",
+       "text": "업무",
+       "p": 0.9868926698831786,
+       "alternatives": []
+      },
+      {
+       "field": "intent",
+       "label": "요청",
+       "value": "list",
+       "text": "목록",
+       "p": 0.9986355778155672,
+       "alternatives": []
+      }
+     ],
+     "unexplained": [],
+     "notes": [],
+     "suggestions": []
+    },
+    "outcome": "answered",
+    "score": null,
+    "kind": "assignment",
+    "answer": "김지우 (솔루션개발 2팀)님의 개인 모든 상태 업무 2건을 찾았습니다.\n· 가장 이른 마감: 개인업무테스트 (2026-11-18, 12일 지남)",
+    "clarification": null,
+    "criteria": [
+     "김지우 (솔루션개발 2팀)",
+     "개인 업무",
+     "모든 상태"
+    ],
+    "unavailable": false,
+    "sources": [
+     {
+      "route": "personal-work/605",
+      "title": "개인업무테스트",
+      "context": "개인 캘린더",
+      "date": "2026-11-18",
+      "excerpt": "개인업무테스트 · 담당자 김지우 (솔루션개발 2팀) · 기간 2026-11-17 ~ 2026-11-18 · 대기"
+     },
+     {
+      "route": "personal-work/604",
+      "title": "개인업무 테스트",
+      "context": "개인 캘린더",
+      "date": "2026-11-25",
+      "excerpt": "개인업무 테스트 · 담당자 김지우 (솔루션개발 2팀) · 기간 2026-11-24 ~ 2026-11-25 · 대기"
+     }
+    ]
+   },
+   "pass": true,
+   "checks": [
+    {
+     "dimension": "intent",
+     "ok": true,
+     "detail": "structured:assignment:answered"
+    },
+    {
+     "dimension": "permission",
+     "ok": true,
+     "detail": "ok"
+    }
+   ]
+  },
+  {
+   "id": "r2-team-suffix",
+   "tags": [],
+   "viewer": "ceo",
+   "question": "지원팀 진행 중 업무 보여줘",
+   "turns": [],
+   "history": [],
+   "response": {
+    "status": 200,
+    "ms": 98,
+    "mode": "structured",
+    "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+    "decision": "execute",
+    "intentHeader": "work_plan",
+    "workSummary": {
+     "total": 16,
+     "byStatus": {
+      "done": 0,
+      "progress": 16,
+      "waiting": 0
+     },
+     "countOnly": false
+    },
+    "allRoutes": [
+     "work/431?team=6",
+     "work/432?team=6",
+     "work/441?team=6",
+     "work/442?team=6",
+     "work/451?team=6",
+     "work/452?team=6",
+     "work/461?team=6",
+     "work/462?team=6",
+     "work/471?team=6",
+     "work/472?team=6",
+     "work/481?team=6",
+     "work/482?team=6",
+     "work/491?team=6",
+     "work/492?team=6",
+     "work/501?team=6",
+     "work/502?team=6"
+    ],
+    "paging": {
+     "pages": 2,
+     "complete": true,
+     "error": null,
+     "capped": false
+    },
+    "context": {
+     "name": null,
+     "team": "경영지원팀",
+     "keyword": null,
+     "exclude": null,
+     "period": null,
+     "status": "progress",
+     "dateField": "overlap"
+    },
+    "interpretation": {
+     "traceId": "3111cd8c-92c2-43e4-8677-f913fa9e058f",
+     "modelVersion": "nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "decision": "execute",
+     "items": [
+      {
+       "field": "domain",
+       "label": "대상",
+       "value": "work",
+       "text": "업무",
+       "p": 0.9986534583340753,
+       "alternatives": []
+      },
+      {
+       "field": "intent",
+       "label": "요청",
+       "value": "list",
+       "text": "목록",
+       "p": 0.997405515451236,
+       "alternatives": []
+      }
+     ],
+     "unexplained": [],
+     "notes": [],
+     "suggestions": []
+    },
+    "outcome": "answered",
+    "score": null,
+    "kind": "assignment",
+    "answer": "경영지원팀 진행 중 업무 16건을 찾았습니다.\n· 가장 이른 마감: [테스트] CJ제일제당 구매 요청 검토 (2026-10-01, 60일 지남)",
+    "clarification": null,
+    "criteria": [
+     "경영지원팀",
+     "진행 중"
+    ],
+    "unavailable": false,
+    "sources": [
+     {
+      "route": "work/431?team=6",
+      "title": "[테스트] CJ제일제당 구매 요청 검토",
+      "context": "경영지원팀",
+      "date": "2026-10-01",
+      "excerpt": "CJ제일제당 · 담당자 김지우 (경영지원팀) · 기간 2026-10-01 ~ 2026-10-01 · 진행 중 · 경영지원팀 담당자가 CJ제일제당의 구매 요청 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-01까지 반영합니다."
+     },
+     {
+      "route": "work/432?team=6",
+      "title": "[테스트] 신한은행 결재 서류 검토",
+      "context": "경영지원팀",
+      "date": "2026-10-02",
+      "excerpt": "신한은행 · 담당자 이민준 (경영지원팀) · 기간 2026-10-01 ~ 2026-10-02 · 진행 중 · 경영지원팀 담당자가 신한은행의 결재 서류 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-02까지 반영합니다."
+     },
+     {
+      "route": "work/441?team=6",
+      "title": "[테스트] 신한은행 구매 요청 검토",
+      "context": "경영지원팀",
+      "date": "2026-10-08",
+      "excerpt": "신한은행 · 담당자 박서연 (경영지원팀) · 기간 2026-10-08 ~ 2026-10-08 · 진행 중 · 경영지원팀 담당자가 신한은행의 구매 요청 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-08까지 반영합니다."
+     },
+     {
+      "route": "work/442?team=6",
+      "title": "[테스트] 대한항공 결재 서류 검토",
+      "context": "경영지원팀",
+      "date": "2026-10-09",
+      "excerpt": "대한항공 · 담당자 최현우 (경영지원팀) · 기간 2026-10-08 ~ 2026-10-09 · 진행 중 · 경영지원팀 담당자가 대한항공의 결재 서류 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-09까지 반영합니다."
+     },
+     {
+      "route": "work/451?team=6",
+      "title": "[테스트] 대한항공 구매 요청 검토",
+      "context": "경영지원팀",
+      "date": "2026-10-15",
+      "excerpt": "대한항공 · 담당자 김지우 (경영지원팀) · 기간 2026-10-15 ~ 2026-10-15 · 진행 중 · 경영지원팀 담당자가 대한항공의 구매 요청 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-15까지 반영합니다."
+     },
+     {
+      "route": "work/452?team=6",
+      "title": "[테스트] 한국전력공사 결재 서류 검토",
+      "context": "경영지원팀",
+      "date": "2026-10-16",
+      "excerpt": "한국전력공사 · 담당자 이민준 (경영지원팀) · 기간 2026-10-15 ~ 2026-10-16 · 진행 중 · 경영지원팀 담당자가 한국전력공사의 결재 서류 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-16까지 반영합니다."
+     },
+     {
+      "route": "work/461?team=6",
+      "title": "[테스트] 한국전력공사 구매 요청 검토",
+      "context": "경영지원팀",
+      "date": "2026-10-22",
+      "excerpt": "한국전력공사 · 담당자 박서연 (경영지원팀) · 기간 2026-10-22 ~ 2026-10-22 · 진행 중 · 경영지원팀 담당자가 한국전력공사의 구매 요청 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-22까지 반영합니다."
+     },
+     {
+      "route": "work/462?team=6",
+      "title": "[테스트] CJ제일제당 결재 서류 검토",
+      "context": "경영지원팀",
+      "date": "2026-10-23",
+      "excerpt": "CJ제일제당 · 담당자 최현우 (경영지원팀) · 기간 2026-10-22 ~ 2026-10-23 · 진행 중 · 경영지원팀 담당자가 CJ제일제당의 결재 서류 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-23까지 반영합니다."
+     },
+     {
+      "route": "work/471?team=6",
+      "title": "[테스트] CJ제일제당 구매 요청 검토",
+      "context": "경영지원팀",
+      "date": "2026-10-29",
+      "excerpt": "CJ제일제당 · 담당자 김지우 (경영지원팀) · 기간 2026-10-29 ~ 2026-10-29 · 진행 중 · 경영지원팀 담당자가 CJ제일제당의 구매 요청 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-29까지 반영합니다."
+     },
+     {
+      "route": "work/472?team=6",
+      "title": "[테스트] 신한은행 결재 서류 검토",
+      "context": "경영지원팀",
+      "date": "2026-10-30",
+      "excerpt": "신한은행 · 담당자 이민준 (경영지원팀) · 기간 2026-10-29 ~ 2026-10-30 · 진행 중 · 경영지원팀 담당자가 신한은행의 결재 서류 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-30까지 반영합니다."
+     }
+    ]
+   },
+   "pass": true,
+   "checks": [
+    {
+     "dimension": "intent",
+     "ok": true,
+     "detail": "structured:assignment:answered"
+    }
+   ]
+  },
+  {
+   "id": "r2-regression-plain",
+   "tags": [],
+   "viewer": "member1",
+   "question": "우리 팀 진행 중 업무 보여줘",
+   "turns": [],
+   "history": [],
+   "response": {
+    "status": 200,
+    "ms": 154,
+    "mode": "structured",
+    "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+    "decision": "execute",
+    "intentHeader": "work_plan",
+    "workSummary": {
+     "total": 16,
+     "byStatus": {
+      "done": 0,
+      "progress": 16,
+      "waiting": 0
+     },
+     "countOnly": false
+    },
+    "allRoutes": [
+     "work/1?team=1",
+     "work/2?team=1",
+     "work/11?team=1",
+     "work/12?team=1",
+     "work/21?team=1",
+     "work/22?team=1",
+     "work/31?team=1",
+     "work/32?team=1",
+     "work/41?team=1",
+     "work/42?team=1",
+     "work/51?team=1",
+     "work/52?team=1",
+     "work/61?team=1",
+     "work/62?team=1",
+     "work/71?team=1",
+     "work/72?team=1"
+    ],
+    "paging": {
+     "pages": 2,
+     "complete": true,
+     "error": null,
+     "capped": false
+    },
+    "context": {
+     "name": null,
+     "team": "우리팀",
+     "keyword": null,
+     "exclude": null,
+     "period": null,
+     "status": "progress",
+     "dateField": "overlap"
+    },
+    "interpretation": {
+     "traceId": "f638bd95-66fe-42ec-95ce-43e4582d6eb2",
+     "modelVersion": "nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "decision": "execute",
+     "items": [
+      {
+       "field": "domain",
+       "label": "대상",
+       "value": "work",
+       "text": "업무",
+       "p": 0.9996883341519563,
+       "alternatives": []
+      },
+      {
+       "field": "intent",
+       "label": "요청",
+       "value": "list",
+       "text": "목록",
+       "p": 0.9987587019589509,
+       "alternatives": []
+      }
+     ],
+     "unexplained": [],
+     "notes": [],
+     "suggestions": []
+    },
+    "outcome": "answered",
+    "score": null,
+    "kind": "assignment",
+    "answer": "기술영업 1팀 진행 중 업무 16건을 찾았습니다.\n· 가장 이른 마감: [테스트] 삼성전자 장비 견적 검토 (2026-10-01, 60일 지남)",
+    "clarification": null,
+    "criteria": [
+     "기술영업 1팀",
+     "진행 중"
+    ],
+    "unavailable": false,
+    "sources": [
+     {
+      "route": "work/1?team=1",
+      "title": "[테스트] 삼성전자 장비 견적 검토",
+      "context": "기술영업 1팀",
+      "date": "2026-10-01",
+      "excerpt": "삼성전자 · 담당자 김지우 (기술영업 1팀) · 기간 2026-10-01 ~ 2026-10-01 · 진행 중 · 기술영업 1팀 담당자가 삼성전자의 장비 견적 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-01까지 반영합니다."
+     },
+     {
+      "route": "work/2?team=1",
+      "title": "[테스트] 현대자동차 납품 일정 확인",
+      "context": "기술영업 1팀",
+      "date": "2026-10-02",
+      "excerpt": "현대자동차 · 담당자 이민준 (기술영업 1팀) · 기간 2026-10-01 ~ 2026-10-02 · 진행 중 · 기술영업 1팀 담당자가 현대자동차의 납품 일정 확인 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-02까지 반영합니다."
+     },
+     {
+      "route": "work/11?team=1",
+      "title": "[테스트] 현대자동차 이해관계자 협의",
+      "context": "기술영업 1팀",
+      "date": "2026-10-08",
+      "excerpt": "현대자동차 · 담당자 박서연 (기술영업 1팀) · 기간 2026-10-08 ~ 2026-10-08 · 진행 중 · 기술영업 1팀 담당자가 현대자동차의 이해관계자 협의 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-08까지 반영합니다."
+     },
+     {
+      "route": "work/12?team=1",
+      "title": "[테스트] LG화학 후속 일정 정리",
+      "context": "기술영업 1팀",
+      "date": "2026-10-09",
+      "excerpt": "LG화학 · 담당자 최현우 (기술영업 1팀) · 기간 2026-10-08 ~ 2026-10-09 · 진행 중 · 기술영업 1팀 담당자가 LG화학의 후속 일정 정리 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-09까지 반영합니다."
+     },
+     {
+      "route": "work/21?team=1",
+      "title": "[테스트] LG화학 장비 견적 검토",
+      "context": "기술영업 1팀",
+      "date": "2026-10-15",
+      "excerpt": "LG화학 · 담당자 김지우 (기술영업 1팀) · 기간 2026-10-15 ~ 2026-10-15 · 진행 중 · 기술영업 1팀 담당자가 LG화학의 장비 견적 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-15까지 반영합니다."
+     },
+     {
+      "route": "work/22?team=1",
+      "title": "[테스트] SK하이닉스 납품 일정 확인",
+      "context": "기술영업 1팀",
+      "date": "2026-10-16",
+      "excerpt": "SK하이닉스 · 담당자 이민준 (기술영업 1팀) · 기간 2026-10-15 ~ 2026-10-16 · 진행 중 · 기술영업 1팀 담당자가 SK하이닉스의 납품 일정 확인 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-16까지 반영합니다."
+     },
+     {
+      "route": "work/31?team=1",
+      "title": "[테스트] SK하이닉스 이해관계자 협의",
+      "context": "기술영업 1팀",
+      "date": "2026-10-22",
+      "excerpt": "SK하이닉스 · 담당자 박서연 (기술영업 1팀) · 기간 2026-10-22 ~ 2026-10-22 · 진행 중 · 기술영업 1팀 담당자가 SK하이닉스의 이해관계자 협의 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-22까지 반영합니다."
+     },
+     {
+      "route": "work/32?team=1",
+      "title": "[테스트] 삼성전자 후속 일정 정리",
+      "context": "기술영업 1팀",
+      "date": "2026-10-23",
+      "excerpt": "삼성전자 · 담당자 최현우 (기술영업 1팀) · 기간 2026-10-22 ~ 2026-10-23 · 진행 중 · 기술영업 1팀 담당자가 삼성전자의 후속 일정 정리 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-23까지 반영합니다."
+     },
+     {
+      "route": "work/41?team=1",
+      "title": "[테스트] 삼성전자 장비 견적 검토",
+      "context": "기술영업 1팀",
+      "date": "2026-10-29",
+      "excerpt": "삼성전자 · 담당자 김지우 (기술영업 1팀) · 기간 2026-10-29 ~ 2026-10-29 · 진행 중 · 기술영업 1팀 담당자가 삼성전자의 장비 견적 검토 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-29까지 반영합니다."
+     },
+     {
+      "route": "work/42?team=1",
+      "title": "[테스트] 현대자동차 납품 일정 확인",
+      "context": "기술영업 1팀",
+      "date": "2026-10-30",
+      "excerpt": "현대자동차 · 담당자 이민준 (기술영업 1팀) · 기간 2026-10-29 ~ 2026-10-30 · 진행 중 · 기술영업 1팀 담당자가 현대자동차의 납품 일정 확인 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-30까지 반영합니다."
+     }
+    ]
+   },
+   "pass": true,
+   "checks": [
+    {
+     "dimension": "intent",
+     "ok": true,
+     "detail": "structured:assignment:answered"
+    },
+    {
+     "dimension": "permission",
+     "ok": true,
+     "detail": "ok"
+    }
+   ]
+  }
+ ]
+}

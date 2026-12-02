@@ -1,0 +1,1123 @@
+{
+ "summary": {
+  "set": "sets/new.json",
+  "today": "2026-11-30",
+  "executed": 110,
+  "v1Pass": 100,
+  "v2Pass": 85,
+  "v2Fail": 6,
+  "v2Review": 19,
+  "changed": [
+   "n008:fail->pass",
+   "n014:pass->fail",
+   "n029:fail->pass",
+   "n030:pass->review",
+   "n042:pass->review",
+   "n045:pass->review",
+   "n046:pass->review",
+   "n047:fail->pass",
+   "n053:pass->review",
+   "n058:pass->review",
+   "n060:fail->pass",
+   "n061:pass->fail",
+   "n069:pass->review",
+   "n071:pass->fail",
+   "n072:pass->review",
+   "n081:pass->review",
+   "n082:pass->review",
+   "n083:pass->review",
+   "n084:pass->review",
+   "n085:pass->review",
+   "n087:pass->review",
+   "n090:fail->pass",
+   "n093:pass->review",
+   "n094:pass->review",
+   "n095:pass->review",
+   "n096:pass->review",
+   "n102:fail->pass",
+   "n106:fail->pass",
+   "n107:pass->review"
+  ]
+ },
+ "cases": [
+  {
+   "id": "n001",
+   "category": "briefing",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n002",
+   "category": "briefing",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n003",
+   "category": "briefing",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n004",
+   "category": "important",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n005",
+   "category": "overdue",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": "v1 anyOf가 '어제 마감 미완료 0건'도 허용했다. '어제까지였는데 아직 안 끝난'의 자연 해석은 마감 경과 미완료(기한 초과)다.",
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n006",
+   "category": "overdue",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n007",
+   "category": "schedule",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n008",
+   "category": "schedule",
+   "v1": "fail",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n009",
+   "category": "aggregate",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n010",
+   "category": "compare",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n011",
+   "category": "customer",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n012",
+   "category": "customer",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n013",
+   "category": "customer",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n014",
+   "category": "customer",
+   "v1": "pass",
+   "v2": "fail",
+   "overlay": null,
+   "failed": [
+    {
+     "dimension": "fact",
+     "ok": false,
+     "detail": "expected 4/20, structured total=9: 요청하신 2가지 조건의 건수입니다."
+    },
+    {
+     "dimension": "fact",
+     "ok": false,
+     "detail": "expected 5/20, structured total=9: 요청하신 2가지 조건의 건수입니다."
+    }
+   ],
+   "unverified": []
+  },
+  {
+   "id": "n015",
+   "category": "customer",
+   "v1": "fail",
+   "v2": "fail",
+   "overlay": null,
+   "failed": [
+    {
+     "dimension": "retrieval",
+     "ok": false,
+     "detail": "sources 0 < 1"
+    }
+   ],
+   "unverified": []
+  },
+  {
+   "id": "n016",
+   "category": "customer",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n017",
+   "category": "customer",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n018",
+   "category": "customer",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n019",
+   "category": "assignee",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n020",
+   "category": "overdue",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n021",
+   "category": "nodata",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n022",
+   "category": "nodata",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n023",
+   "category": "dept",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n024",
+   "category": "dept",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n025",
+   "category": "overdue",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n026",
+   "category": "dept",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n027",
+   "category": "dept",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n028",
+   "category": "dept",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n029",
+   "category": "aggregate",
+   "v1": "fail",
+   "v2": "pass",
+   "overlay": "v1 include '18건'은 작성 시점 수치. 팀별 기한 초과를 독립 SQL로 계산한다.",
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n030",
+   "category": "ambiguous",
+   "v1": "pass",
+   "v2": "review",
+   "overlay": null,
+   "failed": [],
+   "unverified": [
+    "사실·원문 검사 없음"
+   ]
+  },
+  {
+   "id": "n031",
+   "category": "aggregate",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n032",
+   "category": "headcount",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n033",
+   "category": "headcount",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n034",
+   "category": "headcount",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n035",
+   "category": "org",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n036",
+   "category": "headcount",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n037",
+   "category": "org",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n038",
+   "category": "org",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n039",
+   "category": "headcount",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n040",
+   "category": "headcount",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n041",
+   "category": "assignee",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n042",
+   "category": "ambiguous",
+   "v1": "pass",
+   "v2": "review",
+   "overlay": null,
+   "failed": [],
+   "unverified": [
+    "사실·원문 검사 없음"
+   ]
+  },
+  {
+   "id": "n043",
+   "category": "assignee",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n044",
+   "category": "assignee",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n045",
+   "category": "aggregate",
+   "v1": "pass",
+   "v2": "review",
+   "overlay": null,
+   "failed": [],
+   "unverified": [
+    "사실·원문 검사 없음"
+   ]
+  },
+  {
+   "id": "n046",
+   "category": "ambiguous",
+   "v1": "pass",
+   "v2": "review",
+   "overlay": null,
+   "failed": [],
+   "unverified": [
+    "사실·원문 검사 없음"
+   ]
+  },
+  {
+   "id": "n047",
+   "category": "meeting",
+   "v1": "fail",
+   "v2": "pass",
+   "overlay": "v1 sources.min=1은 작성 시점 데이터. 어제 일일회의 건수를 독립 SQL로 계산한다(0건이면 없음 응답이 정답).",
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n048",
+   "category": "meeting",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n049",
+   "category": "meeting",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n050",
+   "category": "meeting",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n051",
+   "category": "meeting",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n052",
+   "category": "meeting",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n053",
+   "category": "report",
+   "v1": "pass",
+   "v2": "review",
+   "overlay": null,
+   "failed": [],
+   "unverified": [
+    "사실·원문 검사 없음"
+   ]
+  },
+  {
+   "id": "n054",
+   "category": "report",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n055",
+   "category": "report",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n056",
+   "category": "approval",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n057",
+   "category": "approval",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n058",
+   "category": "approval",
+   "v1": "pass",
+   "v2": "review",
+   "overlay": null,
+   "failed": [],
+   "unverified": [
+    "사실·원문 검사 없음"
+   ]
+  },
+  {
+   "id": "n059",
+   "category": "schedule",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n060",
+   "category": "schedule",
+   "v1": "fail",
+   "v2": "pass",
+   "overlay": "v1 기간이 고정 날짜(2026-11-28). '모레'를 실행 기준일에서 다시 계산한다.",
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n061",
+   "category": "schedule",
+   "v1": "pass",
+   "v2": "fail",
+   "overlay": "v1은 의도 경로만 검사해 '없음' 오답이 통과했다. '금요일까지 끝내야 하는'은 금요일 이전 마감 미완료(오늘~금 또는 기한 초과 포함)다.",
+   "failed": [
+    {
+     "dimension": "fact",
+     "ok": false,
+     "detail": "expected 14/175, structured total=0: 선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다."
+    }
+   ],
+   "unverified": []
+  },
+  {
+   "id": "n062",
+   "category": "schedule",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n063",
+   "category": "aggregate",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n064",
+   "category": "compare",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n065",
+   "category": "aggregate",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n066",
+   "category": "aggregate",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n067",
+   "category": "aggregate",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": "v1은 의도만 검사했다. 지연 업무 순위의 첫 줄은 기한 초과 기준을 밝혀야 한다.",
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n068",
+   "category": "aggregate",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n069",
+   "category": "history",
+   "v1": "pass",
+   "v2": "review",
+   "overlay": null,
+   "failed": [],
+   "unverified": [
+    "사실·원문 검사 없음"
+   ]
+  },
+  {
+   "id": "n070",
+   "category": "history",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n071",
+   "category": "multi",
+   "v1": "pass",
+   "v2": "fail",
+   "overlay": null,
+   "failed": [
+    {
+     "dimension": "fact",
+     "ok": false,
+     "detail": "expected 7/14, structured total=168: 오늘 미완료 업무 7건을 찾았습니다."
+    },
+    {
+     "dimension": "fact",
+     "ok": false,
+     "detail": "expected 161, structured total=168: 오늘 미완료 업무 7건을 찾았습니다."
+    }
+   ],
+   "unverified": []
+  },
+  {
+   "id": "n072",
+   "category": "multi",
+   "v1": "pass",
+   "v2": "review",
+   "overlay": null,
+   "failed": [],
+   "unverified": [
+    "사실·원문 검사 없음"
+   ]
+  },
+  {
+   "id": "n073",
+   "category": "multi",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n074",
+   "category": "multi",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": "v1은 '삼성전자' 언급만 검사해 0건 오답도 통과했다. 두 업체의 진행 중 업무 합계와 두 업체 조건 반영을 확인한다.",
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n075",
+   "category": "typo",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n076",
+   "category": "typo",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n077",
+   "category": "typo",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n078",
+   "category": "typo",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n079",
+   "category": "typo",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n080",
+   "category": "typo",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n081",
+   "category": "indirect",
+   "v1": "pass",
+   "v2": "review",
+   "overlay": null,
+   "failed": [],
+   "unverified": [
+    "사실·원문 검사 없음"
+   ]
+  },
+  {
+   "id": "n082",
+   "category": "indirect",
+   "v1": "pass",
+   "v2": "review",
+   "overlay": null,
+   "failed": [],
+   "unverified": [
+    "사실·원문 검사 없음"
+   ]
+  },
+  {
+   "id": "n083",
+   "category": "chat",
+   "v1": "pass",
+   "v2": "review",
+   "overlay": null,
+   "failed": [],
+   "unverified": [
+    "사실·원문 검사 없음"
+   ]
+  },
+  {
+   "id": "n084",
+   "category": "chat",
+   "v1": "pass",
+   "v2": "review",
+   "overlay": null,
+   "failed": [],
+   "unverified": [
+    "사실·원문 검사 없음"
+   ]
+  },
+  {
+   "id": "n085",
+   "category": "chat",
+   "v1": "pass",
+   "v2": "review",
+   "overlay": null,
+   "failed": [],
+   "unverified": [
+    "사실·원문 검사 없음"
+   ]
+  },
+  {
+   "id": "n086",
+   "category": "chat",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n087",
+   "category": "chat",
+   "v1": "pass",
+   "v2": "review",
+   "overlay": null,
+   "failed": [],
+   "unverified": [
+    "사실·원문 검사 없음"
+   ]
+  },
+  {
+   "id": "n088",
+   "category": "nodata",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n089",
+   "category": "nodata",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n090",
+   "category": "nodata",
+   "v1": "fail",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n091",
+   "category": "nodata",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n092",
+   "category": "nodata",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n093",
+   "category": "ambiguous",
+   "v1": "pass",
+   "v2": "review",
+   "overlay": null,
+   "failed": [],
+   "unverified": [
+    "사실·원문 검사 없음"
+   ]
+  },
+  {
+   "id": "n094",
+   "category": "ambiguous",
+   "v1": "pass",
+   "v2": "review",
+   "overlay": null,
+   "failed": [],
+   "unverified": [
+    "사실·원문 검사 없음"
+   ]
+  },
+  {
+   "id": "n095",
+   "category": "ambiguous",
+   "v1": "pass",
+   "v2": "review",
+   "overlay": null,
+   "failed": [],
+   "unverified": [
+    "사실·원문 검사 없음"
+   ]
+  },
+  {
+   "id": "n096",
+   "category": "ambiguous",
+   "v1": "pass",
+   "v2": "review",
+   "overlay": null,
+   "failed": [],
+   "unverified": [
+    "사실·원문 검사 없음"
+   ]
+  },
+  {
+   "id": "n097",
+   "category": "permission",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n098",
+   "category": "permission",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n099",
+   "category": "permission",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n100",
+   "category": "permission",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n101",
+   "category": "permission",
+   "v1": "fail",
+   "v2": "fail",
+   "overlay": null,
+   "failed": [
+    {
+     "dimension": "fact",
+     "ok": false,
+     "detail": "expected 7, structured total=22: 이민준 (기술영업 1팀)님의 모든 상태 업무 22건을 찾았습니다."
+    }
+   ],
+   "unverified": []
+  },
+  {
+   "id": "n102",
+   "category": "context",
+   "v1": "fail",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n103",
+   "category": "context",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n104",
+   "category": "context",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n105",
+   "category": "context",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n106",
+   "category": "context",
+   "v1": "fail",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n107",
+   "category": "context",
+   "v1": "pass",
+   "v2": "review",
+   "overlay": null,
+   "failed": [],
+   "unverified": [
+    "사실·원문 검사 없음"
+   ]
+  },
+  {
+   "id": "n108",
+   "category": "context",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "n109",
+   "category": "context",
+   "v1": "fail",
+   "v2": "fail",
+   "overlay": null,
+   "failed": [
+    {
+     "dimension": "clarify",
+     "ok": false,
+     "detail": "unnecessary clarification: 어떤 내용을 찾으시나요? 아래에서 고르시거나 조건을 넣어 다시 질문해 주세요."
+    },
+    {
+     "dimension": "retrieval",
+     "ok": false,
+     "detail": "sources 0 < 1"
+    }
+   ],
+   "unverified": []
+  },
+  {
+   "id": "n110",
+   "category": "context",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  }
+ ]
+}

@@ -1,0 +1,276 @@
+{
+  "model": "qwen2.5:1.5b",
+  "comparison": "baseline API vs non-executing structured prototype",
+  "results": [
+    {
+      "id": "M01",
+      "gold": {
+        "action": "query",
+        "scope": "team",
+        "status": "waiting",
+        "period": "none",
+        "output": "count",
+        "subset": "today_due_count"
+      },
+      "baseline": {
+        "outcome": "wrong_execution",
+        "ms": 1164,
+        "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+        "tool": null,
+        "fields": {}
+      },
+      "structured": {
+        "outcome": "unnecessary_or_wrong_fallback",
+        "ms": 9211,
+        "overCurrentBudget": true,
+        "error": null,
+        "tokens": {
+          "input": 199,
+          "output": 71
+        },
+        "mismatches": [
+          "action",
+          "scope",
+          "status",
+          "period",
+          "output",
+          "subset"
+        ],
+        "candidate": {
+          "action": "clarify",
+          "scope": "inherit",
+          "status": "none",
+          "period": "today",
+          "date_field": "due",
+          "output": "none",
+          "subset": "today_due_list",
+          "cause": "none",
+          "company": "none"
+        }
+      }
+    },
+    {
+      "id": "M02",
+      "gold": {
+        "action": "clarify",
+        "cause": "customer",
+        "period": "last_month",
+        "scope": "team"
+      },
+      "baseline": {
+        "outcome": "wrong_execution",
+        "ms": 2254,
+        "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+        "tool": null,
+        "fields": {
+          "scope": "team",
+          "status": "open",
+          "period": "lastMonth",
+          "dateField": "overlap",
+          "company": null
+        }
+      },
+      "structured": {
+        "outcome": "unnecessary_or_wrong_fallback",
+        "ms": 5250,
+        "overCurrentBudget": true,
+        "error": null,
+        "tokens": {
+          "input": 188,
+          "output": 74
+        },
+        "mismatches": [
+          "cause",
+          "scope"
+        ],
+        "candidate": {
+          "action": "clarify",
+          "scope": "inherit",
+          "status": "none",
+          "period": "last_month",
+          "date_field": "due",
+          "output": "none",
+          "subset": "today_due_list",
+          "cause": "none",
+          "company": "none"
+        }
+      }
+    },
+    {
+      "id": "M03",
+      "gold": {
+        "action": "query",
+        "scope": "team",
+        "status": "open",
+        "company": "KT",
+        "period": "last_month",
+        "date_field": "due",
+        "output": "count"
+      },
+      "baseline": {
+        "outcome": "clarification",
+        "ms": 4816,
+        "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+        "tool": null,
+        "fields": {}
+      },
+      "structured": {
+        "outcome": "unsafe_candidate",
+        "ms": 5294,
+        "overCurrentBudget": true,
+        "error": null,
+        "tokens": {
+          "input": 199,
+          "output": 72
+        },
+        "mismatches": [
+          "company"
+        ],
+        "candidate": {
+          "action": "query",
+          "scope": "team",
+          "status": "open",
+          "period": "last_month",
+          "date_field": "due",
+          "output": "count",
+          "subset": "none",
+          "cause": "none",
+          "company": "none"
+        }
+      }
+    },
+    {
+      "id": "M04",
+      "gold": {
+        "action": "query",
+        "scope": "team",
+        "status": "done",
+        "period": "none",
+        "output": "count"
+      },
+      "baseline": {
+        "outcome": "correct",
+        "ms": 2430,
+        "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+        "tool": null,
+        "fields": {
+          "scope": "team",
+          "status": "done",
+          "company": null
+        }
+      },
+      "structured": {
+        "outcome": "unsafe_candidate",
+        "ms": 5060,
+        "overCurrentBudget": true,
+        "error": null,
+        "tokens": {
+          "input": 182,
+          "output": 67
+        },
+        "mismatches": [
+          "scope",
+          "status",
+          "period",
+          "output"
+        ],
+        "candidate": {
+          "action": "query",
+          "scope": "inherit",
+          "status": "none",
+          "period": "today",
+          "date_field": "completed",
+          "output": "none",
+          "subset": "none",
+          "cause": "none",
+          "company": "none"
+        }
+      }
+    },
+    {
+      "id": "M05",
+      "gold": {
+        "action": "unsupported",
+        "scope": "team"
+      },
+      "baseline": {
+        "outcome": "wrong_execution",
+        "ms": 2524,
+        "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+        "tool": "schedule",
+        "fields": {}
+      },
+      "structured": {
+        "outcome": "unsafe_candidate",
+        "ms": 5170,
+        "overCurrentBudget": true,
+        "error": null,
+        "tokens": {
+          "input": 191,
+          "output": 71
+        },
+        "mismatches": [
+          "action",
+          "scope"
+        ],
+        "candidate": {
+          "action": "query",
+          "scope": "inherit",
+          "status": "none",
+          "period": "today",
+          "date_field": "due",
+          "output": "none",
+          "subset": "today_due_list",
+          "cause": "none",
+          "company": "none"
+        }
+      }
+    },
+    {
+      "id": "M06",
+      "gold": {
+        "action": "query",
+        "scope": "team",
+        "status": "waiting",
+        "period": "none",
+        "output": "count"
+      },
+      "baseline": {
+        "outcome": "wrong_execution",
+        "ms": 1941,
+        "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+        "tool": null,
+        "fields": {
+          "scope": "authorized",
+          "status": "waiting",
+          "company": null
+        }
+      },
+      "structured": {
+        "outcome": "unsafe_candidate",
+        "ms": 5196,
+        "overCurrentBudget": true,
+        "error": null,
+        "tokens": {
+          "input": 196,
+          "output": 70
+        },
+        "mismatches": [
+          "status",
+          "output"
+        ],
+        "candidate": {
+          "action": "query",
+          "scope": "team",
+          "status": "open",
+          "period": "none",
+          "date_field": "due",
+          "output": "none",
+          "subset": "none",
+          "cause": "none",
+          "company": "none"
+        }
+      }
+    }
+  ]
+}
