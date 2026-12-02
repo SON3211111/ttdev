@@ -125,7 +125,9 @@ export function resolveWorkScope(predicted, question, override) {
   if (companyScopeWord.test(String(question ?? ''))) return 'company'
   return predicted === 'company' ? 'none' : predicted
 }
-const companyScopeWord = /(?:회사|전사|전\s*직원|(?:모든|전체)\s*(?:팀|부서)(?!\s*원))(?![^,.?!]{0,16}?(?:제외|빼|말고|아닌|아니고|외에|이외))/u
+// 후속 질문의 범위 변경("전사로", "회사 전체로 바꿔"): 바로 뒤에 제외 표현이 붙지 않은 명시적 회사 전체 범위만 본다(해석 쪽 자체 판독).
+export const companyScopeChange = question => /(?:전사|회사\s*전체|(?:전체|모든)\s*(?:팀|부서)(?!\s*원))(?![^,.?!]{0,16}?(?:제외|빼|말고|아닌|아니고|외에|이외))/u.test(String(question ?? ''))
+const companyScopeWord =/(?:회사|전사|전\s*직원|(?:모든|전체)\s*(?:팀|부서)(?!\s*원))(?![^,.?!]{0,16}?(?:제외|빼|말고|아닌|아니고|외에|이외))/u
 
 // 업무 프레임 → 기존 실행기 filters(defaultScope 모양)
 export function workFiltersFromFrame(frame, conditions, viewerName) {

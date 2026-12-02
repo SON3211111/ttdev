@@ -166,3 +166,11 @@ export function requirementCoverage(spec, filters) {
   if (filters.period) (spec?.window ? checked : unchecked).push('period')
   return { checked, unchecked }
 }
+
+// 원문에 이름으로 드러난 업무 상태(대기·진행 중·완료). 제외 절 경계 판단(assistant-agent.mjs analyzeRequest)에서 쓴다.
+export function namedStates(text) {
+  const plain = String(text ?? '').replace(new RegExp(unfinished.source, 'gu'), ' ').replace(new RegExp(notStarted.source, 'gu'), ' ')
+  const named = Object.entries(explicitWords).filter(([, re]) => re.test(plain)).map(([state]) => state)
+  if (notStarted.test(String(text ?? ''))) named.push('waiting')
+  return [...new Set(named)]
+}

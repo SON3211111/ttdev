@@ -14,14 +14,13 @@ const reach = (start, seen = new Set()) => { for (const next of graph[start] ?? 
 
 const interpretation = ['assistant-frame.mjs', 'assistant-work-query.mjs', 'assistant-slots.mjs']
 const verification = ['assistant-agent.mjs', 'assistant-polarity.mjs', 'assistant-requirements.mjs', 'assistant-exclusions.mjs']
-const textVerifiers = ['assistant-polarity.mjs', 'assistant-requirements.mjs', 'assistant-exclusions.mjs']
 
 test('해석 쪽 모듈은 검증 쪽 모듈을 import하지 않는다', () => {
   for (const file of interpretation) assert.deepEqual([...reach(file)].filter(f => verification.includes(f)), [], file)
 })
 
-test('원문 판독 검증 모듈은 해석 쪽 모듈을 import하지 않는다', () => {
-  for (const file of textVerifiers) assert.deepEqual([...reach(file)].filter(f => interpretation.includes(f)), [], file)
+test('검증 쪽 모듈(검증기 assistant-agent 포함)은 해석 쪽 모듈을 import하지 않는다(예외 없음)', () => {
+  for (const file of verification) assert.deepEqual([...reach(file)].filter(f => interpretation.includes(f)), [], file)
 })
 
 test('공유 업무 정의 모듈은 아무것도 import하지 않는다', () => {
@@ -31,4 +30,11 @@ test('공유 업무 정의 모듈은 아무것도 import하지 않는다', () =>
 
 test('팀 비서 모듈 사이에 순환 import가 없다', () => {
   for (const file of Object.keys(graph)) assert.equal(reach(file).has(file), false, `${file}이(가) 자기 자신으로 돌아온다`)
+})
+
+test('조정 계층의 범위 판단은 검증 쪽 제외 절 파서를 쓰지 않는다', () => {
+  const source = readFileSync(join(dir, 'team-assistant.mjs'), 'utf8')
+  const scopeChange = source.match(/const scopeChange = [\s\S]*?\n  const /u)?.[0] ?? ''
+  assert.ok(scopeChange.includes('companyScopeChange'), '범위 판단 구문을 찾지 못했다')
+  assert.equal(/withoutExclusions|exclusionClauses/u.test(scopeChange), false)
 })

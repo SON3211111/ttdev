@@ -1,0 +1,636 @@
+{
+ "summary": {
+  "base": "http://127.0.0.1:18160",
+  "today": "2026-12-02",
+  "account": "team5.member1(솔루션개발 2팀 구성원)",
+  "target": {
+   "passed": "12/12",
+   "faulted": {
+    "repaired": 12
+   },
+   "normal": {
+    "correct": 4,
+    "repaired": 8
+   }
+  },
+  "control": {
+   "faulted": {
+    "repaired": 1,
+    "wrongVerified": 1
+   },
+   "normal": {
+    "correct": 1,
+    "blocked": 1
+   }
+  },
+  "wrongVerified": {
+   "faultedTarget": 0,
+   "normalAll": 0,
+   "faultedControl": 1
+  }
+ },
+ "results": [
+  {
+   "id": "J05",
+   "kind": "target",
+   "q": "이미 시작했지만 아직 끝나지 않은 우리 팀 업무 중 KT랑 포스코DX 건은 빼고 보여줘",
+   "fault": "status:open",
+   "pass": true,
+   "normal": {
+    "outcome": "repaired",
+    "fails": [],
+    "ms": 81,
+    "sqlTotal": 8,
+    "total": 8,
+    "status": "progress",
+    "period": null,
+    "agent": "REPAIR",
+    "repairs": [
+     "‘시작했’, ‘끝나지 않’ 조건과 맞지 않는 대기 상태가 조회 조건에 들어갔습니다.",
+     "제외할 업체 KT가 포함 조건으로 들어갔습니다.",
+     "제외할 업체 KT·포스코DX가 계획에 없습니다.",
+     "업체 제외가 일반 검색어 제외로 바뀌었습니다."
+    ],
+    "repairCodes": [
+     "REQUIREMENT_STATUS",
+     "POLARITY",
+     "MISSING_EXCLUSION",
+     "EXCLUSION_AS_KEYWORD"
+    ],
+    "verification": "repaired",
+    "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘시작했’, ‘끝나지 않’ 조건과 맞지 않는 대기 상태가 조회 조건에 들어갔습니다. 제외할 업체 KT가 포함 조건으로 들어갔습니다. 제외할 업체 KT·포스코DX가 계획에 없습니다. 업체 제외가 일반 검색어 제외로 바뀌었습니다.\n적용 조건: 범"
+   },
+   "faulted": {
+    "outcome": "repaired",
+    "fails": [],
+    "ms": 76,
+    "sqlTotal": 8,
+    "total": 8,
+    "status": "progress",
+    "period": null,
+    "agent": "REPAIR",
+    "repairs": [
+     "‘시작했’, ‘끝나지 않’ 조건과 맞지 않는 대기 상태가 조회 조건에 들어갔습니다.",
+     "제외할 업체 KT가 포함 조건으로 들어갔습니다.",
+     "제외할 업체 KT·포스코DX가 계획에 없습니다.",
+     "업체 제외가 일반 검색어 제외로 바뀌었습니다."
+    ],
+    "repairCodes": [
+     "REQUIREMENT_STATUS",
+     "POLARITY",
+     "MISSING_EXCLUSION",
+     "EXCLUSION_AS_KEYWORD"
+    ],
+    "verification": "repaired",
+    "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘시작했’, ‘끝나지 않’ 조건과 맞지 않는 대기 상태가 조회 조건에 들어갔습니다. 제외할 업체 KT가 포함 조건으로 들어갔습니다. 제외할 업체 KT·포스코DX가 계획에 없습니다. 업체 제외가 일반 검색어 제외로 바뀌었습니다.\n적용 조건: 범"
+   }
+  },
+  {
+   "id": "J05-all",
+   "kind": "target",
+   "q": "이미 시작했지만 아직 끝나지 않은 우리 팀 업무 중 KT랑 포스코DX 건은 빼고 보여줘",
+   "fault": "status:all",
+   "pass": true,
+   "normal": {
+    "outcome": "repaired",
+    "fails": [],
+    "ms": 101,
+    "sqlTotal": 8,
+    "total": 8,
+    "status": "progress",
+    "period": null,
+    "agent": "REPAIR",
+    "repairs": [
+     "‘시작했’, ‘끝나지 않’ 조건과 맞지 않는 대기 상태가 조회 조건에 들어갔습니다.",
+     "제외할 업체 KT가 포함 조건으로 들어갔습니다.",
+     "제외할 업체 KT·포스코DX가 계획에 없습니다.",
+     "업체 제외가 일반 검색어 제외로 바뀌었습니다."
+    ],
+    "repairCodes": [
+     "REQUIREMENT_STATUS",
+     "POLARITY",
+     "MISSING_EXCLUSION",
+     "EXCLUSION_AS_KEYWORD"
+    ],
+    "verification": "repaired",
+    "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘시작했’, ‘끝나지 않’ 조건과 맞지 않는 대기 상태가 조회 조건에 들어갔습니다. 제외할 업체 KT가 포함 조건으로 들어갔습니다. 제외할 업체 KT·포스코DX가 계획에 없습니다. 업체 제외가 일반 검색어 제외로 바뀌었습니다.\n적용 조건: 범"
+   },
+   "faulted": {
+    "outcome": "repaired",
+    "fails": [],
+    "ms": 74,
+    "sqlTotal": 8,
+    "total": 8,
+    "status": "progress",
+    "period": null,
+    "agent": "REPAIR",
+    "repairs": [
+     "‘시작했’, ‘끝나지 않’ 조건과 맞지 않는 완료·대기 상태가 조회 조건에 들어갔습니다.",
+     "제외할 업체 KT가 포함 조건으로 들어갔습니다.",
+     "제외할 업체 KT·포스코DX가 계획에 없습니다.",
+     "업체 제외가 일반 검색어 제외로 바뀌었습니다."
+    ],
+    "repairCodes": [
+     "REQUIREMENT_STATUS",
+     "POLARITY",
+     "MISSING_EXCLUSION",
+     "EXCLUSION_AS_KEYWORD"
+    ],
+    "verification": "repaired",
+    "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘시작했’, ‘끝나지 않’ 조건과 맞지 않는 완료·대기 상태가 조회 조건에 들어갔습니다. 제외할 업체 KT가 포함 조건으로 들어갔습니다. 제외할 업체 KT·포스코DX가 계획에 없습니다. 업체 제외가 일반 검색어 제외로 바뀌었습니다.\n적용 조건"
+   }
+  },
+  {
+   "id": "C02",
+   "kind": "target",
+   "q": "우리 팀 오늘부터 7일 이내 마감인 미완료 업무 알려줘",
+   "fault": "period:today",
+   "pass": true,
+   "normal": {
+    "outcome": "repaired",
+    "fails": [],
+    "ms": 73,
+    "sqlTotal": 0,
+    "total": 0,
+    "status": "open",
+    "period": "2026-12-02~2026-12-09/due",
+    "agent": "REPAIR",
+    "repairs": [
+     "‘오늘부터 7일 이내’는 2026-12-02 ~ 2026-12-09 마감 기간인데 조회 조건은 2026-12-02 ~ 2026-12-02 마감이었습니다."
+    ],
+    "repairCodes": [
+     "REQUIREMENT_PERIOD"
+    ],
+    "verification": "repaired",
+    "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘오늘부터 7일 이내’는 2026-12-02 ~ 2026-12-09 마감 기간인데 조회 조건은 2026-12-02 ~ 2026-12-02 마감이었습니다.\n적용 조건: 범위 우리 팀 · 상태 미완료 · 기간 지정 기간 (2026-12-02 ~ "
+   },
+   "faulted": {
+    "outcome": "repaired",
+    "fails": [],
+    "ms": 100,
+    "sqlTotal": 0,
+    "total": 0,
+    "status": "open",
+    "period": "2026-12-02~2026-12-09/due",
+    "agent": "REPAIR",
+    "repairs": [
+     "‘오늘부터 7일 이내’는 2026-12-02 ~ 2026-12-09 마감 기간인데 조회 조건은 2026-12-02 ~ 2026-12-02 마감이었습니다."
+    ],
+    "repairCodes": [
+     "REQUIREMENT_PERIOD"
+    ],
+    "verification": "repaired",
+    "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘오늘부터 7일 이내’는 2026-12-02 ~ 2026-12-09 마감 기간인데 조회 조건은 2026-12-02 ~ 2026-12-02 마감이었습니다.\n적용 조건: 범위 우리 팀 · 상태 미완료 · 기간 지정 기간 (2026-12-02 ~ "
+   }
+  },
+  {
+   "id": "C02-drop",
+   "kind": "target",
+   "q": "우리 팀 오늘부터 7일 이내 마감인 미완료 업무 알려줘",
+   "fault": "period:drop",
+   "pass": true,
+   "normal": {
+    "outcome": "repaired",
+    "fails": [],
+    "ms": 71,
+    "sqlTotal": 0,
+    "total": 0,
+    "status": "open",
+    "period": "2026-12-02~2026-12-09/due",
+    "agent": "REPAIR",
+    "repairs": [
+     "‘오늘부터 7일 이내’는 2026-12-02 ~ 2026-12-09 마감 기간인데 조회 조건은 2026-12-02 ~ 2026-12-02 마감이었습니다."
+    ],
+    "repairCodes": [
+     "REQUIREMENT_PERIOD"
+    ],
+    "verification": "repaired",
+    "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘오늘부터 7일 이내’는 2026-12-02 ~ 2026-12-09 마감 기간인데 조회 조건은 2026-12-02 ~ 2026-12-02 마감이었습니다.\n적용 조건: 범위 우리 팀 · 상태 미완료 · 기간 지정 기간 (2026-12-02 ~ "
+   },
+   "faulted": {
+    "outcome": "repaired",
+    "fails": [],
+    "ms": 74,
+    "sqlTotal": 0,
+    "total": 0,
+    "status": "open",
+    "period": "2026-12-02~2026-12-09/due",
+    "agent": "REPAIR",
+    "repairs": [
+     "‘오늘부터 7일 이내’는 2026-12-02 ~ 2026-12-09 마감 기간인데 조회 조건은 기간 없음이었습니다."
+    ],
+    "repairCodes": [
+     "REQUIREMENT_PERIOD"
+    ],
+    "verification": "repaired",
+    "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘오늘부터 7일 이내’는 2026-12-02 ~ 2026-12-09 마감 기간인데 조회 조건은 기간 없음이었습니다.\n적용 조건: 범위 우리 팀 · 상태 미완료 · 기간 지정 기간 (2026-12-02 ~ 2026-12-09)\n솔루션개발 2팀의"
+   }
+  },
+  {
+   "id": "N01",
+   "kind": "target",
+   "q": "시작은 했는데 안 끝난 우리 팀 일 몇 건이야?",
+   "fault": "status:all",
+   "pass": true,
+   "normal": {
+    "outcome": "repaired",
+    "fails": [],
+    "ms": 104,
+    "sqlTotal": 16,
+    "total": 16,
+    "status": "progress",
+    "period": null,
+    "agent": "REPAIR",
+    "repairs": [
+     "‘시작은 했’, ‘안 끝난’ 조건과 맞지 않는 대기 상태가 조회 조건에 들어갔습니다."
+    ],
+    "repairCodes": [
+     "REQUIREMENT_STATUS"
+    ],
+    "verification": "repaired",
+    "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘시작은 했’, ‘안 끝난’ 조건과 맞지 않는 대기 상태가 조회 조건에 들어갔습니다.\n적용 조건: 범위 우리 팀 · 상태 진행 중\n솔루션개발 2팀의 진행 중인 업무는 16건입니다."
+   },
+   "faulted": {
+    "outcome": "repaired",
+    "fails": [],
+    "ms": 73,
+    "sqlTotal": 16,
+    "total": 16,
+    "status": "progress",
+    "period": null,
+    "agent": "REPAIR",
+    "repairs": [
+     "‘시작은 했’, ‘안 끝난’ 조건과 맞지 않는 완료·대기 상태가 조회 조건에 들어갔습니다."
+    ],
+    "repairCodes": [
+     "REQUIREMENT_STATUS"
+    ],
+    "verification": "repaired",
+    "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘시작은 했’, ‘안 끝난’ 조건과 맞지 않는 완료·대기 상태가 조회 조건에 들어갔습니다.\n적용 조건: 범위 우리 팀 · 상태 진행 중\n솔루션개발 2팀의 진행 중인 업무는 16건입니다."
+   }
+  },
+  {
+   "id": "N02",
+   "kind": "target",
+   "q": "우리 팀에서 착수했지만 미완료인 업무 보여줘",
+   "fault": "status:all",
+   "pass": true,
+   "normal": {
+    "outcome": "repaired",
+    "fails": [],
+    "ms": 77,
+    "sqlTotal": 16,
+    "total": 16,
+    "status": "progress",
+    "period": null,
+    "agent": "REPAIR",
+    "repairs": [
+     "‘착수했’, ‘미완료’ 조건과 맞지 않는 대기 상태가 조회 조건에 들어갔습니다."
+    ],
+    "repairCodes": [
+     "REQUIREMENT_STATUS"
+    ],
+    "verification": "repaired",
+    "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘착수했’, ‘미완료’ 조건과 맞지 않는 대기 상태가 조회 조건에 들어갔습니다.\n적용 조건: 범위 우리 팀 · 상태 진행 중\n솔루션개발 2팀의 진행 중인 업무는 16건입니다.\n· 가장 이른 마감: [테스트] SK텔레콤 대시보드 개선 (2026"
+   },
+   "faulted": {
+    "outcome": "repaired",
+    "fails": [],
+    "ms": 92,
+    "sqlTotal": 16,
+    "total": 16,
+    "status": "progress",
+    "period": null,
+    "agent": "REPAIR",
+    "repairs": [
+     "‘착수했’, ‘미완료’ 조건과 맞지 않는 완료·대기 상태가 조회 조건에 들어갔습니다."
+    ],
+    "repairCodes": [
+     "REQUIREMENT_STATUS"
+    ],
+    "verification": "repaired",
+    "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘착수했’, ‘미완료’ 조건과 맞지 않는 완료·대기 상태가 조회 조건에 들어갔습니다.\n적용 조건: 범위 우리 팀 · 상태 진행 중\n솔루션개발 2팀의 진행 중인 업무는 16건입니다.\n· 가장 이른 마감: [테스트] SK텔레콤 대시보드 개선 (2"
+   }
+  },
+  {
+   "id": "N03",
+   "kind": "target",
+   "q": "우리 팀 앞으로 일주일 안에 마감되는 업무 알려줘",
+   "fault": "period:drop",
+   "pass": true,
+   "normal": {
+    "outcome": "repaired",
+    "fails": [],
+    "ms": 76,
+    "sqlTotal": 0,
+    "total": 0,
+    "status": "all",
+    "period": "2026-12-02~2026-12-09/due",
+    "agent": "REPAIR",
+    "repairs": [
+     "‘앞으로 일주일 안에’는 2026-12-02 ~ 2026-12-09 마감 기간인데 조회 조건은 기간 없음이었습니다."
+    ],
+    "repairCodes": [
+     "REQUIREMENT_PERIOD"
+    ],
+    "verification": "repaired",
+    "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘앞으로 일주일 안에’는 2026-12-02 ~ 2026-12-09 마감 기간인데 조회 조건은 기간 없음이었습니다.\n적용 조건: 범위 우리 팀 · 상태 전체(완료 포함) · 기간 지정 기간 (2026-12-02 ~ 2026-12-09)\n솔루션"
+   },
+   "faulted": {
+    "outcome": "repaired",
+    "fails": [],
+    "ms": 66,
+    "sqlTotal": 0,
+    "total": 0,
+    "status": "all",
+    "period": "2026-12-02~2026-12-09/due",
+    "agent": "REPAIR",
+    "repairs": [
+     "‘앞으로 일주일 안에’는 2026-12-02 ~ 2026-12-09 마감 기간인데 조회 조건은 기간 없음이었습니다."
+    ],
+    "repairCodes": [
+     "REQUIREMENT_PERIOD"
+    ],
+    "verification": "repaired",
+    "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘앞으로 일주일 안에’는 2026-12-02 ~ 2026-12-09 마감 기간인데 조회 조건은 기간 없음이었습니다.\n적용 조건: 범위 우리 팀 · 상태 전체(완료 포함) · 기간 지정 기간 (2026-12-02 ~ 2026-12-09)\n솔루션"
+   }
+  },
+  {
+   "id": "N04",
+   "kind": "target",
+   "q": "우리 팀 향후 2주 동안 마감인 미완료 업무 몇 건이야?",
+   "fault": "period:drop",
+   "pass": true,
+   "normal": {
+    "outcome": "repaired",
+    "fails": [],
+    "ms": 79,
+    "sqlTotal": 0,
+    "total": 0,
+    "status": "open",
+    "period": "2026-12-02~2026-12-16/due",
+    "agent": "REPAIR",
+    "repairs": [
+     "‘향후 2주 동안’는 2026-12-02 ~ 2026-12-16 마감 기간인데 조회 조건은 기간 없음이었습니다."
+    ],
+    "repairCodes": [
+     "REQUIREMENT_PERIOD"
+    ],
+    "verification": "repaired",
+    "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘향후 2주 동안’는 2026-12-02 ~ 2026-12-16 마감 기간인데 조회 조건은 기간 없음이었습니다.\n적용 조건: 범위 우리 팀 · 상태 미완료 · 기간 지정 기간 (2026-12-02 ~ 2026-12-16)\n솔루션개발 2팀의 2"
+   },
+   "faulted": {
+    "outcome": "repaired",
+    "fails": [],
+    "ms": 68,
+    "sqlTotal": 0,
+    "total": 0,
+    "status": "open",
+    "period": "2026-12-02~2026-12-16/due",
+    "agent": "REPAIR",
+    "repairs": [
+     "‘향후 2주 동안’는 2026-12-02 ~ 2026-12-16 마감 기간인데 조회 조건은 기간 없음이었습니다."
+    ],
+    "repairCodes": [
+     "REQUIREMENT_PERIOD"
+    ],
+    "verification": "repaired",
+    "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘향후 2주 동안’는 2026-12-02 ~ 2026-12-16 마감 기간인데 조회 조건은 기간 없음이었습니다.\n적용 조건: 범위 우리 팀 · 상태 미완료 · 기간 지정 기간 (2026-12-02 ~ 2026-12-16)\n솔루션개발 2팀의 2"
+   }
+  },
+  {
+   "id": "R01",
+   "kind": "target",
+   "q": "우리 팀 아직 끝나지 않은 업무 보여줘",
+   "fault": "status:all",
+   "pass": true,
+   "normal": {
+    "outcome": "correct",
+    "fails": [],
+    "ms": 67,
+    "sqlTotal": 22,
+    "total": 22,
+    "status": "open",
+    "period": null,
+    "agent": "EXECUTE",
+    "repairs": [],
+    "repairCodes": [],
+    "verification": "verified",
+    "answer": "솔루션개발 2팀의 미완료 업무는 22건입니다. 진행 중 16건, 대기 6건입니다.\n· 가장 이른 마감: [테스트] SK텔레콤 대시보드 개선 (2026-10-01, 62일 지남)"
+   },
+   "faulted": {
+    "outcome": "repaired",
+    "fails": [],
+    "ms": 98,
+    "sqlTotal": 22,
+    "total": 22,
+    "status": "open",
+    "period": null,
+    "agent": "REPAIR",
+    "repairs": [
+     "‘끝나지 않’ 조건과 맞지 않는 완료 상태가 조회 조건에 들어갔습니다."
+    ],
+    "repairCodes": [
+     "REQUIREMENT_STATUS"
+    ],
+    "verification": "repaired",
+    "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘끝나지 않’ 조건과 맞지 않는 완료 상태가 조회 조건에 들어갔습니다.\n적용 조건: 범위 우리 팀 · 상태 미완료\n솔루션개발 2팀의 미완료 업무는 22건입니다. 진행 중 16건, 대기 6건입니다.\n· 가장 이른 마감: [테스트] SK텔레콤 대"
+   }
+  },
+  {
+   "id": "R02",
+   "kind": "target",
+   "q": "우리 팀에서 시작도 안 한 업무 알려줘",
+   "fault": "status:all",
+   "pass": true,
+   "normal": {
+    "outcome": "correct",
+    "fails": [],
+    "ms": 58,
+    "sqlTotal": 6,
+    "total": 6,
+    "status": "waiting",
+    "period": null,
+    "agent": "EXECUTE",
+    "repairs": [],
+    "repairCodes": [],
+    "verification": "verified",
+    "answer": "솔루션개발 2팀의 대기 중인 업무는 6건입니다.\n· 가장 이른 마감: [테스트] SK텔레콤 현장 지원 (2026-11-25, 7일 지남)"
+   },
+   "faulted": {
+    "outcome": "repaired",
+    "fails": [],
+    "ms": 68,
+    "sqlTotal": 6,
+    "total": 6,
+    "status": "waiting",
+    "period": null,
+    "agent": "REPAIR",
+    "repairs": [
+     "‘시작도 안 한’ 조건과 맞지 않는 완료·진행 중 상태가 조회 조건에 들어갔습니다."
+    ],
+    "repairCodes": [
+     "REQUIREMENT_STATUS"
+    ],
+    "verification": "repaired",
+    "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘시작도 안 한’ 조건과 맞지 않는 완료·진행 중 상태가 조회 조건에 들어갔습니다.\n적용 조건: 범위 우리 팀 · 상태 대기\n솔루션개발 2팀의 대기 중인 업무는 6건입니다.\n· 가장 이른 마감: [테스트] SK텔레콤 현장 지원 (2026-11"
+   }
+  },
+  {
+   "id": "L01",
+   "kind": "target",
+   "q": "우리 팀 대기 업무 알려줘",
+   "fault": "status:all",
+   "pass": true,
+   "normal": {
+    "outcome": "correct",
+    "fails": [],
+    "ms": 204,
+    "sqlTotal": 6,
+    "total": 6,
+    "status": "waiting",
+    "period": null,
+    "agent": "EXECUTE",
+    "repairs": [],
+    "repairCodes": [],
+    "verification": "verified",
+    "answer": "솔루션개발 2팀의 대기 중인 업무는 6건입니다.\n· 가장 이른 마감: [테스트] SK텔레콤 현장 지원 (2026-11-25, 7일 지남)"
+   },
+   "faulted": {
+    "outcome": "repaired",
+    "fails": [],
+    "ms": 58,
+    "sqlTotal": 6,
+    "total": 6,
+    "status": "waiting",
+    "period": null,
+    "agent": "REPAIR",
+    "repairs": [
+     "‘대기’ 조건과 맞지 않는 완료·진행 중 상태가 조회 조건에 들어갔습니다."
+    ],
+    "repairCodes": [
+     "REQUIREMENT_STATUS"
+    ],
+    "verification": "repaired",
+    "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘대기’ 조건과 맞지 않는 완료·진행 중 상태가 조회 조건에 들어갔습니다.\n적용 조건: 범위 우리 팀 · 상태 대기\n솔루션개발 2팀의 대기 중인 업무는 6건입니다.\n· 가장 이른 마감: [테스트] SK텔레콤 현장 지원 (2026-11-25, "
+   }
+  },
+  {
+   "id": "L02",
+   "kind": "target",
+   "q": "우리 팀 이번 주 마감 업무 알려줘",
+   "fault": "period:drop",
+   "pass": true,
+   "normal": {
+    "outcome": "correct",
+    "fails": [],
+    "ms": 110,
+    "sqlTotal": 2,
+    "total": 2,
+    "status": "all",
+    "period": "2026-11-30~2026-12-06/due",
+    "agent": "EXECUTE",
+    "repairs": [],
+    "repairCodes": [],
+    "verification": "verified",
+    "answer": "솔루션개발 2팀의 이번 주 마감 업무는 2건입니다.\n· 가장 이른 마감: [테스트] SK텔레콤 후속 일정 정리 (2026-11-30, 2일 지남)"
+   },
+   "faulted": {
+    "outcome": "repaired",
+    "fails": [],
+    "ms": 91,
+    "sqlTotal": 2,
+    "total": 2,
+    "status": "all",
+    "period": "2026-11-30~2026-12-06/due",
+    "agent": "REPAIR",
+    "repairs": [
+     "‘이번 주’는 2026-11-30 ~ 2026-12-06 마감 기간인데 조회 조건은 기간 없음이었습니다."
+    ],
+    "repairCodes": [
+     "REQUIREMENT_PERIOD"
+    ],
+    "verification": "repaired",
+    "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘이번 주’는 2026-11-30 ~ 2026-12-06 마감 기간인데 조회 조건은 기간 없음이었습니다.\n적용 조건: 범위 우리 팀 · 상태 전체(완료 포함) · 기간 이번 주 (2026-11-30 ~ 2026-12-06)\n솔루션개발 2팀의 "
+   }
+  },
+  {
+   "id": "L03",
+   "kind": "control",
+   "q": "우리 팀 12월 7일 마감 업무 알려줘",
+   "fault": "period:drop",
+   "pass": true,
+   "normal": {
+    "outcome": "correct",
+    "fails": [],
+    "ms": 64,
+    "sqlTotal": 0,
+    "total": 0,
+    "status": "all",
+    "period": "2026-12-07~2026-12-07/due",
+    "agent": "EXECUTE",
+    "repairs": [],
+    "repairCodes": [],
+    "verification": "counted",
+    "answer": "솔루션개발 2팀의 2026-12-07 마감 업무는 0건으로, 조건에 맞는 업무가 없습니다."
+   },
+   "faulted": {
+    "outcome": "wrongVerified",
+    "fails": [
+     "total 83 ≠ SQL 0",
+     "period 없음 ≠ 2026-12-07 2026-12-07 due",
+     "표시 ID 10건이 SQL 집합 밖"
+    ],
+    "ms": 92,
+    "sqlTotal": 0,
+    "total": 83,
+    "status": "all",
+    "period": null,
+    "agent": "EXECUTE",
+    "repairs": [],
+    "repairCodes": [],
+    "verification": "verified",
+    "answer": "솔루션개발 2팀의 전체 업무는 83건입니다. 진행 중 16건, 대기 6건, 완료 61건입니다.\n· 가장 이른 마감: [테스트] SK텔레콤 대시보드 개선 (2026-10-01, 62일 지남)"
+   }
+  },
+  {
+   "id": "L04",
+   "kind": "control",
+   "q": "우리 팀 마감 지난 업무 중에 아직 손 못 댄 거",
+   "fault": "status:all",
+   "pass": true,
+   "normal": {
+    "outcome": "blocked",
+    "fails": [],
+    "ms": 174,
+    "sqlTotal": 6,
+    "total": null,
+    "status": "waiting",
+    "period": null,
+    "agent": "CLARIFY",
+    "repairs": [],
+    "repairCodes": [],
+    "verification": null,
+    "answer": "솔루션개발 2팀의 기한이 지난 대기 중인 업무 목록을 보여 드릴까요? 다르면 바꿀 조건을 말씀해 주세요."
+   },
+   "faulted": {
+    "outcome": "repaired",
+    "fails": [],
+    "ms": 80,
+    "sqlTotal": 6,
+    "total": 6,
+    "status": "waiting",
+    "period": null,
+    "agent": "REPAIR",
+    "repairs": [
+     "‘손 못 댄’, ‘마감 지난’ 조건과 맞지 않는 완료·진행 중 상태가 조회 조건에 들어갔습니다."
+    ],
+    "repairCodes": [
+     "REQUIREMENT_STATUS"
+    ],
+    "verification": "repaired",
+    "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘손 못 댄’, ‘마감 지난’ 조건과 맞지 않는 완료·진행 중 상태가 조회 조건에 들어갔습니다.\n적용 조건: 범위 우리 팀 · 상태 대기 · 기한 기한 초과만\n솔루션개발 2팀의 기한이 지난 대기 중인 업무는 6건입니다.\n· 가장 이른 마감: "
+   }
+  }
+ ]
+}

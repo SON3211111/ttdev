@@ -17,13 +17,14 @@ import { approvalTodo, classifyIntent, deadlineVerb, dueWords, expressionSlots, 
 import { createMeetingTools } from './assistant-meeting-tools.mjs'
 import { applyEvalFaults, evalFaults } from './assistant-eval-faults.mjs'
 import { requirementCoverage } from './assistant-requirements.mjs'
+import { analyzeWorkRequests, checkCandidate, verifyWorkRequests } from './assistant-work-requests.mjs'
 import { answerMeetingCount, answerMeetingList } from './assistant-meeting-count.mjs'
 import { filtersFromWorkPlan, independentWorkQuestion, isWorkCorrection, normalizeWorkText, pendingNotes, planWorkQuestion, workPlanFromFilters } from './assistant-work-plan.mjs'
 import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
 import { applyPlanEdits, periodKeys, planFields, planView, validatePlanEdits } from './assistant-plan-edit.mjs'
 import { assignCandidates, briefing, delayRisk, generatedReport, meetingDigest, monthRange, plannerSkill, reviewWorkRecords, weekRange, weekSchedule, workload, workPlan } from './assistant-planner.mjs'
 import { analyzeText } from '../nlu/runtime/analyze.mjs'
-import { clarificationTurn, contentWord, describeStatus, stateLock, effectiveStatus, interpretation, mergeFollowup, nluEngine, previousResultReference, overrideText, relatedTarget, removalOps, renumberTeam, resolveWorkScope, searchTarget, statusKeyOf, stripCorrection, thresholds, unexplainedWords, validateOverride, wholeAssigneeScope, workFiltersFromFrame, workTitleModifier } from './assistant-frame.mjs'
+import { clarificationTurn, companyScopeChange, contentWord, describeStatus, stateLock, effectiveStatus, interpretation, mergeFollowup, nluEngine, previousResultReference, overrideText, relatedTarget, removalOps, renumberTeam, resolveWorkScope, searchTarget, statusKeyOf, stripCorrection, thresholds, unexplainedWords, validateOverride, wholeAssigneeScope, workFiltersFromFrame, workTitleModifier } from './assistant-frame.mjs'
 import { composeOrder, extractExclusions, isClarificationAnswer, judgeableTools, judgeTool, llmRoles, selectCandidate, warmLlm } from './assistant-llm-roles.mjs'
 import { accessDecision, mentionsPersonalRecord, personalWorkOwner } from './assistant-access.mjs'
 import { logTrace, mask, newTraceId, recordFeedback, traceChain } from './assistant-nlu-log.mjs'
@@ -31,7 +32,7 @@ import { nearestVerified } from './assistant-verified.mjs'
 import { enforceContract } from './assistant-contract.mjs'
 import { applyCoverage, asksAssignee, evaluativeAnswer, personRanking } from './assistant-coverage.mjs'
 import { polarityGuard } from './assistant-polarity.mjs'
-import { AGENT_LIMITS, agentTools, analyzeRequest, cueTools, decideToolJudgment, exclusionClauses, mentionedCompanies, nluToolCandidates, onboardingQuestion, planQuestion, recordReviewChoices, recordReviewIntent, statusOnlyReply, summaryFacts, resolvePendingReply, stripJosa, subjectJosa, unsupportedWorkInference, validateAgentState, verifyCandidate, verifyWorkRequests, withoutExclusions, workLead } from './assistant-agent.mjs'
+import { AGENT_LIMITS, agentTools, cueTools, decideToolJudgment, exclusionClauses, mentionedCompanies, nluToolCandidates, onboardingQuestion, planQuestion, recordReviewChoices, recordReviewIntent, statusOnlyReply, summaryFacts, resolvePendingReply, stripJosa, subjectJosa, unsupportedWorkInference, validateAgentState, withoutExclusions, workLead } from './assistant-agent.mjs'
 
 // 업무 Plan 경로(PHASE 1). ASSISTANT_WORK_PLAN_V1=false로 기존 workQuestion 경로로 되돌린다.
 const workPlanEnabled = () => process.env.ASSISTANT_WORK_PLAN_V1 !== 'false'
@@ -1120,7 +1121,7 @@ async function previousResultAnswer(db, user, input, question, cursor, today) {
 async function analyzeWorkRequest(db, user, question, today, previous = null) {
   const expanded = expandAliases(question)
   const possibleRelations = exclusionClauses(expanded).length || /보다|대비|비해|그\s*중/u.test(expanded)
-  return analyzeRequest(expanded, { today, viewerName: user.name, previous,
+  return analyzeWorkRequests(expanded, { today, viewerName: user.name, previous,
     companies: possibleRelations ? await knownCompanies(db) : [] })
 }
 
@@ -1415,7 +1416,7 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   const compact = question.replace(/\s+/gu, '')
   const scopeFollowup = scopeReference.test(stripCorrection(question)) && !/회의|결재|보고서|인원|명단/u.test(question)
   const scopeChange = override?.scope ?? (pre.self ? 'self'
-    : /전사|회사\s*전체|(?:전체|모든)\s*(?:팀|부서)(?!\s*원)/u.test(withoutExclusions(question)) ? 'company' : 'none')
+    : companyScopeChange(question) ? 'company' : 'none')
   const personReference = /(?:^|\s)(?:그|해당|이|저|위|방금)\s*(?:담당자|사람|분|직원|팀원)(?:님)?(?=$|[\s,.?!]|[이가은는을를의도만께에])/u.test(question)
   const referenceCue = scopeFollowup || personReference || /^(?:그\s*중|그중|거기서|이\s*중|그\s*팀|그\s*사람|그\s*업체)/u.test(question.trim())
   const shortCondition = compact.length <= 12 && Boolean(pre.team || pre.person || pre.period || nlu.spans.length || h.status.label !== 'none' || h.overdue.label === 1 || h.scope.label !== 'none')
@@ -1522,7 +1523,7 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
     }
     return done(ran.result, ran.result.kind === 'clarification' ? 'clarify' : 'execute', { agentInfo: { status: 'REPAIR', repairs, tools: ran.tools } })
   }
-  const check = candidate => agent ? verifyCandidate(agent.request, candidate) : { status: 'EXECUTE', issues: [] }
+  const check = candidate => agent ? checkCandidate(agent.request, candidate) : { status: 'EXECUTE', issues: [] }
   // 의미 기반 재판단(LLM 보조, 역할 judge): 결정론 검증은 통과했지만 복구 신호(낮은 NLU 확신 또는 계획이 설명하지 못한 말)가 있을 때만 1회 호출한다.
   // LLM 결과만으로 바꾸지 않는다. NLU 후보·질문 요건·계획의 빈틈 중 하나가 함께 가리킬 때만 자동 재해석하고, 근거가 엇갈리면 한 가지를 묻는다.
   const semantic = async (current, { planGap = false, weakGap = false } = {}) => {
@@ -1885,7 +1886,7 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
     llm.push({ role: 'exclude', result: extracted.error ?? extracted.skipped ?? `n${extracted.exclude.length}`, ms: Math.round(extracted.ms ?? 0) })
     const flipped = mentionedCompanies(extracted.exclude.join(' '), companies).filter(name => included.some(value => value.replace(/\s/gu, '').toLowerCase().includes(name.replace(/\s/gu, '').toLowerCase())))
     if (flipped.length) {
-      const swap = verifyCandidate({ ...agent.request, excludedCompanies: flipped, excluded: [] }, { tool: 'work', plan })
+      const swap = checkCandidate({ ...agent.request, excludedCompanies: flipped, excluded: [] }, { tool: 'work', plan })
       try {
         const excludedPlan = validateQueryPlan(swap.repair?.plan ?? plan)
         const names = flipped.join('·')
@@ -2435,7 +2436,7 @@ async function assistantRoute(db, request, user) {
   if (statusReply && clarification?.field === 'status') {
     const original = expandAliases(clarification.question)
     const { team, person, self, period, exclude, personal } = extractConditions(original, { today, viewerName: user.name })
-    const request = analyzeRequest(original, { today, companies: await knownCompanies(db), viewerName: user.name })
+    const request = analyzeWorkRequests(original, { today, companies: await knownCompanies(db), viewerName: user.name })
     if (request.workRequests.length <= 1 && request.includedCompanies.length && (team || person || self) && !exclude && !personal
       && !/제목|메모|내용/u.test(original)) {
       previous = { ...defaultScope, team, name: person ?? self, period,

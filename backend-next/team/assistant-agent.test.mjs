@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { agentTools, analyzeRequest, decideToolJudgment, exclusionClauses, nluToolCandidates, summaryFacts, mentionedCompanies, planQuestion, resolvePendingReply, validateAgentState, verifyCandidate, verifyWorkRequests, withoutExclusions, workLead } from './assistant-agent.mjs'
+import { agentTools, decideToolJudgment, exclusionClauses, nluToolCandidates, summaryFacts, mentionedCompanies, planQuestion, resolvePendingReply, validateAgentState, verifyCandidate, withoutExclusions, workLead } from './assistant-agent.mjs'
+import { analyzeWorkRequests as analyzeRequest, verifyWorkRequests } from './assistant-work-requests.mjs'
 
 test('요청별 출력과 기한을 보존하고 단일 마감 계획으로 전체 건수를 대체하지 않는다', () => {
   const { workRequests } = analyzeRequest('우리 부서 미완료 업무가 몇 건인지 알려주고, 그중 오늘까지 마감할 업무도 따로 정리해 줘.', { today: '2026-12-01' })
