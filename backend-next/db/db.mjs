@@ -143,6 +143,7 @@ async function connect() {
           (company_visible=0 AND ((personal_owner_id IS NULL AND team_id IS NOT NULL)
             OR (personal_owner_id IS NOT NULL AND team_id IS NULL))));
       END;`)
+      await migrateCompanyCalendar(tx)
       await migrateSingleAdmin(tx)
       await tx.request().batch(`IF OBJECT_ID(N'dbo.team_users_membership_by_title', N'C') IS NULL
       BEGIN
@@ -172,6 +173,19 @@ async function connect() {
     await pool.close()
     throw error
   }
+}
+
+export async function migrateCompanyCalendar(tx) {
+  await tx.request().batch(`IF COL_LENGTH('dbo.team_work','company_team_id') IS NULL
+    ALTER TABLE dbo.team_work ADD company_team_id int NULL REFERENCES dbo.teams(id);`)
+  await tx.request().batch(`IF OBJECT_ID(N'dbo.team_work_company_team_scope', N'C') IS NULL
+  BEGIN
+    UPDATE w SET company_team_id=u.team_id
+      FROM dbo.team_work w JOIN dbo.team_users u ON u.id=w.created_by
+      WHERE w.company_visible=1;
+    ALTER TABLE dbo.team_work ADD CONSTRAINT team_work_company_team_scope
+      CHECK (company_team_id IS NULL OR company_visible=1);
+  END;`)
 }
 
 async function migrateSingleAdmin(tx) {

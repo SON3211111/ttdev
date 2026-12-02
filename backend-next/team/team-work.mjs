@@ -67,12 +67,15 @@ export async function teamBriefing(db, user, today = seoulToday()) {
 
 export async function readWork(db, where, parameters, lock, scope) {
   if (!scope?.team && !scope?.owner && !scope?.company) throw new Error('Work scope is required')
-  const condition = scope.company ? 'w.company_visible=1' : scope.owner ? 'w.personal_owner_id=@workspaceOwner'
-    : `(w.team_id=@workspaceTeam AND w.personal_owner_id IS NULL${scope.includeCompany ? ' OR w.company_visible=1' : ''})`
+  const sharedCondition = scope.otherTeam ? ' OR (w.company_visible=1 AND w.company_team_id=@workspaceTeam)' : ' OR w.company_visible=1'
+  const condition = scope.companyTeam ? 'w.company_visible=1 AND w.company_team_id=@companyTeam'
+    : scope.company ? 'w.company_visible=1' : scope.owner ? 'w.personal_owner_id=@workspaceOwner'
+    : `(w.team_id=@workspaceTeam AND w.personal_owner_id IS NULL${scope.includeCompany ? sharedCondition : ''})`
   const rows = await query(db, `SELECT ${projection} FROM team_work w ${lock ? 'WITH (UPDLOCK,HOLDLOCK)' : ''}
     JOIN team_users u ON u.id=w.assignee_id JOIN team_users creator ON creator.id=w.created_by
     WHERE (${where}) AND ${condition} ORDER BY w.due_date,w.id`,
-  scope.company ? parameters : scope.owner ? { ...parameters, workspaceOwner: scope.owner } : { ...parameters, workspaceTeam: scope.team })
+  scope.companyTeam ? { ...parameters, companyTeam: scope.companyTeam }
+    : scope.company ? parameters : scope.owner ? { ...parameters, workspaceOwner: scope.owner } : { ...parameters, workspaceTeam: scope.team })
   const today = seoulToday()
   return rows.map(({ alertJson, ...row }) => ({ ...row, alerts: JSON.parse(alertJson), overdue: row.status !== 'DONE' && row.dueDate < today }))
 }
@@ -131,10 +134,11 @@ function workValues(input, current, allowed) {
 async function create(db, input, user, scope, sourceQuoteId = null) {
   const value = workValues(input, null, categoriesByKind[await workKind(db, scope, user)])
   const assigneeId = await assignee(db, user, input.assigneeId, user.id, scope)
-  const [{ id }] = await query(db, `INSERT INTO team_work(title,company,notes,category,start_date,due_date,status,assignee_id,created_by,source_quote_id,completed_date,personal_owner_id,team_id,work_time,end_time,reminder_offsets,reminder_repeat,company_visible)
+  const [{ id }] = await query(db, `INSERT INTO team_work(title,company,notes,category,start_date,due_date,status,assignee_id,created_by,source_quote_id,completed_date,personal_owner_id,team_id,work_time,end_time,reminder_offsets,reminder_repeat,company_visible,company_team_id)
     OUTPUT inserted.id VALUES (@title,@company,@notes,@category,@startDate,@dueDate,@status,@assigneeId,@createdBy,@sourceQuoteId,
-    CASE WHEN @status='DONE' THEN CONVERT(date,@today) END,@owner,@team,@time,@endTime,@alertJson,@repeat,@companyVisible)`,
-  { ...value, assigneeId, createdBy: user.id, sourceQuoteId, owner: scope.owner ?? null, team: scope.team ?? null, companyVisible: scope.company ? 1 : 0 })
+    CASE WHEN @status='DONE' THEN CONVERT(date,@today) END,@owner,@team,@time,@endTime,@alertJson,@repeat,@companyVisible,@companyTeam)`,
+  { ...value, assigneeId, createdBy: user.id, sourceQuoteId, owner: scope.owner ?? null, team: scope.team ?? null,
+    companyVisible: scope.company ? 1 : 0, companyTeam: scope.company ? user.teamId ?? null : null })
   return Response.json((await readWork(db, 'w.id=@id', { id }, false, scope))[0], { status: 201 })
 }
 

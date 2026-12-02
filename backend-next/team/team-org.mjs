@@ -48,6 +48,9 @@ function teamValues(input) {
 
 // 팀 목록은 로그인한 모든 사용자가 봅니다(화면의 팀 이름·관리자 팀 선택용). 팀 생성·수정은 관리자만 합니다.
 export async function teams(db, request, path, user) {
+  if (path.length === 1 && path[0] === 'calendars' && request.method === 'GET') {
+    return Response.json(await query(db, 'SELECT id,name,kind FROM teams ORDER BY sort_order,id'))
+  }
   if (!path.length && request.method === 'GET') {
     return Response.json(await (canViewAll(user) ? teamList(db) : teamList(db, 't.id=@team', { team: user.teamId })))
   }

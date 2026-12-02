@@ -18,9 +18,10 @@ function cardAction(label: string, open: () => void) {
 }
 
 // 관리자·대표·본부장에게는 아래에 '전체 팀 현황(조회 전용)'을 함께 보여줍니다.
-export default function WorkspaceHome({ user, teams, members, openTeam, openPersonal, openSettings }: {
+export default function WorkspaceHome({ user, teams, calendarDepartments, members, openTeam, openCalendar, openPersonal, openSettings }: {
   user: TeamUser; teams: Team[]; members: TeamMember[]
-  openTeam: (id?: number) => void; openPersonal: () => void; openSettings: () => void
+  calendarDepartments: Pick<Team, 'id' | 'name' | 'kind'>[]
+  openTeam: (id?: number) => void; openCalendar: (id: number) => void; openPersonal: () => void; openSettings: () => void
 }) {
   const [team, setTeam] = useState<Dashboard>()
   const [personal, setPersonal] = useState<Dashboard>()
@@ -28,6 +29,7 @@ export default function WorkspaceHome({ user, teams, members, openTeam, openPers
   const teamLabel = user.membershipTeamId ? '내 팀' : '담당 팀'
   // 전체 팀 현황에는 내 팀도 함께 보여줍니다(맨 앞, '내 팀' 표시). 다른 팀은 조회 전용입니다.
   const allTeams = canViewAll(user) ? [...teams.filter(item => item.id === user.teamId), ...teams.filter(item => item.id !== user.teamId)] : []
+  const sharedDepartments = canViewAll(user) ? [] : calendarDepartments.filter(item => item.id !== user.teamId)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -92,6 +94,14 @@ export default function WorkspaceHome({ user, teams, members, openTeam, openPers
         <p>{item.leadName ? `팀장 ${item.leadName}` : <span className="sw-warn"><AlertTriangle size={13} />팀장 미지정</span>} · {item.memberCount}명</p>
         <p className="sw-tile-stats"><span>오늘 {item.todayCount}</span><span className={item.overdueCount ? 'sw-tile-late' : ''}>지연 {item.overdueCount}</span></p>
       </li> })}</ul>
+    </section>}
+
+    {sharedDepartments.length > 0 && <section className="sw-card sw-all-teams" aria-labelledby="shared-calendars-title">
+      <h2 id="shared-calendars-title"><Globe size={18} />티앤테크</h2>
+      <ul>{sharedDepartments.map(item => <li key={item.id} className="sw-team-tile sw-clickable"
+        {...cardAction(item.name + ' 캘린더 열기', () => openCalendar(item.id))}>
+        <div><strong>{item.name}</strong><small>전체 공개 업무</small></div>
+      </li>)}</ul>
     </section>}
 
     <div className="sw-space-bottom">

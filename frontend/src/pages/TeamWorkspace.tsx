@@ -29,7 +29,8 @@ function signInFields(setup: boolean, session: TeamSession) {
   </>
 }
 
-type WorkspacePage = 'portal' | 'team' | 'workspaces' | 'team-calendar' | 'personal-calendar' | 'team-reports' | 'team-settings' | 'assistant' | `smart-${View}` | `personal-${View}` | `company-${View}` | WorkDetailLocation
+type WorkspacePage = 'portal' | 'team' | 'workspaces' | 'team-calendar' | 'personal-calendar' | 'team-reports' | 'team-settings' | 'assistant' | `smart-${View}` | `personal-${View}` | `company-${View}` | `company-calendar/${number}` | WorkDetailLocation
+type CalendarDepartment = Pick<Team, 'id' | 'name' | 'kind'>
 
 function ProfileSettings({ user, onChanged }: { user: TeamUser; onChanged: (user: TeamUser) => void }) {
   const [message, setMessage] = useState('')
@@ -100,10 +101,12 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
   const [members, setMembers] = useState<TeamMember[]>([])
   const [reportTab, setReportTab] = useState<'daily' | 'weekly' | 'personal'>('daily')
   const [teams, setTeams] = useState<Team[]>([])
+  const [calendarDepartments, setCalendarDepartments] = useState<CalendarDepartment[]>([])
   const [selectedTeam, setSelectedTeam] = useState<number>()
   const user = session?.user
   const isAdmin = !!user?.isAdmin
   const viewAll = canViewAll(user)
+  const calendarDepartmentId = Number(/^company-calendar\/(\d+)$/.exec(view)?.[1])
   const meetingLink = reportDetailRoute.exec(view)
   const linkedTeam = meetingLink?.[3] ? Number(meetingLink[3]) : undefined
   const linkedDay = meetingLink?.[2]
@@ -117,6 +120,15 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
   const otherTeam = viewTeam ? teams.find(team => team.id === viewTeam) : undefined
   const viewTeamName = otherTeam?.name ?? user?.teamName
   const viewTeamKind = otherTeam?.kind ?? user?.teamKind ?? 'SALES'
+
+  useEffect(() => {
+    if (!user || (view !== 'workspaces' && !calendarDepartmentId)) return
+    const controller = new AbortController()
+    teamGet<CalendarDepartment[]>('teams/calendars', controller.signal).then(setCalendarDepartments).catch(error => {
+      if (!controller.signal.aborted) setError(message(error))
+    })
+    return () => controller.abort()
+  }, [user, view, calendarDepartmentId])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -225,8 +237,9 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
     }} />
   </>
 
-  const workspacePanel = user && <WorkspaceHome user={user} teams={teams} members={viewTeam ? [] : members}
-    openTeam={id => viewTeamCalendar(id)} openPersonal={() => navigate('personal-calendar')} openSettings={() => navigate('team-settings')} />
+  const workspacePanel = user && <WorkspaceHome user={user} teams={teams} calendarDepartments={calendarDepartments} members={viewTeam ? [] : members}
+    openTeam={id => viewTeamCalendar(id)} openCalendar={id => navigate(`company-calendar/${id}`)}
+    openPersonal={() => navigate('personal-calendar')} openSettings={() => navigate('team-settings')} />
 
   function switchWorkspace(space: SaveTarget) {
     if (space === 'team') viewTeamCalendar(user?.teamId ? undefined : selectedTeam ?? teams[0]?.id)
@@ -240,6 +253,18 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
     {page}
     {user && <AssistantLauncher key={user.id} admin={!!user.isAdmin} />}
   </>
+  if (user && calendarDepartmentId) {
+    const department = calendarDepartments.find(item => item.id === calendarDepartmentId)
+    if (!department) return <main className="ttech-shell">
+      <button type="button" onClick={common.openWorkspace}>워크스페이스로 돌아가기</button>
+      <p role="status">{error || (calendarDepartments.length ? '부서를 찾을 수 없습니다.' : '부서 정보를 불러오는 중입니다.')}</p>
+    </main>
+    return withAssistant(<Smartwork key={view} {...common} companySpace readOnly currentView="calendar"
+      teamId={department.id} teamName={department.name} teamKind={department.kind} members={[]}
+      ownTeamId={user.teamId ?? undefined} selectTeam={() => viewTeamCalendar()}
+      navigate={next => { if (next !== 'calendar') navigate(next === 'workspace' ? 'workspaces' : `smart-${next}`) }}
+      reports={null} openDetail={navigate} />)
+  }
   if (view === 'chat') return withAssistant(<Suspense fallback={<p role="status">채팅을 불러오는 중…</p>}>
     <TeamChat onBack={() => navigate('team')} />
   </Suspense>)

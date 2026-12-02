@@ -53,7 +53,15 @@ async function teamRequest(db, request, [resource, ...path], search) {
     if (path[0] === 'work') return teamWork(db, request, path.slice(1), search, user, scope)
     if (path.length === 1 && path[0] === 'dashboard' && request.method === 'GET') return teamDashboard(db, scope)
   }
-  if (resource === 'company' && path[0] === 'work') return teamWork(db, request, path.slice(1), search, user, { company: true })
+  if (resource === 'company' && path[0] === 'work') {
+    const value = search.get('team')
+    if (value === null) return teamWork(db, request, path.slice(1), search, user, { company: true })
+    if (request.method !== 'GET' || path.length !== 1) throw new ApiError(403, 'FORBIDDEN', '다른 부서 캘린더는 조회만 할 수 있습니다.')
+    if (!/^\d+$/.test(value) || +value < 1 || +value > 2147483647) throw new ApiError(400, 'INVALID_REQUEST', '팀을 확인해 주세요.', 'team')
+    const params = new URLSearchParams(search)
+    params.delete('team')
+    return teamWork(db, request, [], params, user, { company: true, companyTeam: +value })
+  }
   if (resource === 'teams') return teams(db, request, path, user)
   if (resource === 'users') return orgUsers(db, request, path, user)
   if (!['work', 'reports', 'meetings', 'dashboard', 'members'].includes(resource)) return
@@ -61,7 +69,7 @@ async function teamRequest(db, request, [resource, ...path], search) {
   const team = await teamScope(db, request, user, search, approval)
   const params = new URLSearchParams(search)
   params.delete('team')
-  if (resource === 'work') return teamWork(db, request, path, params, user, { team })
+  if (resource === 'work') return teamWork(db, request, path, params, user, { team, otherTeam: team !== user.teamId })
   if (resource === 'reports') return teamReports(db, request, path, user, team)
   if (resource === 'meetings') return teamMeetings(db, request, path, user, team)
   if (resource === 'dashboard' && !path.length && request.method === 'GET') return teamDashboard(db, { team })

@@ -78,7 +78,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   const workspaceTeam = teamId ?? user?.teamId
   const currentSpace = companySpace ? 'company' : personal ? 'personal' : 'team'
   const workPath = workPaths[currentSpace]
-  const viewOnly = readOnly && currentSpace === 'team'
+  const viewOnly = readOnly && !personal
   const [doneMonth, setDoneMonth] = useState(() => seoulDate().slice(0, 7))
   const [doneView, setDoneView] = useState(currentView)
   // 완료 업무 페이지를 떠나면 이번 달로 돌아갑니다(캘린더의 완료 카드는 본 달을 골라 들어감).
@@ -278,7 +278,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   const saveTargets: { value: SaveTarget; label: string }[] = [{ value: 'personal', label: '개인' }]
   if (ownTeam) saveTargets.push({ value: 'team', label: '팀원' })
   saveTargets.push({ value: 'company', label: '전체' })
-  const spaceName = companySpace ? '팀 캘린더' : personal ? '개인 캘린더' : (teamName ?? '팀 공간') + (viewOnly ? ' (조회)' : '')
+  const spaceName = companySpace ? (teamName ? teamName + ' 캘린더' : '팀 캘린더') : personal ? '개인 캘린더' : (teamName ?? '팀 공간') + (viewOnly ? ' (조회)' : '')
   function renderTask(state: DrawerState, inline = false) {
     const task = state.task
     const scope = taskSpace(task ?? state.source)
@@ -331,7 +331,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
           </>
             : <button type="button" className="sw-secondary" onClick={() => navigate('calendar')}>캘린더로 돌아가기</button>)}
           {currentView === 'calendar' && !detailWorkId && <>
-            <div className="sw-page-intro">{companySpace ? <><h1 className="sw-page-title">팀 캘린더</h1><span>전체 공개 업무 · {todayDate}</span></>
+            <div className="sw-page-intro">{companySpace ? <><h1 className="sw-page-title">{spaceName}</h1><span>전체 공개 업무 · {todayDate}</span></>
               : personal ? <><h1 className="sw-page-title">개인 캘린더</h1><span>{user?.name}님만 보는 업무 캘린더 · {todayDate}</span></>
               : <><h1 className="sw-page-title">{sales ? '영업 캘린더' : '업무 캘린더'}</h1><span>{teamName ?? '팀 워크스페이스'} · {todayDate}</span></>}
               {currentSpace === 'team' && <label className="sw-assignee-filter">담당자 <select aria-label="담당자" value={assignee} onChange={event => setAssignee(event.target.value)}>
