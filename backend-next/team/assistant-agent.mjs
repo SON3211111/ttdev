@@ -2,6 +2,7 @@ import { polarityCheck, repairPolarity } from './assistant-polarity.mjs'
 import { dueWords, expressionSlots, statusSlot } from './assistant-slots.mjs'
 import { extractConditions, workPeriod } from './assistant-work-query.mjs'
 import { workStatusMembers } from './assistant-query-plan.mjs'
+import { compareRequirements, requirementSpec } from './assistant-requirements.mjs'
 
 // AI 업무 에이전트 계층: 도구 등록부 · 요청 요건 분석 · 실행 계획 교차 검증/자동 복구 · 확인 질문 상태 · 답변 첫 문장.
 // 원칙
@@ -301,6 +302,8 @@ export function analyzeRequest(question, { companies = [], today, viewerName, pr
   const approval = meeting || /결재|승인/u.test(rest) ? cues.approved.test(rest) ? 'APPROVED' : cues.draft.test(rest) ? 'DRAFT' : cues.pending.test(rest) ? 'PENDING' : null : null
   return {
     question: text,
+    // 원문 필수 조건(상태·기간): 해석 경로와 독립적으로 읽어 실행 직전 Plan과 대조한다.
+    requirements: requirementSpec(text, today),
     excluded,
     excludedCompanies: [...new Set(excluded.flatMap(item => item.companies))],
     includedCompanies,
@@ -358,6 +361,14 @@ export function verifyCandidate(request, candidate) {
   // B. 실행: 제외 조건의 방향·누락, 범위 표현의 오용, 상태 모순(업무 계획). 고칠 수 있는 항목을 한 번에 모아 고친다.
   if (tool === 'work' && candidate.plan?.filters) {
     let f = { ...candidate.plan.filters }
+    // 원문 필수 조건 대조: 첫 해석이 상태를 넓히거나(이미 시작함 → 미완료) 기간을 바꾼(7일 이내 → 오늘) 계획을 실행 전에 찾는다.
+    if (request.requirements) {
+      const required = compareRequirements(request.requirements, f)
+      if (required.repaired) {
+        issues.push(...required.mismatches.map(({ code, detail }) => ({ code, detail })))
+        f = required.repaired
+      }
+    }
     const excluded = request.excludedCompanies
     if (excluded.length) {
       const includedNow = [f.company, ...(f.companies ?? [])].filter(Boolean)

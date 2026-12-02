@@ -4,6 +4,7 @@
 import { companyWorkScope, defaultScope, extractConditions, periodLabel, workPeriod } from './assistant-work-query.mjs'
 import { statusSlot, unfinishedWorkState } from './assistant-slots.mjs'
 import { withoutExclusions } from './assistant-agent.mjs'
+import { requiredStates } from './assistant-requirements.mjs'
 
 export const nluEngine = () => ['legacy', 'shadow', 'trained'].includes(process.env.NLU_ENGINE) ? process.env.NLU_ENGINE : 'legacy'
 
@@ -306,6 +307,9 @@ export function stateLock(text) {
   if (include.size) set = [...include]
   else if (negated.size) set = ['done', 'progress', 'waiting'].filter(s => !negated.has(s))
   else if (open) set = statusSets.open
+  // 함께 성립해야 하는 상태 뜻("이미 시작했지만 끝나지 않은")은 교집합으로 좁힌다.
+  const required = requiredStates(text)
+  if (required && !required.conflict) set = set ? set.filter(s => required.allowed.includes(s)) : required.allowed
   if (!set || !set.length || set.length === 3) return null
   return statusKeyOf(set) ?? null
 }

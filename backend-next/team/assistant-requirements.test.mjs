@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { compareRequirements, requiredStates, requiredWindow, requirementSpec } from './assistant-requirements.mjs'
+
+const today = '2026-12-02'
+const allowed = q => requiredStates(q)?.allowed ?? null
+
+test('상태 요구: 이미 시작함과 끝나지 않음을 각각 남기고 교집합을 낸다(J05)', () => {
+  assert.deepEqual(allowed('이미 시작했지만 아직 끝나지 않은 업무 중 삼성전자랑 KT 건은 빼고 보여줘'), ['progress'])
+  // 같은 뜻의 재표현
+  assert.deepEqual(allowed('시작은 했는데 안 끝난 일'), ['progress'])
+  assert.deepEqual(allowed('착수했지만 미완료인 업무'), ['progress'])
+  assert.deepEqual(allowed('벌써 손댄 일 중에 마무리 못 한 거'), ['progress'])
+  // 뜻이 달라지는 최소 차이: 시작하지 않음 / 끝나지 않음만 / 시작함만
+  assert.deepEqual(allowed('시작도 안 한 미완료 업무'), ['waiting'])
+  assert.deepEqual(allowed('아직 끝나지 않은 업무'), ['progress', 'waiting'])
+  assert.deepEqual(allowed('이미 시작한 업무'), ['done', 'progress'])
+})
+
+test('상태 요구: 날짜 조건으로 쓰인 "시작한"·제외 절 안의 표현은 상태 요구가 아니다', () => {
+  assert.equal(requiredStates('이번 주에 시작한 업무'), null)
+  assert.equal(requiredStates('우리 팀 업무 보여줘'), null)
+  // 제외 절 안의 "시작한 건"은 긍정 요구로 읽지 않는다(극성은 기존 극성 검사가 맡는다).
+  assert.equal(requiredStates('시작한 건 빼고 보여줘')?.evidence.some(e => e.kind === 'started') ?? false, false)
+})
+
+test('기간 요구: 기준일에서 N일 이내를 절대 날짜로 바꾼다(C02)', () => {
+  assert.deepEqual(requiredWindow('오늘부터 7일 이내 마감인 업무 알려줘', today), { start: '2026-12-02', end: '2026-12-09', field: 'due', evidence: '오늘부터 7일 이내' })
+  assert.deepEqual(requiredWindow('앞으로 일주일 안에 마감되는 업무', today)?.end, '2026-12-09')
+  assert.deepEqual(requiredWindow('향후 2주 동안 마감 업무', today)?.end, '2026-12-16')
+  assert.deepEqual(requiredWindow('3일 이내 마감', today)?.end, '2026-12-05')
+  assert.equal(requiredWindow('앞으로 사흘 안에 끝내야 할 일', today)?.end, '2026-12-05')
+  // 날짜 표현과 구분: "12월 7일", "7일까지"(기준점 없음)는 기간 요구가 아니다.
+  assert.equal(requiredWindow('12월 7일 마감 업무', today), null)
+  assert.equal(requiredWindow('7일까지 마감 업무', today), null)
+  assert.equal(requiredWindow('우리 팀 업무', today), null)
+})
+
+test('실행 전 대조: 원문 요구와 다른 상태·기간이면 근거와 함께 고친 조건을 낸다', () => {
+  const j05 = compareRequirements(requirementSpec('이미 시작했지만 아직 끝나지 않은 업무', today), { status: 'open', period: null })
+  assert.deepEqual(j05.mismatches.map(m => m.code), ['REQUIREMENT_STATUS'])
+  assert.equal(j05.repaired.status, 'progress')
+  assert.match(j05.mismatches[0].detail, /대기/u)
+
+  const c02 = compareRequirements(requirementSpec('오늘부터 7일 이내 마감인 업무', today), { status: 'all', period: { start: today, end: today, field: 'due', key: 'today' } })
+  assert.deepEqual(c02.mismatches.map(m => m.code), ['REQUIREMENT_PERIOD'])
+  assert.deepEqual(c02.repaired.period, { start: '2026-12-02', end: '2026-12-09', field: 'due' })
+
+  // 빈 결과여도 적용 조건이 맞으면 불일치가 없다. 요구보다 좁은 상태(후속 "그중")도 허용한다.
+  assert.equal(compareRequirements(requirementSpec('이미 시작했지만 끝나지 않은 업무', today), { status: 'progress' }).repaired, null)
+  assert.equal(compareRequirements(requirementSpec('아직 안 끝난 업무', today), { status: 'waiting' }).repaired, null)
+  assert.equal(compareRequirements(requirementSpec('오늘부터 7일 이내 마감', today), { status: 'all', period: { start: today, end: '2026-12-09', field: 'due' } }).repaired, null)
+  // 기간 축이 다르면(업무 기간 겹침) 불일치다.
+  assert.equal(compareRequirements(requirementSpec('오늘부터 7일 이내 마감', today), { status: 'all', period: { start: today, end: '2026-12-09', field: 'overlap' } }).mismatches[0].code, 'REQUIREMENT_PERIOD')
+})
+
+test('상태 요구가 서로 모순이면 고치지 않는다', () => {
+  const spec = requirementSpec('시작 안 한 것 중에 이미 시작한 업무', today)
+  assert.equal(spec.states.conflict, true)
+  assert.equal(compareRequirements(spec, { status: 'open' }).repaired, null)
+})
+
+test('실행 전 검사(verifyCandidate): 원문 요구와 다른 업무 계획은 REPAIR로 고친 계획을 낸다', async () => {
+  const { analyzeRequest, verifyCandidate } = await import('./assistant-agent.mjs')
+  const plan = (filters) => ({ domain: 'work', intent: 'list', scope: 'team', filters: { team: '솔루션개발 2팀', ...filters } })
+  const j05 = verifyCandidate(analyzeRequest('이미 시작했지만 아직 끝나지 않은 우리 팀 업무', { today }), { tool: 'work', plan: plan({ status: 'open' }) })
+  assert.equal(j05.status, 'REPAIR')
+  assert.equal(j05.repair.plan.filters.status, 'progress')
+  assert.ok(j05.issues.some(i => i.code === 'REQUIREMENT_STATUS'))
+  const c02 = verifyCandidate(analyzeRequest('오늘부터 7일 이내 마감인 우리 팀 업무', { today }), { tool: 'work', plan: plan({ status: 'all', period: { start: today, end: today, field: 'due', key: 'today' } }) })
+  assert.equal(c02.status, 'REPAIR')
+  assert.deepEqual(c02.repair.plan.filters.period, { start: today, end: '2026-12-09', field: 'due' })
+  // 원문 요구와 맞는 계획은 그대로 실행한다.
+  const ok = verifyCandidate(analyzeRequest('이미 시작했지만 아직 끝나지 않은 우리 팀 업무', { today }), { tool: 'work', plan: plan({ status: 'progress' }) })
+  assert.equal(ok.status, 'EXECUTE')
+})

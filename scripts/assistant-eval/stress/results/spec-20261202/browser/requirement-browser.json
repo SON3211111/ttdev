@@ -1,0 +1,35 @@
+{
+ "summary": {
+  "base": "http://localhost:15174",
+  "today": "2026-12-02",
+  "browser": "msedge",
+  "account": "team5.member1",
+  "passed": "3/3"
+ },
+ "results": [
+  {
+   "id": "J05",
+   "passed": true,
+   "total": 8,
+   "verification": "verified",
+   "agent": "REPAIR",
+   "screen": "업무 조회\n\n솔루션개발 2팀의 진행 중인 업무 중 KT와 포스코DX를 제외하면 8건이 남습니다.\n\n· 가장 이른 마감: [테스트] SK텔레콤 대시보드 개선 (2026-10-01, 62일 지남)\n\n전체\n8건\n완료\n0건\n진행 중\n8건\n대기\n0건\n\n조회 수치 대조 완료\n\n솔루션개발 2팀\n업체"
+  },
+  {
+   "id": "C02",
+   "passed": true,
+   "total": 0,
+   "verification": "verified",
+   "agent": "EXECUTE",
+   "screen": "업무 조회\n\n솔루션개발 2팀의 2026-12-02~2026-12-09 마감 미완료 업무는 0건으로, 조건에 맞는 업무가 없습니다.\n\n조회 수치 대조 완료\n\n솔루션개발 2팀\n지정 기간 마감일 (2026-12-02 ~ 2026-12-09)\n미완료\n그중 기간 제한을 빼고 다시 찾아줘"
+  },
+  {
+   "id": "N01",
+   "passed": true,
+   "total": 16,
+   "verification": "verified",
+   "agent": "EXECUTE",
+   "screen": "업무 조회\n\n솔루션개발 2팀의 진행 중인 업무는 16건입니다.\n\n조회 수치 대조 완료\n\n솔루션개발 2팀\n진행 중\n그중 기한이 지난 업무 알려줘\n그중 담당자별로 업무를 정리해 줘"
+  }
+ ]
+}
