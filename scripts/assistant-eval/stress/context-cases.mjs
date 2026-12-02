@@ -65,7 +65,7 @@ for (const s of sessions) {
     // 화면(WorkAssistant.tsx)과 같은 규칙: 업무 조회 결과는 0건이어도 참조를 갱신한다.
     // 직전 결과 건수(lastResult)는 직전 답이 실제 업무 조회 결과일 때만 남긴다(화면과 같은 규칙).
     state = { context: d.context ?? state.context, references: routes.length || d.workSummary ? routes : state.references, clarification: d.clarification ?? null,
-      lastResult: d.workSummary ? { total: d.workSummary.total } : null }
+      lastResult: d.workSummary ? { total: d.workSummary.total } : (d.sources ?? []).length && d.kind !== 'clarification' && !d.clarification ? state.lastResult : null }
     const e = t.expect, fails = []
     const shown = (d.sources ?? []).map(x => idOf(x.route)).filter(Number.isFinite)
     if (r.status !== 200) fails.push('HTTP ' + r.status)

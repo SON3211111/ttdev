@@ -87,26 +87,26 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/').replace(/
   const cookie = login.headers.get('set-cookie').split(';')[0]
   const rows = []
   for (const c of cases) {
-    let state = { context: null, clarification: null, agent: null }
+    let state = { context: null, clarification: null, agent: null, lastResult: null }
     let last
     for (const q of c.turns) {
-      const body = { question: q, references: [], ...(state.context && { context: state.context }), ...(state.clarification && { clarification: state.clarification }), ...(state.agent && { agent: { state: state.agent } }) }
+      const body = { question: q, references: [], ...(state.lastResult && { lastResult: state.lastResult }), ...(state.context && { context: state.context }), ...(state.clarification && { clarification: state.clarification }), ...(state.agent && { agent: { state: state.agent } }) }
       const t = performance.now()
       const r = await fetch(base + '/api/team/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie, Origin: 'http://localhost:15174' }, body: JSON.stringify(body) })
       const d = await r.json().catch(() => ({}))
-      state = { context: d.context ?? state.context, clarification: d.clarification ?? null, agent: d.agent?.state ?? null }
+      state = { context: d.context ?? state.context, clarification: d.clarification ?? null, agent: d.agent?.state ?? null, lastResult: d.workSummary ? { total: d.workSummary.total } : (d.sources ?? []).length && d.kind !== 'clarification' && !d.clarification ? state.lastResult : null }
       last = { d, status: r.status, ms: Math.round(performance.now() - t), outcome: r.headers.get('x-assistant-outcome'), llm: decodeURIComponent(r.headers.get('x-assistant-llm') ?? 'none') }
     }
     const v = judge(c, last.d, last.d.plan, last.outcome)
     // 불필요한 보정(측정 전용, 채점 불변): 보정된 문항은 같은 대화를 다시 돌려 마지막 턴만 verifier:off로 실행하고 그 결과도 정답인지 본다.
     if (v.repairCodes.length) {
-      let s2 = { context: null, clarification: null, agent: null }, offD = null, offOutcome = null
+      let s2 = { context: null, clarification: null, agent: null, lastResult: null }, offD = null, offOutcome = null
       for (const [index, q] of c.turns.entries()) {
-        const body = { question: q, references: [], ...(s2.context && { context: s2.context }), ...(s2.clarification && { clarification: s2.clarification }), ...(s2.agent && { agent: { state: s2.agent } }) }
+        const body = { question: q, references: [], ...(s2.lastResult && { lastResult: s2.lastResult }), ...(s2.context && { context: s2.context }), ...(s2.clarification && { clarification: s2.clarification }), ...(s2.agent && { agent: { state: s2.agent } }) }
         const last2 = index === c.turns.length - 1
         const r2 = await fetch(base + '/api/team/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie, Origin: 'http://localhost:15174', ...(last2 && { 'X-Assistant-Eval-Fault': 'verifier:off' }) }, body: JSON.stringify(body) })
         offD = await r2.json().catch(() => ({})); offOutcome = r2.headers.get('x-assistant-outcome')
-        s2 = { context: offD.context ?? s2.context, clarification: offD.clarification ?? null, agent: offD.agent?.state ?? null }
+        s2 = { context: offD.context ?? s2.context, clarification: offD.clarification ?? null, agent: offD.agent?.state ?? null, lastResult: offD.workSummary ? { total: offD.workSummary.total } : (offD.sources ?? []).length && offD.kind !== 'clarification' && !offD.clarification ? s2.lastResult : null }
       }
       v.unnecessaryRepair = judge(c, offD, offD.plan, offOutcome).verdict === 'correct'
     }

@@ -204,7 +204,9 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
       const routes = answer.workSummary?.referenceRoutes ?? answer.sources.slice(0, 5).map(source => source.route)
       // 업무 조회 결과(workSummary)는 0건이어도 직전 결과다. 빈 결과 뒤에 그 이전 턴의 링크를 직전 결과로 보내지 않는다.
       if (routes.length || answer.workSummary || url === '/api/team/assistant/run') references.current = routes
-      lastResult.current = answer.workSummary ? { total: answer.workSummary.total } : undefined
+      // 조회 결과면 갱신, 원문이 있는 파생 답(담당자 답 등)이면 유지, 안내·확인 질문·원문 없는 답이면 비운다.
+      lastResult.current = answer.workSummary ? { total: answer.workSummary.total }
+        : answer.sources.length && answer.kind !== 'clarification' && !answer.clarification ? lastResult.current : undefined
       setQuestion('')
     } catch (error) {
       if (!controller.signal.aborted) {

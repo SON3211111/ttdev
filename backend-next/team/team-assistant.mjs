@@ -1483,6 +1483,11 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
     if (!context) return { traceId, nlu, frame, decision: 'clarify', result: { ...clarificationReply(rawQuestion, 'intent', '어떤 내용을 찾으시나요? 아래에서 고르시거나 조건을 넣어 다시 질문해 주세요.'),
       choices: [...new Set(['work', h.domain.label, ...h.domain.alternatives.map(c => c.label)])].filter(d => ['work', 'meeting', 'report', 'approval'].includes(d)).slice(0, 3)
         .map(d => ({ text: domainChoiceText[d], override: { domain: d } })) } }
+    // 부분집합 후속(“그중”, “거기서”, “이 중”)은 사용자가 직전에 받은 답이 실제 업무 조회 결과일 때만 그 결과에 잇는다.
+    // 직전 답이 안내·확인 질문·실패였는데 그 이전 조회에 이어 붙이면 사용자가 보지 않은 집합을 가리키게 된다(평가검증팀 F01~F03 재현).
+    if (/^(?:그럼s*|그러면s*)?(?:그s*중|거기서|이s*중)/u.test(question.trim()) && !lastResultOf(input.lastResult)) {
+      return { traceId, nlu, frame, decision: 'clarify', result: clarificationReply(rawQuestion, 'subject', '직전 답에는 이어서 좁힐 업무 조회 결과가 없어요. 어떤 조건의 업무를 볼까요?') }
+    }
     if (h.dialogue.label === 'pagination') return { traceId, nlu, frame, decision: 'execute', result: { kind: 'help', sources: [], unavailable: false, context, answer: '이전 목록은 답변 아래의 ‘더 보기’로 이어서 볼 수 있습니다.' } }
     if (scopeFollowup) frame.scope = scopeChange
     if (scopeFollowup || removals.length || !(h.domain.label !== 'work' && h.domain.p >= 0.85 && modelFollowup && h.dialogue.p < 0.8)) {
