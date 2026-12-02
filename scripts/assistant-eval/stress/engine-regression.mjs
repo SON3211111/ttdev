@@ -11,7 +11,7 @@ const dir = `results/${label}`
 mkdirSync(dir, { recursive: true })
 const suites = [
   ['requirement', 'requirement-cases.mjs'], ['verifier', 'verifier-cases.mjs'], ['context', 'context-cases.mjs'], ['scope', 'scope-cases.mjs'],
-  ['agent', 'agent-cases.mjs'], ['negation', 'negation-cases.mjs'], ['holdout', 'holdout-cases.mjs'],
+  ['agent', 'agent-cases.mjs'], ['negation', 'negation-cases.mjs'], ['holdout', 'holdout-cases.mjs'], ['role', 'role-cases.mjs'],
 ]
 const summary = { label, at: new Date().toISOString() }
 for (const [name, script] of suites) {

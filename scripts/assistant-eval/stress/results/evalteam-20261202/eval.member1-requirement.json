@@ -1,0 +1,280 @@
+{
+ "summary": {
+  "base": "http://127.0.0.1:18160",
+  "today": "2026-12-02",
+  "account": "eval.member1(평가검증팀)",
+  "fixed": "2/2",
+  "new": "4/4",
+  "regression": "5/5",
+  "passed": "11/11",
+  "falseVerified": 0,
+  "unnecessaryRepair": 0,
+  "latencyMs": {
+   "p50": 209,
+   "max": 460
+  }
+ },
+ "results": [
+  {
+   "id": "J05",
+   "kind": "fixed",
+   "q": "이미 시작했지만 아직 끝나지 않은 우리 팀 업무 중 KT랑 네이버 건은 빼고 보여줘",
+   "pass": true,
+   "fails": [],
+   "ms": 146,
+   "sqlTotal": 9,
+   "total": 9,
+   "appliedStatus": "progress",
+   "appliedPeriod": null,
+   "shownIds": 9,
+   "agent": "REPAIR",
+   "repairs": [
+    "‘시작했’, ‘끝나지 않’ 조건과 맞지 않는 대기 상태가 조회 조건에 들어갔습니다."
+   ],
+   "repairCodes": [
+    "REQUIREMENT_STATUS"
+   ],
+   "verification": "repaired",
+   "falseVerified": false,
+   "unnecessaryRepair": false,
+   "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘시작했’, ‘끝나지 않’ 조건과 맞지 않는 대기 상태가 조회 조건에 들어갔습니다.\n적용 조건: 범위 우리 팀 · 제외 업체 KT · 제외 업체 네이버 · 상태 진행 중\n평가검증팀의 진행 중인 업무 중 KT와 네이버를 제외하면 9건이 남습니다.\n· 가장 이른 마감: [평가] 셀트리온 후속 일정 정리 (2026-1"
+  },
+  {
+   "id": "C02",
+   "kind": "fixed",
+   "q": "우리 팀 오늘부터 7일 이내 마감인 미완료 업무 알려줘",
+   "pass": true,
+   "fails": [],
+   "ms": 144,
+   "sqlTotal": 12,
+   "total": 12,
+   "appliedStatus": "open",
+   "appliedPeriod": {
+    "start": "2026-12-02",
+    "end": "2026-12-09",
+    "field": "due"
+   },
+   "shownIds": 10,
+   "agent": "REPAIR",
+   "repairs": [
+    "‘오늘부터 7일 이내’는 2026-12-02 ~ 2026-12-09 마감 기간인데 조회 조건은 2026-12-02 ~ 2026-12-02 마감이었습니다."
+   ],
+   "repairCodes": [
+    "REQUIREMENT_PERIOD"
+   ],
+   "verification": "repaired",
+   "falseVerified": false,
+   "unnecessaryRepair": false,
+   "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘오늘부터 7일 이내’는 2026-12-02 ~ 2026-12-09 마감 기간인데 조회 조건은 2026-12-02 ~ 2026-12-02 마감이었습니다.\n적용 조건: 범위 우리 팀 · 상태 미완료 · 기간 지정 기간 (2026-12-02 ~ 2026-12-09)\n평가검증팀의 2026-12-02~2026-12-09"
+  },
+  {
+   "id": "N01",
+   "kind": "new",
+   "q": "시작은 했는데 안 끝난 우리 팀 일 몇 건이야?",
+   "pass": true,
+   "fails": [],
+   "ms": 193,
+   "sqlTotal": 18,
+   "total": 18,
+   "appliedStatus": "progress",
+   "appliedPeriod": null,
+   "shownIds": 0,
+   "agent": "REPAIR",
+   "repairs": [
+    "‘시작은 했’, ‘안 끝난’ 조건과 맞지 않는 대기 상태가 조회 조건에 들어갔습니다."
+   ],
+   "repairCodes": [
+    "REQUIREMENT_STATUS"
+   ],
+   "verification": "repaired",
+   "falseVerified": false,
+   "unnecessaryRepair": false,
+   "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘시작은 했’, ‘안 끝난’ 조건과 맞지 않는 대기 상태가 조회 조건에 들어갔습니다.\n적용 조건: 범위 우리 팀 · 상태 진행 중\n평가검증팀의 진행 중인 업무는 18건입니다."
+  },
+  {
+   "id": "N02",
+   "kind": "new",
+   "q": "우리 팀에서 착수했지만 미완료인 업무 보여줘",
+   "pass": true,
+   "fails": [],
+   "ms": 209,
+   "sqlTotal": 18,
+   "total": 18,
+   "appliedStatus": "progress",
+   "appliedPeriod": null,
+   "shownIds": 10,
+   "agent": "REPAIR",
+   "repairs": [
+    "‘착수했’, ‘미완료’ 조건과 맞지 않는 대기 상태가 조회 조건에 들어갔습니다."
+   ],
+   "repairCodes": [
+    "REQUIREMENT_STATUS"
+   ],
+   "verification": "repaired",
+   "falseVerified": false,
+   "unnecessaryRepair": false,
+   "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘착수했’, ‘미완료’ 조건과 맞지 않는 대기 상태가 조회 조건에 들어갔습니다.\n적용 조건: 범위 우리 팀 · 상태 진행 중\n평가검증팀의 진행 중인 업무는 18건입니다.\n· 가장 이른 마감: [평가] KT 기능 검증 (2026-10-15, 48일 지남)"
+  },
+  {
+   "id": "N03",
+   "kind": "new",
+   "q": "우리 팀 앞으로 일주일 안에 마감되는 업무 알려줘",
+   "pass": true,
+   "fails": [],
+   "ms": 261,
+   "sqlTotal": 13,
+   "total": 13,
+   "appliedStatus": "all",
+   "appliedPeriod": {
+    "start": "2026-12-02",
+    "end": "2026-12-09",
+    "field": "due"
+   },
+   "shownIds": 10,
+   "agent": "REPAIR",
+   "repairs": [
+    "‘앞으로 일주일 안에’는 2026-12-02 ~ 2026-12-09 마감 기간인데 조회 조건은 기간 없음이었습니다."
+   ],
+   "repairCodes": [
+    "REQUIREMENT_PERIOD"
+   ],
+   "verification": "repaired",
+   "falseVerified": false,
+   "unnecessaryRepair": false,
+   "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘앞으로 일주일 안에’는 2026-12-02 ~ 2026-12-09 마감 기간인데 조회 조건은 기간 없음이었습니다.\n적용 조건: 범위 우리 팀 · 상태 전체(완료 포함) · 기간 지정 기간 (2026-12-02 ~ 2026-12-09)\n평가검증팀의 2026-12-02~2026-12-09 마감 업무는 13건입니다."
+  },
+  {
+   "id": "N04",
+   "kind": "new",
+   "q": "우리 팀 향후 2주 동안 마감인 미완료 업무 몇 건이야?",
+   "pass": true,
+   "fails": [],
+   "ms": 275,
+   "sqlTotal": 18,
+   "total": 18,
+   "appliedStatus": "open",
+   "appliedPeriod": {
+    "start": "2026-12-02",
+    "end": "2026-12-16",
+    "field": "due"
+   },
+   "shownIds": 0,
+   "agent": "REPAIR",
+   "repairs": [
+    "‘향후 2주 동안’는 2026-12-02 ~ 2026-12-16 마감 기간인데 조회 조건은 기간 없음이었습니다."
+   ],
+   "repairCodes": [
+    "REQUIREMENT_PERIOD"
+   ],
+   "verification": "repaired",
+   "falseVerified": false,
+   "unnecessaryRepair": false,
+   "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘향후 2주 동안’는 2026-12-02 ~ 2026-12-16 마감 기간인데 조회 조건은 기간 없음이었습니다.\n적용 조건: 범위 우리 팀 · 상태 미완료 · 기간 지정 기간 (2026-12-02 ~ 2026-12-16)\n평가검증팀의 2026-12-02~2026-12-16 마감 미완료 업무는 18건입니다. 진행 "
+  },
+  {
+   "id": "R01",
+   "kind": "regression",
+   "q": "우리 팀 아직 끝나지 않은 업무 보여줘",
+   "pass": true,
+   "fails": [],
+   "ms": 460,
+   "sqlTotal": 33,
+   "total": 33,
+   "appliedStatus": "open",
+   "appliedPeriod": null,
+   "shownIds": 10,
+   "agent": "EXECUTE",
+   "repairs": [],
+   "repairCodes": [],
+   "verification": "verified",
+   "falseVerified": false,
+   "unnecessaryRepair": false,
+   "answer": "평가검증팀의 미완료 업무는 33건입니다. 진행 중 18건, 대기 15건입니다.\n· 가장 이른 마감: [평가] KT 기능 검증 (2026-10-15, 48일 지남)"
+  },
+  {
+   "id": "R02",
+   "kind": "regression",
+   "q": "우리 팀에서 시작도 안 한 업무 알려줘",
+   "pass": true,
+   "fails": [],
+   "ms": 208,
+   "sqlTotal": 15,
+   "total": 15,
+   "appliedStatus": "waiting",
+   "appliedPeriod": null,
+   "shownIds": 10,
+   "agent": "EXECUTE",
+   "repairs": [],
+   "repairCodes": [],
+   "verification": "verified",
+   "falseVerified": false,
+   "unnecessaryRepair": false,
+   "answer": "평가검증팀의 대기 중인 업무는 15건입니다.\n· 가장 이른 마감: [평가] KT 대시보드 개선 (2026-10-22, 41일 지남)"
+  },
+  {
+   "id": "R03",
+   "kind": "regression",
+   "q": "우리 팀 진행 중인 업무 중 KT와 네이버를 제외하면 몇 건이 남아?",
+   "pass": true,
+   "fails": [],
+   "ms": 405,
+   "sqlTotal": 9,
+   "total": 9,
+   "appliedStatus": "progress",
+   "appliedPeriod": null,
+   "shownIds": 0,
+   "agent": "EXECUTE",
+   "repairs": [],
+   "repairCodes": [],
+   "verification": "counted",
+   "falseVerified": false,
+   "unnecessaryRepair": false,
+   "answer": "평가검증팀의 진행 중인 업무 중 KT와 네이버를 제외하면 9건이 남습니다."
+  },
+  {
+   "id": "R04",
+   "kind": "regression",
+   "q": "우리 팀 12월 7일 마감 업무 알려줘",
+   "pass": true,
+   "fails": [],
+   "ms": 248,
+   "sqlTotal": 2,
+   "total": 2,
+   "appliedStatus": "all",
+   "appliedPeriod": {
+    "start": "2026-12-07",
+    "end": "2026-12-07",
+    "field": "due",
+    "key": "2026-12-07"
+   },
+   "shownIds": 2,
+   "agent": "EXECUTE",
+   "repairs": [],
+   "repairCodes": [],
+   "verification": "verified",
+   "falseVerified": false,
+   "unnecessaryRepair": false,
+   "answer": "평가검증팀의 2026-12-07 마감 업무는 2건입니다. 진행 중 1건, 대기 1건입니다.\n· 가장 이른 마감: [평가] KT 현장 지원 (2026-12-07, 5일 남음)"
+  },
+  {
+   "id": "R05",
+   "kind": "regression",
+   "q": "우리 팀 미완료 업무 몇 건이야?",
+   "pass": true,
+   "fails": [],
+   "ms": 132,
+   "sqlTotal": 33,
+   "total": 33,
+   "appliedStatus": "open",
+   "appliedPeriod": null,
+   "shownIds": 0,
+   "agent": "EXECUTE",
+   "repairs": [],
+   "repairCodes": [],
+   "verification": "verified",
+   "falseVerified": false,
+   "unnecessaryRepair": false,
+   "answer": "평가검증팀의 미완료 업무는 33건입니다. 진행 중 18건, 대기 15건입니다."
+  }
+ ]
+}
