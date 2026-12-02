@@ -140,3 +140,17 @@ test('판독 실패 표시: 시간·상태 표현을 요구로 읽지 못하면 
   for (const q of ['우리 팀 대기 업무 알려줘', '우리 팀 업무 몇 건이야?', '그중 대기는?', '우리 팀 12월 7일 마감 미완료 업무']) assert.deepEqual(requirementSpec(q, T).unread, [], q)
 })
 
+test('판독 실패 표시: 단서를 하나씩 근거 구절과 대조한다(혼합 문장)', async () => {
+  const { requirementSpec } = await import('./assistant-requirements.mjs')
+  const T = '2026-12-02'
+  const unread = q => requirementSpec(q, T).unread.map(c => `${c.kind}:${c.phrase}`)
+  // 기간 하나(12월 7일)를 읽어도 다른 시간 단서(내일)와 상태 단서(시작)는 따로 검사한다.
+  assert.deepEqual(unread('12월 7일 마감이나 내일 시작하는 업무'), ['period:내일', 'status:시작'])
+  // 상태 하나(대기)를 읽어도 ‘밀린’은 근거 밖이다.
+  assert.deepEqual(unread('우리 팀 대기 업무 중 밀린 거'), ['status:밀린'])
+  // ‘마감’: 기간을 읽었으면 날짜 기준으로 소비, 못 읽었으면 상태 단서, ‘마감 지난’은 기한 초과 근거로 덮인다.
+  assert.deepEqual(unread('우리 팀 이번 주 마감 업무 알려줘'), [])
+  assert.deepEqual(unread('우리 팀 내일 마감 업무 알려줘'), ['period:내일', 'status:마감'])
+  assert.deepEqual(unread('우리 팀 마감 지난 업무'), [])
+  assert.deepEqual(unread('이미 시작했지만 아직 끝나지 않은 우리 팀 업무'), [])
+})

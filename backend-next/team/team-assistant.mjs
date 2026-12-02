@@ -1301,6 +1301,9 @@ export function scopeFinalVerification(payload) {
   if (v?.status !== 'verified' || v.conditions) return payload
   return { ...payload, verification: { ...v, status: 'counted', note: v.note ?? '요청 조건은 원문과 대조하지 않았습니다. 수치만 독립 조회와 대조했습니다.' } }
 }
+// 보정 코드 → 고친 조회 조건(확인 질문 생략 판단에 쓴다).
+const repairFields = { REQUIREMENT_STATUS: ['status'], STATUS_CONTRADICTION: ['status'], REQUIREMENT_PERIOD: ['period'], REQUIREMENT_OVERDUE: ['overdue', 'status'],
+  POLARITY: ['company', 'keyword', 'status', 'overdue'], MISSING_EXCLUSION: ['company', 'exclude'], EXCLUSION_AS_KEYWORD: ['exclude', 'keyword'], SCOPE_AS_KEYWORD: ['exclude'], MISSING_SELF: ['person'] }
 function repairNotice(repairs, plan) {
   const applied = planView(plan).items.filter(item => !['intent', 'dateField'].includes(item.field)).map(item => `${item.label} ${item.text}`).join(' · ')
   return `요청 조건에 맞게 조회 조건을 보정했습니다: ${repairs.join(' ')}\n적용 조건: ${applied}`
@@ -2578,7 +2581,13 @@ async function assistantRoute(db, request, user) {
       // 검증기가 조건을 고친 답은 첫머리에 보정 내용과 적용 조건을 밝힌다(‘검산 완료’와 구분).
       if (agentInfo?.status === 'REPAIR' && agentInfo.conditions && ['repaired', 'counted'].includes(result.verification?.status) && typeof result.answer === 'string') result.answer = `${repairNotice(agentInfo.repairs, plan)}
 ${result.answer}`
-      if (agentInfo?.status === 'REPAIR' && decision === 'confirm') decision = 'execute'
+      // 보정 뒤 확인 생략(4c776dc부터 있던 규칙을 좁힘): 확인 대상(AI가 해석한 조건)이 모두 검증기가 보정한 조건일 때만 실행으로 바꾼다.
+      // 보정하지 않은 AI 해석 조건이 남아 있으면 확인 질문을 유지한다. 현재 확인 질문(confirm)은 보정이 없을 때만 만들어지므로 이 분기는 방어용이다.
+      if (agentInfo?.status === 'REPAIR' && decision === 'confirm') {
+        const repairedFields = new Set((agentInfo.codes ?? []).flatMap(code => repairFields[code] ?? []))
+        const aiFields = Object.entries(sources).filter(([, source]) => source === 'ai').map(([field]) => field)
+        if (aiFields.length && aiFields.every(field => repairedFields.has(field))) decision = 'execute'
+      }
       delete result.facts
       delete result.partFacts
       if (result.clarification && clarification && result.clarification.field === clarification.field) {

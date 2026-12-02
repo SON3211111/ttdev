@@ -235,12 +235,33 @@ export function requiredDates(text, today) {
 // 제외 절 안의 말도 센다(제외한 조건을 검증기가 따로 확인하지 않으므로).
 const timeCue = /내일|모레|글피|어제|그제|그저께|주말|월말|월초|연말|연초|분기|상반기|하반기|반기|올해|작년|내년|금년|요즘|최근|당분간|조만간|이번|다음|지난|저번|금주|차주|전주|금월|전월|익월|이달|오늘|금일|당일|주간|월간|연간|\d+\s*(?:일|월|주|년|개월|달|시간)|(?:한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(?:달|주|해)|하루|이틀|사흘|나흘|일주일|보름|\d{4}[-./]\d{1,2}|기간|날짜|며칠|언제/u
 const statusCue = /시작|끝|완료|대기|밀린|밀려|밀리|손\s*(?:댄|대|안|못|도)|진행|마감|처리|착수|남은|남아|안\s*된|못\s*한|지연|초과|늦|미뤄|미룬|보류|중단|멈춘|취소|마무리|마친|마쳤|해결|진척|상태|기한|연체|급한|급히/u
+// 단서마다 검사한다(2026-12-02 보완): 원문의 시간·상태 단서를 모두 찾고, 각각 검증기가 읽은 요구의 근거 구절(evidence) 안에 있는지 본다.
+// 하나라도 근거 밖이면 unread로 남긴다. ‘마감’은 기간을 읽었으면 그 기간의 날짜 기준으로 쓰인 것으로 보고(‘마감 지난·넘긴’은 기한 초과 단서),
+// 기간을 못 읽었으면 상태 단서로 센다.
+const overdueDeadline = /마감(?:일|기한)?s*(?:이|을)?s*(?:지난|넘긴|넘은|초과|지나)/u
+function evidenceSpans(source, spec) {
+  const phrases = [spec.window?.evidence, spec.overdue?.evidence, ...(spec.states?.evidence ?? []).flatMap(e => String(e.phrase).split('·'))]
+    .map(phrase => String(phrase ?? '').replace(/까지$/u, '').trim()).filter(Boolean)
+  const spans = []
+  for (const phrase of phrases) for (let at = source.indexOf(phrase); at >= 0; at = source.indexOf(phrase, at + 1)) spans.push([at, at + phrase.length])
+  return spans
+}
 export function unreadCues(text, spec) {
   const source = String(text ?? '')
+  const spans = evidenceSpans(source, spec)
+  const covered = (index, length) => spans.some(([a, b]) => index >= a && index + length <= b)
   const unread = []
-  const time = source.match(timeCue)
-  if (time && !spec.window) unread.push({ kind: 'period', phrase: time[0] })
-  const state = source.match(statusCue)
-  if (state && !spec.states && !spec.overdue) unread.push({ kind: 'status', phrase: state[0] })
+  for (const m of source.matchAll(new RegExp(timeCue.source, 'gu'))) {
+    if (!covered(m.index, m[0].length)) unread.push({ kind: 'period', phrase: m[0] })
+  }
+  for (const m of source.matchAll(new RegExp(statusCue.source, 'gu'))) {
+    if (covered(m.index, m[0].length)) continue
+    if (m[0] === '마감') {
+      const deadline = source.slice(m.index).match(overdueDeadline)
+      // 기한 초과 뜻의 ‘마감 지난’은 기한 초과 근거로 덮여야 한다. 날짜 기준의 ‘마감’은 기간을 읽었으면 소비된 것이다.
+      if (deadline?.index === 0 ? false : spec.window) continue
+    }
+    unread.push({ kind: 'status', phrase: m[0] })
+  }
   return unread
 }
