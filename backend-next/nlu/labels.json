@@ -14,7 +14,8 @@
     "group_by": { "type": "multiclass", "values": ["none", "team", "person", "company", "status"] },
     "dialogue": { "type": "multiclass", "values": ["new", "followup", "correction", "pagination"],
       "note": "문맥 없이 텍스트만 보고 판정. 이전 상태가 없으면 서버가 new로 처리한다. 확인 질문의 답 여부는 서버 규칙과 LLM 판정이 맡는다." },
-    "has_target": { "type": "binary", "note": "업체·업무 제목·주제 같은 검색 대상이 명시되어 있는가." }
+    "has_target": { "type": "binary", "note": "업체·업무 제목·주제 같은 검색 대상이 명시되어 있는가." },
+    "personal": { "type": "binary", "note": "본인이 직접 적은 개인 기록(개인 업무)을 묻는가. 배정받은 내 업무는 0(scope=self)." }
   },
   "spans": {
     "labels": ["company", "keyword", "team", "person"],

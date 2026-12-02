@@ -1,0 +1,225 @@
+{
+ "summary": {
+  "set": "sets/new.json",
+  "executed": 1,
+  "total": 110,
+  "pass": "100.0%",
+  "byDimension": {
+   "intent": "1/1",
+   "clarify": "-",
+   "fact": "-",
+   "retrieval": "2/2",
+   "hallucination": "-",
+   "permission": "-",
+   "api": "-"
+  },
+  "byCategory": {
+   "customer": "100.0%"
+  },
+  "latencyMs": {
+   "p50": 1422,
+   "p90": 1422,
+   "max": 1422
+  }
+ },
+ "results": [
+  {
+   "id": "n016",
+   "category": "customer",
+   "tags": [
+    "생략"
+   ],
+   "viewer": "ceo",
+   "question": "기아 납품 일정 언제로 잡혀있지",
+   "turns": [],
+   "history": [],
+   "response": {
+    "status": 200,
+    "ms": 1422,
+    "mode": "structured",
+    "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+    "decision": "confirm",
+    "intentHeader": "work_plan",
+    "workSummary": {
+     "total": 4,
+     "byStatus": {
+      "done": 3,
+      "progress": 0,
+      "waiting": 1
+     },
+     "countOnly": false
+    },
+    "allRoutes": [
+     "work/206?team=3",
+     "work/210?team=3",
+     "work/246?team=3",
+     "work/250?team=3"
+    ],
+    "paging": {
+     "pages": 1,
+     "complete": true,
+     "error": null,
+     "capped": false
+    },
+    "context": {
+     "name": null,
+     "team": null,
+     "keyword": "기아 납품 일정",
+     "exclude": null,
+     "period": null,
+     "status": "all",
+     "dateField": "overlap"
+    },
+    "interpretation": {
+     "traceId": "75dc6cd8-05ac-410a-b7a6-163b66959c01",
+     "modelVersion": "nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "decision": "confirm",
+     "items": [
+      {
+       "field": "domain",
+       "label": "대상",
+       "value": "work",
+       "text": "업무",
+       "p": 0.9103280670013049,
+       "alternatives": [
+        {
+         "value": "document",
+         "text": "기록 검색"
+        }
+       ]
+      },
+      {
+       "field": "intent",
+       "label": "요청",
+       "value": "summary",
+       "text": "현황 요약",
+       "p": 0.5196735547513608,
+       "alternatives": [
+        {
+         "value": "summary",
+         "text": "현황 요약"
+        },
+        {
+         "value": "history",
+         "text": "변경 이력"
+        }
+       ]
+      },
+      {
+       "field": "scope",
+       "label": "범위",
+       "value": "none",
+       "text": "열람 가능한 전체",
+       "p": 0.9999210591626985,
+       "alternatives": [
+        {
+         "value": "my_team",
+         "text": "우리 팀"
+        },
+        {
+         "value": "company",
+         "text": "회사 전체"
+        },
+        {
+         "value": "self",
+         "text": "내 업무"
+        }
+       ]
+      },
+      {
+       "field": "status",
+       "label": "상태",
+       "value": "none",
+       "text": "전체(완료 포함) · 기본값",
+       "p": 0.9454662546355097,
+       "alternatives": [
+        {
+         "value": "open",
+         "text": "미완료"
+        },
+        {
+         "value": "done",
+         "text": "완료"
+        }
+       ]
+      },
+      {
+       "field": "keyword",
+       "label": "검색 대상",
+       "value": "기아 납품 일정",
+       "text": "기아 납품 일정",
+       "alternatives": [
+        {
+         "value": null,
+         "text": "검색 대상 없이"
+        }
+       ]
+      }
+     ],
+     "unexplained": [],
+     "notes": [
+      "‘예정’의 상태 기준은 정책 미확정이라 모든 상태로 표시했습니다"
+     ]
+    },
+    "outcome": "answered",
+    "score": null,
+    "kind": "assignment",
+    "answer": "다음과 같이 이해하고 조회했습니다. 다르면 아래 해석에서 바꿔 주세요.\n‘기아 납품 일정’ 관련 모든 상태 업무 4건을 찾았습니다.\n· 가장 이른 마감: [테스트] 기아 납품 일정 확인 (2026-11-25, 5일 지남)",
+    "clarification": null,
+    "criteria": [
+     "‘기아 납품 일정’ 포함",
+     "모든 상태"
+    ],
+    "unavailable": false,
+    "sources": [
+     {
+      "route": "work/206?team=3",
+      "title": "[테스트] 기아 납품 일정 확인",
+      "context": "기술영업팀(서울지사)",
+      "date": "2026-10-24",
+      "excerpt": "기아 · 담당자 이민준 (기술영업팀(서울지사)) · 기간 2026-10-23 ~ 2026-10-24 · 완료 · 기술영업팀(서울지사) 담당자가 기아의 납품 일정 확인 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-24까지 반영합니다."
+     },
+     {
+      "route": "work/210?team=3",
+      "title": "[테스트] 기아 납품 일정 확인",
+      "context": "기술영업팀(서울지사)",
+      "date": "2026-10-28",
+      "excerpt": "기아 · 담당자 이민준 (기술영업팀(서울지사)) · 기간 2026-10-27 ~ 2026-10-28 · 완료 · 기술영업팀(서울지사) 담당자가 기아의 납품 일정 확인 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-10-28까지 반영합니다."
+     },
+     {
+      "route": "work/246?team=3",
+      "title": "[테스트] 기아 납품 일정 확인",
+      "context": "기술영업팀(서울지사)",
+      "date": "2026-11-21",
+      "excerpt": "기아 · 담당자 이민준 (기술영업팀(서울지사)) · 기간 2026-11-20 ~ 2026-11-21 · 완료 · 기술영업팀(서울지사) 담당자가 기아의 납품 일정 확인 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-21까지 반영합니다."
+     },
+     {
+      "route": "work/250?team=3",
+      "title": "[테스트] 기아 납품 일정 확인",
+      "context": "기술영업팀(서울지사)",
+      "date": "2026-11-25",
+      "excerpt": "기아 · 담당자 이민준 (기술영업팀(서울지사)) · 기간 2026-11-24 ~ 2026-11-25 · 대기 · 기술영업팀(서울지사) 담당자가 기아의 납품 일정 확인 결과를 확인합니다. 변경 사항은 다음 회의에서 공유하고 마감일 2026-11-25까지 반영합니다."
+     }
+    ]
+   },
+   "pass": true,
+   "checks": [
+    {
+     "dimension": "intent",
+     "ok": true,
+     "detail": "structured:assignment:answered"
+    },
+    {
+     "dimension": "retrieval",
+     "ok": true,
+     "detail": "sources 4 < 1"
+    },
+    {
+     "dimension": "retrieval",
+     "ok": true,
+     "detail": "ok"
+    }
+   ]
+  }
+ ]
+}

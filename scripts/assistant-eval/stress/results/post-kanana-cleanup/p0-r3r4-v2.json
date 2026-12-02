@@ -1,0 +1,54 @@
+{
+ "summary": {
+  "set": "sets/p0-r3r4.json",
+  "today": "2026-11-30",
+  "executed": 5,
+  "v1Pass": 5,
+  "v2Pass": 5,
+  "v2Fail": 0,
+  "v2Review": 0,
+  "changed": []
+ },
+ "cases": [
+  {
+   "id": "c1-add-done",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "c2-followup-prefix",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "c3-set-waiting",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "c4-followup-exclude",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  },
+  {
+   "id": "c5-followup-period",
+   "v1": "pass",
+   "v2": "pass",
+   "overlay": null,
+   "failed": [],
+   "unverified": []
+  }
+ ]
+}

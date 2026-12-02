@@ -82,6 +82,7 @@
 | 도메인 후보 선택 | 해당 문항 0건 | - | 끔(측정 불가) |
 | 확인 질문 답 판정(12건) | 7/12 | p50 1.0초 | 끔(우연 수준) |
 
+2026-12-01 재측정·활성화(개발 전용): judge 12/14(고정 시스템 문장 p50 0.9초), 적합성 통째 판단 5/10(미사용), 자유 문장화 3/3 사실 오류(미사용), compose는 서버 문장 순서 선택만. 개발 기본값 `judge,exclude,select,compose`, 질문당 최대 2회. 자세한 사용 조건은 `team/assistant-agent.mjs`·`team-assistant.mjs`의 semantic·composeLead.
 켜기: `NLU_LLM_ROLES=select` 등. 더 좋은 모델은 `NLU_LLM_MODEL`로 바꾸고 `node nlu/eval/llm-roles.mjs`로 다시 측정한다. Ollama 메모리: 1.5B+BGE-M3 동시 적재 2.9GB/4GB.
 
 ## 6. 기능 플래그·롤백

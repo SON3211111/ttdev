@@ -6,7 +6,7 @@ import * as B from './banks.mjs'
 
 const seedArg = process.argv.indexOf('--seed')
 const SEED = seedArg > 0 ? Number(process.argv[seedArg + 1]) : 20261127
-const SIZES = { train: 2400, val: 450, test: 450 }
+const SIZES = { train: 3000, val: 450, test: 450 }
 const out = new URL('./', import.meta.url)
 
 function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
@@ -95,7 +95,7 @@ function noisy(pieces, tags) {
   })
 }
 
-const base = () => ({ domain: 'work', intent: 'list', status: 'none', overdue: 0, scope: 'none', date_field: 'none', group_by: 'none', dialogue: 'new', has_target: 0 })
+const base = () => ({ domain: 'work', intent: 'list', status: 'none', overdue: 0, scope: 'none', date_field: 'none', group_by: 'none', dialogue: 'new', has_target: 0, personal: 0 })
 
 // ── 상태 의미 조합: 상태 단어 × 연산자(제외·합집합·둘 다 아님·만) ──
 const STATES = ['done', 'progress', 'waiting']
@@ -138,6 +138,12 @@ function workExample(ctx, forced = {}) {
   if (['self', 'my_team', 'company'].includes(subject)) y.scope = subject
   const target = needsTarget ? weighted([['company', 55], ['keyword', 25], ['both', 20]]) : weighted([['none', 62], ['company', 22], ['keyword', 11], ['both', 5]])
   y.has_target = target === 'none' ? 0 : 1
+  // v3: 업체 제외(상태 유지) — 제외된 업체는 검색 대상이 아니다.
+  const excludeEntity = target === 'company' && ['list', 'count', 'priority'].includes(y.intent) && !forced.status && chance(0.5)
+  if (excludeEntity) { y.has_target = 0; tags.add('entity-exclusion'); if (y.status === 'none' && !y.overdue && chance(0.65)) y.status = ctx.pick(['progress', 'waiting', 'done', 'open']) }
+  // v3: 개인 기록(본인이 직접 적은 업무)과 배정 업무의 대조
+  const personal = subject === 'self' && !forced.subject && ['list', 'count'].includes(y.intent) && chance(0.45)
+  if (personal) { y.personal = 1; tags.add('personal-record') }
   // 기간·날짜 기준
   const hasPeriod = y.intent !== 'compare' && chance(0.6)
   const periodText = hasPeriod ? ctx.pick(B.periods) : null
@@ -148,9 +154,12 @@ function workExample(ctx, forced = {}) {
   const noun = ctx.pick(B.nouns)
   let phrase = [{ t: noun }]
   if (y.date_field !== 'none') phrase = fill(ctx.pick(y.date_field === 'due' ? B.due : B.start), { P: periodText, N: phrase })
-  if (y.overdue) { phrase = fill(ctx.pick(B.overdue), { N: phrase }); tags.add('overdue') }
-  else if (y.status !== 'none') {
-    const composed = y.status !== 'all' && chance(0.5) ? composeStatus(ctx, y.status, phrase, tags) : null
+  if (y.overdue) {
+    // v3: 암시적 기한 초과 표현("끝났어야 하는데 아직 못 끝낸")을 일부 섞는다.
+    const implied = chance(0.45) ? (chance(0.6) ? [ctx.pick(B.overdueWhen), ctx.pick(B.overdueShould), ctx.pick(B.overdueLink), ctx.pick(B.overdueStill), ctx.pick(B.overdueLeft)].join(' ') : ctx.pick(B.overdueOther)) : null
+    phrase = fill(implied ?? ctx.pick(B.overdue), { N: phrase }); tags.add('overdue'); if (implied) tags.add('implied-overdue')
+  } else if (y.status !== 'none') {
+    const composed = y.status !== 'all' && !excludeEntity && chance(0.5) ? composeStatus(ctx, y.status, phrase, tags) : null
     if (composed) phrase = composed
     else {
       const tpl = ctx.pick(B.status[y.status])
@@ -160,15 +169,25 @@ function workExample(ctx, forced = {}) {
       if (y.status.includes('+') || /이거나|이랑/u.test(tpl)) tags.add('status-set')
     }
   }
+  if (personal) {
+    const tpl = ctx.pick(B.personalForm)
+    if (!tpl.includes('{N}')) { y.status = 'none'; y.overdue = 0 }
+    phrase = fill(tpl, { N: phrase })
+  }
   const pieces = [{ t: ctx.pick(B.prefixes) }]
   const periodPiece = periodText && y.date_field === 'none' ? { t: periodText } : null
   const periodFirst = chance(0.4)
   if (periodPiece && periodFirst) pieces.push(periodPiece)
   if (subject === 'team') { const team = ctx.pick(B.teams); pieces.push({ t: team, label: 'team' }, { t: ctx.pick(B.teamTail), glue: true }) }
   else if (subject === 'person') { const name = ctx.pick(B.persons); pieces.push({ t: name, label: 'person' }, { t: ctx.pick(B.personTail), glue: true }) }
-  else if (subject !== 'none') pieces.push({ t: ctx.pick(B.scopes[subject]) })
+  else if (subject === 'self' && !personal && chance(0.12)) pieces.push({ t: ctx.pick(B.assignedSelf) })
+  else if (subject !== 'none' && !personal) pieces.push({ t: ctx.pick(B.scopes[subject]) })
   if (periodPiece && !periodFirst) pieces.push(periodPiece)
-  if (target === 'company' || target === 'both') {
+  // 제외 업체를 앞에 두는 형태("{C} 빼고 진행 중인 일")
+  const excludeFront = excludeEntity && chance(0.4)
+  const excluded = excludeEntity ? fill(ctx.pick(excludeFront ? B.entityExcludeFront : B.entityExclude), { C: companyName(ctx) }) : null
+  if (excludeFront) pieces.push(...excluded.map((p, i) => i === 0 ? { ...p, glue: false } : p))
+  if (!excludeEntity && (target === 'company' || target === 'both')) {
     const form = ctx.pick(B.companyForm)
     const [pre, post] = form.split('{C}')
     pieces.push({ t: pre }, { t: companyName(ctx), label: 'company' }, { t: post, glue: true })
@@ -218,7 +237,7 @@ function workExample(ctx, forced = {}) {
     }
     tags.add('compare')
   } else if (y.intent === 'priority') {
-    pieces.push(...phrase, { t: chance(0.5) ? '중에' : '' }, { t: ctx.pick([...B.intents.priority, ...B.intents2.priority]) })
+    pieces.push(...phrase, ...(excluded && !excludeFront ? excluded.map(p => ({ ...p, glue: true })) : [{ t: chance(0.5) ? '중에' : '' }]), { t: ctx.pick([...B.intents.priority, ...B.intents2.priority]) })
   } else if (y.intent === 'summary' && y.status === 'none' && !y.overdue && chance(0.45)) {
     // '진행 상황'·'현황'은 상태 조건이 아니다(최소 대조)
     tags.add('hard-negative')
@@ -228,7 +247,7 @@ function workExample(ctx, forced = {}) {
     // "몇 개 남았어"처럼 남은 건수를 묻는 표현은 미완료를 뜻한다.
     if (/남았|남은/u.test(intentText) && y.status === 'none' && !y.overdue) y.status = 'open'
     else if (/남았|남은/u.test(intentText)) intentText = ctx.pick(B.intents[y.intent])
-    pieces.push(...phrase, { t: intentText })
+    pieces.push(...phrase, ...(excluded && !excludeFront ? excluded.map((p, i) => i === 0 ? { ...p, glue: true } : p) : []), { t: intentText })
   }
   if (y.scope !== 'none' && y.has_target) tags.add('multi-condition')
   return finish(ctx, y, noisy(pieces, tags), tags)

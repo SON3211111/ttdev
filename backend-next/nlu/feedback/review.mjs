@@ -30,7 +30,7 @@ function planFrame(plan) {
   const status = typeof f.status === 'object' && f.status ? statusKeyOf(f.status.include) ?? 'none' : f.status === 'overdue' ? 'open' : f.status ?? 'none'
   return { domain: plan.domain, intent: plan.intent, status, overdue: f.overdue || f.status === 'overdue' ? 1 : 0,
     scope: plan.scope === 'company' ? 'company' : plan.scope === 'team' && f.team === '우리팀' ? 'my_team' : 'none',
-    date_field: ['due', 'start'].includes(f.period?.field) ? f.period.field : 'none', group_by: 'none', has_target: f.keyword || f.companies?.length ? 1 : 0 }
+    date_field: ['due', 'start'].includes(f.period?.field) ? f.period.field : 'none', group_by: 'none', has_target: f.keyword || f.companies?.length ? 1 : 0, personal: f.personal === 'only' ? 1 : 0 }
 }
 const [cmd, traceId, ...rest] = process.argv.slice(2)
 
@@ -44,7 +44,7 @@ if (cmd === 'list' || !cmd) {
   if (decided.has(traceId)) throw new Error('already decided')
   if (cmd === 'approve') {
     const fix = Object.fromEntries(rest.filter(a => a.includes('=')).map(a => a.split('=')).map(([k, v]) => [k, /^\d$/u.test(v) ? Number(v) : v]))
-    const frame = { status: 'none', overdue: 0, scope: 'none', date_field: 'none', group_by: 'none', dialogue: 'new', has_target: 0, ...f.frame, ...fix }
+    const frame = { status: 'none', overdue: 0, scope: 'none', date_field: 'none', group_by: 'none', dialogue: 'new', has_target: 0, personal: 0, ...f.frame, ...fix }
     for (const [head, def] of Object.entries(labels)) {
       const v = frame[head]
       if (v == null && !(frame.dialogue !== 'new' && ['domain', 'intent'].includes(head))) throw new Error(`missing ${head}`)

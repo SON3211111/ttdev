@@ -1,0 +1,24 @@
+FROM ./kanana-2-3b-instruct-Q4_K_M.gguf
+TEMPLATE """{{- range $i, $_ := .Messages }}
+{{- if eq .Role "system" }}<|im_start|>system
+{{ .Content }}<|im_end|>
+{{ else if eq .Role "user" }}<|im_start|>user
+{{ .Content }}<|im_end|>
+{{ else if eq .Role "assistant" }}<|im_start|>assistant
+<think>
+
+</think>
+
+{{ .Content }}<|im_end|>
+{{ end }}
+{{- end }}<|im_start|>assistant
+<think>
+
+</think>
+
+"""
+PARAMETER stop <|im_end|>
+PARAMETER stop <|end_of_text|>
+PARAMETER temperature 0
+PARAMETER num_ctx 4096
+LICENSE """Kanana is licensed in accordance with the Kanana Open License Agreement. Copyright © KAKAO Corp. All Rights Reserved. Converted to GGUF Q4_K_M locally from kakaocorp/kanana-2-3b-instruct@6a5d7889 (modified: quantized)."""

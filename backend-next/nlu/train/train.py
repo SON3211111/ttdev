@@ -22,7 +22,7 @@ from sklearn.svm import LinearSVC
 from features import analyze, crf_features, bio
 
 SEED = 20261127
-HEADS = ["domain", "intent", "status", "overdue", "scope", "date_field", "group_by", "dialogue", "has_target"]
+HEADS = ["domain", "intent", "status", "overdue", "scope", "date_field", "group_by", "dialogue", "has_target", "personal"]
 KINDS = {"A": "w", "B": "cs", "C": "wcs", "D": "wcs"}
 
 

@@ -1,0 +1,307 @@
+[
+ {
+  "q": "우리 팀에서 여태 마무리하지 못하고 남아 있는 일들이 뭐야?",
+  "ok": false,
+  "decision": "confirm",
+  "got": {
+   "status": "open",
+   "overdue": true,
+   "intent": "list",
+   "personal": null,
+   "exclude": null
+  },
+  "want": {
+   "status": "open",
+   "overdue": false
+  }
+ },
+ {
+  "q": "우리 팀에서 벌써 끝났어야 하는데 아직 처리하지 못한 일들이 몇 개야?",
+  "ok": true,
+  "decision": "confirm",
+  "got": {
+   "status": "open",
+   "overdue": true,
+   "intent": "count",
+   "personal": null,
+   "exclude": null
+  },
+  "want": {
+   "status": "open",
+   "overdue": true,
+   "intent": "count"
+  }
+ },
+ {
+  "q": "우리 팀에서 더 이상 손볼 필요 없이 처리가 끝난 일은 얼마나 돼?",
+  "ok": true,
+  "decision": "execute",
+  "got": {
+   "status": "done",
+   "overdue": false,
+   "intent": "count",
+   "personal": null,
+   "exclude": null
+  },
+  "want": {
+   "status": "done",
+   "intent": "count"
+  }
+ },
+ {
+  "q": "회사에서 배정해 준 일 말고 내가 따로 적어 놓은 할 일들 보여줘.",
+  "ok": false,
+  "decision": "clarify",
+  "got": "어떤 상태의 업무를 찾으시나요? 완료 업무, 전체(완료 포함) 업무, 미완료 업무 중에서 골라 주세요.",
+  "want": {
+   "personal": "only"
+  }
+ },
+ {
+  "q": "우리 팀에서 지금 처리 중인 일들 중 KT 쪽은 빼고 나머지가 몇 건인지 알려줘.",
+  "ok": false,
+  "decision": "clarify",
+  "got": "어떤 상태의 업무를 찾으시나요? 미완료 업무, 완료·진행 중 업무, 진행 중 업무 중에서 골라 주세요.",
+  "want": {
+   "status": "progress",
+   "exclude": "KT",
+   "intent": "count"
+  }
+ },
+ {
+  "q": "우리 팀 진행 중인 업무 중 KT 제외하고 몇 건이야?",
+  "ok": true,
+  "decision": "confirm",
+  "got": {
+   "status": "progress",
+   "overdue": false,
+   "intent": "count",
+   "personal": null,
+   "exclude": "KT"
+  },
+  "want": {
+   "status": "progress",
+   "exclude": "KT",
+   "intent": "count"
+  }
+ },
+ {
+  "q": "우리 팀에서 아직 손도 안 댄 일들이 얼마나 돼?",
+  "ok": true,
+  "decision": "execute",
+  "got": {
+   "status": "waiting",
+   "overdue": false,
+   "intent": "count",
+   "personal": null,
+   "exclude": null
+  },
+  "want": {
+   "status": "waiting",
+   "intent": "count"
+  }
+ },
+ {
+  "q": "우리 팀 업무 몇 건이야?",
+  "ok": true,
+  "decision": "execute",
+  "got": {
+   "status": "all",
+   "overdue": false,
+   "intent": "count",
+   "personal": null,
+   "exclude": null
+  },
+  "want": {
+   "status": "all",
+   "intent": "count"
+  }
+ },
+ {
+  "q": "우리 팀 일 중에 아직 덜 된 거 뭐뭐야",
+  "ok": true,
+  "decision": "confirm",
+  "got": {
+   "status": "open",
+   "overdue": false,
+   "intent": "list",
+   "personal": null,
+   "exclude": null
+  },
+  "want": {
+   "status": "open"
+  }
+ },
+ {
+  "q": "우리 팀에 지금쯤이면 다 됐어야 할 텐데 남아 있는 거 몇 개나 돼?",
+  "ok": true,
+  "decision": "confirm",
+  "got": {
+   "status": "open",
+   "overdue": true,
+   "intent": "count",
+   "personal": null,
+   "exclude": null
+  },
+  "want": {
+   "status": "open",
+   "overdue": true,
+   "intent": "count"
+  }
+ },
+ {
+  "q": "우리 팀 납기 놓치고 아직 못 끝낸 일 얼마나 있어",
+  "ok": true,
+  "decision": "execute",
+  "got": {
+   "status": "open",
+   "overdue": true,
+   "intent": "count",
+   "personal": null,
+   "exclude": null
+  },
+  "want": {
+   "status": "open",
+   "overdue": true,
+   "intent": "count"
+  }
+ },
+ {
+  "q": "우리 팀에서 이미 마무리까지 다 된 일 몇 건?",
+  "ok": true,
+  "decision": "execute",
+  "got": {
+   "status": "done",
+   "overdue": false,
+   "intent": "count",
+   "personal": null,
+   "exclude": null
+  },
+  "want": {
+   "status": "done",
+   "intent": "count"
+  }
+ },
+ {
+  "q": "내가 개인적으로 따로 메모해 둔 일들 좀 보자",
+  "ok": true,
+  "decision": "execute",
+  "got": {
+   "status": "all",
+   "overdue": false,
+   "intent": "list",
+   "personal": "only",
+   "exclude": null
+  },
+  "want": {
+   "personal": "only"
+  }
+ },
+ {
+  "q": "배정받은 업무 말고 제가 직접 적은 할 일 목록",
+  "ok": false,
+  "decision": "clarify",
+  "got": "열람 가능한 제목에서 검색 대상을 확인하지 못했습니다. 업무 제목이나 검색 주제를 확인해 주세요.",
+  "want": {
+   "personal": "only"
+  }
+ },
+ {
+  "q": "우리 팀 지금 하고 있는 일 중에서 현대자동차 건은 빼고 몇 개야",
+  "ok": true,
+  "decision": "confirm",
+  "got": {
+   "status": "progress",
+   "overdue": false,
+   "intent": "count",
+   "personal": null,
+   "exclude": "현대자동차"
+  },
+  "want": {
+   "status": "progress",
+   "exclude": "현대자동차",
+   "intent": "count"
+  }
+ },
+ {
+  "q": "우리 팀 대기 중인 업무에서 삼성전자 쪽 제외하면 몇 건이지",
+  "ok": true,
+  "decision": "confirm",
+  "got": {
+   "status": "waiting",
+   "overdue": false,
+   "intent": "count",
+   "personal": null,
+   "exclude": "삼성전자"
+  },
+  "want": {
+   "status": "waiting",
+   "exclude": "삼성전자",
+   "intent": "count"
+  }
+ },
+ {
+  "q": "우리 팀 완료된 일 가운데 LG화학 관련은 빼고 보여줘",
+  "ok": true,
+  "decision": "confirm",
+  "got": {
+   "status": "done",
+   "overdue": false,
+   "intent": "list",
+   "personal": null,
+   "exclude": "LG화학"
+  },
+  "want": {
+   "status": "done",
+   "exclude": "LG화학"
+  }
+ },
+ {
+  "q": "우리 팀 전체 업무가 몇 개인지만 알려줘",
+  "ok": true,
+  "decision": "confirm",
+  "got": {
+   "status": "all",
+   "overdue": false,
+   "intent": "count",
+   "personal": null,
+   "exclude": null
+  },
+  "want": {
+   "status": "all",
+   "intent": "count"
+  }
+ },
+ {
+  "q": "우리 팀 아직 시작도 못 한 일 몇 개",
+  "ok": false,
+  "decision": "execute",
+  "got": {
+   "status": "open",
+   "overdue": false,
+   "intent": "count",
+   "personal": null,
+   "exclude": null
+  },
+  "want": {
+   "status": "waiting",
+   "intent": "count"
+  }
+ },
+ {
+  "q": "우리 팀 진행 중인 거 몇 건",
+  "ok": true,
+  "decision": "confirm",
+  "got": {
+   "status": "progress",
+   "overdue": false,
+   "intent": "count",
+   "personal": null,
+   "exclude": null
+  },
+  "want": {
+   "status": "progress",
+   "intent": "count"
+  }
+ }
+]
