@@ -165,6 +165,15 @@ export function removalOps(question) {
   return removableFields.filter(([, re]) => re.test(m[1])).map(([field]) => field)
 }
 
+// 직전 결과 전체 참조("방금 찾은 업무 원문 전부", "아까 조회한 거 다 보여줘", "그 업무들 전부"): 새 조건 없이 직전 조회 집합을 가리킨다.
+// 문장 전체가 이 형태일 때만 참이다. 조건이 섞이면("방금 찾은 업무 중 KT만") 기존 후속 병합이 맡는다.
+const priorMarker = String.raw`(?:방금|아까|앞에서|앞서|위에서|위에|이전에|직전에|좀\s*전에)\s*(?:내가\s*)?(?:찾은|찾아\s*준|조회한|조회된|본|나온|보여\s*준|알려\s*준|검색한|물어본)`
+const resultNoun = String.raw`(?:업무|일|것|거|결과|목록|건)(?:들)?`
+const wholeWord = String.raw`(?:전부|전체|다|모두|빠짐없이|싹\s*다)`
+const openVerb = String.raw`(?:(?:다시\s*)?(?:보여|열어|알려|띄워|확인|나열|정리)\S*(?:\s*(?:줘|주세요|줄래|주실래요|줘요))?)`
+const priorResult = new RegExp(String.raw`^(?:${priorMarker}\s*${resultNoun}|(?:그|해당)\s*(?:업무|결과|목록|건)들?(?=\s*(?:의\s*)?(?:원문|목록|내용|링크|상세)?\s*(?:을|를|은|는|도)?\s*${wholeWord})|그것들|그거들)(?:의)?\s*(?:원문|목록|내용|링크|상세(?:\s*내용)?)?(?:을|를|은|는|도)?\s*${wholeWord}?(?:\s*${openVerb})?[?!.\s]*$`, 'u')
+export const previousResultReference = question => priorResult.test(stripCorrection(String(question ?? '').normalize('NFKC').trim()))
+
 // 이전 검증 조건(context) 위에 현재 발화가 명시한 조건만 바꾼다. 말하지 않은 조건은 유지한다.
 export function mergeFollowup(previous, frame, conditions, viewerName, removals = []) {
   const f = { ...defaultScope, ...previous }

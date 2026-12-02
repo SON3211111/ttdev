@@ -21,7 +21,7 @@ import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
 import { applyPlanEdits, periodKeys, planFields, planView, validatePlanEdits } from './assistant-plan-edit.mjs'
 import { assignCandidates, briefing, delayRisk, generatedReport, meetingDigest, monthRange, plannerSkill, reviewWorkRecords, weekRange, weekSchedule, workload, workPlan } from './assistant-planner.mjs'
 import { analyzeText } from '../nlu/runtime/analyze.mjs'
-import { clarificationTurn, contentWord, describeStatus, stateLock, effectiveStatus, interpretation, mergeFollowup, nluEngine, overrideText, relatedTarget, removalOps, renumberTeam, resolveWorkScope, searchTarget, statusKeyOf, stripCorrection, thresholds, unexplainedWords, validateOverride, workFiltersFromFrame, workTitleModifier } from './assistant-frame.mjs'
+import { clarificationTurn, contentWord, describeStatus, stateLock, effectiveStatus, interpretation, mergeFollowup, nluEngine, previousResultReference, overrideText, relatedTarget, removalOps, renumberTeam, resolveWorkScope, searchTarget, statusKeyOf, stripCorrection, thresholds, unexplainedWords, validateOverride, workFiltersFromFrame, workTitleModifier } from './assistant-frame.mjs'
 import { composeOrder, extractExclusions, isClarificationAnswer, judgeableTools, judgeTool, llmRoles, selectCandidate, warmLlm } from './assistant-llm-roles.mjs'
 import { accessDecision, mentionsPersonalRecord, personalWorkOwner } from './assistant-access.mjs'
 import { logTrace, mask, newTraceId, recordFeedback, traceChain } from './assistant-nlu-log.mjs'
@@ -1069,6 +1069,50 @@ async function executeWorkPlan(db, user, rawPlan, question, today) {
   const filters = filtersFromWorkPlan(plan)
   const result = await assignedWork(db, user, filters, { urgent: plan.intent === 'priority', question, today, countOnly: plan.intent === 'count', companyOnly: false, freeText: Boolean(filters.keyword) })
   return { plan, result, filters }
+}
+
+// 직전 결과 집합 복원(F05). 직전 조건(context, 서버가 다시 검증)으로 같은 Plan을 실행하고 현재 권한으로 다시 읽는다.
+// 집합 동일성: 브라우저가 가진 직전 결과 링크(표시용 상위 경로)가 복원한 집합에 모두 있는지 본다. 빠지면 변경·권한 변화를 알리고 검산 완료로 표시하지 않는다.
+// 직전 조건이 없으면 더 넓은 조회로 대신하지 않고 되묻는다.
+async function previousResultAnswer(db, user, input, question, cursor, today) {
+  const timing = diagnostics()
+  const finish = (response, decision) => {
+    response.headers.set('X-Assistant-Engine', 'previous-result')
+    response.headers.set('X-Assistant-Decision', decision)
+    response.headers.set('X-Assistant-LLM', 'none')
+    return timing.finish(response, decision === 'clarify' ? 'context' : 'structured', decision === 'clarify' ? 'clarify' : 'answered')
+  }
+  const context = validateWorkContext(input.context)
+  if (!context) {
+    if (cursor) return staleWorkPage()
+    return finish(Response.json(clarificationReply(question, 'subject', '직전에 조회한 업무 결과를 확인할 수 없어요. 어떤 조건의 업무를 볼까요?')), 'clarify')
+  }
+  let ran
+  try {
+    const plan = validateQueryPlan({ ...workPlanFromFilters(context, { question, today }), intent: 'list', sort: null })
+    ran = await timing.measure('sql', () => executeWorkPlan(db, user, plan, question, today))
+  } catch (error) {
+    if (!(error instanceof QueryPlanError)) throw error
+    return finish(Response.json(clarificationReply(question, 'subject', '직전 조회 조건을 다시 확인하지 못했습니다. 어떤 조건의 업무를 볼까요?')), 'clarify')
+  }
+  const { plan, result } = ran
+  if (ran.denied) return finish(Response.json(result), 'execute')
+  const routes = referencesOf(input.references).filter(route => route.startsWith('work/') || route.startsWith('personal-work/'))
+  const restored = new Set(result.sources.map(source => source.route))
+  const missing = routes.filter(route => !restored.has(route))
+  let verification = await timing.measure('verify', () => verifyOutcome(db, user, { tool: 'work', plan, result, today }))
+  if (verification.status === 'mismatch') return finish(Response.json({ ...unconfirmedResult(), agent: { status: 'ERROR', repairs: [] } }), 'execute')
+  verification = { ...verification, status: missing.length ? 'partial' : verification.status,
+    checks: [...verification.checks, ...(routes.length ? [{ label: `직전 결과 링크 ${routes.length}건 포함`, ok: !missing.length }] : [])] }
+  const label = await teamLabel(db, user, plan.filters.team)
+  const lead = workLead(plan, { total: result.sources.length, byStatus: sourceStatusCounts(result.sources) }, label)
+  const answer = [
+    `직전에 조회한 조건 그대로 다시 열었습니다. ${lead ?? `${result.sources.length}건입니다.`}`,
+    !result.sources.length && '직전 결과도 0건이라 보여 드릴 원문이 없습니다.',
+    missing.length && `직전에 보이던 업무 ${missing.length}건이 지금은 조회되지 않습니다(수정·삭제 또는 열람 권한 변경). 현재 열람 가능한 원문만 보여 드립니다.`,
+  ].filter(Boolean).join('\n')
+  return finish(workPage({ ...result, answer, plan, conditions: planView(plan), verification, context: result.context ?? context,
+    agent: { status: 'EXECUTE', repairs: [], reference: 'previous-result' } }, cursor, false), 'execute')
 }
 
 async function analyzeWorkRequest(db, user, question, today, previous = null) {
@@ -2323,6 +2367,8 @@ async function assistantRoute(db, request, user) {
   if (input.origin != null && !(typeof input.origin === 'string' && /^[0-9a-f-]{36}$/u.test(input.origin))) validate('origin')
   // 조건 칩 직접 수정: 질문을 다시 해석하지 않고 수정된 Query Plan을 검증해 실행한다(엔진과 무관).
   if (input.plan != null) return editedPlanAnswer(db, user, input, question, cursor)
+  // 직전 결과 전체 참조("방금 찾은 업무 원문 전부"): 새 검색을 시작하지 않고 직전 조회 조건으로 같은 집합을 복원한다.
+  if (input.clarification == null && !input.agent?.state && previousResultReference(question)) return previousResultAnswer(db, user, input, question, cursor, today)
   const countTarget = !cursor && headcountTarget(question)
   const roster = !cursor && orgQuestion(question)
   if (countTarget || roster?.type === 'companyMembers' || (roster?.type === 'members' && roster.team)) {

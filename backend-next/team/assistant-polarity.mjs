@@ -38,6 +38,39 @@ function positiveStates(rest) {
 }
 
 // 반환: { conflicts: [{ type, value, phrase, repairable }], unreflected: [phrase] }
+// 조건 이름 + 조건/기준/필터/제한: 제거할 조건 종류. 대상 이름(업체명·상태)이 아니라 조건 자체를 가리킬 때만 쓴다.
+const removalFields = [['company', /업체|고객사|거래처|검색어|키워드/u], ['period', /날짜|기간|일자/u], ['deadline', /마감일?|기한|지연|초과/u],
+  ['person', /담당자?/u], ['status', /상태/u], ['team', /팀|부서/u]]
+// '조건' 바로 앞의 조건 이름들(제거 대상 구의 경계). 접속어(와·과·랑·및·,)로 이은 이름까지만 거꾸로 모으고,
+// 소유격 수식어("그 담당자의 업체 조건")나 다른 말에서 멈춘다. assistant-frame.mjs의 removalOps도 이 경계를 쓴다.
+export function conditionNameTokens(text, isName) {
+  const tokens = String(text ?? '').trim().split(/\s+/u).filter(Boolean)
+  const picked = []
+  for (let i = tokens.length - 1; i >= 0; i--) {
+    const token = tokens[i]
+    if (token === '및') continue
+    const joined = i === tokens.length - 1 || /(?:와|과|랑|이랑|하고|,|및)$/u.test(token) || tokens[i + 1] === '및'
+    if (!joined || /의$/u.test(token) || !isName(token)) break
+    picked.push(token)
+  }
+  return picked
+}
+export function conditionRemoval(phrase) {
+  const m = String(phrase ?? '').trim().match(/^(.{1,30}?)\s*(?:조건|기준|필터|제한)(?:은|는|을|를|이|가|도)?$/u)
+  if (!m) return null
+  const fieldsOf = token => removalFields.filter(([, re]) => re.test(token)).map(([field]) => field)
+  const fields = [...new Set(conditionNameTokens(m[1], token => fieldsOf(token).length > 0).flatMap(fieldsOf))]
+  return fields.length ? fields : null
+}
+const removedIn = (field, f) => ({
+  company: !f.company && !f.keyword && !(f.companies ?? []).length,
+  period: !f.period,
+  deadline: !f.overdue && !f.notOverdue,
+  person: !f.person,
+  status: statesOf(f.status).length === 3 || f.status === 'all',
+  team: !f.team,
+})[field]
+
 export function polarityCheck(question, filters) {
   const conflicts = [], unreflected = []
   if (!filters) return { conflicts, unreflected }
@@ -65,6 +98,12 @@ export function polarityCheck(question, filters) {
     if (negStates.length && !hitStates.length && states.length) reflected = true
     if (deadline && f.notOverdue) reflected = true
     if (/회사|전사|전체\s*공개|개인/u.test(phrase)) reflected = true // 범위 제외는 조회 범위로 처리한다.
+    // 조건 해제("업체 조건 빼고", "기간 기준은 빼고")는 대상 제외가 아니라 조건 제거 명령이다. 그 조건이 실제로 비었으면 반영된 것이다.
+    const removed = conditionRemoval(phrase)
+    if (removed) {
+      if (removed.every(field => removedIn(field, f))) reflected = true
+      else if (!conflicts.some(c => c.phrase === phrase)) { conflicts.push({ type: 'removalDropped', value: removed.join(','), phrase, repairable: false }); continue }
+    }
     // 반영되지 않은 기간 부정(“이번 주 마감 아닌 것”)은 기간 제외를 지원하지 않으므로 막는다.
     if (!reflected && !conflicts.some(c => c.phrase === phrase)) {
       if (anyPeriod.test(phrase)) conflicts.push({ type: 'period', value: phrase, phrase, repairable: false })
@@ -117,9 +156,10 @@ export function polarityGuard(question, payload) {
   const { conflicts, unreflected } = polarityCheck(question, filters)
   if (conflicts.length) {
     const c = conflicts[0]
-    const unsupported = conflicts.filter(item => !item.repairable).map(item => typeLabel[item.type])
+    const unsupported = conflicts.filter(item => !item.repairable && typeLabel[item.type]).map(item => typeLabel[item.type])
     return { kind: 'help', sources: [], unavailable: false, polarity: { status: 'blocked', conflicts: conflicts.map(({ type, value, phrase }) => ({ type, value: String(value), phrase })) },
-      answer: (c.type.endsWith('Dropped') ? `요청하신 ‘${c.phrase}’ 조건이 조회 조건에서 빠져 있어 결과를 보여 드리지 않았습니다. `
+      answer: (c.type === 'removalDropped' ? `‘${c.phrase}’을(를) 해제해 달라는 요청인데 조회 조건에 그대로 남아 있어 결과를 보여 드리지 않았습니다. `
+        : c.type.endsWith('Dropped') ?`요청하신 ‘${c.phrase}’ 조건이 조회 조건에서 빠져 있어 결과를 보여 드리지 않았습니다. `
         : `‘${c.phrase}’을(를) 빼 달라는 요청인데, 조회 조건에는 ${typeLabel[c.type]} 조건으로 포함되어 있어 결과를 보여 드리지 않았습니다. `)
         + (unsupported.length ? `${[...new Set(unsupported)].join('·')} 제외 조건은 아직 지원하지 않습니다. 포함할 대상을 직접 말씀해 주세요(예: “김지우 업무만”, “다음 주 마감 업무”).` : '조건을 다시 말씀해 주세요.') }
   }

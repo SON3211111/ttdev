@@ -1,0 +1,430 @@
+{
+ "summary": {
+  "base": "http://127.0.0.1:18160",
+  "account": "team5.member1(솔루션개발 2팀 구성원)",
+  "expectedSets": {
+   "ktOpen": 6,
+   "poscoOpen": 4,
+   "poscoWait": 0,
+   "wait": 6,
+   "open": 22
+  },
+  "sessions": "2/8",
+  "fixed": "0/1",
+  "new": "0/5",
+  "regression": "2/2",
+  "turns": "11/18",
+  "falseVerified": 4
+ },
+ "results": [
+  {
+   "id": "F01-F05",
+   "kind": "fixed",
+   "title": null,
+   "pass": false,
+   "turns": [
+    {
+     "q": "우리 팀 KT 미완료 업무 알려줘",
+     "pass": true,
+     "fails": [],
+     "ms": 1711,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 6,
+     "shownIds": [
+      346,
+      355,
+      386,
+      395,
+      426,
+      430
+     ],
+     "verification": "partial",
+     "answer": "솔루션개발 2팀의 ‘KT’ 관련 미완료 업무는 6건입니다. 진행 중 4건, 대기 2건입니다.\n· 가장 이른 마감: [테스트] KT 기능 검증 (2026-10-02, 61일 지남)"
+    },
+    {
+     "q": "포스코DX는?",
+     "pass": true,
+     "fails": [],
+     "ms": 2633,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 4,
+     "shownIds": [
+      356,
+      365,
+      396,
+      405
+     ],
+     "verification": "partial",
+     "answer": "솔루션개발 2팀의 ‘포스코DX’ 관련 미완료 업무는 4건입니다.\n· 가장 이른 마감: [테스트] 포스코DX 기능 검증 (2026-10-09, 54일 지남)"
+    },
+    {
+     "q": "그중 대기는?",
+     "pass": true,
+     "fails": [],
+     "ms": 1485,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 0,
+     "shownIds": [],
+     "verification": "partial",
+     "answer": "선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다."
+    },
+    {
+     "q": "업체 조건 빼고 우리 팀 대기 업무 보여줘",
+     "pass": false,
+     "fails": [
+      "answer ~ /반영하지 못했습니다/u"
+     ],
+     "ms": 1804,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 6,
+     "shownIds": [
+      422,
+      423,
+      424,
+      426,
+      429,
+      430
+     ],
+     "verification": "partial",
+     "answer": "솔루션개발 2팀의 대기 중인 업무는 6건입니다.\n· 가장 이른 마감: [테스트] SK텔레콤 현장 지원 (2026-11-25, 7일 지남)\n※ ‘업체 조건’ 제외 요청은 조회 조건에 반영하지 못했습니다. 아래 결과에는 포함되어 있을 수 있습니다."
+    },
+    {
+     "q": "방금 찾은 업무 원문 전부 보여줘",
+     "pass": false,
+     "fails": [
+      "total 83 ≠ SQL 6",
+      "표시 ID 345,346,347,348,349,350,351,352,353,354 ∉ 기대 집합",
+      "표시 10건 ≠ 기대 6건",
+      "틀린 결과에 검산 완료 표시"
+     ],
+     "ms": 6395,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 83,
+     "shownIds": [
+      345,
+      346,
+      347,
+      348,
+      349,
+      350,
+      351,
+      352,
+      353,
+      354
+     ],
+     "verification": "verified",
+     "answer": "전체 업무는 83건입니다. 진행 중 16건, 대기 6건, 완료 61건입니다.\n· 가장 이른 마감: [테스트] SK텔레콤 대시보드 개선 (2026-10-01, 62일 지남)"
+    }
+   ]
+  },
+  {
+   "id": "P01",
+   "kind": "new",
+   "title": null,
+   "pass": false,
+   "turns": [
+    {
+     "q": "우리 팀 대기 업무 보여줘",
+     "pass": true,
+     "fails": [],
+     "ms": 1189,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 6,
+     "shownIds": [
+      422,
+      423,
+      424,
+      426,
+      429,
+      430
+     ],
+     "verification": "verified",
+     "answer": "솔루션개발 2팀의 대기 중인 업무는 6건입니다.\n· 가장 이른 마감: [테스트] SK텔레콤 현장 지원 (2026-11-25, 7일 지남)"
+    },
+    {
+     "q": "아까 조회한 거 다 보여줘",
+     "pass": false,
+     "fails": [
+      "total - ≠ SQL 6",
+      "표시 0건 ≠ 기대 6건"
+     ],
+     "ms": 882,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": null,
+     "shownIds": [],
+     "verification": null,
+     "answer": "완료 업무 목록을 보여 드릴까요? 다르면 바꿀 조건을 말씀해 주세요."
+    }
+   ]
+  },
+  {
+   "id": "P02",
+   "kind": "new",
+   "title": null,
+   "pass": false,
+   "turns": [
+    {
+     "q": "우리 팀 KT 미완료 업무 알려줘",
+     "pass": true,
+     "fails": [],
+     "ms": 98,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 6,
+     "shownIds": [
+      346,
+      355,
+      386,
+      395,
+      426,
+      430
+     ],
+     "verification": "partial",
+     "answer": "솔루션개발 2팀의 ‘KT’ 관련 미완료 업무는 6건입니다. 진행 중 4건, 대기 2건입니다.\n· 가장 이른 마감: [테스트] KT 기능 검증 (2026-10-02, 61일 지남)"
+    },
+    {
+     "q": "그 업무들 전부 보여줘",
+     "pass": false,
+     "fails": [
+      "total 83 ≠ SQL 6",
+      "표시 ID 345,347,348,349,350,351,352,353,354 ∉ 기대 집합",
+      "표시 10건 ≠ 기대 6건",
+      "틀린 결과에 검산 완료 표시"
+     ],
+     "ms": 320,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 83,
+     "shownIds": [
+      345,
+      346,
+      347,
+      348,
+      349,
+      350,
+      351,
+      352,
+      353,
+      354
+     ],
+     "verification": "verified",
+     "answer": "전체 업무는 83건입니다. 진행 중 16건, 대기 6건, 완료 61건입니다.\n· 가장 이른 마감: [테스트] SK텔레콤 대시보드 개선 (2026-10-01, 62일 지남)"
+    }
+   ]
+  },
+  {
+   "id": "P03",
+   "kind": "new",
+   "title": null,
+   "pass": false,
+   "turns": [
+    {
+     "q": "우리 팀 미완료 업무 몇 건이야?",
+     "pass": true,
+     "fails": [],
+     "ms": 394,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 22,
+     "shownIds": [],
+     "verification": "verified",
+     "answer": "솔루션개발 2팀의 미완료 업무는 22건입니다. 진행 중 16건, 대기 6건입니다."
+    },
+    {
+     "q": "위에서 찾은 업무 원문 다 열어줘",
+     "pass": false,
+     "fails": [
+      "total 83 ≠ SQL 22",
+      "표시 ID 347,348,349,350,351,352,353,354 ∉ 기대 집합",
+      "틀린 결과에 검산 완료 표시"
+     ],
+     "ms": 4515,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 83,
+     "shownIds": [
+      345,
+      346,
+      347,
+      348,
+      349,
+      350,
+      351,
+      352,
+      353,
+      354
+     ],
+     "verification": "verified",
+     "answer": "전체 업무는 83건입니다. 진행 중 16건, 대기 6건, 완료 61건입니다.\n· 가장 이른 마감: [테스트] SK텔레콤 대시보드 개선 (2026-10-01, 62일 지남)"
+    }
+   ]
+  },
+  {
+   "id": "P04",
+   "kind": "new",
+   "title": "빈 집합도 유효한 참조",
+   "pass": false,
+   "turns": [
+    {
+     "q": "우리 팀 포스코DX 대기 업무 보여줘",
+     "pass": true,
+     "fails": [],
+     "ms": 863,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 0,
+     "shownIds": [],
+     "verification": "partial",
+     "answer": "선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다."
+    },
+    {
+     "q": "방금 찾은 업무 원문 전부 보여줘",
+     "pass": false,
+     "fails": [
+      "total 83 ≠ SQL 0",
+      "표시 ID 345,346,347,348,349,350,351,352,353,354 ∉ 기대 집합",
+      "표시 10건 ≠ 기대 0건",
+      "answer !~ /0건/u",
+      "틀린 결과에 검산 완료 표시"
+     ],
+     "ms": 1721,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 83,
+     "shownIds": [
+      345,
+      346,
+      347,
+      348,
+      349,
+      350,
+      351,
+      352,
+      353,
+      354
+     ],
+     "verification": "verified",
+     "answer": "전체 업무는 83건입니다. 진행 중 16건, 대기 6건, 완료 61건입니다.\n· 가장 이른 마감: [테스트] SK텔레콤 대시보드 개선 (2026-10-01, 62일 지남)"
+    }
+   ]
+  },
+  {
+   "id": "P05",
+   "kind": "new",
+   "title": "직전 결과 없음 → 넓은 조회 대신 확인",
+   "pass": false,
+   "turns": [
+    {
+     "q": "방금 찾은 업무 원문 전부 보여줘",
+     "pass": false,
+     "fails": [
+      "clarify false ≠ true",
+      "확인 대신 83건 조회"
+     ],
+     "ms": 1011,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 83,
+     "shownIds": [
+      345,
+      346,
+      347,
+      348,
+      349,
+      350,
+      351,
+      352,
+      353,
+      354
+     ],
+     "verification": "verified",
+     "answer": "전체 업무는 83건입니다. 진행 중 16건, 대기 6건, 완료 61건입니다.\n· 가장 이른 마감: [테스트] SK텔레콤 대시보드 개선 (2026-10-01, 62일 지남)"
+    }
+   ]
+  },
+  {
+   "id": "R01",
+   "kind": "regression",
+   "title": "조건이 섞인 후속은 기존 병합",
+   "pass": true,
+   "turns": [
+    {
+     "q": "우리 팀 미완료 업무 알려줘",
+     "pass": true,
+     "fails": [],
+     "ms": 577,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 22,
+     "shownIds": [
+      345,
+      346,
+      355,
+      356,
+      365,
+      366,
+      375,
+      376,
+      385,
+      386
+     ],
+     "verification": "verified",
+     "answer": "솔루션개발 2팀의 미완료 업무는 22건입니다. 진행 중 16건, 대기 6건입니다.\n· 가장 이른 마감: [테스트] SK텔레콤 대시보드 개선 (2026-10-01, 62일 지남)"
+    },
+    {
+     "q": "그중 대기만 보여줘",
+     "pass": true,
+     "fails": [],
+     "ms": 406,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 6,
+     "shownIds": [
+      422,
+      423,
+      424,
+      426,
+      429,
+      430
+     ],
+     "verification": "verified",
+     "answer": "솔루션개발 2팀의 대기 중인 업무는 6건입니다.\n· 가장 이른 마감: [테스트] SK텔레콤 현장 지원 (2026-11-25, 7일 지남)"
+    }
+   ]
+  },
+  {
+   "id": "R02",
+   "kind": "regression",
+   "title": "단일 대상 참조(그 업무 마감일)는 기존 경로",
+   "pass": true,
+   "turns": [
+    {
+     "q": "우리 팀 KT 미완료 업무 알려줘",
+     "pass": true,
+     "fails": [],
+     "ms": 106,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 6,
+     "shownIds": [
+      346,
+      355,
+      386,
+      395,
+      426,
+      430
+     ],
+     "verification": "partial",
+     "answer": "솔루션개발 2팀의 ‘KT’ 관련 미완료 업무는 6건입니다. 진행 중 4건, 대기 2건입니다.\n· 가장 이른 마감: [테스트] KT 기능 검증 (2026-10-02, 61일 지남)"
+    },
+    {
+     "q": "그 업무 마감일 알려줘",
+     "pass": true,
+     "fails": [],
+     "ms": 78,
+     "engine": null,
+     "total": null,
+     "shownIds": [
+      346,
+      355,
+      386,
+      395,
+      426
+     ],
+     "verification": null,
+     "answer": "앞서 나온 업무 5건의 마감일입니다.\n· [테스트] KT 기능 검증: 마감 2026-10-02 (61일 지남)\n· [테스트] KT 대시보드 개선: 마감 2026-10-08 (55일 지남)\n· [테스트] KT 기능 검증: 마감 2026-10-30 (33일 지남)\n· [테스트] KT 대시보드 개선: 마감 2026-11-05 (27일 지남)\n· [테스트] KT "
+    }
+   ]
+  }
+ ]
+}

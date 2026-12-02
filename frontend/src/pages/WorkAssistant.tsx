@@ -200,7 +200,8 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
       // 되묻는 답이나 원문 없는 답 뒤에도 이어지는 질문("그중", "그거")이 앞 조건·원문을 쓰도록 유지한다.
       setContext(url === '/api/team/assistant/run' ? undefined : answer.context ?? context)
       const routes = answer.workSummary?.referenceRoutes ?? answer.sources.slice(0, 5).map(source => source.route)
-      if (routes.length || url === '/api/team/assistant/run') references.current = routes
+      // 업무 조회 결과(workSummary)는 0건이어도 직전 결과다. 빈 결과 뒤에 그 이전 턴의 링크를 직전 결과로 보내지 않는다.
+      if (routes.length || answer.workSummary || url === '/api/team/assistant/run') references.current = routes
       setQuestion('')
     } catch (error) {
       if (!controller.signal.aborted) {

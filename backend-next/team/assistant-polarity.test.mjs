@@ -52,3 +52,30 @@ test('최종 안전장치: 남은 충돌은 확정 답을 막고, 반영 못한 
   const fine = { kind: 'assignment', answer: 'x', sources: [], plan: { filters: { status: 'all', excludeCompanies: ['KT'] } } }
   assert.equal(polarityGuard('KT 빼고', fine), fine)
 })
+
+test('조건 해제("업체 조건 빼고")는 대상 제외가 아니다: 조건이 비었으면 반영, 남아 있으면 막는다', async () => {
+  const { conditionRemoval } = await import('./assistant-polarity.mjs')
+  assert.deepEqual(conditionRemoval('업체 조건'), ['company'])
+  assert.deepEqual(conditionRemoval('기간 기준은'), ['period'])
+  assert.equal(conditionRemoval('KT'), null)
+  assert.equal(conditionRemoval('완료된 거'), null)
+  const q = '업체 조건 빼고 우리 팀 대기 업무 보여줘'
+  assert.deepEqual(polarityCheck(q, { status: 'waiting', team: '우리팀', keyword: null }), { conflicts: [], unreflected: [] })
+  assert.deepEqual(polarityCheck(q, { status: 'waiting', team: '우리팀', keyword: '포스코DX' }).conflicts.map(c => c.type), ['removalDropped'])
+  const guarded = polarityGuard(q, { kind: 'assignment', answer: '대기 6건', plan: { filters: { status: 'waiting', team: '우리팀', keyword: null } }, verification: { status: 'verified' } })
+  assert.equal(guarded.answer, '대기 6건')
+  assert.equal(guarded.verification.status, 'verified')
+})
+
+test('조건 해제 경계: ‘조건’ 바로 앞의 조건 이름만 지운다(소유격 수식어의 담당자는 유지)', async () => {
+  const { conditionRemoval } = await import('./assistant-polarity.mjs')
+  const { removalOps } = await import('./assistant-frame.mjs')
+  assert.deepEqual(conditionRemoval('그 담당자의 업체 조건'), ['company'])
+  assert.deepEqual(conditionRemoval('업체와 날짜 조건'), ['company', 'period'].reverse())
+  assert.deepEqual(removalOps('그 담당자의 업체 조건을 빼고 미완료 업무를 알려줘.'), ['keyword'])
+  assert.deepEqual(removalOps('업체와 날짜 조건을 빼고 그 담당자의 대기 업무만 보여줘.'), ['period', 'keyword'])
+  assert.deepEqual(removalOps('업체 및 기간 조건 없애줘'), ['period', 'keyword'])
+  assert.deepEqual(removalOps('담당자 조건 풀어줘'), ['name'])
+  // 담당자를 유지한 계획은 막지 않는다.
+  assert.deepEqual(polarityCheck('그 담당자의 업체 조건을 빼고 미완료 업무를 알려줘.', { status: 'open', person: '박서연 (솔루션개발 2팀)', keyword: null }).conflicts, [])
+})

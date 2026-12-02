@@ -1,0 +1,81 @@
+{
+ "summary": {
+  "base": "http://localhost:15174",
+  "browser": "msedge",
+  "account": "team5.member1",
+  "passed": "5/5"
+ },
+ "results": [
+  {
+   "turn": 1,
+   "q": "우리 팀 KT 미완료 업무 알려줘",
+   "passed": true,
+   "ids": [
+    346,
+    355,
+    386,
+    395,
+    426,
+    430
+   ],
+   "sentReferences": 0,
+   "sentContext": false,
+   "verification": "partial"
+  },
+  {
+   "turn": 2,
+   "q": "포스코DX는?",
+   "passed": true,
+   "ids": [
+    356,
+    365,
+    396,
+    405
+   ],
+   "sentReferences": 5,
+   "sentContext": true,
+   "verification": "partial"
+  },
+  {
+   "turn": 3,
+   "q": "그중 대기는?",
+   "passed": true,
+   "ids": [],
+   "sentReferences": 4,
+   "sentContext": true,
+   "verification": "partial"
+  },
+  {
+   "turn": 4,
+   "q": "업체 조건 빼고 우리 팀 대기 업무 보여줘",
+   "passed": true,
+   "ids": [
+    422,
+    423,
+    424,
+    426,
+    429,
+    430
+   ],
+   "sentReferences": 0,
+   "sentContext": true,
+   "verification": "verified"
+  },
+  {
+   "turn": 5,
+   "q": "방금 찾은 업무 원문 전부 보여줘",
+   "passed": true,
+   "ids": [
+    422,
+    423,
+    424,
+    426,
+    429,
+    430
+   ],
+   "sentReferences": 5,
+   "sentContext": true,
+   "verification": "verified"
+  }
+ ]
+}
