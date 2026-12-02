@@ -13,6 +13,9 @@ const team = `w.personal_owner_id IS NULL AND w.team_id=${T}`
 const ids = cond => sql(`SELECT w.id FROM team_work w WHERE ${team} AND ${cond}`).map(r => r.id).sort((a, b) => a - b)
 const company = name => `REPLACE(ISNULL(w.company,N''),N' ',N'')=N'${name}'`
 const OPEN = "w.status<>'DONE'", WAIT = "w.status='WAITING'"
+// 재현용: 등록돼 있지만 이 팀 업무에는 없는 업체(첫 턴이 업체 확인 질문으로 끝나게 한다). 이름은 독립 SQL로 고른다.
+const foreign = sql(`SELECT TOP 1 REPLACE(company,N' ',N'') AS c FROM team_work WHERE company IS NOT NULL AND personal_owner_id IS NULL AND team_id<>${T}
+  AND REPLACE(company,N' ',N'') NOT IN (SELECT REPLACE(ISNULL(company,N''),N' ',N'') FROM team_work WHERE team_id=${T}) ORDER BY REPLACE(company,N' ',N'')`)[0]?.c
 const sets = { ktOpen: ids(`${OPEN} AND ${company('KT')}`), poscoOpen: ids(`${OPEN} AND ${company('포스코DX')}`), poscoWait: ids(`${WAIT} AND ${company('포스코DX')}`),
   wait: ids(WAIT), open: ids(OPEN) }
 
@@ -31,6 +34,9 @@ const sessions = [
     { q: '방금 찾은 업무 원문 전부 보여줘', expect: { set: 'poscoWait', answer: /0건/u } }] },
   { id: 'P06', kind: 'new', title: '0건 뒤 참조는 0건 집합(이전 턴 링크 오인 없음)', turns: [{ q: '우리 팀 포스코DX 미완료 업무 알려줘', expect: { set: 'poscoOpen' } },
     { q: '그중 대기는?', expect: { set: 'poscoWait' } }, { q: '방금 찾은 업무 원문 전부 보여줘', expect: { set: 'poscoWait', notAnswer: /조회되지 않습니다/u } }] },
+  // 재현(2026-12-02, 다른 팀 계정 평가 P04): 확인 질문으로 끝난 턴 뒤의 직전 결과 참조는 다시 조회하지 않고 되묻는다.
+  { id: 'P07', kind: 'regression', title: '확인 질문 뒤 직전 결과 참조', turns: [{ q: `우리 팀 ${foreign} 대기 업무 보여줘`, keep: true, expect: { clarify: true } },
+    { q: '방금 찾은 업무 원문 전부 보여줘', expect: { clarify: true } }] },
   { id: 'P05', kind: 'new', title: '직전 결과 없음 → 넓은 조회 대신 확인', turns: [{ q: '방금 찾은 업무 원문 전부 보여줘', expect: { clarify: true } }] },
   { id: 'R01', kind: 'regression', title: '조건이 섞인 후속은 기존 병합', turns: [{ q: '우리 팀 미완료 업무 알려줘', expect: { set: 'open' } }, { q: '그중 대기만 보여줘', expect: { set: 'wait' } }] },
   { id: 'R02', kind: 'regression', title: '단일 대상 참조(그 업무 마감일)는 기존 경로', turns: [{ q: '우리 팀 KT 미완료 업무 알려줘', expect: { set: 'ktOpen' } },
@@ -43,17 +49,19 @@ const cookie = login.headers.get('set-cookie').split(';')[0]
 const idOf = route => Number(String(route ?? '').match(/work\/(\d+)/u)?.[1])
 const results = []
 for (const s of sessions) {
-  let state = { context: null, references: [], clarification: null }
+  let state = { context: null, references: [], clarification: null, lastResult: null }
   const turns = []
   for (const t of s.turns) {
-    const body = { question: t.q, references: state.references, ...(state.context && { context: state.context }), ...(state.clarification && { clarification: state.clarification }) }
+    const body = { question: t.q, references: state.references, ...(state.lastResult && { lastResult: state.lastResult }), ...(state.context && { context: state.context }), ...(state.clarification && { clarification: state.clarification }) }
     const began = performance.now()
     const r = await fetch(base + '/api/team/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie, Origin: 'http://localhost:15174' }, body: JSON.stringify(body) })
     const ms = Math.round(performance.now() - began)
     const d = await r.json().catch(() => ({}))
     const routes = d.workSummary?.referenceRoutes ?? (d.sources ?? []).slice(0, 5).map(x => x.route)
     // 화면(WorkAssistant.tsx)과 같은 규칙: 업무 조회 결과는 0건이어도 참조를 갱신한다.
-    state = { context: d.context ?? state.context, references: routes.length || d.workSummary ? routes : state.references, clarification: d.clarification ?? null }
+    // 직전 결과 건수(lastResult)는 직전 답이 실제 업무 조회 결과일 때만 남긴다(화면과 같은 규칙).
+    state = { context: d.context ?? state.context, references: routes.length || d.workSummary ? routes : state.references, clarification: d.clarification ?? null,
+      lastResult: d.workSummary ? { total: d.workSummary.total } : null }
     const e = t.expect, fails = []
     const shown = (d.sources ?? []).map(x => idOf(x.route)).filter(Number.isFinite)
     if (r.status !== 200) fails.push('HTTP ' + r.status)
@@ -67,6 +75,7 @@ for (const s of sessions) {
     const clarify = Boolean(d.clarification) || d.kind === 'clarification'
     if (e.clarify != null && clarify !== e.clarify) fails.push(`clarify ${clarify} ≠ ${e.clarify}`)
     if (e.clarify && d.workSummary?.total != null) fails.push(`확인 대신 ${d.workSummary.total}건 조회`)
+    if (e.clarify && d.workSummary && ['verified', 'repaired'].includes(d.verification?.status)) fails.push('틀린 결과에 검산 완료 표시')
     if (e.answer && !e.answer.test(d.answer ?? '')) fails.push(`answer !~ ${e.answer}`)
     if (e.notAnswer && e.notAnswer.test(d.answer ?? '')) fails.push(`answer ~ ${e.notAnswer}`)
     if (['verified', 'repaired'].includes(d.verification?.status) && fails.some(f => /^total|표시 ID/u.test(f))) fails.push('틀린 결과에 검산 완료 표시')

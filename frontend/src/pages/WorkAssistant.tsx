@@ -14,7 +14,7 @@ const examples = [
 ]
 // 조건 출처 표시: 사용자가 정한 조건·AI 해석·시스템 기본값·이전 대화에서 이어진 조건을 구분한다.
 const sourceText = { user: '직접 지정', ai: 'AI 해석', default: '기본값', inherited: '이전 대화' } as const
-type AssistantRequest = { question: string; context?: WorkContext; clarification?: Clarification; references: string[]; override?: Override
+type AssistantRequest = { question: string; context?: WorkContext; clarification?: Clarification; references: string[]; lastResult?: { total: number }; override?: Override
   plan?: QueryPlan; edit?: PlanEdit[]; origin?: string; agent?: { state: Record<string, unknown>; choose?: string } }
 type Turn = { asked: string; answer: string; title: string }
 
@@ -119,6 +119,8 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
   const [turns, setTurns] = useState<Turn[]>([])
   const [advanced, setAdvanced] = useState(false)
   const references = useRef<string[]>([])
+  // 직전 답이 실제 업무 조회 결과였을 때만 그 전체 건수를 남긴다(확인 질문·실패·조회 없는 답 뒤에는 비운다). 직전 결과 참조는 이 값이 있을 때만 처리된다.
+  const lastResult = useRef<{ total: number } | undefined>(undefined)
   const active = useRef<AbortController>(null)
   const replay = useRef<AssistantRequest>(null)
   const log = useRef<HTMLDivElement>(null)
@@ -141,7 +143,7 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
     // 해석 수정·선택지는 직전 질문과 같은 문맥으로 다시 보낸다(서버가 허용 값만 받아들인다). 직접 수정한 Plan은 버리고 다시 해석한다.
     const payload: AssistantRequest = override && replay.current
       ? { ...replay.current, plan: undefined, edit: undefined, override: { ...replay.current.override, ...override }, origin: origin() }
-      : { question: text, context, clarification: clarification.current, references: references.current, origin: origin(),
+      : { question: text, context, clarification: clarification.current, references: references.current, lastResult: lastResult.current, origin: origin(),
         ...(agentState.current && { agent: { state: agentState.current } }) }
     void send(payload, text.trim())
   }
@@ -202,6 +204,7 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
       const routes = answer.workSummary?.referenceRoutes ?? answer.sources.slice(0, 5).map(source => source.route)
       // 업무 조회 결과(workSummary)는 0건이어도 직전 결과다. 빈 결과 뒤에 그 이전 턴의 링크를 직전 결과로 보내지 않는다.
       if (routes.length || answer.workSummary || url === '/api/team/assistant/run') references.current = routes
+      lastResult.current = answer.workSummary ? { total: answer.workSummary.total } : undefined
       setQuestion('')
     } catch (error) {
       if (!controller.signal.aborted) {
@@ -316,6 +319,7 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
           agentState.current = undefined
           setTurns([])
           references.current = []
+          lastResult.current = undefined
           replay.current = null
         }}>새로 시작</button>}
         {onClose && <button type="button" className="sw-icon-button" onClick={onClose} aria-label="테크 닫기"><X size={20} /></button>}

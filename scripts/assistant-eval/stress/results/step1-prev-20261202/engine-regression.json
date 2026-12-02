@@ -1,0 +1,194 @@
+{
+ "label": "step1-prev-20261202",
+ "at": "2026-12-02T04:54:02.188Z",
+ "requirement": {
+  "base": "http://127.0.0.1:18160",
+  "today": "2026-12-02",
+  "account": "team5.member1(솔루션개발 2팀)",
+  "fixed": "2/2",
+  "new": "4/4",
+  "regression": "5/5",
+  "passed": "11/11",
+  "falseVerified": 0,
+  "latencyMs": {
+   "p50": 182,
+   "max": 202
+  }
+ },
+ "verifier": {
+  "base": "http://127.0.0.1:18160",
+  "today": "2026-12-02",
+  "account": "team5.member1(솔루션개발 2팀)",
+  "target": {
+   "passed": "18/18",
+   "faulted": {
+    "repaired": 18
+   },
+   "normal": {
+    "correct": 8,
+    "repaired": 9,
+    "blocked": 1
+   }
+  },
+  "control": {
+   "faulted": {
+    "wrong": 1
+   },
+   "normal": {
+    "correct": 1
+   }
+  },
+  "wrongVerified": {
+   "faultedTarget": 0,
+   "normalAll": 0,
+   "faultedControl": 0
+  }
+ },
+ "context": {
+  "base": "http://127.0.0.1:18160",
+  "account": "team5.member1(솔루션개발 2팀)",
+  "expectedSets": {
+   "ktOpen": 6,
+   "poscoOpen": 4,
+   "poscoWait": 0,
+   "wait": 6,
+   "open": 22
+  },
+  "sessions": "10/10",
+  "fixed": "1/1",
+  "new": "6/6",
+  "regression": "3/3",
+  "turns": "23/23",
+  "falseVerified": 0
+ },
+ "scope": {
+  "base": "http://127.0.0.1:18160",
+  "account": "team5.member1(솔루션개발 2팀)",
+  "setup": [
+   "우리 팀 2026년 10월 8일부터 9일까지 미완료 업무 목록을 알려줘.",
+   "그중 KT 업무만 보여줘.",
+   "그 업무 담당자 알려줘."
+  ],
+  "fixed": "3/3",
+  "regression": "4/4",
+  "new": "3/3",
+  "passed": "10/10",
+  "falseVerified": 0
+ },
+ "agent": {
+  "base": "http://127.0.0.1:18160",
+  "today": "2026-12-02",
+  "sessions": 18,
+  "passed": 17,
+  "turns": 23,
+  "turnsPassed": 22,
+  "latencyMs": {
+   "n": 23,
+   "mean": 421,
+   "p50": 152,
+   "p95": 2139,
+   "max": 4105
+  },
+  "repaired": 6,
+  "warm": {
+   "noLlm": null,
+   "withLlm": null,
+   "llmCalls": 0,
+   "turns": 0
+  }
+ },
+ "negation": {
+  "hash": "e1181cb04da118dc",
+  "total": 20,
+  "correct": 15,
+  "honest": 3,
+  "wrong": 2,
+  "wrongVerified": 0
+ },
+ "holdout": {
+  "hash": "27b0c86af349e570",
+  "base": "http://127.0.0.1:18160",
+  "total": 36,
+  "correct": 23,
+  "honest": 6,
+  "wrong": 7,
+  "wrongVerified": 0,
+  "p50": 413
+ },
+ "repairs": {
+  "requirement": {
+   "questions": 11,
+   "repaired": 7,
+   "rate": 0.636,
+   "codes": {
+    "REQUIREMENT_STATUS": 3,
+    "POLARITY": 2,
+    "MISSING_EXCLUSION": 2,
+    "EXCLUSION_AS_KEYWORD": 2,
+    "REQUIREMENT_PERIOD": 3
+   }
+  },
+  "verifier": {
+   "questions": 19,
+   "repaired": 9,
+   "rate": 0.474,
+   "codes": {
+    "REQUIREMENT_STATUS": 4,
+    "POLARITY": 2,
+    "MISSING_EXCLUSION": 2,
+    "EXCLUSION_AS_KEYWORD": 2,
+    "REQUIREMENT_PERIOD": 5
+   }
+  },
+  "negation": {
+   "questions": 20,
+   "repaired": 8,
+   "rate": 0.4,
+   "codes": {
+    "POLARITY": 8,
+    "MISSING_EXCLUSION": 6,
+    "REQUIREMENT_STATUS": 1,
+    "EXCLUSION_AS_KEYWORD": 1
+   }
+  },
+  "holdout": {
+   "questions": 36,
+   "repaired": 1,
+   "rate": 0.028,
+   "codes": {
+    "POLARITY": 2,
+    "MISSING_EXCLUSION": 1
+   }
+  }
+ },
+ "labels": {
+  "requirement": {
+   "questions": 11,
+   "labelled": 11,
+   "confident": 9,
+   "counted": 2,
+   "other": 0
+  },
+  "verifier": {
+   "questions": 19,
+   "labelled": 18,
+   "confident": 12,
+   "counted": 6,
+   "other": 0
+  },
+  "negation": {
+   "questions": 20,
+   "labelled": 12,
+   "confident": 6,
+   "counted": 3,
+   "other": 3
+  },
+  "holdout": {
+   "questions": 36,
+   "labelled": 16,
+   "confident": 2,
+   "counted": 13,
+   "other": 1
+  }
+ }
+}

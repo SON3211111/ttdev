@@ -1077,6 +1077,13 @@ async function executeWorkPlan(db, user, rawPlan, question, today) {
 // 직전 결과 집합 복원(F05). 직전 조건(context, 서버가 다시 검증)으로 같은 Plan을 실행하고 현재 권한으로 다시 읽는다.
 // 집합 동일성: 브라우저가 가진 직전 결과 링크(표시용 상위 경로)가 복원한 집합에 모두 있는지 본다. 빠지면 변경·권한 변화를 알리고 검산 완료로 표시하지 않는다.
 // 직전 조건이 없으면 더 넓은 조회로 대신하지 않고 되묻는다.
+// 직전 턴이 실제로 업무 조회 결과를 돌려준 경우(브라우저가 보낸 lastResult)에만 처리한다. 확인 질문·실행 실패·조회 없는 답 뒤에는 되묻는다.
+// 표시: 이 문장에는 조건이 없어 원문 대조가 의미 없다. 직전 결과 전체 집합과의 동일성은 아직 확인할 수 없으므로(서버 보관 전) ‘수치 대조만 완료’ 이하로 둔다.
+const lastResultOf = value => {
+  if (value == null) return null
+  if (typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(key => key !== 'total') || !Number.isSafeInteger(value.total) || value.total < 0) validate('lastResult')
+  return { total: value.total }
+}
 async function previousResultAnswer(db, user, input, question, cursor, today) {
   const timing = diagnostics()
   const finish = (response, decision) => {
@@ -1086,9 +1093,11 @@ async function previousResultAnswer(db, user, input, question, cursor, today) {
     return timing.finish(response, decision === 'clarify' ? 'context' : 'structured', decision === 'clarify' ? 'clarify' : 'answered')
   }
   const context = validateWorkContext(input.context)
-  if (!context) {
+  const last = lastResultOf(input.lastResult)
+  if (!context || !last) {
     if (cursor) return staleWorkPage()
-    return finish(Response.json(clarificationReply(question, 'subject', '직전에 조회한 업무 결과를 확인할 수 없어요. 어떤 조건의 업무를 볼까요?')), 'clarify')
+    return finish(Response.json(clarificationReply(question, 'subject', last ? '직전에 조회한 업무 결과를 확인할 수 없어요. 어떤 조건의 업무를 볼까요?'
+      : '직전 답에는 다시 열 업무 조회 결과가 없어요. 어떤 조건의 업무를 볼까요?')), 'clarify')
   }
   let ran
   try {
@@ -1105,14 +1114,16 @@ async function previousResultAnswer(db, user, input, question, cursor, today) {
   const missing = routes.filter(route => !restored.has(route))
   let verification = await timing.measure('verify', () => verifyOutcome(db, user, { tool: 'work', plan, result, today }))
   if (verification.status === 'mismatch') return finish(Response.json({ ...unconfirmedResult(), agent: { status: 'ERROR', repairs: [] } }), 'execute')
-  verification = scopeByText(verification, plan, question, today)
-  verification = { ...verification, status: missing.length ? 'partial' : verification.status,
-    checks: [...verification.checks, ...(routes.length ? [{ label: `직전 결과 링크 ${routes.length}건 포함`, ok: !missing.length }] : [])] }
+  const sameTotal = result.sources.length === last.total
+  verification = { ...verification, status: missing.length || !sameTotal ? 'partial' : 'counted',
+    note: missing.length || !sameTotal ? '직전 결과와 건수나 원문이 달라졌습니다. 현재 열람 가능한 결과만 보여 드립니다.' : '직전 결과와 건수·표시 원문이 같습니다. 전체 집합이 같은지는 확인하지 않았습니다.',
+    checks: [...verification.checks, { label: `직전 결과 ${last.total}건과 건수 일치`, ok: sameTotal }, ...(routes.length ? [{ label: `직전 결과 링크 ${routes.length}건 포함`, ok: !missing.length }] : [])] }
   const label = await teamLabel(db, user, plan.filters.team)
   const lead = workLead(plan, { total: result.sources.length, byStatus: sourceStatusCounts(result.sources) }, label)
   const answer = [
     `직전에 조회한 조건 그대로 다시 열었습니다. ${lead ?? `${result.sources.length}건입니다.`}`,
     !result.sources.length && '직전 결과도 0건이라 보여 드릴 원문이 없습니다.',
+    !sameTotal && `직전 결과는 ${last.total}건이었는데 지금은 ${result.sources.length}건입니다(수정·삭제 또는 열람 권한 변경).`,
     missing.length && `직전에 보이던 업무 ${missing.length}건이 지금은 조회되지 않습니다(수정·삭제 또는 열람 권한 변경). 현재 열람 가능한 원문만 보여 드립니다.`,
   ].filter(Boolean).join('\n')
   return finish(workPage({ ...result, answer, plan, conditions: planView(plan), verification, context: result.context ?? context,
@@ -2408,7 +2419,7 @@ async function withCoverage(response, question) {
 }
 
 async function assistantRoute(db, request, user) {
-  const input = await body(request, ['question', 'context', 'references', 'clarification', 'workCursor', 'override', 'plan', 'edit', 'origin', 'agent'])
+  const input = await body(request, ['question', 'context', 'references', 'clarification', 'workCursor', 'override', 'plan', 'edit', 'origin', 'agent', 'lastResult'])
   const cursor = input.workCursor
   if (cursor != null && (!Number.isSafeInteger(cursor.offset) || cursor.offset < workPageSize
     || cursor.offset % workPageSize !== 0 || typeof cursor.snapshot !== 'string' || !/^[a-f0-9]{64}$/u.test(cursor.snapshot))) validate('workCursor')
@@ -2428,7 +2439,8 @@ async function assistantRoute(db, request, user) {
   // 조건 칩 직접 수정: 질문을 다시 해석하지 않고 수정된 Query Plan을 검증해 실행한다(엔진과 무관).
   if (input.plan != null) return editedPlanAnswer(db, user, input, question, cursor)
   // 직전 결과 전체 참조("방금 찾은 업무 원문 전부"): 새 검색을 시작하지 않고 직전 조회 조건으로 같은 집합을 복원한다.
-  if (input.clarification == null && !input.agent?.state && previousResultReference(question)) return previousResultAnswer(db, user, input, question, cursor, today)
+  // 확인 질문 상태가 남아 있어도 직전 결과 참조 문장은 그 확인의 답이 아니다(직전 결과가 없으면 이 경로가 되묻는다).
+  if (previousResultReference(question)) return previousResultAnswer(db, user, input, question, cursor, today)
   const countTarget = !cursor && headcountTarget(question)
   const roster = !cursor && orgQuestion(question)
   if (countTarget || roster?.type === 'companyMembers' || (roster?.type === 'members' && roster.team)) {
