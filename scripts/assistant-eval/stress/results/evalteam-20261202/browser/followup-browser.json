@@ -1,0 +1,69 @@
+{
+ "summary": {
+  "base": "http://localhost:15174",
+  "browser": "msedge",
+  "account": "eval.member1(평가검증팀)",
+  "passed": "5/5"
+ },
+ "results": [
+  {
+   "session": "S1",
+   "turn": 1,
+   "q": "우리 팀 KT 미완료 업무 알려줘",
+   "passed": true,
+   "sentLastResult": null,
+   "kind": "assignment",
+   "verification": "verified",
+   "total": 8,
+   "shown": "업무 조회"
+  },
+  {
+   "session": "S1",
+   "turn": 2,
+   "q": "네이버는?",
+   "passed": true,
+   "sentLastResult": {
+    "total": 8
+   },
+   "kind": "help",
+   "verification": null,
+   "total": null,
+   "shown": "안내"
+  },
+  {
+   "session": "S1",
+   "turn": 3,
+   "q": "그중 대기는?",
+   "passed": true,
+   "sentLastResult": null,
+   "kind": "clarification",
+   "verification": null,
+   "total": null,
+   "shown": "추가 확인"
+  },
+  {
+   "session": "S2",
+   "turn": 1,
+   "q": "우리 팀 KT 미완료 업무 알려줘",
+   "passed": true,
+   "sentLastResult": null,
+   "kind": "assignment",
+   "verification": "verified",
+   "total": 8,
+   "shown": "업무 조회"
+  },
+  {
+   "session": "S2",
+   "turn": 2,
+   "q": "그중 대기는?",
+   "passed": true,
+   "sentLastResult": {
+    "total": 8
+   },
+   "kind": "assignment",
+   "verification": "verified",
+   "total": 3,
+   "shown": "업무 조회"
+  }
+ ]
+}
