@@ -54,3 +54,31 @@ console.log('labels', JSON.stringify(labelTally))
 summary.unnecessaryRepair = Object.fromEntries(['requirement', 'verifier', 'negation', 'holdout'].map(name => [name, summary[name]?.unnecessaryRepair ?? null]))
 writeFileSync(`${dir}/engine-regression.json`, JSON.stringify(summary, null, 1))
 console.log('unnecessaryRepair', JSON.stringify(summary.unnecessaryRepair))
+
+// ── 이전 대비 바뀐 문항 목록(2026-12-02): 합계가 같아도 구성이 바뀔 수 있다(h02 사례). ──
+// 비교 대상: 인자 --prev <라벨>, 없으면 results/ 아래 engine-regression.json이 있는 다른 라벨 중 가장 최근 것.
+import { readdirSync, statSync } from 'node:fs'
+const prevArg = process.argv.indexOf('--prev')
+const prevLabel = prevArg > 0 ? process.argv[prevArg + 1] : readdirSync('results').filter(name => name !== label)
+  .filter(name => { try { return statSync(`results/${name}/engine-regression.json`).isFile() } catch { return false } })
+  .sort((a, b) => statSync(`results/${b}/engine-regression.json`).mtimeMs - statSync(`results/${a}/engine-regression.json`).mtimeMs)[0]
+// 문항별 판정: 정답(correct)·되묻기/솔직(honest)·오답(wrong)·확답 오답(wrongVerified) 등 평가마다 쓰는 값을 한 줄 상태로 만든다.
+const outcomes = (name, base) => {
+  let data
+  try { data = JSON.parse(readFileSync(`results/${base}/${name}.json`, 'utf8')) } catch { return new Map() }
+  const map = new Map()
+  if (name === 'negation' || name === 'holdout') for (const r of data.rows ?? []) map.set(r.id, r.verdict + (r.verdict === 'wrong' && r.verified ? '(확답)' : ''))
+  else if (name === 'verifier') for (const r of data.results ?? []) map.set(r.id, `정상:${r.normal?.outcome}/결함:${r.faulted?.outcome}`)
+  else if (name === 'context') for (const s of data.results ?? []) (s.turns ?? []).forEach((t, i) => map.set(`${s.id}#${i + 1}`, t.pass ? 'pass' : `fail(${(t.fails ?? []).join('; ').slice(0, 60)})`))
+  else for (const r of data.results ?? []) map.set(r.id, r.pass ? 'pass' : `fail(${(r.fails ?? []).join('; ').slice(0, 60)})`)
+  return map
+}
+const changes = []
+if (prevLabel) for (const [name] of suites) {
+  const before = outcomes(name, prevLabel), after = outcomes(name, label)
+  for (const id of new Set([...before.keys(), ...after.keys()])) if (before.get(id) !== after.get(id)) changes.push({ suite: name, id, before: before.get(id) ?? '(없음)', after: after.get(id) ?? '(없음)' })
+}
+summary.changes = { prev: prevLabel ?? null, list: changes }
+writeFileSync(`${dir}/engine-regression.json`, JSON.stringify(summary, null, 1))
+console.log(`changes vs ${prevLabel ?? '-'}: ${changes.length}건`)
+for (const c of changes) console.log(`  ${c.suite} ${c.id}: ${c.before} → ${c.after}`)
