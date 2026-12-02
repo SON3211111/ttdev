@@ -237,7 +237,8 @@ export function verifyCandidate(request, candidate) {
     const polarity = polarityCheck(request.question ?? '', f)
     const fixable = polarity.conflicts.filter(c => c.repairable && c.type !== 'company')
     if (fixable.length && !polarity.conflicts.some(c => !c.repairable)) {
-      issues.push({ code: 'POLARITY', detail: fixable.map(c => `빼 달라고 한 ‘${c.phrase}’가 포함 조건으로 들어갔습니다.`).join(' ') })
+      // 방향별 안내: 빼 달라는 말이 포함으로 들어간 경우와, 요청한 상태·업체가 조회 조건에서 빠진 경우(statusDropped·companyDropped)를 구분한다.
+      issues.push({ code: 'POLARITY', detail: fixable.map(c => c.type.endsWith('Dropped') ? `요청한 ‘${c.phrase}’ 조건이 조회 조건에서 빠져 있었습니다.` : `빼 달라고 한 ‘${c.phrase}’가 포함 조건으로 들어갔습니다.`).join(' ') })
       f = repairPolarity(f, fixable)
     }
     // 기한 초과는 미완료를 뜻한다. 완료 상태가 함께 들어간 계획은 모순이다.
