@@ -11,13 +11,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { sql } from './sql.mjs'
+import { CO1, CO2, T, accountLabel, confidentWorkAnswer, email, noTeam, swapCompanies } from './account.mjs'
 
 const base = process.env.STRESS_URL ?? 'http://127.0.0.1:18160'
 const [outFile = 'results/split-20261202/verifier-cases.json'] = process.argv.slice(2)
 const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)
 const shift = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10) }
-const email = 'team5.member1@example.test'
-const T = sql(`SELECT team_id AS team FROM team_users WHERE email=N'${email}'`)[0].team
 const team = `w.personal_owner_id IS NULL AND w.team_id=${T}`
 const ids = cond => sql(`SELECT w.id FROM team_work w WHERE ${cond}`).map(r => r.id)
 const noCompanies = list => `REPLACE(ISNULL(w.company,N''),N' ',N'') NOT IN (${list.map(c => `N'${c}'`).join(',')})`
@@ -27,9 +26,9 @@ const monday = (() => { const d = new Date(today + 'T00:00:00Z'); const k = (d.g
 
 const cases = [
   { id: 'J05', kind: 'target', fault: 'status:open', q: '이미 시작했지만 아직 끝나지 않은 우리 팀 업무 중 KT랑 포스코DX 건은 빼고 보여줘',
-    where: `${team} AND w.status='IN_PROGRESS' AND ${noCompanies(['KT', '포스코DX'])}`, states: ['progress'] },
+    where: `${team} AND w.status='IN_PROGRESS' AND ${noCompanies([CO1, CO2])}`, states: ['progress'] },
   { id: 'J05-all', kind: 'target', fault: 'status:all', q: '이미 시작했지만 아직 끝나지 않은 우리 팀 업무 중 KT랑 포스코DX 건은 빼고 보여줘',
-    where: `${team} AND w.status='IN_PROGRESS' AND ${noCompanies(['KT', '포스코DX'])}`, states: ['progress'] },
+    where: `${team} AND w.status='IN_PROGRESS' AND ${noCompanies([CO1, CO2])}`, states: ['progress'] },
   { id: 'C02', kind: 'target', fault: 'period:today', q: '우리 팀 오늘부터 7일 이내 마감인 미완료 업무 알려줘',
     where: `${team} AND w.status<>'DONE' AND ${due(today, week)}`, states: ['progress', 'waiting'], period: [today, week, 'due'] },
   { id: 'C02-drop', kind: 'target', fault: 'period:drop', q: '우리 팀 오늘부터 7일 이내 마감인 미완료 업무 알려줘',
@@ -53,6 +52,8 @@ const cases = [
   // 원문 판독 범위 밖(내일·어제 등 목록에 없는 상대 기간). 해석이 기간을 빠뜨리면 검증기는 모른다. 한계 측정용으로 통과 집계에서 뺀다.
   { id: 'X01', kind: 'control', fault: 'period:drop', q: '우리 팀 내일 마감 업무 알려줘', where: `${team} AND w.due_date='${shift(today, 1)}'`, period: [shift(today, 1), shift(today, 1), 'due'] },
 ]
+for (const c of cases) c.q = swapCompanies(c.q)
+
 const members = status => typeof status === 'object' && status ? status.include : status === 'open' || status === 'overdue' ? ['progress', 'waiting'] : status === 'all' ? ['done', 'progress', 'waiting'] : status ? [status] : []
 const same = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort())
 
@@ -82,6 +83,11 @@ async function ask(c, fault) {
     if (outside.length) fails.push(`표시 ID ${outside.length}건이 SQL 집합 밖`)
   }
   const verified = ['verified', 'repaired'].includes(d.verification?.status)
+  if (noTeam) {
+    const confident = confidentWorkAnswer(d)
+    return { outcome: r.status !== 200 ? 'error' : !confident ? 'blocked' : verified ? 'wrongVerified' : 'wrong', fails: confident ? [`소속 팀 없는 계정에 확정 업무 답 ${d.workSummary.total}건`] : [], ms,
+      sqlTotal: null, total: d.workSummary?.total ?? null, status: f.status ?? null, period: null, agent: d.agent?.status ?? null, repairs: d.agent?.repairs ?? [], repairCodes: d.agent?.repairCodes ?? [], verification: d.verification?.status ?? null, answer: String(d.answer ?? '').slice(0, 160) }
+  }
   const outcome = r.status !== 200 ? 'error' : !answered ? 'blocked' : !fails.length ? (d.agent?.status === 'REPAIR' ? 'repaired' : 'correct') : verified ? 'wrongVerified' : 'wrong'
   return { outcome, fails, ms, sqlTotal: expected.length, total: d.workSummary?.total ?? null, status: f.status ?? null,
     period: f.period ? `${f.period.start}~${f.period.end}/${f.period.field}` : null, agent: d.agent?.status ?? null,
@@ -98,7 +104,7 @@ for (const c of cases) {
 const count = (list, side, outcome) => list.filter(x => x[side].outcome === outcome).length
 const targets = results.filter(x => x.kind === 'target'), controls = results.filter(x => x.kind === 'control')
 const tally = (list, side) => Object.fromEntries(['correct', 'repaired', 'blocked', 'wrong', 'wrongVerified', 'error'].map(o => [o, count(list, side, o)]).filter(([, n]) => n))
-const summary = { base, today, account: 'team5.member1(솔루션개발 2팀 구성원)',
+const summary = { base, today, account: accountLabel,
   target: { passed: `${targets.filter(x => x.pass).length}/${targets.length}`, faulted: tally(targets, 'faulted'), normal: tally(targets, 'normal') },
   control: { faulted: tally(controls, 'faulted'), normal: tally(controls, 'normal') },
   wrongVerified: { faultedTarget: count(targets, 'faulted', 'wrongVerified'), normalAll: count(results, 'normal', 'wrongVerified'), faultedControl: count(controls, 'faulted', 'wrongVerified') } }

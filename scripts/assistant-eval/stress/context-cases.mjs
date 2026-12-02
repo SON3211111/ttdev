@@ -4,19 +4,19 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { sql } from './sql.mjs'
+import { CO1, CO2, T, accountLabel, email, noTeam, swapCompanies } from './account.mjs'
 
 const base = process.env.STRESS_URL ?? 'http://127.0.0.1:18160'
 const [outFile = 'results/context-20261202/context-cases.json'] = process.argv.slice(2)
-const email = 'team5.member1@example.test'
-const T = sql(`SELECT team_id AS team FROM team_users WHERE email=N'${email}'`)[0].team
+if (noTeam) { console.log(JSON.stringify({ account: accountLabel, skipped: '소속 팀이 없어 ‘우리 팀’ 문맥 평가를 적용할 수 없음' })); process.exit(0) }
 const team = `w.personal_owner_id IS NULL AND w.team_id=${T}`
 const ids = cond => sql(`SELECT w.id FROM team_work w WHERE ${team} AND ${cond}`).map(r => r.id).sort((a, b) => a - b)
 const company = name => `REPLACE(ISNULL(w.company,N''),N' ',N'')=N'${name}'`
 const OPEN = "w.status<>'DONE'", WAIT = "w.status='WAITING'"
 // 재현용: 등록돼 있지만 이 팀 업무에는 없는 업체(첫 턴이 업체 확인 질문으로 끝나게 한다). 이름은 독립 SQL로 고른다.
-const foreign = sql(`SELECT TOP 1 REPLACE(company,N' ',N'') AS c FROM team_work WHERE company IS NOT NULL AND personal_owner_id IS NULL AND team_id<>${T}
+const foreign = noTeam ? null : sql(`SELECT TOP 1 REPLACE(company,N' ',N'') AS c FROM team_work WHERE company IS NOT NULL AND personal_owner_id IS NULL AND team_id<>${T}
   AND REPLACE(company,N' ',N'') NOT IN (SELECT REPLACE(ISNULL(company,N''),N' ',N'') FROM team_work WHERE team_id=${T}) ORDER BY REPLACE(company,N' ',N'')`)[0]?.c
-const sets = { ktOpen: ids(`${OPEN} AND ${company('KT')}`), poscoOpen: ids(`${OPEN} AND ${company('포스코DX')}`), poscoWait: ids(`${WAIT} AND ${company('포스코DX')}`),
+const sets = { ktOpen: ids(`${OPEN} AND ${company(CO1)}`), poscoOpen: ids(`${OPEN} AND ${company(CO2)}`), poscoWait: ids(`${WAIT} AND ${company(CO2)}`),
   wait: ids(WAIT), open: ids(OPEN) }
 
 // turn.expect: { set?(기대 ID 집합 이름), clarify?, notAnswer?, answer? }
@@ -42,6 +42,7 @@ const sessions = [
   { id: 'R02', kind: 'regression', title: '단일 대상 참조(그 업무 마감일)는 기존 경로', turns: [{ q: '우리 팀 KT 미완료 업무 알려줘', expect: { set: 'ktOpen' } },
     { q: '그 업무 마감일 알려줘', expect: { answer: /마감/u } }] },
 ]
+for (const s of sessions) for (const turn of s.turns) if (!turn.keep) turn.q = swapCompanies(turn.q)
 
 const login = await fetch(base + '/api/team/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: process.env.STRESS_PASSWORD }) })
 if (!login.ok) { console.error('login failed', login.status); process.exit(2) }
@@ -86,7 +87,7 @@ for (const s of sessions) {
 }
 const by = kind => { const list = results.filter(x => x.kind === kind); return `${list.filter(x => x.pass).length}/${list.length}` }
 const all = results.flatMap(x => x.turns)
-const summary = { base, account: 'team5.member1(솔루션개발 2팀 구성원)', expectedSets: Object.fromEntries(Object.entries(sets).map(([k, v]) => [k, v.length])),
+const summary = { base, account: accountLabel, expectedSets: Object.fromEntries(Object.entries(sets).map(([k, v]) => [k, v.length])),
   sessions: `${results.filter(x => x.pass).length}/${results.length}`, fixed: by('fixed'), new: by('new'), regression: by('regression'),
   turns: `${all.filter(x => x.pass).length}/${all.length}`, falseVerified: all.filter(x => x.fails.includes('틀린 결과에 검산 완료 표시')).length }
 mkdirSync(dirname(outFile), { recursive: true })

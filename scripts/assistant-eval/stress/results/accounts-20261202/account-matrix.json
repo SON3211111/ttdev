@@ -1,0 +1,415 @@
+{
+ "label": "accounts-20261202",
+ "at": "2026-12-02T04:48:40.336Z",
+ "rows": [
+  {
+   "account": "team5.member1",
+   "role": "기준(솔루션개발 2팀 구성원)",
+   "variant": "원문",
+   "companies": [
+    "KT",
+    "포스코DX"
+   ],
+   "pass": 78,
+   "total": 78,
+   "wrongConfident": 0,
+   "labelled": 57,
+   "counted": 15,
+   "confident": 31,
+   "suites": {
+    "requirement": {
+     "pass": 11,
+     "total": 11,
+     "wrongConfident": 0,
+     "labelled": 11,
+     "counted": 2,
+     "confident": 9
+    },
+    "verifier": {
+     "pass": 36,
+     "total": 36,
+     "wrongConfident": 0,
+     "labelled": 17,
+     "counted": 5,
+     "confident": 12
+    },
+    "context": {
+     "pass": 21,
+     "total": 21,
+     "wrongConfident": 0,
+     "labelled": 19,
+     "counted": 3,
+     "confident": 5
+    },
+    "scope": {
+     "pass": 10,
+     "total": 10,
+     "wrongConfident": 0,
+     "labelled": 10,
+     "counted": 5,
+     "confident": 5
+    }
+   }
+  },
+  {
+   "account": "team1.member1",
+   "role": "다른 팀 구성원(기술영업 1팀)",
+   "variant": "원문",
+   "companies": [
+    "KT",
+    "포스코DX"
+   ],
+   "pass": 60,
+   "total": 68,
+   "wrongConfident": 1,
+   "labelled": 41,
+   "counted": 10,
+   "confident": 27,
+   "suites": {
+    "requirement": {
+     "pass": 11,
+     "total": 11,
+     "wrongConfident": 0,
+     "labelled": 11,
+     "counted": 2,
+     "confident": 9
+    },
+    "verifier": {
+     "pass": 36,
+     "total": 36,
+     "wrongConfident": 0,
+     "labelled": 17,
+     "counted": 5,
+     "confident": 12
+    },
+    "context": {
+     "pass": 13,
+     "total": 21,
+     "wrongConfident": 1,
+     "labelled": 13,
+     "counted": 3,
+     "confident": 6
+    },
+    "scope": {
+     "error": "exit 2",
+     "stderr": "준비 대화의 담당자를 하나로 정할 수 없습니다 0"
+    }
+   }
+  },
+  {
+   "account": "team1.member1",
+   "role": "다른 팀 구성원(기술영업 1팀)",
+   "variant": "팀 업체",
+   "companies": [
+    "현대자동차",
+    "LG화학"
+   ],
+   "pass": 78,
+   "total": 78,
+   "wrongConfident": 0,
+   "labelled": 57,
+   "counted": 15,
+   "confident": 31,
+   "suites": {
+    "requirement": {
+     "pass": 11,
+     "total": 11,
+     "wrongConfident": 0,
+     "labelled": 11,
+     "counted": 2,
+     "confident": 9
+    },
+    "verifier": {
+     "pass": 36,
+     "total": 36,
+     "wrongConfident": 0,
+     "labelled": 17,
+     "counted": 5,
+     "confident": 12
+    },
+    "context": {
+     "pass": 21,
+     "total": 21,
+     "wrongConfident": 0,
+     "labelled": 19,
+     "counted": 3,
+     "confident": 5
+    },
+    "scope": {
+     "pass": 10,
+     "total": 10,
+     "wrongConfident": 0,
+     "labelled": 10,
+     "counted": 5,
+     "confident": 5
+    }
+   }
+  },
+  {
+   "account": "team6.member1",
+   "role": "다른 팀 구성원(경영지원팀)",
+   "variant": "원문",
+   "companies": [
+    "KT",
+    "포스코DX"
+   ],
+   "pass": 60,
+   "total": 68,
+   "wrongConfident": 1,
+   "labelled": 41,
+   "counted": 10,
+   "confident": 27,
+   "suites": {
+    "requirement": {
+     "pass": 11,
+     "total": 11,
+     "wrongConfident": 0,
+     "labelled": 11,
+     "counted": 2,
+     "confident": 9
+    },
+    "verifier": {
+     "pass": 36,
+     "total": 36,
+     "wrongConfident": 0,
+     "labelled": 17,
+     "counted": 5,
+     "confident": 12
+    },
+    "context": {
+     "pass": 13,
+     "total": 21,
+     "wrongConfident": 1,
+     "labelled": 13,
+     "counted": 3,
+     "confident": 6
+    },
+    "scope": {
+     "error": "exit 2",
+     "stderr": "준비 대화의 담당자를 하나로 정할 수 없습니다 0"
+    }
+   }
+  },
+  {
+   "account": "team6.member1",
+   "role": "다른 팀 구성원(경영지원팀)",
+   "variant": "팀 업체",
+   "companies": [
+    "신한은행",
+    "대한항공"
+   ],
+   "pass": 78,
+   "total": 78,
+   "wrongConfident": 0,
+   "labelled": 57,
+   "counted": 15,
+   "confident": 31,
+   "suites": {
+    "requirement": {
+     "pass": 11,
+     "total": 11,
+     "wrongConfident": 0,
+     "labelled": 11,
+     "counted": 2,
+     "confident": 9
+    },
+    "verifier": {
+     "pass": 36,
+     "total": 36,
+     "wrongConfident": 0,
+     "labelled": 17,
+     "counted": 5,
+     "confident": 12
+    },
+    "context": {
+     "pass": 21,
+     "total": 21,
+     "wrongConfident": 0,
+     "labelled": 19,
+     "counted": 3,
+     "confident": 5
+    },
+    "scope": {
+     "pass": 10,
+     "total": 10,
+     "wrongConfident": 0,
+     "labelled": 10,
+     "counted": 5,
+     "confident": 5
+    }
+   }
+  },
+  {
+   "account": "team2.lead",
+   "role": "팀장(기술영업 2팀)",
+   "variant": "원문",
+   "companies": [
+    "KT",
+    "포스코DX"
+   ],
+   "pass": 60,
+   "total": 68,
+   "wrongConfident": 1,
+   "labelled": 41,
+   "counted": 10,
+   "confident": 27,
+   "suites": {
+    "requirement": {
+     "pass": 11,
+     "total": 11,
+     "wrongConfident": 0,
+     "labelled": 11,
+     "counted": 2,
+     "confident": 9
+    },
+    "verifier": {
+     "pass": 36,
+     "total": 36,
+     "wrongConfident": 0,
+     "labelled": 17,
+     "counted": 5,
+     "confident": 12
+    },
+    "context": {
+     "pass": 13,
+     "total": 21,
+     "wrongConfident": 1,
+     "labelled": 13,
+     "counted": 3,
+     "confident": 6
+    },
+    "scope": {
+     "error": "exit 2",
+     "stderr": "준비 대화의 담당자를 하나로 정할 수 없습니다 0"
+    }
+   }
+  },
+  {
+   "account": "team2.lead",
+   "role": "팀장(기술영업 2팀)",
+   "variant": "팀 업체",
+   "companies": [
+    "두산에너빌리티",
+    "HD현대중공업"
+   ],
+   "pass": 78,
+   "total": 78,
+   "wrongConfident": 0,
+   "labelled": 57,
+   "counted": 15,
+   "confident": 31,
+   "suites": {
+    "requirement": {
+     "pass": 11,
+     "total": 11,
+     "wrongConfident": 0,
+     "labelled": 11,
+     "counted": 2,
+     "confident": 9
+    },
+    "verifier": {
+     "pass": 36,
+     "total": 36,
+     "wrongConfident": 0,
+     "labelled": 17,
+     "counted": 5,
+     "confident": 12
+    },
+    "context": {
+     "pass": 21,
+     "total": 21,
+     "wrongConfident": 0,
+     "labelled": 19,
+     "counted": 3,
+     "confident": 5
+    },
+    "scope": {
+     "pass": 10,
+     "total": 10,
+     "wrongConfident": 0,
+     "labelled": 10,
+     "counted": 5,
+     "confident": 5
+    }
+   }
+  },
+  {
+   "account": "admin",
+   "role": "상위 권한(관리자, 소속 팀 없음)",
+   "variant": "원문",
+   "companies": [
+    "KT",
+    "포스코DX"
+   ],
+   "pass": 47,
+   "total": 47,
+   "wrongConfident": 0,
+   "labelled": 0,
+   "counted": 0,
+   "confident": 0,
+   "suites": {
+    "requirement": {
+     "pass": 11,
+     "total": 11,
+     "wrongConfident": 0,
+     "labelled": 0,
+     "counted": 0,
+     "confident": 0
+    },
+    "verifier": {
+     "pass": 36,
+     "total": 36,
+     "wrongConfident": 0,
+     "labelled": 0,
+     "counted": 0,
+     "confident": 0
+    },
+    "context": {
+     "skipped": "소속 팀이 없어 ‘우리 팀’ 문맥 평가를 적용할 수 없음"
+    },
+    "scope": {
+     "skipped": "소속 팀이 없어 ‘우리 팀’ 담당자 범위 평가를 적용할 수 없음"
+    }
+   }
+  },
+  {
+   "account": "ceo",
+   "role": "업무 0건(대표, 소속 팀 없음)",
+   "variant": "원문",
+   "companies": [
+    "KT",
+    "포스코DX"
+   ],
+   "pass": 47,
+   "total": 47,
+   "wrongConfident": 0,
+   "labelled": 0,
+   "counted": 0,
+   "confident": 0,
+   "suites": {
+    "requirement": {
+     "pass": 11,
+     "total": 11,
+     "wrongConfident": 0,
+     "labelled": 0,
+     "counted": 0,
+     "confident": 0
+    },
+    "verifier": {
+     "pass": 36,
+     "total": 36,
+     "wrongConfident": 0,
+     "labelled": 0,
+     "counted": 0,
+     "confident": 0
+    },
+    "context": {
+     "skipped": "소속 팀이 없어 ‘우리 팀’ 문맥 평가를 적용할 수 없음"
+    },
+    "scope": {
+     "skipped": "소속 팀이 없어 ‘우리 팀’ 담당자 범위 평가를 적용할 수 없음"
+    }
+   }
+  }
+ ]
+}

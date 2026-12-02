@@ -4,20 +4,30 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { sql } from './sql.mjs'
+import { CO1, T, accountLabel, companySql, email, noTeam } from './account.mjs'
 
 const base = process.env.STRESS_URL ?? 'http://127.0.0.1:18160'
 const [outFile = 'results/scope-20261202/scope-cases.json'] = process.argv.slice(2)
-const email = 'team5.member1@example.test'
-const T = sql(`SELECT team_id AS team FROM team_users WHERE email=N'${email}'`)[0].team
-const setup = ['우리 팀 2026년 10월 8일부터 9일까지 미완료 업무 목록을 알려줘.', '그중 KT 업무만 보여줘.', '그 업무 담당자 알려줘.']
-// 준비 대화의 담당자: 10/8~10/9 마감 KT 미완료 업무(1건)의 담당자
+if (noTeam) { console.log(JSON.stringify({ account: accountLabel, skipped: '소속 팀이 없어 ‘우리 팀’ 담당자 범위 평가를 적용할 수 없음' })); process.exit(0) }
+// 준비 대화 날짜: 기본 계정은 기존 10/8~10/9. 다른 계정은 그 팀에서 이틀 동안 CO1 미완료 업무가 정확히 1건인 가장 이른 날짜를 독립 SQL로 고른다.
+const KT = companySql(CO1)
+const [D1, D2] = CO1 === 'KT' ? ['2026-10-08', '2026-10-09'] : (() => {
+  const row = sql(`SELECT TOP 1 CONVERT(char(10),d.day,23) AS a, CONVERT(char(10),DATEADD(day,1,d.day),23) AS b FROM (SELECT DISTINCT w.due_date AS day FROM team_work w WHERE w.personal_owner_id IS NULL AND w.team_id=${T} AND w.status<>'DONE' AND ${KT}) d
+    WHERE (SELECT COUNT(*) FROM team_work w WHERE w.personal_owner_id IS NULL AND w.team_id=${T} AND w.status<>'DONE' AND ${KT} AND w.due_date BETWEEN d.day AND DATEADD(day,1,d.day))=1
+      AND d.day < '2026-11-01' ORDER BY d.day`)[0]
+  if (!row) { console.error('준비 대화 날짜를 찾을 수 없습니다'); process.exit(2) }
+  return [row.a, row.b]
+})()
+const ko = day => `${+day.slice(5, 7)}월 ${+day.slice(8, 10)}일`
+const setup = [`우리 팀 2026년 ${ko(D1)}부터 ${D1.slice(5, 7) === D2.slice(5, 7) ? `${+D2.slice(8, 10)}일` : ko(D2)}까지 미완료 업무 목록을 알려줘.`, `그중 ${CO1} 업무만 보여줘.`, '그 업무 담당자 알려줘.']
+// 준비 대화의 담당자: D1~D2 마감 CO1 미완료 업무(1건)의 담당자
 const anchor = sql(`SELECT w.assignee_id AS a FROM team_work w WHERE w.personal_owner_id IS NULL AND w.team_id=${T} AND w.status<>'DONE'
-  AND w.due_date BETWEEN '2026-10-08' AND '2026-10-09' AND REPLACE(ISNULL(w.company,N''),N' ',N'')=N'KT'`)
+  AND w.due_date BETWEEN '${D1}' AND '${D2}' AND ${KT}`)
 if (anchor.length !== 1) { console.error('준비 대화의 담당자를 하나로 정할 수 없습니다', anchor.length); process.exit(2) }
 const A = anchor[0].a
 const ids = cond => sql(`SELECT w.id FROM team_work w WHERE w.personal_owner_id IS NULL AND w.team_id=${T} AND ${cond}`).map(r => r.id).sort((a, b) => a - b)
-const OPEN = "w.status<>'DONE'", KT = "REPLACE(ISNULL(w.company,N''),N' ',N'')=N'KT'"
-const oct = "w.due_date BETWEEN '2026-10-08' AND '2026-10-09'", nov = "w.due_date BETWEEN '2026-11-01' AND '2026-11-30'"
+const OPEN = "w.status<>'DONE'"
+const oct = `w.due_date BETWEEN '${D1}' AND '${D2}'`, nov = "w.due_date BETWEEN '2026-11-01' AND '2026-11-30'"
 const cases = [
   { id: 'R01', kind: 'regression', q: '해당 담당자의 미완료 업무 전체를 알려줘.', want: ids(`${OPEN} AND w.assignee_id=${A}`) },
   { id: 'E01', kind: 'fixed', q: '그 담당자 미완료 업무를 다 보여줘.', want: ids(`${OPEN} AND w.assignee_id=${A}`) },
@@ -60,7 +70,7 @@ for (const c of cases) {
     verification: d.verification?.status ?? null, answer: String(d.answer ?? '').slice(0, 160) })
 }
 const by = kind => { const list = results.filter(x => x.kind === kind); return `${list.filter(x => x.pass).length}/${list.length}` }
-const summary = { base, account: 'team5.member1', setup, fixed: by('fixed'), regression: by('regression'), new: by('new'), passed: `${results.filter(x => x.pass).length}/${results.length}`,
+const summary = { base, account: accountLabel, setup, fixed: by('fixed'), regression: by('regression'), new: by('new'), passed: `${results.filter(x => x.pass).length}/${results.length}`,
   falseVerified: results.filter(x => x.fails.includes('틀린 결과에 검산 완료 표시')).length }
 mkdirSync(dirname(outFile), { recursive: true })
 writeFileSync(outFile, JSON.stringify({ summary, results }, null, 1))

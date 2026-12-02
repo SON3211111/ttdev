@@ -1,0 +1,282 @@
+{
+ "summary": {
+  "base": "http://127.0.0.1:18160",
+  "today": "2026-12-02",
+  "account": "team2.lead(기술영업 2팀 팀장)",
+  "fixed": "2/2",
+  "new": "4/4",
+  "regression": "5/5",
+  "passed": "11/11",
+  "falseVerified": 0,
+  "latencyMs": {
+   "p50": 72,
+   "max": 80
+  }
+ },
+ "results": [
+  {
+   "id": "J05",
+   "kind": "fixed",
+   "q": "이미 시작했지만 아직 끝나지 않은 우리 팀 업무 중 KT랑 포스코DX 건은 빼고 보여줘",
+   "pass": true,
+   "fails": [],
+   "ms": 70,
+   "sqlTotal": 16,
+   "total": 16,
+   "appliedStatus": "progress",
+   "appliedPeriod": null,
+   "shownIds": 10,
+   "agent": "REPAIR",
+   "repairs": [
+    "‘시작했’, ‘끝나지 않’ 조건과 맞지 않는 대기 상태가 조회 조건에 들어갔습니다.",
+    "제외할 업체 KT가 포함 조건으로 들어갔습니다.",
+    "제외할 업체 KT·포스코DX가 계획에 없습니다.",
+    "업체 제외가 일반 검색어 제외로 바뀌었습니다."
+   ],
+   "repairCodes": [
+    "REQUIREMENT_STATUS",
+    "POLARITY",
+    "MISSING_EXCLUSION",
+    "EXCLUSION_AS_KEYWORD"
+   ],
+   "verification": "repaired",
+   "falseVerified": false,
+   "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘시작했’, ‘끝나지 않’ 조건과 맞지 않는 대기 상태가 조회 조건에 들어갔습니다. 제외할 업체 KT가 포함 조건으로 들어갔습니다. 제외할 업체 KT·포스코DX가 계획에 없습니다. 업체 제외가 일반 검색어 제외로 바뀌었습니다.\n적용 조건: 범위 우리 팀 · 제외 업체 KT · 제외 업체 포스코DX · 상태 진행 "
+  },
+  {
+   "id": "C02",
+   "kind": "fixed",
+   "q": "우리 팀 오늘부터 7일 이내 마감인 미완료 업무 알려줘",
+   "pass": true,
+   "fails": [],
+   "ms": 75,
+   "sqlTotal": 0,
+   "total": 0,
+   "appliedStatus": "open",
+   "appliedPeriod": {
+    "start": "2026-12-02",
+    "end": "2026-12-09",
+    "field": "due"
+   },
+   "shownIds": 0,
+   "agent": "REPAIR",
+   "repairs": [
+    "‘오늘부터 7일 이내’는 2026-12-02 ~ 2026-12-09 마감 기간인데 조회 조건은 2026-12-02 ~ 2026-12-02 마감이었습니다."
+   ],
+   "repairCodes": [
+    "REQUIREMENT_PERIOD"
+   ],
+   "verification": "repaired",
+   "falseVerified": false,
+   "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘오늘부터 7일 이내’는 2026-12-02 ~ 2026-12-09 마감 기간인데 조회 조건은 2026-12-02 ~ 2026-12-02 마감이었습니다.\n적용 조건: 범위 우리 팀 · 상태 미완료 · 기간 지정 기간 (2026-12-02 ~ 2026-12-09)\n기술영업 2팀의 2026-12-02~2026-12-"
+  },
+  {
+   "id": "N01",
+   "kind": "new",
+   "q": "시작은 했는데 안 끝난 우리 팀 일 몇 건이야?",
+   "pass": true,
+   "fails": [],
+   "ms": 54,
+   "sqlTotal": 16,
+   "total": 16,
+   "appliedStatus": "progress",
+   "appliedPeriod": null,
+   "shownIds": 0,
+   "agent": "REPAIR",
+   "repairs": [
+    "‘시작은 했’, ‘안 끝난’ 조건과 맞지 않는 대기 상태가 조회 조건에 들어갔습니다."
+   ],
+   "repairCodes": [
+    "REQUIREMENT_STATUS"
+   ],
+   "verification": "repaired",
+   "falseVerified": false,
+   "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘시작은 했’, ‘안 끝난’ 조건과 맞지 않는 대기 상태가 조회 조건에 들어갔습니다.\n적용 조건: 범위 우리 팀 · 상태 진행 중\n기술영업 2팀의 진행 중인 업무는 16건입니다."
+  },
+  {
+   "id": "N02",
+   "kind": "new",
+   "q": "우리 팀에서 착수했지만 미완료인 업무 보여줘",
+   "pass": true,
+   "fails": [],
+   "ms": 75,
+   "sqlTotal": 16,
+   "total": 16,
+   "appliedStatus": "progress",
+   "appliedPeriod": null,
+   "shownIds": 10,
+   "agent": "REPAIR",
+   "repairs": [
+    "‘착수했’, ‘미완료’ 조건과 맞지 않는 대기 상태가 조회 조건에 들어갔습니다."
+   ],
+   "repairCodes": [
+    "REQUIREMENT_STATUS"
+   ],
+   "verification": "repaired",
+   "falseVerified": false,
+   "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘착수했’, ‘미완료’ 조건과 맞지 않는 대기 상태가 조회 조건에 들어갔습니다.\n적용 조건: 범위 우리 팀 · 상태 진행 중\n기술영업 2팀의 진행 중인 업무는 16건입니다.\n· 가장 이른 마감: [테스트] 한화에어로스페이스 장비 견적 검토 (2026-10-01, 62일 지남)"
+  },
+  {
+   "id": "N03",
+   "kind": "new",
+   "q": "우리 팀 앞으로 일주일 안에 마감되는 업무 알려줘",
+   "pass": true,
+   "fails": [],
+   "ms": 79,
+   "sqlTotal": 0,
+   "total": 0,
+   "appliedStatus": "all",
+   "appliedPeriod": {
+    "start": "2026-12-02",
+    "end": "2026-12-09",
+    "field": "due"
+   },
+   "shownIds": 0,
+   "agent": "REPAIR",
+   "repairs": [
+    "‘앞으로 일주일 안에’는 2026-12-02 ~ 2026-12-09 마감 기간인데 조회 조건은 기간 없음이었습니다."
+   ],
+   "repairCodes": [
+    "REQUIREMENT_PERIOD"
+   ],
+   "verification": "counted",
+   "falseVerified": false,
+   "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘앞으로 일주일 안에’는 2026-12-02 ~ 2026-12-09 마감 기간인데 조회 조건은 기간 없음이었습니다.\n적용 조건: 범위 우리 팀 · 상태 전체(완료 포함) · 기간 지정 기간 (2026-12-02 ~ 2026-12-09)\n기술영업 2팀의 2026-12-02~2026-12-09 마감 업무는 0건으로,"
+  },
+  {
+   "id": "N04",
+   "kind": "new",
+   "q": "우리 팀 향후 2주 동안 마감인 미완료 업무 몇 건이야?",
+   "pass": true,
+   "fails": [],
+   "ms": 80,
+   "sqlTotal": 0,
+   "total": 0,
+   "appliedStatus": "open",
+   "appliedPeriod": {
+    "start": "2026-12-02",
+    "end": "2026-12-16",
+    "field": "due"
+   },
+   "shownIds": 0,
+   "agent": "REPAIR",
+   "repairs": [
+    "‘향후 2주 동안’는 2026-12-02 ~ 2026-12-16 마감 기간인데 조회 조건은 기간 없음이었습니다."
+   ],
+   "repairCodes": [
+    "REQUIREMENT_PERIOD"
+   ],
+   "verification": "repaired",
+   "falseVerified": false,
+   "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: ‘향후 2주 동안’는 2026-12-02 ~ 2026-12-16 마감 기간인데 조회 조건은 기간 없음이었습니다.\n적용 조건: 범위 우리 팀 · 상태 미완료 · 기간 지정 기간 (2026-12-02 ~ 2026-12-16)\n기술영업 2팀의 2026-12-02~2026-12-16 마감 미완료 업무는 0건으로, 조건에"
+  },
+  {
+   "id": "R01",
+   "kind": "regression",
+   "q": "우리 팀 아직 끝나지 않은 업무 보여줘",
+   "pass": true,
+   "fails": [],
+   "ms": 56,
+   "sqlTotal": 22,
+   "total": 22,
+   "appliedStatus": "open",
+   "appliedPeriod": null,
+   "shownIds": 10,
+   "agent": "EXECUTE",
+   "repairs": [],
+   "repairCodes": [],
+   "verification": "verified",
+   "falseVerified": false,
+   "answer": "기술영업 2팀의 미완료 업무는 22건입니다. 진행 중 16건, 대기 6건입니다.\n· 가장 이른 마감: [테스트] 한화에어로스페이스 장비 견적 검토 (2026-10-01, 62일 지남)"
+  },
+  {
+   "id": "R02",
+   "kind": "regression",
+   "q": "우리 팀에서 시작도 안 한 업무 알려줘",
+   "pass": true,
+   "fails": [],
+   "ms": 58,
+   "sqlTotal": 6,
+   "total": 6,
+   "appliedStatus": "waiting",
+   "appliedPeriod": null,
+   "shownIds": 6,
+   "agent": "EXECUTE",
+   "repairs": [],
+   "repairCodes": [],
+   "verification": "verified",
+   "falseVerified": false,
+   "answer": "기술영업 2팀의 대기 중인 업무는 6건입니다.\n· 가장 이른 마감: [테스트] 한화에어로스페이스 납품 일정 확인 (2026-11-25, 7일 지남)"
+  },
+  {
+   "id": "R03",
+   "kind": "regression",
+   "q": "우리 팀 진행 중인 업무 중 KT와 포스코DX를 제외하면 몇 건이 남아?",
+   "pass": true,
+   "fails": [],
+   "ms": 78,
+   "sqlTotal": 16,
+   "total": 16,
+   "appliedStatus": "progress",
+   "appliedPeriod": null,
+   "shownIds": 0,
+   "agent": "REPAIR",
+   "repairs": [
+    "제외할 업체 KT가 포함 조건으로 들어갔습니다.",
+    "제외할 업체 KT·포스코DX가 계획에 없습니다.",
+    "업체 제외가 일반 검색어 제외로 바뀌었습니다."
+   ],
+   "repairCodes": [
+    "POLARITY",
+    "MISSING_EXCLUSION",
+    "EXCLUSION_AS_KEYWORD"
+   ],
+   "verification": "repaired",
+   "falseVerified": false,
+   "answer": "요청 조건에 맞게 조회 조건을 보정했습니다: 제외할 업체 KT가 포함 조건으로 들어갔습니다. 제외할 업체 KT·포스코DX가 계획에 없습니다. 업체 제외가 일반 검색어 제외로 바뀌었습니다.\n적용 조건: 범위 우리 팀 · 제외 업체 KT · 제외 업체 포스코DX · 상태 진행 중\n기술영업 2팀의 진행 중인 업무 중 KT와 포스코DX를 제외하면 16건이 남습니다"
+  },
+  {
+   "id": "R04",
+   "kind": "regression",
+   "q": "우리 팀 12월 7일 마감 업무 알려줘",
+   "pass": true,
+   "fails": [],
+   "ms": 72,
+   "sqlTotal": 0,
+   "total": 0,
+   "appliedStatus": "all",
+   "appliedPeriod": {
+    "start": "2026-12-07",
+    "end": "2026-12-07",
+    "field": "due",
+    "key": "2026-12-07"
+   },
+   "shownIds": 0,
+   "agent": "EXECUTE",
+   "repairs": [],
+   "repairCodes": [],
+   "verification": "counted",
+   "falseVerified": false,
+   "answer": "기술영업 2팀의 2026-12-07 마감 업무는 0건으로, 조건에 맞는 업무가 없습니다."
+  },
+  {
+   "id": "R05",
+   "kind": "regression",
+   "q": "우리 팀 미완료 업무 몇 건이야?",
+   "pass": true,
+   "fails": [],
+   "ms": 53,
+   "sqlTotal": 22,
+   "total": 22,
+   "appliedStatus": "open",
+   "appliedPeriod": null,
+   "shownIds": 0,
+   "agent": "EXECUTE",
+   "repairs": [],
+   "repairCodes": [],
+   "verification": "verified",
+   "falseVerified": false,
+   "answer": "기술영업 2팀의 미완료 업무는 22건입니다. 진행 중 16건, 대기 6건입니다."
+  }
+ ]
+}

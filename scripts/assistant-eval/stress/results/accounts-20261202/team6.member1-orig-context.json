@@ -1,0 +1,412 @@
+{
+ "summary": {
+  "base": "http://127.0.0.1:18160",
+  "account": "team6.member1(경영지원팀)",
+  "expectedSets": {
+   "ktOpen": 0,
+   "poscoOpen": 0,
+   "poscoWait": 0,
+   "wait": 6,
+   "open": 22
+  },
+  "sessions": "4/9",
+  "fixed": "0/1",
+  "new": "3/6",
+  "regression": "1/2",
+  "turns": "13/21",
+  "falseVerified": 1
+ },
+ "results": [
+  {
+   "id": "F01-F05",
+   "kind": "fixed",
+   "title": null,
+   "pass": false,
+   "turns": [
+    {
+     "q": "우리 팀 KT 미완료 업무 알려줘",
+     "pass": false,
+     "fails": [
+      "total - ≠ SQL 0"
+     ],
+     "ms": 64,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": null,
+     "shownIds": [],
+     "verification": null,
+     "answer": "열람 범위의 업무에서 해당 업체명을 확인하지 못했습니다. 업체 이름을 확인해 주세요."
+    },
+    {
+     "q": "포스코DX는?",
+     "pass": true,
+     "fails": [],
+     "ms": 75,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 0,
+     "shownIds": [],
+     "verification": "partial",
+     "answer": "‘포스코DX’와 일치하는 업무를 열람 범위의 업체·제목·메모에서 찾지 못했습니다(0건)."
+    },
+    {
+     "q": "그중 대기는?",
+     "pass": false,
+     "fails": [
+      "total - ≠ SQL 0"
+     ],
+     "ms": 69,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": null,
+     "shownIds": [],
+     "verification": null,
+     "answer": "조회 조건에서 ‘포스코DX’가 어떤 업무나 업체를 가리키는지 확인하지 못했습니다. 업체명이나 업무 제목을 한 번 더 알려주세요."
+    },
+    {
+     "q": "업체 조건 빼고 우리 팀 대기 업무 보여줘",
+     "pass": true,
+     "fails": [],
+     "ms": 63,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 6,
+     "shownIds": [
+      508,
+      509,
+      510,
+      512,
+      515,
+      516
+     ],
+     "verification": "verified",
+     "answer": "경영지원팀의 대기 중인 업무는 6건입니다.\n· 가장 이른 마감: [테스트] CJ제일제당 온보딩 준비 (2026-11-25, 7일 지남)"
+    },
+    {
+     "q": "방금 찾은 업무 원문 전부 보여줘",
+     "pass": true,
+     "fails": [],
+     "ms": 61,
+     "engine": "previous-result",
+     "total": 6,
+     "shownIds": [
+      508,
+      509,
+      510,
+      512,
+      515,
+      516
+     ],
+     "verification": "counted",
+     "answer": "직전에 조회한 조건 그대로 다시 열었습니다. 경영지원팀의 대기 중인 업무는 6건입니다."
+    }
+   ]
+  },
+  {
+   "id": "P01",
+   "kind": "new",
+   "title": null,
+   "pass": true,
+   "turns": [
+    {
+     "q": "우리 팀 대기 업무 보여줘",
+     "pass": true,
+     "fails": [],
+     "ms": 65,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 6,
+     "shownIds": [
+      508,
+      509,
+      510,
+      512,
+      515,
+      516
+     ],
+     "verification": "verified",
+     "answer": "경영지원팀의 대기 중인 업무는 6건입니다.\n· 가장 이른 마감: [테스트] CJ제일제당 온보딩 준비 (2026-11-25, 7일 지남)"
+    },
+    {
+     "q": "아까 조회한 거 다 보여줘",
+     "pass": true,
+     "fails": [],
+     "ms": 61,
+     "engine": "previous-result",
+     "total": 6,
+     "shownIds": [
+      508,
+      509,
+      510,
+      512,
+      515,
+      516
+     ],
+     "verification": "counted",
+     "answer": "직전에 조회한 조건 그대로 다시 열었습니다. 경영지원팀의 대기 중인 업무는 6건입니다."
+    }
+   ]
+  },
+  {
+   "id": "P02",
+   "kind": "new",
+   "title": null,
+   "pass": false,
+   "turns": [
+    {
+     "q": "우리 팀 KT 미완료 업무 알려줘",
+     "pass": false,
+     "fails": [
+      "total - ≠ SQL 0"
+     ],
+     "ms": 49,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": null,
+     "shownIds": [],
+     "verification": null,
+     "answer": "열람 범위의 업무에서 해당 업체명을 확인하지 못했습니다. 업체 이름을 확인해 주세요."
+    },
+    {
+     "q": "그 업무들 전부 보여줘",
+     "pass": true,
+     "fails": [],
+     "ms": 97,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 0,
+     "shownIds": [],
+     "verification": "partial",
+     "answer": "‘업무들 보여줘’와 일치하는 업무를 열람 범위의 업체·제목·메모에서 찾지 못했습니다(0건)."
+    }
+   ]
+  },
+  {
+   "id": "P03",
+   "kind": "new",
+   "title": null,
+   "pass": true,
+   "turns": [
+    {
+     "q": "우리 팀 미완료 업무 몇 건이야?",
+     "pass": true,
+     "fails": [],
+     "ms": 92,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 22,
+     "shownIds": [],
+     "verification": "verified",
+     "answer": "경영지원팀의 미완료 업무는 22건입니다. 진행 중 16건, 대기 6건입니다."
+    },
+    {
+     "q": "위에서 찾은 업무 원문 다 열어줘",
+     "pass": true,
+     "fails": [],
+     "ms": 52,
+     "engine": "previous-result",
+     "total": 22,
+     "shownIds": [
+      431,
+      432,
+      441,
+      442,
+      451,
+      452,
+      461,
+      462,
+      471,
+      472
+     ],
+     "verification": "counted",
+     "answer": "직전에 조회한 조건 그대로 다시 열었습니다. 경영지원팀의 미완료 업무는 22건입니다. 진행 중 16건, 대기 6건입니다."
+    }
+   ]
+  },
+  {
+   "id": "P04",
+   "kind": "new",
+   "title": "빈 집합도 유효한 참조",
+   "pass": false,
+   "turns": [
+    {
+     "q": "우리 팀 포스코DX 대기 업무 보여줘",
+     "pass": false,
+     "fails": [
+      "total - ≠ SQL 0"
+     ],
+     "ms": 56,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": null,
+     "shownIds": [],
+     "verification": null,
+     "answer": "열람 범위의 업무에서 해당 업체명을 확인하지 못했습니다. 업체 이름을 확인해 주세요."
+    },
+    {
+     "q": "방금 찾은 업무 원문 전부 보여줘",
+     "pass": false,
+     "fails": [
+      "total 83 ≠ SQL 0",
+      "표시 ID 431,432,433,434,435,436,437,438,439,440 ∉ 기대 집합",
+      "표시 10건 ≠ 기대 0건",
+      "answer !~ /0건/u",
+      "틀린 결과에 검산 완료 표시"
+     ],
+     "ms": 1663,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 83,
+     "shownIds": [
+      431,
+      432,
+      433,
+      434,
+      435,
+      436,
+      437,
+      438,
+      439,
+      440
+     ],
+     "verification": "verified",
+     "answer": "전체 업무는 83건입니다. 진행 중 16건, 대기 6건, 완료 61건입니다.\n· 가장 이른 마감: [테스트] CJ제일제당 구매 요청 검토 (2026-10-01, 62일 지남)"
+    }
+   ]
+  },
+  {
+   "id": "P06",
+   "kind": "new",
+   "title": "0건 뒤 참조는 0건 집합(이전 턴 링크 오인 없음)",
+   "pass": false,
+   "turns": [
+    {
+     "q": "우리 팀 포스코DX 미완료 업무 알려줘",
+     "pass": false,
+     "fails": [
+      "total - ≠ SQL 0"
+     ],
+     "ms": 68,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": null,
+     "shownIds": [],
+     "verification": null,
+     "answer": "열람 범위의 업무에서 해당 업체명을 확인하지 못했습니다. 업체 이름을 확인해 주세요."
+    },
+    {
+     "q": "그중 대기는?",
+     "pass": true,
+     "fails": [],
+     "ms": 81,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 0,
+     "shownIds": [],
+     "verification": "partial",
+     "answer": "‘그중 대기’와 일치하는 업무를 열람 범위의 업체·제목·메모에서 찾지 못했습니다(0건)."
+    },
+    {
+     "q": "방금 찾은 업무 원문 전부 보여줘",
+     "pass": true,
+     "fails": [],
+     "ms": 69,
+     "engine": "previous-result",
+     "total": 0,
+     "shownIds": [],
+     "verification": "partial",
+     "answer": "직전에 조회한 조건 그대로 다시 열었습니다. 경영지원팀의 ‘그중 대기’ 관련 대기 중인 업무는 0건으로, 조건에 맞는 업무가 없습니다.\n직전 결과도 0건이라 보여 드릴 원문이 없습니다."
+    }
+   ]
+  },
+  {
+   "id": "P05",
+   "kind": "new",
+   "title": "직전 결과 없음 → 넓은 조회 대신 확인",
+   "pass": true,
+   "turns": [
+    {
+     "q": "방금 찾은 업무 원문 전부 보여줘",
+     "pass": true,
+     "fails": [],
+     "ms": 33,
+     "engine": "previous-result",
+     "total": null,
+     "shownIds": [],
+     "verification": null,
+     "answer": "직전에 조회한 업무 결과를 확인할 수 없어요. 어떤 조건의 업무를 볼까요?"
+    }
+   ]
+  },
+  {
+   "id": "R01",
+   "kind": "regression",
+   "title": "조건이 섞인 후속은 기존 병합",
+   "pass": true,
+   "turns": [
+    {
+     "q": "우리 팀 미완료 업무 알려줘",
+     "pass": true,
+     "fails": [],
+     "ms": 68,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 22,
+     "shownIds": [
+      431,
+      432,
+      441,
+      442,
+      451,
+      452,
+      461,
+      462,
+      471,
+      472
+     ],
+     "verification": "verified",
+     "answer": "경영지원팀의 미완료 업무는 22건입니다. 진행 중 16건, 대기 6건입니다.\n· 가장 이른 마감: [테스트] CJ제일제당 구매 요청 검토 (2026-10-01, 62일 지남)"
+    },
+    {
+     "q": "그중 대기만 보여줘",
+     "pass": true,
+     "fails": [],
+     "ms": 49,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": 6,
+     "shownIds": [
+      508,
+      509,
+      510,
+      512,
+      515,
+      516
+     ],
+     "verification": "verified",
+     "answer": "경영지원팀의 대기 중인 업무는 6건입니다.\n· 가장 이른 마감: [테스트] CJ제일제당 온보딩 준비 (2026-11-25, 7일 지남)"
+    }
+   ]
+  },
+  {
+   "id": "R02",
+   "kind": "regression",
+   "title": "단일 대상 참조(그 업무 마감일)는 기존 경로",
+   "pass": false,
+   "turns": [
+    {
+     "q": "우리 팀 KT 미완료 업무 알려줘",
+     "pass": false,
+     "fails": [
+      "total - ≠ SQL 0"
+     ],
+     "ms": 49,
+     "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2",
+     "total": null,
+     "shownIds": [],
+     "verification": null,
+     "answer": "열람 범위의 업무에서 해당 업체명을 확인하지 못했습니다. 업체 이름을 확인해 주세요."
+    },
+    {
+     "q": "그 업무 마감일 알려줘",
+     "pass": false,
+     "fails": [
+      "answer !~ /마감/u"
+     ],
+     "ms": 42,
+     "engine": null,
+     "total": null,
+     "shownIds": [],
+     "verification": null,
+     "answer": "어느 업무나 회의를 말씀하시는지 제목이나 업무 번호를 알려주세요."
+    }
+   ]
+  }
+ ]
+}
