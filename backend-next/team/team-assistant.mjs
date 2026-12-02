@@ -1263,6 +1263,12 @@ const independentParams = (user, f) => ({ me: user.id, all: canViewAll(user) ? 1
 const coverageLabel = { status: '상태', overdue: '기한 초과', period: '기간' }
 function scopedVerification(verification, { plan, agentInfo, request }) {
   if (verification?.status !== 'verified') return verification
+  // 판독 실패: 시간·상태를 가리킬 수 있는 말을 검증기가 요구로 읽지 못했으면 조건이 맞는지 모른다(보정했더라도 확답하지 않는다).
+  const unread = request?.requirements?.unread ?? []
+  if (unread.length) {
+    return { ...verification, status: 'counted', note: `원문의 ${unread.map(cue => `‘${cue.phrase}’`).join('·')} 표현을 검증기가 조건으로 읽지 못해 수치만 독립 조회와 대조했습니다.`,
+      checks: [...verification.checks, { label: `원문에서 읽지 못한 ${unread.map(cue => cue.kind === 'period' ? '기간' : '상태').join('·')} 표현`, ok: false }] }
+  }
   if (agentInfo?.status === 'REPAIR' && agentInfo.conditions) {
     return { ...verification, status: 'repaired', note: '요청 원문과 다른 조회 조건을 보정한 뒤 실행했습니다. 수치는 독립 조회와 대조했습니다.' }
   }
@@ -2558,7 +2564,7 @@ async function assistantRoute(db, request, user) {
       result.agent = agentView
       if (verification && verification.status !== 'mismatch') result.verification = scopedVerification(verification, { plan, agentInfo, request: agent?.request })
       // 검증기가 조건을 고친 답은 첫머리에 보정 내용과 적용 조건을 밝힌다(‘검산 완료’와 구분).
-      if (result.verification?.status === 'repaired' && typeof result.answer === 'string') result.answer = `${repairNotice(agentInfo.repairs, plan)}
+      if (agentInfo?.status === 'REPAIR' && agentInfo.conditions && ['repaired', 'counted'].includes(result.verification?.status) && typeof result.answer === 'string') result.answer = `${repairNotice(agentInfo.repairs, plan)}
 ${result.answer}`
       if (agentInfo?.status === 'REPAIR' && decision === 'confirm') decision = 'execute'
       delete result.facts

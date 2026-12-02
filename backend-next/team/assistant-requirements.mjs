@@ -118,7 +118,8 @@ export function requirementSpec(text, today) {
   const absolute = requiredDates(text, today)
   // 절대 날짜와 상대 기간이 함께 있으면(“지난주와 12월 7일”) 단일 기간으로 정하지 않는다.
   const relative = requiredPeriod(text, today)
-  return { states: requiredStates(text), overdue: requiredOverdue(text), window: requiredWindow(text, today) ?? (absolute && relative ? null : absolute ?? relative) }
+  const spec = { states: requiredStates(text), overdue: requiredOverdue(text), window: requiredWindow(text, today) ?? (absolute && relative ? null : absolute ?? relative) }
+  return { ...spec, unread: unreadCues(text, spec) }
 }
 
 // 실행 직전 대조: 원문 요구와 Query Plan이 실제로 적용할 조건을 비교한다.
@@ -227,4 +228,19 @@ export function requiredDates(text, today) {
   const y = Number(months[0].groups.y) || null, m = Number(months[0].groups.m)
   if (m < 1 || m > 12) return null
   return { start: toIso(y, m, 1), end: toIso(y, m, lastDay(y ?? year, m)), field, yearless: !y, evidence: months[0][0].trim() }
+}
+
+// ── 판독 실패 표시(2026-12-02 결정): 시간·상태를 가리킬 수 있는 말이 원문에 있는데 검증기가 요구로 읽지 못했으면 확답하지 않는다. ──
+// 목록은 일부러 넓게 잡는다. 정상 요청이 ‘수치 대조만 완료’로 내려가는 것은 허용하고, 못 읽은 조건이 틀린 채 확답으로 나가는 것은 막는다.
+// 제외 절 안의 말도 센다(제외한 조건을 검증기가 따로 확인하지 않으므로).
+const timeCue = /내일|모레|글피|어제|그제|그저께|주말|월말|월초|연말|연초|분기|상반기|하반기|반기|올해|작년|내년|금년|요즘|최근|당분간|조만간|이번|다음|지난|저번|금주|차주|전주|금월|전월|익월|이달|오늘|금일|당일|주간|월간|연간|\d+\s*(?:일|월|주|년|개월|달|시간)|(?:한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(?:달|주|해)|하루|이틀|사흘|나흘|일주일|보름|\d{4}[-./]\d{1,2}|기간|날짜|며칠|언제/u
+const statusCue = /시작|끝|완료|대기|밀린|밀려|밀리|손\s*(?:댄|대|안|못|도)|진행|마감|처리|착수|남은|남아|안\s*된|못\s*한|지연|초과|늦|미뤄|미룬|보류|중단|멈춘|취소|마무리|마친|마쳤|해결|진척|상태|기한|연체|급한|급히/u
+export function unreadCues(text, spec) {
+  const source = String(text ?? '')
+  const unread = []
+  const time = source.match(timeCue)
+  if (time && !spec.window) unread.push({ kind: 'period', phrase: time[0] })
+  const state = source.match(statusCue)
+  if (state && !spec.states && !spec.overdue) unread.push({ kind: 'status', phrase: state[0] })
+  return unread
 }

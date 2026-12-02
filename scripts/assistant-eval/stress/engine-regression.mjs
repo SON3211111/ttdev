@@ -36,3 +36,16 @@ for (const name of ['requirement', 'verifier', 'negation', 'holdout']) {
 summary.repairs = repairTally
 writeFileSync(`${dir}/engine-regression.json`, JSON.stringify(summary, null, 1))
 console.log('repairs', JSON.stringify(repairTally))
+
+// 확인 표시 분포(정상 경로): 확답(verified·repaired) / 수치 대조만(counted) / 기타. 판독 실패 표시 도입 뒤 확답 비율 변화를 본다.
+const labelTally = {}
+for (const name of ['requirement', 'verifier', 'negation', 'holdout']) {
+  const rows = rowsOf(name).map(row => row.normal ?? row)
+  const label = row => row.verification ?? row.vstatus ?? null
+  const answered = rows.filter(row => label(row))
+  const count = test => answered.filter(row => test(label(row))).length
+  labelTally[name] = { questions: rows.length, labelled: answered.length, confident: count(s => ['verified', 'repaired'].includes(s)), counted: count(s => s === 'counted'), other: count(s => !['verified', 'repaired', 'counted'].includes(s)) }
+}
+summary.labels = labelTally
+writeFileSync(`${dir}/engine-regression.json`, JSON.stringify(summary, null, 1))
+console.log('labels', JSON.stringify(labelTally))

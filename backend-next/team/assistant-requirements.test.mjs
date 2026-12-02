@@ -131,3 +131,12 @@ test('‘…까지’ 요구는 그날 하루로 줄인 계획을 고친다', as
   assert.deepEqual(fixed.repaired.period, { end: '2026-12-07', field: 'due' })
   assert.equal(compareRequirements(spec, { status: 'all', period: { end: '2026-12-07', field: 'due' } }).repaired, null)
 })
+
+test('판독 실패 표시: 시간·상태 표현을 요구로 읽지 못하면 unread로 남긴다', async () => {
+  const { requirementSpec } = await import('./assistant-requirements.mjs')
+  const T = '2026-12-02'
+  assert.deepEqual(requirementSpec('우리 팀 내일 마감 업무 알려줘', T).unread.map(c => c.kind), ['period', 'status'])
+  assert.deepEqual(requirementSpec('우리 팀 밀린 일 보여줘', T).unread.map(c => c.kind), ['status'])
+  for (const q of ['우리 팀 대기 업무 알려줘', '우리 팀 업무 몇 건이야?', '그중 대기는?', '우리 팀 12월 7일 마감 미완료 업무']) assert.deepEqual(requirementSpec(q, T).unread, [], q)
+})
+
