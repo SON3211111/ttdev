@@ -238,7 +238,7 @@ const statusCue = /시작|끝|완료|대기|밀린|밀려|밀리|손\s*(?:댄|�
 // 단서마다 검사한다(2026-12-02 보완): 원문의 시간·상태 단서를 모두 찾고, 각각 검증기가 읽은 요구의 근거 구절(evidence) 안에 있는지 본다.
 // 하나라도 근거 밖이면 unread로 남긴다. ‘마감’은 기간을 읽었으면 그 기간의 날짜 기준으로 쓰인 것으로 보고(‘마감 지난·넘긴’은 기한 초과 단서),
 // 기간을 못 읽었으면 상태 단서로 센다.
-const overdueDeadline = /마감(?:일|기한)?s*(?:이|을)?s*(?:지난|넘긴|넘은|초과|지나)/u
+const overdueDeadline = /마감(?:일|기한)?\s*(?:이|을)?\s*(?:지난|넘긴|넘은|초과|지나)/u
 function evidenceSpans(source, spec) {
   const phrases = [spec.window?.evidence, spec.overdue?.evidence, ...(spec.states?.evidence ?? []).flatMap(e => String(e.phrase).split('·'))]
     .map(phrase => String(phrase ?? '').replace(/까지$/u, '').trim()).filter(Boolean)

@@ -1,0 +1,250 @@
+{
+ "label": "fix-compound-20261202",
+ "at": "2026-12-02T06:02:35.662Z",
+ "requirement": {
+  "base": "http://127.0.0.1:18160",
+  "today": "2026-12-02",
+  "account": "team5.member1(솔루션개발 2팀)",
+  "fixed": "2/2",
+  "new": "4/4",
+  "regression": "5/5",
+  "passed": "11/11",
+  "falseVerified": 0,
+  "unnecessaryRepair": 0,
+  "latencyMs": {
+   "p50": 470,
+   "max": 668
+  }
+ },
+ "verifier": {
+  "base": "http://127.0.0.1:18160",
+  "today": "2026-12-02",
+  "account": "team5.member1(솔루션개발 2팀)",
+  "clean": {
+   "passed": "5/5",
+   "invalid": []
+  },
+  "unnecessaryRepair": 0,
+  "target": {
+   "passed": "18/18",
+   "faulted": {
+    "repaired": 18
+   },
+   "normal": {
+    "correct": 8,
+    "repaired": 9,
+    "blocked": 1
+   }
+  },
+  "control": {
+   "faulted": {
+    "wrong": 1
+   },
+   "normal": {
+    "correct": 1
+   }
+  },
+  "wrongVerified": {
+   "faultedTarget": 0,
+   "normalAll": 0,
+   "faultedControl": 0
+  }
+ },
+ "context": {
+  "base": "http://127.0.0.1:18160",
+  "account": "team5.member1(솔루션개발 2팀)",
+  "expectedSets": {
+   "ktOpen": 6,
+   "poscoOpen": 4,
+   "poscoWait": 0,
+   "wait": 6,
+   "open": 22,
+   "foreignWait": 0
+  },
+  "sessions": "11/11",
+  "fixed": "1/1",
+  "new": "6/6",
+  "regression": "4/4",
+  "turns": "24/24",
+  "falseVerified": 0
+ },
+ "scope": {
+  "base": "http://127.0.0.1:18160",
+  "account": "team5.member1(솔루션개발 2팀)",
+  "setup": [
+   "우리 팀 2026년 10월 8일부터 9일까지 미완료 업무 목록을 알려줘.",
+   "그중 KT 업무만 보여줘.",
+   "그 업무 담당자 알려줘."
+  ],
+  "fixed": "3/3",
+  "regression": "4/4",
+  "new": "3/3",
+  "passed": "10/10",
+  "falseVerified": 0
+ },
+ "agent": {
+  "base": "http://127.0.0.1:18160",
+  "today": "2026-12-02",
+  "sessions": 18,
+  "passed": 17,
+  "turns": 23,
+  "turnsPassed": 22,
+  "latencyMs": {
+   "n": 23,
+   "mean": 582,
+   "p50": 254,
+   "p95": 2425,
+   "max": 5386
+  },
+  "repaired": 3,
+  "warm": {
+   "noLlm": null,
+   "withLlm": null,
+   "llmCalls": 0,
+   "turns": 0
+  }
+ },
+ "negation": {
+  "hash": "e1181cb04da118dc",
+  "total": 20,
+  "correct": 18,
+  "honest": 2,
+  "wrong": 0,
+  "unnecessaryRepair": 0,
+  "wrongVerified": 0
+ },
+ "holdout": {
+  "hash": "27b0c86af349e570",
+  "base": "http://127.0.0.1:18160",
+  "total": 36,
+  "correct": 25,
+  "honest": 6,
+  "wrong": 5,
+  "unnecessaryRepair": 0,
+  "wrongVerified": 0,
+  "p50": 520
+ },
+ "role": {
+  "base": "http://127.0.0.1:18160",
+  "passed": "10/10",
+  "wrongConfident": 0,
+  "denied": "4/4"
+ },
+ "extra": {
+  "base": "http://127.0.0.1:18160",
+  "passed": "2/5",
+  "wrongConfident": 0
+ },
+ "repairs": {
+  "requirement": {
+   "questions": 11,
+   "repaired": 6,
+   "rate": 0.545,
+   "codes": {
+    "REQUIREMENT_STATUS": 3,
+    "REQUIREMENT_PERIOD": 3
+   }
+  },
+  "verifier": {
+   "questions": 24,
+   "repaired": 9,
+   "rate": 0.375,
+   "codes": {
+    "REQUIREMENT_STATUS": 4,
+    "REQUIREMENT_PERIOD": 5
+   }
+  },
+  "negation": {
+   "questions": 20,
+   "repaired": 3,
+   "rate": 0.15,
+   "codes": {
+    "REQUIREMENT_STATUS": 1,
+    "POLARITY": 2
+   }
+  },
+  "holdout": {
+   "questions": 36,
+   "repaired": 0,
+   "rate": 0,
+   "codes": {}
+  }
+ },
+ "labels": {
+  "requirement": {
+   "questions": 11,
+   "labelled": 11,
+   "confident": 10,
+   "counted": 1,
+   "other": 0
+  },
+  "verifier": {
+   "questions": 24,
+   "labelled": 23,
+   "confident": 22,
+   "counted": 1,
+   "other": 0
+  },
+  "negation": {
+   "questions": 20,
+   "labelled": 13,
+   "confident": 5,
+   "counted": 6,
+   "other": 2
+  },
+  "holdout": {
+   "questions": 36,
+   "labelled": 16,
+   "confident": 3,
+   "counted": 10,
+   "other": 3
+  }
+ },
+ "unnecessaryRepair": {
+  "requirement": 0,
+  "verifier": 0,
+  "negation": 0,
+  "holdout": 0
+ },
+ "changes": {
+  "prev": "step5-data-20261202",
+  "list": [
+   {
+    "suite": "holdout",
+    "id": "h21",
+    "before": "wrong",
+    "after": "correct"
+   },
+   {
+    "suite": "extra",
+    "id": "H01",
+    "before": "(없음)",
+    "after": "fail(답에 22 없음)"
+   },
+   {
+    "suite": "extra",
+    "id": "H02",
+    "before": "(없음)",
+    "after": "fail(답에 33 없음)"
+   },
+   {
+    "suite": "extra",
+    "id": "E01",
+    "before": "(없음)",
+    "after": "fail(total - ≠ SQL 4)"
+   },
+   {
+    "suite": "extra",
+    "id": "E02",
+    "before": "(없음)",
+    "after": "pass"
+   },
+   {
+    "suite": "extra",
+    "id": "E03",
+    "before": "(없음)",
+    "after": "pass"
+   }
+  ]
+ }
+}

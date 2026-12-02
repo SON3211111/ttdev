@@ -48,8 +48,21 @@ export function requiredOutputs(question) {
   if (causeCue.test(text)) out.push({ shape: 'cause', label: '원인', hint: '업무 기록에는 지연·문제의 사유가 남아 있지 않아 원인은 확인할 수 없습니다.' })
   if (forecastCue.test(text)) out.push({ shape: 'forecast', label: '앞으로의 예측', hint: '등록된 업무 기록만 보여 드리며, 앞으로의 변화는 예측하지 않습니다.' })
   if (effortCue.test(text)) out.push({ shape: 'effort', label: '소요 시간', hint: '업무 기록에는 실제 작업 시간이 없어 시간은 계산할 수 없습니다.' })
+  // 업무와 회의록을 한 문장에 함께 요청(H01 유형): 두 쪽이 모두 처리돼야 한다(2026-12-02, 4단계 전 차단).
+  if (compoundWorkAndMeeting(text)) {
+    out.push({ shape: 'workPart', label: '업무 건수·목록', hint: '업무와 회의록을 따로 물어보시면 각각 정확히 답합니다.' })
+    out.push({ shape: 'meetingPart', label: '회의록 건수·목록', hint: '업무와 회의록을 따로 물어보시면 각각 정확히 답합니다.' })
+  }
   return out
 }
+
+// 업무 쪽 말과 회의록 쪽 말이 접속어로 함께 나온 문장. ‘결재 대기’의 대기는 업무 상태가 아니므로 업무 쪽 말에 넣지 않는다.
+const workPartCue = /업무|할\s*일|해야\s*할\s*일|미\s*완료|마감/u
+const meetingPartCue = /회의록|회의|미팅|결재/u
+const joinCue = /(?:랑|이랑|하고|그리고|및|와|과|,)\s|둘\s*다|각각|함께|같이/u
+export const compoundWorkAndMeeting = text => workPartCue.test(text) && meetingPartCue.test(text) && joinCue.test(text)
+const workTools = ['work', 'multi', 'briefing', 'risk', 'workload', 'schedule', 'stats', 'priority']
+const meetingTools = ['meetings', 'meetingSearch', 'approvals', 'multi', 'briefing', 'meeting_count']
 
 // 응답이 실제로 담당자별로 나뉘어 있는가(응답 자체로 확인).
 function perPerson(payload) {
@@ -64,6 +77,8 @@ function satisfied(need, payload, tool) {
   }
   if (need.shape === 'assignee') return tool === 'workload' || perPerson(payload) || /^· .+ · .+ \(\d+건\)/mu.test(String(payload.answer ?? ''))
   if (need.shape === 'draft') return tool === 'report'
+  if (need.shape === 'workPart') return workTools.includes(tool)
+  if (need.shape === 'meetingPart') return meetingTools.includes(tool)
   // 원인·예측·소요 시간은 제공하는 기능이 없다(지연 위험은 현재 상태 기준이라 예측으로 보지 않는다).
   return false
 }
@@ -96,9 +111,17 @@ export function applyCoverage(question, payload) {
   const last = coverage.missing.at(-1)
   const code = last.charCodeAt(last.length - 1) - 0xac00
   const topic = code >= 0 && code <= 11171 && code % 28 ? '은' : '는'
-  const notice = `※ 요청하신 내용 중 ${coverage.missing.map(label => `‘${label}’`).join('·')}${topic} 이 답에 포함하지 못했습니다. ${coverage.hints.join(' ')}`
+  // 일부만 처리한 답에 기간 조건이 붙어 있으면, 그 기간을 어느 요청에 적용했는지 밝힌다(“지난주”가 회의록에만 걸리는지 확인하지 못함).
+  const period = payload.plan?.filters?.period
+  const periodNote = period && coverage.missing.some(label => /회의록|업무/u.test(label))
+    ? ` 이번 답의 수치에는 기간 ${period.start ?? ''} ~ ${period.end ?? ''}을(를) 적용했습니다. 이 기간이 다른 요청에만 해당한다면 따로 물어봐 주세요.` : ''
+  const notice = `※ 요청하신 내용 중 ${coverage.missing.map(label => `‘${label}’`).join('·')}${topic} 이 답에 포함하지 못했습니다. ${[...new Set(coverage.hints)].join(' ')}${periodNote}`
+  // 요청의 일부만 처리한 답에는 확답 표시를 붙이지 않는다(수치가 맞아도 ‘일부 정보 확인’).
+  const verification = payload.verification && ['verified', 'repaired', 'counted'].includes(payload.verification.status)
+    ? { ...payload.verification, status: 'partial', note: `요청 일부(${coverage.missing.join('·')})를 처리하지 못했습니다. 처리한 부분의 수치만 독립 조회와 대조했습니다.` } : payload.verification
   return { ...payload, answer: `${payload.answer}\n${notice}`,
     ...(payload.display?.summary && { display: { ...payload.display, summary: `${payload.display.summary}\n${notice}` } }),
+    ...(verification && { verification }),
     coverage: { status: 'unmet', missing: coverage.missing } }
 }
 

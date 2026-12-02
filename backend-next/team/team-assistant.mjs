@@ -17,6 +17,7 @@ import { approvalTodo, classifyIntent, deadlineVerb, dueWords, expressionSlots, 
 import { createMeetingTools } from './assistant-meeting-tools.mjs'
 import { applyEvalFaults, evalFaults } from './assistant-eval-faults.mjs'
 import { answerNumbersFit, llmAnswer, llmEngineOf, llmPlanCalls, meetingPlanFromArgs, workPlanFromArgs } from './assistant-llm-path.mjs'
+import { companyKey as companyNameKey } from './assistant-work-definitions.mjs'
 import { requirementCoverage, requirementSpec } from './assistant-requirements.mjs'
 import { analyzeWorkRequests, checkCandidate, verifyWorkRequests } from './assistant-work-requests.mjs'
 import { answerMeetingCount, answerMeetingList } from './assistant-meeting-count.mjs'
@@ -1559,7 +1560,7 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
         .map(d => ({ text: domainChoiceText[d], override: { domain: d } })) } }
     // 부분집합 후속(“그중”, “거기서”, “이 중”)은 사용자가 직전에 받은 답이 실제 업무 조회 결과일 때만 그 결과에 잇는다.
     // 직전 답이 안내·확인 질문·실패였는데 그 이전 조회에 이어 붙이면 사용자가 보지 않은 집합을 가리키게 된다(평가검증팀 F01~F03 재현).
-    if (/^(?:그럼s*|그러면s*)?(?:그s*중|거기서|이s*중)/u.test(question.trim()) && !lastResultOf(input.lastResult)) {
+    if (/^(?:그럼\s*|그러면\s*)?(?:그\s*중|거기서|이\s*중)/u.test(question.trim()) && !lastResultOf(input.lastResult)) {
       return { traceId, nlu, frame, decision: 'clarify', result: clarificationReply(rawQuestion, 'subject', '직전 답에는 이어서 좁힐 업무 조회 결과가 없어요. 어떤 조건의 업무를 볼까요?') }
     }
     if (h.dialogue.label === 'pagination') return { traceId, nlu, frame, decision: 'execute', result: { kind: 'help', sources: [], unavailable: false, context, answer: '이전 목록은 답변 아래의 ‘더 보기’로 이어서 볼 수 있습니다.' } }
@@ -1840,7 +1841,7 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   // 제외 대상(해석 쪽 판독): 접속어로 이은 여러 이름을 잡고, 등록 업체는 업체 제외·그 밖의 일반 낱말은 검색어 제외로 나눈다.
   // 상태·기간·범위 낱말(“대기 아닌”, “지연된 거 빼고”, “회사 공개 업무는 제외”)은 기존 상태·범위 해석이 맡으므로 검색어 제외로 쓰지 않는다.
   const excludedTargets = exclusionTargets(normalized, companies)
-  const squashName = value => String(value ?? '').replace(/s+/gu, '').toLowerCase()
+  const squashName = companyNameKey
   const plainExcludes = excludedTargets.others.filter(word => !/대기|진행|완료|끝|시작|착수|마감|기한|지연|밀린|연체|오늘|내일|어제|이번|지난|다음|회사|전사|공개|개인|팀|부서|상태/u.test(word))
   if (excludedTargets.companies.length) {
     conditions.excludeCompanies = excludedTargets.companies

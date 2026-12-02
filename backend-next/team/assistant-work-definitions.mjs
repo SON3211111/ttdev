@@ -33,6 +33,10 @@ export function statusOfStates(states) {
   return key ?? { include: WORK_STATES.filter(s => states.includes(s)) }
 }
 
+// ── 업체 이름 동일성 ──
+// 업체 이름은 공백·대소문자를 무시하고 같으면 같은 업체다(“LG CNS” = “LGCNS”, “kt” = “KT”).
+export const companyKey = value => String(value ?? '').normalize('NFKC').replace(/\s+/gu, '').toLowerCase()
+
 // ── 기간 경계 정책 ──
 // 'N일 이내'(오늘부터 N일 이내·앞으로 N일 안에)는 기준일 ~ 기준일 + N일이며 양 끝을 포함한다(2026-12-02 사용자 확정).
 // 답변에는 이 절대 날짜를 함께 표시한다.
