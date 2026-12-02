@@ -14,6 +14,8 @@ const suites = [
   ['agent', 'agent-cases.mjs'], ['negation', 'negation-cases.mjs'], ['holdout', 'holdout-cases.mjs'], ['role', 'role-cases.mjs'],
   // 업무+회의 복합(H01 유형)·생략형 후속(2026-12-02 추가). ‘틀린 확답 0’은 이 문항까지 포함해 보고한다.
   ['extra', 'llm-extra-cases.mjs'],
+  // 로드맵 2단계 마무리: 직접 작성한 같은 구조 문장(불필요한 확인·업체·범위·형식)
+  ['stage2', 'stage2-cases.mjs'],
 ]
 const summary = { label, at: new Date().toISOString() }
 for (const [name, script] of suites) {

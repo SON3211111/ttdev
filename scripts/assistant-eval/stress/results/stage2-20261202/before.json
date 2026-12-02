@@ -1,0 +1,118 @@
+{
+ "summary": {
+  "base": "http://127.0.0.1:18160",
+  "passed": "4/9",
+  "wrongConfident": 0
+ },
+ "results": [
+  {
+   "id": "C01",
+   "type": "불필요한 확인",
+   "q": "우리 팀 일 중에 포스코DX랑 현대오토에버 건만 보여줘",
+   "pass": true,
+   "fails": [],
+   "wrongConfident": false,
+   "kind": "assignment",
+   "verification": "verified",
+   "answer": "솔루션개발 2팀의 현대오토에버·포스코DX 전체 업무는 40건입니다. 진행 중 8건, 대기 1건, 완료 31건입니다.\n· 가장 이른 마감: [테스트] 포스코DX 기능 검증 (2026-10-09, 54일 지남)"
+  },
+  {
+   "id": "C02",
+   "type": "불필요한 확인",
+   "q": "우리 팀 업무 중에 기능 검증 관련된 거 찾아줘",
+   "pass": true,
+   "fails": [],
+   "wrongConfident": false,
+   "kind": "assignment",
+   "verification": "partial",
+   "answer": "솔루션개발 2팀의 ‘기능 검증’ 관련 전체 업무는 17건입니다. 진행 중 8건, 대기 1건, 완료 8건입니다.\n· 가장 이른 마감: [테스트] KT 기능 검증 (2026-10-02, 61일 지남)"
+  },
+  {
+   "id": "C03",
+   "type": "불필요한 확인",
+   "q": "우리 팀 업무에서 KT 뺀 나머지 몇 건이야?",
+   "pass": false,
+   "fails": [
+    "되물음"
+   ],
+   "wrongConfident": false,
+   "kind": "assignment",
+   "verification": null,
+   "answer": "솔루션개발 2팀의 KT 전체 업무의 건수를 셀까요? 다르면 바꿀 조건을 말씀해 주세요."
+  },
+  {
+   "id": "C04",
+   "type": "불필요한 확인",
+   "q": "그럼 그중 기한 지난 건?",
+   "pass": false,
+   "fails": [
+    "되물음"
+   ],
+   "wrongConfident": false,
+   "kind": "assignment",
+   "verification": null,
+   "answer": "기한이 지난 업무 목록을 보여 드릴까요? 다르면 바꿀 조건을 말씀해 주세요."
+  },
+  {
+   "id": "C05",
+   "type": "업체·범위",
+   "q": "KT 건 중에 이번 주 마감인 거",
+   "pass": false,
+   "fails": [
+    "되물음"
+   ],
+   "wrongConfident": false,
+   "kind": "assignment",
+   "verification": null,
+   "answer": "KT 이번 주 마감 업무 목록을 보여 드릴까요? 다르면 바꿀 조건을 말씀해 주세요."
+  },
+  {
+   "id": "C06",
+   "type": "업체·범위",
+   "q": "포스코DX 쪽 기한 지난 거 있어?",
+   "pass": false,
+   "fails": [
+    "되물음"
+   ],
+   "wrongConfident": false,
+   "kind": "assignment",
+   "verification": null,
+   "answer": "포스코DX 기한이 지난 업무 목록을 보여 드릴까요? 다르면 바꿀 조건을 말씀해 주세요."
+  },
+  {
+   "id": "C07",
+   "type": "형식",
+   "q": "마감 급한 업무부터 순서대로 보여줘",
+   "pass": true,
+   "fails": [],
+   "wrongConfident": false,
+   "kind": "assignment",
+   "verification": "counted",
+   "answer": "미완료 업무는 22건입니다. 진행 중 16건, 대기 6건입니다.\n가장 급한 업무는 [테스트] SK텔레콤 대시보드 개선(솔루션개발 2팀, 마감 2026-10-01, 62일 지남)입니다.\n2. [테스트] KT 기능 검증 (마감 2026-10-02, 61일 지남)\n3. [테스트] KT 대시보"
+  },
+  {
+   "id": "C08",
+   "type": "형식",
+   "q": "그거 다시 보여줘",
+   "pass": false,
+   "fails": [
+    "확인 질문이 아님"
+   ],
+   "wrongConfident": false,
+   "kind": null,
+   "verification": null,
+   "answer": "어느 업무나 회의를 말씀하시는지 제목이나 업무 번호를 알려주세요."
+  },
+  {
+   "id": "C09",
+   "type": "형식",
+   "q": "담당자별로 미완료 업무 몇 개씩인지 알려줘",
+   "pass": true,
+   "fails": [],
+   "wrongConfident": false,
+   "kind": "stats",
+   "verification": null,
+   "answer": "담당자별 미완료 업무입니다(총 22건). 가장 많은 담당자는 이민준 (솔루션개발 2팀)(7건)입니다.\n· 이민준 (솔루션개발 2팀) 7건\n· 김지우 (솔루션개발 2팀) 5건\n· 박서연 (솔루션개발 2팀) 5건\n· 최현우 (솔루션개발 2팀) 5건"
+  }
+ ]
+}

@@ -1530,7 +1530,8 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   const scopeChange = override?.scope ?? (pre.self ? 'self'
     : companyScopeChange(question) ? 'company' : 'none')
   const personReference = /(?:^|\s)(?:그|해당|이|저|위|방금)\s*(?:담당자|사람|분|직원|팀원)(?:님)?(?=$|[\s,.?!]|[이가은는을를의도만께에])/u.test(question)
-  const referenceCue = scopeFollowup || personReference || /^(?:그\s*중|그중|거기서|이\s*중|그\s*팀|그\s*사람|그\s*업체)/u.test(question.trim())
+  // 후속 단서 앞의 담화 표지(“그럼 그중…”, “그러면 거기서…”)는 건너뛰고 본다.
+  const referenceCue = scopeFollowup || personReference || /^(?:(?:그럼|그러면)\s*)?(?:그\s*중|그중|거기서|이\s*중|그\s*팀|그\s*사람|그\s*업체)/u.test(question.trim())
   const shortCondition = compact.length <= 12 && Boolean(pre.team || pre.person || pre.period || nlu.spans.length || h.status.label !== 'none' || h.overdue.label === 1 || h.scope.label !== 'none')
     && !/회의|결재|보고서|인원|구성원|명단|몇\s*명/u.test(question)
   const modelFollowup = h.dialogue.label !== 'new' && h.dialogue.p >= 0.5
@@ -1645,10 +1646,12 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   const check = candidate => agent && !verifierOff ? checkCandidate(agent.request, candidate) : { status: 'EXECUTE', issues: [] }
   // 의미 기반 재판단(LLM 보조, 역할 judge): 결정론 검증은 통과했지만 복구 신호(낮은 NLU 확신 또는 계획이 설명하지 못한 말)가 있을 때만 1회 호출한다.
   // LLM 결과만으로 바꾸지 않는다. NLU 후보·질문 요건·계획의 빈틈 중 하나가 함께 가리킬 때만 자동 재해석하고, 근거가 엇갈리면 한 가지를 묻는다.
-  const semantic = async (current, { planGap = false, weakGap = false } = {}) => {
+  const semantic = async (current, { planGap = false, weakGap = false, grounded = false } = {}) => {
     if (!agent || !roles.has('judge') || agent.budget.used >= agent.budget.max || override || turn === 'answer' || followup) return null
     const lowConfidence = Math.min(h.domain.p, h.intent.p) < thresholds.confirm
     if (!lowConfidence && !planGap && !weakGap) return null
+    // 원문 근거로 모두 뒷받침되는 계획은 확신이 낮다는 이유만으로 다시 판단하지 않는다(빈틈 신호가 있을 때만 판단).
+    if (grounded && !planGap && !weakGap) return null
     agent.budget.used++
     const judged = await timing.measure('llm_judge', () => judgeTool(question, judgeableTools, { signal: request.signal }))
     llm.push({ role: 'judge', result: judged.tool ?? judged.error ?? judged.skipped, ms: Math.round(judged.ms ?? 0) })
@@ -1875,8 +1878,9 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
         WHERE ${visibleTo} AND v.workId IS NOT NULL AND CHARINDEX(@candidate,v.title)>0`, { ...viewerScope(user), candidate })
       if (match) {
         target.keyword = candidate
-        frame.target = [target.company, candidate].filter(Boolean).join(' ')
-      } else if (!frame.target) {
+        // 업체가 업체 필드 조건이면 검색어에는 주제어만 둔다.
+        frame.target = [frame.companies?.length ? null : target.company, candidate].filter(Boolean).join(' ')
+      } else if (!frame.target && !frame.companies?.length) {
         // 검색 대상을 확인하지 못했다면, 되묻기 전에 질문 목적을 의미 기반으로 다시 판단한다(예: 사람별 업무 쏠림을 묻는 말).
         const judged = await semantic('work', { planGap: true })
         if (judged) return recover(judged, {})
@@ -1887,7 +1891,8 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   const freeText = Boolean(forcedTarget) || target.source !== 'dictionary' && Boolean(frame.target)
   // 대상 신호가 이미 해석된 팀·담당자 개체로 설명되면 검색 대상을 되묻지 않는다.
   // 제외 조건(일반 낱말·등록 업체)이 있으면 그것이 대상 신호를 설명한다(업체 제외를 업체 필드로 옮긴 뒤에도 같은 판단).
-  if (wantsTarget && !frame.target && !followup && !conditions.exclude && !conditions.excludeCompanies?.length && !conditions.team && !conditions.person) {
+  // 업체 필드 조건(frame.companies)도 검색 대상이다(업체 필드 분리 뒤 h33 유형 회귀 수정, 2026-12-02).
+  if (wantsTarget && !frame.target && !frame.companies?.length && !followup && !conditions.exclude && !conditions.excludeCompanies?.length && !conditions.team && !conditions.person) {
     const judged = await semantic('work', { planGap: true })
     if (judged) return recover(judged, {})
     return done(clarificationReply(rawQuestion, 'subject', '어떤 업체나 업무를 찾으시는지 업체명이나 업무 제목을 알려주세요.'), 'clarify')
@@ -1909,7 +1914,9 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   // 결과를 바꾸는 상태 의미가 불확실하면 실행 전에 확인한다(정책 기본값이 있는 '상태 미지정'은 제외).
   // 상태 확신이 낮으면(규칙으로 확정된 상태 표현도 없으면) 실행하지 않고 후보 상태를 선택지로 묻는다.
   // 후보: 모델의 상위 상태 중 확률 0.1 이상이고 실제 조회 결과가 달라지는 것(같은 의미는 하나로 합친다).
-  if (!override?.status && !followup && !wantsRate && !locked && h.status.p < thresholds.status) {
+  // 상태를 묻는 확인은 원문에 상태를 가리키는 말이 있는데 검증기가 읽지 못했을 때만 한다. 상태 말이 없으면 정책 기본값(전체 상태)을 쓴다(A-01).
+  const statusWordUnread = (agent?.request.requirements?.unread ?? []).some(cue => cue.kind === 'status')
+  if (!override?.status && !followup && !wantsRate && !locked && h.status.p < thresholds.status && statusWordUnread) {
     const seen = new Set()
     const options = [h.status, ...h.status.alternatives].filter(c => c.p >= 0.1).filter(c => {
       const key = effectiveStatus(c.label, frame.intent, frame.overdue)
@@ -2010,7 +2017,10 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
     const focusGap = Boolean(agent?.request.askFocus) && ['list', 'count'].includes(frame.intent)
     // 사전·등록 업체에서 확인되지 않은 자유 검색어도 해석이 불확실한 신호다("늦어질 것 같은 일"의 '늦어질').
     const looseKeyword = freeText && Boolean(plan.filters.keyword) && !plan.filters.companies?.length && !plan.filters.company
-    const judged = await semantic('work', { planGap: planGapWords.length > 0 || focusGap, weakGap: looseKeyword })
+    const earlySpec = agent?.request.requirements
+    const earlyCoverage = earlySpec ? requirementCoverage(earlySpec, plan.filters) : null
+    const grounded = Boolean(earlyCoverage) && !earlyCoverage.unchecked.length && !earlySpec.unread.length
+    const judged = await semantic('work', { planGap: planGapWords.length > 0 || focusGap, weakGap: looseKeyword, grounded })
     if (judged) return recover(judged, { plan })
     if (focusGap && llm.some(item => item.role === 'judge' && /timeout|abort/iu.test(item.result ?? ''))) {
       return done(clarificationReply(rawQuestion, 'subject', '어떤 업무의 무엇을 확인할까요? 예를 들어 마감일이나 담당자를 말씀해 주세요.'), 'clarify')
@@ -2047,7 +2057,13 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   const aiConditions = ['status', 'overdue', 'exclude', 'keyword', 'personal'].filter(field => sources[field] === 'ai' && !(field === 'status' && impliedOpen))
   // 에이전트가 DB의 등록 업체로 제외 대상을 확인해 고친 계획은 이미 검증됐으므로 다시 묻지 않는다.
   const explicitScopeAndDate = conditions.team && conditions.period && !plan.filters.keyword
-  const low = !locked && !explicitScopeAndDate && Math.min(h.domain.p, h.intent.p, h.scope.p, frame.status === 'none' ? 1 : h.status.p) < thresholds.confirm
+  // 원문 근거로 모두 뒷받침되는 계획은 모델 확신이 낮아도 다시 묻지 않는다(명확성은 결과를 바꾸는 해석 차이로 판정, AI_DOCS/10 §4).
+  // 근거: 검증기가 상태·기한·기간을 원문에서 읽어 대조했고, 읽지 못한 시간·상태 단서와 설명되지 않은 말이 없으며, 검색어·제외어·개인 구분을 AI가 추정하지 않았다.
+  const spec = agent?.request.requirements
+  const coverage = spec ? requirementCoverage(spec, plan.filters) : null
+  const textGrounded = Boolean(coverage) && !coverage.unchecked.length && !spec.unread.length && !planGapWords.length
+    && !aiConditions.some(field => ['keyword', 'exclude', 'personal'].includes(field))
+  const low = !locked && !explicitScopeAndDate && !textGrounded && Math.min(h.domain.p, h.intent.p, h.scope.p, frame.status === 'none' ? 1 : h.status.p) < thresholds.confirm
   const needsConfirm = !agentInfo && !override && turn !== 'answer' && !followup && (low || ((plan.filters.excludeKeywords?.length ?? 0) > 0 && sources.status === 'ai' && !locked) || aiConditions.length >= 3)
   if (needsConfirm) {
     const scopeName = await teamLabel(db, user, plan.filters.team)
@@ -2955,7 +2971,8 @@ async function answerQuestion(db, request, user, input, question, allowInterpret
     if (!reference) {
       const answer = routes.length > 1 ? '앞서 나온 원문이 여러 건입니다. 어느 업무나 회의인지 제목이나 업무 번호를 알려주세요.'
         : '어느 업무나 회의를 말씀하시는지 제목이나 업무 번호를 알려주세요.'
-      return structured({ sources: [], answer, unavailable: false, context: context ?? undefined }, 'reference', 'clarify')
+      // 가리키는 대상을 정하지 못한 지시어는 확인 질문으로 답한다(응답 종류도 확인 질문).
+      return structured({ ...clarificationReply(question, 'subject', answer), context: context ?? undefined }, 'reference', 'clarify')
     }
   }
   const requestedId = Number(question.match(/\bTSK-([0-9]{1,10})\b/i)?.[1])
