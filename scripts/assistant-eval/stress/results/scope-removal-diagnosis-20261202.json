@@ -1,0 +1,368 @@
+[
+  {
+    "scenario": 0,
+    "turn": 0,
+    "http": 200,
+    "plan": {
+      "team": "우리팀",
+      "status": "open",
+      "period": {
+        "start": "2026-10-08",
+        "end": "2026-10-09",
+        "field": "due"
+      },
+      "keyword": null,
+      "personBound": false
+    },
+    "responseContext": {
+      "team": "우리팀",
+      "status": "open",
+      "period": "2026-10-08~2026-10-09",
+      "keyword": null,
+      "personBound": false,
+      "referents": 2
+    },
+    "kind": "assignment",
+    "tool": "work",
+    "decision": "EXECUTE",
+    "verification": "verified",
+    "total": 2,
+    "ids": [
+      "355",
+      "356"
+    ]
+  },
+  {
+    "scenario": 0,
+    "turn": 1,
+    "http": 200,
+    "requestContext": {
+      "team": "우리팀",
+      "status": "open",
+      "period": "2026-10-08~2026-10-09",
+      "keyword": null,
+      "personBound": false,
+      "referents": 2
+    },
+    "plan": {
+      "team": "우리팀",
+      "status": "open",
+      "period": {
+        "start": "2026-10-08",
+        "end": "2026-10-09",
+        "field": "due"
+      },
+      "companies": [
+        "KT"
+      ],
+      "keyword": null,
+      "personBound": false
+    },
+    "responseContext": {
+      "team": "우리팀",
+      "status": "open",
+      "period": "2026-10-08~2026-10-09",
+      "companies": [
+        "KT"
+      ],
+      "keyword": null,
+      "personBound": false,
+      "referents": 1
+    },
+    "kind": "assignment",
+    "tool": "work",
+    "decision": "EXECUTE",
+    "verification": "verified",
+    "total": 1,
+    "ids": [
+      "355"
+    ]
+  },
+  {
+    "scenario": 0,
+    "turn": 2,
+    "http": 200,
+    "requestContext": {
+      "team": "우리팀",
+      "status": "open",
+      "period": "2026-10-08~2026-10-09",
+      "companies": [
+        "KT"
+      ],
+      "keyword": null,
+      "personBound": false,
+      "referents": 1
+    },
+    "responseContext": {
+      "team": "우리팀",
+      "status": "open",
+      "period": "2026-10-08~2026-10-09",
+      "companies": [
+        "KT"
+      ],
+      "keyword": null,
+      "personBound": false,
+      "referents": 1
+    },
+    "kind": "assignment",
+    "ids": [
+      "355"
+    ]
+  },
+  {
+    "scenario": 0,
+    "turn": 3,
+    "http": 200,
+    "requestContext": {
+      "team": "우리팀",
+      "status": "open",
+      "period": "2026-10-08~2026-10-09",
+      "companies": [
+        "KT"
+      ],
+      "keyword": null,
+      "personBound": false,
+      "referents": 1
+    },
+    "plan": {
+      "team": "우리팀",
+      "status": "open",
+      "period": {
+        "start": "2026-10-08",
+        "end": "2026-10-09",
+        "field": "due"
+      },
+      "companies": [
+        "KT"
+      ],
+      "keyword": null,
+      "personBound": true
+    },
+    "responseContext": {
+      "team": "우리팀",
+      "status": "open",
+      "period": "2026-10-08~2026-10-09",
+      "companies": [
+        "KT"
+      ],
+      "keyword": null,
+      "personBound": true,
+      "referents": 1
+    },
+    "kind": "assignment",
+    "tool": "work",
+    "decision": "EXECUTE",
+    "verification": "verified",
+    "total": 1,
+    "ids": [
+      "355"
+    ]
+  },
+  {
+    "scenario": 0,
+    "turn": 4,
+    "http": 200,
+    "requestContext": {
+      "team": "우리팀",
+      "status": "open",
+      "period": "2026-10-08~2026-10-09",
+      "companies": [
+        "KT"
+      ],
+      "keyword": null,
+      "personBound": true,
+      "referents": 1
+    },
+    "plan": {
+      "team": "우리팀",
+      "status": "open",
+      "period": {
+        "start": "2026-10-08",
+        "end": "2026-10-09",
+        "field": "due"
+      },
+      "companies": [
+        "KT"
+      ],
+      "keyword": null,
+      "personBound": true
+    },
+    "responseContext": {
+      "team": "우리팀",
+      "status": "open",
+      "period": "2026-10-08~2026-10-09",
+      "companies": [
+        "KT"
+      ],
+      "keyword": null,
+      "personBound": true,
+      "referents": 1
+    },
+    "kind": "assignment",
+    "tool": "work",
+    "decision": "EXECUTE",
+    "verification": "verified",
+    "total": 1,
+    "ids": [
+      "355"
+    ]
+  },
+  {
+    "scenario": 1,
+    "turn": 0,
+    "http": 200,
+    "plan": {
+      "team": "우리팀",
+      "status": "open",
+      "period": {
+        "start": "2026-10-08",
+        "end": "2026-10-09",
+        "field": "due"
+      },
+      "keyword": null,
+      "personBound": false
+    },
+    "responseContext": {
+      "team": "우리팀",
+      "status": "open",
+      "period": "2026-10-08~2026-10-09",
+      "keyword": null,
+      "personBound": false,
+      "referents": 2
+    },
+    "kind": "assignment",
+    "tool": "work",
+    "decision": "EXECUTE",
+    "verification": "verified",
+    "total": 2,
+    "ids": [
+      "355",
+      "356"
+    ]
+  },
+  {
+    "scenario": 1,
+    "turn": 1,
+    "http": 200,
+    "requestContext": {
+      "team": "우리팀",
+      "status": "open",
+      "period": "2026-10-08~2026-10-09",
+      "keyword": null,
+      "personBound": false,
+      "referents": 2
+    },
+    "plan": {
+      "team": "우리팀",
+      "status": "open",
+      "period": {
+        "start": "2026-10-08",
+        "end": "2026-10-09",
+        "field": "due"
+      },
+      "companies": [
+        "KT"
+      ],
+      "keyword": null,
+      "personBound": false
+    },
+    "responseContext": {
+      "team": "우리팀",
+      "status": "open",
+      "period": "2026-10-08~2026-10-09",
+      "companies": [
+        "KT"
+      ],
+      "keyword": null,
+      "personBound": false,
+      "referents": 1
+    },
+    "kind": "assignment",
+    "tool": "work",
+    "decision": "EXECUTE",
+    "verification": "verified",
+    "total": 1,
+    "ids": [
+      "355"
+    ]
+  },
+  {
+    "scenario": 1,
+    "turn": 2,
+    "http": 200,
+    "requestContext": {
+      "team": "우리팀",
+      "status": "open",
+      "period": "2026-10-08~2026-10-09",
+      "companies": [
+        "KT"
+      ],
+      "keyword": null,
+      "personBound": false,
+      "referents": 1
+    },
+    "responseContext": {
+      "team": "우리팀",
+      "status": "open",
+      "period": "2026-10-08~2026-10-09",
+      "companies": [
+        "KT"
+      ],
+      "keyword": null,
+      "personBound": false,
+      "referents": 1
+    },
+    "kind": "assignment",
+    "ids": [
+      "355"
+    ]
+  },
+  {
+    "scenario": 1,
+    "turn": 3,
+    "http": 200,
+    "requestContext": {
+      "team": "우리팀",
+      "status": "open",
+      "period": "2026-10-08~2026-10-09",
+      "companies": [
+        "KT"
+      ],
+      "keyword": null,
+      "personBound": false,
+      "referents": 1
+    },
+    "plan": {
+      "team": "우리팀",
+      "status": "open",
+      "period": null,
+      "keyword": null,
+      "personBound": false
+    },
+    "responseContext": {
+      "team": "우리팀",
+      "status": "open",
+      "period": null,
+      "keyword": null,
+      "personBound": false,
+      "referents": 4
+    },
+    "kind": "assignment",
+    "tool": "work",
+    "decision": "EXECUTE",
+    "verification": "partial",
+    "total": 22,
+    "ids": [
+      "345",
+      "346",
+      "355",
+      "356",
+      "365",
+      "366",
+      "375",
+      "376",
+      "385",
+      "386"
+    ]
+  }
+]

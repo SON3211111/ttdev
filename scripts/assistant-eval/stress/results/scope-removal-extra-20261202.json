@@ -1,0 +1,505 @@
+{
+  "setup": [
+    "우리 팀 2026년 10월 8일부터 9일까지 미완료 업무 목록을 알려줘.",
+    "그중 KT 업무만 보여줘.",
+    "그 업무 담당자 알려줘."
+  ],
+  "truth": {
+    "assigneeWork": [
+      355,
+      375,
+      395,
+      415,
+      423
+    ],
+    "ktAssigneeWork": [
+      355,
+      395
+    ],
+    "novemberAssigneeWork": [
+      395,
+      415,
+      423
+    ],
+    "waitingAssigneeWork": [
+      423
+    ],
+    "initialTeamWork": [
+      355,
+      356
+    ]
+  },
+  "results": [
+    {
+      "id": "R01",
+      "expected": {
+        "id": "R01",
+        "question": "해당 담당자의 미완료 업무 전체를 알려줘.",
+        "ids": [
+          355,
+          375,
+          395,
+          415,
+          423
+        ],
+        "period": null,
+        "companies": [],
+        "status": "open"
+      },
+      "browser": {
+        "total": 5,
+        "ids": [
+          355,
+          375,
+          395,
+          415,
+          423
+        ],
+        "period": null,
+        "companies": [],
+        "status": "open",
+        "personBound": true,
+        "kind": "assignment",
+        "verification": "verified",
+        "checks": {
+          "records": true,
+          "count": true,
+          "period": true,
+          "companies": true,
+          "person": true,
+          "team": true,
+          "status": true
+        },
+        "passed": true
+      },
+      "api": {
+        "total": 5,
+        "ids": [
+          355,
+          375,
+          395,
+          415,
+          423
+        ],
+        "period": null,
+        "companies": [],
+        "status": "open",
+        "personBound": true,
+        "kind": "assignment",
+        "verification": "verified",
+        "checks": {
+          "records": true,
+          "count": true,
+          "period": true,
+          "companies": true,
+          "person": true,
+          "team": true,
+          "status": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "E01",
+      "expected": {
+        "id": "E01",
+        "question": "그 담당자 미완료 업무를 다 보여줘.",
+        "ids": [
+          355,
+          375,
+          395,
+          415,
+          423
+        ],
+        "period": null,
+        "companies": [],
+        "status": "open"
+      },
+      "browser": {
+        "total": 1,
+        "ids": [
+          355
+        ],
+        "period": [
+          "2026-10-08",
+          "2026-10-09"
+        ],
+        "companies": [
+          "KT"
+        ],
+        "status": "open",
+        "personBound": true,
+        "kind": "assignment",
+        "verification": "verified",
+        "checks": {
+          "records": false,
+          "count": false,
+          "period": false,
+          "companies": false,
+          "person": true,
+          "team": true,
+          "status": true
+        },
+        "passed": false
+      },
+      "api": {
+        "total": 1,
+        "ids": [
+          355
+        ],
+        "period": [
+          "2026-10-08",
+          "2026-10-09"
+        ],
+        "companies": [
+          "KT"
+        ],
+        "status": "open",
+        "personBound": true,
+        "kind": "assignment",
+        "verification": "verified",
+        "checks": {
+          "records": false,
+          "count": false,
+          "period": false,
+          "companies": false,
+          "person": true,
+          "team": true,
+          "status": true
+        },
+        "passed": false
+      }
+    },
+    {
+      "id": "E02",
+      "expected": {
+        "id": "E02",
+        "question": "그 담당자의 업체 조건을 빼고 미완료 업무를 알려줘.",
+        "ids": [
+          355
+        ],
+        "period": [
+          "2026-10-08",
+          "2026-10-09"
+        ],
+        "companies": [],
+        "status": "open"
+      },
+      "browser": {
+        "total": 2,
+        "ids": [
+          355,
+          356
+        ],
+        "period": [
+          "2026-10-08",
+          "2026-10-09"
+        ],
+        "companies": [],
+        "status": "open",
+        "personBound": false,
+        "kind": "assignment",
+        "verification": "partial",
+        "checks": {
+          "records": false,
+          "count": false,
+          "period": true,
+          "companies": true,
+          "person": false,
+          "team": true,
+          "status": true
+        },
+        "passed": false
+      },
+      "api": {
+        "total": 2,
+        "ids": [
+          355,
+          356
+        ],
+        "period": [
+          "2026-10-08",
+          "2026-10-09"
+        ],
+        "companies": [],
+        "status": "open",
+        "personBound": false,
+        "kind": "assignment",
+        "verification": "partial",
+        "checks": {
+          "records": false,
+          "count": false,
+          "period": true,
+          "companies": true,
+          "person": false,
+          "team": true,
+          "status": true
+        },
+        "passed": false
+      }
+    },
+    {
+      "id": "E03",
+      "expected": {
+        "id": "E03",
+        "question": "업체 조건은 빼고 2026년 11월 1일부터 30일까지 그 담당자의 미완료 업무를 보여줘.",
+        "ids": [
+          395,
+          415,
+          423
+        ],
+        "period": [
+          "2026-11-01",
+          "2026-11-30"
+        ],
+        "companies": [],
+        "status": "open"
+      },
+      "browser": {
+        "total": 1,
+        "ids": [
+          355
+        ],
+        "period": [
+          "2026-10-08",
+          "2026-10-09"
+        ],
+        "companies": [],
+        "status": "open",
+        "personBound": true,
+        "kind": "assignment",
+        "verification": "partial",
+        "checks": {
+          "records": false,
+          "count": false,
+          "period": false,
+          "companies": true,
+          "person": true,
+          "team": true,
+          "status": true
+        },
+        "passed": false
+      },
+      "api": {
+        "total": 1,
+        "ids": [
+          355
+        ],
+        "period": [
+          "2026-10-08",
+          "2026-10-09"
+        ],
+        "companies": [],
+        "status": "open",
+        "personBound": true,
+        "kind": "assignment",
+        "verification": "partial",
+        "checks": {
+          "records": false,
+          "count": false,
+          "period": false,
+          "companies": true,
+          "person": true,
+          "team": true,
+          "status": true
+        },
+        "passed": false
+      }
+    },
+    {
+      "id": "E04",
+      "expected": {
+        "id": "E04",
+        "question": "업체와 날짜 조건을 빼고 그 담당자의 대기 업무만 보여줘.",
+        "ids": [
+          423
+        ],
+        "period": null,
+        "companies": [],
+        "status": "waiting"
+      },
+      "browser": {
+        "total": 1,
+        "ids": [
+          423
+        ],
+        "period": null,
+        "companies": [],
+        "status": "waiting",
+        "personBound": true,
+        "kind": "assignment",
+        "verification": "partial",
+        "checks": {
+          "records": true,
+          "count": true,
+          "period": true,
+          "companies": true,
+          "person": true,
+          "team": true,
+          "status": true
+        },
+        "passed": true
+      },
+      "api": {
+        "total": 1,
+        "ids": [
+          423
+        ],
+        "period": null,
+        "companies": [],
+        "status": "waiting",
+        "personBound": true,
+        "kind": "assignment",
+        "verification": "partial",
+        "checks": {
+          "records": true,
+          "count": true,
+          "period": true,
+          "companies": true,
+          "person": true,
+          "team": true,
+          "status": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "E05",
+      "expected": {
+        "id": "E05",
+        "question": "날짜 조건을 빼고 그 담당자의 미완료 업무 알려줘.",
+        "ids": [
+          355,
+          395
+        ],
+        "period": null,
+        "companies": [
+          "KT"
+        ],
+        "status": "open"
+      },
+      "browser": {
+        "total": 2,
+        "ids": [
+          355,
+          395
+        ],
+        "period": null,
+        "companies": [
+          "KT"
+        ],
+        "status": "open",
+        "personBound": true,
+        "kind": "assignment",
+        "verification": "partial",
+        "checks": {
+          "records": true,
+          "count": true,
+          "period": true,
+          "companies": true,
+          "person": true,
+          "team": true,
+          "status": true
+        },
+        "passed": true
+      },
+      "api": {
+        "total": 2,
+        "ids": [
+          355,
+          395
+        ],
+        "period": null,
+        "companies": [
+          "KT"
+        ],
+        "status": "open",
+        "personBound": true,
+        "kind": "assignment",
+        "verification": "partial",
+        "checks": {
+          "records": true,
+          "count": true,
+          "period": true,
+          "companies": true,
+          "person": true,
+          "team": true,
+          "status": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "R02",
+      "expected": {
+        "id": "R02",
+        "question": "그중 그 담당자의 미완료 업무를 전부 보여줘.",
+        "ids": [
+          355
+        ],
+        "period": [
+          "2026-10-08",
+          "2026-10-09"
+        ],
+        "companies": [
+          "KT"
+        ],
+        "status": "open"
+      },
+      "browser": {
+        "total": 1,
+        "ids": [
+          355
+        ],
+        "period": [
+          "2026-10-08",
+          "2026-10-09"
+        ],
+        "companies": [
+          "KT"
+        ],
+        "status": "open",
+        "personBound": true,
+        "kind": "assignment",
+        "verification": "verified",
+        "checks": {
+          "records": true,
+          "count": true,
+          "period": true,
+          "companies": true,
+          "person": true,
+          "team": true,
+          "status": true
+        },
+        "passed": true
+      },
+      "api": {
+        "total": 1,
+        "ids": [
+          355
+        ],
+        "period": [
+          "2026-10-08",
+          "2026-10-09"
+        ],
+        "companies": [
+          "KT"
+        ],
+        "status": "open",
+        "personBound": true,
+        "kind": "assignment",
+        "verification": "verified",
+        "checks": {
+          "records": true,
+          "count": true,
+          "period": true,
+          "companies": true,
+          "person": true,
+          "team": true,
+          "status": true
+        },
+        "passed": true
+      }
+    }
+  ]
+}

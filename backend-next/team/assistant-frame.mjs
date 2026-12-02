@@ -5,6 +5,7 @@ import { companyWorkScope, defaultScope, extractConditions, periodLabel, workPer
 import { statusSlot, unfinishedWorkState } from './assistant-slots.mjs'
 import { withoutExclusions } from './assistant-agent.mjs'
 import { requiredStates } from './assistant-requirements.mjs'
+import { conditionNameTokens } from './assistant-polarity.mjs'
 
 export const nluEngine = () => ['legacy', 'shadow', 'trained'].includes(process.env.NLU_ENGINE) ? process.env.NLU_ENGINE : 'legacy'
 
@@ -153,16 +154,17 @@ export function workFiltersFromFrame(frame, conditions, viewerName) {
 }
 
 // 조건 제거 연산(REMOVE): "마감일 조건은 빼고", "기한 조건 없애줘", "업체 조건 풀어줘". 필드 이름 + 제거 동사의 조합만 본다.
-const removeVerb = /(?:빼|없애|제외|풀어|풀고|지워|해제|말고|상관\s*없|무시)/u
 const removableFields = [
   ['overdue', /(?:마감일?|기한|지연|초과)/u], ['period', /(?:날짜|기간|일자)/u], ['keyword', /(?:업체|고객사|거래처|검색어|키워드)/u],
   ['team', /(?:팀|부서)/u], ['status', /상태/u], ['name', /담당자?/u],
 ]
 export function removalOps(question) {
   const text = question.replace(/\s+/gu, ' ')
-  const m = text.match(/^(.*?)(?:조건|기준|필터)?\s*(?:은|는|을|를|이|가)?\s*(?:빼|없애|제외|풀어|풀고|지워|해제|상관\s*없|무시)/u)
-  if (!m || !removeVerb.test(text) || !/(?:조건|기준|필터)/u.test(text)) return []
-  return removableFields.filter(([, re]) => re.test(m[1])).map(([field]) => field)
+  const m = text.match(/^(.*?)(?:조건|기준|필터|제한)\s*(?:은|는|을|를|이|가)?\s*(?:빼|없애|없이|제외|풀어|풀고|지워|해제|상관\s*없|무시)/u)
+  if (!m) return []
+  // 제거 대상은 '조건' 바로 앞의 조건 이름들이다(수식어 "그 담당자의"의 담당자는 지우지 않는다).
+  const fieldsOf = token => removableFields.filter(([, re]) => re.test(token)).map(([field]) => field)
+  return [...new Set(conditionNameTokens(m[1], token => fieldsOf(token).length > 0).flatMap(fieldsOf))]
 }
 
 // 직전 결과 전체 참조("방금 찾은 업무 원문 전부", "아까 조회한 거 다 보여줘", "그 업무들 전부"): 새 조건 없이 직전 조회 집합을 가리킨다.
@@ -174,6 +176,10 @@ const openVerb = String.raw`(?:(?:다시\s*)?(?:보여|열어|알려|띄워|확�
 const priorResult = new RegExp(String.raw`^(?:${priorMarker}\s*${resultNoun}|(?:그|해당)\s*(?:업무|결과|목록|건)들?(?=\s*(?:의\s*)?(?:원문|목록|내용|링크|상세)?\s*(?:을|를|은|는|도)?\s*${wholeWord})|그것들|그거들)(?:의)?\s*(?:원문|목록|내용|링크|상세(?:\s*내용)?)?(?:을|를|은|는|도)?\s*${wholeWord}?(?:\s*${openVerb})?[?!.\s]*$`, 'u')
 export const previousResultReference = question => priorResult.test(stripCorrection(String(question ?? '').normalize('NFKC').trim()))
 
+export function wholeAssigneeScope(question) {
+  return /^(?:그|해당|방금\s*말한)\s*(?:담당자|사람|분)(?:의|가|이)?\s*(?:맡은\s*)?(?:미\s*완료|완료|진행\s*중|대기(?:\s*중)?)?\s*(?:업무|일)(?:를|을|은|는)?\s*(?:전체|전부|모두|빠짐없이|다|싹\s*다|몽땅)(?:를)?(?:\s+(?:알려|보여|조회|찾아|확인|정리)\S*(?:\s+(?:줘|주세요|줄래|주실래요))?)?[?!.\s]*$/u.test(stripCorrection(question))
+}
+
 // 이전 검증 조건(context) 위에 현재 발화가 명시한 조건만 바꾼다. 말하지 않은 조건은 유지한다.
 export function mergeFollowup(previous, frame, conditions, viewerName, removals = []) {
   const f = { ...defaultScope, ...previous }
@@ -181,14 +187,21 @@ export function mergeFollowup(previous, frame, conditions, viewerName, removals 
   if (f.status === 'overdue') { f.status = 'open'; f.overdue = true }
   // REMOVE: 지정한 조건만 지운다(나머지는 KEEP).
   for (const field of removals) {
-    if (field === 'overdue') { f.overdue = false; if (f.dateField === 'due') f.dateField = 'overlap' }
+    if (field === 'overdue') { f.overdue = false; f.notOverdue = false; if (f.dateField === 'due') f.dateField = 'overlap' }
     else if (field === 'status') f.status = 'all'
     else {
       f[field] = null
       if (field === 'keyword') f.companies = null
     }
   }
-  if (removals.length) return f
+  if (removals.length) {
+    if (conditions.person && !removals.includes('name')) f.name = conditions.person
+    if (conditions.statedStatus && !removals.includes('status')) f.status = conditions.statedStatus
+    // 같은 턴에 새로 말한 조건(“업체 조건은 빼고 11월”)은 제거 뒤에 적용한다. 이전 값을 유지하지 않는다.
+    if (conditions.period) f.period = conditions.period
+    if (conditions.team && !removals.includes('team')) f.team = conditions.team
+    return f
+  }
   if (conditions.team) f.team = conditions.team
   else if (frame.scope === 'my_team') f.team = '우리팀'
   else if (frame.scope === 'company') { f.team = companyWorkScope; f.name = null }

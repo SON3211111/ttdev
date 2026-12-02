@@ -1,6 +1,24 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { clarificationTurn, effectiveStatus, mergeFollowup, renumberTeam, resolveWorkScope, searchTarget, stateLock, stripCorrection, validateOverride, workFiltersFromFrame, workTitleModifier } from './assistant-frame.mjs'
+import { clarificationTurn, effectiveStatus, mergeFollowup, removalOps, renumberTeam, resolveWorkScope, searchTarget, stateLock, stripCorrection, validateOverride, wholeAssigneeScope, workFiltersFromFrame, workTitleModifier } from './assistant-frame.mjs'
+
+test('조건 없이 요청에서도 업체·날짜만 제거하고 이번 턴 담당자를 적용한다', () => {
+  const removals = removalOps('업체와 날짜 조건 없이 그 담당자의 미완료 업무 보여줘')
+  assert.deepEqual(removals, ['period', 'keyword'])
+  const result = mergeFollowup({ team: '우리팀', status: 'open', period: 'lastWeek', companies: ['KT'] }, {}, { person: '검증담당자' }, null, removals)
+  assert.equal(result.name, '검증담당자')
+  assert.equal(result.period, null)
+  assert.equal(result.companies, null)
+  assert.equal(result.status, 'open')
+  assert.equal(result.team, '우리팀')
+})
+
+test('담당자 전체 범위와 이전 범위 안 전체를 구분한다', () => {
+  assert.equal(wholeAssigneeScope('해당 담당자의 미완료 업무 전체를 알려줘.'), true)
+  assert.equal(wholeAssigneeScope('그 담당자가 맡은 미완료 일을 모두 알려줘.'), true)
+  assert.equal(wholeAssigneeScope('그중 해당 담당자의 미완료 업무 전체를 알려줘.'), false)
+  assert.equal(wholeAssigneeScope('해당 담당자의 미완료 업무 전체 중 어제 마감인 것만 알려줘.'), false)
+})
 
 const head = (label, p = 0.95, alternatives = []) => ({ label, p, alternatives, probs: [] })
 const nlu = (over = {}, spans = []) => ({ spans, heads: { domain: head('work'), intent: head('list'), status: head('none'), overdue: head(0), scope: head('none'),

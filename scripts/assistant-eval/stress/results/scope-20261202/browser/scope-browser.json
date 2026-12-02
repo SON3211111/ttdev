@@ -1,0 +1,43 @@
+{
+ "summary": {
+  "base": "http://localhost:15174",
+  "browser": "msedge",
+  "account": "team5.member1",
+  "passed": "3/3"
+ },
+ "results": [
+  {
+   "id": "E01",
+   "passed": true,
+   "ids": [
+    355,
+    375,
+    395,
+    415,
+    423
+   ],
+   "verification": "verified",
+   "answer": "솔루션개발 2팀 박서연님의 미완료 업무는 5건입니다. 진행 중 4건, 대기 1건입니다."
+  },
+  {
+   "id": "E02",
+   "passed": true,
+   "ids": [
+    355
+   ],
+   "verification": "verified",
+   "answer": "솔루션개발 2팀 박서연님의 2026-10-08~2026-10-09 마감 미완료 업무는 1건입니다."
+  },
+  {
+   "id": "E03",
+   "passed": true,
+   "ids": [
+    395,
+    415,
+    423
+   ],
+   "verification": "verified",
+   "answer": "솔루션개발 2팀 박서연님의 2026-11-01~2026-11-30 마감 미완료 업무는 3건입니다. 진행 중 2건, 대기 1건입니다."
+  }
+ ]
+}

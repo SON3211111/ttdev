@@ -21,7 +21,7 @@ import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
 import { applyPlanEdits, periodKeys, planFields, planView, validatePlanEdits } from './assistant-plan-edit.mjs'
 import { assignCandidates, briefing, delayRisk, generatedReport, meetingDigest, monthRange, plannerSkill, reviewWorkRecords, weekRange, weekSchedule, workload, workPlan } from './assistant-planner.mjs'
 import { analyzeText } from '../nlu/runtime/analyze.mjs'
-import { clarificationTurn, contentWord, describeStatus, stateLock, effectiveStatus, interpretation, mergeFollowup, nluEngine, previousResultReference, overrideText, relatedTarget, removalOps, renumberTeam, resolveWorkScope, searchTarget, statusKeyOf, stripCorrection, thresholds, unexplainedWords, validateOverride, workFiltersFromFrame, workTitleModifier } from './assistant-frame.mjs'
+import { clarificationTurn, contentWord, describeStatus, stateLock, effectiveStatus, interpretation, mergeFollowup, nluEngine, previousResultReference, overrideText, relatedTarget, removalOps, renumberTeam, resolveWorkScope, searchTarget, statusKeyOf, stripCorrection, thresholds, unexplainedWords, validateOverride, wholeAssigneeScope, workFiltersFromFrame, workTitleModifier } from './assistant-frame.mjs'
 import { composeOrder, extractExclusions, isClarificationAnswer, judgeableTools, judgeTool, llmRoles, selectCandidate, warmLlm } from './assistant-llm-roles.mjs'
 import { accessDecision, mentionsPersonalRecord, personalWorkOwner } from './assistant-access.mjs'
 import { logTrace, mask, newTraceId, recordFeedback, traceChain } from './assistant-nlu-log.mjs'
@@ -1396,7 +1396,8 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   const shortCondition = compact.length <= 12 && Boolean(pre.team || pre.person || pre.period || nlu.spans.length || h.status.label !== 'none' || h.overdue.label === 1 || h.scope.label !== 'none')
     && !/회의|결재|보고서|인원|구성원|명단|몇\s*명/u.test(question)
   const modelFollowup = h.dialogue.label !== 'new' && h.dialogue.p >= 0.5
-  const removals = context ? removalOps(question) : []
+  const resetAssigneeScope = context && wholeAssigneeScope(question) && !pre.period && !agent?.request.includedCompanies.length
+  const removals = !context ? [] : resetAssigneeScope ? ['period', 'keyword', 'overdue', 'exclude', 'excludeCompanies'] : removalOps(question)
   const statusCorrection = context && /(?:라는|다는)\s*뜻이/u.test(question) && stateLock(question)
   // 모델이 새 질문으로 확신하는 문장("우리 팀 업무 몇 건이야?")은 짧아도 이전 조건을 잇지 않는다. 지시어("그중")·제외·정정은 그대로 후속이다.
   // 단, 모델이 업무 질문으로도 확신할 때만 적용한다("업체명이 오픈AI야"처럼 문맥 없이는 뜻이 없는 말은 계속 후속으로 본다).
@@ -1415,6 +1416,9 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
     else return { traceId, nlu, frame, decision: 'clarify', result: clarificationReply(rawQuestion, 'subject', shown.length
       ? `직전 답에 담당자가 ${shown.length}명(${shown.map(name => name.replace(/\s+\([^)]*\)$/u, '')).join(', ')}) 있습니다. 어느 담당자의 업무를 볼까요?`
       : '직전 답에서 가리키는 담당자를 확인하지 못했습니다. 담당자 이름을 알려주세요.') }
+  }
+  if (resetAssigneeScope && !referencedPerson) {
+    return { traceId, nlu, frame, decision: 'clarify', result: clarificationReply(rawQuestion, 'subject', '어느 담당자의 전체 업무를 볼까요? 담당자 이름을 알려주세요.') }
   }
   if (followup) {
     if (!context) return { traceId, nlu, frame, decision: 'clarify', result: { ...clarificationReply(rawQuestion, 'intent', '어떤 내용을 찾으시나요? 아래에서 고르시거나 조건을 넣어 다시 질문해 주세요.'),
