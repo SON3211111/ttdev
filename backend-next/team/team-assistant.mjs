@@ -24,7 +24,7 @@ import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
 import { applyPlanEdits, periodKeys, planFields, planView, validatePlanEdits } from './assistant-plan-edit.mjs'
 import { assignCandidates, briefing, delayRisk, generatedReport, meetingDigest, monthRange, plannerSkill, reviewWorkRecords, weekRange, weekSchedule, workload, workPlan } from './assistant-planner.mjs'
 import { analyzeText } from '../nlu/runtime/analyze.mjs'
-import { clarificationTurn, companyScopeChange, contentWord, describeStatus, stateLock, effectiveStatus, interpretation, mergeFollowup, nluEngine, previousResultReference, overrideText, relatedTarget, removalOps, renumberTeam, resolveWorkScope, searchTarget, statusKeyOf, stripCorrection, thresholds, unexplainedWords, validateOverride, wholeAssigneeScope, workFiltersFromFrame, workTitleModifier } from './assistant-frame.mjs'
+import { clarificationTurn, companyScopeChange, contentWord, exclusionTargets, unregisteredCompanies, describeStatus, stateLock, effectiveStatus, interpretation, mergeFollowup, nluEngine, previousResultReference, overrideText, relatedTarget, removalOps, renumberTeam, resolveWorkScope, searchTarget, statusKeyOf, stripCorrection, thresholds, unexplainedWords, validateOverride, wholeAssigneeScope, workFiltersFromFrame, workTitleModifier } from './assistant-frame.mjs'
 import { composeOrder, extractExclusions, isClarificationAnswer, judgeableTools, judgeTool, llmRoles, selectCandidate, warmLlm } from './assistant-llm-roles.mjs'
 import { accessDecision, mentionsPersonalRecord, personalWorkOwner } from './assistant-access.mjs'
 import { logTrace, mask, newTraceId, recordFeedback, traceChain } from './assistant-nlu-log.mjs'
@@ -1756,12 +1756,31 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
     frame.scope = scopeChange
     if (!override?.date_field && conditions.period && dueWords.test(normalized)) frame.date_field = 'due'
   }
-  const target = searchTarget(normalized, nlu, companies, conditions.exclude)
+  // 제외 대상(해석 쪽 판독): 접속어로 이은 여러 이름을 잡고, 등록 업체는 업체 제외·그 밖의 일반 낱말은 검색어 제외로 나눈다.
+  // 상태·기간·범위 낱말(“대기 아닌”, “지연된 거 빼고”, “회사 공개 업무는 제외”)은 기존 상태·범위 해석이 맡으므로 검색어 제외로 쓰지 않는다.
+  const excludedTargets = exclusionTargets(normalized, companies)
+  const squashName = value => String(value ?? '').replace(/s+/gu, '').toLowerCase()
+  const plainExcludes = excludedTargets.others.filter(word => !/대기|진행|완료|끝|시작|착수|마감|기한|지연|밀린|연체|오늘|내일|어제|이번|지난|다음|회사|전사|공개|개인|팀|부서|상태/u.test(word))
+  if (excludedTargets.companies.length) {
+    conditions.excludeCompanies = excludedTargets.companies
+    if (conditions.exclude && excludedTargets.companies.some(name => squashName(conditions.exclude).includes(squashName(name)))) conditions.exclude = null
+  }
+  if (plainExcludes.length) conditions.excludeWords = [...new Set([...(conditions.exclude ? [conditions.exclude] : []), ...plainExcludes])]
+  const target = searchTarget(normalized, nlu, companies, [...excludedTargets.companies, ...(conditions.exclude ? [conditions.exclude] : [])])
   const wantsTarget = h.has_target.label === 1 && h.has_target.p >= 0.6
-  // 업체와 주제가 함께 있으면 둘 다 조건으로 쓴다("SK텔레콤 현장 지원").
-  const combined = [target.company, target.keyword].filter(Boolean).join(' ') || null
+  // 등록 업체는 업체 필드 조건이다(업무 정의). 주제어만 검색어로 쓴다("SK텔레콤 현장 지원" → 업체 SK텔레콤 + 검색어 현장 지원).
+  const companyTarget = target.source === 'dictionary' ? (target.companies.length ? target.companies : target.company ? [target.company] : []) : []
+  if (companyTarget.length && !(override && 'keyword' in override) && !forcedTarget) frame.companies = companyTarget
+  const combined = [frame.companies?.length ? null : target.company, target.keyword].filter(Boolean).join(' ') || null
   const targetText = override && 'keyword' in override ? override.keyword : forcedTarget ?? combined
   frame.target = override && 'keyword' in override ? override.keyword : forcedTarget ?? (wantsTarget || target.source === 'dictionary' || target.keyword ? targetText : null)
+  // 업체로 보이는 이름이 등록 업체가 아니면 조용히 버리지 않는다: 검색어에 이미 있으면 검색어 조건으로 표시되고, 없으면 제목·메모 검색을 제안하며 되묻는다.
+  const unknownCompanies = override && 'keyword' in override ? [] : unregisteredCompanies(normalized, companies).filter(name => !squashName(frame.target).includes(squashName(name)))
+  if (unknownCompanies.length) {
+    const [name] = unknownCompanies
+    return done({ ...clarificationReply(rawQuestion, 'subject', `‘${name}’은(는) 등록된 업체가 아닙니다. 업무 제목·메모에서 ‘${name}’을(를) 찾을까요?`),
+      choices: [{ text: `제목·메모에서 ‘${name}’ 찾기`, override: { keyword: name } }] }, 'clarify')
+  }
   const leftover = unexplainedWords(normalized, nlu, conditions, target)
   if (!followup && !forcedTarget && !(override && 'keyword' in override)) {
     const candidate = workTitleModifier(normalized, [...leftover, ...(target.keyword?.split(/\s+/u) ?? [])], conditions.words.map(contentWord).filter(Boolean))
@@ -1842,12 +1861,10 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
     if (/(?:기한|마감(?:일)?)\s*(?:이|을|가)?\s*(?:지난|넘긴)\s*(?:것|업무|건)(?:도|까지)\s*포함/u.test(normalized)) frame.overdue = 0
     else if (impliedOverdue.test(normalized)) frame.overdue = 1
   }
-  if (coordinated && target.companies.length > 1 && !(override && 'keyword' in override)) frame.target = target.keyword
   let filters = followup ? mergeFollowup(context, frame, conditions, user.name, removals) : workFiltersFromFrame(frame, conditions, user.name)
   if (followup && agent?.request.includedCompanies.length && /(?:건|업무|일)?만(?=\s|$)/u.test(withoutExclusions(normalized))) {
     filters = { ...filters, keyword: null, companies: agent.request.includedCompanies }
   }
-  if (coordinated && target.companies.length > 1 && !(override && 'keyword' in override)) filters.companies = target.companies
   if (filters.team === '우리팀' && !user.teamId) return done(clarificationReply(rawQuestion, 'team', '소속 팀이 없는 계정입니다. 어느 팀을 확인할까요?'), 'clarify')
   const comparePeriods = confirmedPeriods ?? (expressionSlots(normalized).compare ? periodsIn(normalized, today) : [])
   if (wantsRate || frame.intent === 'compare' || comparePeriods.length === 2) {

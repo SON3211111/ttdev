@@ -136,7 +136,7 @@ export function workPlanFromFilters(filters, { question = '', today } = {}) {
       ...(filters.companies?.length && { companies: filters.companies }),
       ...(filters.excludeCompanies?.length && { excludeCompanies: filters.excludeCompanies }),
       ...(filters.personal && { personal: filters.personal }),
-      excludeKeywords: filters.exclude ? [filters.exclude] : [], status: filters.status ?? null, overdue: filters.overdue === true,
+      excludeKeywords: [...new Set([...(filters.exclude ? [filters.exclude] : []), ...(filters.excludeWords ?? [])])], status: filters.status ?? null, overdue: filters.overdue === true,
       ...(filters.notOverdue === true && filters.overdue !== true && { notOverdue: true }),
       period: range ? { start: range[0], end: range[1], field, ...(!filters.period.includes('~') && { key: filters.period }) } : null,
     },

@@ -53,7 +53,9 @@ export function searchTarget(question, nlu, knownCompanies = [], excluded = null
   const lower = question.toLowerCase().replace(/\s+/gu, '')
   const squash = s => s.toLowerCase().replace(/\s+/gu, '')
   // "삼성전자 빼고"의 업체는 제외 조건이므로 검색 대상이 아니다.
-  const notExcluded = name => !excluded || !(squash(excluded).includes(squash(name)) || squash(name).includes(squash(excluded)))
+  // excluded: 제외 낱말 하나 또는 목록(제외 대상 목록화 이후).
+  const excludedList = (Array.isArray(excluded) ? excluded : [excluded]).filter(Boolean)
+  const notExcluded = name => !excludedList.some(ex => squash(ex).includes(squash(name)) || squash(name).includes(squash(ex)))
   const folded = question.toLowerCase()
   const gazetteer = knownCompanies.filter(name => name && name.length >= 2 && notExcluded(name) &&
     (/^[a-z0-9]+$/iu.test(name) ? new RegExp(`(?<![a-z0-9])${squash(name)}(?![a-z0-9])`, 'u').test(folded) : lower.includes(squash(name))))
@@ -138,7 +140,11 @@ export function workFiltersFromFrame(frame, conditions, viewerName) {
   else if (frame.scope === 'my_team') f.team = '우리팀'
   else if (frame.scope === 'company') f.team = companyWorkScope
   if (frame.target) f.keyword = frame.target
+  // 등록 업체는 업체 필드 조건이다(검색어와 분리). 제외도 업체와 일반 낱말을 나눠 둔다.
+  if (frame.companies?.length) f.companies = frame.companies
+  if (conditions.excludeCompanies?.length) f.excludeCompanies = conditions.excludeCompanies
   if (conditions.exclude) f.exclude = conditions.exclude
+  if (conditions.excludeWords?.length) f.excludeWords = conditions.excludeWords
   // 개인 기록(본인이 직접 적은 업무): 결정론 표현 또는 모델 판정(frame.personal=1, 확신이 낮으면 서버가 0으로 둔다).
   if (conditions.personal || frame.personal === 1) f.personal = 'only'
   if (conditions.period) f.period = conditions.period
@@ -209,7 +215,14 @@ export function mergeFollowup(previous, frame, conditions, viewerName, removals 
   if (frame.scope === 'self') f.name = viewerName
   if (conditions.person) f.name = conditions.person
   if (conditions.period) f.period = conditions.period
-  if (frame.target) { f.keyword = frame.target; f.companies = null }
+  // 새 대상: 등록 업체는 업체 필드, 주제어는 검색어. 업체를 새로 말하면 이전 업체·검색어를 바꾼다.
+  if (frame.companies?.length) { f.companies = frame.companies; f.keyword = frame.target ?? null }
+  else if (frame.target) { f.keyword = frame.target; f.companies = null }
+  if (conditions.excludeCompanies?.length) {
+    f.excludeCompanies = [...new Set([...(f.excludeCompanies ?? []), ...conditions.excludeCompanies])]
+    if (f.companies) f.companies = f.companies.filter(name => !conditions.excludeCompanies.includes(name))
+  }
+  if (conditions.excludeWords?.length) f.excludeWords = conditions.excludeWords
   // 제외(“포스코 건은 빼고”)는 이전 조건에 더한다. 상태를 말하지 않은 제외 후속은 이전 상태를 그대로 둔다.
   if (conditions.exclude) f.exclude = conditions.exclude
   const statusSpoken = !(conditions.exclude && !conditions.statedStatus)
@@ -335,3 +348,51 @@ export function stateLock(text) {
 }
 // 상태 집합 → 라벨 키('open', 'done+waiting' 등). 결정론 파서 결과와 모델 결과를 비교할 때 쓴다.
 export const statusKeyOf = members => Object.entries(statusSets).find(([, v]) => v.length === members.length && v.every(s => members.includes(s)))?.[0] ?? null
+
+// ── 제외 대상 목록(해석 쪽, 2026-12-02): “KT랑 포스코DX 건은 빼고”, “KT, 포스코DX 제외”, “현대오토에버가 아니라 KT” ──
+// 제외 동사 바로 앞의 이름과, 그 이름에 접속어(랑·이랑·와·과·하고·및·쉼표)로 이어진 이름까지만 잡는다.
+// ‘중·에서’나 접속어 없는 낱말을 만나면 멈춘다(“KT 업무 중 포스코DX 건 빼고” → 포스코DX). 이름 뒤 조사·‘건·업무·관련·쪽’은 뗀다.
+const exclusionVerb = /(?:을|를|은|는|이|가|도)?\s*(?:빼고|빼면|빼서|빼줘|빼|제외(?:하고|하면|한|해서|해|하여)?|말고|아닌|아니고|아니라|외에|이외에|이외|필요\s*없)/gu
+const exclusionFiller = /^(?:건|건은|건도|업무|업무는|일|관련|쪽|거|것|들)$/u
+const exclusionStop = /^(?:중|중에|중에서|에서|가운데|그중)$/u
+const joinTail = /(?:이랑|랑|와|과|하고|,)$/u
+const nameParticle = /(?:이랑|랑|와|과|하고|을|를|은|는|이|가|도|만|의)$/u
+export function exclusionTargets(question, registered = []) {
+  const text = String(question ?? '').replace(/\s+/gu, ' ')
+  const squash = s => s.replace(/\s+/gu, '').toLowerCase()
+  const known = new Map(registered.filter(Boolean).map(name => [squash(name), name]))
+  const clean = token => {
+    const raw = token.replace(/,$/u, '')
+    if (known.has(squash(raw))) return known.get(squash(raw))
+    const stripped = raw.replace(nameParticle, '')
+    return known.get(squash(stripped)) ?? stripped
+  }
+  const names = []
+  for (const m of text.matchAll(exclusionVerb)) {
+    const tokens = text.slice(0, m.index).trim().split(' ').filter(Boolean)
+    let i = tokens.length - 1
+    while (i >= 0 && exclusionFiller.test(tokens[i])) i--
+    const group = []
+    while (i >= 0 && !exclusionStop.test(tokens[i])) {
+      group.unshift(clean(tokens[i]))
+      const prev = tokens[i - 1]
+      if (prev === '및') { i -= 2; continue }
+      if (!prev || !joinTail.test(prev)) break
+      i--
+    }
+    // 원문 순서대로 둔다(“KT와 포스코DX” → KT, 포스코DX).
+    names.push(...group)
+  }
+  const words = [...new Set(names.filter(name => name.length >= 2))]
+  return { companies: words.filter(name => known.has(squash(name))), others: words.filter(name => !known.has(squash(name))) }
+}
+
+// 업체로 보이는 이름(“가나다상사”, “○○ 업체”)인데 등록 업체가 아닌 것. 조용히 버리지 않고 되묻기 위해 쓴다.
+const companyLike = /(?<![가-힣A-Za-z0-9])([가-힣A-Za-z0-9]{1,15}(?:상사|산업|물산|전자|건설|그룹|홀딩스|코리아|주식회사|엔지니어링|통상|제약|화학|중공업))(?![가-힣A-Za-z0-9])|(?<![가-힣A-Za-z0-9])([가-힣A-Za-z0-9]{2,15})\s*(?:업체|고객사|거래처)(?:\s|$|[은는이가을를의도만])/gu
+export function unregisteredCompanies(question, registered = []) {
+  const squash = s => s.replace(/\s+/gu, '').toLowerCase()
+  const known = registered.filter(Boolean).map(squash)
+  const generic = /^(?:우리|다른|모든|전체|해당|그|이|저|어느|무슨|어떤|각|여러|등록|신규|기존|주요|관련)$/u
+  return [...new Set([...String(question ?? '').matchAll(companyLike)].map(m => (m[1] ?? m[2]).replace(nameParticle, '')))]
+    .filter(name => name.length >= 2 && !generic.test(name) && !known.some(k => k === squash(name) || k.startsWith(squash(name)) || squash(name).startsWith(k)))
+}
