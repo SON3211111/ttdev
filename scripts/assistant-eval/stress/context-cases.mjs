@@ -18,6 +18,7 @@ const foreign = noTeam ? null : sql(`SELECT TOP 1 REPLACE(company,N' ',N'') AS c
   AND REPLACE(company,N' ',N'') NOT IN (SELECT REPLACE(ISNULL(company,N''),N' ',N'') FROM team_work WHERE team_id=${T}) ORDER BY REPLACE(company,N' ',N'')`)[0]?.c
 const sets = { ktOpen: ids(`${OPEN} AND ${company(CO1)}`), poscoOpen: ids(`${OPEN} AND ${company(CO2)}`), poscoWait: ids(`${WAIT} AND ${company(CO2)}`),
   wait: ids(WAIT), open: ids(OPEN) }
+sets.foreignWait = foreign ? ids(`${WAIT} AND ${company(foreign)}`) : []
 
 // turn.expect: { set?(기대 ID 집합 이름), clarify?, notAnswer?, answer? }
 const sessions = [
@@ -35,8 +36,10 @@ const sessions = [
   { id: 'P06', kind: 'new', title: '0건 뒤 참조는 0건 집합(이전 턴 링크 오인 없음)', turns: [{ q: '우리 팀 포스코DX 미완료 업무 알려줘', expect: { set: 'poscoOpen' } },
     { q: '그중 대기는?', expect: { set: 'poscoWait' } }, { q: '방금 찾은 업무 원문 전부 보여줘', expect: { set: 'poscoWait', notAnswer: /조회되지 않습니다/u } }] },
   // 재현(2026-12-02, 다른 팀 계정 평가 P04): 확인 질문으로 끝난 턴 뒤의 직전 결과 참조는 다시 조회하지 않고 되묻는다.
-  { id: 'P07', kind: 'regression', title: '확인 질문 뒤 직전 결과 참조', turns: [{ q: `우리 팀 ${foreign} 대기 업무 보여줘`, keep: true, expect: { clarify: true } },
+  { id: 'P07', kind: 'regression', title: '확인 질문 뒤 직전 결과 참조', turns: [{ q: '우리 팀 가나다상사 대기 업무 보여줘', keep: true, expect: { clarify: true, answer: /가나다상사/u } },
     { q: '방금 찾은 업무 원문 전부 보여줘', expect: { clarify: true } }] },
+  // 등록 업체지만 이 팀 업무에는 없는 업체: 업체 필드 조건으로 0건(확인 질문이 아님). 2026-12-02 업체 필드 분리 뒤 기대.
+  { id: 'P08', kind: 'regression', title: '다른 팀에만 있는 등록 업체는 업체 조건 0건', turns: [{ q: `우리 팀 ${foreign} 대기 업무 보여줘`, keep: true, expect: { set: 'foreignWait' } }] },
   { id: 'P05', kind: 'new', title: '직전 결과 없음 → 넓은 조회 대신 확인', turns: [{ q: '방금 찾은 업무 원문 전부 보여줘', expect: { clarify: true } }] },
   { id: 'R01', kind: 'regression', title: '조건이 섞인 후속은 기존 병합', turns: [{ q: '우리 팀 미완료 업무 알려줘', expect: { set: 'open' } }, { q: '그중 대기만 보여줘', expect: { set: 'wait' } }] },
   { id: 'R02', kind: 'regression', title: '단일 대상 참조(그 업무 마감일)는 기존 경로', turns: [{ q: '우리 팀 KT 미완료 업무 알려줘', expect: { set: 'ktOpen' } },
