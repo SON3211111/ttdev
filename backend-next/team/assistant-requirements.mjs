@@ -115,7 +115,10 @@ export function requiredWindow(text, today) {
 
 // 원문에서 읽은 필수 조건 묶음: 상태·기한 초과·기간(N일 이내 또는 상대 기간). 팀·업체·제외는 기존 실행 전 검사가 맡는다.
 export function requirementSpec(text, today) {
-  return { states: requiredStates(text), overdue: requiredOverdue(text), window: requiredWindow(text, today) ?? requiredPeriod(text, today) }
+  const absolute = requiredDates(text, today)
+  // 절대 날짜와 상대 기간이 함께 있으면(“지난주와 12월 7일”) 단일 기간으로 정하지 않는다.
+  const relative = requiredPeriod(text, today)
+  return { states: requiredStates(text), overdue: requiredOverdue(text), window: requiredWindow(text, today) ?? (absolute && relative ? null : absolute ?? relative) }
 }
 
 // 실행 직전 대조: 원문 요구와 Query Plan이 실제로 적용할 조건을 비교한다.
@@ -144,7 +147,10 @@ export function compareRequirements(spec, filters) {
   }
   if (spec.window) {
     const w = spec.window, p = f.period
-    const sameRange = p && (w.start == null || p.start === w.start) && p.end === w.end
+    // 연도를 말하지 않은 날짜(“12월 7일”)는 월·일만 대조한다(연도 추정은 해석 쪽 몫).
+    const day = value => w.yearless ? value?.slice(5) : value
+    // ‘…까지’(시작 없음)는 그 날 이전 전체다. 계획에 시작일이 있으면(그날 하루 등) 요구보다 좁다.
+    const sameRange = p && (w.start == null ? !p.start : day(p.start) === day(w.start)) && day(p.end) === day(w.end)
     const sameField = !w.field || p?.field === w.field
     if (!sameRange || !sameField) {
       mismatches.push({ code: 'REQUIREMENT_PERIOD', repairable: true,
@@ -173,4 +179,52 @@ export function namedStates(text) {
   const named = Object.entries(explicitWords).filter(([, re]) => re.test(plain)).map(([state]) => state)
   if (notStarted.test(String(text ?? ''))) named.push('waiting')
   return [...new Set(named)]
+}
+
+// ── 절대 날짜·날짜 범위(검증 쪽 자체 판독). ──
+// “12월 7일 마감”, “10월 8일부터 9일까지”, “2026-11-01~11-30”, “2026년 11월 1일부터 30일까지”, “11월 마감”, “12월 7일까지”.
+// 서로 다른 날짜 표현이 범위를 이루지 않고 둘 이상이면 단일 기간으로 정하지 않는다. ‘7일까지’처럼 월이 없는 날은 읽지 않는다.
+const pad = n => String(n).padStart(2, '0')
+const lastDay = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate()
+const isoDay = /(?<y>\d{4})[-./]\s*(?<m>\d{1,2})[-./]\s*(?<d>\d{1,2})/u
+const koDay = /(?:(?<y>\d{4})\s*년\s*)?(?<m>\d{1,2})\s*월\s*(?<d>\d{1,2})\s*일/u
+const dayToken = new RegExp(`${isoDay.source.replace(/\?<(\w)>/gu, '?<$1a>')}|${koDay.source.replace(/\?<(\w)>/gu, '?<$1b>')}`, 'gu')
+const rangeJoin = /^\s*(?:부터|에서|~|∼|-|–)\s*/u
+export function requiredDates(text, today) {
+  const source = withoutExclusions(String(text ?? ''))
+  if (!today) return null
+  const year = Number(today.slice(0, 4))
+  const field = dueCue.test(source) ? 'due' : null
+  const hits = [...source.matchAll(dayToken)].map(m => {
+    const g = m.groups
+    return { index: m.index, end: m.index + m[0].length, text: m[0], y: Number(g.ya ?? g.yb) || null, m: Number(g.ma ?? g.mb), d: Number(g.da ?? g.db) }
+  })
+  const toIso = (y, m, d) => `${y ?? year}-${pad(m)}-${pad(d)}`
+  const valid = h => h.m >= 1 && h.m <= 12 && h.d >= 1 && h.d <= lastDay(h.y ?? year, h.m)
+  // 범위: 날짜 + (부터|~) + (월 생략 가능) 날짜. “10월 8일부터 9일까지”, “11-01~11-30”.
+  const range = source.match(/(?:(?<y1>\d{4})\s*년\s*)?(?<m1>\d{1,2})\s*월\s*(?<d1>\d{1,2})\s*일\s*(?:부터|에서|~)\s*(?:(?:(?<y2>\d{4})\s*년\s*)?(?<m2>\d{1,2})\s*월\s*)?(?<d2>\d{1,2})\s*일(?:\s*까지)?|(?<iy1>\d{4})[-./](?<im1>\d{1,2})[-./](?<id1>\d{1,2})\s*(?:~|∼|부터|–)\s*(?:(?<iy2>\d{4})[-./])?(?<im2>\d{1,2})[-./](?<id2>\d{1,2})/u)
+  if (range) {
+    const g = range.groups
+    const y1 = Number(g.y1 ?? g.iy1) || null, m1 = Number(g.m1 ?? g.im1), d1 = Number(g.d1 ?? g.id1)
+    const y2 = Number(g.y2 ?? g.iy2) || y1, m2 = Number(g.m2 ?? g.im2) || m1, d2 = Number(g.d2 ?? g.id2)
+    const a = { y: y1, m: m1, d: d1 }, b = { y: y2, m: m2, d: d2 }
+    if (!valid(a) || !valid(b)) return null
+    const others = hits.filter(h => h.index < range.index || h.index >= range.index + range[0].length)
+    if (others.length) return null
+    return { start: toIso(a.y, a.m, a.d), end: toIso(b.y, b.m, b.d), field, yearless: !y1, evidence: range[0].trim() }
+  }
+  if (hits.length > 1) return null
+  if (hits.length === 1) {
+    const h = hits[0]
+    if (!valid(h)) return null
+    const upTo = /^\s*(?:까지|이전|전까지)/u.test(source.slice(h.end))
+    const iso = toIso(h.y, h.m, h.d)
+    return { start: upTo ? null : iso, end: iso, field, yearless: !h.y, evidence: h.text.trim() + (upTo ? '까지' : '') }
+  }
+  // 달 단위: “11월 마감”, “2026년 11월 업무”. 바로 뒤에 일이 붙지 않은 월만 본다. 두 달 이상이면(“10월과 11월”) 정하지 않는다.
+  const months = [...source.matchAll(/(?:(?<y>\d{4})\s*년\s*)?(?<![\d.])(?<m>\d{1,2})\s*월(?!\s*\d{1,2}\s*일)(?!\s*(?:달|개월))/gu)]
+  if (months.length !== 1) return null
+  const y = Number(months[0].groups.y) || null, m = Number(months[0].groups.m)
+  if (m < 1 || m > 12) return null
+  return { start: toIso(y, m, 1), end: toIso(y, m, lastDay(y ?? year, m)), field, yearless: !y, evidence: months[0][0].trim() }
 }

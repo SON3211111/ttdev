@@ -102,6 +102,32 @@ test('검증기 기본 범위: 명시적 상태·기한 초과·상대 기간을
   const week = compareRequirements(requirementSpec('이번 주 마감 업무', T), { status: 'all', period: null })
   assert.deepEqual(week.repaired.period, { start: '2026-11-30', end: '2026-12-06', field: 'due', key: 'thisWeek' })
   // 확인 범위: 원문에서 읽지 못한 조건이 계획에 있으면 대조하지 못한 조건으로 남긴다.
-  assert.deepEqual(requirementCoverage(requirementSpec('12월 7일 마감 업무', T), { status: 'all', period: { start: '2026-12-07', end: '2026-12-07', field: 'due' } }).unchecked, ['period'])
+  assert.deepEqual(requirementCoverage(requirementSpec('내일 마감 업무', T), { status: 'all', period: { start: '2026-12-03', end: '2026-12-03', field: 'due' } }).unchecked, ['period'])
   assert.deepEqual(requirementCoverage(requirementSpec('우리 팀 대기 업무', T), { status: 'waiting' }), { checked: ['status'], unchecked: [] })
+})
+
+test('검증기 절대 날짜: 날짜·날짜 범위·달을 원문에서 읽고, 빠진 기간을 보정한다', async () => {
+  const { requirementSpec, compareRequirements } = await import('./assistant-requirements.mjs')
+  const T = '2026-12-02'
+  const w = q => requirementSpec(q, T).window
+  assert.deepEqual([w('12월 7일 마감 업무').start, w('12월 7일 마감 업무').end, w('12월 7일 마감 업무').field], ['2026-12-07', '2026-12-07', 'due'])
+  assert.deepEqual([w('10월 8일부터 9일까지 미완료 업무').start, w('10월 8일부터 9일까지 미완료 업무').end], ['2026-10-08', '2026-10-09'])
+  assert.deepEqual([w('2026-11-01~11-30 마감').start, w('2026-11-01~11-30 마감').end], ['2026-11-01', '2026-11-30'])
+  assert.deepEqual([w('11월 마감 업무').start, w('11월 마감 업무').end], ['2026-11-01', '2026-11-30'])
+  assert.deepEqual([w('12월 7일까지 마감인 업무').start, w('12월 7일까지 마감인 업무').end], [null, '2026-12-07'])
+  assert.equal(w('10월과 11월 완료 건수'), null)
+  assert.equal(w('12월 7일 회의 전에 이번 주 업무'), null)
+  assert.equal(w('2월 30일 마감'), null)
+  // 원문에 날짜가 있는데 계획에서 기간이 빠지면 고친다. 연도 없는 날짜는 월·일만 대조한다.
+  const dropped = compareRequirements(requirementSpec('12월 7일 마감 업무', T), { status: 'all', period: null })
+  assert.deepEqual(dropped.repaired.period, { start: '2026-12-07', end: '2026-12-07', field: 'due' })
+  assert.equal(compareRequirements(requirementSpec('12월 7일 마감 업무', T), { status: 'all', period: { start: '2027-12-07', end: '2027-12-07', field: 'due' } }).repaired, null)
+})
+
+test('‘…까지’ 요구는 그날 하루로 줄인 계획을 고친다', async () => {
+  const { requirementSpec, compareRequirements } = await import('./assistant-requirements.mjs')
+  const spec = requirementSpec('우리 팀 12월 7일까지 마감인 업무 보여줘', '2026-12-02')
+  const fixed = compareRequirements(spec, { status: 'all', period: { start: '2026-12-07', end: '2026-12-07', field: 'due' } })
+  assert.deepEqual(fixed.repaired.period, { end: '2026-12-07', field: 'due' })
+  assert.equal(compareRequirements(spec, { status: 'all', period: { end: '2026-12-07', field: 'due' } }).repaired, null)
 })

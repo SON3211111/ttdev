@@ -16,7 +16,7 @@ import { conflictingDecisions, validCount, validEvidenceRow, verifiedCitations }
 import { approvalTodo, classifyIntent, deadlineVerb, dueWords, expressionSlots, historyAsk, impliedOverdue, splitCompound, statusSlot, stripExpressions, workStatusSet } from './assistant-slots.mjs'
 import { createMeetingTools } from './assistant-meeting-tools.mjs'
 import { applyEvalFaults, evalFaults } from './assistant-eval-faults.mjs'
-import { requirementCoverage } from './assistant-requirements.mjs'
+import { requirementCoverage, requirementSpec } from './assistant-requirements.mjs'
 import { analyzeWorkRequests, checkCandidate, verifyWorkRequests } from './assistant-work-requests.mjs'
 import { answerMeetingCount, answerMeetingList } from './assistant-meeting-count.mjs'
 import { filtersFromWorkPlan, independentWorkQuestion, isWorkCorrection, normalizeWorkText, pendingNotes, planWorkQuestion, workPlanFromFilters } from './assistant-work-plan.mjs'
@@ -1105,6 +1105,7 @@ async function previousResultAnswer(db, user, input, question, cursor, today) {
   const missing = routes.filter(route => !restored.has(route))
   let verification = await timing.measure('verify', () => verifyOutcome(db, user, { tool: 'work', plan, result, today }))
   if (verification.status === 'mismatch') return finish(Response.json({ ...unconfirmedResult(), agent: { status: 'ERROR', repairs: [] } }), 'execute')
+  verification = scopeByText(verification, plan, question, today)
   verification = { ...verification, status: missing.length ? 'partial' : verification.status,
     checks: [...verification.checks, ...(routes.length ? [{ label: `직전 결과 링크 ${routes.length}건 포함`, ok: !missing.length }] : [])] }
   const label = await teamLabel(db, user, plan.filters.team)
@@ -1149,7 +1150,8 @@ async function answerWorkRequests(db, user, requests, question, today, cursor) {
     if (verification.status === 'mismatch') {
       return timing.finish(Response.json({ ...unconfirmedResult(), agent: { status: 'ERROR', repairs: [] } }), 'structured', 'unavailable')
     }
-    parts.push({ ...ran, verification, index })
+    // 하위 요청마다 그 요청의 원문 구절로 상태·기한·기간을 대조한다.
+    parts.push({ ...ran, verification: scopeByText(verification, ran.plan, requests[index].evidence, today), index })
   }
   const finish = (response, decision) => {
     response.headers.set('X-Assistant-Engine', 'structured-request')
@@ -1176,8 +1178,9 @@ async function answerWorkRequests(db, user, requests, question, today, cursor) {
       presentation: plan.intent }, cursor, plan.intent === 'count'), 'execute')
   }
   if (cursor) return staleWorkPage()
-  const verification = { status: parts.every(part => part.verification.status === 'verified') ? 'verified' : 'partial',
-    checks: parts.flatMap(part => part.verification.checks) }
+  const statuses = parts.map(part => part.verification.status)
+  const verification = { status: statuses.every(s => s === 'verified') ? 'verified' : statuses.every(s => ['verified', 'counted'].includes(s)) ? 'counted' : 'partial',
+    ...(statuses.every(s => s === 'verified') && { conditions: 'checked' }), checks: parts.flatMap(part => part.verification.checks) }
   if (requests[0].comparison === 'base' && requests[1].comparison === 'target') {
     const [base, target] = parts
     const [a, b] = parts.map(part => part.result.sources.length)
@@ -1269,7 +1272,17 @@ function scopedVerification(verification, { plan, agentInfo, request }) {
     return { ...verification, status: 'counted', note: `${unchecked.map(field => coverageLabel[field]).join('·')} 조건은 원문에서 확인하지 못해 대조하지 않았습니다. 수치만 독립 조회와 대조했습니다.`,
       checks: [...verification.checks, { label: `원문 대조하지 못한 조건: ${unchecked.map(field => coverageLabel[field]).join('·')}`, ok: false }] }
   }
-  return checked.length ? { ...verification, checks: [...verification.checks, { label: `원문 조건(${checked.map(field => coverageLabel[field]).join('·')}) 대조`, ok: true }] } : verification
+  // 원문 대조를 거친 응답만 conditions 표시를 단다. 이 표시가 없는 'verified'는 최종 출구(scopeFinalVerification)에서 '수치 대조만'으로 낮춘다.
+  return { ...verification, conditions: 'checked', checks: [...verification.checks, ...(checked.length ? [{ label: `원문 조건(${checked.map(field => coverageLabel[field]).join('·')}) 대조`, ok: true }] : [])] }
+}
+// 업무 계획을 주어진 원문 구절(하위 요청·처음 질문·이번 문장)과 대조한다.
+const scopeByText = (verification, plan, text, today) => scopedVerification(verification, { plan, agentInfo: null, request: { requirements: requirementSpec(String(text ?? ''), today) } })
+// 최종 출구: 원문 조건 대조 표시(conditions) 없이 'verified'로 나가는 응답은 '수치 대조만 완료'(counted)로 낮춘다.
+// 업무 외 기능(회의·통계·업무량·일정 등)의 조건은 원문 판독 대상이 아니므로 이 규칙으로 모두 counted가 된다.
+export function scopeFinalVerification(payload) {
+  const v = payload?.verification
+  if (v?.status !== 'verified' || v.conditions) return payload
+  return { ...payload, verification: { ...v, status: 'counted', note: v.note ?? '요청 조건은 원문과 대조하지 않았습니다. 수치만 독립 조회와 대조했습니다.' } }
 }
 function repairNotice(repairs, plan) {
   const applied = planView(plan).items.filter(item => !['intent', 'dateField'].includes(item.field)).map(item => `${item.label} ${item.text}`).join(' · ')
@@ -2195,7 +2208,8 @@ async function runRoute(db, request, user) {
   if (verification?.status === 'mismatch') return timing.finish(Response.json({ ...unconfirmedResult(), agent: { status: 'ERROR', repairs: [] } }), 'structured', 'unavailable')
   const { facts: _facts, partFacts: _parts, ...result } = raw
   // 직접 실행은 사용자가 고른 기능·조건이 실행 기준이다. 화면은 같은 조건으로 다시 실행하거나 바꿀 수 있다.
-  const payload = { ...result, ...(verification && { verification }), run: { feature, title: runFeatures[feature], executed: access.decision !== 'deny' && result.kind !== 'clarification', params: Object.fromEntries(featureFields[feature].filter(key => p[key] != null).map(key => [key, p[key]])) } }
+  // 직접 실행: 조건은 사용자가 화면에서 고른 값 그대로다(해석 없음). 수치 검산이 맞으면 조건까지 맞는 것으로 표시한다.
+  const payload = { ...result, ...(verification && { verification: verification.status === 'verified' ? { ...verification, conditions: 'user-selected' } : verification }), run: { feature, title: runFeatures[feature], executed: access.decision !== 'deny' && result.kind !== 'clarification', params: Object.fromEntries(featureFields[feature].filter(key => p[key] != null).map(key => [key, p[key]])) } }
   delete payload.clarification
   const response = timing.finish(result.workList ? workPage(payload, cursor, p.output === 'count') : cursor ? staleWorkPage() : Response.json(payload), 'structured', result.kind === 'clarification' ? 'clarify' : access.decision === 'deny' ? 'permission' : 'answered')
   response.headers.set('X-Assistant-Engine', 'direct')
@@ -2336,7 +2350,9 @@ async function agentReply(db, user, pending, question, choose, signal, previous)
     if (!(error instanceof QueryPlanError)) throw error
     return finish({ kind: 'help', sources: [], unavailable: false, agent: { status: 'ERROR', repairs: [] }, answer: '확인한 조건을 다시 검증하지 못했습니다. 질문을 다시 해 주세요.' }, 'clarify')
   }
-  const verification = result.kind === 'clarification' ? null : await timing.measure('verify', () => verifyOutcome(db, user, { tool, plan, result, today }))
+  const counted = result.kind === 'clarification' ? null : await timing.measure('verify', () => verifyOutcome(db, user, { tool, plan, result, today }))
+  // 확인 질문에서 고른 계획도 처음 질문 원문으로 상태·기한·기간을 대조한다.
+  const verification = counted && tool === 'work' && plan ? scopeByText(counted, plan, pending.question, today) : counted
   if (plan && result.workList && verification?.status !== 'mismatch') {
     const lead = (result.sources.length || verification?.status === 'verified') && workLead(plan, { total: result.sources.length, byStatus: sourceStatusCounts(result.sources) }, await teamLabel(db, user, plan.filters.team))
     if (lead && typeof result.answer === 'string') result.answer = result.answer.replace(/^.*(?:건을 찾았습니다\.|찾지 못했습니다\.)$/mu, lead)
@@ -2371,10 +2387,12 @@ export async function assistant(db, request, user) {
 }
 
 async function withCoverage(response, question) {
-  if (response.status !== 200 || !question || !(response.headers.get('content-type') ?? '').includes('application/json')) return response
+  if (response.status !== 200 || !(response.headers.get('content-type') ?? '').includes('application/json')) return response
   let payload
   try { payload = await response.clone().json() } catch { return response }
-  const covered = applyCoverage(question, polarityGuard(question, payload))
+  // 확인 범위 표시는 질문 원문이 없는 응답(더 보기 등)에도 적용한다.
+  const scoped = scopeFinalVerification(payload)
+  const covered = question ? applyCoverage(question, polarityGuard(question, scoped)) : scoped
   if (covered === payload) return response
   const headers = new Headers(response.headers)
   headers.delete('content-length')

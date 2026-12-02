@@ -14,9 +14,9 @@ import { sql } from './sql.mjs'
 
 const base = process.env.STRESS_URL ?? 'http://127.0.0.1:18160'
 const [outFile = 'results/split-20261202/verifier-cases.json'] = process.argv.slice(2)
-const email = 'team5.member1@example.test'
 const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)
 const shift = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10) }
+const email = 'team5.member1@example.test'
 const T = sql(`SELECT team_id AS team FROM team_users WHERE email=N'${email}'`)[0].team
 const team = `w.personal_owner_id IS NULL AND w.team_id=${T}`
 const ids = cond => sql(`SELECT w.id FROM team_work w WHERE ${cond}`).map(r => r.id)
@@ -43,11 +43,16 @@ const cases = [
   // 2026-12-02 검증기 기본 범위 확대(명시 상태·상대 기간) 뒤 L01·L02는 대상 문장이다.
   { id: 'L01', kind: 'target', fault: 'status:all', q: '우리 팀 대기 업무 알려줘', where: `${team} AND w.status='WAITING'`, states: ['waiting'] },
   { id: 'L02', kind: 'target', fault: 'period:drop', q: '우리 팀 이번 주 마감 업무 알려줘', where: `${team} AND ${due(monday, shift(monday, 6))}`, period: [monday, shift(monday, 6), 'due'] },
-  // 원문 판독 범위 밖(절대 날짜). 해석이 기간을 빠뜨려도 검증기는 모른다. 한계 측정용으로 통과 집계에서 뺀다.
-  { id: 'L03', kind: 'control', fault: 'period:drop', q: '우리 팀 12월 7일 마감 업무 알려줘', where: `${team} AND w.due_date='${today.slice(0, 4)}-12-07'`, period: [`${today.slice(0, 4)}-12-07`, `${today.slice(0, 4)}-12-07`, 'due'] },
-  { id: 'L04', kind: 'control', fault: 'status:all', q: '우리 팀 마감 지난 업무 중에 아직 손 못 댄 거', where: `${team} AND w.status='WAITING' AND w.due_date<'${today}'`, states: ['waiting'] },
+  // 2026-12-02 절대 날짜 판독 추가 뒤 대상 문장(L03·D01~D04). L04는 기한 초과 판독으로 대상이 됐다.
+  { id: 'L03', kind: 'target', fault: 'period:drop', q: '우리 팀 12월 7일 마감 업무 알려줘', where: `${team} AND w.due_date='${today.slice(0, 4)}-12-07'`, period: [`${today.slice(0, 4)}-12-07`, `${today.slice(0, 4)}-12-07`, 'due'] },
+  { id: 'L04', kind: 'target', fault: 'status:all', q: '우리 팀 마감 지난 업무 중에 아직 손 못 댄 거', where: `${team} AND w.status='WAITING' AND w.due_date<'${today}'`, states: ['waiting'] },
+  { id: 'D01', kind: 'target', fault: 'period:drop', q: '우리 팀 2026년 10월 8일부터 9일까지 미완료 업무 목록을 알려줘.', where: `${team} AND w.status<>'DONE' AND ${due('2026-10-08', '2026-10-09').replace('w.due_date BETWEEN', 'w.due_date BETWEEN')}`, states: ['progress', 'waiting'], periodRange: ['2026-10-08', '2026-10-09'] },
+  { id: 'D02', kind: 'target', fault: 'period:today', q: '우리 팀 2026-11-01~11-30 마감 업무 몇 건이야?', where: `${team} AND ${due('2026-11-01', '2026-11-30')}`, period: ['2026-11-01', '2026-11-30', 'due'] },
+  { id: 'D03', kind: 'target', fault: 'period:drop', q: '우리 팀 11월 마감 미완료 업무 알려줘', where: `${team} AND w.status<>'DONE' AND ${due(`${today.slice(0, 4)}-11-01`, `${today.slice(0, 4)}-11-30`)}`, states: ['progress', 'waiting'], period: [`${today.slice(0, 4)}-11-01`, `${today.slice(0, 4)}-11-30`, 'due'] },
+  { id: 'D04', kind: 'target', fault: 'period:drop', q: '우리 팀 12월 7일까지 마감인 업무 보여줘', where: `${team} AND w.due_date<='${today.slice(0, 4)}-12-07'`, periodEnd: [`${today.slice(0, 4)}-12-07`, 'due'] },
+  // 원문 판독 범위 밖(내일·어제 등 목록에 없는 상대 기간). 해석이 기간을 빠뜨리면 검증기는 모른다. 한계 측정용으로 통과 집계에서 뺀다.
+  { id: 'X01', kind: 'control', fault: 'period:drop', q: '우리 팀 내일 마감 업무 알려줘', where: `${team} AND w.due_date='${shift(today, 1)}'`, period: [shift(today, 1), shift(today, 1), 'due'] },
 ]
-
 const members = status => typeof status === 'object' && status ? status.include : status === 'open' || status === 'overdue' ? ['progress', 'waiting'] : status === 'all' ? ['done', 'progress', 'waiting'] : status ? [status] : []
 const same = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort())
 
@@ -70,6 +75,8 @@ async function ask(c, fault) {
   if (answered) {
     if (d.workSummary.total !== expected.length) fails.push(`total ${d.workSummary.total} ≠ SQL ${expected.length}`)
     if (c.states && !same(members(f.status), c.states)) fails.push(`status ${JSON.stringify(f.status)} ≠ ${c.states.join('+')}`)
+    if (c.periodRange && !(f.period?.start === c.periodRange[0] && f.period?.end === c.periodRange[1])) fails.push(`period ${f.period ? `${f.period.start}~${f.period.end}` : '없음'} ≠ ${c.periodRange.join('~')}`)
+    if (c.periodEnd && !(f.period?.end === c.periodEnd[0] && f.period?.field === c.periodEnd[1])) fails.push(`period end ${f.period?.end ?? '없음'} ≠ ${c.periodEnd[0]}`)
     if (c.period && !(f.period?.start === c.period[0] && f.period?.end === c.period[1] && f.period?.field === c.period[2])) fails.push(`period ${f.period ? `${f.period.start}~${f.period.end}/${f.period.field}` : '없음'} ≠ ${c.period.join(' ')}`)
     const outside = shown.filter(id => !expected.includes(id))
     if (outside.length) fails.push(`표시 ID ${outside.length}건이 SQL 집합 밖`)
