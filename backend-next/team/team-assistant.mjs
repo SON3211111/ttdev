@@ -16,6 +16,7 @@ import { conflictingDecisions, validCount, validEvidenceRow, verifiedCitations }
 import { approvalTodo, classifyIntent, deadlineVerb, dueWords, expressionSlots, historyAsk, impliedOverdue, splitCompound, statusSlot, stripExpressions, workStatusSet } from './assistant-slots.mjs'
 import { createMeetingTools } from './assistant-meeting-tools.mjs'
 import { applyEvalFaults, evalFaults } from './assistant-eval-faults.mjs'
+import { answerNumbersFit, llmAnswer, llmEngineOf, llmPlanCalls, meetingPlanFromArgs, workPlanFromArgs } from './assistant-llm-path.mjs'
 import { requirementCoverage, requirementSpec } from './assistant-requirements.mjs'
 import { analyzeWorkRequests, checkCandidate, verifyWorkRequests } from './assistant-work-requests.mjs'
 import { answerMeetingCount, answerMeetingList } from './assistant-meeting-count.mjs'
@@ -1128,6 +1129,79 @@ async function previousResultAnswer(db, user, input, question, cursor, today) {
   ].filter(Boolean).join('\n')
   return finish(workPage({ ...result, answer, plan, conditions: planView(plan), verification, context: result.context ?? context,
     agent: { status: 'EXECUTE', repairs: [], reference: 'previous-result' } }, cursor, false), 'execute')
+}
+
+// ── LLM 중심 경로 실험(개발 서버 전용, assistant-llm-path.mjs). 기본 경로와 분리한다. ──
+// 도구 인자는 Query Plan 검증 → 실행 전 검증기(checkCandidate) → 기존 실행기 → 독립 검산 순서로 거친다. 확인 표시도 기본 경로와 같은 규칙.
+async function llmExperimentAnswer(db, user, input, question, today, model) {
+  const started = performance.now()
+  const companies = await knownCompanies(db)
+  const teamName = user.teamId ? await teamLabel(db, user, '우리팀') : null
+  const context = validateWorkContext(input.context)
+  const planned = await llmPlanCalls(model, question, { today, teamName, companies, context })
+  let llmCalls = 1, formatErrors = planned.formatError ? 1 : 0, llmMs = planned.ms, mismatchCount = 0
+  const headers = response => {
+    response.headers.set('X-Assistant-Engine', `llm-experiment;${model}`)
+    response.headers.set('X-Assistant-LLM-Calls', String(llmCalls))
+    response.headers.set('X-Assistant-LLM-Format-Errors', String(formatErrors))
+    response.headers.set('X-Assistant-LLM-Ms', String(llmMs))
+    response.headers.set('X-Assistant-Total-Ms', String(Math.round(performance.now() - started)))
+    response.headers.set('X-Assistant-LLM-Number-Mismatch', String(mismatchCount))
+    return response
+  }
+  const ask = text => headers(Response.json(clarificationReply(question, 'subject', text)))
+  if (!planned.calls.length) return ask('질문을 이해하지 못했습니다. 조건을 한 문장으로 다시 말씀해 주세요.')
+  const asked = planned.calls.find(call => call.tool === 'ask')
+  if (asked && planned.calls.length === 1) return ask(asked.args?.question || '어떤 조건의 업무를 볼까요?')
+  const request = analyzeWorkRequests(question, { today, companies, viewerName: user.name })
+  const parts = []
+  for (const call of planned.calls.filter(item => item.tool !== 'ask')) {
+    try {
+      if (call.tool === 'work') {
+        let plan = validateQueryPlan(workPlanFromArgs(call.args ?? {}, { today, viewerName: user.name }))
+        const verdict = checkCandidate(request, { tool: 'work', plan, viewerName: user.name })
+        let agentInfo = null
+        if (verdict.repair?.plan) {
+          plan = validateQueryPlan(verdict.repair.plan)
+          agentInfo = { status: 'REPAIR', repairs: verdict.issues.map(issue => issue.detail), codes: verdict.issues.map(issue => issue.code), conditions: true }
+        } else if (verdict.status !== 'EXECUTE') return ask(verdict.ask?.question ?? '요청 조건을 확인하지 못했습니다. 조건을 다시 말씀해 주세요.')
+        const ran = await executeWorkPlan(db, user, plan, question, today)
+        if (ran.denied) return headers(Response.json(ran.result))
+        const verification = await verifyOutcome(db, user, { tool: 'work', plan, result: ran.result, today })
+        if (verification.status === 'mismatch') return headers(Response.json({ ...unconfirmedResult(), agent: { status: 'ERROR', repairs: [] } }))
+        parts.push({ tool: 'work', plan, result: ran.result, agentInfo, verification: scopedVerification(verification, { plan, agentInfo, request }),
+          facts: { 도구: '업무 조회', 조건: planView(plan).items.filter(item => item.field !== 'intent').map(item => `${item.label} ${item.text}`), 전체건수: ran.result.sources.length, 상태별: sourceStatusCounts(ran.result.sources) } })
+      } else if (call.tool === 'meeting_count') {
+        const raw = meetingPlanFromArgs(call.args ?? {})
+        const approvals = ['PENDING', 'DRAFT'].includes(raw.filters.approvalStatus)
+        const plan = validateQueryPlan({ ...raw, domain: approvals ? 'approval' : 'meeting' })
+        const data = await executeMeetingCount(db, user, approvals ? 'count_approvals' : 'count_meetings', plan)
+        parts.push({ tool: 'meeting_count', plan, total: data.total, facts: { 도구: '회의록 건수', 기간: plan.filters.period, 결재상태: plan.filters.approvalStatus ?? '전체', 건수: data.total } })
+      }
+    } catch (error) {
+      if (!(error instanceof QueryPlanError) && error?.name !== 'MeetingToolError') throw error
+      formatErrors++
+      return ask('요청 조건을 실행 가능한 조회로 옮기지 못했습니다. 조건을 다시 말씀해 주세요.')
+    }
+  }
+  const written = await llmAnswer(model, question, parts.map(part => part.facts))
+  llmCalls++; llmMs += written.ms
+  if (written.formatError) formatErrors++
+  // 답 문장 수치 검사: LLM 문장에 확인된 사실에 없는 숫자가 있으면 그 문장을 쓰지 않고 규칙 문장으로 바꾼다(틀린 확답 방지, 횟수는 헤더로 센다).
+  const numberMismatch = Boolean(written.answer) && !answerNumbersFit(written.answer, parts.map(part => part.facts))
+  const ruleText = parts.map(part => part.tool === 'work' ? `업무 ${part.facts.전체건수}건입니다.` : `회의록 ${part.total}건입니다.`).join(' ')
+  const answer = !written.answer || numberMismatch ? ruleText : written.answer
+  if (numberMismatch) mismatchCount++
+  if (parts.length === 1 && parts[0].tool === 'work') {
+    const [{ plan, result, agentInfo, verification }] = parts
+    return headers(workPage({ ...result, answer, plan, conditions: planView(plan), verification, context: result.context ?? context,
+      agent: { status: agentInfo?.status ?? 'EXECUTE', repairs: agentInfo?.repairs ?? [], ...(agentInfo?.codes && { repairCodes: agentInfo.codes }), tool: 'work' } }, null, plan.intent === 'count'))
+  }
+  const statuses = parts.map(part => part.verification?.status ?? 'counted')
+  return headers(Response.json({ kind: 'assignment', unavailable: false, answer, sources: parts.flatMap(part => part.result?.sources ?? []).slice(0, 10),
+    verification: { status: statuses.every(s => s === 'verified') ? 'verified' : 'counted', ...(statuses.every(s => s === 'verified') && { conditions: 'checked' }), checks: [] },
+    agent: { status: parts.some(part => part.agentInfo) ? 'REPAIR' : 'EXECUTE', repairs: [], repairCodes: parts.flatMap(part => part.agentInfo?.codes ?? []), tool: parts.length > 1 ? 'multi' : parts[0]?.tool },
+    parts: parts.map(part => ({ tool: part.tool, facts: part.facts })) }))
 }
 
 async function analyzeWorkRequest(db, user, question, today, previous = null) {
@@ -2471,6 +2545,9 @@ async function assistantRoute(db, request, user) {
   // 직전 결과 전체 참조("방금 찾은 업무 원문 전부"): 새 검색을 시작하지 않고 직전 조회 조건으로 같은 집합을 복원한다.
   // 확인 질문 상태가 남아 있어도 직전 결과 참조 문장은 그 확인의 답이 아니다(직전 결과가 없으면 이 경로가 되묻는다).
   if (previousResultReference(question)) return previousResultAnswer(db, user, input, question, cursor, today)
+  // LLM 중심 경로 실험(개발 서버 + 평가 헤더일 때만). 기본 경로는 그대로다.
+  const llmModel = llmEngineOf(request)
+  if (llmModel && !cursor) return llmExperimentAnswer(db, user, input, question, today, llmModel)
   const countTarget = !cursor && headcountTarget(question)
   const roster = !cursor && orgQuestion(question)
   if (countTarget || roster?.type === 'companyMembers' || (roster?.type === 'members' && roster.team)) {
