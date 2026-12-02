@@ -24,7 +24,7 @@ import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
 import { applyPlanEdits, periodKeys, planFields, planView, validatePlanEdits } from './assistant-plan-edit.mjs'
 import { assignCandidates, briefing, delayRisk, generatedReport, meetingDigest, monthRange, plannerSkill, reviewWorkRecords, weekRange, weekSchedule, workload, workPlan } from './assistant-planner.mjs'
 import { analyzeText } from '../nlu/runtime/analyze.mjs'
-import { clarificationTurn, companyScopeChange, contentWord, exclusionTargets, unregisteredCompanies, describeStatus, stateLock, effectiveStatus, interpretation, mergeFollowup, nluEngine, previousResultReference, overrideText, relatedTarget, removalOps, renumberTeam, resolveWorkScope, searchTarget, statusKeyOf, stripCorrection, thresholds, unexplainedWords, validateOverride, wholeAssigneeScope, workFiltersFromFrame, workTitleModifier } from './assistant-frame.mjs'
+import { clarificationTurn, companyScopeChange, contentWord, exclusionStatusGuard, exclusionTargets, unregisteredCompanies, describeStatus, stateLock, effectiveStatus, interpretation, mergeFollowup, nluEngine, previousResultReference, overrideText, relatedTarget, removalOps, renumberTeam, resolveWorkScope, searchTarget, statusKeyOf, stripCorrection, thresholds, unexplainedWords, validateOverride, wholeAssigneeScope, workFiltersFromFrame, workTitleModifier } from './assistant-frame.mjs'
 import { composeOrder, extractExclusions, isClarificationAnswer, judgeableTools, judgeTool, llmRoles, selectCandidate, warmLlm } from './assistant-llm-roles.mjs'
 import { accessDecision, mentionsPersonalRecord, personalWorkOwner } from './assistant-access.mjs'
 import { logTrace, mask, newTraceId, recordFeedback, traceChain } from './assistant-nlu-log.mjs'
@@ -1808,6 +1808,8 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
     if (judged) return recover(judged, {})
     return done(clarificationReply(rawQuestion, 'subject', '어떤 업체나 업무를 찾으시는지 업체명이나 업무 제목을 알려주세요.'), 'clarify')
   }
+  // 제외 동사는 앞쪽 대상(업체·일반 낱말)에만 걸린다. 상태 낱말 없이 모델이 낸 ‘○○ 빼고’ 꼴 상태는 쓰지 않는다(n16 유형).
+  if (!override?.status) frame.status = exclusionStatusGuard(frame.status, normalized, excludedTargets)
   // 명시 상태와 제외 표현은 모델의 상태 추정보다 우선한다.
   const priorStatus = forcedTeam && statusSlot(clarification.question)
   const preservedStatus = !override?.status && ['all', 'open', 'done', 'waiting', 'progress'].includes(priorStatus)

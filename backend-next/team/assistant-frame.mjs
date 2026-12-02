@@ -321,7 +321,8 @@ export const describeStatus = s => statusText[s] ?? s
 // 나열된 상태 묶음("완료랑 진행 중인 건") 뒤에 부정("빼고/말고/제외/아닌/아니고/싫/보고 싶지 않/원하지 않/필요 없")이 오면 묶음 전체를 부정한다.
 const stateTerms = {
   done: '완료(?:된|한)?|끝난|끝낸|끝마친|마친|마무리된|처리된|종료된',
-  progress: '(?:진행|처리|작업)\\s*중(?:인)?|진행하는|하고\\s*있는',
+  // ‘진행 업무·진행 건’처럼 ‘중’ 없이 명사 앞에 쓴 ‘진행’도 진행 중이다(2026-12-02).
+  progress: '(?:진행|처리|작업)\\s*중(?:인)?|진행하는|하고\\s*있는|진행(?=\\s*(?:업무|건|일|사항|작업))',
   waiting: '대기(?:\\s*중)?(?:인)?|시작(?:하지|도)?\\s*않은|시작\\s*안\\s*한|착수(?:하지)?\\s*않은|착수\\s*안\\s*한|착수\\s*전(?:인)?|미착수|손(?:도|을)?\\s*안\\s*댄',
 }
 const anyState = Object.entries(stateTerms).map(([k, v]) => `(?<${k}>${v})`).join('|')
@@ -335,7 +336,8 @@ export function stateLock(text) {
   const open = remaining !== text
   const include = new Set(), negated = new Set()
   for (const m of remaining.matchAll(groupRe)) {
-    const states = which(m[1])
+    // 뒤 문맥을 보는 표현(‘진행 업무’의 ‘진행’)도 판별되도록 묶음 바로 뒤 몇 글자를 함께 넘긴다.
+    const states = which(m[1] + remaining.slice(m.index + m[1].length, m.index + m[1].length + 4))
     for (const s of states) (m[2] ? negated : include).add(s)
   }
   for (const s of negated) include.delete(s)
@@ -397,4 +399,15 @@ export function unregisteredCompanies(question, registered = []) {
   const generic = /^(?:우리|다른|모든|전체|해당|그|이|저|어느|무슨|어떤|각|여러|등록|신규|기존|주요|관련|나머지|기타|일반|외부|협력|담당|담당자|사람|팀|부서|회사|전사|같은|특정|여러|몇|무슨)$/u
   return [...new Set([...String(question ?? '').matchAll(companyLike)].filter(m => m[1] || !/의$/u.test(m[2])).map(m => (m[1] ?? m[2]).replace(nameParticle, '')))]
     .filter(name => name.length >= 2 && !generic.test(name) && !known.some(k => k === squash(name) || k.startsWith(squash(name)) || squash(name).startsWith(k)))
+}
+
+// 제외 대상 뒤의 상태(해석 쪽, 2026-12-02): “KT 빼고 대기 업무”, “SK텔레콤이랑 KT 빼고 우리 팀 진행 업무”.
+// 제외 동사는 앞쪽 대상에만 걸린다. 제외 대상이 업체·일반 낱말뿐이고 원문에 상태 낱말이 없으면,
+// 모델이 ‘○○ 빼고’ 꼴 상태(완료+대기 = 진행 제외, 완료+진행 = 대기 제외)를 낸 것은 제외 동사를 상태에 잘못 건 것이므로 쓰지 않는다.
+export function exclusionStatusGuard(status, question, targets) {
+  if (!['done+waiting', 'done+progress'].includes(status)) return status
+  const names = [...(targets?.companies ?? []), ...(targets?.others ?? [])]
+  if (!names.length) return status
+  if (stateLock(question) || statusSlot(question)) return status
+  return 'none'
 }
