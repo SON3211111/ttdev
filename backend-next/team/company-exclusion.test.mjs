@@ -43,3 +43,9 @@ test('업체로 보이는 미등록 이름은 찾아내고, 등록 업체·일�
   assert.deepEqual(unregisteredCompanies('가나다 업체 업무 보여줘', registered), ['가나다'])
   for (const q of ['우리 팀 KT 업무', '다른 업체 진행 중 업무', '삼성 업체 업무']) assert.deepEqual(unregisteredCompanies(q, registered), [], q)
 })
+
+test('미등록 업체 판정은 소유격·일반 지칭어를 업체명으로 보지 않는다', () => {
+  for (const q of ['현대오토에버 말고 나머지 고객사 진행 건 보여줘', '그 담당자의 업체 조건을 빼고 미완료 업무를 알려줘.', '기타 거래처 업무', '협력 업체 업무 보여줘']) {
+    assert.deepEqual(unregisteredCompanies(q, registered), [], q)
+  }
+})

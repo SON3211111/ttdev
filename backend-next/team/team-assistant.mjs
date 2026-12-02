@@ -1802,7 +1802,8 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   }
   const freeText = Boolean(forcedTarget) || target.source !== 'dictionary' && Boolean(frame.target)
   // 대상 신호가 이미 해석된 팀·담당자 개체로 설명되면 검색 대상을 되묻지 않는다.
-  if (wantsTarget && !frame.target && !followup && !conditions.exclude && !conditions.team && !conditions.person) {
+  // 제외 조건(일반 낱말·등록 업체)이 있으면 그것이 대상 신호를 설명한다(업체 제외를 업체 필드로 옮긴 뒤에도 같은 판단).
+  if (wantsTarget && !frame.target && !followup && !conditions.exclude && !conditions.excludeCompanies?.length && !conditions.team && !conditions.person) {
     const judged = await semantic('work', { planGap: true })
     if (judged) return recover(judged, {})
     return done(clarificationReply(rawQuestion, 'subject', '어떤 업체나 업무를 찾으시는지 업체명이나 업무 제목을 알려주세요.'), 'clarify')

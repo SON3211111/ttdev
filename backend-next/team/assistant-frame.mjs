@@ -392,7 +392,9 @@ const companyLike = /(?<![가-힣A-Za-z0-9])([가-힣A-Za-z0-9]{1,15}(?:상사|�
 export function unregisteredCompanies(question, registered = []) {
   const squash = s => s.replace(/\s+/gu, '').toLowerCase()
   const known = registered.filter(Boolean).map(squash)
-  const generic = /^(?:우리|다른|모든|전체|해당|그|이|저|어느|무슨|어떤|각|여러|등록|신규|기존|주요|관련)$/u
-  return [...new Set([...String(question ?? '').matchAll(companyLike)].map(m => (m[1] ?? m[2]).replace(nameParticle, '')))]
+  // 판정 기준: ① 회사 이름 꼴의 접미어(상사·산업·물산·전자·건설·그룹·홀딩스·코리아·주식회사·엔지니어링·통상·제약·화학·중공업)로 끝나는 낱말,
+  // ② ‘업체·고객사·거래처’ 바로 앞의 낱말. ②에서 소유격(‘담당자의 업체’)과 일반 지칭어(나머지·기타·담당자 등)는 이름이 아니다.
+  const generic = /^(?:우리|다른|모든|전체|해당|그|이|저|어느|무슨|어떤|각|여러|등록|신규|기존|주요|관련|나머지|기타|일반|외부|협력|담당|담당자|사람|팀|부서|회사|전사|같은|특정|여러|몇|무슨)$/u
+  return [...new Set([...String(question ?? '').matchAll(companyLike)].filter(m => m[1] || !/의$/u.test(m[2])).map(m => (m[1] ?? m[2]).replace(nameParticle, '')))]
     .filter(name => name.length >= 2 && !generic.test(name) && !known.some(k => k === squash(name) || k.startsWith(squash(name)) || squash(name).startsWith(k)))
 }
