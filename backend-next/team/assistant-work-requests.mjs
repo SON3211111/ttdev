@@ -1,15 +1,18 @@
-// 업무 하위 요청 분해(조정 계층). 원문에 드러난 요청 사이의 관계(‘그중’ 하위 목록, 두 달 비교, 업체 포함·상태 제외)를 하위 요청으로 나누고,
+// 업무 하위 요청 분해(해석 쪽). 원문에 드러난 요청 사이의 관계(‘그중’ 하위 목록, 두 달 비교, 업체 포함·상태 제외)를 하위 요청으로 나누고,
 // team-assistant.mjs가 이 분해로 직접 실행하거나(answerWorkRequests) 실행 계획과 맞는지 확인한다(verifyWorkRequests).
-// 계층: 해석 쪽 함수(extractConditions·statusSlot·workPeriod)를 쓰는 해석 작업이라 검증기(assistant-agent.mjs)에서 옮겼다(P0-SPEC-SPLIT-02).
-// 남은 결합: 제외 절 판독 결과(excluded·remainder·includedCompanies)와 등록 업체 매칭은 검증 쪽(analyzeRequest)이 만든 데이터를 받는다.
-// 이 결합은 로드맵 4단계(복합 요청의 하위 요청별 조건 소유)에서 교체한다. verifyWorkRequests는 원문 대조가 아니라 두 해석(분해와 계획) 사이의 일치 검사다.
+// 계층(로드맵 4단계, 2026-12-02): 검증 쪽 코드를 import하지 않는다. 업체 언급·제외 대상·‘상태만’ 답은 해석 쪽 판독(assistant-frame)으로 읽는다.
+// 검증 쪽 요청 분석(analyzeRequest)과 묶는 일과 실행 전 검사(checkCandidate)는 조정 모듈 assistant-request-analysis.mjs가 한다.
+// 그 조정 모듈이 넘기는 제외 절 판독 결과(excluded·remainder·includedCompanies)는 코드가 아닌 데이터로만 받는다.
+// verifyWorkRequests는 원문 대조가 아니라 두 해석(분해와 계획) 사이의 일치 검사다.
 import { dueWords, expressionSlots, statusSlot } from './assistant-slots.mjs'
 import { extractConditions, workPeriod } from './assistant-work-query.mjs'
 import { workStatusMembers } from './assistant-query-plan.mjs'
-import { analyzeRequest, mentionedCompanies, statusOnlyReply, verifyCandidate } from './assistant-agent.mjs'
-import { exclusionClauses, withoutExclusions } from './assistant-exclusions.mjs'
+import { exclusionTargets, includedCompanyNames } from './assistant-frame.mjs'
 
 const key = value => String(value ?? '').normalize('NFKC').replace(/\s/gu, '').toLowerCase()
+// 상태만 말한 짧은 후속 답(“진행 중인 것만”, “미완료만 보여줘”). 해석 쪽 판독.
+const statusOnlyFollowup = text => /^(?:(?:지금|현재|아직)\s*)?(?:진행\s*중(?:인)?|진행하고\s*있는|완료(?:된|한)?|미\s*완료|대기(?:\s*중(?:인)?)?)\s*(?:업무|일|건|것|거)?\s*만(?:\s*(?:보여|알려|조회해)(?:\s*줘|\s*주세요|요)?)?[.?!\s]*$/u.test(String(text ?? ''))
+const hasExclusion = (text, companies) => { const t = exclusionTargets(text, companies); return t.companies.length + t.others.length > 0 }
 
 // 특정 분류 확률 대신 원문에 드러난 요청 사이의 관계를 남긴다. 독립 조건을 판별하기 어려우면 기존 해석 후보를 사용한다.
 export function explicitWorkRequests(text, { today, viewerName, companies, includedCompanies, excluded, remainder, previous }) {
@@ -20,7 +23,7 @@ export function explicitWorkRequests(text, { today, viewerName, companies, inclu
     ({ ...scope, evidence, output, status, period, companies: includedCompanies, excludeCompanies: [], ...extra })
   const otherScope = /(?:전사|회사\s*(?:전체|모든)|다른\s*(?:부서|팀)|개인\s*(?:업무|일정))/u.test(text)
   const unknownTarget = /제목|메모|설명|원인|우선순위|고객사|[“”"]/u.test(text)
-  if (previous && statusOnlyReply(text) && (previous.team || previous.name)) {
+  if (previous && statusOnlyFollowup(text) && (previous.team || previous.name)) {
     const inherited = workPeriod(previous.period, today)
     const period = inherited ? { start: inherited[0], end: inherited[1], field: previous.dateField,
       key: previous.period.includes('~') ? null : previous.period } : null
@@ -41,9 +44,9 @@ export function explicitWorkRequests(text, { today, viewerName, companies, inclu
     if ((parentScope.team || parentScope.self) && (expressionSlots(parent).count || /얼마나\s*(?:되는|남았|남아)/u.test(parent))
       && typeof status === 'string' && /업무|작업|할\s*일|(?:일|것|거|건)(?:도|을|은|이|까지|만)/u.test(subset) && dueWords.test(subset)) {
       const base = { team: parentScope.team, person: parentScope.person ?? parentScope.self }
-      const parentCompanies = mentionedCompanies(withoutExclusions(parent), companies)
-      const childCompanies = mentionedCompanies(withoutExclusions(subset), companies)
-      const requiresClarification = exclusionClauses(parent).length || exclusionClauses(subset).length || otherScope || unknownTarget
+      const parentCompanies = includedCompanyNames(parent, companies)
+      const childCompanies = includedCompanyNames(subset, companies)
+      const requiresClarification = hasExclusion(parent, companies) || hasExclusion(subset, companies) || otherScope || unknownTarget
         || /왜/u.test(text)
       const parentExclusions = requiresClarification ? '전체 건수를 셀 때 어떤 조건을 함께 적용할까요?' : null
       const [start, end] = workPeriod(child.period, today) ?? []
@@ -145,17 +148,3 @@ export function verifyWorkRequests(requests, plans) {
   })
 }
 
-// 검증 쪽 요청 분석(analyzeRequest) 위에 하위 요청 분해를 붙인다. team-assistant.mjs가 쓰는 요청 객체의 모양은 그대로다.
-export function analyzeWorkRequests(question, options = {}) {
-  const request = analyzeRequest(question, options)
-  return { ...request, workRequests: explicitWorkRequests(request.question, { today: options.today, viewerName: options.viewerName, companies: options.companies ?? [],
-    includedCompanies: request.includedCompanies, excluded: request.excluded, remainder: request.remainder, previous: options.previous }) }
-}
-
-// 실행 전 검사: 하위 요청 분해와 실행 계획이 어긋나면 확인을 받고(REQUEST_COVERAGE), 아니면 검증기(verifyCandidate)의 원문 대조를 따른다.
-export function checkCandidate(request, candidate) {
-  if (request.workRequests?.length && verifyWorkRequests(request.workRequests, candidate.tool === 'work' && candidate.plan ? [candidate.plan] : []).length) {
-    return { status: 'CLARIFY', issues: [{ code: 'REQUEST_COVERAGE', detail: '실행 계획이 요청한 모든 결과와 조건을 충족하지 않습니다.' }], repair: null, ask: null }
-  }
-  return verifyCandidate(request, candidate)
-}

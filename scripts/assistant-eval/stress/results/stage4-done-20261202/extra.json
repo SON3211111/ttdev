@@ -1,0 +1,56 @@
+{
+ "summary": {
+  "base": "http://127.0.0.1:18160",
+  "passed": "4/5",
+  "wrongConfident": 0
+ },
+ "results": [
+  {
+   "id": "H01",
+   "q": "우리 팀 미완료 업무 건수랑 지난주 회의록 건수 알려줘",
+   "pass": true,
+   "fails": [],
+   "wrongConfident": false,
+   "verification": "counted",
+   "answer": "요청을 2가지로 나눠 각각 조회했습니다.\n\n1) 업무 — 처리함\n솔루션개발 2팀의 미완료 업무는 22건입니다. 진행 중 16건, 대기 6건입니다.\n\n2) 회의록 — 처리함\n우리팀 · 2026-11-23 ~ 2026-11-29 기준 회의록은 총 6건입니다."
+  },
+  {
+   "id": "H02",
+   "q": "우리 팀 미완료 업무 몇 건이고 지난주 승인된 회의록은 몇 건이야?",
+   "pass": true,
+   "fails": [],
+   "wrongConfident": false,
+   "verification": "counted",
+   "answer": "요청을 2가지로 나눠 각각 조회했습니다.\n\n1) 업무 — 처리함\n평가검증팀의 미완료 업무는 33건입니다. 진행 중 18건, 대기 15건입니다.\n\n2) 회의록 — 처리함\n평가검증팀 2026-11-23 ~ 2026-11-29에 해당하는 승인 완료 회의록은 3건입니다. (회의일 기준)"
+  },
+  {
+   "id": "E01",
+   "q": "네이버는?",
+   "pass": false,
+   "fails": [
+    "total - ≠ SQL 4"
+   ],
+   "wrongConfident": false,
+   "verification": null,
+   "answer": "t&tech AI 업무 비서입니다. 열람 권한이 있는 업무·회의·결재·보고서·조직 기록을 조회하고, 확인한 원문과 함께 답합니다. 기록을 직접 수정하지는 않습니다."
+  },
+  {
+   "id": "E02",
+   "q": "셀트리온은?",
+   "pass": true,
+   "fails": [],
+   "wrongConfident": false,
+   "verification": "counted",
+   "answer": "평가검증팀의 셀트리온 대기 중인 업무는 3건입니다.\n· 가장 이른 마감: [평가] 셀트리온 대시보드 개선 (2026-11-28, 4일 지남)"
+  },
+  {
+   "id": "E03",
+   "q": "현대오토에버는?",
+   "pass": true,
+   "fails": [],
+   "wrongConfident": false,
+   "verification": "counted",
+   "answer": "솔루션개발 2팀의 현대오토에버 진행 중인 업무는 4건입니다.\n· 가장 이른 마감: [테스트] 현대오토에버 기능 검증 (2026-10-16, 47일 지남)"
+  }
+ ]
+}

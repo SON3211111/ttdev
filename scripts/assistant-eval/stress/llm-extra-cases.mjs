@@ -35,7 +35,7 @@ for (const c of cases) {
   }
   const answer = String(d.answer ?? '')
   const fails = []
-  if (c.numbers) for (const n of c.numbers) if (!new RegExp(`(?<!\d)${n}(?!\d)`, 'u').test(answer)) fails.push(`답에 ${n} 없음`)
+  if (c.numbers) for (const n of c.numbers) if (!new RegExp(String.raw`(?<!\d)${n}(?!\d)`, 'u').test(answer)) fails.push(`답에 ${n} 없음`)
   if (c.total != null && d.workSummary?.total !== c.total) fails.push(`total ${d.workSummary?.total ?? '-'} ≠ SQL ${c.total}`)
   const confident = ['verified', 'repaired'].includes(d.verification?.status)
   results.push({ id: c.id, q: c.turns.at(-1), pass: !fails.length, fails, wrongConfident: confident && fails.length > 0, verification: d.verification?.status ?? null, answer: answer.slice(0, 200) })

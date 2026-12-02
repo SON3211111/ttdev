@@ -20,22 +20,24 @@ import { answerNumbersFit, llmAnswer, llmEngineOf, llmPlanCalls, meetingPlanFrom
 import { companyKey as companyNameKey } from './assistant-work-definitions.mjs'
 import { requirementCoverage, requirementSpec } from './assistant-requirements.mjs'
 import { collectPart, collectResults, collectedParts, endConversation, previousResult, recordTurn, validConversation } from './assistant-result-store.mjs'
-import { analyzeWorkRequests, checkCandidate, verifyWorkRequests } from './assistant-work-requests.mjs'
+import { analyzeWorkRequests, checkCandidate, verifyWorkRequests } from './assistant-request-analysis.mjs'
 import { answerMeetingCount, answerMeetingList, parseMeetingDigestRequest } from './assistant-meeting-count.mjs'
 import { filtersFromWorkPlan, independentWorkQuestion, isWorkCorrection, normalizeWorkText, pendingNotes, planWorkQuestion, workPlanFromFilters } from './assistant-work-plan.mjs'
 import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
 import { applyPlanEdits, periodKeys, planFields, planView, validatePlanEdits } from './assistant-plan-edit.mjs'
 import { assignCandidates, briefing, delayRisk, generatedReport, meetingDigest, monthRange, plannerSkill, reviewWorkRecords, weekRange, weekSchedule, workload, workPlan } from './assistant-planner.mjs'
 import { analyzeText } from '../nlu/runtime/analyze.mjs'
-import { clarificationTurn, companyScopeChange, contentWord, exclusionStatusGuard, exclusionTargets, unregisteredCompanies, describeStatus, stateLock, effectiveStatus, interpretation, mergeFollowup, nluEngine, previousResultReference, overrideText, relatedTarget, removalOps, renumberTeam, resolveWorkScope, searchTarget, statusKeyOf, stripCorrection, thresholds, unexplainedWords, validateOverride, wholeAssigneeScope, workFiltersFromFrame, workTitleModifier } from './assistant-frame.mjs'
+import { clarificationTurn, companyScopeChange, contentWord, exclusionMentioned, exclusionStatusGuard, exclusionTargets, withoutExcludedTargets,unregisteredCompanies, describeStatus, stateLock, effectiveStatus, interpretation, mergeFollowup, nluEngine, previousResultReference, overrideText, relatedTarget, removalOps, renumberTeam, resolveWorkScope, searchTarget, statusKeyOf, stripCorrection, thresholds, unexplainedWords, validateOverride, wholeAssigneeScope, workFiltersFromFrame, workTitleModifier } from './assistant-frame.mjs'
 import { composeOrder, extractExclusions, isClarificationAnswer, judgeableTools, judgeTool, llmRoles, selectCandidate, warmLlm } from './assistant-llm-roles.mjs'
 import { accessDecision, mentionsPersonalRecord, personalWorkOwner } from './assistant-access.mjs'
 import { logTrace, mask, newTraceId, recordFeedback, traceChain } from './assistant-nlu-log.mjs'
 import { nearestVerified } from './assistant-verified.mjs'
 import { enforceContract } from './assistant-contract.mjs'
-import { applyCoverage, asksAssignee, evaluativeAnswer, personRanking } from './assistant-coverage.mjs'
+import { applyCoverage, asksAssignee, evaluativeAnswer, executedTool as coverageTool, personRanking } from './assistant-coverage.mjs'
+import { kindsOfTool, phraseCoverage } from './assistant-phrase-coverage.mjs'
+import { requestSpec } from './assistant-request-spec.mjs'
 import { polarityGuard } from './assistant-polarity.mjs'
-import { AGENT_LIMITS, agentTools, cueTools, decideToolJudgment, exclusionClauses, mentionedCompanies, nluToolCandidates, onboardingQuestion, planQuestion, recordReviewChoices, recordReviewIntent, statusOnlyReply, summaryFacts, resolvePendingReply, stripJosa, subjectJosa, unsupportedWorkInference, validateAgentState, withoutExclusions, workLead } from './assistant-agent.mjs'
+import { AGENT_LIMITS, agentTools, cueTools, decideToolJudgment, exclusionClauses, mentionedCompanies, nluToolCandidates, onboardingQuestion, planQuestion, recordReviewChoices, recordReviewIntent, statusOnlyReply, summaryFacts, resolvePendingReply, stripJosa, subjectJosa, unsupportedWorkInference, validateAgentState, workLead } from './assistant-agent.mjs'
 
 // 업무 Plan 경로(PHASE 1). ASSISTANT_WORK_PLAN_V1=false로 기존 workQuestion 경로로 되돌린다.
 const workPlanEnabled = () => process.env.ASSISTANT_WORK_PLAN_V1 !== 'false'
@@ -601,6 +603,172 @@ async function answerParts(db, user, plan, timing, countOnly) {
     answer: [summary, ...results.map(({ result }) => result.answer)].filter(Boolean).join('\n\n') }
 }
 
+// ── 하위 요청 명세 실행(로드맵 4단계) ──
+// 명세(assistant-request-spec)의 하위 요청마다 기존 해석·실행·검산 경로를 그대로 거치고, 하위 요청별 처리 상태(성공·일부·미지원)를 남긴다.
+// 전체 확인 표시는 가장 약한 하위 요청을 따르고, 구절 대응 검사(assistant-phrase-coverage, 검증 쪽)에서 대응 없는 구절이 있으면 확답하지 않는다.
+const subRequests = new WeakSet()
+const partState = payload => !payload || payload.unavailable || payload.kind === 'clarification' || payload.clarification || ['help', 'chat'].includes(payload.kind)
+  ? 'unsupported' : payload.verification?.status === 'partial' || payload.coverage?.status === 'unmet' ? 'partial' : 'success'
+const stateLabel = { success: '처리함', partial: '일부만 확인', unsupported: '처리 못 함' }
+const confidentOf = payload => ['verified', 'repaired'].includes(payload?.verification?.status)
+const evidenceOf = payload => [...(payload?.criteria ?? []), String(payload?.answer ?? '').split('\n')[0], ...(Array.isArray(payload?.conditions?.items) ? payload.conditions.items : []).map(item => `${item.label} ${item.text}`)].join(' ')
+const workIdOf = route => Number(String(route).match(/^work\/(\d+)/u)?.[1])
+
+async function runSubRequest(db, request, user, text) {
+  const headers = new Headers(request.headers)
+  headers.delete('content-length')
+  const sub = new Request(request.url, { method: 'POST', headers, body: JSON.stringify({ question: text, references: [] }), signal: request.signal })
+  subRequests.add(sub)
+  const response = await withCoverage(await assistantRoute(db, sub, user), text)
+  return response.json().catch(() => null)
+}
+
+function specVerification(question, executed, today, extraNote = null) {
+  const states = executed.map(item => item.state)
+  const handled = executed.flatMap(item => (kindsOfTool(item.tool) ?? []).map(kind => ({ kind, ok: item.state !== 'unsupported', evidence: item.evidence })))
+  const phrases = phraseCoverage(question, handled, { today, strict: true })
+  const allSuccess = states.every(state => state === 'success')
+  const status = !allSuccess || phrases.uncovered.length ? 'partial' : executed.every(item => item.confident) ? 'verified' : 'counted'
+  const note = [phrases.uncovered.length ? `대응하는 처리가 확인되지 않은 구절: ${phrases.uncovered.map(p => `‘${p}’`).join(', ')}` : null,
+    !allSuccess ? '일부 하위 요청을 처리하지 못했습니다. 처리한 부분의 수치만 독립 조회와 대조했습니다.' : null, extraNote].filter(Boolean).join(' ') || null
+  return { status, ...(status === 'verified' && { conditions: 'sub-requests' }), ...(note && { note }),
+    checks: executed.map(item => ({ label: `하위 요청 ${item.id}: ${item.title}`, ok: item.state === 'success' })), uncoveredPhrases: phrases.uncovered }
+}
+
+async function answerRequestSpec(db, request, user, spec, question, today) {
+  const timing = diagnostics()
+  const summaryOf = (item, index) => `${index + 1}) ${item.title} — ${stateLabel[item.state]}\n${String(item.payload?.answer ?? item.answer ?? '').trim()}`
+  const tag = (payload, tool) => payload?.agent?.tool ?? payload?.run?.feature ?? tool ?? (payload?.workSummary || payload?.kind === 'assignment' ? 'work' : payload?.kind === 'stats' ? 'stats' : payload?.kind === 'meeting' ? 'meetings' : null)
+  const run = async (part, title) => {
+    // 하위 요청 하나가 실패해도 전체를 오류로 만들지 않고 그 하위 요청만 ‘처리 못 함’으로 둔다.
+    const payload = await runSubRequest(db, request, user, part.text)
+      .catch(error => { console.warn('assistant sub-request', error?.name, error?.message, String(error?.stack ?? '').split('\n')[1]?.trim()); return null })
+    return { id: part.id, title, text: part.text, payload, state: partState(payload), tool: tag(payload), confident: confidentOf(payload), evidence: `${part.text} ${evidenceOf(payload)}` }
+  }
+  const respond = (body, outcome = 'answered') => {
+    const response = timing.finish(Response.json(body), 'structured', outcome)
+    response.headers.set('X-Assistant-Spec', spec.relation)
+    return response
+  }
+  const meta = executed => ({ relation: spec.relation, parts: executed.map(item => ({ id: item.id, title: item.title, text: item.text, state: item.state, owns: spec.parts.find(p => p.id === item.id)?.owns ?? null })) })
+  const sourcesOf = executed => [...new Map(executed.flatMap(item => item.payload?.sources ?? []).map(source => [source.route, source])).values()]
+
+  if (spec.relation === 'independent') {
+    const executed = []
+    for (const part of spec.parts) executed.push(await run(part, part.target === 'meeting' ? '회의록' : '업무'))
+    const verification = specVerification(question, executed, today)
+    return respond({ kind: 'assignment', unavailable: false, sources: sourcesOf(executed), agent: { status: 'EXECUTE', tool: 'multi', toolTitle: '여러 요청' },
+      answer: [`요청을 ${executed.length}가지로 나눠 각각 조회했습니다.`, ...executed.map(summaryOf)].join('\n\n'),
+      criteria: executed.flatMap(item => item.payload?.criteria ?? []), verification, requestSpec: meta(executed) })
+  }
+
+  if (spec.relation === 'action') {
+    const [part] = spec.parts
+    const item = await run(part, '조회')
+    const notice = `AI 비서는 업무를 조회만 하고 바꾸지 않습니다. 요청하신 ‘${spec.action.verb}’는 실행하지 않았습니다. 업무 화면에서 직접 처리해 주세요.`
+    const verification = specVerification(part.text, [item], today)
+    const payload = item.payload ?? {}
+    return respond({ ...payload, answer: `${notice}\n${String(payload.answer ?? '조회 결과를 만들지 못했습니다.')}`, verification, actionNotice: notice,
+      agent: { ...(payload.agent ?? {}), tool: item.tool ?? payload.agent?.tool }, requestSpec: { ...meta([item]), checkedQuestion: part.text } })
+  }
+
+  if (spec.relation === 'conditional') {
+    const [ratePart, thenPart, elsePart] = spec.parts
+    const team = ratePart.owns.team
+    const base = { ...defaultScope, team, status: 'all' }
+    const den = await countWork(db, user, base, ratePart.text, today)
+    if (den.reply) return respond(den.reply, 'clarify')
+    const num = await countWork(db, user, { ...base, status: 'done' }, ratePart.text, today)
+    if (num.reply) return respond(num.reply, 'clarify')
+    // 독립 재계산(검산): 같은 범위의 원본 표를 따로 센다. 맞지 않으면 분기를 고르지 않는다.
+    const recount = await Promise.all(['all', 'done'].map(status => independentWorkCount(db, user, { scope: team ? 'team' : 'authorized', filters: { team, status } }, today)))
+    const checked = recount.every(n => n != null) && recount[0] === den.n && recount[1] === num.n
+    const { op, threshold, otherOp, otherThreshold } = spec.condition
+    // 반올림하기 전 값으로 비교한다: done/total ? t/100 → done*100*s ? (t*s)*total (s = 기준값 소수 자릿수만큼의 10의 거듭제곱, 정수 비교)
+    const meets = (o, t) => {
+      const scale = 10 ** (String(t).split('.')[1]?.length ?? 0)
+      const left = num.n * 100 * scale, right = Math.round(t * scale) * den.n
+      return { '<': left < right, '<=': left <= right, '>=': left >= right, '>': left > right }[o]
+    }
+    const holds = meets(op, threshold), holdsOther = meets(otherOp, otherThreshold)
+    const rateText = den.n ? `${pct(num.n, den.n)}% (${num.n}/${den.n}건, 반올림 전 값 ${(num.n / den.n * 100).toFixed(6)}%로 비교)` : '대상 업무 0건'
+    // 분기를 정할 수 없는 경우: 0건, 독립 재계산 불일치, 두 조건이 모두 맞거나 모두 안 맞음(조건이 겹치거나 빈틈이 있을 때)
+    const reason = !den.n ? '대상 업무가 0건이라 완료율을 계산할 수 없습니다.'
+      : !checked ? '완료율을 독립 조회로 다시 확인하지 못했습니다.'
+        : holds === holdsOther ? `${holds ? '두 조건에 모두 해당해' : '두 조건 어디에도 해당하지 않아'} 어느 쪽을 조회할지 정할 수 없습니다.` : null
+    const rateItem = { id: ratePart.id, title: '완료율', text: ratePart.text, state: den.n && checked ? 'success' : 'unsupported', tool: 'stats', confident: checked,
+      evidence: `${ratePart.text} 완료율 ${rateText}`, answer: `${(await teamLabel(db, user, team)) ?? '열람 가능한 범위'} 완료율 ${rateText}` }
+    if (reason) {
+      const verification = { status: 'partial', note: `분기를 고르지 않았습니다: ${reason}`, checks: [{ label: '완료율 독립 재계산', ok: checked }] }
+      return respond({ kind: 'stats', unavailable: false, sources: [], answer: [`${rateItem.answer}`, `${reason} 두 조건 중 어느 쪽도 조회하지 않았습니다.`].join('\n'),
+        verification, requestSpec: { ...meta([rateItem]), branch: null, checkedQuestion: ratePart.text } })
+    }
+    const chosen = holds ? thenPart : elsePart
+    const branchItem = await run(chosen, chosen.text.replace(/\s*(?:알려|보여|정리해|조회해)\s*(?:줘|주세요|줄래)[.?？!]*$/u, ''))
+    const condText = `완료율 ${spec.condition.threshold}% ${{ '<': '미만', '<=': '이하', '>=': '이상', '>': '초과' }[op]}`
+    const head = `${rateItem.answer} → ‘${condText}’ 조건이 ${holds ? '맞아' : '맞지 않아'} ‘${branchItem.title}’를 조회했습니다.`
+    const verification = specVerification(`${ratePart.text}, ${chosen.text}`, [rateItem, branchItem], today)
+    const payload = branchItem.payload ?? {}
+    return respond({ ...payload, answer: `${head}\n${String(payload.answer ?? '')}`, verification,
+      criteria: [`완료율 기준: ${condText}(반올림 전 비교)`, ...(payload.criteria ?? [])],
+      agent: { ...(payload.agent ?? {}), tool: branchItem.tool ?? payload.agent?.tool }, requestSpec: { ...meta([rateItem, branchItem]), branch: holds ? 'then' : 'else', checkedQuestion: `${ratePart.text}, ${chosen.text}` } })
+  }
+
+  // 순차: ① 범위 안에서 마감이 가장 오래 지난 미완료 업무 → ② 그 담당자의 다른 업무(①의 업무 제외)
+  const [first, second] = spec.parts
+  const team = first.owns.team
+  if (!team) return respond(clarificationReply(question, 'team', '어느 팀에서 가장 오래 지연된 업무를 찾을까요?'), 'clarify')
+  const prepared = await prepareWork(db, user, { ...defaultScope, team, status: 'overdue', dateField: 'due' }, first.text)
+  if (prepared.reply) return respond(prepared.reply, prepared.reply.kind === 'clarification' ? 'clarify' : 'answered')
+  const scope = workFilter(user, prepared.filters, today, { entities: prepared.entities })
+  const overdue = await query(db, `SELECT TOP (50) v.route,v.title,v.[date],v.assigneeId,v.assigneeName FROM ${assistantSourceRows} v WHERE ${scope.sql} ORDER BY v.[date],v.workId`, scope.params)
+  const teamName = prepared.entities.team?.name ?? await teamLabel(db, user, team)
+  const teamId = prepared.entities.team?.id ?? (team === '우리팀' ? user.teamId : null)
+  if (!overdue.length) {
+    return respond({ kind: 'assignment', unavailable: false, sources: [], answer: `${teamName}에는 기한이 지난 미완료 업무가 없어 이어서 조회할 담당자가 없습니다.`,
+      verification: { status: 'counted', checks: [] }, requestSpec: { relation: 'sequential', parts: [{ id: first.id, title: '가장 오래 지연된 업무', state: 'success' }, { id: second.id, title: '그 담당자의 다른 업무', state: 'unsupported' }] } })
+  }
+  const top = overdue.filter(row => row.date === overdue[0].date)
+  const people = [...new Set(top.map(row => row.assigneeId))]
+  // 독립 재계산: 원본 표에서 같은 팀의 가장 오래 지난 미완료 업무(동률 포함)를 따로 찾는다.
+  const truthTop = teamId ? await query(db, `SELECT w.id, CONVERT(char(10),w.due_date,23) AS due FROM team_work w WHERE w.personal_owner_id IS NULL AND w.team_id=@team
+    AND w.status<>'DONE' AND w.due_date<@today AND w.due_date=(SELECT MIN(x.due_date) FROM team_work x WHERE x.personal_owner_id IS NULL AND x.team_id=@team AND x.status<>'DONE' AND x.due_date<@today)`, { team: teamId, today }) : null
+  const firstChecked = Boolean(truthTop) && JSON.stringify(truthTop.map(r => r.id).sort((a, b) => a - b)) === JSON.stringify(top.map(r => workIdOf(r.route)).sort((a, b) => a - b))
+  const topLine = top.map(row => `‘${row.title}’(마감 ${row.date}, ${row.assigneeName} 담당)`).join(', ')
+  if (people.length > 1) {
+    return respond({ kind: 'assignment', unavailable: false, sources: [], answer: [`${teamName}에서 마감이 가장 오래 지난 미완료 업무가 ${top.length}건(마감 ${top[0].date})으로 같고, 담당자가 서로 다릅니다.`,
+      `· ${topLine}`, '담당자를 하나로 정할 수 없어 다음 조회는 하지 않았습니다. 담당자 이름을 지정해 다시 물어봐 주세요.'].join('\n'),
+      verification: { status: 'partial', note: '가장 오래 지연된 업무가 동률이라 다음 하위 요청을 실행하지 않았습니다.', checks: [{ label: '가장 오래 지연된 업무 독립 확인', ok: firstChecked }] },
+      requestSpec: { relation: 'sequential', parts: [{ id: first.id, title: '가장 오래 지연된 업무', state: 'partial' }, { id: second.id, title: '그 담당자의 다른 업무', state: 'unsupported' }] } })
+  }
+  const assignee = { id: top[0].assigneeId, name: top[0].assigneeName }
+  const excluded = new Set(top.map(row => row.route))
+  const otherFilters = { ...prepared.filters, status: second.status ?? 'open', overdue: false, dateField: 'overlap', period: null }
+  const other = workFilter(user, otherFilters, today, { entities: { ...prepared.entities, person: { id: assignee.id } } })
+  const rows = (await query(db, `SELECT v.route,v.title,v.context,v.[date],v.excerpt FROM ${assistantSourceRows} v WHERE ${other.sql} ORDER BY v.[date],v.workId`, other.params))
+    .filter(row => !excluded.has(row.route))
+  const states = independentStates[typeof otherFilters.status === 'string' ? otherFilters.status : 'open'] ?? independentStates.open
+  const truthOther = teamId ? await query(db, `SELECT w.id FROM team_work w WHERE w.personal_owner_id IS NULL AND w.team_id=@team AND w.assignee_id=@person
+    AND w.status IN (SELECT value FROM OPENJSON(@states)) AND w.id NOT IN (SELECT CAST(value AS int) FROM OPENJSON(@excluded))`,
+  { team: teamId, person: assignee.id, states: JSON.stringify(states), excluded: JSON.stringify([...excluded].map(workIdOf)) }) : null
+  const secondChecked = Boolean(truthOther) && JSON.stringify(truthOther.map(r => r.id).sort((a, b) => a - b)) === JSON.stringify(rows.map(r => workIdOf(r.route)).sort((a, b) => a - b))
+  const stateWord = workStatusLabel(otherFilters.status)
+  const executed = [
+    { id: first.id, title: '가장 오래 지연된 업무', state: 'success', tool: 'work', confident: firstChecked, evidence: `기한 초과 미완료 ${topLine}` },
+    { id: second.id, title: `${assignee.name}님의 다른 ${stateWord} 업무`, state: 'success', tool: 'work', confident: secondChecked, evidence: `${assignee.name} ${stateWord} 미완료 ${rows.length}건 기한 초과 업무 제외` },
+  ]
+  const verification = specVerification(question, executed, today)
+  const answer = [`${teamName}에서 마감이 가장 오래 지난 미완료 업무는 ${topLine}입니다.`,
+    `${assignee.name}님의 다른 ${stateWord} 업무는 ${rows.length}건입니다(위 업무 제외).`,
+    ...rows.slice(0, 10).map(row => `· ${row.title} (마감 ${row.date}, ${dueText(row.date, today)})`)].join('\n')
+  const result = { kind: 'assignment', unavailable: false, workList: true, sources: rows, answer, verification,
+    criteria: [teamName, `담당자 ${assignee.name}`, stateWord, `제외: ${[...excluded].map(route => `업무 #${workIdOf(route)}`).join(', ')}`],
+    agent: { status: 'EXECUTE', tool: 'work', toolTitle: '순차 조회' }, requestSpec: { relation: 'sequential', parts: executed.map(({ id, title, state }) => ({ id, title, state })) } }
+  const response = workPage(result, null, false)
+  response.headers.set('X-Assistant-Spec', 'sequential')
+  return response
+}
+
 // ── 집계: 팀별·담당자별 건수, 완료율 ──
 const aggregateAsk = /팀\s*별|부서\s*별|담당자\s*별|팀원\s*별|사람\s*별|인원\s*별|누구\s*(?:거|꺼|것)|누가\s*(?:제일|가장)?\s*많|누구한테|(?:가장|제일)\s*(?:\S+\s*)?많|어느\s*팀|완료율|달성률|진척률|퍼센트|비율/u
 const rateAsk = /완료율|달성률|진척률|퍼센트|비율/u
@@ -872,7 +1040,7 @@ const delayWords = /기한\s*(?:이\s*)?(?:지난|초과)|지연|밀[린려리�
 const causeWords = /원인|사유|이유|왜|때문|탓|(?:로|으로)\s*인해/u
 
 function historicalDelayLimit(question, today, { currentRisk = false } = {}) {
-  const purpose = withoutExclusions(question)
+  const purpose = withoutExcludedTargets(question)
   if (!delayWords.test(purpose) || (!currentRisk && !causeWords.test(purpose))) return null
   const { period } = extractConditions(purpose, { today })
   const end = workPeriod(period, today)?.[1]
@@ -1214,7 +1382,7 @@ async function llmExperimentAnswer(db, user, input, question, today, model) {
 
 async function analyzeWorkRequest(db, user, question, today, previous = null) {
   const expanded = expandAliases(question)
-  const possibleRelations = exclusionClauses(expanded).length || /보다|대비|비해|그\s*중/u.test(expanded)
+  const possibleRelations = exclusionMentioned(expanded) ||/보다|대비|비해|그\s*중/u.test(expanded)
   return analyzeWorkRequests(expanded, { today, viewerName: user.name, previous,
     companies: possibleRelations ? await knownCompanies(db) : [] })
 }
@@ -1592,7 +1760,7 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   if (removals.length && context) { frame.domain = 'work'; frame.intent = 'list' }
   const explicitApproval = !override?.domain && !followup && approvalQuestion(question) && approvalTodo.test(question) && !/업무|보고서/u.test(question)
   const explicitWorkSearch = !override?.domain && !followup && frame.domain === 'work' && /업무|작업/u.test(question) && relatedTarget(question)
-  const purpose = withoutExclusions(question)
+  const purpose = withoutExcludedTargets(question)
   const late = /기한\s*(?:이\s*)?(?:지난|초과)|지연|밀[린려리렸]/u
   const teamOverdueLeaders = late.test(purpose) && /가장|제일/u.test(purpose) && /누구|누가|사람|담당자/u.test(purpose) && /목록|맡은/u.test(purpose) && pre.team
   const delayAnalysis = late.test(purpose) && /왜|원인|이유|심각|해결|얼마나\s*(?:밀|지연)/u.test(purpose)
@@ -1812,7 +1980,7 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   const coordinated = !expressionSlots(question).each && !expressionSlots(question).compare && searchTarget(question, nlu, companies).companies.length > 1
   // 접속어 판단은 제외 절을 뺀 문장으로 한다("A는 제외하고 B"의 '하고'는 복수 요청이 아니다).
   if (!coordinated && !followup && !override && !(expressionSlots(question).compare && periodsIn(question, today).length === 2)
-    && /(?:랑|이랑|하고|그리고|및|각각|둘\s*다|\S(?:와|과)\s|,|[?？]\s*그\s*중)/u.test(withoutExclusions(question))) {
+    && /(?:랑|이랑|하고|그리고|및|각각|둘\s*다|\S(?:와|과)\s|,|[?？]\s*그\s*중)/u.test(withoutExcludedTargets(question))) {
     const multi = await timing.measure('scope', () => decomposeQuestion(db, user, question, today))
     const answered = multi && await timing.measure('sql', () => answerParts(db, user, multi, timing, countOnlyOf(frame)))
     if (answered && !answered.clarification) return done(answered, 'execute', { countOnly: countOnlyOf(frame) })
@@ -1967,7 +2135,7 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
     else if (impliedOverdue.test(normalized)) frame.overdue = 1
   }
   let filters = followup ? mergeFollowup(context, frame, conditions, user.name, removals) : workFiltersFromFrame(frame, conditions, user.name)
-  if (followup && agent?.request.includedCompanies.length && /(?:건|업무|일)?만(?=\s|$)/u.test(withoutExclusions(normalized))) {
+  if (followup && agent?.request.includedCompanies.length && /(?:건|업무|일)?만(?=\s|$)/u.test(withoutExcludedTargets(normalized))) {
     filters = { ...filters, keyword: null, companies: agent.request.includedCompanies }
   }
   if (filters.team === '우리팀' && !user.teamId) return done(clarificationReply(rawQuestion, 'team', '소속 팀이 없는 계정입니다. 어느 팀을 확인할까요?'), 'clarify')
@@ -2565,7 +2733,22 @@ async function withCoverage(response, question) {
   try { payload = await response.clone().json() } catch { return response }
   // 확인 범위 표시는 질문 원문이 없는 응답(더 보기 등)에도 적용한다.
   const scoped = scopeFinalVerification(payload)
-  const covered = question ? applyCoverage(question, polarityGuard(question, scoped)) : scoped
+  const ignore = scoped.requestSpec?.relation === 'sequential' ? ['byPerson', 'assignee'] : []
+  // 조건부·실행+조회 명세는 실제로 실행한 부분(조건 + 고른 분기, 조회 부분)만 원문 대조 대상이다(고르지 않은 분기의 상태는 빠진 조건이 아니다).
+  const checked = scoped.requestSpec?.checkedQuestion ?? question
+  let covered = checked ? applyCoverage(checked, polarityGuard(checked, scoped), { ignore }) : scoped
+  // 구절 대응 검사(기본 경로, 대상 종류만): 질문의 어떤 구절(예: ‘지난주 회의록 건수’)의 대상을 실행한 기능이 하나도 없으면 확답하지 않는다.
+  // 하위 요청 명세 경로는 실행기에서 기간·상태까지 대조했으므로 여기서 다시 보지 않는다.
+  const kinds = question && !covered.requestSpec && kindsOfTool(coverageTool(covered))
+  if (kinds && !['clarification', 'help', 'chat', 'org'].includes(covered.kind) && !covered.clarification && !covered.unavailable) {
+    const { uncovered } = phraseCoverage(question, kinds.map(kind => ({ kind, ok: true, evidence: '' })))
+    if (uncovered.length) {
+      const confident = ['verified', 'repaired', 'counted'].includes(covered.verification?.status)
+      covered = { ...covered, coverage: { ...(covered.coverage ?? { status: 'unmet', missing: [] }), status: 'unmet', uncoveredPhrases: uncovered },
+        ...(confident && { verification: { ...covered.verification, status: 'partial', note: `대응하는 처리가 없는 구절: ${uncovered.map(p => `‘${p}’`).join(', ')}` } }),
+        ...(covered.coverage?.status !== 'unmet' && { answer: `${covered.answer}\n※ 요청하신 내용 중 ${uncovered.map(p => `‘${p}’`).join(', ')}에 대한 답은 이 답에 포함하지 못했습니다. 따로 물어봐 주세요.` }) }
+    }
+  }
   if (covered === payload) return response
   const headers = new Headers(response.headers)
   headers.delete('content-length')
@@ -2626,6 +2809,9 @@ async function assistantRoute(db, request, user) {
   // LLM 중심 경로 실험(개발 서버 + 평가 헤더일 때만). 기본 경로는 그대로다.
   const llmModel = llmEngineOf(request)
   if (llmModel && !cursor) return llmExperimentAnswer(db, user, input, question, today, llmModel)
+  // 하위 요청 명세(로드맵 4단계): 독립·순차·조건부·실행+조회 문장을 하위 요청으로 나눠 실행한다. 하위 요청 자신과 확인 질문 응답 중에는 나누지 않는다.
+  const spec = !cursor && !subRequests.has(request) && !input.clarification && !input.agent?.state && requestSpec(question, today)
+  if (spec) return answerRequestSpec(db, request, user, spec, question, today)
   const countTarget = !cursor && headcountTarget(question)
   const roster = !cursor && orgQuestion(question)
   if (countTarget || roster?.type === 'companyMembers' || (roster?.type === 'members' && roster.team)) {

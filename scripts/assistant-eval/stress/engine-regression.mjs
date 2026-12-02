@@ -18,6 +18,8 @@ const suites = [
   ['stage2', 'stage2-cases.mjs'],
   // 로드맵 3단계: 결과 집합 서버 보관(같은 집합 대조·확인 질문 뒤·파생 답·로그아웃·24시간·권한 변경·10턴·대화 종료)
   ['store', 'result-store-cases.mjs'],
+  // 로드맵 4단계: 하위 요청 명세(독립·순차·조건부·실행+조회)
+  ['stage4', 'stage4-cases.mjs'],
 ]
 const summary = { label, at: new Date().toISOString() }
 for (const [name, script] of suites) {

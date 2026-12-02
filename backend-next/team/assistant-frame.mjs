@@ -389,6 +389,48 @@ export function exclusionTargets(question, registered = []) {
   return { companies: words.filter(name => known.has(squash(name))), others: words.filter(name => !known.has(squash(name))) }
 }
 
+// 제외 절을 뺀 나머지 원문(해석 쪽 판독, 로드맵 4단계). 목적·접속어·‘만’ 판단처럼 해석이 ‘포함 쪽 원문’을 봐야 할 때 쓴다.
+// 검증 쪽 제외 파서(assistant-exclusions)와 코드를 나누지 않는다: 위 exclusionTargets와 같은 걸음(제외 동사 앞 대상 묶음)으로 지운다.
+export function withoutExcludedTargets(question) {
+  const text = String(question ?? '').replace(/\s+/gu, ' ')
+  const cuts = []
+  for (const m of text.matchAll(exclusionVerb)) {
+    const tokens = [...text.slice(0, m.index).matchAll(/\S+/gu)]
+    let i = tokens.length - 1
+    while (i >= 0 && exclusionFiller.test(tokens[i][0])) i--
+    let start = i >= 0 && !exclusionStop.test(tokens[i][0]) ? tokens[i].index : m.index
+    while (i >= 0 && !exclusionStop.test(tokens[i][0])) {
+      start = tokens[i].index
+      const prev = tokens[i - 1]?.[0]
+      if (prev === '및') { i -= 2; continue }
+      if (!prev || !joinTail.test(prev)) break
+      i--
+    }
+    cuts.push([start, m.index + m[0].length])
+  }
+  let out = text
+  for (const [s, e] of cuts.reverse()) out = out.slice(0, s) + ' ' + out.slice(e)
+  return out.replace(/\s+/gu, ' ').trim()
+}
+export const exclusionMentioned = question => new RegExp(exclusionVerb.source, 'u').test(String(question ?? ''))
+// 제외 대상이 아닌, 원문에 나온 등록 업체(해석 쪽). 긴 이름부터 잡아 짧은 이름이 겹쳐 잡히지 않게 한다.
+export function includedCompanyNames(question, registered = []) {
+  const squash = s => String(s).normalize('NFKC').replace(/\s+/gu, '').toLowerCase()
+  const text = squash(withoutExcludedTargets(question))
+  const taken = [], found = []
+  const ascii = /[a-z0-9]/u
+  for (const name of [...new Set(registered.filter(Boolean))].sort((a, b) => squash(b).length - squash(a).length)) {
+    const key = squash(name)
+    for (let from = key ? text.indexOf(key) : -1; from !== -1; from = text.indexOf(key, from + 1)) {
+      const end = from + key.length
+      // 영문·숫자 이름은 앞뒤가 영문·숫자로 이어지면 다른 낱말이다(KT ≠ KTX).
+      const bounded = !(ascii.test(key[0]) && ascii.test(text[from - 1] ?? ' ')) && !(ascii.test(key.at(-1)) && ascii.test(text[end] ?? ' '))
+      if (bounded && !taken.some(([s, e]) => from < e && end > s)) { taken.push([from, end]); if (!found.some(f => f.name === name)) found.push({ name, at: from }) }
+    }
+  }
+  return found.sort((a, b) => a.at - b.at).map(f => f.name)
+}
+
 // 업체로 보이는 이름(“가나다상사”, “○○ 업체”)인데 등록 업체가 아닌 것. 조용히 버리지 않고 되묻기 위해 쓴다.
 const companyLike = /(?<![가-힣A-Za-z0-9])([가-힣A-Za-z0-9]{1,15}(?:상사|산업|물산|전자|건설|그룹|홀딩스|코리아|주식회사|엔지니어링|통상|제약|화학|중공업))(?![가-힣A-Za-z0-9])|(?<![가-힣A-Za-z0-9])([가-힣A-Za-z0-9]{2,15})\s*(?:업체|고객사|거래처)(?:\s|$|[은는이가을를의도만])/gu
 export function unregisteredCompanies(question, registered = []) {

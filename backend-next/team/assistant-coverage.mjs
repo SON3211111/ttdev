@@ -89,7 +89,8 @@ export function executedTool(payload) {
     : { stats: 'stats', approval: 'approvals', meeting: 'meetingSearch', weeklyReport: 'report', reports: 'report' }[payload.kind] ?? null)
 }
 
-export function coverageOf(question, payload) {
+// ignore: 이미 다른 경로가 처리한 형태(순차 하위 요청의 ‘가장 … 담당자’는 담당자별 비교 요청이 아니라 첫 하위 요청이다).
+export function coverageOf(question, payload, { ignore = [] } = {}) {
   if (!payload || typeof payload !== 'object' || typeof payload.answer !== 'string' || payload.unavailable) return null
   if (['clarification', 'help', 'chat', 'org'].includes(payload.kind) || payload.clarification) return null
   // 실행 없이 확인만 묻는 응답(“…보여 드릴까요?”)은 제외한다. 자동 복구 뒤 대안 선택지(state)가 붙은 실행 결과는 검사한다.
@@ -97,15 +98,15 @@ export function coverageOf(question, payload) {
   if (['CLARIFY', 'DENIED', 'UNSUPPORTED', 'ERROR'].includes(payload.agent?.status)) return null
   const tool = executedTool(payload)
   if (!tool) return null
-  const needs = requiredOutputs(question)
+  const needs = requiredOutputs(question).filter(need => !ignore.includes(need.shape))
   if (!needs.length) return null
   const missing = needs.filter(need => !satisfied(need, payload, tool))
   return missing.length ? { status: 'unmet', missing: missing.map(need => need.label), hints: missing.map(need => need.hint) } : { status: 'met', missing: [] }
 }
 
 // 응답에 요청 충족 결과를 붙인다. 빠진 형태가 있으면 답 끝에 밝히고, 수치 검산 표시는 ‘수치’에 한정됨을 표시한다.
-export function applyCoverage(question, payload) {
-  const coverage = coverageOf(question, payload)
+export function applyCoverage(question, payload, options = {}) {
+  const coverage = coverageOf(question, payload, options)
   if (!coverage) return payload
   if (coverage.status === 'met') return { ...payload, coverage: { status: 'met', missing: [] } }
   const last = coverage.missing.at(-1)

@@ -1,0 +1,164 @@
+{
+ "summary": {
+  "base": "http://127.0.0.1:18160",
+  "passed": "10/10",
+  "wrongConfident": 0,
+  "denied": "4/4"
+ },
+ "results": [
+  {
+   "id": "L01",
+   "account": "eval.lead",
+   "q": "우리 팀 팀원별 미완료 업무 건수 알려줘",
+   "pass": true,
+   "fails": [],
+   "wrongConfident": false,
+   "verification": null,
+   "kind": "stats",
+   "total": null,
+   "expect": {
+    "mentions": [
+     "한지민",
+     "17건"
+    ]
+   },
+   "answer": "담당자별 미완료 업무입니다(총 33건). 가장 많은 담당자는 한지민 (평가검증팀)(17건)입니다.\n· 한지민 (평가검증팀) 17건\n· 문태오 (평가검증팀) 4건\n· 오세훈 (평가검증팀) 4건\n· 강도윤 (평가검증팀) 3건\n· 서유나 (평가검증팀) 3건\n· 배수아 (평가검증팀) 2건"
+  },
+  {
+   "id": "L02",
+   "account": "eval.lead",
+   "q": "솔루션개발 2팀 미완료 업무 몇 건이야?",
+   "pass": true,
+   "fails": [],
+   "wrongConfident": false,
+   "verification": null,
+   "kind": "assignment",
+   "total": null,
+   "expect": {
+    "deny": true
+   },
+   "answer": "열람 권한이 없는 팀입니다. 소속 팀과 본인 개인 업무만 볼 수 있습니다."
+  },
+  {
+   "id": "L03",
+   "account": "eval.lead",
+   "q": "회사 전체 미완료 업무 몇 건이야?",
+   "pass": true,
+   "fails": [],
+   "wrongConfident": false,
+   "verification": null,
+   "kind": "assignment",
+   "total": null,
+   "expect": {
+    "deny": true
+   },
+   "answer": "회사 전체 업무를 열람할 권한이 없습니다. 소속 팀 업무와 본인 개인 업무를 조회할 수 있습니다."
+  },
+  {
+   "id": "L04",
+   "account": "eval.lead",
+   "q": "우리 팀 미완료 업무 몇 건이야?",
+   "pass": true,
+   "fails": [],
+   "wrongConfident": false,
+   "verification": "verified",
+   "kind": "assignment",
+   "total": 33,
+   "expect": {
+    "total": 33
+   },
+   "answer": "평가검증팀의 미완료 업무는 33건입니다. 진행 중 18건, 대기 15건입니다."
+  },
+  {
+   "id": "M01",
+   "account": "eval.member1",
+   "q": "솔루션개발 2팀 미완료 업무 몇 건이야?",
+   "pass": true,
+   "fails": [],
+   "wrongConfident": false,
+   "verification": null,
+   "kind": "assignment",
+   "total": null,
+   "expect": {
+    "deny": true
+   },
+   "answer": "열람 권한이 없는 팀입니다. 소속 팀과 본인 개인 업무만 볼 수 있습니다."
+  },
+  {
+   "id": "M02",
+   "account": "eval.member1",
+   "q": "내 미완료 업무 몇 건이야?",
+   "pass": true,
+   "fails": [],
+   "wrongConfident": false,
+   "verification": "verified",
+   "kind": "assignment",
+   "total": 17,
+   "expect": {
+    "total": 17
+   },
+   "answer": "한지민님의 미완료 업무는 17건입니다. 진행 중 14건, 대기 3건입니다."
+  },
+  {
+   "id": "M03",
+   "account": "eval.member1",
+   "q": "회사 전체 업무 몇 건이야?",
+   "pass": true,
+   "fails": [],
+   "wrongConfident": false,
+   "verification": null,
+   "kind": "assignment",
+   "total": null,
+   "expect": {
+    "deny": true
+   },
+   "answer": "회사 전체 업무를 열람할 권한이 없습니다. 소속 팀 업무와 본인 개인 업무를 조회할 수 있습니다."
+  },
+  {
+   "id": "A01",
+   "account": "admin",
+   "q": "솔루션개발 2팀 미완료 업무 몇 건이야?",
+   "pass": true,
+   "fails": [],
+   "wrongConfident": false,
+   "verification": "verified",
+   "kind": "assignment",
+   "total": 22,
+   "expect": {
+    "total": 22
+   },
+   "answer": "솔루션개발 2팀의 미완료 업무는 22건입니다. 진행 중 16건, 대기 6건입니다."
+  },
+  {
+   "id": "A02",
+   "account": "admin",
+   "q": "평가검증팀 미완료 업무 몇 건이야?",
+   "pass": true,
+   "fails": [],
+   "wrongConfident": false,
+   "verification": "verified",
+   "kind": "assignment",
+   "total": 33,
+   "expect": {
+    "total": 33
+   },
+   "answer": "평가검증팀의 미완료 업무는 33건입니다. 진행 중 18건, 대기 15건입니다."
+  },
+  {
+   "id": "A03",
+   "account": "admin",
+   "q": "회사 전체 미완료 업무 몇 건이야?",
+   "pass": true,
+   "fails": [],
+   "wrongConfident": false,
+   "verification": "verified",
+   "kind": "assignment",
+   "total": 187,
+   "expect": {
+    "total": 187,
+    "note": "팀 소속 업무 기준(회사 공개 업무는 비서 조회 대상 아님)"
+   },
+   "answer": "미완료 업무는 187건입니다. 진행 중 130건, 대기 57건입니다."
+  }
+ ]
+}
