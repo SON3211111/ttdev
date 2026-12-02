@@ -54,7 +54,7 @@ for (const c of cases) {
   if (r.status !== 200) fails.push('HTTP ' + r.status)
   if (d.workSummary?.total !== c.want.length) fails.push(`total ${d.workSummary?.total ?? '-'} ≠ SQL ${c.want.length}`)
   if (JSON.stringify(got) !== JSON.stringify(c.want.slice(0, 10))) fails.push(`ids ${got.join(',') || '-'} ≠ ${c.want.join(',')}`)
-  const falseVerified = d.verification?.status === 'verified' && fails.length > 0
+  const falseVerified = ['verified', 'repaired'].includes(d.verification?.status) && fails.length > 0
   if (falseVerified) fails.push('틀린 결과에 검산 완료 표시')
   results.push({ id: c.id, kind: c.kind, q: c.q, pass: !fails.length, fails, ms, want: c.want, got, plan: d.plan?.filters ? { person: d.plan.filters.person, companies: d.plan.filters.companies, keyword: d.plan.filters.keyword, period: d.plan.filters.period, status: d.plan.filters.status } : null,
     verification: d.verification?.status ?? null, answer: String(d.answer ?? '').slice(0, 160) })

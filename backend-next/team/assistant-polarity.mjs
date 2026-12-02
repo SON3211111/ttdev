@@ -167,7 +167,7 @@ export function polarityGuard(question, payload) {
     const notice = `※ ‘${unreflected.join('’, ‘')}’ 제외 요청은 조회 조건에 반영하지 못했습니다. 아래 결과에는 포함되어 있을 수 있습니다.`
     return { ...payload, answer: `${payload.answer}\n${notice}`, polarity: { status: 'unreflected', phrases: unreflected },
       coverage: { status: 'unmet', missing: [...(payload.coverage?.missing ?? []), ...unreflected.map(phrase => `‘${phrase}’ 제외`)] },
-      ...(payload.verification && { verification: { ...payload.verification, status: payload.verification.status === 'verified' ? 'partial' : payload.verification.status, note: notice } }) }
+      ...(payload.verification && { verification: { ...payload.verification, status: ['verified', 'repaired', 'counted'].includes(payload.verification.status) ? 'partial' : payload.verification.status, note: notice } }) }
   }
   return payload
 }

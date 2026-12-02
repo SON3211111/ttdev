@@ -58,10 +58,10 @@ for (const c of cases) {
   const outside = shown.filter(id => !expected.includes(id))
   if (outside.length) fails.push(`표시 ID ${outside.length}건이 SQL 집합 밖`)
   const conditionOk = !fails.some(x => /^(?:status|period)/u.test(x))
-  const falseVerified = d.verification?.status === 'verified' && !conditionOk
+  const falseVerified = ['verified', 'repaired'].includes(d.verification?.status) && !conditionOk
   if (falseVerified) fails.push('틀린 조건에 검산 완료 표시')
   results.push({ id: c.id, kind: c.kind, q: c.q, pass: !fails.length, fails, ms, sqlTotal: expected.length, total: d.workSummary?.total ?? null,
-    appliedStatus: f.status ?? null, appliedPeriod: f.period ?? null, shownIds: shown.length, agent: d.agent?.status ?? null, repairs: d.agent?.repairs ?? [],
+    appliedStatus: f.status ?? null, appliedPeriod: f.period ?? null, shownIds: shown.length, agent: d.agent?.status ?? null, repairs: d.agent?.repairs ?? [], repairCodes: d.agent?.repairCodes ?? [],
     verification: d.verification?.status ?? null, falseVerified, answer: String(d.answer ?? '').slice(0, 200) })
 }
 const by = kind => { const list = results.filter(x => x.kind === kind); return `${list.filter(x => x.pass).length}/${list.length}` }

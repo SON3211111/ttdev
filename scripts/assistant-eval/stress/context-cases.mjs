@@ -69,7 +69,7 @@ for (const s of sessions) {
     if (e.clarify && d.workSummary?.total != null) fails.push(`확인 대신 ${d.workSummary.total}건 조회`)
     if (e.answer && !e.answer.test(d.answer ?? '')) fails.push(`answer !~ ${e.answer}`)
     if (e.notAnswer && e.notAnswer.test(d.answer ?? '')) fails.push(`answer ~ ${e.notAnswer}`)
-    if (d.verification?.status === 'verified' && fails.some(f => /^total|표시 ID/u.test(f))) fails.push('틀린 결과에 검산 완료 표시')
+    if (['verified', 'repaired'].includes(d.verification?.status) && fails.some(f => /^total|표시 ID/u.test(f))) fails.push('틀린 결과에 검산 완료 표시')
     turns.push({ q: t.q, pass: !fails.length, fails, ms, engine: r.headers.get('x-assistant-engine'), total: d.workSummary?.total ?? null, shownIds: shown,
       verification: d.verification?.status ?? null, answer: String(d.answer ?? '').slice(0, 200) })
   }

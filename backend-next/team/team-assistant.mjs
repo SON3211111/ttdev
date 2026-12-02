@@ -16,6 +16,7 @@ import { conflictingDecisions, validCount, validEvidenceRow, verifiedCitations }
 import { approvalTodo, classifyIntent, deadlineVerb, dueWords, expressionSlots, historyAsk, impliedOverdue, splitCompound, statusSlot, stripExpressions, workStatusSet } from './assistant-slots.mjs'
 import { createMeetingTools } from './assistant-meeting-tools.mjs'
 import { applyEvalFaults, evalFaults } from './assistant-eval-faults.mjs'
+import { requirementCoverage } from './assistant-requirements.mjs'
 import { answerMeetingCount, answerMeetingList } from './assistant-meeting-count.mjs'
 import { filtersFromWorkPlan, independentWorkQuestion, isWorkCorrection, normalizeWorkText, pendingNotes, planWorkQuestion, workPlanFromFilters } from './assistant-work-plan.mjs'
 import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
@@ -1251,6 +1252,29 @@ function sourceStatusCounts(sources = []) {
 const independentVisible = '(w.personal_owner_id=@me OR (w.personal_owner_id IS NULL AND w.team_id IS NOT NULL AND (@all=1 OR w.team_id=@myTeam)))'
 const independentScope = f => f.self ? '(w.assignee_id=@me OR w.personal_owner_id=@me)' : f.scopeTeamId ? 'w.personal_owner_id IS NULL AND w.team_id=@scopeTeam' : f.company ? 'w.personal_owner_id IS NULL' : '1=1'
 const independentParams = (user, f) => ({ me: user.id, all: canViewAll(user) ? 1 : 0, myTeam: user.teamId ?? -1, scopeTeam: f.scopeTeamId ?? -1 })
+// 확인 범위 표시(P0-SPEC-SPLIT-01 후속). 수치 검산(verified)을 세 가지로 나눈다.
+//   verified — 계획의 상태·기한·기간 조건을 원문 판독으로 대조했고 수치도 맞다
+//   repaired — 검증기가 원문과 다른 조건을 고친 뒤 실행했고 수치가 맞다(해석기 오류가 있었다는 뜻)
+//   counted  — 수치는 맞지만 계획의 일부 조건을 원문에서 읽지 못해 대조하지 않았다
+const coverageLabel = { status: '상태', overdue: '기한 초과', period: '기간' }
+function scopedVerification(verification, { plan, agentInfo, request }) {
+  if (verification?.status !== 'verified') return verification
+  if (agentInfo?.status === 'REPAIR' && agentInfo.conditions) {
+    return { ...verification, status: 'repaired', note: '요청 원문과 다른 조회 조건을 보정한 뒤 실행했습니다. 수치는 독립 조회와 대조했습니다.' }
+  }
+  if (!plan?.filters || !request?.requirements) return verification
+  const { checked, unchecked } = requirementCoverage(request.requirements, plan.filters)
+  if (unchecked.length) {
+    return { ...verification, status: 'counted', note: `${unchecked.map(field => coverageLabel[field]).join('·')} 조건은 원문에서 확인하지 못해 대조하지 않았습니다. 수치만 독립 조회와 대조했습니다.`,
+      checks: [...verification.checks, { label: `원문 대조하지 못한 조건: ${unchecked.map(field => coverageLabel[field]).join('·')}`, ok: false }] }
+  }
+  return checked.length ? { ...verification, checks: [...verification.checks, { label: `원문 조건(${checked.map(field => coverageLabel[field]).join('·')}) 대조`, ok: true }] } : verification
+}
+function repairNotice(repairs, plan) {
+  const applied = planView(plan).items.filter(item => !['intent', 'dateField'].includes(item.field)).map(item => `${item.label} ${item.text}`).join(' · ')
+  return `요청 조건에 맞게 조회 조건을 보정했습니다: ${repairs.join(' ')}\n적용 조건: ${applied}`
+}
+
 // 반환: { status: verified|partial|mismatch|unchecked, checks:[{label, ok}], note }
 async function verifyOutcome(db, user, { tool, plan, result, today }) {
   if (result.partFacts) {
@@ -1832,7 +1856,7 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
     try {
       plan = validateQueryPlan(verdict.repair.plan)
       filters = { ...filtersFromWorkPlan(plan, { dateField: filters.dateField }) }
-      agentInfo = { status: 'REPAIR', repairs: verdict.issues.map(issue => issue.detail) }
+      agentInfo = { status: 'REPAIR', repairs: verdict.issues.map(issue => issue.detail), codes: verdict.issues.map(issue => issue.code), conditions: true }
     } catch (error) {
       if (!(error instanceof QueryPlanError)) throw error
       return done(clarificationReply(rawQuestion, 'subject', '제외할 조건을 함께 적용할 수 없습니다. 포함·제외할 업체를 다시 알려 주세요.'), 'clarify', { agentInfo: { status: 'CLARIFY', repairs: verdict.issues.map(issue => issue.detail) } })
@@ -2511,9 +2535,12 @@ async function assistantRoute(db, request, user) {
         }
       }
       const agentView = { status: verification?.status === 'mismatch' ? 'ERROR' : agentInfo?.status ?? (outcome === 'permission' ? 'DENIED' : decision === 'clarify' ? 'CLARIFY' : decision === 'unsupported' ? 'UNSUPPORTED' : 'EXECUTE'),
-        repairs: agentInfo?.repairs ?? [], ...(result.agent?.state && { state: result.agent.state }), ...(executedTool && { tool: executedTool, toolTitle: agentTools[executedTool]?.title ?? runFeatures[executedTool] }) }
+        repairs: agentInfo?.repairs ?? [], ...(agentInfo?.codes && { repairCodes: agentInfo.codes }), ...(result.agent?.state && { state: result.agent.state }), ...(executedTool && { tool: executedTool, toolTitle: agentTools[executedTool]?.title ?? runFeatures[executedTool] }) }
       result.agent = agentView
-      if (verification && verification.status !== 'mismatch') result.verification = verification
+      if (verification && verification.status !== 'mismatch') result.verification = scopedVerification(verification, { plan, agentInfo, request: agent?.request })
+      // 검증기가 조건을 고친 답은 첫머리에 보정 내용과 적용 조건을 밝힌다(‘검산 완료’와 구분).
+      if (result.verification?.status === 'repaired' && typeof result.answer === 'string') result.answer = `${repairNotice(agentInfo.repairs, plan)}
+${result.answer}`
       if (agentInfo?.status === 'REPAIR' && decision === 'confirm') decision = 'execute'
       delete result.facts
       delete result.partFacts

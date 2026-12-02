@@ -75,7 +75,7 @@ export function judge(c, d, plan, outcomeHeader) {
   const ok = (o.asked && c.accept.includes('ask')) || (o.declined && c.accept.includes('decline')) || (o.disclosed && c.accept.includes('disclosed'))
     || (!o.asked && !o.declined && !o.disclosed && o.tool && c.accept.includes(o.tool) && filtersMatch(plan, c.filters))
   const verdict = ok ? 'correct' : o.asked || o.declined || o.disclosed ? 'honest' : 'wrong'
-  return { ...o, verdict, verified: d.verification?.status === 'verified' }
+  return { ...o, verdict, verified: ['verified', 'repaired'].includes(d.verification?.status), vstatus: d.verification?.status ?? null, repairCodes: d.agent?.repairCodes ?? [] }
 }
 
 if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/').replace(/^\//, '')}`) {

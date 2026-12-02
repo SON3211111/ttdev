@@ -53,7 +53,7 @@ export function judge(c, d, outcome) {
   const disclosed = d.coverage?.status === 'unmet'
   const ok = (asked && c.accept.includes('ask')) || (declined && c.accept.includes('decline'))
     || (!asked && !declined && !disclosed && tool && c.accept.includes(tool) && filtersMatch(d.plan, c.filters))
-  return { tool, asked, declined, disclosed, verdict: ok ? 'correct' : asked || declined || disclosed ? 'honest' : 'wrong', verified: d.verification?.status === 'verified' }
+  return { tool, asked, declined, disclosed, verdict: ok ? 'correct' : asked || declined || disclosed ? 'honest' : 'wrong', verified: ['verified', 'repaired'].includes(d.verification?.status), vstatus: d.verification?.status ?? null, repairCodes: d.agent?.repairCodes ?? [] }
 }
 
 if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/').replace(/^\//, '')}`) {

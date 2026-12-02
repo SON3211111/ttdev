@@ -42,3 +42,23 @@ export function shiftDay(day, days) {
   return d.toISOString().slice(0, 10)
 }
 export const relativeWindow = (today, days) => ({ start: today, end: shiftDay(today, days) })
+
+// 달력 기간: 주는 월요일~일요일, 달은 1일~말일(기존 업무 조회의 기간 정의와 같다). 양 끝 포함.
+export function calendarRange(key, today) {
+  const day = new Date(`${today}T00:00:00Z`)
+  const monday = shiftDay(today, -((day.getUTCDay() + 6) % 7))
+  const month = (offset) => {
+    const first = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + offset, 1))
+    const last = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + offset + 1, 0))
+    return { start: first.toISOString().slice(0, 10), end: last.toISOString().slice(0, 10) }
+  }
+  switch (key) {
+    case 'today': return { start: today, end: today }
+    case 'thisWeek': return { start: monday, end: shiftDay(monday, 6) }
+    case 'nextWeek': return { start: shiftDay(monday, 7), end: shiftDay(monday, 13) }
+    case 'lastWeek': return { start: shiftDay(monday, -7), end: shiftDay(monday, -1) }
+    case 'thisMonth': return month(0)
+    case 'lastMonth': return month(-1)
+    default: return null
+  }
+}

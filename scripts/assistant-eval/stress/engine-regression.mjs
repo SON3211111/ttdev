@@ -21,3 +21,18 @@ for (const [name, script] of suites) {
   console.log(name, JSON.stringify(summary[name]).slice(0, 400))
 }
 writeFileSync(`${dir}/engine-regression.json`, JSON.stringify(summary, null, 1))
+
+// 보정(검증기가 조건을 고친 경우) 발생 건수와 종류: 해석기 품질 지표. 정상 경로(결함 주입 없음)만 센다.
+import { readFileSync } from 'node:fs'
+const rowsOf = name => { try { const d = JSON.parse(readFileSync(`${dir}/${name}.json`, 'utf8')); return d.rows ?? d.results ?? [] } catch { return [] } }
+const repairTally = {}
+for (const name of ['requirement', 'verifier', 'negation', 'holdout']) {
+  const rows = rowsOf(name).map(row => row.normal ?? row)
+  const codes = rows.flatMap(row => row.repairCodes ?? [])
+  const repaired = rows.filter(row => (row.repairCodes ?? []).length).length
+  repairTally[name] = { questions: rows.length, repaired, rate: rows.length ? +(repaired / rows.length).toFixed(3) : null,
+    codes: Object.fromEntries([...new Set(codes)].map(code => [code, codes.filter(c => c === code).length])) }
+}
+summary.repairs = repairTally
+writeFileSync(`${dir}/engine-regression.json`, JSON.stringify(summary, null, 1))
+console.log('repairs', JSON.stringify(repairTally))

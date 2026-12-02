@@ -4,7 +4,7 @@
 // 검증 쪽 전용: 해석 쪽(assistant-frame.mjs의 stateLock·assistant-work-query.mjs의 extractConditions)은 이 모듈을 import하지 않는다.
 // 해석과 같은 함수를 쓰면 같이 틀려 대조가 불일치를 찾지 못한다. 공유하는 것은 업무 정의(assistant-work-definitions.mjs)뿐이다.
 import { withoutExclusions } from './assistant-exclusions.mjs'
-import { STATE_LABEL, WORK_STATES, relativeWindow, statesOfStatus, statusOfStates } from './assistant-work-definitions.mjs'
+import { STATE_LABEL, WORK_STATES, calendarRange, relativeWindow, statesOfStatus, statusOfStates } from './assistant-work-definitions.mjs'
 
 const ALL = WORK_STATES
 
@@ -17,10 +17,21 @@ const aspect = /(?:이미|벌써|일단|한번)\s*(?:\S+\s*)?(?:시작|착수|�
 const datedCue = /오늘|내일|어제|모레|이번|다음|지난|금주|차주|\d{1,2}\s*월|\d{1,2}\s*일|요일/u
 const unfinished = /미\s*완료|(?:완료|처리|마무리)\s*(?:하지|되지)\s*(?:않|못)|(?:끝나|끝내|마치)지\s*(?:않|못)|(?:완료|처리|마무리)(?:를|도|가|는)?\s*(?:못|안)\s*(?:한|된|됐|했)|(?:안|못)\s*(?:끝난|끝낸|마친|끝났)|아직\s*(?:진행|남)/u
 
+// 명시적 상태 단어(대기·진행 중·완료). 여러 개면 합집합이고, 이때 요구 상태는 정확히 그 집합이다(빠져도 넓어도 불일치).
+// '미완료'·'안 끝난'처럼 완료를 부정하는 말은 먼저 지운 뒤 완료를 찾는다. 결재 대기·완료율·완료일은 업무 상태가 아니다.
+const explicitWords = {
+  waiting: /(?<!결재\s*)대기(?:\s*중)?(?!\s*(?:시간|회의록|문서))/u,
+  progress: /(?:진행|작업|처리)\s*중|(?:진행|작업)하고\s*있/u,
+  done: /완료(?!율|일|\s*예정|\s*처리|\s*기준|\s*날짜|\s*여부)|끝난|끝낸|마친|마무리(?:된|한)/u,
+}
+// 기한 초과(상태가 아니라 미완료 위의 조건). '마감이 지나지 않은'은 이 표현에 걸리지 않는다.
+const overdueWords = /기한\s*(?:이|을)?\s*(?:초과|지난|넘긴|넘은)|마감(?:일|기한)?\s*(?:이|을)?\s*(?:지난|넘긴|넘은|초과)|기한\s*초과|지연(?:된|되고\s*있는|\s*중인|\s*(?:업무|건|일))|연체/u
+
 export function requiredStates(text) {
   const kept = withoutExclusions(String(text ?? ''))
   const evidence = []
   let allowed = ALL
+  let exact = false
   const take = (re, set, label) => {
     const m = kept.match(re)
     if (!m) return false
@@ -30,10 +41,47 @@ export function requiredStates(text) {
   take(notStarted, ['waiting'], 'not_started')
   if (started.test(kept) && (aspect.test(kept) || !datedCue.test(kept))) take(started, ['progress', 'done'], 'started')
   take(unfinished, ['progress', 'waiting'], 'unfinished')
-  if (!evidence.length || allowed.length === ALL.length) return null
+  take(overdueWords, ['progress', 'waiting'], 'overdue')
+  // 명시적 상태: 시작 안 함·끝나지 않음 표현을 지운 나머지에서 찾는다("완료되지 않은"의 '완료'를 완료로 읽지 않는다).
+  const plain = kept.replace(new RegExp(unfinished.source, 'gu'), ' ').replace(new RegExp(notStarted.source, 'gu'), ' ')
+  const named = Object.entries(explicitWords).map(([state, re]) => [state, plain.match(re)]).filter(([, m]) => m)
+  // "완료 포함 전체", "상태 상관없이"는 상태를 정하지 않는다는 뜻이다.
+  const anyState = /(?:완료|상태)\s*(?:포함|무관|상관\s*없이)|(?:전체|모든)\s*상태|상태\s*(?:전체|구분\s*없이)/u.test(plain)
+  if (named.length && named.length < ALL.length && !anyState) {
+    allowed = allowed.filter(s => named.some(([state]) => state === s))
+    evidence.push({ kind: 'explicit', phrase: named.map(([, m]) => m[0].trim()).join('·') })
+    exact = true
+  }
+  if (!evidence.length || (allowed.length === ALL.length && !exact)) return null
   // 서로 양립하지 않는 요구(예: 시작 안 함 + 시작함)는 원문만으로 정할 수 없다.
-  if (!allowed.length) return { allowed: [], evidence, conflict: true }
-  return { allowed, evidence, conflict: false }
+  if (!allowed.length) return { allowed: [], evidence, conflict: true, exact: false }
+  return { allowed, evidence, conflict: false, exact }
+}
+
+// 기한 초과 요구: 원문에 기한이 지난 업무를 가리키는 말이 있는가.
+export function requiredOverdue(text) {
+  const m = withoutExclusions(String(text ?? '')).match(overdueWords)
+  return m ? { evidence: m[0].trim() } : null
+}
+
+// ── 상대 기간(오늘·이번 주·다음 주·지난주·이번 달·지난달). 날짜 범위는 공유 업무 정의(calendarRange)로 계산한다. ──
+// 서로 다른 기간이 둘 이상이면(“지난주 대비 이번 주”) 단일 조회 요구로 정하지 않는다. ‘오늘 기준·오늘 현재’는 기준 시점이지 기간이 아니다.
+const relativePeriods = [
+  ['today', /(?:오늘|금일)(?!\s*(?:기준|현재|부터|으로부터))/u], ['thisWeek', /이번\s*주|금주/u], ['nextWeek', /다음\s*주|차주/u],
+  ['lastWeek', /지난\s*주|저번\s*주|전주/u], ['thisMonth', /이번\s*달|이달|금월/u], ['lastMonth', /지난\s*달|저번\s*달|전월/u],
+]
+export function requiredPeriod(text, today) {
+  const source = withoutExclusions(String(text ?? ''))
+  if (!today || requiredWindow(source, today)) return null
+  const hits = relativePeriods.map(([key, re]) => [key, source.match(re)]).filter(([, m]) => m)
+  if (hits.length !== 1) return null
+  const [[key, m]] = hits
+  // 뒤에 요일·날짜가 붙으면(“다음 주 월요일”) 주 전체가 아니다.
+  const after = source.slice(m.index + m[0].length)
+  if (/^\s*(?:[월화수목금토일]요일|\d{1,2}\s*일)/u.test(after)) return null
+  const range = calendarRange(key, today)
+  const upTo = /^\s*(?:까지|이전|전까지)/u.test(after)
+  return { key, start: upTo ? null : range.start, end: range.end, field: dueCue.test(source) ? 'due' : null, evidence: m[0].trim() + (upTo ? '까지' : '') }
 }
 
 // ── 기간 요구: 기준일에서 N일 이내(“오늘부터 7일 이내”, “앞으로 일주일 안에”, “향후 2주”)를 절대 날짜로 바꾼다. ──
@@ -64,9 +112,10 @@ export function requiredWindow(text, today) {
   return { ...relativeWindow(today, days), field: dueCue.test(source) ? 'due' : null, evidence: m[0].trim() }
 }
 
-// 원문에서 읽은 필수 조건 묶음. 상태·기간만 다룬다(팀·업체·제외는 기존 실행 전 검사가 맡는다).
+
+// 원문에서 읽은 필수 조건 묶음: 상태·기한 초과·기간(N일 이내 또는 상대 기간). 팀·업체·제외는 기존 실행 전 검사가 맡는다.
 export function requirementSpec(text, today) {
-  return { states: requiredStates(text), window: requiredWindow(text, today) }
+  return { states: requiredStates(text), overdue: requiredOverdue(text), window: requiredWindow(text, today) ?? requiredPeriod(text, today) }
 }
 
 // 실행 직전 대조: 원문 요구와 Query Plan이 실제로 적용할 조건을 비교한다.
@@ -77,24 +126,43 @@ export function compareRequirements(spec, filters) {
   if (spec.states && !spec.states.conflict) {
     const applied = statesOfStatus(f.status)
     const extra = applied.filter(s => !spec.states.allowed.includes(s))
-    if (extra.length) {
+    // 명시한 상태(“대기·진행 중 업무”)는 정확히 그 집합이어야 한다. 시작함·끝나지 않음 같은 뜻은 그 안으로 좁힌 조회를 허용한다.
+    const missing = spec.states.exact ? spec.states.allowed.filter(s => !applied.includes(s)) : []
+    if (extra.length || missing.length) {
       const kept = applied.filter(s => spec.states.allowed.includes(s))
-      const next = kept.length ? kept : spec.states.allowed
+      const next = spec.states.exact || !kept.length ? spec.states.allowed : kept
       const phrases = spec.states.evidence.map(e => `‘${e.phrase}’`).join(', ')
       mismatches.push({ code: 'REQUIREMENT_STATUS', repairable: true,
-        detail: `${phrases} 조건과 맞지 않는 ${extra.map(s => STATE_LABEL[s]).join('·')} 상태가 조회 조건에 들어갔습니다.` })
-      f = { ...f, status: statusOfStates(next) }
+        detail: extra.length ? `${phrases} 조건과 맞지 않는 ${extra.map(s => STATE_LABEL[s]).join('·')} 상태가 조회 조건에 들어갔습니다.`
+          : `${phrases} 조건의 ${missing.map(s => STATE_LABEL[s]).join('·')} 상태가 조회 조건에서 빠졌습니다.` })
+      f = { ...f, status: statusOfStates(next), ...(f.status === 'overdue' && { overdue: true }) }
     }
   }
+  if (spec.overdue && !f.overdue && f.status !== 'overdue') {
+    mismatches.push({ code: 'REQUIREMENT_OVERDUE', repairable: true, detail: `‘${spec.overdue.evidence}’ 조건(기한 초과)이 조회 조건에서 빠졌습니다.` })
+    f = { ...f, overdue: true, notOverdue: false, status: statesOfStatus(f.status).includes('done') ? 'open' : f.status }
+  }
   if (spec.window) {
-    const p = f.period
-    const sameRange = p && p.start === spec.window.start && p.end === spec.window.end
-    const sameField = !spec.window.field || p?.field === spec.window.field
+    const w = spec.window, p = f.period
+    const sameRange = p && (w.start == null || p.start === w.start) && p.end === w.end
+    const sameField = !w.field || p?.field === w.field
     if (!sameRange || !sameField) {
       mismatches.push({ code: 'REQUIREMENT_PERIOD', repairable: true,
-        detail: `‘${spec.window.evidence}’는 ${spec.window.start} ~ ${spec.window.end}${spec.window.field === 'due' ? ' 마감' : ''} 기간인데 조회 조건은 ${p ? `${p.start ?? ''} ~ ${p.end ?? ''}` : '기간 없음'}이었습니다.` })
-      f = { ...f, period: { start: spec.window.start, end: spec.window.end, field: spec.window.field ?? p?.field ?? 'overlap' } }
+        detail: `‘${w.evidence}’는 ${w.start ?? ''} ~ ${w.end}${w.field === 'due' ? ' 마감' : ''} 기간인데 조회 조건은 ${p ? `${p.start ?? ''} ~ ${p.end ?? ''}${p.field === 'due' ? ' 마감' : ''}` : '기간 없음'}이었습니다.` })
+      f = { ...f, period: { ...(w.start && { start: w.start }), end: w.end, field: w.field ?? p?.field ?? 'overlap', ...(w.key && w.start && { key: w.key }) } }
     }
   }
   return { mismatches, repaired: mismatches.length ? f : null }
+}
+
+// 확인 범위: 계획이 적용한 상태·기한·기간 조건 중 원문 판독으로 대조한 것과 대조하지 못한 것.
+// 대조하지 못한 조건이 있으면 화면에 '수치 대조만 완료'로 표시한다(조건이 맞는지는 확인하지 않았다는 뜻).
+export function requirementCoverage(spec, filters) {
+  const checked = [], unchecked = []
+  if (!filters) return { checked, unchecked }
+  const states = statesOfStatus(filters.status)
+  if (states.length && states.length < WORK_STATES.length) (spec?.states && !spec.states.conflict ? checked : unchecked).push('status')
+  if (filters.overdue || filters.status === 'overdue') (spec?.overdue ? checked : unchecked).push('overdue')
+  if (filters.period) (spec?.window ? checked : unchecked).push('period')
+  return { checked, unchecked }
 }

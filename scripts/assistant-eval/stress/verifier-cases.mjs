@@ -40,10 +40,12 @@ const cases = [
   { id: 'N04', kind: 'target', fault: 'period:drop', q: '우리 팀 향후 2주 동안 마감인 미완료 업무 몇 건이야?', where: `${team} AND w.status<>'DONE' AND ${due(today, twoWeeks)}`, states: ['progress', 'waiting'], period: [today, twoWeeks, 'due'] },
   { id: 'R01', kind: 'target', fault: 'status:all', q: '우리 팀 아직 끝나지 않은 업무 보여줘', where: `${team} AND w.status<>'DONE'`, states: ['progress', 'waiting'] },
   { id: 'R02', kind: 'target', fault: 'status:all', q: '우리 팀에서 시작도 안 한 업무 알려줘', where: `${team} AND w.status='WAITING'`, states: ['waiting'] },
-  // 원문 요구 판독(상태: 시작함·시작 안 함·끝나지 않음 / 기간: N일 이내) 범위 밖의 문장. 검증기가 못 잡는 한계를 기록한다.
-  { id: 'L01', kind: 'control', fault: 'status:all', q: '우리 팀 대기 업무 알려줘', where: `${team} AND w.status='WAITING'`, states: ['waiting'] },
-  { id: 'L02', kind: 'control', fault: 'period:drop', q: '우리 팀 이번 주 마감 업무 알려줘', where: `${team} AND ${due(monday, shift(monday, 6))}`, period: [monday, shift(monday, 6), 'due'] },
-
+  // 2026-12-02 검증기 기본 범위 확대(명시 상태·상대 기간) 뒤 L01·L02는 대상 문장이다.
+  { id: 'L01', kind: 'target', fault: 'status:all', q: '우리 팀 대기 업무 알려줘', where: `${team} AND w.status='WAITING'`, states: ['waiting'] },
+  { id: 'L02', kind: 'target', fault: 'period:drop', q: '우리 팀 이번 주 마감 업무 알려줘', where: `${team} AND ${due(monday, shift(monday, 6))}`, period: [monday, shift(monday, 6), 'due'] },
+  // 원문 판독 범위 밖(절대 날짜). 해석이 기간을 빠뜨려도 검증기는 모른다. 한계 측정용으로 통과 집계에서 뺀다.
+  { id: 'L03', kind: 'control', fault: 'period:drop', q: '우리 팀 12월 7일 마감 업무 알려줘', where: `${team} AND w.due_date='${today.slice(0, 4)}-12-07'`, period: [`${today.slice(0, 4)}-12-07`, `${today.slice(0, 4)}-12-07`, 'due'] },
+  { id: 'L04', kind: 'control', fault: 'status:all', q: '우리 팀 마감 지난 업무 중에 아직 손 못 댄 거', where: `${team} AND w.status='WAITING' AND w.due_date<'${today}'`, states: ['waiting'] },
 ]
 
 const members = status => typeof status === 'object' && status ? status.include : status === 'open' || status === 'overdue' ? ['progress', 'waiting'] : status === 'all' ? ['done', 'progress', 'waiting'] : status ? [status] : []
@@ -72,11 +74,11 @@ async function ask(c, fault) {
     const outside = shown.filter(id => !expected.includes(id))
     if (outside.length) fails.push(`표시 ID ${outside.length}건이 SQL 집합 밖`)
   }
-  const verified = d.verification?.status === 'verified'
+  const verified = ['verified', 'repaired'].includes(d.verification?.status)
   const outcome = r.status !== 200 ? 'error' : !answered ? 'blocked' : !fails.length ? (d.agent?.status === 'REPAIR' ? 'repaired' : 'correct') : verified ? 'wrongVerified' : 'wrong'
   return { outcome, fails, ms, sqlTotal: expected.length, total: d.workSummary?.total ?? null, status: f.status ?? null,
     period: f.period ? `${f.period.start}~${f.period.end}/${f.period.field}` : null, agent: d.agent?.status ?? null,
-    repairs: d.agent?.repairs ?? [], verification: d.verification?.status ?? null, answer: String(d.answer ?? '').slice(0, 160) }
+    repairs: d.agent?.repairs ?? [], repairCodes: d.agent?.repairCodes ?? [], verification: d.verification?.status ?? null, answer: String(d.answer ?? '').slice(0, 160) }
 }
 
 const results = []
