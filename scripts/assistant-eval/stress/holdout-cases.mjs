@@ -98,11 +98,23 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/').replace(/
       last = { d, status: r.status, ms: Math.round(performance.now() - t), outcome: r.headers.get('x-assistant-outcome'), llm: decodeURIComponent(r.headers.get('x-assistant-llm') ?? 'none') }
     }
     const v = judge(c, last.d, last.d.plan, last.outcome)
+    // 불필요한 보정(측정 전용, 채점 불변): 보정된 문항은 같은 대화를 다시 돌려 마지막 턴만 verifier:off로 실행하고 그 결과도 정답인지 본다.
+    if (v.repairCodes.length) {
+      let s2 = { context: null, clarification: null, agent: null }, offD = null, offOutcome = null
+      for (const [index, q] of c.turns.entries()) {
+        const body = { question: q, references: [], ...(s2.context && { context: s2.context }), ...(s2.clarification && { clarification: s2.clarification }), ...(s2.agent && { agent: { state: s2.agent } }) }
+        const last2 = index === c.turns.length - 1
+        const r2 = await fetch(base + '/api/team/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie, Origin: 'http://localhost:15174', ...(last2 && { 'X-Assistant-Eval-Fault': 'verifier:off' }) }, body: JSON.stringify(body) })
+        offD = await r2.json().catch(() => ({})); offOutcome = r2.headers.get('x-assistant-outcome')
+        s2 = { context: offD.context ?? s2.context, clarification: offD.clarification ?? null, agent: offD.agent?.state ?? null }
+      }
+      v.unnecessaryRepair = judge(c, offD, offD.plan, offOutcome).verdict === 'correct'
+    }
     rows.push({ id: c.id, q: c.turns.at(-1), accept: c.accept, ...v, status: last.status, ms: last.ms, llm: last.llm, answer: String(last.d.answer ?? '').split('\n')[0].slice(0, 120) })
   }
   const count = (key, value) => rows.filter(r => r[key] === value).length
   const summary = { hash, base, total: rows.length, correct: count('verdict', 'correct'), honest: count('verdict', 'honest'), wrong: count('verdict', 'wrong'),
-    wrongVerified: rows.filter(r => r.verdict === 'wrong' && r.verified).length, p50: rows.map(r => r.ms).sort((a, b) => a - b)[rows.length >> 1] }
+    unnecessaryRepair: rows.filter(r => r.unnecessaryRepair).length, wrongVerified: rows.filter(r => r.verdict === 'wrong' && r.verified).length, p50: rows.map(r => r.ms).sort((a, b) => a - b)[rows.length >> 1] }
   writeFileSync(out, JSON.stringify({ summary, rows }, null, 1))
   for (const r of rows) console.log(r.id, r.verdict.padEnd(7), (r.tool ?? '-').padEnd(13), r.verified ? 'V' : ' ', r.q, '|', r.answer)
   console.log(JSON.stringify(summary))

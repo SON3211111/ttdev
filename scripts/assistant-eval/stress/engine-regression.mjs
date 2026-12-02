@@ -49,3 +49,8 @@ for (const name of ['requirement', 'verifier', 'negation', 'holdout']) {
 summary.labels = labelTally
 writeFileSync(`${dir}/engine-regression.json`, JSON.stringify(summary, null, 1))
 console.log('labels', JSON.stringify(labelTally))
+
+// 불필요한 보정(2026-12-02): 검증기가 조건을 바꿨는데 보정 전 해석기 계획(verifier:off)도 이미 기대와 맞았던 문항 수. 목표 0.
+summary.unnecessaryRepair = Object.fromEntries(['requirement', 'verifier', 'negation', 'holdout'].map(name => [name, summary[name]?.unnecessaryRepair ?? null]))
+writeFileSync(`${dir}/engine-regression.json`, JSON.stringify(summary, null, 1))
+console.log('unnecessaryRepair', JSON.stringify(summary.unnecessaryRepair))

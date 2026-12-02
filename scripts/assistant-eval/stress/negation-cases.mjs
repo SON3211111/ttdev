@@ -69,13 +69,18 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/').replace(/
     const r = await fetch(base + '/api/team/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie, Origin: 'http://localhost:15174' }, body: JSON.stringify({ question: c.q, references: [] }) })
     const d = await r.json().catch(() => ({}))
     const v = judge(c, d, r.headers.get('x-assistant-outcome'))
+    // 불필요한 보정(측정 전용, 채점 불변): 검증기가 보정한 문항을 보정 없이(verifier:off) 다시 실행해 그 결과도 정답이면 보정이 불필요했던 것이다.
+    if (v.repairCodes.length) {
+      const off = await fetch(base + '/api/team/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie, Origin: 'http://localhost:15174', 'X-Assistant-Eval-Fault': 'verifier:off' }, body: JSON.stringify({ question: c.q, references: [] }) })
+      v.unnecessaryRepair = judge(c, await off.json().catch(() => ({})), off.headers.get('x-assistant-outcome')).verdict === 'correct'
+    }
     const f = d.plan?.filters
     rows.push({ id: c.id, q: c.q, accept: c.accept, ...v, ms: Math.round(performance.now() - t), status: r.status,
       plan: f ? { companies: companiesOf(f), excludeCompanies: f.excludeCompanies, keyword: f.keyword, excludeKeywords: f.excludeKeywords, person: f.person, status: f.status, overdue: f.overdue, notOverdue: f.notOverdue, period: f.period?.key ?? null } : null,
       answer: String(d.answer ?? '').split('\n')[0].slice(0, 110) })
   }
   const count = v => rows.filter(r => r.verdict === v).length
-  const summary = { hash, total: rows.length, correct: count('correct'), honest: count('honest'), wrong: count('wrong'), wrongVerified: rows.filter(r => r.verdict === 'wrong' && r.verified).length }
+  const summary = { hash, total: rows.length, correct: count('correct'), honest: count('honest'), wrong: count('wrong'), unnecessaryRepair: rows.filter(r => r.unnecessaryRepair).length, wrongVerified: rows.filter(r => r.verdict === 'wrong' && r.verified).length }
   writeFileSync(out, JSON.stringify({ summary, rows }, null, 1))
   for (const r of rows) console.log(r.id, r.verdict.padEnd(7), (r.tool ?? '-').padEnd(8), r.verified ? 'V' : ' ', r.q, '|', JSON.stringify(r.plan), '|', r.answer)
   console.log(JSON.stringify(summary))

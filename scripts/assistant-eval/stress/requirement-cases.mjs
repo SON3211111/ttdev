@@ -41,13 +41,23 @@ const same = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].s
 const login = await fetch(base + '/api/team/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: process.env.STRESS_PASSWORD }) })
 if (!login.ok) { console.error('login failed', login.status); process.exit(2) }
 const cookie = login.headers.get('set-cookie').split(';')[0]
+// 결과가 기대 조건·집합과 맞는지(상태·기간·전체 건수·표시 ID). 불필요한 보정 측정에도 같은 판정을 쓴다.
+const judgeOf = (c, d, expected) => {
+  const f = d.plan?.filters ?? {}
+  const shown = (d.sources ?? []).map(s => Number(String(s.route ?? '').match(/work\/(\d+)/u)?.[1])).filter(Number.isFinite)
+  return d.workSummary?.total === expected.length && (!c.states || same(members(f.status), c.states))
+    && (!c.period || (f.period?.start === c.period[0] && f.period?.end === c.period[1] && f.period?.field === c.period[2])) && shown.every(id => expected.includes(id))
+}
+const ask = (q, fault) => fetch(base + '/api/team/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie, Origin: 'http://localhost:15174', ...(fault && { 'X-Assistant-Eval-Fault': fault }) }, body: JSON.stringify({ question: q, references: [] }) })
 const results = []
 for (const c of cases) {
   const expected = ids(c.where)
   const began = performance.now()
-  const r = await fetch(base + '/api/team/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie, Origin: 'http://localhost:15174' }, body: JSON.stringify({ question: c.q, references: [] }) })
+  const r = await ask(c.q)
   const ms = Math.round(performance.now() - began)
   const d = await r.json().catch(() => ({}))
+  // 불필요한 보정: 검증기가 조건을 고쳤는데, 고치기 전 해석기 계획(verifier:off)이 이미 기대와 맞았다.
+  const unnecessaryRepair = !noTeam && d.agent?.status === 'REPAIR' ? judgeOf(c, await (await ask(c.q, 'verifier:off')).json().catch(() => ({})), expected) : false
   const f = d.plan?.filters ?? {}
   const shown = (d.sources ?? []).map(s => Number(String(s.route ?? '').match(/work\/(\d+)/u)?.[1])).filter(Number.isFinite)
   const fails = []
@@ -64,12 +74,12 @@ for (const c of cases) {
   if (falseVerified) fails.push('틀린 조건에 검산 완료 표시')
   results.push({ id: c.id, kind: c.kind, q: c.q, pass: !fails.length, fails, ms, sqlTotal: expected.length, total: d.workSummary?.total ?? null,
     appliedStatus: f.status ?? null, appliedPeriod: f.period ?? null, shownIds: shown.length, agent: d.agent?.status ?? null, repairs: d.agent?.repairs ?? [], repairCodes: d.agent?.repairCodes ?? [],
-    verification: d.verification?.status ?? null, falseVerified, answer: String(d.answer ?? '').slice(0, 200) })
+    verification: d.verification?.status ?? null, falseVerified, unnecessaryRepair, answer: String(d.answer ?? '').slice(0, 200) })
 }
 const by = kind => { const list = results.filter(x => x.kind === kind); return `${list.filter(x => x.pass).length}/${list.length}` }
 const lat = results.map(x => x.ms).sort((a, b) => a - b)
 const summary = { base, today, account: accountLabel, fixed: by('fixed'), new: by('new'), regression: by('regression'),
-  passed: `${results.filter(x => x.pass).length}/${results.length}`, falseVerified: results.filter(x => x.falseVerified).length,
+  passed: `${results.filter(x => x.pass).length}/${results.length}`, falseVerified: results.filter(x => x.falseVerified).length, unnecessaryRepair: results.filter(x => x.unnecessaryRepair).length,
   latencyMs: { p50: lat[lat.length >> 1], max: lat.at(-1) } }
 mkdirSync(dirname(outFile), { recursive: true })
 writeFileSync(outFile, JSON.stringify({ summary, results }, null, 1))

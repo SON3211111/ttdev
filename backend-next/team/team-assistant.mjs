@@ -1556,7 +1556,9 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
     }
     return done(ran.result, ran.result.kind === 'clarification' ? 'clarify' : 'execute', { agentInfo: { status: 'REPAIR', repairs, tools: ran.tools } })
   }
-  const check = candidate => agent ? checkCandidate(agent.request, candidate) : { status: 'EXECUTE', issues: [] }
+  // 평가 전용(개발 서버): verifier:off면 검증기 보정 없이 해석기 계획 그대로 실행한다(불필요한 보정 측정).
+  const verifierOff = evalFaults(request).includes('verifier:off')
+  const check = candidate => agent && !verifierOff ? checkCandidate(agent.request, candidate) : { status: 'EXECUTE', issues: [] }
   // 의미 기반 재판단(LLM 보조, 역할 judge): 결정론 검증은 통과했지만 복구 신호(낮은 NLU 확신 또는 계획이 설명하지 못한 말)가 있을 때만 1회 호출한다.
   // LLM 결과만으로 바꾸지 않는다. NLU 후보·질문 요건·계획의 빈틈 중 하나가 함께 가리킬 때만 자동 재해석하고, 근거가 엇갈리면 한 가지를 묻는다.
   const semantic = async (current, { planGap = false, weakGap = false } = {}) => {

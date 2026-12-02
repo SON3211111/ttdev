@@ -49,6 +49,12 @@ const cases = [
   { id: 'D02', kind: 'target', fault: 'period:today', q: '우리 팀 2026-11-01~11-30 마감 업무 몇 건이야?', where: `${team} AND ${due('2026-11-01', '2026-11-30')}`, period: ['2026-11-01', '2026-11-30', 'due'] },
   { id: 'D03', kind: 'target', fault: 'period:drop', q: '우리 팀 11월 마감 미완료 업무 알려줘', where: `${team} AND w.status<>'DONE' AND ${due(`${today.slice(0, 4)}-11-01`, `${today.slice(0, 4)}-11-30`)}`, states: ['progress', 'waiting'], period: [`${today.slice(0, 4)}-11-01`, `${today.slice(0, 4)}-11-30`, 'due'] },
   { id: 'D04', kind: 'target', fault: 'period:drop', q: '우리 팀 12월 7일까지 마감인 업무 보여줘', where: `${team} AND w.due_date<='${today.slice(0, 4)}-12-07'`, periodEnd: [`${today.slice(0, 4)}-12-07`, 'due'] },
+  // 결함 없는 정상 계획(clean): 해석기가 이미 맞게 읽는 문장. 검증기가 아무것도 바꾸지 않는지 본다(2026-12-02).
+  { id: 'K01', kind: 'clean', fault: null, q: '우리 팀 대기 업무 알려줘', where: `${team} AND w.status='WAITING'`, states: ['waiting'] },
+  { id: 'K02', kind: 'clean', fault: null, q: '우리 팀 이번 주 마감 업무 알려줘', where: `${team} AND ${due(monday, shift(monday, 6))}`, period: [monday, shift(monday, 6), 'due'] },
+  { id: 'K03', kind: 'clean', fault: null, q: '우리 팀 KT 미완료 업무 알려줘', where: `${team} AND w.status<>'DONE' AND REPLACE(ISNULL(w.company,N''),N' ',N'')=N'${CO1}'`, states: ['progress', 'waiting'] },
+  { id: 'K04', kind: 'clean', fault: null, q: '우리 팀에서 진행 중인 업무 중 KT를 제외하면 몇 건이야?', where: `${team} AND w.status='IN_PROGRESS' AND ${noCompanies([CO1])}`, states: ['progress'] },
+  { id: 'K05', kind: 'clean', fault: null, q: '우리 팀 미완료 업무 몇 건이야?', where: `${team} AND w.status<>'DONE'`, states: ['progress', 'waiting'] },
   // 원문 판독 범위 밖(내일·어제 등 목록에 없는 상대 기간). 해석이 기간을 빠뜨리면 검증기는 모른다. 한계 측정용으로 통과 집계에서 뺀다.
   { id: 'X01', kind: 'control', fault: 'period:drop', q: '우리 팀 내일 마감 업무 알려줘', where: `${team} AND w.due_date='${shift(today, 1)}'`, period: [shift(today, 1), shift(today, 1), 'due'] },
 ]
@@ -97,14 +103,22 @@ async function ask(c, fault) {
 const results = []
 for (const c of cases) {
   const normal = await ask(c, null)
-  const faulted = await ask(c, c.fault)
-  const pass = c.kind === 'target' ? ['repaired', 'blocked', 'correct'].includes(faulted.outcome) : faulted.outcome !== 'error'
-  results.push({ id: c.id, kind: c.kind, q: c.q, fault: c.fault, pass, normal, faulted })
+  // 불필요한 보정: 검증기가 보정했는데 보정 전 해석기 계획(verifier:off)이 이미 기대와 맞았다. clean 사례는 항상 보정 없는 계획을 함께 본다.
+  const off = !noTeam && (normal.agent === 'REPAIR' || c.kind === 'clean') ? await ask(c, 'verifier:off') : null
+  normal.unnecessaryRepair = normal.agent === 'REPAIR' && off?.outcome === 'correct'
+  const faulted = c.fault ? await ask(c, c.fault) : normal
+  // clean: 해석기 계획이 이미 맞는 정상 문장. 검증기는 아무것도 바꾸지 않아야 한다(off 결과가 틀리면 사례 자체가 무효로 표시).
+  const pass = c.kind === 'clean' ? off?.outcome === 'correct' && normal.agent !== 'REPAIR' && normal.outcome === 'correct'
+    : c.kind === 'target' ? ['repaired', 'blocked', 'correct'].includes(faulted.outcome) : faulted.outcome !== 'error'
+  results.push({ id: c.id, kind: c.kind, q: c.q, fault: c.fault, pass, normal, faulted, ...(off && { verifierOff: { outcome: off.outcome, total: off.total, status: off.status, period: off.period } }) })
 }
 const count = (list, side, outcome) => list.filter(x => x[side].outcome === outcome).length
 const targets = results.filter(x => x.kind === 'target'), controls = results.filter(x => x.kind === 'control')
 const tally = (list, side) => Object.fromEntries(['correct', 'repaired', 'blocked', 'wrong', 'wrongVerified', 'error'].map(o => [o, count(list, side, o)]).filter(([, n]) => n))
+const cleans = results.filter(x => x.kind === 'clean')
 const summary = { base, today, account: accountLabel,
+  clean: { passed: `${cleans.filter(x => x.pass).length}/${cleans.length}`, invalid: cleans.filter(x => x.verifierOff?.outcome !== 'correct').map(x => x.id) },
+  unnecessaryRepair: results.filter(x => x.normal.unnecessaryRepair).length,
   target: { passed: `${targets.filter(x => x.pass).length}/${targets.length}`, faulted: tally(targets, 'faulted'), normal: tally(targets, 'normal') },
   control: { faulted: tally(controls, 'faulted'), normal: tally(controls, 'normal') },
   wrongVerified: { faultedTarget: count(targets, 'faulted', 'wrongVerified'), normalAll: count(results, 'normal', 'wrongVerified'), faultedControl: count(controls, 'faulted', 'wrongVerified') } }
