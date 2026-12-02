@@ -3,9 +3,9 @@
 // DB 접근 없음(순수 함수). LLM 보조는 assistant-llm-roles.mjs에서 서버 검증 후 반영한다.
 import { companyWorkScope, defaultScope, extractConditions, periodLabel, workPeriod } from './assistant-work-query.mjs'
 import { statusSlot, unfinishedWorkState } from './assistant-slots.mjs'
-import { withoutExclusions } from './assistant-agent.mjs'
-import { requiredStates } from './assistant-requirements.mjs'
-import { conditionNameTokens } from './assistant-polarity.mjs'
+// 해석 쪽 모듈이다. 검증 쪽(assistant-agent·polarity·requirements·exclusions)의 언어 해석 함수를 import하지 않는다.
+// 공유하는 것은 업무 정의(assistant-work-definitions.mjs)뿐이다. 경계는 그 모듈 머리말과 docs/HANDOFF.md P0-SPEC-SPLIT-01.
+import { STATUS_SETS } from './assistant-work-definitions.mjs'
 
 export const nluEngine = () => ['legacy', 'shadow', 'trained'].includes(process.env.NLU_ENGINE) ? process.env.NLU_ENGINE : 'legacy'
 
@@ -17,8 +17,7 @@ export const thresholds = {
   confirm: Number(process.env.NLU_T_CONFIRM ?? 0.75),
 }
 
-const statusSets = { open: ['progress', 'waiting'], done: ['done'], progress: ['progress'], waiting: ['waiting'], all: ['done', 'progress', 'waiting'],
-  'done+progress': ['done', 'progress'], 'done+waiting': ['done', 'waiting'] }
+const statusSets = STATUS_SETS
 const statusText = { all: '전체(완료 포함)', open: '미완료', done: '완료', progress: '진행 중', waiting: '대기', 'done+progress': '완료·진행 중', 'done+waiting': '완료·대기', overdue: '기한 초과' }
 const scopeText = { self: '내 업무', my_team: '우리 팀', company: '회사 전체' }
 const domainText = { work: '업무', meeting: '회의', report: '보고서', org: '조직·인원', approval: '결재', document: '기록 검색', briefing: '브리핑', chat: '대화' }
@@ -122,10 +121,11 @@ export function resolveWorkScope(predicted, question, override) {
   // 모델이 '내 업무'로 읽은 요청은 '회사에서 배정해 준'처럼 회사가 출처로 나와도 회사 전체 범위가 아니다.
   if (predicted === 'self') return predicted
   // '모든 팀원', '전체 팀원'은 팀 구성원(소속 팀 범위)이지 회사 전체가 아니다.
-  // 제외 절 안의 말("회사 공개 업무는 제외하고")은 조회 범위 요청이 아니다.
-  if (/회사|전사|전\s*직원|(?:모든|전체)\s*(?:팀|부서)(?!\s*원)/u.test(withoutExclusions(question))) return 'company'
+  // 바로 뒤에 제외 표현이 붙은 범위 말("회사 공개 업무는 제외하고")은 조회 범위 요청이 아니다.
+  if (companyScopeWord.test(String(question ?? ''))) return 'company'
   return predicted === 'company' ? 'none' : predicted
 }
+const companyScopeWord = /(?:회사|전사|전\s*직원|(?:모든|전체)\s*(?:팀|부서)(?!\s*원))(?![^,.?!]{0,16}?(?:제외|빼|말고|아닌|아니고|외에|이외))/u
 
 // 업무 프레임 → 기존 실행기 filters(defaultScope 모양)
 export function workFiltersFromFrame(frame, conditions, viewerName) {
@@ -158,13 +158,12 @@ const removableFields = [
   ['overdue', /(?:마감일?|기한|지연|초과)/u], ['period', /(?:날짜|기간|일자)/u], ['keyword', /(?:업체|고객사|거래처|검색어|키워드)/u],
   ['team', /(?:팀|부서)/u], ['status', /상태/u], ['name', /담당자?/u],
 ]
+// 제거 대상은 '조건' 바로 앞에 붙은 조건 이름(접속어로 이은 이름 포함)이다. "그 담당자의 업체 조건"의 담당자는 '조건'에 붙지 않아 지우지 않는다.
+const removalName = removableFields.map(([, re]) => re.source).join('|')
+const removalTarget = new RegExp(String.raw`((?:${removalName})(?:\s*(?:와|과|랑|이랑|하고|및|,)\s*(?:${removalName}))*)\s*(?:조건|기준|필터|제한)\s*(?:은|는|을|를|이|가|도|만)?\s*(?:빼|없애|없이|제외|풀어|풀고|지워|해제|상관\s*없|무시)`, 'u')
 export function removalOps(question) {
-  const text = question.replace(/\s+/gu, ' ')
-  const m = text.match(/^(.*?)(?:조건|기준|필터|제한)\s*(?:은|는|을|를|이|가)?\s*(?:빼|없애|없이|제외|풀어|풀고|지워|해제|상관\s*없|무시)/u)
-  if (!m) return []
-  // 제거 대상은 '조건' 바로 앞의 조건 이름들이다(수식어 "그 담당자의"의 담당자는 지우지 않는다).
-  const fieldsOf = token => removableFields.filter(([, re]) => re.test(token)).map(([field]) => field)
-  return [...new Set(conditionNameTokens(m[1], token => fieldsOf(token).length > 0).flatMap(fieldsOf))]
+  const target = question.replace(/\s+/gu, ' ').match(removalTarget)?.[1]
+  return target ? removableFields.filter(([, re]) => re.test(target)).map(([field]) => field) : []
 }
 
 // 직전 결과 전체 참조("방금 찾은 업무 원문 전부", "아까 조회한 거 다 보여줘", "그 업무들 전부"): 새 조건 없이 직전 조회 집합을 가리킨다.
@@ -329,9 +328,6 @@ export function stateLock(text) {
   if (include.size) set = [...include]
   else if (negated.size) set = ['done', 'progress', 'waiting'].filter(s => !negated.has(s))
   else if (open) set = statusSets.open
-  // 함께 성립해야 하는 상태 뜻("이미 시작했지만 끝나지 않은")은 교집합으로 좁힌다.
-  const required = requiredStates(text)
-  if (required && !required.conflict) set = set ? set.filter(s => required.allowed.includes(s)) : required.allowed
   if (!set || !set.length || set.length === 3) return null
   return statusKeyOf(set) ?? null
 }

@@ -1,9 +1,10 @@
 // 공통 부정 처리·극성 검사.
-// 부정(제외) 절은 조건 종류와 무관하게 assistant-agent.mjs의 exclusionClauses 하나로 찾는다(빼고·말고·제외·필요 없어·아닌·외에·이외).
+// 부정(제외) 절은 조건 종류와 무관하게 assistant-exclusions.mjs의 exclusionClauses 하나로 찾는다(빼고·말고·제외·필요 없어·아닌·외에·이외).
 // 실행 계획의 긍정 조건(업체·검색어·담당자·팀·상태·기간·기한 초과)이 부정 절 안의 말과 같으면 극성이 뒤집힌 것이다.
 // 고칠 수 있는 종류(업체·검색어·상태·기한)는 계획을 고치고, 지원하지 않는 부정(담당자·팀·기간 제외)은 확정 답을 막는다.
 // 부정 절이 계획 어디에도 반영되지 않았으면(조용히 무시) 미반영으로 밝힌다.
-import { exclusionClauses, stripJosa, withoutExclusions } from './assistant-agent.mjs'
+import { exclusionClauses, stripJosa, withoutExclusions } from './assistant-exclusions.mjs'
+import { STATUS_SETS, statesOfStatus, statusOfStates } from './assistant-work-definitions.mjs'
 
 const key = value => String(value ?? '').normalize('NFKC').replace(/\s/gu, '').toLowerCase()
 const bare = name => String(name ?? '').replace(/\s+\([^)]*\)$/u, '')
@@ -19,10 +20,9 @@ const periodWords = {
   thisMonth: /이번\s*달|이달|금월/u, nextMonth: /다음\s*달/u, lastMonth: /지난\s*달|저번\s*달/u,
 }
 const anyPeriod = new RegExp(Object.values(periodWords).map(r => r.source).join('|'), 'u')
-const statusSets = { open: ['progress', 'waiting'], done: ['done'], progress: ['progress'], waiting: ['waiting'], all: ['done', 'progress', 'waiting'],
-  'done+progress': ['done', 'progress'], 'done+waiting': ['done', 'waiting'] }
-const statesOf = status => typeof status === 'string' ? statusSets[status] ?? [] : status?.include ?? []
-const statusKey = states => Object.entries(statusSets).find(([, v]) => v.length === states.length && v.every(s => states.includes(s)))?.[0] ?? { include: states }
+// 상태 관계는 공유 업무 정의(assistant-work-definitions.mjs)를 쓴다.
+const statesOf = status => status == null || status === 'overdue' ? [] : statesOfStatus(status)
+const statusKey = statusOfStates
 const negatedStates = phrase => openWords.test(phrase) ? ['progress', 'waiting'] : Object.entries(stateWords).filter(([, r]) => r.test(phrase)).map(([s]) => s)
 
 export const negatedPhrases = question => exclusionClauses(question).map(c => c.phrase).filter(Boolean)
@@ -42,7 +42,7 @@ function positiveStates(rest) {
 const removalFields = [['company', /업체|고객사|거래처|검색어|키워드/u], ['period', /날짜|기간|일자/u], ['deadline', /마감일?|기한|지연|초과/u],
   ['person', /담당자?/u], ['status', /상태/u], ['team', /팀|부서/u]]
 // '조건' 바로 앞의 조건 이름들(제거 대상 구의 경계). 접속어(와·과·랑·및·,)로 이은 이름까지만 거꾸로 모으고,
-// 소유격 수식어("그 담당자의 업체 조건")나 다른 말에서 멈춘다. assistant-frame.mjs의 removalOps도 이 경계를 쓴다.
+// 소유격 수식어("그 담당자의 업체 조건")나 다른 말에서 멈춘다. 검증 쪽 전용: 해석 쪽 removalOps는 자기 방식으로 제거 대상을 정하고, 이 함수로 그 결과를 대조한다.
 export function conditionNameTokens(text, isName) {
   const tokens = String(text ?? '').trim().split(/\s+/u).filter(Boolean)
   const picked = []
@@ -140,7 +140,7 @@ export function repairPolarity(filters, conflicts) {
     } else if (c.type === 'status') {
       const current = statesOf(f.status)
       const kept = current.filter(s => !c.value.includes(s))
-      const next = kept.length ? kept : statusSets.all.filter(s => !c.value.includes(s))
+      const next = kept.length ? kept : STATUS_SETS.all.filter(s => !c.value.includes(s))
       f = { ...f, status: statusKey(next) }
     }
   }

@@ -1,11 +1,12 @@
 // 원문 필수 조건(요청 명세의 일부). 해석 경로(NLU·상태 잠금·문맥 병합)와 독립적으로 사용자 원문에서 직접 읽는다.
 // 목적: 첫 해석에서 사라진 제약을 실행 직전에 발견한다. 조회·검산이 같은 잘못된 조건을 따라가도 여기서는 원문이 기준이다.
 // 순수 함수(DB 접근 없음). 근거 구절(evidence)을 남겨 어느 말 때문에 요구가 생겼는지 설명한다.
-import { workStatusMembers } from './assistant-query-plan.mjs'
-import { withoutExclusions } from './assistant-agent.mjs'
+// 검증 쪽 전용: 해석 쪽(assistant-frame.mjs의 stateLock·assistant-work-query.mjs의 extractConditions)은 이 모듈을 import하지 않는다.
+// 해석과 같은 함수를 쓰면 같이 틀려 대조가 불일치를 찾지 못한다. 공유하는 것은 업무 정의(assistant-work-definitions.mjs)뿐이다.
+import { withoutExclusions } from './assistant-exclusions.mjs'
+import { STATE_LABEL, WORK_STATES, relativeWindow, statesOfStatus, statusOfStates } from './assistant-work-definitions.mjs'
 
-const ALL = ['done', 'progress', 'waiting']
-const shift = (day, days) => { const d = new Date(day + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10) }
+const ALL = WORK_STATES
 
 // ── 상태 요구: 서로 독립인 뜻(이미 시작함 / 시작하지 않음 / 끝나지 않음)을 각각 남긴 뒤 교집합으로 허용 상태를 정한다. ──
 // "이미 시작했지만 끝나지 않은" = 시작함(대기 제외) ∩ 끝나지 않음(완료 제외) = 진행 중.
@@ -36,7 +37,7 @@ export function requiredStates(text) {
 }
 
 // ── 기간 요구: 기준일에서 N일 이내(“오늘부터 7일 이내”, “앞으로 일주일 안에”, “향후 2주”)를 절대 날짜로 바꾼다. ──
-// 끝 포함 정책(미확정, AI_DOCS/10 §10): 기준일 포함 ~ 기준일 + N일 포함. 답변에는 절대 날짜를 함께 표시한다.
+// 끝 포함 정책(2026-12-02 확정): 기준일 ~ 기준일 + N일, 양 끝 포함(relativeWindow). 답변에는 절대 날짜를 함께 표시한다.
 const koreanNumber = { 하루: 1, 이틀: 2, 사흘: 3, 나흘: 4, 일주일: 7, 한: 1, 두: 2, 세: 3, 네: 4, 다섯: 5, 여섯: 6, 일곱: 7 }
 const windowPattern = /(?:(?<anchor>오늘|지금|금일)\s*(?:부터|으로부터|기준(?:으로)?)\s*|(?<ahead>앞으로|향후|이후)\s*)?(?<amount>\d{1,3}|한|두|세|네|다섯|여섯|일곱)?\s*(?<unit>일주일|하루|이틀|사흘|나흘|일|주일?|주간)\s*(?<bound>이내|안에|안으로|내에|내로|동안|까지|안)?(?=\s|[?!.,]|$|에|의|로|인|마감|사이)/u
 const dueCue = /마감|기한|끝내야|끝나야|납기|due/iu
@@ -60,7 +61,7 @@ export function requiredWindow(text, today) {
   // "N일까지"는 날짜일 수 있으므로 기준점이 있을 때만 기간으로 본다.
   if (bound === '까지' && !anchor && !ahead) return null
   if (!days || days > 366) return null
-  return { start: today, end: shift(today, days), field: dueCue.test(source) ? 'due' : null, evidence: m[0].trim() }
+  return { ...relativeWindow(today, days), field: dueCue.test(source) ? 'due' : null, evidence: m[0].trim() }
 }
 
 // 원문에서 읽은 필수 조건 묶음. 상태·기간만 다룬다(팀·업체·제외는 기존 실행 전 검사가 맡는다).
@@ -74,15 +75,15 @@ export function compareRequirements(spec, filters) {
   const mismatches = []
   let f = { ...filters }
   if (spec.states && !spec.states.conflict) {
-    const applied = f.status === 'overdue' ? ['progress', 'waiting'] : workStatusMembers(f.status ?? 'all')
+    const applied = statesOfStatus(f.status)
     const extra = applied.filter(s => !spec.states.allowed.includes(s))
     if (extra.length) {
       const kept = applied.filter(s => spec.states.allowed.includes(s))
       const next = kept.length ? kept : spec.states.allowed
       const phrases = spec.states.evidence.map(e => `‘${e.phrase}’`).join(', ')
       mismatches.push({ code: 'REQUIREMENT_STATUS', repairable: true,
-        detail: `${phrases} 조건과 맞지 않는 ${extra.map(s => ({ done: '완료', progress: '진행 중', waiting: '대기' })[s]).join('·')} 상태가 조회 조건에 들어갔습니다.` })
-      f = { ...f, status: next.length === 1 ? next[0] : next.length === 2 && next.includes('progress') && next.includes('waiting') ? 'open' : { include: next } }
+        detail: `${phrases} 조건과 맞지 않는 ${extra.map(s => STATE_LABEL[s]).join('·')} 상태가 조회 조건에 들어갔습니다.` })
+      f = { ...f, status: statusOfStates(next) }
     }
   }
   if (spec.window) {

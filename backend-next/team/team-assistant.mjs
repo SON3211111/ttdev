@@ -15,6 +15,7 @@ import { resolveTeam, resolveWorkSubject } from './assistant-entities.mjs'
 import { conflictingDecisions, validCount, validEvidenceRow, verifiedCitations } from './assistant-evidence.mjs'
 import { approvalTodo, classifyIntent, deadlineVerb, dueWords, expressionSlots, historyAsk, impliedOverdue, splitCompound, statusSlot, stripExpressions, workStatusSet } from './assistant-slots.mjs'
 import { createMeetingTools } from './assistant-meeting-tools.mjs'
+import { applyEvalFaults, evalFaults } from './assistant-eval-faults.mjs'
 import { answerMeetingCount, answerMeetingList } from './assistant-meeting-count.mjs'
 import { filtersFromWorkPlan, independentWorkQuestion, isWorkCorrection, normalizeWorkText, pendingNotes, planWorkQuestion, workPlanFromFilters } from './assistant-work-plan.mjs'
 import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
@@ -1820,6 +1821,12 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   }
   // 실행 전 교차 검증: 질문의 요건(제외 대상·집계 축·결재 상태)과 계획이 맞는지 본다. 고칠 수 있으면 고친 계획을 다시 검증해 실행한다.
   let agentInfo = null
+  // 평가 전용(개발 서버): 해석 결과를 일부러 넓히거나 빠뜨려 검증기 단독 성능을 잰다(assistant-eval-faults.mjs).
+  const faults = evalFaults(request)
+  if (faults.length) {
+    plan = validateQueryPlan({ ...plan, filters: applyEvalFaults(plan.filters, faults, today) })
+    filters = { ...filtersFromWorkPlan(plan, { dateField: filters.dateField }) }
+  }
   const verdict = check({ tool: 'work', plan, viewerName: user.name })
   if (verdict.repair?.plan) {
     try {

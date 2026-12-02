@@ -1,7 +1,7 @@
 import { calendarMonth, choice, seoulToday, shiftDay, text, validate } from '../lib/validation.mjs'
 import { dueWords, expressionSlots, meaninglessWord, negatedStatus, relativeDate, statusSlot, stripExpressions, stripWorkStatePhrases, stripWorkStatusSets, deadlineNotPassed, explicitOpenState } from './assistant-slots.mjs'
 import { QueryPlanError, validateWorkStatus, workStatusMembers } from './assistant-query-plan.mjs'
-import { requiredWindow } from './assistant-requirements.mjs'
+// 해석 쪽 모듈: 검증 쪽(assistant-requirements.mjs 등)의 원문 해석 함수를 쓰지 않는다(경계는 assistant-work-definitions.mjs 머리말).
 
 const periods = {
   // 같은 기간을 가리키는 업무 문서체 표현(금일·익일·금주·차주·전월 등)도 함께 인식한다.
@@ -181,9 +181,7 @@ export function extractConditions(question, { viewerName = null, today = seoulTo
   const team = teamText ? (ownTeam.test(teamText) ? '우리팀' : teamText) : null
   const person = (take(rest.match(titledPerson)) ?? take(rest.match(assigningPerson)))?.groups.name ?? null
   const self = viewerName && take(rest.match(selfWord)) ? viewerName : null
-  // "오늘부터 7일 이내", "앞으로 일주일 안에": 기준일부터 N일 뒤까지의 범위(오늘 하루로 줄이지 않는다).
-  const window = requiredWindow(rest, today)
-  const dated = window ? [`${window.start}~${window.end}`, window.evidence] : explicitDate(rest, today)
+  const dated = explicitDate(rest, today)
   const periodKey = dated ? null : Object.entries(periods).find(([, [, match]]) => match.test(rest))?.[0]
   const periodText = dated?.[1] ?? (periodKey ? rest.match(periods[periodKey][1])[0] : null)
   // 지난 시점까지("어제까지였는데", "지난주까지")는 그 끝을 상한으로 하는 기한 구간(~끝)이다.
