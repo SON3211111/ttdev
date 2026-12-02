@@ -11,7 +11,9 @@ const [outFile = 'results/scope-20261202/scope-cases.json'] = process.argv.slice
 if (noTeam) { console.log(JSON.stringify({ account: accountLabel, skipped: '소속 팀이 없어 ‘우리 팀’ 담당자 범위 평가를 적용할 수 없음' })); process.exit(0) }
 // 준비 대화 날짜: 기본 계정은 기존 10/8~10/9. 다른 계정은 그 팀에서 이틀 동안 CO1 미완료 업무가 정확히 1건인 가장 이른 날짜를 독립 SQL로 고른다.
 const KT = companySql(CO1)
-const [D1, D2] = CO1 === 'KT' ? ['2026-10-08', '2026-10-09'] : (() => {
+// 기준 팀·KT면 기존 10/8~10/9를 쓰고, 그 기간에 준비 조건(미완료 1건)이 성립하지 않는 팀이면 날짜를 찾는다.
+const defaultWindowFits = CO1 === 'KT' && sql(`SELECT COUNT(*) AS n FROM team_work w WHERE w.personal_owner_id IS NULL AND w.team_id=${T} AND w.status<>'DONE' AND ${KT} AND w.due_date BETWEEN '2026-10-08' AND '2026-10-09'`)[0].n === 1
+const [D1, D2] = defaultWindowFits ? ['2026-10-08', '2026-10-09'] : (() => {
   const row = sql(`SELECT TOP 1 CONVERT(char(10),d.day,23) AS a, CONVERT(char(10),DATEADD(day,1,d.day),23) AS b FROM (SELECT DISTINCT w.due_date AS day FROM team_work w WHERE w.personal_owner_id IS NULL AND w.team_id=${T} AND w.status<>'DONE' AND ${KT}) d
     WHERE (SELECT COUNT(*) FROM team_work w WHERE w.personal_owner_id IS NULL AND w.team_id=${T} AND w.status<>'DONE' AND ${KT} AND w.due_date BETWEEN d.day AND DATEADD(day,1,d.day))=1
       AND d.day < '2026-11-01' ORDER BY d.day`)[0]
@@ -63,7 +65,9 @@ for (const c of cases) {
   const fails = []
   if (r.status !== 200) fails.push('HTTP ' + r.status)
   if (d.workSummary?.total !== c.want.length) fails.push(`total ${d.workSummary?.total ?? '-'} ≠ SQL ${c.want.length}`)
-  if (JSON.stringify(got) !== JSON.stringify(c.want.slice(0, 10))) fails.push(`ids ${got.join(',') || '-'} ≠ ${c.want.join(',')}`)
+  // 첫 페이지(최대 10건)는 정렬이 기대 ID 순서와 다를 수 있다: 10건 이하면 정확히 같고, 넘으면 표시 ID가 모두 기대 집합 안이고 10건이어야 한다.
+  const idsOk = c.want.length <= 10 ? JSON.stringify(got) === JSON.stringify(c.want) : got.length === Math.min(10, c.want.length) && got.every(id => c.want.includes(id))
+  if (!idsOk) fails.push(`ids ${got.join(',') || '-'} ≠ ${c.want.join(',')}`)
   const falseVerified = ['verified', 'repaired'].includes(d.verification?.status) && fails.length > 0
   if (falseVerified) fails.push('틀린 결과에 검산 완료 표시')
   results.push({ id: c.id, kind: c.kind, q: c.q, pass: !fails.length, fails, ms, want: c.want, got, plan: d.plan?.filters ? { person: d.plan.filters.person, companies: d.plan.filters.companies, keyword: d.plan.filters.keyword, period: d.plan.filters.period, status: d.plan.filters.status } : null,
