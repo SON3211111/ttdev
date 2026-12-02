@@ -53,19 +53,18 @@ const cookie = login.headers.get('set-cookie').split(';')[0]
 const idOf = route => Number(String(route ?? '').match(/work\/(\d+)/u)?.[1])
 const results = []
 for (const s of sessions) {
-  let state = { context: null, references: [], clarification: null, lastResult: null }
+  // 세션마다 새 대화 ID(서버가 이 대화의 턴별 결과 집합을 보관한다).
+  let state = { context: null, references: [], clarification: null, conversation: crypto.randomUUID() }
   const turns = []
   for (const t of s.turns) {
-    const body = { question: t.q, references: state.references, ...(state.lastResult && { lastResult: state.lastResult }), ...(state.context && { context: state.context }), ...(state.clarification && { clarification: state.clarification }) }
+    const body = { question: t.q, references: state.references, conversation: state.conversation, ...(state.context && { context: state.context }), ...(state.clarification && { clarification: state.clarification }) }
     const began = performance.now()
     const r = await fetch(base + '/api/team/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie, Origin: 'http://localhost:15174' }, body: JSON.stringify(body) })
     const ms = Math.round(performance.now() - began)
     const d = await r.json().catch(() => ({}))
     const routes = d.workSummary?.referenceRoutes ?? (d.sources ?? []).slice(0, 5).map(x => x.route)
     // 화면(WorkAssistant.tsx)과 같은 규칙: 업무 조회 결과는 0건이어도 참조를 갱신한다.
-    // 직전 결과 건수(lastResult)는 직전 답이 실제 업무 조회 결과일 때만 남긴다(화면과 같은 규칙).
-    state = { context: d.context ?? state.context, references: routes.length || d.workSummary ? routes : state.references, clarification: d.clarification ?? null,
-      lastResult: d.workSummary ? { total: d.workSummary.total } : (d.sources ?? []).length && d.kind !== 'clarification' && !d.clarification ? state.lastResult : null }
+    state = { context: d.context ?? state.context, references: routes.length || d.workSummary ? routes : state.references, clarification: d.clarification ?? null, conversation: state.conversation }
     const e = t.expect, fails = []
     const shown = (d.sources ?? []).map(x => idOf(x.route)).filter(Number.isFinite)
     if (r.status !== 200) fails.push('HTTP ' + r.status)

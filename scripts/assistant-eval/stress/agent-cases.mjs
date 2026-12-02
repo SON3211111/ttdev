@@ -61,18 +61,18 @@ const latencies = []
 const warm = []
 for (let rep = 0; rep < repeat; rep++) {
   for (const session of sessions) {
-    let state = { context: null, clarification: null, agent: null, references: [], lastResult: null }
+    let state = { context: null, clarification: null, agent: null, references: [], conversation: crypto.randomUUID() }
     const turns = []
     for (const turn of session.turns) {
-      const body = { question: turn.q, references: state.references, ...(state.lastResult && { lastResult: state.lastResult }), ...(state.context && { context: state.context }), ...(state.clarification && { clarification: state.clarification }),
+      const body = { question: turn.q, references: state.references, conversation: state.conversation, ...(state.context && { context: state.context }), ...(state.clarification && { clarification: state.clarification }),
         ...(state.agent && { agent: { state: state.agent, ...(turn.choose && { choose: turn.choose }) } }) }
       const began = performance.now()
       const r = await fetch(base + '/api/team/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie, Origin: 'http://localhost:15174' }, body: JSON.stringify(body) })
       const ms = Math.round(performance.now() - began)
       latencies.push(ms); if (rep > 0) warm.push({ ms, llm: decodeURIComponent(r.headers.get('x-assistant-llm') ?? 'none') })
       const d = await r.json().catch(() => ({}))
-      // 화면과 같은 규칙: 직전 답이 실제 업무 조회 결과일 때만 그 건수를 남긴다(직전 결과·부분집합 후속에 쓰인다).
-      state = { context: d.context ?? state.context, clarification: d.clarification ?? null, agent: d.agent?.state ?? null, lastResult: d.workSummary ? { total: d.workSummary.total } : (d.sources ?? []).length && d.kind !== 'clarification' && !d.clarification ? state.lastResult : null, references: d.workSummary?.referenceRoutes ?? (d.sources ?? []).slice(0, 5).map(s => s.route) }
+      // 같은 대화 ID를 이어 보낸다(직전 결과·부분집합 후속은 서버가 보관한 턴 기록으로 판단한다).
+      state = { context: d.context ?? state.context, clarification: d.clarification ?? null, agent: d.agent?.state ?? null, conversation: state.conversation, references: d.workSummary?.referenceRoutes ?? (d.sources ?? []).slice(0, 5).map(s => s.route) }
       const e = turn.expect, fails = []
       const outcome = r.headers.get('x-assistant-outcome')
       const clarify = Boolean(d.clarification) || d.kind === 'clarification' || (d.choices?.length > 0 && !d.workSummary && d.kind !== 'assignment' ? true : Boolean(d.agent?.state))

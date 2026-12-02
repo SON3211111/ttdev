@@ -49,14 +49,14 @@ if (!login.ok) { console.error('login failed', login.status); process.exit(2) }
 const cookie = login.headers.get('set-cookie').split(';')[0]
 const post = async (question, state) => {
   const r = await fetch(base + '/api/team/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie, Origin: 'http://localhost:15174' },
-    body: JSON.stringify({ question, references: state.references, ...(state.lastResult && { lastResult: state.lastResult }), ...(state.context && { context: state.context }), ...(state.clarification && { clarification: state.clarification }) }) })
+    body: JSON.stringify({ question, references: state.references, conversation: state.conversation, ...(state.context && { context: state.context }), ...(state.clarification && { clarification: state.clarification }) }) })
   const d = await r.json().catch(() => ({}))
   const routes = d.workSummary?.referenceRoutes ?? (d.sources ?? []).slice(0, 5).map(x => x.route)
-  return { r, d, state: { context: d.context ?? state.context, references: routes.length || d.workSummary ? routes : state.references, clarification: d.clarification ?? null, lastResult: d.workSummary ? { total: d.workSummary.total } : (d.sources ?? []).length && d.kind !== 'clarification' && !d.clarification ? state.lastResult : null } }
+  return { r, d, state: { context: d.context ?? state.context, references: routes.length || d.workSummary ? routes : state.references, clarification: d.clarification ?? null, conversation: state.conversation } }
 }
 const results = []
 for (const c of cases) {
-  let state = { context: null, references: [], clarification: null }
+  let state = { context: null, references: [], clarification: null, conversation: crypto.randomUUID() }
   for (const q of setup) state = (await post(q, state)).state
   const began = performance.now()
   const { r, d } = await post(c.q, state)

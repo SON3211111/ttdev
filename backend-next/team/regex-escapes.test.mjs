@@ -30,7 +30,7 @@ test('‘마감 지난’은 띄어 써도 기한 초과 근거로 덮인다', (
 test('부분집합 후속 표현은 띄어 쓴 ‘그 중’·‘이 중’도 잡는다', async () => {
   const { readFileSync } = await import('node:fs')
   const source = readFileSync(new URL('./team-assistant.mjs', import.meta.url), 'utf8')
-  const literal = source.match(/if \(\/(\^\(\?:그럼[^/]*)\/u\.test\(question\.trim\(\)\) && !lastResultOf/u)?.[1]
+  const literal = source.match(/if \(\/(\^\(\?:그럼[^/]*)\/u\.test\(question\.trim\(\)\) && !\(await previousResult/u)?.[1]
   assert.ok(literal, '부분집합 후속 정규식을 찾지 못했다')
   const re = new RegExp(literal, 'u')
   for (const q of ['그중 대기는?', '그 중 대기는?', '이 중 KT만', '그럼 그중 기한 지난 건?', '거기서 포스코DX만']) assert.equal(re.test(q), true, q)

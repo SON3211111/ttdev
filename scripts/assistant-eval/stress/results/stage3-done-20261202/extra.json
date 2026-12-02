@@ -1,0 +1,60 @@
+{
+ "summary": {
+  "base": "http://127.0.0.1:18160",
+  "passed": "2/5",
+  "wrongConfident": 0
+ },
+ "results": [
+  {
+   "id": "H01",
+   "q": "우리 팀 미완료 업무 건수랑 지난주 회의록 건수 알려줘",
+   "pass": false,
+   "fails": [
+    "답에 22 없음"
+   ],
+   "wrongConfident": false,
+   "verification": "partial",
+   "answer": "솔루션개발 2팀의 지난주 미완료 업무는 4건입니다.\n※ 요청하신 내용 중 ‘회의록 건수·목록’은 이 답에 포함하지 못했습니다. 업무와 회의록을 따로 물어보시면 각각 정확히 답합니다. 이번 답의 수치에는 기간 2026-11-23 ~ 2026-11-29을(를) 적용했습니다. 이 기간이 다른 요청에만 해당한다면 따로 물어봐 주세요."
+  },
+  {
+   "id": "H02",
+   "q": "우리 팀 미완료 업무 몇 건이고 지난주 승인된 회의록은 몇 건이야?",
+   "pass": false,
+   "fails": [
+    "답에 33 없음"
+   ],
+   "wrongConfident": false,
+   "verification": "counted",
+   "answer": "평가검증팀 2026-11-23 ~ 2026-11-29에 해당하는 승인 완료 회의록은 3건입니다. (회의일 기준)"
+  },
+  {
+   "id": "E01",
+   "q": "네이버는?",
+   "pass": false,
+   "fails": [
+    "total - ≠ SQL 4"
+   ],
+   "wrongConfident": false,
+   "verification": null,
+   "answer": "t&tech AI 업무 비서입니다. 열람 권한이 있는 업무·회의·결재·보고서·조직 기록을 조회하고, 확인한 원문과 함께 답합니다. 기록을 직접 수정하지는 않습니다."
+  },
+  {
+   "id": "E02",
+   "q": "셀트리온은?",
+   "pass": true,
+   "fails": [],
+   "wrongConfident": false,
+   "verification": "counted",
+   "answer": "평가검증팀의 셀트리온 대기 중인 업무는 3건입니다.\n· 가장 이른 마감: [평가] 셀트리온 대시보드 개선 (2026-11-28, 4일 지남)"
+  },
+  {
+   "id": "E03",
+   "q": "현대오토에버는?",
+   "pass": true,
+   "fails": [],
+   "wrongConfident": false,
+   "verification": "counted",
+   "answer": "솔루션개발 2팀의 현대오토에버 진행 중인 업무는 4건입니다.\n· 가장 이른 마감: [테스트] 현대오토에버 기능 검증 (2026-10-16, 47일 지남)"
+  }
+ ]
+}

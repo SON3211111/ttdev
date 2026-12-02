@@ -25,13 +25,13 @@ const cookies = {}
 const login = async account => cookies[account] ??= (await fetch(base + '/api/team/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: `${account}@example.test`, password: process.env.STRESS_PASSWORD }) })).headers.get('set-cookie').split(';')[0]
 const results = []
 for (const c of cases) {
-  let state = { context: null, references: [], lastResult: null }, d = null
+  let state = { context: null, references: [], conversation: crypto.randomUUID() }, d = null
   for (const q of c.turns) {
     d = await (await fetch(base + '/api/team/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: await login(c.account), Origin: 'http://localhost:15174' },
-      body: JSON.stringify({ question: q, references: state.references, ...(state.lastResult && { lastResult: state.lastResult }), ...(state.context && { context: state.context }) }) })).json().catch(() => ({}))
+      body: JSON.stringify({ question: q, references: state.references, conversation: state.conversation, ...(state.context && { context: state.context }) }) })).json().catch(() => ({}))
     const routes = d.workSummary?.referenceRoutes ?? (d.sources ?? []).slice(0, 5).map(x => x.route)
     state = { context: d.context ?? state.context, references: routes.length || d.workSummary ? routes : state.references,
-      lastResult: d.workSummary ? { total: d.workSummary.total } : (d.sources ?? []).length && d.kind !== 'clarification' && !d.clarification ? state.lastResult : null }
+      conversation: state.conversation }
   }
   const answer = String(d.answer ?? '')
   const fails = []

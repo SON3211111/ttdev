@@ -35,13 +35,13 @@ if (!login.ok) { console.error('login failed', login.status); process.exit(2) }
 const cookie = login.headers.get('set-cookie').split(';')[0]
 const results = []
 for (const c of cases) {
-  let state = { context: null, references: [], lastResult: null }, d = null
+  let state = { context: null, references: [], conversation: crypto.randomUUID() }, d = null
   for (const q of c.turns) {
     d = await (await fetch(base + '/api/team/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie, Origin: 'http://localhost:15174' },
-      body: JSON.stringify({ question: q, references: state.references, ...(state.lastResult && { lastResult: state.lastResult }), ...(state.context && { context: state.context }) }) })).json().catch(() => ({}))
+      body: JSON.stringify({ question: q, references: state.references, conversation: state.conversation, ...(state.context && { context: state.context }) }) })).json().catch(() => ({}))
     const routes = d.workSummary?.referenceRoutes ?? (d.sources ?? []).slice(0, 5).map(x => x.route)
     state = { context: d.context ?? state.context, references: routes.length || d.workSummary ? routes : state.references,
-      lastResult: d.workSummary ? { total: d.workSummary.total } : (d.sources ?? []).length && d.kind !== 'clarification' && !d.clarification ? state.lastResult : null }
+      conversation: state.conversation }
   }
   const e = c.expect, fails = []
   const asked = d.kind === 'clarification' || Boolean(d.clarification) || Boolean(d.agent?.state && !d.workSummary)

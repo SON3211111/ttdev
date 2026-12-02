@@ -1,0 +1,215 @@
+{
+ "summary": {
+  "base": "http://127.0.0.1:18160",
+  "account": "team5.member1(솔루션개발 2팀)",
+  "setup": [
+   "우리 팀 2026년 10월 8일부터 9일까지 미완료 업무 목록을 알려줘.",
+   "그중 KT 업무만 보여줘.",
+   "그 업무 담당자 알려줘."
+  ],
+  "fixed": "0/3",
+  "regression": "0/4",
+  "new": "0/3",
+  "passed": "0/10",
+  "falseVerified": 0
+ },
+ "results": [
+  {
+   "id": "R01",
+   "kind": "regression",
+   "q": "해당 담당자의 미완료 업무 전체를 알려줘.",
+   "pass": false,
+   "fails": [
+    "total - ≠ SQL 5",
+    "ids - ≠ 355,375,395,415,423"
+   ],
+   "ms": 276,
+   "want": [
+    355,
+    375,
+    395,
+    415,
+    423
+   ],
+   "got": [],
+   "plan": null,
+   "verification": null,
+   "answer": "직전 답에 담당자가 2명(박서연, 최현우) 있습니다. 어느 담당자의 업무를 볼까요?"
+  },
+  {
+   "id": "E01",
+   "kind": "fixed",
+   "q": "그 담당자 미완료 업무를 다 보여줘.",
+   "pass": false,
+   "fails": [
+    "total - ≠ SQL 5",
+    "ids - ≠ 355,375,395,415,423"
+   ],
+   "ms": 260,
+   "want": [
+    355,
+    375,
+    395,
+    415,
+    423
+   ],
+   "got": [],
+   "plan": null,
+   "verification": null,
+   "answer": "직전 답에 담당자가 2명(박서연, 최현우) 있습니다. 어느 담당자의 업무를 볼까요?"
+  },
+  {
+   "id": "E02",
+   "kind": "fixed",
+   "q": "그 담당자의 업체 조건을 빼고 미완료 업무를 알려줘.",
+   "pass": false,
+   "fails": [
+    "total - ≠ SQL 1",
+    "ids - ≠ 355"
+   ],
+   "ms": 291,
+   "want": [
+    355
+   ],
+   "got": [],
+   "plan": null,
+   "verification": null,
+   "answer": "직전 답에 담당자가 2명(박서연, 최현우) 있습니다. 어느 담당자의 업무를 볼까요?"
+  },
+  {
+   "id": "E03",
+   "kind": "fixed",
+   "q": "업체 조건은 빼고 2026년 11월 1일부터 30일까지 그 담당자의 미완료 업무를 보여줘.",
+   "pass": false,
+   "fails": [
+    "total - ≠ SQL 3",
+    "ids - ≠ 395,415,423"
+   ],
+   "ms": 511,
+   "want": [
+    395,
+    415,
+    423
+   ],
+   "got": [],
+   "plan": null,
+   "verification": null,
+   "answer": "직전 답에 담당자가 2명(박서연, 최현우) 있습니다. 어느 담당자의 업무를 볼까요?"
+  },
+  {
+   "id": "E04",
+   "kind": "regression",
+   "q": "업체와 날짜 조건을 빼고 그 담당자의 대기 업무만 보여줘.",
+   "pass": false,
+   "fails": [
+    "total - ≠ SQL 1",
+    "ids - ≠ 423"
+   ],
+   "ms": 333,
+   "want": [
+    423
+   ],
+   "got": [],
+   "plan": null,
+   "verification": null,
+   "answer": "직전 답에 담당자가 2명(박서연, 최현우) 있습니다. 어느 담당자의 업무를 볼까요?"
+  },
+  {
+   "id": "E05",
+   "kind": "regression",
+   "q": "날짜 조건을 빼고 그 담당자의 미완료 업무 알려줘.",
+   "pass": false,
+   "fails": [
+    "total - ≠ SQL 2",
+    "ids - ≠ 355,395"
+   ],
+   "ms": 263,
+   "want": [
+    355,
+    395
+   ],
+   "got": [],
+   "plan": null,
+   "verification": null,
+   "answer": "직전 답에 담당자가 2명(박서연, 최현우) 있습니다. 어느 담당자의 업무를 볼까요?"
+  },
+  {
+   "id": "R02",
+   "kind": "regression",
+   "q": "그중 그 담당자의 미완료 업무를 전부 보여줘.",
+   "pass": false,
+   "fails": [
+    "total - ≠ SQL 1",
+    "ids - ≠ 355"
+   ],
+   "ms": 275,
+   "want": [
+    355
+   ],
+   "got": [],
+   "plan": null,
+   "verification": null,
+   "answer": "직전 답에 담당자가 2명(박서연, 최현우) 있습니다. 어느 담당자의 업무를 볼까요?"
+  },
+  {
+   "id": "N01",
+   "kind": "new",
+   "q": "그 사람 미완료 업무 싹 다 보여줘",
+   "pass": false,
+   "fails": [
+    "total - ≠ SQL 5",
+    "ids - ≠ 355,375,395,415,423"
+   ],
+   "ms": 252,
+   "want": [
+    355,
+    375,
+    395,
+    415,
+    423
+   ],
+   "got": [],
+   "plan": null,
+   "verification": null,
+   "answer": "직전 답에 담당자가 2명(박서연, 최현우) 있습니다. 어느 담당자의 업무를 볼까요?"
+  },
+  {
+   "id": "N02",
+   "kind": "new",
+   "q": "그 담당자 업무 중 업체 조건만 풀어서 미완료로 보여줘",
+   "pass": false,
+   "fails": [
+    "total - ≠ SQL 1",
+    "ids - ≠ 355"
+   ],
+   "ms": 263,
+   "want": [
+    355
+   ],
+   "got": [],
+   "plan": null,
+   "verification": null,
+   "answer": "직전 답에 담당자가 2명(박서연, 최현우) 있습니다. 어느 담당자의 업무를 볼까요?"
+  },
+  {
+   "id": "N03",
+   "kind": "new",
+   "q": "업체 조건 없애고 11월 기준으로 그 담당자 미완료 업무 알려줘",
+   "pass": false,
+   "fails": [
+    "total - ≠ SQL 3",
+    "ids - ≠ 395,415,423"
+   ],
+   "ms": 415,
+   "want": [
+    395,
+    415,
+    423
+   ],
+   "got": [],
+   "plan": null,
+   "verification": null,
+   "answer": "직전 답에 담당자가 2명(박서연, 최현우) 있습니다. 어느 담당자의 업무를 볼까요?"
+  }
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "summary": {
+  "base": "http://127.0.0.1:18160",
+  "passed": "8/8"
+ },
+ "results": [
+  {
+   "id": "S1",
+   "title": "같은 집합 복원은 대조 완료",
+   "pass": true,
+   "fails": [],
+   "stored": [
+    {
+     "turn": 1,
+     "kind": "result",
+     "total": 6
+    },
+    {
+     "turn": 2,
+     "kind": "result",
+     "total": 6
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "title": "확인 질문 뒤 직전 결과 참조는 되묻기",
+   "pass": true,
+   "fails": [],
+   "stored": [
+    {
+     "turn": 1,
+     "kind": "result",
+     "total": 6
+    },
+    {
+     "turn": 2,
+     "kind": "none",
+     "total": null
+    },
+    {
+     "turn": 3,
+     "kind": "none",
+     "total": null
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "title": "파생 답 뒤 부분집합 후속은 이전 결과에 잇기",
+   "pass": true,
+   "fails": [],
+   "stored": [
+    {
+     "turn": 1,
+     "kind": "result",
+     "total": 2
+    },
+    {
+     "turn": 2,
+     "kind": "none",
+     "total": null
+    },
+    {
+     "turn": 3,
+     "kind": "result",
+     "total": 22
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "title": "로그아웃 뒤 이전 대화 참조는 되묻기",
+   "pass": true,
+   "fails": []
+  },
+  {
+   "id": "S5",
+   "title": "24시간 지난 기록은 만료(되묻기)",
+   "pass": true,
+   "fails": []
+  },
+  {
+   "id": "S6",
+   "title": "권한·소속 변경 뒤 이전 참조는 넓은 조회 없이 되묻기",
+   "pass": true,
+   "fails": [],
+   "left": 1
+  },
+  {
+   "id": "S7",
+   "title": "대화당 최근 10턴 유지",
+   "pass": true,
+   "fails": []
+  },
+  {
+   "id": "S8",
+   "title": "대화 종료 시 기록 폐기",
+   "pass": true,
+   "fails": []
+  }
+ ]
+}

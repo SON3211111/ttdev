@@ -19,6 +19,7 @@ import { applyEvalFaults, evalFaults } from './assistant-eval-faults.mjs'
 import { answerNumbersFit, llmAnswer, llmEngineOf, llmPlanCalls, meetingPlanFromArgs, workPlanFromArgs } from './assistant-llm-path.mjs'
 import { companyKey as companyNameKey } from './assistant-work-definitions.mjs'
 import { requirementCoverage, requirementSpec } from './assistant-requirements.mjs'
+import { collectPart, collectResults, collectedParts, endConversation, previousResult, recordTurn, validConversation } from './assistant-result-store.mjs'
 import { analyzeWorkRequests, checkCandidate, verifyWorkRequests } from './assistant-work-requests.mjs'
 import { answerMeetingCount, answerMeetingList, parseMeetingDigestRequest } from './assistant-meeting-count.mjs'
 import { filtersFromWorkPlan, independentWorkQuestion, isWorkCorrection, normalizeWorkText, pendingNotes, planWorkQuestion, workPlanFromFilters } from './assistant-work-plan.mjs'
@@ -172,6 +173,8 @@ const workPageSize = 10
 const staleWorkPage = () => Response.json({ message: '업무 목록이 변경됐습니다. 질문을 다시 보내 주세요.' }, { status: 409 })
 
 function workPage(result, cursor, countOnly) {
+  // 전체 결과(페이지로 자르기 전)를 이번 턴의 결과 집합으로 모은다(더 보기 요청은 보관하지 않는다).
+  if (!cursor) collectPart(result, result.plan)
   const { workList: _workList, sources, ...answer } = result
   const byStatus = { done: 0, progress: 0, waiting: 0 }
   const hash = createHash('sha256')
@@ -1076,16 +1079,10 @@ async function executeWorkPlan(db, user, rawPlan, question, today) {
   return { plan, result, filters }
 }
 
-// 직전 결과 집합 복원(F05). 직전 조건(context, 서버가 다시 검증)으로 같은 Plan을 실행하고 현재 권한으로 다시 읽는다.
-// 집합 동일성: 브라우저가 가진 직전 결과 링크(표시용 상위 경로)가 복원한 집합에 모두 있는지 본다. 빠지면 변경·권한 변화를 알리고 검산 완료로 표시하지 않는다.
-// 직전 조건이 없으면 더 넓은 조회로 대신하지 않고 되묻는다.
-// 직전 턴이 실제로 업무 조회 결과를 돌려준 경우(브라우저가 보낸 lastResult)에만 처리한다. 확인 질문·실행 실패·조회 없는 답 뒤에는 되묻는다.
-// 표시: 이 문장에는 조건이 없어 원문 대조가 의미 없다. 직전 결과 전체 집합과의 동일성은 아직 확인할 수 없으므로(서버 보관 전) ‘수치 대조만 완료’ 이하로 둔다.
-const lastResultOf = value => {
-  if (value == null) return null
-  if (typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(key => key !== 'total') || !Number.isSafeInteger(value.total) || value.total < 0) validate('lastResult')
-  return { total: value.total }
-}
+// 직전 결과 집합 복원(F05). 서버가 보관한 직전 결과(assistant-result-store.mjs)의 조건으로 다시 실행하고 현재 권한으로 다시 읽는다.
+// 직전 결과는 직전 턴이 실제 업무 조회 결과였을 때만 있다(확인 질문·실패·조회 없는 답 뒤에는 없음 → 되묻는다). 더 넓은 조회로 대신하지 않는다.
+// 표시: 이 문장에는 조건이 없어 원문 대조가 의미 없다. 저장된 전체 원문 집합과 다시 읽은 집합이 같을 때만 ‘대조 완료’(conditions: same-set),
+// 다르면 바뀐 건수를 밝히고 ‘일부 정보 확인’, 집합을 보관하지 않은 큰 결과(건수만 보관)는 건수가 같아도 ‘수치 대조만 완료’.
 async function previousResultAnswer(db, user, input, question, cursor, today) {
   const timing = diagnostics()
   const finish = (response, decision) => {
@@ -1094,16 +1091,18 @@ async function previousResultAnswer(db, user, input, question, cursor, today) {
     response.headers.set('X-Assistant-LLM', 'none')
     return timing.finish(response, decision === 'clarify' ? 'context' : 'structured', decision === 'clarify' ? 'clarify' : 'answered')
   }
-  const context = validateWorkContext(input.context)
-  const last = lastResultOf(input.lastResult)
-  if (!context || !last) {
+  const stored = cursor ? null : await previousResult(db, user, input.conversation)
+  const last = stored?.parts?.[0]
+  if (!last?.plan) {
     if (cursor) return staleWorkPage()
-    return finish(Response.json(clarificationReply(question, 'subject', last ? '직전에 조회한 업무 결과를 확인할 수 없어요. 어떤 조건의 업무를 볼까요?'
+    return finish(Response.json(clarificationReply(question, 'subject', stored?.invalidated
+      ? '권한이나 소속이 바뀌어 이전 조회 결과를 다시 열 수 없어요. 어떤 조건의 업무를 볼까요?'
       : '직전 답에는 다시 열 업무 조회 결과가 없어요. 어떤 조건의 업무를 볼까요?')), 'clarify')
   }
   let ran
   try {
-    const plan = validateQueryPlan({ ...workPlanFromFilters(context, { question, today }), intent: 'list', sort: null })
+    // 저장된 조건(Query Plan)을 다시 검증해 실행한다. 권한은 지금 사용자 기준으로 다시 판단된다.
+    const plan = validateQueryPlan({ ...last.plan, intent: 'list', sort: null })
     ran = await timing.measure('sql', () => executeWorkPlan(db, user, plan, question, today))
   } catch (error) {
     if (!(error instanceof QueryPlanError)) throw error
@@ -1111,15 +1110,22 @@ async function previousResultAnswer(db, user, input, question, cursor, today) {
   }
   const { plan, result } = ran
   if (ran.denied) return finish(Response.json(result), 'execute')
-  const routes = referencesOf(input.references).filter(route => route.startsWith('work/') || route.startsWith('personal-work/'))
+  const context = result.context ?? validateWorkContext(input.context)
   const restored = new Set(result.sources.map(source => source.route))
-  const missing = routes.filter(route => !restored.has(route))
+  const missing = last.routes ? last.routes.filter(route => !restored.has(route)) : []
+  const added = last.routes ? [...restored].filter(route => !last.routes.includes(route)) : []
   let verification = await timing.measure('verify', () => verifyOutcome(db, user, { tool: 'work', plan, result, today }))
   if (verification.status === 'mismatch') return finish(Response.json({ ...unconfirmedResult(), agent: { status: 'ERROR', repairs: [] } }), 'execute')
   const sameTotal = result.sources.length === last.total
-  verification = { ...verification, status: missing.length || !sameTotal ? 'partial' : 'counted',
-    note: missing.length || !sameTotal ? '직전 결과와 건수나 원문이 달라졌습니다. 현재 열람 가능한 결과만 보여 드립니다.' : '직전 결과와 건수·표시 원문이 같습니다. 전체 집합이 같은지는 확인하지 않았습니다.',
-    checks: [...verification.checks, { label: `직전 결과 ${last.total}건과 건수 일치`, ok: sameTotal }, ...(routes.length ? [{ label: `직전 결과 링크 ${routes.length}건 포함`, ok: !missing.length }] : [])] }
+  const sameSet = Boolean(last.routes) && !missing.length && !added.length
+  verification = { ...verification,
+    status: !sameTotal || missing.length || added.length ? 'partial' : sameSet ? 'verified' : 'counted',
+    ...(sameSet && { conditions: 'same-set' }),
+    note: sameSet ? `직전 결과 ${last.total}건과 원문 집합이 같습니다(${last.at} 조회 기준).`
+      : !sameTotal || missing.length || added.length ? '직전 결과와 원문 집합이 달라졌습니다. 현재 열람 가능한 결과만 보여 드립니다.'
+      : '직전 결과는 건수만 보관했습니다(원문이 많아 목록은 보관하지 않음). 건수는 같습니다.',
+    checks: [...verification.checks, { label: `직전 결과 ${last.total}건과 건수 일치`, ok: sameTotal },
+      ...(last.routes ? [{ label: `직전 결과 원문 집합 ${last.routes.length}건과 일치`, ok: sameSet }] : [])] }
   const label = await teamLabel(db, user, plan.filters.team)
   const lead = workLead(plan, { total: result.sources.length, byStatus: sourceStatusCounts(result.sources) }, label)
   const answer = [
@@ -1127,6 +1133,7 @@ async function previousResultAnswer(db, user, input, question, cursor, today) {
     !result.sources.length && '직전 결과도 0건이라 보여 드릴 원문이 없습니다.',
     !sameTotal && `직전 결과는 ${last.total}건이었는데 지금은 ${result.sources.length}건입니다(수정·삭제 또는 열람 권한 변경).`,
     missing.length && `직전에 보이던 업무 ${missing.length}건이 지금은 조회되지 않습니다(수정·삭제 또는 열람 권한 변경). 현재 열람 가능한 원문만 보여 드립니다.`,
+    added.length && `직전 결과에 없던 업무 ${added.length}건이 새로 조회됩니다(등록·수정 또는 권한 변경).`,
   ].filter(Boolean).join('\n')
   return finish(workPage({ ...result, answer, plan, conditions: planView(plan), verification, context: result.context ?? context,
     agent: { status: 'EXECUTE', repairs: [], reference: 'previous-result' } }, cursor, false), 'execute')
@@ -1264,6 +1271,8 @@ async function answerWorkRequests(db, user, requests, question, today, cursor) {
       presentation: plan.intent }, cursor, plan.intent === 'count'), 'execute')
   }
   if (cursor) return staleWorkPage()
+  // 여러 하위 요청의 결과는 하위 요청별로 보관한다(사용자×대화×턴×하위 요청).
+  for (const part of parts) collectPart(part.result, part.plan)
   const statuses = parts.map(part => part.verification.status)
   const verification = { status: statuses.every(s => s === 'verified') ? 'verified' : statuses.every(s => ['verified', 'counted'].includes(s)) ? 'counted' : 'partial',
     ...(statuses.every(s => s === 'verified') && { conditions: 'checked' }), checks: parts.flatMap(part => part.verification.checks) }
@@ -1565,7 +1574,7 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
         .map(d => ({ text: domainChoiceText[d], override: { domain: d } })) } }
     // 부분집합 후속(“그중”, “거기서”, “이 중”)은 사용자가 직전에 받은 답이 실제 업무 조회 결과일 때만 그 결과에 잇는다.
     // 직전 답이 안내·확인 질문·실패였는데 그 이전 조회에 이어 붙이면 사용자가 보지 않은 집합을 가리키게 된다(평가검증팀 F01~F03 재현).
-    if (/^(?:그럼\s*|그러면\s*)?(?:그\s*중|거기서|이\s*중)/u.test(question.trim()) && !lastResultOf(input.lastResult)) {
+    if (/^(?:그럼\s*|그러면\s*)?(?:그\s*중|거기서|이\s*중)/u.test(question.trim()) && !(await previousResult(db, user, input.conversation))?.parts) {
       return { traceId, nlu, frame, decision: 'clarify', result: clarificationReply(rawQuestion, 'subject', '직전 답에는 이어서 좁힐 업무 조회 결과가 없어요. 어떤 조건의 업무를 볼까요?') }
     }
     if (h.dialogue.label === 'pagination') return { traceId, nlu, frame, decision: 'execute', result: { kind: 'help', sources: [], unavailable: false, context, answer: '이전 목록은 답변 아래의 ‘더 보기’로 이어서 볼 수 있습니다.' } }
@@ -2520,12 +2529,34 @@ export async function assistantFeedback(db, request, user) {
   return Response.json(payload, { status })
 }
 
+// 대화 종료(화면의 ‘새로 시작’): 그 대화에 보관한 결과 집합을 지운다.
+export async function assistantConversationEnd(db, request, user) {
+  const input = await body(request, ['conversation'])
+  if (!validConversation(input.conversation)) validate('conversation')
+  await endConversation(db, user, input.conversation)
+  return new Response(null, { status: 204 })
+}
+
 // 모든 응답(학습 NLU·기존 경로·확인 질문·오류)은 공통 응답 계약을 거쳐 나간다(assistant-contract.mjs).
 export async function assistant(db, request, user) {
   // 요청 충족 검사는 모든 경로의 최종 응답에 적용한다(질문 원문은 본문을 읽기 전에 복사해 둔다).
-  const asked = request.clone().json().then(data => typeof data?.question === 'string' ? data.question : '', () => '')
-  const response = await assistantRoute(db, request, user)
-  return enforceContract(await withCoverage(response, await asked), issues => console.warn('assistant contract', JSON.stringify(issues)))
+  const raw = request.clone().json().catch(() => ({}))
+  const asked = raw.then(data => typeof data?.question === 'string' ? data.question : '')
+  // 이번 턴에 만든 업무 결과(하위 요청별)를 모아 두었다가 응답 뒤에 대화 기록으로 보관한다(결과 집합 서버 보관, 로드맵 3단계).
+  const { response, parts } = await collectResults(async () => ({ response: await assistantRoute(db, request, user), parts: collectedParts() }))
+  const final = await enforceContract(await withCoverage(response, await asked), issues => console.warn('assistant contract', JSON.stringify(issues)))
+  const data = await raw
+  if (final.status === 200 && validConversation(data?.conversation) && data.workCursor == null) {
+    let payload = null
+    try { payload = await final.clone().json() } catch {}
+    if (payload) {
+      const answered = payload.kind !== 'clarification' && !payload.clarification
+      const resultTurn = answered && parts.length > 0 && (Boolean(payload.workSummary) || payload.kind === 'assignment')
+      await recordTurn(db, user, data.conversation, { parts: resultTurn ? parts : [], derived: answered && (payload.sources ?? []).length > 0 })
+        .catch(error => console.warn('assistant result store', error?.message))
+    }
+  }
+  return final
 }
 
 async function withCoverage(response, question) {
@@ -2568,7 +2599,9 @@ async function answerApprovedMeetings(db, user, question, plan, today) {
 }
 
 async function assistantRoute(db, request, user) {
-  const input = await body(request, ['question', 'context', 'references', 'clarification', 'workCursor', 'override', 'plan', 'edit', 'origin', 'agent', 'lastResult'])
+  const input = await body(request, ['question', 'context', 'references', 'clarification', 'workCursor', 'override', 'plan', 'edit', 'origin', 'agent', 'conversation', 'lastResult'])
+  // lastResult(브라우저가 보내던 직전 결과 건수)는 서버 보관으로 대체돼 읽지 않는다. 옛 화면이 보내도 오류가 되지 않게 받기만 한다.
+  if (input.conversation != null && !validConversation(input.conversation)) validate('conversation')
   const cursor = input.workCursor
   if (cursor != null && (!Number.isSafeInteger(cursor.offset) || cursor.offset < workPageSize
     || cursor.offset % workPageSize !== 0 || typeof cursor.snapshot !== 'string' || !/^[a-f0-9]{64}$/u.test(cursor.snapshot))) validate('workCursor')

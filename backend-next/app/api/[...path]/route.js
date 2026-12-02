@@ -5,7 +5,7 @@ import { teamBriefing, teamDashboard, teamWork } from '../../../team/team-work.m
 import { teamReports } from '../../../team/team-reports.mjs'
 import { teamMeetings } from '../../../team/team-meetings.mjs'
 import { teams, users as orgUsers } from '../../../team/team-org.mjs'
-import { assistant, assistantFeedback, assistantOptions, assistantRun } from '../../../team/team-assistant.mjs'
+import { assistant, assistantConversationEnd, assistantFeedback, assistantOptions, assistantRun } from '../../../team/team-assistant.mjs'
 import { nluStatus, warmNlu } from '../../../nlu/runtime/analyze.mjs'
 
 // 서버 시작(이 모듈 적재) 시 NLU를 미리 불러온다. 끝나기 전에는 헬스체크가 503이고 비서 요청은 처리하지 않는다.
@@ -48,6 +48,7 @@ async function teamRequest(db, request, [resource, ...path], search) {
   if (resource === 'assistant' && !path.length && request.method === 'POST') return assistant(db, request, user)
   if (resource === 'assistant' && path.length === 1 && path[0] === 'feedback' && request.method === 'POST') return assistantFeedback(db, request, user)
   if (resource === 'assistant' && path.length === 1 && path[0] === 'run' && request.method === 'POST') return assistantRun(db, request, user)
+  if (resource === 'assistant' && path.length === 1 && path[0] === 'conversation-end' && request.method === 'POST') return assistantConversationEnd(db, request, user)
   if (resource === 'personal') {
     const scope = { owner: user.id }
     if (path[0] === 'work') return teamWork(db, request, path.slice(1), search, user, scope)

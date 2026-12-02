@@ -16,6 +16,8 @@ const suites = [
   ['extra', 'llm-extra-cases.mjs'],
   // 로드맵 2단계 마무리: 직접 작성한 같은 구조 문장(불필요한 확인·업체·범위·형식)
   ['stage2', 'stage2-cases.mjs'],
+  // 로드맵 3단계: 결과 집합 서버 보관(같은 집합 대조·확인 질문 뒤·파생 답·로그아웃·24시간·권한 변경·10턴·대화 종료)
+  ['store', 'result-store-cases.mjs'],
 ]
 const summary = { label, at: new Date().toISOString() }
 for (const [name, script] of suites) {

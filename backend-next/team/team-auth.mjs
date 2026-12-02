@@ -160,7 +160,12 @@ export async function auth(db, request, action) {
   }
   if (action === 'logout') {
     const token = sessionToken(request)
-    if (token) await query(db, 'DELETE FROM team_sessions WHERE token_hash=@hash', { hash: tokenHash(token) })
+    if (token) {
+      const [session] = await query(db, 'SELECT user_id AS userId FROM team_sessions WHERE token_hash=@hash', { hash: tokenHash(token) })
+      await query(db, 'DELETE FROM team_sessions WHERE token_hash=@hash', { hash: tokenHash(token) })
+      // 로그아웃하면 AI 비서가 보관한 직전 결과 집합도 모두 폐기한다(로드맵 3단계).
+      if (session) await query(db, "IF OBJECT_ID(N'dbo.assistant_result_sets', N'U') IS NOT NULL DELETE FROM assistant_result_sets WHERE user_id=@user", { user: session.userId })
+    }
     return new Response(null, { status: 204, headers: { 'Set-Cookie': cookie('', 0) } })
   }
   if (action === 'login') {

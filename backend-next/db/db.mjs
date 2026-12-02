@@ -145,6 +145,8 @@ async function connect() {
       END;`)
       await migrateCompanyCalendar(tx)
       await migrateSingleAdmin(tx)
+      // AI 비서 결과 집합 보관(로드맵 3단계): 사용자×대화×턴×하위 요청. 원문 내용은 저장하지 않는다(team/assistant-result-store.mjs).
+      await migrateAssistantResultSets(tx)
       await tx.request().batch(`IF OBJECT_ID(N'dbo.team_users_membership_by_title', N'C') IS NULL
       BEGIN
         ALTER TABLE dbo.team_users DROP CONSTRAINT team_users_membership_admin;
@@ -173,6 +175,28 @@ async function connect() {
     await pool.close()
     throw error
   }
+}
+
+// AI 비서 결과 집합 보관 테이블(로드맵 3단계). 업무 원문 경로(ID)·건수·조건·조회 시각만 보관하고 원문 내용은 저장하지 않는다.
+export async function migrateAssistantResultSets(tx) {
+  await tx.request().batch(`IF OBJECT_ID(N'dbo.assistant_result_sets', N'U') IS NULL
+  BEGIN
+    CREATE TABLE dbo.assistant_result_sets (
+      id bigint IDENTITY PRIMARY KEY,
+      user_id int NOT NULL REFERENCES dbo.team_users(id) ON DELETE CASCADE,
+      conversation_id varchar(36) NOT NULL,
+      turn int NOT NULL,
+      part int NOT NULL CONSTRAINT assistant_result_sets_part_default DEFAULT 0,
+      kind varchar(10) NOT NULL CONSTRAINT assistant_result_sets_kind CHECK (kind IN ('result','derived','none')),
+      total int NULL,
+      ids nvarchar(max) NULL,
+      conditions nvarchar(max) NULL,
+      scope_snapshot varchar(80) NOT NULL,
+      created_at datetime2 NOT NULL CONSTRAINT assistant_result_sets_created_default DEFAULT SYSUTCDATETIME(),
+      last_used_at datetime2 NOT NULL CONSTRAINT assistant_result_sets_used_default DEFAULT SYSUTCDATETIME()
+    );
+    CREATE INDEX assistant_result_sets_lookup ON dbo.assistant_result_sets(user_id, conversation_id, turn);
+  END;`)
 }
 
 export async function migrateCompanyCalendar(tx) {

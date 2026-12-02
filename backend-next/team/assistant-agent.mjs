@@ -273,7 +273,7 @@ export function resolvePendingReply(state, reply, choose = null) {
   const options = state.options
   if (choose) { const option = options.find(item => item.id === choose); return option ? { kind: 'option', option } : { kind: 'new' } }
   if (text.length > 40) return { kind: 'new' }
-  if (deny.test(text) && text.replace(deny, '').replace(/^[s,.!~요]+/u, '').trim().length >= 2) return { kind: 'revise', text: text.replace(deny, '').replace(/^[s,.!~요]+/u, '').trim() }
+  if (deny.test(text) && text.replace(deny, '').replace(/^[\s,.!~요]+/u, '').trim().length >= 2) return { kind: 'revise', text: text.replace(deny, '').replace(/^[\s,.!~요]+/u, '').trim() }
   const bothOption = options.find(item => item.id === 'both')
   if (both.test(text) && bothOption) return { kind: 'option', option: bothOption }
   const reviewWords = { average: /평균/u, items: /업무\s*별|건\s*별|각각/u, late: /마감|기한|지연|밀린/u,
@@ -290,7 +290,7 @@ export function resolvePendingReply(state, reply, choose = null) {
   if (affirm.test(text)) { const yes = options.find(item => item.id === 'yes'); return yes ? { kind: 'option', option: yes } : { kind: 'unclear' } }
   if (deny.test(text)) {
     // "아니, KT만 빼줘"처럼 거절 뒤에 바꿀 내용이 있으면 대기 중인 계획을 고치는 후속 요청이다.
-    const rest = text.replace(deny, '').replace(/^[s,.!~요]+/u, '').trim()
+    const rest = text.replace(deny, '').replace(/^[\s,.!~요]+/u, '').trim()
     return rest.length >= 2 ? { kind: 'revise', text: rest } : { kind: 'decline' }
   }
   return { kind: 'new' }

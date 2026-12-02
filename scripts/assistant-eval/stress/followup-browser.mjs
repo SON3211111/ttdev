@@ -17,10 +17,10 @@ const sessions = [
   { id: 'S1', title: '안내 답 뒤의 그중', turns: [
     { q: '우리 팀 KT 미완료 업무 알려줘', want: ids(`w.status<>'DONE' AND ${company('KT')}`) },
     { q: '네이버는?', record: true },
-    { q: '그중 대기는?', clarify: /직전 답에는 이어서 좁힐 업무 조회 결과가 없어요/u, sentLastResult: false }] },
+    { q: '그중 대기는?', clarify: /직전 답에는 이어서 좁힐 업무 조회 결과가 없어요/u }] },
   { id: 'S2', title: '조회 결과 뒤의 그중(대조군)', turns: [
     { q: '우리 팀 KT 미완료 업무 알려줘', want: ids(`w.status<>'DONE' AND ${company('KT')}`) },
-    { q: '그중 대기는?', want: ids(`w.status='WAITING' AND ${company('KT')}`), sentLastResult: true }] },
+    { q: '그중 대기는?', want: ids(`w.status='WAITING' AND ${company('KT')}`) }] },
 ]
 const browser = await chromium.launch({ channel: 'msedge' })
 const results = []
@@ -42,7 +42,11 @@ for (const s of sessions) {
       const data = await res.json()
       await page.locator('.sw-assistant-pending').waitFor({ state: 'detached' }).catch(() => {})
       const shownText = await page.locator('.sw-assistant-answer').last().innerText()
-      if (t.sentLastResult != null) assert.equal(Boolean(request.lastResult), t.sentLastResult, `lastResult 전송 ${Boolean(request.lastResult)} ≠ ${t.sentLastResult}`)
+      // 화면은 대화마다 같은 대화 ID를 보낸다(직전 결과는 서버가 보관한 턴 기록으로 판단, lastResult는 보내지 않음).
+      assert.match(String(request.conversation ?? ''), /^[0-9a-f-]{36}$/u, '대화 ID 없음')
+      if (i > 0) assert.equal(request.conversation, s.conversation, '대화 ID가 바뀜')
+      s.conversation = request.conversation
+      assert.equal(request.lastResult, undefined, 'lastResult를 아직 보냄')
       if (t.want) {
         // 건수형 답은 원문 목록 없이 참조 링크(referenceRoutes)만 준다. 그때는 링크 ID가 기대 집합 안에 있는지 본다.
         const routes = (data.sources ?? []).length ? data.sources.map(x => x.route) : data.workSummary?.referenceRoutes ?? []
@@ -55,7 +59,7 @@ for (const s of sessions) {
         assert.equal(data.workSummary, undefined, `확인 대신 ${data.workSummary?.total}건 조회`)
         assert.match(shownText, t.clarify)
       }
-      results.push({ session: s.id, turn: i + 1, q: t.q, passed: true, sentLastResult: request.lastResult ?? null, kind: data.kind ?? null,
+      results.push({ session: s.id, turn: i + 1, q: t.q, passed: true, conversation: request.conversation, kind: data.kind ?? null,
         verification: data.verification?.status ?? null, total: data.workSummary?.total ?? null, shown: shownText.split('\n')[0].slice(0, 100) })
     } catch (error) {
       results.push({ session: s.id, turn: i + 1, q: t.q, passed: false, error: String(error.message).slice(0, 300) })
@@ -67,5 +71,5 @@ for (const s of sessions) {
 await browser.close()
 const summary = { base, browser: 'msedge', account: 'eval.member1(평가검증팀)', passed: `${results.filter(r => r.passed).length}/${results.length}` }
 writeFileSync(`${out}/followup-browser.json`, JSON.stringify({ summary, results }, null, 1))
-for (const r of results) console.log(`${r.passed ? 'PASS' : 'FAIL'} ${r.session}-${r.turn} ${r.q} ${r.passed ? `lastResult=${JSON.stringify(r.sentLastResult)} kind=${r.kind} total=${r.total} | ${r.shown}` : r.error}`)
+for (const r of results) console.log(`${r.passed ? 'PASS' : 'FAIL'} ${r.session}-${r.turn} ${r.q} ${r.passed ? `conversation=${String(r.conversation).slice(0, 8)} kind=${r.kind} total=${r.total} | ${r.shown}` : r.error}`)
 console.log(JSON.stringify(summary))
