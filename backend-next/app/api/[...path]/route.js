@@ -6,6 +6,16 @@ import { teamReports } from '../../../team/team-reports.mjs'
 import { teamMeetings } from '../../../team/team-meetings.mjs'
 import { teams, users as orgUsers } from '../../../team/team-org.mjs'
 import { assistant, assistantFeedback, assistantOptions, assistantRun } from '../../../team/team-assistant.mjs'
+import { nluStatus, warmNlu } from '../../../nlu/runtime/analyze.mjs'
+
+// 서버 시작(이 모듈 적재) 시 NLU를 미리 불러온다. 끝나기 전에는 헬스체크가 503이고 비서 요청은 처리하지 않는다.
+warmNlu()
+const NLU_WAIT_MS = 20000
+async function nluReady() {
+  if (nluStatus().ready) return true
+  await Promise.race([warmNlu(), new Promise(resolve => setTimeout(resolve, NLU_WAIT_MS))])
+  return nluStatus().ready
+}
 
 export const runtime = 'nodejs'
 
@@ -31,6 +41,10 @@ async function teamRequest(db, request, [resource, ...path], search) {
   const user = await requireUser(db, request)
   if (resource === 'assistant' && path.length === 1 && path[0] === 'briefing' && request.method === 'GET') return teamBriefing(db, user)
   if (resource === 'assistant' && path.length === 1 && path[0] === 'options' && request.method === 'GET') return assistantOptions(db, user)
+  // 비서 요청은 NLU 준비가 끝난 뒤에만 처리한다(준비 중이면 최대 20초 기다리고, 그래도 아니면 503).
+  if (resource === 'assistant' && request.method === 'POST' && !(await nluReady())) {
+    return Response.json({ code: 'ASSISTANT_WARMING', message: 'AI 비서를 준비하고 있습니다. 잠시 뒤 다시 시도해 주세요.', fieldErrors: [] }, { status: 503, headers: { 'Retry-After': '5' } })
+  }
   if (resource === 'assistant' && !path.length && request.method === 'POST') return assistant(db, request, user)
   if (resource === 'assistant' && path.length === 1 && path[0] === 'feedback' && request.method === 'POST') return assistantFeedback(db, request, user)
   if (resource === 'assistant' && path.length === 1 && path[0] === 'run' && request.method === 'POST') return assistantRun(db, request, user)
@@ -72,7 +86,10 @@ async function handle(request, { params }) {
     }
     if (resource === 'health' && path.length === 0 && request.method === 'GET') {
       await query(await database(), 'SELECT 1')
-      return Response.json({ status: 'ok' })
+      const nlu = nluStatus()
+      // NLU 준비 전에는 준비 완료로 표시하지 않는다(컨테이너 헬스체크가 통과하지 않는다).
+      if (!nlu.ready) return Response.json({ status: 'warming', nlu }, { status: 503 })
+      return Response.json({ status: 'ok', nlu })
     }
     return Response.json({ code: 'NOT_FOUND', message: '요청한 API가 없습니다.', fieldErrors: [] }, { status: 404 })
   } catch (error) {

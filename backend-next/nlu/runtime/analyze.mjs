@@ -42,3 +42,21 @@ export async function analyzeText(text, { embedTimeoutMs = Number(process.env.NL
   timings.classify = Math.round((performance.now() - started) * 10) / 10
   return { modelVersion: model.version, variant: model.variant, embedStatus, heads, spans, knownFeatures, timings, embedding }
 }
+
+// ── 준비 상태(2026-12-02 결정): 서버 시작 시 NLU 모델과 임베딩 경로를 미리 불러온 뒤에 준비 완료로 표시한다. ──
+// 헬스체크(/api/health)는 준비 전 503을 돌려주고, 비서 요청은 준비가 끝날 때까지 처리하지 않는다(app/api/[...path]/route.js).
+let warming = null, ready = false, warmMs = null
+export function warmNlu() {
+  if (!warming) {
+    const started = performance.now()
+    warming = (async () => {
+      models()
+      // 임베딩까지 한 번 거쳐 첫 요청의 지연(모델·임베딩 적재)을 시작 시점으로 옮긴다. 임베딩 실패는 텍스트 모델로 대신하므로 준비를 막지 않는다.
+      await analyzeText('우리 팀 미완료 업무 알려줘', { embedTimeoutMs: 15000 }).catch(() => null)
+      ready = true
+      warmMs = Math.round(performance.now() - started)
+    })()
+  }
+  return warming
+}
+export const nluStatus = () => ({ ready, warmMs, loadMs: loaded?.loadMs ?? null })
