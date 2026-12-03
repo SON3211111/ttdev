@@ -1,0 +1,306 @@
+[
+ {
+  "id": "P1-01",
+  "persona": "바쁜 실무자",
+  "turns": [
+   "내 진행중 몇개"
+  ],
+  "intent": "내가 지금 진행 중인 업무 건수",
+  "expect": "work",
+  "criteria": "담당자=한지민, 상태=진행 중, 기간 제한 없음. 건수를 먼저 답하고 목록 제공",
+  "results": [
+   {
+    "question": "내 진행중 몇개",
+    "http": 200,
+    "ms": 38061,
+    "engine": "llm-basic;qwen2.5:3b",
+    "kind": "assignment",
+    "answer": "네, 우리 팀의 진행 중 업무는 총 18건이에요.",
+    "answerBy": "llm",
+    "answerProblems": null,
+    "warnings": [],
+    "conditions": [
+     "요청 건수",
+     "범위 우리 팀",
+     "상태 진행 중"
+    ],
+    "plan": {
+     "version": 1,
+     "domain": "work",
+     "intent": "count",
+     "scope": "team",
+     "filters": {
+      "team": "우리팀",
+      "person": null,
+      "company": null,
+      "excludeCompanies": [],
+      "excludeKeywords": [],
+      "keyword": null,
+      "overdue": false,
+      "status": "progress",
+      "period": null,
+      "role": null,
+      "excludeRoles": [],
+      "recordId": null,
+      "meetingKind": null,
+      "approvalStatus": null
+     },
+     "groupBy": null,
+     "sort": null
+    },
+    "total": 18
+   }
+  ]
+ },
+ {
+  "id": "P1-02",
+  "persona": "바쁜 실무자",
+  "turns": [
+   "ㅇㅇ 마감 지난거 머있어"
+  ],
+  "intent": "마감일이 지났는데 안 끝난 업무 목록(본인 기준으로 추정)",
+  "expect": "work",
+  "criteria": "마감일<2026-12-03 이면서 상태≠완료. 담당자는 한지민(본인) 기준으로 해석하되 범위를 밝힘",
+  "results": [
+   {
+    "question": "ㅇㅇ 마감 지난거 머있어",
+    "http": 200,
+    "ms": 43690,
+    "engine": "llm-basic;qwen2.5:3b",
+    "kind": "assignment",
+    "answer": "네, 우리 팀의 기한이 지난 미완료 업무는 총 10건이에요. (진행 중 7건, 대기 3건). 가장 최근에 마감된 업무는 '셀트리온 후속 일정 정리' (마감 2026-11-23)입니다.",
+    "answerBy": "llm",
+    "answerProblems": null,
+    "warnings": [],
+    "conditions": [
+     "요청 목록",
+     "범위 우리 팀",
+     "상태 미완료",
+     "기한 기한 초과만"
+    ],
+    "plan": {
+     "version": 1,
+     "domain": "work",
+     "intent": "list",
+     "scope": "team",
+     "filters": {
+      "team": "우리팀",
+      "person": null,
+      "company": null,
+      "excludeCompanies": [],
+      "excludeKeywords": [],
+      "keyword": null,
+      "overdue": true,
+      "status": "open",
+      "period": null,
+      "role": null,
+      "excludeRoles": [],
+      "recordId": null,
+      "meetingKind": null,
+      "approvalStatus": null
+     },
+     "groupBy": null,
+     "sort": null
+    },
+    "total": 10
+   }
+  ]
+ },
+ {
+  "id": "P1-03",
+  "persona": "바쁜 실무자",
+  "turns": [
+   "이번주 회의록 결재 아직인거"
+  ],
+  "intent": "이번 주 회의록 중 승인 안 된 것",
+  "expect": "meeting",
+  "criteria": "기간=2026-11-30~12-06(월~일), 결재 상태 in (초안, 결재 대기). 승인 건 제외",
+  "results": [
+   {
+    "question": "이번주 회의록 결재 아직인거",
+    "http": 200,
+    "ms": 29320,
+    "engine": "llm-basic;qwen2.5:3b",
+    "kind": "assignment",
+    "answer": "2026-11-30~2026-12-06 초안 회의록은 0건입니다.",
+    "answerBy": "template",
+    "answerProblems": null,
+    "warnings": [],
+    "conditions": null,
+    "plan": null,
+    "total": 0
+   }
+  ]
+ },
+ {
+  "id": "P1-04",
+  "persona": "바쁜 실무자",
+  "turns": [
+   "케이티 남은거"
+  ],
+  "intent": "KT 고객사의 안 끝난 업무",
+  "expect": "work",
+  "criteria": "업체=KT(케이티 별칭 인식), 상태 in (대기, 진행 중). 담당자 한정 없음(팀 전체 vs 본인 범위 명시)",
+  "results": [
+   {
+    "question": "케이티 남은거",
+    "http": 200,
+    "ms": 13684,
+    "engine": "llm-basic;qwen2.5:3b",
+    "kind": "clarification",
+    "answer": "‘케이티’는 질문에 나온 등록 업체가 아닙니다. 조건을 다시 말씀해 주세요.",
+    "answerBy": null,
+    "answerProblems": null,
+    "warnings": [],
+    "conditions": null,
+    "plan": null,
+    "total": null
+   }
+  ]
+ },
+ {
+  "id": "P1-05",
+  "persona": "바쁜 실무자",
+  "turns": [
+   "도윤씨 완료한거 몇개임"
+  ],
+  "intent": "강도윤이 완료한 업무 건수",
+  "expect": "work",
+  "criteria": "담당자=강도윤, 상태=완료, 기간 제한 없음(전체). 건수 중심 답",
+  "results": [
+   {
+    "question": "도윤씨 완료한거 몇개임",
+    "http": 200,
+    "ms": 14889,
+    "engine": "llm-basic;qwen2.5:3b",
+    "kind": "clarification",
+    "answer": "‘도윤’은 질문에 나온 직원이 아닙니다. 조건을 다시 말씀해 주세요.",
+    "answerBy": null,
+    "answerProblems": null,
+    "warnings": [],
+    "conditions": null,
+    "plan": null,
+    "total": null
+   }
+  ]
+ },
+ {
+  "id": "P1-06",
+  "persona": "바쁜 실무자",
+  "turns": [
+   "결재대기 문서 머있지"
+  ],
+  "intent": "결재 대기 상태의 결재 문서 목록",
+  "expect": "approval",
+  "criteria": "결재 문서 중 상태=결재 대기. 업무/회의록과 혼동 금지",
+  "results": [
+   {
+    "question": "결재대기 문서 머있지",
+    "http": 200,
+    "ms": 33116,
+    "engine": "llm-basic;qwen2.5:3b",
+    "kind": "assignment",
+    "answer": "우리 팀 · ‘결재’ 관련 · 대기 업무는 0건이에요.",
+    "answerBy": "template",
+    "answerProblems": [
+     "결과에 없는 업무 이름: 결재"
+    ],
+    "warnings": [
+     "질문을 다르게 이해할 수도 있어요. 다르게 이해하면: 범위 우리 팀, 검색어 결재, 상태 대기."
+    ],
+    "conditions": [
+     "요청 목록",
+     "범위 우리 팀",
+     "검색어 결재",
+     "상태 대기"
+    ],
+    "plan": {
+     "version": 1,
+     "domain": "work",
+     "intent": "list",
+     "scope": "team",
+     "filters": {
+      "team": "우리팀",
+      "person": null,
+      "company": null,
+      "excludeCompanies": [],
+      "excludeKeywords": [],
+      "keyword": "결재",
+      "overdue": false,
+      "status": "waiting",
+      "period": null,
+      "role": null,
+      "excludeRoles": [],
+      "recordId": null,
+      "meetingKind": null,
+      "approvalStatus": null
+     },
+     "groupBy": null,
+     "sort": null
+    },
+    "total": 0
+   }
+  ]
+ },
+ {
+  "id": "P1-07",
+  "persona": "바쁜 실무자",
+  "turns": [
+   "셀트리온 안끝난거 잇나"
+  ],
+  "intent": "셀트리온 관련 미완료 업무 존재 여부",
+  "expect": "work",
+  "criteria": "업체=셀트리온, 상태≠완료. 있으면 목록, 없으면 없다고 명확히 답",
+  "results": [
+   {
+    "question": "셀트리온 안끝난거 잇나",
+    "http": 200,
+    "ms": 45501,
+    "engine": "llm-basic;qwen2.5:3b",
+    "kind": "assignment",
+    "answer": "우리 팀 · 셀트리온 · 미완료 업무는 5건이에요. (진행 중 2 · 대기 3)",
+    "answerBy": "template",
+    "answerProblems": [
+     "전체 건수를 말하지 않음",
+     "조회하지 않은 상태(진행)를 말함",
+     "조회하지 않은 상태(대기)를 말함"
+    ],
+    "warnings": [],
+    "conditions": [
+     "요청 목록",
+     "범위 우리 팀",
+     "업체 셀트리온",
+     "상태 미완료"
+    ],
+    "plan": {
+     "version": 1,
+     "domain": "work",
+     "intent": "list",
+     "scope": "team",
+     "filters": {
+      "team": "우리팀",
+      "person": null,
+      "company": null,
+      "companies": [
+       "셀트리온"
+      ],
+      "excludeCompanies": [],
+      "excludeKeywords": [],
+      "keyword": null,
+      "overdue": false,
+      "status": "open",
+      "period": null,
+      "role": null,
+      "excludeRoles": [],
+      "recordId": null,
+      "meetingKind": null,
+      "approvalStatus": null
+     },
+     "groupBy": null,
+     "sort": null
+    },
+    "total": 5
+   }
+  ]
+ }
+]
