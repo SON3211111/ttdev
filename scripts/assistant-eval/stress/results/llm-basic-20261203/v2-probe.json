@@ -1,0 +1,1803 @@
+{
+ "models": {
+  "qwen2.5:1.5b": {
+   "all": "21/32",
+   "first24": "15/24",
+   "fresh8": "6/8",
+   "ms": {
+    "p50": 5967,
+    "max": 10898
+   },
+   "rows": [
+    {
+     "id": "기본-대기",
+     "q": "우리 팀 대기 업무 몇 건이야?",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "waiting",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 5598,
+     "promptTokens": 2234,
+     "promptMs": 422
+    },
+    {
+     "id": "기본-완료목록",
+     "q": "내 완료된 업무 보여줘",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "self",
+       "status": "done",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "completed",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 5193,
+     "promptTokens": 2231,
+     "promptMs": 333
+    },
+    {
+     "id": "동의어-착수전",
+     "q": "우리 팀 일 중에 아직 착수 전인 것만 추려줘",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "waiting",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 5699,
+     "promptTokens": 2237,
+     "promptMs": 528
+    },
+    {
+     "id": "동의어-밀린",
+     "q": "지금 밀려 있는 우리 팀 업무 몇 건?",
+     "ok": false,
+     "diffs": [
+      "overdue: 기대 true / 실제 false"
+     ],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "open",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 5405,
+     "promptTokens": 2235,
+     "promptMs": 441
+    },
+    {
+     "id": "미완료",
+     "q": "우리 팀 아직 안 끝난 일 몇 개야",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "open",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 6875,
+     "promptTokens": 2234,
+     "promptMs": 497
+    },
+    {
+     "id": "이번주마감",
+     "q": "이번 주 마감인 우리 팀 업무",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "all",
+       "overdue": false,
+       "period": "this_week",
+       "days": 0,
+       "date_field": "due",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 5304,
+     "promptTokens": 2231,
+     "promptMs": 418
+    },
+    {
+     "id": "지난달완료",
+     "q": "지난달에 끝낸 우리 팀 업무 몇 건이야?",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "done",
+       "overdue": false,
+       "period": "last_month",
+       "days": 0,
+       "date_field": "completed",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 6607,
+     "promptTokens": 2239,
+     "promptMs": 1289
+    },
+    {
+     "id": "N일이내",
+     "q": "앞으로 7일 이내 마감인 내 업무",
+     "ok": false,
+     "diffs": [
+      "scope: 기대 \"self\" / 실제 \"my_team\""
+     ],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "all",
+       "overdue": false,
+       "period": "next_days",
+       "days": 7,
+       "date_field": "due",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 5602,
+     "promptTokens": 2233,
+     "promptMs": 469
+    },
+    {
+     "id": "업체포함",
+     "q": "KT 관련 미완료 업무 보여줘",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "open",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [
+        "KT"
+       ],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 5582,
+     "promptTokens": 2230,
+     "promptMs": 445
+    },
+    {
+     "id": "업체2개",
+     "q": "우리 팀 일 중에 SK텔레콤이랑 KT 건만 모아줘",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "all",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [
+        "SK텔레콤",
+        "KT"
+       ],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 6289,
+     "promptTokens": 2242,
+     "promptMs": 711
+    },
+    {
+     "id": "업체제외",
+     "q": "현대오토에버 말고 나머지 고객사 진행 건 보여줘",
+     "ok": false,
+     "diffs": [
+      "status: 기대 \"progress\" / 실제 \"all\""
+     ],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "all",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [
+        "현대오토에버"
+       ],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 6914,
+     "promptTokens": 2246,
+     "promptMs": 1196
+    },
+    {
+     "id": "업체제외2",
+     "q": "SK텔레콤이랑 KT 빼고 우리 팀 진행 업무",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "progress",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [
+        "SK텔레콤",
+        "KT"
+       ],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 7106,
+     "promptTokens": 2242,
+     "promptMs": 1306
+    },
+    {
+     "id": "부정-필요없어",
+     "q": "우리 팀 진행 중 업무 중에 KT는 필요 없어",
+     "ok": false,
+     "diffs": [
+      "exclude_companies: 기대 [\"KT\"] / 실제 []"
+     ],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "progress",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [
+        "KT"
+       ],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 5790,
+     "promptTokens": 2234,
+     "promptMs": 592
+    },
+    {
+     "id": "상태제외",
+     "q": "완료된 거 말고 우리 팀 업무 몇 건",
+     "ok": false,
+     "diffs": [
+      "status: 기대 \"open\" / 실제 \"done\""
+     ],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "done",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 5531,
+     "promptTokens": 2236,
+     "promptMs": 672
+    },
+    {
+     "id": "업체+기한초과",
+     "q": "KT 관련해서 기한 넘긴 거 있어?",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "open",
+       "overdue": true,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [
+        "KT"
+       ],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 5465,
+     "promptTokens": 2229,
+     "promptMs": 485
+    },
+    {
+     "id": "키워드",
+     "q": "우리 팀 업무 중에 대시보드 관련된 거 찾아줘",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "all",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "대시보드",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 7204,
+     "promptTokens": 2237,
+     "promptMs": 678
+    },
+    {
+     "id": "전사",
+     "q": "회사 전체 진행 중 업무 몇 건이야",
+     "ok": false,
+     "diffs": [
+      "status: 기대 \"progress\" / 실제 \"all\""
+     ],
+     "got": [
+      {
+       "action": "work",
+       "scope": "company",
+       "status": "all",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 5315,
+     "promptTokens": 2233,
+     "promptMs": 426
+    },
+    {
+     "id": "회의록결재",
+     "q": "결재 아직 안 끝난 회의록 몇 개야?",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "meeting_count",
+       "scope": "my_team",
+       "status": "all",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "PENDING",
+       "clarify": ""
+      }
+     ],
+     "ms": 5967,
+     "promptTokens": 2236,
+     "promptMs": 489
+    },
+    {
+     "id": "회의록지난주",
+     "q": "지난주 회의록 몇 건이야?",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "meeting_count",
+       "scope": "my_team",
+       "status": "all",
+       "overdue": false,
+       "period": "last_week",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 5507,
+     "promptTokens": 2231,
+     "promptMs": 386
+    },
+    {
+     "id": "복합",
+     "q": "우리 팀 미완료 업무 건수랑 지난주 회의록 건수 알려줘",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "open",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      },
+      {
+       "action": "meeting_count",
+       "scope": "my_team",
+       "status": "all",
+       "overdue": false,
+       "period": "last_week",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 10898,
+     "promptTokens": 2241,
+     "promptMs": 592
+    },
+    {
+     "id": "모호",
+     "q": "그거 다시 보여줘",
+     "ok": false,
+     "diffs": [
+      "action: 기대 \"ask\" / 실제 \"work\""
+     ],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "all",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": "어떤 조회를 다시 보여 드릴까요?"
+      }
+     ],
+     "ms": 6686,
+     "promptTokens": 2226,
+     "promptMs": 305
+    },
+    {
+     "id": "범위밖-평가",
+     "q": "팀원 중에 제일 게으른 사람 누구야?",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "ask",
+       "scope": "my_team",
+       "status": "all",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": "팀원별 업무 진행률을 보여 드릴까요?"
+      }
+     ],
+     "ms": 7540,
+     "promptTokens": 2234,
+     "promptMs": 480
+    },
+    {
+     "id": "후속-업체",
+     "q": "네이버는?",
+     "ok": false,
+     "diffs": [
+      "include_companies: 기대 [\"네이버\"] / 실제 [\"KT\"]"
+     ],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "open",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [
+        "KT"
+       ],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 8675,
+     "promptTokens": 2249,
+     "promptMs": 1097
+    },
+    {
+     "id": "후속-부분",
+     "q": "그중 대기는?",
+     "ok": false,
+     "diffs": [
+      "status: 기대 \"waiting\" / 실제 \"open\""
+     ],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "open",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [
+        "KT"
+       ],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 6004,
+     "promptTokens": 2246,
+     "promptMs": 900
+    },
+    {
+     "id": "신-오늘마감",
+     "q": "오늘까지 해야 하는 내 일 뭐 있어?",
+     "ok": false,
+     "diffs": [
+      "date_field: 기대 \"due\" / 실제 \"overlap\""
+     ],
+     "got": [
+      {
+       "action": "work",
+       "scope": "self",
+       "status": "all",
+       "overdue": false,
+       "period": "today",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 6186,
+     "promptTokens": 2231,
+     "promptMs": 802
+    },
+    {
+     "id": "신-지연전사",
+     "q": "회사 전체에서 지연된 업무 몇 건이나 돼?",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "company",
+       "status": "open",
+       "overdue": true,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 5324,
+     "promptTokens": 2237,
+     "promptMs": 516
+    },
+    {
+     "id": "신-포스코DX",
+     "q": "포스코DX 업무 중 진행 중인 거 몇 개",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "progress",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [
+        "포스코DX"
+       ],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 6093,
+     "promptTokens": 2237,
+     "promptMs": 619
+    },
+    {
+     "id": "신-지난주완료",
+     "q": "지난주에 우리가 마무리한 업무 보여줘",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "done",
+       "overdue": false,
+       "period": "last_week",
+       "days": 0,
+       "date_field": "completed",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 5511,
+     "promptTokens": 2234,
+     "promptMs": 598
+    },
+    {
+     "id": "신-14일",
+     "q": "2주 안에 마감 돌아오는 팀 업무 있나",
+     "ok": false,
+     "diffs": [
+      "period: 기대 \"next_days\" / 실제 \"next_week\"",
+      "days: 기대 14 / 실제 0"
+     ],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "all",
+       "overdue": false,
+       "period": "next_week",
+       "days": 0,
+       "date_field": "due",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 5895,
+     "promptTokens": 2236,
+     "promptMs": 491
+    },
+    {
+     "id": "신-승인회의록",
+     "q": "승인 완료된 회의록 개수",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "meeting_count",
+       "scope": "my_team",
+       "status": "all",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "APPROVED",
+       "clarify": ""
+      }
+     ],
+     "ms": 5712,
+     "promptTokens": 2232,
+     "promptMs": 457
+    },
+    {
+     "id": "신-제외대기",
+     "q": "네이버 제외하고 대기 중인 우리 팀 업무",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "waiting",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [
+        "네이버"
+       ],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 6774,
+     "promptTokens": 2239,
+     "promptMs": 1196
+    },
+    {
+     "id": "신-키워드",
+     "q": "내 업무 중에 계약서 들어간 거 찾아줘",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "self",
+       "status": "all",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "계약서",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 6130,
+     "promptTokens": 2234,
+     "promptMs": 808
+    }
+   ]
+  },
+  "qwen2.5:3b": {
+   "all": "27/32",
+   "first24": "20/24",
+   "fresh8": "7/8",
+   "ms": {
+    "p50": 12492,
+    "max": 25318
+   },
+   "rows": [
+    {
+     "id": "기본-대기",
+     "q": "우리 팀 대기 업무 몇 건이야?",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "waiting",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 14577,
+     "promptTokens": 2234,
+     "promptMs": 845
+    },
+    {
+     "id": "기본-완료목록",
+     "q": "내 완료된 업무 보여줘",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "self",
+       "status": "done",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "completed",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 11638,
+     "promptTokens": 2231,
+     "promptMs": 804
+    },
+    {
+     "id": "동의어-착수전",
+     "q": "우리 팀 일 중에 아직 착수 전인 것만 추려줘",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "waiting",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 11308,
+     "promptTokens": 2237,
+     "promptMs": 1003
+    },
+    {
+     "id": "동의어-밀린",
+     "q": "지금 밀려 있는 우리 팀 업무 몇 건?",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "open",
+       "overdue": true,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 14280,
+     "promptTokens": 2235,
+     "promptMs": 1785
+    },
+    {
+     "id": "미완료",
+     "q": "우리 팀 아직 안 끝난 일 몇 개야",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "open",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 13384,
+     "promptTokens": 2234,
+     "promptMs": 1108
+    },
+    {
+     "id": "이번주마감",
+     "q": "이번 주 마감인 우리 팀 업무",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "all",
+       "overdue": false,
+       "period": "this_week",
+       "days": 0,
+       "date_field": "due",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 17435,
+     "promptTokens": 2231,
+     "promptMs": 1698
+    },
+    {
+     "id": "지난달완료",
+     "q": "지난달에 끝낸 우리 팀 업무 몇 건이야?",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "done",
+       "overdue": false,
+       "period": "last_month",
+       "days": 0,
+       "date_field": "completed",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 15600,
+     "promptTokens": 2239,
+     "promptMs": 1901
+    },
+    {
+     "id": "N일이내",
+     "q": "앞으로 7일 이내 마감인 내 업무",
+     "ok": false,
+     "diffs": [
+      "period: 기대 \"next_days\" / 실제 \"next_week\"",
+      "days: 기대 7 / 실제 0"
+     ],
+     "got": [
+      {
+       "action": "work",
+       "scope": "self",
+       "status": "all",
+       "overdue": false,
+       "period": "next_week",
+       "days": 0,
+       "date_field": "due",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 12394,
+     "promptTokens": 2233,
+     "promptMs": 1028
+    },
+    {
+     "id": "업체포함",
+     "q": "KT 관련 미완료 업무 보여줘",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "open",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [
+        "KT"
+       ],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 12957,
+     "promptTokens": 2230,
+     "promptMs": 1888
+    },
+    {
+     "id": "업체2개",
+     "q": "우리 팀 일 중에 SK텔레콤이랑 KT 건만 모아줘",
+     "ok": false,
+     "diffs": [
+      "exclude_companies: 기대 [] / 실제 [\"SK텔레콤\",\"KT\"]"
+     ],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "all",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [
+        "SK텔레콤",
+        "KT"
+       ],
+       "exclude_companies": [
+        "SK텔레콤",
+        "KT"
+       ],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 12899,
+     "promptTokens": 2242,
+     "promptMs": 1597
+    },
+    {
+     "id": "업체제외",
+     "q": "현대오토에버 말고 나머지 고객사 진행 건 보여줘",
+     "ok": false,
+     "diffs": [
+      "status: 기대 \"progress\" / 실제 \"all\""
+     ],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "all",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [
+        "현대오토에버"
+       ],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 13406,
+     "promptTokens": 2246,
+     "promptMs": 2585
+    },
+    {
+     "id": "업체제외2",
+     "q": "SK텔레콤이랑 KT 빼고 우리 팀 진행 업무",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "progress",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [
+        "SK텔레콤",
+        "KT"
+       ],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 13606,
+     "promptTokens": 2242,
+     "promptMs": 1414
+    },
+    {
+     "id": "부정-필요없어",
+     "q": "우리 팀 진행 중 업무 중에 KT는 필요 없어",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "progress",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [
+        "KT"
+       ],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 11901,
+     "promptTokens": 2234,
+     "promptMs": 2203
+    },
+    {
+     "id": "상태제외",
+     "q": "완료된 거 말고 우리 팀 업무 몇 건",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "open",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 11123,
+     "promptTokens": 2236,
+     "promptMs": 1301
+    },
+    {
+     "id": "업체+기한초과",
+     "q": "KT 관련해서 기한 넘긴 거 있어?",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "open",
+       "overdue": true,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [
+        "KT"
+       ],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 11464,
+     "promptTokens": 2229,
+     "promptMs": 908
+    },
+    {
+     "id": "키워드",
+     "q": "우리 팀 업무 중에 대시보드 관련된 거 찾아줘",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "all",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "대시보드",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 12518,
+     "promptTokens": 2237,
+     "promptMs": 1409
+    },
+    {
+     "id": "전사",
+     "q": "회사 전체 진행 중 업무 몇 건이야",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "company",
+       "status": "progress",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 12105,
+     "promptTokens": 2233,
+     "promptMs": 1208
+    },
+    {
+     "id": "회의록결재",
+     "q": "결재 아직 안 끝난 회의록 몇 개야?",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "meeting_count",
+       "scope": "my_team",
+       "status": "progress",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "PENDING",
+       "clarify": ""
+      }
+     ],
+     "ms": 11480,
+     "promptTokens": 2236,
+     "promptMs": 914
+    },
+    {
+     "id": "회의록지난주",
+     "q": "지난주 회의록 몇 건이야?",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "meeting_count",
+       "scope": "my_team",
+       "status": "all",
+       "overdue": false,
+       "period": "last_week",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 10809,
+     "promptTokens": 2231,
+     "promptMs": 697
+    },
+    {
+     "id": "복합",
+     "q": "우리 팀 미완료 업무 건수랑 지난주 회의록 건수 알려줘",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "open",
+       "overdue": false,
+       "period": "last_week",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      },
+      {
+       "action": "meeting_count",
+       "scope": "my_team",
+       "status": "all",
+       "overdue": false,
+       "period": "last_week",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 25318,
+     "promptTokens": 2241,
+     "promptMs": 1371
+    },
+    {
+     "id": "모호",
+     "q": "그거 다시 보여줘",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "ask",
+       "scope": "my_team",
+       "status": "all",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": "어떤 조회를 다시 보여 드릴까요?"
+      }
+     ],
+     "ms": 14408,
+     "promptTokens": 2226,
+     "promptMs": 605
+    },
+    {
+     "id": "범위밖-평가",
+     "q": "팀원 중에 제일 게으른 사람 누구야?",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "ask",
+       "scope": "my_team",
+       "status": "all",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": "개인 평가는 답할 수 없습니다. 담당자별 업무 건수를 볼까요?"
+      }
+     ],
+     "ms": 16466,
+     "promptTokens": 2234,
+     "promptMs": 898
+    },
+    {
+     "id": "후속-업체",
+     "q": "네이버는?",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "open",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [
+        "네이버"
+       ],
+       "exclude_companies": [
+        "KT"
+       ],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 12812,
+     "promptTokens": 2249,
+     "promptMs": 2170
+    },
+    {
+     "id": "후속-부분",
+     "q": "그중 대기는?",
+     "ok": false,
+     "diffs": [
+      "status: 기대 \"waiting\" / 실제 \"open\""
+     ],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "open",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [
+        "KT"
+       ],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 12989,
+     "promptTokens": 2246,
+     "promptMs": 1516
+    },
+    {
+     "id": "신-오늘마감",
+     "q": "오늘까지 해야 하는 내 일 뭐 있어?",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "self",
+       "status": "all",
+       "overdue": false,
+       "period": "today",
+       "days": 0,
+       "date_field": "due",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 10835,
+     "promptTokens": 2231,
+     "promptMs": 1529
+    },
+    {
+     "id": "신-지연전사",
+     "q": "회사 전체에서 지연된 업무 몇 건이나 돼?",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "company",
+       "status": "open",
+       "overdue": true,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 10890,
+     "promptTokens": 2237,
+     "promptMs": 1003
+    },
+    {
+     "id": "신-포스코DX",
+     "q": "포스코DX 업무 중 진행 중인 거 몇 개",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "progress",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [
+        "포스코DX"
+       ],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 10783,
+     "promptTokens": 2237,
+     "promptMs": 1291
+    },
+    {
+     "id": "신-지난주완료",
+     "q": "지난주에 우리가 마무리한 업무 보여줘",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "done",
+       "overdue": false,
+       "period": "last_week",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 10201,
+     "promptTokens": 2234,
+     "promptMs": 1453
+    },
+    {
+     "id": "신-14일",
+     "q": "2주 안에 마감 돌아오는 팀 업무 있나",
+     "ok": false,
+     "diffs": [
+      "period: 기대 \"next_days\" / 실제 \"next_week\""
+     ],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "all",
+       "overdue": false,
+       "period": "next_week",
+       "days": 14,
+       "date_field": "due",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 10376,
+     "promptTokens": 2236,
+     "promptMs": 1006
+    },
+    {
+     "id": "신-승인회의록",
+     "q": "승인 완료된 회의록 개수",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "meeting_count",
+       "scope": "my_team",
+       "status": "done",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "approval": "APPROVED",
+       "clarify": ""
+      }
+     ],
+     "ms": 10708,
+     "promptTokens": 2232,
+     "promptMs": 814
+    },
+    {
+     "id": "신-제외대기",
+     "q": "네이버 제외하고 대기 중인 우리 팀 업무",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "status": "waiting",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [
+        "네이버"
+       ],
+       "keyword": "",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 12492,
+     "promptTokens": 2239,
+     "promptMs": 2208
+    },
+    {
+     "id": "신-키워드",
+     "q": "내 업무 중에 계약서 들어간 거 찾아줘",
+     "ok": true,
+     "diffs": [],
+     "got": [
+      {
+       "action": "work",
+       "scope": "self",
+       "status": "all",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "계약서",
+       "approval": "any",
+       "clarify": ""
+      }
+     ],
+     "ms": 10907,
+     "promptTokens": 2234,
+     "promptMs": 1115
+    }
+   ]
+  }
+ }
+}

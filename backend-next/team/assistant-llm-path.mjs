@@ -1,109 +1,535 @@
-// LLM 중심 경로 실험(2026-12-02, 4단계 착수 전 비교용). 기본 경로는 바꾸지 않는다.
-// 개발 서버(NODE_ENV=development|test)에서 헤더 X-Assistant-Eval-Engine: llm:<모델>일 때만 쓰인다(운영 빌드에서는 무시).
-// 구조: ① LLM이 질문을 읽고 도구 호출 목록을 JSON 스키마로 낸다(온도 0) → ② 인자를 Query Plan으로 옮겨 기존 검증기(Query Plan 검증·실행 전 검증기)를
-// 통과시킨 뒤 기존 실행기로 실행 → ③ LLM이 확인된 사실로 답 문장을 쓴다. 숫자·권한·SQL은 LLM이 정하지 않는다.
-import { STATUS_SETS, calendarRange, relativeWindow } from './assistant-work-definitions.mjs'
+// LLM 전용 기본 조회 경로(2026-12-03, v2 설계). NLU 분류기·규칙 해석기를 쓰지 않고 LLM이 질문을 조회 조건으로 바꾼다.
+// 개발 환경에서 평가 헤더 또는 명시적인 데모 설정(ASSISTANT_BASIC_LLM_MODEL)으로만 선택한다. 운영 빌드에는 영향이 없다.
+// 역할 분담: LLM은 질문을 읽고 조건을 '고른다'(모든 항목 필수). 서버는 결정적인 일만 한다 —
+// 질문에 나온 등록 업체 찾기(문자열 일치), 기간 → 날짜 계산, Query Plan 검증, SQL 실행·권한, 독립 검산, 답 문장(템플릿).
+// 숫자·권한·SQL·날짜는 LLM이 정하지 않는다. 설계 근거: 2026-12-03 측정(같은 1.5B로 v1 5/24 → v2 15/24, 3B 20/24).
+// v3(같은 날): 작은 모델이 약한 '계산'을 빼고 '옮겨 적기'를 시킨다 —
+//   period_text: 질문의 기간 표현을 그대로 옮겨 적고("2주 안에") 서버가 기존 기간 해석기로 날짜로 바꾼다(토큰은 해석 못 할 때만 쓴다).
+//   status_text: 상태 근거 말을 옮겨 적는다. 근거 말이 있는데 상태가 '전체'면 모순이므로 실행하지 않고 되묻는다.
+//   이전 조건이 있는 후속 질문은 요청을 하나로 제한한다(후속을 둘로 나누던 오류).
+import { calendarRange, companyKey, relativeWindow, shiftDay, statesOfStatus, statusOfStates } from './assistant-work-definitions.mjs'
+import { withoutExclusions } from './assistant-exclusions.mjs'
+import { compareRequirements, requiredDates, requiredPeriod, requiredStates, requiredWindow, requirementSpec } from './assistant-requirements.mjs'
 
 const MODELS = new Set(['qwen2.5:1.5b', 'qwen2.5:3b', 'qwen2.5:7b'])
-export function llmEngineOf(request) {
+export function llmEngineOf(request, { basicModel } = {}) {
   if (!['development', 'test'].includes(process.env.NODE_ENV)) return null
   const raw = request?.headers?.get?.('x-assistant-eval-engine') ?? ''
+  if (!raw) return MODELS.has(basicModel) ? basicModel : null
   const model = raw.startsWith('llm:') ? raw.slice(4) : null
   return MODELS.has(model) ? model : null
 }
 
-const statusEnum = ['all', 'open', 'done', 'progress', 'waiting', 'done+progress', 'done+waiting']
-const planSchema = {
-  type: 'object', required: ['calls'], additionalProperties: false,
+export const PERIODS = ['none', 'today', 'tomorrow', 'this_week', 'last_week', 'next_week', 'this_month', 'last_month', 'next_days', 'previous']
+// 항목 순서가 생성 순서다: 근거 말(status_text·period_text)을 먼저 옮겨 적고 그다음 값을 고르게 한다.
+const requestFields = ['action', 'scope', 'person', 'status_text', 'status', 'overdue', 'period_text', 'period', 'days', 'date_field', 'output', 'include_companies', 'exclude_companies', 'keyword', 'approval', 'clarify']
+const requestSchema = {
+  type: 'object', additionalProperties: false, required: requestFields,
   properties: {
-    calls: { type: 'array', minItems: 1, maxItems: 3, items: {
-      type: 'object', required: ['tool', 'args'], additionalProperties: false,
-      properties: {
-        tool: { type: 'string', enum: ['work', 'meeting_count', 'ask'] },
-        args: { type: 'object', additionalProperties: false, properties: {
-          scope: { type: 'string', enum: ['my_team', 'self', 'company'] },
-          status: { type: 'string', enum: statusEnum },
-          overdue: { type: 'boolean' },
-          companies: { type: 'array', items: { type: 'string' } },
-          exclude_companies: { type: 'array', items: { type: 'string' } },
-          keyword: { type: 'string' },
-          exclude_keywords: { type: 'array', items: { type: 'string' } },
-          period_start: { type: 'string' }, period_end: { type: 'string' },
-          date_field: { type: 'string', enum: ['due', 'overlap', 'completed'] },
-          intent: { type: 'string', enum: ['list', 'count'] },
-          approval: { type: 'string', enum: ['APPROVED', 'PENDING', 'DRAFT', 'any'] },
-          question: { type: 'string' },
-        } },
-      } } },
+    action: { type: 'string', enum: ['work', 'meeting_count', 'other', 'ask', 'unsupported'] },
+    scope: { type: 'string', enum: ['my_team', 'self', 'company'] },
+    person: { type: 'string' },
+    status_text: { type: 'string' },
+    status: { type: 'string', enum: ['all', 'open', 'done', 'progress', 'waiting'] },
+    overdue: { type: 'boolean' },
+    period_text: { type: 'string' },
+    period: { type: 'string', enum: PERIODS },
+    days: { type: 'integer' },
+    date_field: { type: 'string', enum: ['due', 'overlap', 'completed'] },
+    output: { type: 'string', enum: ['count', 'list'] },
+    include_companies: { type: 'array', items: { type: 'string' } },
+    exclude_companies: { type: 'array', items: { type: 'string' } },
+    keyword: { type: 'string' },
+    approval: { type: 'string', enum: ['any', 'PENDING', 'DRAFT', 'APPROVED'] },
+    clarify: { type: 'string' },
   },
 }
-const answerSchema = { type: 'object', required: ['answer'], additionalProperties: false, properties: { answer: { type: 'string' } } }
-
-function systemPrompt({ today, teamName, companies }) {
-  const week = calendarRange('thisWeek', today), last = calendarRange('lastWeek', today), next = calendarRange('nextWeek', today)
-  const month = calendarRange('thisMonth', today), lastMonth = calendarRange('lastMonth', today)
-  return [
-    '너는 사내 업무 조회 도구를 호출하는 계획기다. 사용자의 한국어 질문을 읽고 필요한 도구 호출만 JSON으로 낸다. 숫자는 만들지 않는다.',
-    `오늘은 ${today}. 이번 주 ${week.start}~${week.end}, 지난주 ${last.start}~${last.end}, 다음 주 ${next.start}~${next.end}, 이번 달 ${month.start}~${month.end}, 지난달 ${lastMonth.start}~${lastMonth.end}.`,
-    `‘N일 이내’·‘앞으로 N일’은 ${today}부터 N일 뒤까지(양 끝 포함, 예: 7일 이내 = ${relativeWindow(today, 7).start}~${relativeWindow(today, 7).end}).`,
-    `사용자 소속 팀: ${teamName ?? '없음'}. ‘우리 팀’은 scope=my_team, ‘내 업무’는 scope=self, ‘회사 전체·전사’는 scope=company.`,
-    `업무 상태: done(완료), progress(진행 중), waiting(대기·시작 안 함). open(미완료) = progress+waiting. 상태를 말하지 않으면 all. ${Object.keys(STATUS_SETS).join(', ')} 중 하나.`,
-    '기한 초과(기한 넘긴·지난·지연된)는 overdue=true이고 상태는 open이다. ‘마감’ 기간은 date_field=due.',
-    `등록 업체: ${companies.join(', ')}. 업체 이름은 companies(포함) 또는 exclude_companies(빼고·말고·제외)에 넣는다. 등록 업체가 아닌 낱말은 keyword 또는 exclude_keywords.`,
-    '‘몇 건’이면 intent=count, 목록이면 list. 회의록·결재 건수는 tool=meeting_count(approval: 승인=APPROVED, 결재 대기=PENDING, 초안=DRAFT, 말하지 않으면 any).',
-    '한 질문에 서로 다른 요청이 여러 개면 calls를 여러 개 낸다(예: 업무 건수 + 회의록 건수). 각 호출은 자기 조건만 갖는다.',
-    '이전 대화 조건이 주어지면, 짧은 후속 질문(“네이버는?”, “그중 대기는?”)은 이전 조건을 이어받아 바뀐 부분만 바꾼다.',
-    '무엇을 원하는지 정할 수 없으면 tool=ask, args.question에 한 가지 확인 질문을 쓴다.',
-  ].join('\n')
+// 고를 수 없는 값은 문법 제약으로 처음부터 막는다: 이전 조건이 없으면 'previous'(이전 기간 유지)를 빼고,
+// 이전 조건이 있는 후속 질문은 요청을 하나로 제한한다.
+export function planSchemaFor({ hasContext }) {
+  const items = hasContext ? requestSchema : { ...requestSchema, properties: { ...requestSchema.properties, period: { type: 'string', enum: PERIODS.filter(p => p !== 'previous') } } }
+  return { type: 'object', additionalProperties: false, required: ['requests'], properties: { requests: { type: 'array', minItems: 1, maxItems: hasContext ? 1 : 2, items } } }
 }
 
-async function chat(model, messages, format) {
+const SYSTEM = [
+  '너는 사내 업무 조회 요청을 JSON으로 바꾸는 변환기다. 답하지 말고 JSON만 낸다. 모든 항목을 반드시 채운다.',
+  'action: work(업무 조회) | meeting_count(회의록·결재 건수) | other(업무 조회가 아닌 사내 정보: 조직·인원·팀원 명단, 주간보고·보고서, 결재 문서 목록, 팀원별·업체별 통계) | ask(무엇을 원하는지 정할 수 없을 때. clarify에 확인 질문) | unsupported(업무 조회·회의록 건수로 답할 수 없는 요청: 평가·예측·원인·보고서 작성·회의 내용 요약 등. clarify에 이유)',
+  'scope: my_team(우리 팀) | self(내·나의) | company(회사 전체·전사). 말이 없으면 my_team.',
+  'person: 특정 직원의 업무를 물으면 "질문에 나온 직원"에 있는 이름만 그대로 쓴다. 없으면 "". 직원 이름은 업체 칸에 넣지 않는다.',
+  'status_text: 질문에서 업무 상태를 가리키는 말을 그대로 옮겨 적는다(예: "진행", "끝낸", "착수 전", "완료된 거 말고"). 없으면 "".',
+  'status: done(완료·끝낸) | progress(진행 중·진행 건) | waiting(대기·착수 전·시작 안 한) | open(미완료·안 끝난·남은 = 진행+대기) | all(상태 말이 없을 때만). "완료 말고/빼고"는 open.',
+  'overdue: 기한 지난·넘긴·밀린·지연된이면 true(이때 status는 open).',
+  '“해야 하는/해야 할 일”, “끝내야/처리해야 하는 업무”는 status=open이고, 기간이 있으면 date_field=due다(예: 오늘까지 해야 하는 일 = open + 오늘까지 마감). “마감인/마감되는 업무”처럼 해야 말이 없으면 status=all.',
+  'period_text: 질문에서 기간을 가리키는 말을 그대로 옮겨 적는다(예: "이번 주", "지난달", "3일 안에", "2주 안에", "오늘까지"). 없으면 "".',
+  'period: period_text를 토큰으로. "N일 이내/N일 안에"는 next_days + days=N. 기간이 없으면 none, days는 0. 이전 조건의 기간을 그대로 쓰면 previous.',
+  'date_field: 마감·끝나야 하는·해야 하는 기간이면 due, 완료·끝낸 기간이면 completed, 그 외 overlap.',
+  'output: 몇 건·몇 개·있어?면 count, 보여줘·목록·찾아줘·뭐 있어면 list.',
+  'include_companies / exclude_companies: "질문에 나온 업체"에 있는 이름만 쓴다. ~만·~건만·~관련은 include, 빼고·말고·제외·필요 없어면 exclude.',
+  'keyword: 업체·상태·기간이 아닌 주제어(질문에 쓰인 한국어 그대로). 없으면 "".',
+  'approval: 회의록 결재 대기=PENDING, 초안=DRAFT, 승인=APPROVED, 말 없음=any. 업무 조회면 any.',
+  '서로 다른 요청 두 개(예: 업무 건수와 회의록 건수)면 requests에 두 개. "이전 조건"이 있으면 바뀐 부분만 바꾸고 나머지는 이어받는다.',
+].join('\n')
+
+const BASE = { action: 'work', scope: 'my_team', person: '', status_text: '', status: 'all', overdue: false, period_text: '', period: 'none', days: 0, date_field: 'overlap', output: 'list', include_companies: [], exclude_companies: [], keyword: '', approval: 'any', clarify: '' }
+const example = (question, requests, context = null) => ({ question, context, answer: { requests: requests.map(item => ({ ...BASE, ...item })) } })
+// 예시 문장은 평가 문장과 겹치지 않게 쓴다(외워서 맞히는 것을 막는다).
+export const EXAMPLES = [
+  example('우리 팀 진행 중인 일 몇 개야?', [{ status_text: '진행 중인', status: 'progress', output: 'count' }]),
+  example('내가 맡은 일 중 아직 시작 안 한 거 보여줘', [{ scope: 'self', status_text: '시작 안 한', status: 'waiting' }]),
+  example('다음 주까지 끝내야 하는 우리 팀 업무', [{ status_text: '끝내야 하는', status: 'open', period_text: '다음 주까지', period: 'next_week', date_field: 'due' }]),
+  example('이번 달에 완료한 업무 몇 건?', [{ status_text: '완료한', status: 'done', period_text: '이번 달', period: 'this_month', date_field: 'completed', output: 'count' }]),
+  example('오늘 마감되는 우리 팀 업무 보여줘', [{ period_text: '오늘', period: 'today', date_field: 'due' }]),
+  example('앞으로 3일 안에 마감되는 거 있어?', [{ period_text: '앞으로 3일 안에', period: 'next_days', days: 3, date_field: 'due', output: 'count' }]),
+  example('열흘 안에 끝내야 하는 업무', [{ status_text: '끝내야 하는', status: 'open', period_text: '열흘 안에', period: 'next_days', days: 10, date_field: 'due' }]),
+  example('한 달 이내 마감 예정인 내 업무 몇 개', [{ scope: 'self', period_text: '한 달 이내', period: 'next_days', days: 30, date_field: 'due', output: 'count' }]),
+  example('기한 지난 내 업무 목록', [{ scope: 'self', status: 'open', overdue: true }]),
+  example('이번 주까지 해야 할 우리 팀 일 뭐 있어', [{ status_text: '해야 할', status: 'open', period_text: '이번 주까지', period: 'this_week', date_field: 'due' }]),
+  example('삼성전자 건 중에 남은 거 보여줘', [{ status_text: '남은', status: 'open', include_companies: ['삼성전자'] }]),
+  example('LG화학이랑 기아는 빼고 완료된 업무', [{ status_text: '완료된', status: 'done', exclude_companies: ['LG화학', '기아'] }]),
+  example('카카오 말고 다른 고객사 대기 건 몇 개야', [{ status_text: '대기', status: 'waiting', exclude_companies: ['카카오'], output: 'count' }]),
+  example('전사 대기 업무 몇 건이야', [{ scope: 'company', status_text: '대기', status: 'waiting', output: 'count' }]),
+  example('우리 팀 업무 중 보고서 관련된 거', [{ keyword: '보고서' }]),
+  example('우리 팀 김민수 씨가 진행 중인 업무 몇 개야', [{ person: '김민수', status_text: '진행 중인', status: 'progress', output: 'count' }]),
+  example('초안 상태 회의록 몇 개?', [{ action: 'meeting_count', approval: 'DRAFT', output: 'count' }]),
+  example('이번 주 회의록 건수랑 우리 팀 대기 업무 건수', [{ action: 'meeting_count', period_text: '이번 주', period: 'this_week', output: 'count' }, { status_text: '대기', status: 'waiting', output: 'count' }]),
+  example('카카오는?', [{ status: 'progress', include_companies: ['카카오'] }], { ...BASE, status: 'progress', include_companies: ['삼성전자'] }),
+  example('거기서 완료된 것만', [{ status_text: '완료된', status: 'done', include_companies: ['삼성전자'] }], { ...BASE, status: 'open', include_companies: ['삼성전자'] }),
+  example('저번 거 다시', [{ action: 'ask', clarify: '어떤 조회를 다시 보여 드릴까요?' }]),
+  example('우리 팀 사람 누구누구 있어?', [{ action: 'other' }]),
+  example('우리 팀에서 제일 일 못하는 사람은?', [{ action: 'unsupported', clarify: '개인 평가는 답할 수 없습니다.' }]),
+]
+
+// 질문에 나온 등록 업체(긴 이름 우선, 겹친 짧은 이름은 버림: 포스코DX ⊃ 포스코). 대소문자·공백 차이는 무시한다.
+export function companiesInQuestion(question, companies) {
+  const text = companyKey(question)
+  const found = []
+  for (const name of [...new Set(companies)].sort((a, b) => companyKey(b).length - companyKey(a).length)) {
+    const key = companyKey(name)
+    if (!key) continue
+    const at = text.indexOf(key)
+    if (at >= 0 && !found.some(item => item.at <= at && at < item.at + item.key.length)) found.push({ name, key, at })
+  }
+  return found.sort((a, b) => a.at - b.at).map(item => item.name)
+}
+
+// 직전 조회 조건(화면이 돌려보내는 context, 규칙 경로와 같은 형식) → LLM에 보여 줄 조건 객체.
+export function conditionsFromContext(context, viewerName) {
+  if (!context) return null
+  const scope = context.team === '회사 전체' ? 'company' : context.name && context.name === viewerName ? 'self' : 'my_team'
+  const status = typeof context.status === 'string' && ['all', 'open', 'done', 'progress', 'waiting'].includes(context.status) ? context.status : 'all'
+  const tokenOf = { today: 'today', tomorrow: 'tomorrow', thisWeek: 'this_week', lastWeek: 'last_week', nextWeek: 'next_week', thisMonth: 'this_month', lastMonth: 'last_month' }
+  const period = context.period ? tokenOf[context.period] ?? 'previous' : 'none'
+  return { ...BASE, scope, person: context.name && context.name !== viewerName ? context.name : '', status, overdue: context.overdue === true, period, date_field: ['due', 'completed'].includes(context.dateField) ? context.dateField : 'overlap',
+    include_companies: context.companies ?? [], exclude_companies: context.excludeCompanies ?? [], keyword: context.keyword ?? '' }
+}
+
+// 등록·수정·삭제 요청: 기존 경로로 넘기지 않는다(run-1: ‘보고서 작성 업무 하나 추가해줘’가 ‘보고서’ 때문에 주간보고로 갔다).
+const actionRequest = /(?:추가|등록|수정|삭제|변경|만들어|생성|승인|반려)\s*(?:해\s*줘|해\s*주세요|하자|해|할래|부탁)/u
+// 예측·전망: 기록 조회로 답할 수 없다(서버 판단, run-1: ‘KT 프로젝트 언제 끝날 것 같아?’를 업무 조회로 답했다).
+export const forecastRequest = /것\s*같(?:아|나|니|습니까|은가)|예상|예측|전망|가능성|언제쯤\s*(?:끝|완료|마무리)/u
+// LLM 전용 경로가 아직 처리하지 않는 요청(기존 경로로 넘긴다): 조직·인원, 주간보고·보고서, 결재 목록, 팀별·담당자별 집계, 비율, 변경 경위.
+export function legacyOnlyRequest(question) {
+  const text = String(question ?? '')
+  if (actionRequest.test(text)) return false
+  return /인원|몇\s*명|구성원|명단|조직도|팀장|본부장|(?:팀원|직원)\s*(?:은|는|이|가)?\s*(?:누구|목록|몇)|(?:부서|팀|담당자|사람|팀원|업체|고객사)\s*별|주간\s*(?:업무\s*)?보고|업무\s*보고|보고서\s*(?:보여|목록|있|뭐|알려|조회)|결재\s*(?:목록|문서|할\s*것|올라온)|결재할\s*(?:문서|것|거)|변경\s*(?:이력|경위|내역)|완료율|비율|퍼센트/u.test(text)
+}
+
+// 후속 질문 판단(서버). 이전 조건은 후속 질문일 때만 LLM에 넘긴다(2026-12-03 브라우저 시험: 새 질문에 직전 대화의 업체 KT가 끼어들었다).
+// 후속: 지시어(그중·거기서·이 중)로 시작, 조건만 담은 짧은 말(12자 이하), ‘대한항공은?’, ‘KT는 빼줘’·‘~만’ 같은 짧은 조건 변경.
+export function followsUp(question) {
+  const text = String(question ?? '').trim()
+  const compact = text.replace(/\s+/gu, '')
+  if (/^(?:(?:그럼|그러면|그리고|아니|아니면)\s*)?(?:그\s*중|거기서|거기에서|이\s*중|여기서|그\s*결과|그것|그거|이거|위\s*(?:결과|목록))/u.test(text)) return true
+  if (compact.length <= 12) return true
+  if (compact.length <= 16 && /(?:은|는)\??$/u.test(compact)) return true
+  if (compact.length <= 20 && /(?:빼줘|빼고|빼|제외해|제외|말고|만보여줘|만알려줘|만\??|다시|대신|바꿔)$/u.test(compact.replace(/[?.!]+$/u, ''))) return true
+  return false
+}
+
+// 예시 문장의 업체는 DB 등록 여부와 상관없이 예시 자신의 업체로 표시한다(예시 답과 '질문에 나온 업체' 줄이 어긋나지 않게).
+const EXAMPLE_COMPANIES = ['삼성전자', 'LG화학', '기아', '카카오']
+const EXAMPLE_PEOPLE = ['김민수']
+const userText = (question, companies, context, people = []) =>
+  `${context ? `이전 조건: ${JSON.stringify(context)}\n` : ''}질문에 나온 업체: ${companiesInQuestion(question, companies).join(', ') || '없음'}\n질문에 나온 직원: ${companiesInQuestion(question, people).join(', ') || '없음'}\n질문: ${question}`
+
+export function planMessages(question, { companies, context, people = [] }) {
+  const messages = [{ role: 'system', content: SYSTEM }]
+  for (const item of EXAMPLES) {
+    messages.push({ role: 'user', content: userText(item.question, EXAMPLE_COMPANIES, item.context, EXAMPLE_PEOPLE) }, { role: 'assistant', content: JSON.stringify(item.answer) })
+  }
+  messages.push({ role: 'user', content: userText(question, companies, context, people) })
+  return messages
+}
+
+async function chat(model, messages, format, sampling = { temperature: 0, seed: 1 }) {
   const started = performance.now()
   const response = await fetch(`${process.env.OLLAMA_URL ?? 'http://ollama:11434'}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model, messages, stream: false, format, options: { temperature: 0, seed: 1 }, keep_alive: '10m' }), signal: AbortSignal.timeout(180000) })
+    body: JSON.stringify({ model, messages, stream: false, format, options: { ...sampling, num_ctx: 8192 }, keep_alive: '30m' }), signal: AbortSignal.timeout(180000) })
   const data = await response.json()
   const ms = Math.round(performance.now() - started)
   try { return { value: JSON.parse(data.message?.content ?? ''), ms } } catch { return { value: null, ms, formatError: true } }
 }
 
-// 도구 호출 목록을 얻는다. 형식 위반(스키마 밖, JSON 아님)은 세어 두고 확인 질문으로 처리한다.
-export async function llmPlanCalls(model, question, { today, teamName, companies, context }) {
-  const messages = [{ role: 'system', content: systemPrompt({ today, teamName, companies }) },
-    { role: 'user', content: context ? `이전 대화 조건: ${JSON.stringify(context)}\n질문: ${question}` : `질문: ${question}` }]
-  const out = await chat(model, messages, planSchema)
-  const calls = Array.isArray(out.value?.calls) ? out.value.calls.filter(c => ['work', 'meeting_count', 'ask'].includes(c?.tool)) : []
-  return { calls, ms: out.ms, formatError: out.formatError || !calls.length }
+// 질문 → 요청 목록. 스키마 밖 출력(JSON 아님, 항목 누락)은 형식 위반으로 세고 빈 목록을 돌려준다(호출 쪽이 확인 질문으로 처리).
+// second: 두 번째 해석(검증용). 같은 프롬프트(앞부분 계산 재사용)를 표본 추출로 다시 읽는다. 모델이 확신하지 못하는 해석은 두 번이 달라진다.
+export async function llmPlanRequests(model, question, { companies, context, people = [], second = false }) {
+  const out = await chat(model, planMessages(question, { companies, context, people }), planSchemaFor({ hasContext: Boolean(context) }),
+    second ? { temperature: 0.7, seed: 7 } : undefined)
+  const requests = Array.isArray(out.value?.requests) ? out.value.requests.filter(item => item && requestFields.every(key => key in item)) : []
+  return { requests, ms: out.ms, formatError: Boolean(out.formatError) || !requests.length }
 }
 
-// LLM 인자 → 업무 Query Plan 원형(검증 전). 검증은 호출하는 쪽이 validateQueryPlan으로 한다.
-export function workPlanFromArgs(args, { today, viewerName }) {
-  const status = args.status && args.status.includes('+') ? { include: args.status.split('+') } : args.status ?? 'all'
-  const period = args.period_start || args.period_end
-    ? { ...(args.period_start && { start: args.period_start }), ...(args.period_end && { end: args.period_end }), field: args.date_field ?? 'overlap' } : null
-  const scope = args.scope === 'company' ? 'company' : args.scope === 'my_team' ? 'team' : 'authorized'
-  return { version: 1, domain: 'work', intent: args.intent === 'count' ? 'count' : 'list', scope,
-    filters: { team: scope === 'team' ? '우리팀' : null, person: args.scope === 'self' ? viewerName : null, keyword: args.keyword || null,
-      ...(args.companies?.length && { companies: args.companies }), ...(args.exclude_companies?.length && { excludeCompanies: args.exclude_companies }),
-      excludeKeywords: args.exclude_keywords ?? [], status: args.overdue ? (status === 'all' || status === 'done' ? 'open' : status) : status,
-      overdue: Boolean(args.overdue), period },
-    groupBy: null, sort: null, ...(today && {}) }
+// 직전 조건의 기간 문자열(규칙 경로 context 형식: 기간 키, YYYY-MM-DD, YYYY-MM, 'start~end') → 날짜 범위
+function contextBounds(period, today) {
+  if (!period) return null
+  if (period === 'tomorrow') return { start: shiftDay(today, 1), end: shiftDay(today, 1) }
+  const named = calendarRange(period, today)
+  if (named) return named
+  if (/^\d{4}-\d{2}-\d{2}$/u.test(period)) return { start: period, end: period }
+  if (/^\d{4}-\d{2}$/u.test(period)) {
+    const [year, month] = period.split('-').map(Number)
+    return { start: `${period}-01`, end: new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10) }
+  }
+  const [start, end] = String(period).split('~')
+  return start || end ? { ...(start && { start }), ...(end && { end }) } : null
 }
 
-export function meetingPlanFromArgs(args) {
-  const period = args.period_start || args.period_end ? { start: args.period_start ?? args.period_end, end: args.period_end ?? args.period_start, field: 'meeting' } : null
-  return { version: 1, domain: 'meeting', intent: 'count', scope: args.scope === 'company' ? 'company' : args.scope === 'my_team' ? 'team' : 'authorized',
-    filters: { team: args.scope === 'my_team' ? '우리팀' : null, period, meetingKind: null, approvalStatus: args.approval && args.approval !== 'any' ? args.approval : null } }
+const tokenKeys = { today: 'today', tomorrow: 'tomorrow', this_week: 'thisWeek', last_week: 'lastWeek', next_week: 'nextWeek', this_month: 'thisMonth', last_month: 'lastMonth' }
+export class LlmRequestError extends Error {
+  constructor(field, message) { super(message); this.name = 'LlmRequestError'; this.field = field }
+}
+// 옮겨 적은 말이 질문에 실제로 있는가(공백·대소문자 무시). 질문에 없는 말은 근거로 쓰지 않는다.
+const quoted = (text, question) => Boolean(text) && companyKey(question).includes(companyKey(text))
+
+// 옮겨 적은 기간 표현 → 날짜. 검증기가 쓰는 기존 기간 해석기(N일·주 이내, 날짜·날짜 범위·달, 이번 주·지난달 등)를 그대로 쓴다.
+// 해석하지 못하면 null(호출 쪽이 토큰으로 대신한다).
+export function parsePeriodText(text, today) {
+  const source = String(text ?? '').trim()
+  if (!source) return null
+  if (/^(?:내일|모레)$/u.test(source)) { const day = shiftDay(today, source === '내일' ? 1 : 2); return { start: day, end: day } }
+  const window = requiredWindow(source, today)
+  if (window) return { start: window.start, end: window.end }
+  const dates = requiredDates(source, today)
+  if (dates) return { ...(dates.start && { start: dates.start }), end: dates.end }
+  const relative = requiredPeriod(source, today)
+  // ‘다음 주까지’처럼 시작이 열린 범위는 달력 기간 키가 아니다(키는 시작·끝이 모두 있는 달력 기간에만 붙인다).
+  if (relative) return { ...(relative.start && { start: relative.start }), end: relative.end, ...(relative.start && { key: relative.key }) }
+  return null
 }
 
-// 답 문장의 숫자가 모두 확인된 사실(JSON) 안의 숫자인가. 하나라도 지어낸 숫자가 있으면 false(호출 쪽이 규칙 문장으로 바꾼다).
+// 기간 → { start, end, key? }. 날짜 계산은 서버만 한다.
+// 순서: 질문에 실제로 있는 period_text를 해석할 수 있으면 그 날짜 → 아니면 토큰(previous·none·this_week…·next_days).
+export function periodOf(request, { today, context, question = '' }) {
+  const token = request.period
+  if (token !== 'previous' && quoted(request.period_text, question)) {
+    const parsed = parsePeriodText(request.period_text, today)
+    if (parsed) return parsed
+  }
+  if (!token || token === 'none') return null
+  if (token === 'previous') {
+    const bounds = contextBounds(context?.period, today)
+    if (!bounds) throw new LlmRequestError('period', '이어받을 이전 기간이 없습니다.')
+    return { ...bounds, ...(Object.values(tokenKeys).includes(context.period) && { key: context.period }) }
+  }
+  if (token === 'next_days') {
+    const days = Number(request.days)
+    if (!Number.isInteger(days) || days < 1 || days > 366) throw new LlmRequestError('period', '며칠 이내인지 확인하지 못했습니다.')
+    return relativeWindow(today, days)
+  }
+  if (token === 'tomorrow') return { start: shiftDay(today, 1), end: shiftDay(today, 1), key: 'tomorrow' }
+  const range = calendarRange(tokenKeys[token], today)
+  if (!range) throw new LlmRequestError('period', '기간을 확인하지 못했습니다.')
+  return { ...range, key: tokenKeys[token] }
+}
+
+// 업체 이름: 등록 업체만(질문에 나왔거나 직전 조건에 있던 이름). LLM이 지어낸 이름은 버리지 않고 확인 질문으로 돌린다.
+// 받침에 맞는 조사(‘주간’을 · ‘대기’를). 한글이 아니면 앞 형태를 쓴다.
+export function josa(word, pair) {
+  const [withFinal, without] = pair.split('/')
+  const code = String(word).trim().slice(-1).charCodeAt(0) - 0xac00
+  if (code < 0 || code > 11171) return withFinal
+  const hasFinal = code % 28 !== 0
+  if (pair === '으로/로') return hasFinal && code % 28 !== 8 ? withFinal : without
+  return hasFinal ? withFinal : without
+}
+const q = (word, pair) => `‘${word}’${josa(word, pair)}`
+// 직원 이름 비교: LLM이 조사까지 옮겨 적은 이름(‘서유나가’)도 같은 사람으로 본다.
+const nameTail = /^(?:가|이|은|는|님|씨|의|을|를|도|만|랑|이랑|하고|께서|한테|에게)$/u
+export function samePerson(asked, name) {
+  const a = companyKey(asked), b = companyKey(name)
+  return Boolean(b) && (a === b || (a.startsWith(b) && nameTail.test(a.slice(b.length))))
+}
+
+function registeredNames(names, { allowed, field }) {
+  const byKey = new Map(allowed.map(name => [companyKey(name), name]))
+  const out = []
+  for (const name of names ?? []) {
+    const known = byKey.get(companyKey(name))
+    if (!known) throw new LlmRequestError(field, `${q(name, '은/는')} 질문에 나온 등록 업체가 아닙니다.`)
+    if (!out.includes(known)) out.push(known)
+  }
+  return out
+}
+
+// 상태 말 → 상태(서버 정의). 반환: 상태 값 | null(상태 말 없음·마감 같은 날짜 말뿐) | undefined(서버가 모르는 말: LLM 값을 쓰고 경고).
+// 정의(2026-12-03 사용자 확정·확장): 해야/끝내야/처리해야 하는 = 미완료. ‘마감인’은 상태 말이 아니다(상태 전체).
+// 판독기가 모르는 진행 표현(7B 측정에서 샌 ‘하고 있는 일’). 상태 근거로 보고, 짧은 상태 말 표에서 진행으로 읽는다.
+const localStatusCue = /하고\s*있|하는\s*중|작업\s*중|처리\s*중/u
+const deadlineOnly =/^(?:마감|기한|마감일|만기)\s*(?:인|이었던|이던|되는|된|일|까지|예정인?|날)?$/u
+const exclusionTail = /\s*(?:인\s*)?(?:거|것|건|업무|일)?\s*(?:은|는)?\s*(?:말고|빼고|제외(?:하고)?|아닌)\s*$/u
+export function statusFromText(request, question) {
+  const text = String(request.status_text ?? '').trim()
+  if (!text || !quoted(text, question) || deadlineOnly.test(text)) return null
+  if (mustDo.test(text) || /(?:해야|끝내야|끝나야|처리해야|마무리해야|마쳐야)$/u.test(text)) return 'open'
+  const excluded = exclusionTail.test(text)
+  const core = excluded ? text.replace(exclusionTail, '') : text
+  // 짧은 말(‘진행’)은 판독기가 문맥 없이 못 읽으므로, 원문 판독 결과 중 이 말에서 나온 근거가 있으면 그것을 쓴다(제외 절이 아닐 때만).
+  const whole = excluded ? null : requiredStates(question)
+  const states = requiredStates(core) ?? (whole?.evidence.some(e => core.includes(e.phrase) || e.phrase.includes(core)) ? whole : null)
+  if (!states || states.conflict) {
+    // 판독기가 단독으로 못 읽는 짧은 상태 말(‘진행 건’, ‘미완료’, ‘남은’)
+    const short = [[/^(?:미완료|미결|남은|남아\s*있는)/u, ['progress', 'waiting']], [/^(?:진행|하고\s*있|하는\s*중|작업\s*중)/u, ['progress']], [/^(?:대기|착수\s*전)/u, ['waiting']], [/^(?:완료|끝난|끝낸)/u, ['done']]]
+      .find(([re]) => re.test(core))?.[1]
+    if (!short) return undefined
+    const left = excluded ? ['waiting', 'progress', 'done'].filter(s => !short.includes(s)) : short
+    return statusOfStates(left)
+  }
+  const allowed = excluded ? ['waiting', 'progress', 'done'].filter(s => !states.allowed.includes(s)) : states.allowed
+  return allowed.length ? statusOfStates(allowed) : undefined
+}
+// 서버가 모르는 상태 말이 있었는데 LLM이 상태를 정하지 않은 경우 경고(상용 방식은 막지 않고 알린다).
+export function statusNotes(request, question) {
+  const fromText = statusFromText(request, question)
+  if (fromText === undefined && request.status === 'all' && !request.overdue) return [`${q(request.status_text, '이/가')} 어떤 상태인지 알아듣지 못해 모든 상태를 셌어요.`]
+  return []
+}
+
+// 요청 → 업무 Query Plan 원형(검증 전). 검증은 호출하는 쪽이 validateQueryPlan으로 한다.
+export function workPlanFromRequest(request, { question, today, viewerName, companies, context, people = [] }) {
+  const allowed = [...companiesInQuestion(question, companies), ...(context?.companies ?? []), ...(context?.excludeCompanies ?? [])]
+  const namedPeople = [...companiesInQuestion(question, people), ...(context?.name && context.name !== viewerName ? [context.name] : [])]
+  const isPerson = name => namedPeople.some(person => samePerson(name, person)) && !allowed.some(company => companyKey(company) === companyKey(name))
+  const strayPeople = (request.include_companies ?? []).filter(isPerson)
+  const personAsked = String(request.person ?? '').trim() || strayPeople[0] || ''
+  const person = personAsked ? namedPeople.find(name => samePerson(personAsked, name)) : null
+  if (personAsked && !person) throw new LlmRequestError('person', `${q(personAsked, '은/는')} 질문에 나온 직원이 아닙니다.`)
+  const include = registeredNames((request.include_companies ?? []).filter(name => !isPerson(name)), { allowed, field: 'companies' })
+  const exclude = registeredNames(request.exclude_companies, { allowed, field: 'excludeCompanies' }).filter(name => !include.includes(name))
+  const rawKeyword = String(request.keyword ?? '').trim().slice(0, 40)
+  // run-1: 3B가 ‘대기업무 몇 개?’의 ‘대기업무’를 검색어로 옮겨 0건이 됐다. 상태 단어(+업무·일·건)면 상태 말로 돌린다.
+  const statusWord = rawKeyword.replace(/\s*(?:업무|일|건|거|것)$/u, '').trim()
+  const keywordIsStatus = Boolean(rawKeyword) && /^(?:대기|대기\s*중|진행|진행\s*중|진행중|완료|완료된|끝난|미완료|남은|착수\s*전)$/u.test(statusWord)
+  const keyword = keywordIsStatus ? '' : rawKeyword
+  if (keywordIsStatus && !String(request.status_text ?? '').trim()) request = { ...request, status_text: statusWord }
+  // 검색어는 질문(또는 직전 조건)에 실제로 쓰인 말이어야 한다(번역·지어낸 말 차단). 업체 이름과 같으면 업체 조건으로 이미 처리했으므로 뺀다.
+  const keywordOk = !keyword || companyKey(question).includes(companyKey(keyword)) || keyword === context?.keyword
+  if (!keywordOk) throw new LlmRequestError('keyword', `검색어 ${q(keyword, '이/가')} 질문에 없습니다.`)
+  const searchWord = keyword && !allowed.some(name => companyKey(name) === companyKey(keyword)) ? keyword : null
+  let range = periodOf(request, { today, context, question })
+  // 상태는 서버가 정한다(상용 방식): 옮겨 적은 상태 말을 서버 정의로 해석할 수 있으면 그 값, 아니면 LLM 값(근거 검사가 경고를 붙인다).
+  // 업무 정의(‘해야 하는 일’ = 미완료, 기간은 마감일 기준)는 LLM이 상태 말을 옮겨 적었는지와 상관없이 원문으로 적용한다(7B도 이 정의를 모른다).
+  const fromText = statusFromText(request, question)
+  const mustDoAsked = mustDo.test(withoutExclusions(question)) || notDoneCue.test(withoutExclusions(question))
+  const spec = requirementSpec(question, today)
+  // 질문에 상태 말이 전혀 없으면 상태 전체(2026-12-03 브라우저 시험: 3B가 ‘이번 주 마감인 업무’에 미완료를 붙였다).
+  // 후속 질문에서 이전 상태를 이어받은 경우는 그대로 둔다.
+  const statusEvidence = Boolean(spec.states || spec.overdue || mustDoAsked || request.overdue || localStatusCue.test(question)
+    // ‘마감·기한’은 판독기가 상태 쪽 말로 남기지만 날짜 말이다(‘이번 주 마감인 업무’ = 상태 전체).
+    || (spec.unread ?? []).some(cue => cue.kind === 'status' && !/^(?:마감|기한)/u.test(cue.phrase))
+    || (quoted(request.status_text, question) && !deadlineOnly.test(String(request.status_text).trim())))
+  const inheritedStatus = context && (context.status ?? 'all') === request.status
+  const fallback = !statusEvidence && !inheritedStatus ? 'all' : request.status
+  const chosen = typeof fromText === 'string' || (fromText && typeof fromText === 'object') ? fromText : mustDoAsked ? 'open' : fallback
+  const status = request.overdue && ['all', 'done'].includes(chosen) ? 'open' : chosen
+  // 시작이 열린 기간(‘오늘까지·이번 주까지’)은 원문 판독 결과를 쓴다: LLM이 ‘오늘’만 옮겨 적으면 하루로 줄어든다.
+  const window = spec.window
+  if (range && window && window.start == null && window.end === range.end && range.start != null) range = { end: window.end }
+  // 업무 정의: 완료 업무의 기간은 완료일 기준(독립 검산과 같은 규칙). 실행기와 검산이 다른 날짜로 세면 답이 '확인 실패'가 된다.
+  const field = mustDoAsked && range ? 'due' : status === 'done' && (request.date_field ?? 'overlap') === 'overlap' ? 'completed' : request.date_field ?? 'overlap'
+  const other = person && person !== viewerName ? person : null
+  const scope = request.scope === 'company' ? 'company' : request.scope === 'my_team' ? 'team' : 'authorized'
+  return { version: 1, domain: 'work', intent: request.output === 'count' ? 'count' : 'list', scope,
+    filters: { team: scope === 'team' ? '우리팀' : null, person: other ?? (request.scope === 'self' || person === viewerName ? viewerName : null), keyword: searchWord,
+      ...(include.length && { companies: include }), ...(exclude.length && { excludeCompanies: exclude }),
+      excludeKeywords: [], status, overdue: Boolean(request.overdue),
+      period: range ? { ...range, field } : null },
+    groupBy: null, sort: null }
+}
+
+export function meetingPlanFromRequest(request, { today, context, question = '' }) {
+  const range = periodOf(request, { today, context, question })
+  const period = range ? { start: range.start ?? range.end, end: range.end ?? range.start, field: 'meeting' } : null
+  const approvals = ['PENDING', 'DRAFT'].includes(request.approval)
+  return { version: 1, domain: approvals ? 'approval' : 'meeting', intent: 'count',
+    scope: request.scope === 'company' ? 'company' : request.scope === 'my_team' ? 'team' : 'authorized',
+    filters: { team: request.scope === 'my_team' ? '우리팀' : null, period, meetingKind: null, approvalStatus: request.approval && request.approval !== 'any' ? request.approval.toLowerCase() : null } }
+}
+
+// 답 문장 수치 검사(이전 실험의 LLM 답 문장용, 회귀 테스트가 사용). 지금 경로의 답 문장은 템플릿이라 지어낸 숫자가 생기지 않는다.
+// ── 답 쓰기(상용 방식, 2026-12-03). LLM이 조회 결과로 답 문장을 쓰고, 서버가 문장을 대조한다. ──
+// 기준: 사용자가 착각하지 않게. 답은 실제로 센 대상을 말해야 하고(질문 표현이 아니라), 사실에 없는 숫자·업무·업체를 쓰면 안 된다.
+// 대조에 걸리면 템플릿 답으로 바꾼다(answerBy: 'template').
+// 7B에 처음부터 답을 쓰게 하면 중국어로 쓰거나 건수를 바꿨다(2026-12-03 시험). 그래서 서버가 만든 기본 답을 주고, 사실은 그대로 두고 말만 다듬게 한다.
+const ANSWER_SYSTEM = [
+  '너는 한국 회사의 업무 비서다. 반드시 한국어로만 쓴다. JSON {"answer": "..."}만 낸다.',
+  '"기본_답"을 사용자 "질문"에 맞는 자연스러운 존댓말 1~3문장으로 다시 쓴다.',
+  '기본_답의 조건(범위·상태·기간·업체)과 숫자는 하나도 빼거나 바꾸지 않는다. 특히 "완료 포함", "미완료" 같은 상태 말과 전체 건수는 꼭 그대로 쓴다.',
+  '질문이 목록을 원하면 "업무" 중 마감이 가장 가까운 1~2개를 ‘업무 이름’(마감 M월 D일) 형식으로 덧붙여도 된다. 업무 이름은 그대로 옮기고 ‘ ’로 감싼다.',
+  '기본_답과 업무 목록에 없는 숫자·업무·업체·날짜, 추측, 평가, 조언은 쓰지 않는다.',
+].join('\n')
+const ANSWER_EXAMPLE = {
+  facts: { 질문: '이번 주에 끝내야 하는 거 있어?', 기본_답: '우리 팀 · 12월 7일~12월 13일 마감 · 미완료 업무는 3건이에요. (진행 중 2 · 대기 1)',
+    업무: [{ 이름: '견적서 검토', 업체: '삼성전자', 마감: '2026-12-08', 상태: '진행 중' }, { 이름: '계약 갱신', 업체: '기아', 마감: '2026-12-10', 상태: '대기' }] },
+  answer: '네, 우리 팀의 미완료 업무 중 12월 7일~13일 마감인 업무가 3건 있어요(진행 중 2, 대기 1). 가장 급한 건 ‘견적서 검토’(마감 12월 8일)예요.',
+}
+export async function llmWriteAnswer(model, facts) {
+  const messages = [{ role: 'system', content: ANSWER_SYSTEM },
+    { role: 'user', content: JSON.stringify(ANSWER_EXAMPLE.facts) }, { role: 'assistant', content: JSON.stringify({ answer: ANSWER_EXAMPLE.answer }) },
+    { role: 'user', content: JSON.stringify(facts) }]
+  const out = await chat(model, messages, { type: 'object', additionalProperties: false, required: ['answer'], properties: { answer: { type: 'string' } } })
+  return { text: String(out.value?.answer ?? '').trim(), ms: out.ms, formatError: Boolean(out.formatError) }
+}
+// 답 문장 대조. facts: { total, counts: { done, progress, waiting }, items: [{ title, company, due }], period, status, overdue, scope, companies, excludeCompanies, viewerName, days }
+const numbersOf = text => (String(text).match(/\d+/gu) ?? []).map(n => String(Number(n)))
+const dateParts = date => date ? String(date).split('-').map(n => String(Number(n))) : []
+const stateWords = [
+  ['open', /미완료|안\s*끝난|남은|끝나지\s*않은/u], ['progress', /진행/u], ['waiting', /대기|시작\s*(?:전|안)|착수\s*전/u], ['done', /(?<!미)완료|끝난|끝낸|마친/u],
+]
+const statusMention = { all: /완료[^.]{0,8}포함|전체|모든|모두/u, open: /미완료|안\s*끝난|남은|해야\s*(?:할|하는)|진행\s*중?\s*(?:\+|·|과|와|및)\s*대기/u, progress: /진행/u, waiting: /대기|시작\s*(?:전|안)|착수\s*전/u, done: /(?<!미)완료|끝난|끝낸|마친/u }
+export function answerProblems(text, facts) {
+  const problems = []
+  const answer = String(text ?? '')
+  if (!answer) return ['빈 답']
+  const c = facts.counts ?? {}
+  const allowed = new Set([facts.total, c.done, c.progress, c.waiting, (c.progress ?? 0) + (c.waiting ?? 0), facts.items?.length, facts.days].filter(n => n != null).map(String))
+  for (const item of facts.items ?? []) for (const part of dateParts(item.due)) allowed.add(part)
+  for (const part of [...dateParts(facts.period?.start), ...dateParts(facts.period?.end)]) allowed.add(part)
+  for (const item of facts.items ?? []) for (const n of numbersOf(item.title)) allowed.add(n)
+  for (const name of [...(facts.companies ?? []), ...(facts.excludeCompanies ?? [])]) for (const n of numbersOf(name)) allowed.add(n)
+  const strange = numbersOf(answer).filter(n => !allowed.has(n))
+  if (strange.length) problems.push(`결과에 없는 숫자: ${[...new Set(strange)].join(', ')}`)
+  // 결과 전부(3건 이하)를 제목으로 빠짐없이 말했으면 건수를 말한 것으로 본다(run-1: ‘내일 해야 할 일은 X가 있어요’를 버렸다).
+  const allNamed = facts.total > 0 && facts.total <= 3 && (facts.items ?? []).length === facts.total
+    && facts.items.every(item => answer.includes(String(item.title).replace(/^\[[^\]]*\]\s*/u, '')))
+  if (facts.total > 0 ? !numbersOf(answer).includes(String(facts.total)) && !allNamed : !/없|(?:^|[^0-9])0\s*건/u.test(answer)) problems.push('전체 건수를 말하지 않음')
+  const titles = (facts.items ?? []).map(item => companyKey(item.title))
+  for (const m of answer.matchAll(/[‘'"“]([^’'"”]{2,})[’'"”]/gu)) if (!titles.some(title => title.includes(companyKey(m[1])))) problems.push(`결과에 없는 업무 이름: ${m[1]}`)
+  // 센 대상을 밝혔는가(착각 방지)
+  const status = typeof facts.status === 'string' ? facts.status : 'mixed'
+  if (statusMention[status] && !statusMention[status].test(answer)) problems.push('상태 조건을 밝히지 않음')
+  if (facts.overdue && !/기한|지연|밀린|지난|늦|초과/u.test(answer)) problems.push('기한 초과 조건을 밝히지 않음')
+  if (facts.scope === 'person' && facts.person && !answer.includes(facts.person)) problems.push(`담당자(${facts.person})를 밝히지 않음`)
+  if (facts.scope === 'self' && !/내|제|본인/u.test(answer) && !(facts.viewerName && answer.includes(facts.viewerName))) problems.push('범위(내 업무)를 밝히지 않음')
+  if (facts.scope === 'company' && !/전사|회사|전체/u.test(answer)) problems.push('범위(회사 전체)를 밝히지 않음')
+  for (const name of facts.companies ?? []) if (!companyKey(answer).includes(companyKey(name))) problems.push(`업체 조건(${name})을 밝히지 않음`)
+  for (const name of facts.excludeCompanies ?? []) if (!companyKey(answer).includes(companyKey(name))) problems.push(`제외 업체(${name})를 밝히지 않음`)
+  if (facts.period && !dateParts(facts.period.end).slice(1).every(part => numbersOf(answer).includes(part)) && !/오늘|내일|이번\s*주|지난\s*주|다음\s*주|이번\s*달|지난\s*달|일\s*(?:이내|안)/u.test(answer)) problems.push('기간을 밝히지 않음')
+  // 상태 말: 조회 상태 밖의 상태를 말하면 그 상태의 실제 건수가 바로 뒤에 있어야 한다(“진행 중 2”처럼 내역을 말하는 경우만 허용)
+  const applied = statesOfStatus(facts.status)
+  for (const [key, re] of stateWords) {
+    const m = re.exec(answer)
+    if (!m) continue
+    const set = key === 'open' ? ['progress', 'waiting'] : [key]
+    const sameAsApplied = set.length === applied.length && set.every(s => applied.includes(s))
+    const rest = answer.slice(m.index + m[0].length)
+    if (/^[^.,(]{0,10}(?:포함|까지\s*(?:합|더)|제외|말고|빼고)/u.test(rest)) continue // ‘완료 포함’·‘완료 제외’는 범위를 밝히는 말
+    const after = numbersOf(rest.slice(0, 25).split(/[.,(·]/u)[0])[0]
+    const expected = String(set.reduce((sum, s) => sum + (c[s] ?? 0), 0))
+    // 조회한 상태와 같은 말이면 통과. 일부 상태를 말하면서 숫자를 붙였다면 그 상태의 실제 건수여야 한다(“진행 중 30건”이 전체 30건이면 착각 유발).
+    if (sameAsApplied) continue
+    if (after != null ? after !== expected : !set.every(s => applied.includes(s))) problems.push(`조회하지 않은 상태(${m[0]})를 말함`)
+  }
+  return [...new Set(problems)]
+}
+
 export function answerNumbersFit(answer, facts) {
   const known = new Set(JSON.stringify(facts ?? []).match(/\d+/gu) ?? [])
   return (String(answer ?? '').match(/\d+/gu) ?? []).every(n => known.has(n))
 }
 
-export async function llmAnswer(model, question, facts) {
-  const out = await chat(model, [
-    { role: 'system', content: '너는 사내 업무 비서다. 주어진 사실(JSON)만 써서 질문에 한국어 1~3문장으로 답한다. 사실에 없는 숫자·원인·이름을 만들지 않는다.' },
-    { role: 'user', content: `질문: ${question}\n사실: ${JSON.stringify(facts)}` }], answerSchema)
-  return { answer: typeof out.value?.answer === 'string' ? out.value.answer : null, ms: out.ms, formatError: out.formatError || typeof out.value?.answer !== 'string' }
+// ── 노출 전 검증(2026-12-03, 사용자 방침: 틀린 데이터는 내보내지 않는다) ──
+// LLM은 자기 해석이 틀렸는지 모른다. 그래서 LLM과 독립된 근거로 '틀린 증거'를 찾고, 하나라도 있으면 실행하지 않고 확인 카드를 보여 준다.
+// 맞았음을 증명하는 검사는 없다. 증거가 없을 때만 바로 답한다. 규칙은 조건을 고치지 않고 거부만 한다.
+//   ① 원문 근거 대조: 검증기용 판독기(requirementSpec)가 원문에서 읽은 상태·기한 초과·기간이 계획과 어긋나면 의심.
+//      판독기가 읽지 못한 시간·상태 표현이 남아도 의심(맞는지 모르므로).
+//   ② 업체 대조: 질문에 나온 등록 업체가 포함·제외 어디에도 없으면 의심.
+//   ③ 두 번 해석 비교는 호출 쪽(samePlan)이 한다.
+//   읽지 못한 표현의 기준(2026-12-03 측정 뒤 조정): 계획에 같은 종류의 조건이 이미 있으면(상태 말 → 상태·기한 초과, 시간 말 → 기간) 쓰인 것으로 본다.
+//   단, 제외 절(‘…말고·빼고·제외’) 안의 상태 말은 언제나 의심한다(포함·제외를 뒤집는 오류가 여기서 났다).
+//   ‘끝내야·끝나야’는 마감 기간과 함께 쓰이면 날짜 기준의 말이다.
+//   업무 정의(2026-12-03 사용자 확정): ‘해야 하는/할 일’ = 미완료, 기간이 있으면 마감일 기준(‘오늘까지 해야 하는 일’ = 미완료 중 마감일 ≤ 오늘).
+//   siblings: 같은 질문의 다른 요청 조건(복합 질문). 기간 근거가 다른 요청의 기간과 같으면 이 요청의 기간 누락으로 보지 않는다.
+//   (2026-12-03 2차 조정, 새는 답 2건 뒤) 근거 없는 조건도 의심한다: 상태 말이 없는데 상태 조건, ‘내·나의’가 없는데 내 업무,
+//   ‘전사·회사 전체’가 없는데 회사 전체. 후속 질문에서 이전 조건과 같은 값이면 이어받은 것으로 본다(inherited = conditionsFromContext).
+//   읽지 못한 시간 표현은 그 표현을 해석한 날짜가 조건의 기간과 같을 때만 쓰인 것으로 본다.
+//   정의 확장(사용자 확인 전 제안): ‘끝내야·끝나야·처리해야 하는 업무’도 미완료 + 마감일 기준.
+// ‘아직 안 한·못 끝낸·덜 된’ = 미완료(업무 정의, run-1: ‘오늘 마감인데 아직 안 한 거’를 완료 포함으로 셌다)
+export const notDoneCue = /아직\s*(?:안|못|덜)\s*(?:한|했|끝|된|됐|마친|처리)|(?:안|못|덜)\s*(?:끝난|끝낸|끝냈|마친|된|처리한)|안\s*끝|못\s*끝/u
+const mustDo = /(?:해야|끝내야|끝나야|마쳐야|처리해야|마무리해야)\s*(?:하는|할|될|되는|돼|함)|(?:해야|끝내야|처리해야)\s*하(?:지|나)/u
+const delayCue = /밀린|밀려|밀리|지연|늦어|늦은|늦게|연체|미뤄|미룬|기한\s*(?:지난|넘긴|초과)|마감\s*(?:지난|넘긴)/u
+const selfCue = /(?:^|[^가-힣])(?:내|제|나의|저의|내가|제가|나한테|저한테|나에게|저에게|내꺼|내거)(?=\s|업무|담당|건|거|것|[?,.!]|$)/u
+const companyCue = /전사|회사\s*전체|전체\s*회사|모든\s*팀|전\s*부서|회사\s*업무/u
+export function planDoubts(question, plan, { today, companies, siblings = [], inherited = null, people = [] }) {
+  const doubts = []
+  const f = plan.filters
+  const spec = requirementSpec(question, today)
+  const sameWindow = p => p && spec.window && (p.start ?? null) === (spec.window.start ?? null) && p.end === spec.window.end
+  for (const issue of compareRequirements(spec, f).mismatches) {
+    if (issue.code === 'REQUIREMENT_PERIOD' && siblings.some(other => sameWindow(other.filters?.period))) continue
+    const said = issue.detail.match(/‘[^’]+’(?:, ‘[^’]+’)*/u)?.[0] ?? ''
+    doubts.push(issue.code === 'REQUIREMENT_STATUS' && said ? `질문의 ${said}${josa(said.slice(0, -1), '과/와')} 다른 상태 조건으로 셌어요.`
+      : issue.code === 'REQUIREMENT_OVERDUE' && said ? `${said}(기한 지난 업무) 조건을 넣지 못했어요.`
+      : issue.code === 'REQUIREMENT_PERIOD' && said ? `질문의 ${said} 기간과 다른 기간으로 셌어요.` : issue.detail)
+  }
+  const kept = withoutExclusions(question)
+  const hasStatus = (f.status && f.status !== 'all') || f.overdue
+  for (const cue of spec.unread ?? []) {
+    const inExclusion = !kept.includes(cue.phrase)
+    if (cue.kind === 'status' && !inExclusion && hasStatus) continue
+    if (cue.kind === 'status' && cue.phrase === '끝' && /끝\s*(?:내|나)야/u.test(question) && f.period?.field === 'due') continue
+    if (cue.kind === 'period') {
+      const read = parsePeriodText(cue.phrase, today)
+      const fits = p => p && read && (p.start ?? null) === (read.start ?? null) && p.end === read.end
+      if (fits(f.period) || siblings.some(other => fits(other.filters?.period))) continue
+    }
+    doubts.push(`${q(cue.phrase, '을/를')} 조건에 제대로 반영했는지 확실하지 않아요.`)
+  }
+  if (mustDo.test(question)) {
+    if (statesOfStatus(f.status).includes('done')) doubts.push('‘해야 하는 일’인데 완료된 업무까지 셌어요.')
+    if (f.period && f.period.field !== 'due') doubts.push('‘해야 하는 일’인데 마감일이 아닌 다른 날짜로 기간을 셌어요.')
+  }
+  // 근거 없는 조건
+  // 기한 초과 말(밀린·지연된)은 ‘미완료 + 기한 초과’의 근거일 뿐, 대기·진행처럼 더 좁은 상태의 근거가 아니다(3차 측정에서 샌 답).
+  const statusEvidence = spec.states || mustDo.test(question) || (spec.unread ?? []).some(cue => cue.kind === 'status')
+  const sameAsBefore = inherited && (inherited.status ?? 'all') === (f.status ?? 'all') && Boolean(inherited.overdue) === Boolean(f.overdue)
+  const broadOverdue = f.overdue && ['open', 'all', 'overdue', null, undefined].includes(f.status)
+  if (hasStatus && !statusEvidence && !sameAsBefore && !(spec.overdue && broadOverdue)) doubts.push('질문에 없던 상태 조건으로 좁혀서 셌어요.')
+  // 판독기가 못 읽는 지연 말(밀려 있는·늦어진…)만 있고 다른 상태 말이 없으면 ‘미완료 + 기한 초과’만 맞는 해석으로 본다.
+  const lateOnly = delayCue.test(kept) && !spec.states && !mustDo.test(question)
+  if (lateOnly && !sameAsBefore && !broadOverdue) doubts.push('‘밀린·지연된 업무’를 기한 지난 미완료 업무와 다르게 셌어요.')
+  const askedPeople = companiesInQuestion(question, people)
+  const otherPerson = f.person && askedPeople.some(name => companyKey(name) === companyKey(f.person))
+  if (f.person && !otherPerson && !selfCue.test(question) && inherited?.scope !== 'self' && !inherited?.person) doubts.push('내 업무로만 좁혀서 셌어요. 팀 전체를 보시려면 범위를 바꿔 주세요.')
+  for (const name of askedPeople) if (companyKey(name) !== companyKey(f.person ?? '')) doubts.push(`‘${name}’ 님을 담당자 조건에 넣지 못했어요.`)
+  if (plan.scope === 'company' && !companyCue.test(question) && inherited?.scope !== 'company') doubts.push('회사 전체로 넓혀서 셌어요.')
+  if (inherited) {
+    const widening = /전체|전부|다른|말고|빼고|제외|대신|모든|상관\s*없/u.test(question)
+    const dropped = (inherited.include_companies ?? []).filter(name => !(f.companies ?? []).some(other => companyKey(other) === companyKey(name)))
+    if (dropped.length && !widening && !companiesInQuestion(question, companies).length) doubts.push(`앞 질문의 ‘${dropped.join(', ')}’ 조건을 빼고 셌어요.`)
+    if (inherited.keyword && !f.keyword && !widening) doubts.push(`앞 질문의 검색어 ${q(inherited.keyword, '을/를')} 빼고 셌어요.`)
+  }
+  const used = new Set([...(plan.filters.companies ?? []), ...(plan.filters.excludeCompanies ?? [])].map(companyKey))
+  for (const name of companiesInQuestion(question, companies)) {
+    if (!used.has(companyKey(name))) doubts.push(`${q(name, '을/를')} 업체 조건에 넣지 못했어요.`)
+  }
+  return [...new Set(doubts)]
 }
+
+// 두 해석이 같은 조회인가(실제로 실행될 조건만 비교).
+const planKey = plan => {
+  const f = plan?.filters ?? {}
+  const sorted = list => [...(list ?? [])].map(companyKey).sort()
+  return JSON.stringify([plan?.domain, plan?.intent, plan?.scope, f.team ?? null, f.person ?? null, f.status ?? null, Boolean(f.overdue), f.keyword ?? null,
+    sorted(f.companies), sorted(f.excludeCompanies), f.period ? [f.period.start ?? null, f.period.end ?? null, f.period.field ?? null] : null, f.approvalStatus ?? null])
+}
+export const samePlan = (a, b) => planKey(a) === planKey(b)

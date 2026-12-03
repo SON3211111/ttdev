@@ -24,6 +24,7 @@ services:
       ASSISTANT_WORK_PLAN_V1: "true"
       # 학습된 NLU: legacy(기존) | shadow(분석만 기록) | trained(신규 경로). 롤백은 legacy로 바꾸고 backend만 재생성.
       NLU_ENGINE: trained
+      ASSISTANT_BASIC_LLM_MODEL: qwen2.5:3b # LLM 전용 기본 조회(assistant-llm-path.mjs v2). 비우면 기존 경로
       NLU_TRACE_LOG: "true"            # 개발 전용 진단·피드백 로그(backend-next/nlu/feedback, git 제외)
       NLU_EMBED_TIMEOUT_MS: "${TTECH_DEMO_NLU_EMBED_TIMEOUT_MS:-8000}" # CPU의 BGE 초기 로드 시간 포함
       # LLM 역할(개발·데모 전용). judge: 복구 신호가 있을 때만 기능 재판단, exclude: 포함·제외 방향 재확인,
@@ -44,6 +45,8 @@ services:
 
   frontend:
     command: ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "15174", "--strictPort"]
+    environment:
+      VITE_ASSISTANT_TIMEOUT_MS: "300000" # LLM 전용 경로 시험(CPU 3B·7B는 질문당 1~3분). 운영 기본값은 45초
     ports: !override
       - "127.0.0.1:15174:15174"
 

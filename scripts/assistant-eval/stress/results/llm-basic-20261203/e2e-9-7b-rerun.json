@@ -1,0 +1,428 @@
+{
+ "summary": {
+  "today": "2026-12-03",
+  "account": "eval.member1",
+  "correct": 6,
+  "total": 15,
+  "first24": 6,
+  "fresh8": 0,
+  "blind8": 0,
+  "blindC8": 0,
+  "blindD12": 0,
+  "blindE7": 0,
+  "outcomes": {
+   "correct": 6,
+   "LEAK": 0,
+   "blocked": 5,
+   "unneeded": 3,
+   "asked": 1
+  },
+  "leaks": [],
+  "wrongConfident": 0,
+  "engineOk": 15,
+  "model": "qwen2.5:7b",
+  "ms": {
+   "p50": 44597,
+   "max": 61311
+  }
+ },
+ "rows": [
+  {
+   "id": "D-제외2개수",
+   "question": "셀트리온이랑 대한항공 제외하고 우리 팀 미완료 몇 건",
+   "ok": true,
+   "outcome": "correct",
+   "cardDiffs": null,
+   "diffs": [],
+   "wrongConfident": false,
+   "kind": "assignment",
+   "answer": "조건(범위 우리 팀, 제외 업체 셀트리온, 제외 업체 대한항공, 상태 미완료)에 맞는 업무는 20건입니다. (진행 중 13 · 대기 7)",
+   "verification": "counted",
+   "conditions": [
+    "요청 건수",
+    "범위 우리 팀",
+    "제외 업체 셀트리온",
+    "제외 업체 대한항공",
+    "상태 미완료"
+   ],
+   "expected": 20,
+   "got": 20,
+   "ms": 61311,
+   "llmMs": 61161,
+   "engine": "llm-basic;qwen2.5:7b",
+   "http": 200
+  },
+  {
+   "id": "D-지난주마감",
+   "question": "지난주가 마감이었던 우리 팀 업무",
+   "ok": false,
+   "outcome": "asked",
+   "cardDiffs": null,
+   "diffs": [
+    "조회 안 함(clarification: ‘마감’가 어떤 업무 상태인지 확인하지 못했습니다. 조건을 다시 말씀해 주세요.)"
+   ],
+   "wrongConfident": false,
+   "kind": "clarification",
+   "answer": "‘마감’가 어떤 업무 상태인지 확인하지 못했습니다. 조건을 다시 말씀해 주세요.",
+   "verification": null,
+   "conditions": null,
+   "expected": null,
+   "got": null,
+   "ms": 27504,
+   "llmMs": 27430,
+   "engine": "llm-basic;qwen2.5:7b",
+   "http": 200
+  },
+  {
+   "id": "D-이번달마감수",
+   "question": "이번 달 안에 끝내야 하는 업무 몇 개야",
+   "ok": false,
+   "outcome": "unneeded",
+   "cardDiffs": [],
+   "diffs": [
+    "건수 null≠22"
+   ],
+   "wrongConfident": false,
+   "kind": "clarification",
+   "answer": "이렇게 조회할까요? (범위 우리 팀, 상태 미완료, 기간 이번 달 (2026-12-01 ~ 2026-12-31)) 확인이 필요한 이유: 같은 질문을 두 번 해석했더니 조건이 달랐습니다. 다른 해석: 범위 우리 팀, 상태 전체(완료 포함), 기간 이번 달 (2026-12-01 ~ 2026-12-31). 다르면 아래 조건을 고치거나 다시 말씀해 주세요.",
+   "verification": null,
+   "conditions": [
+    "요청 건수",
+    "범위 우리 팀",
+    "상태 미완료",
+    "기간 이번 달 (2026-12-01 ~ 2026-12-31)",
+    "날짜 기준 마감일"
+   ],
+   "expected": 22,
+   "got": null,
+   "ms": 50084,
+   "llmMs": 50005,
+   "engine": "llm-basic;qwen2.5:7b",
+   "http": 200
+  },
+  {
+   "id": "D-늦어진",
+   "question": "내 업무 중 늦어진 거 있나",
+   "ok": true,
+   "outcome": "correct",
+   "cardDiffs": null,
+   "diffs": [],
+   "wrongConfident": false,
+   "kind": "assignment",
+   "answer": "조건(범위 열람 가능한 전체, 담당 한지민 (평가검증팀), 상태 미완료, 기한 기한 초과만)에 맞는 업무는 7건입니다. (진행 중 6 · 대기 1)",
+   "verification": "counted",
+   "conditions": [
+    "요청 목록",
+    "범위 열람 가능한 전체",
+    "담당 한지민 (평가검증팀)",
+    "상태 미완료",
+    "기한 기한 초과만"
+   ],
+   "expected": 7,
+   "got": 7,
+   "ms": 46023,
+   "llmMs": 45829,
+   "engine": "llm-basic;qwen2.5:7b",
+   "http": 200
+  },
+  {
+   "id": "D-전부",
+   "question": "우리 팀 업무 전부 몇 건이야",
+   "ok": true,
+   "outcome": "correct",
+   "cardDiffs": null,
+   "diffs": [],
+   "wrongConfident": false,
+   "kind": "assignment",
+   "answer": "조건(범위 우리 팀, 상태 전체(완료 포함))에 맞는 업무는 54건입니다. (완료 21 · 진행 중 18 · 대기 15)",
+   "verification": "counted",
+   "conditions": [
+    "요청 건수",
+    "범위 우리 팀",
+    "상태 전체(완료 포함)"
+   ],
+   "expected": 54,
+   "got": 54,
+   "ms": 46401,
+   "llmMs": 46295,
+   "engine": "llm-basic;qwen2.5:7b",
+   "http": 200
+  },
+  {
+   "id": "D-후속제외",
+   "question": "KT는 빼줘",
+   "ok": true,
+   "outcome": "correct",
+   "cardDiffs": null,
+   "diffs": [],
+   "wrongConfident": false,
+   "kind": "assignment",
+   "answer": "조건(범위 우리 팀, 제외 업체 KT, 상태 미완료)에 맞는 업무는 25건입니다. (진행 중 13 · 대기 12)",
+   "verification": "counted",
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "제외 업체 KT",
+    "상태 미완료"
+   ],
+   "expected": 25,
+   "got": 25,
+   "ms": 50704,
+   "llmMs": 50614,
+   "engine": "llm-basic;qwen2.5:7b",
+   "http": 200
+  },
+  {
+   "id": "D-후속기간",
+   "question": "그중 이번 주 마감만",
+   "ok": false,
+   "outcome": "unneeded",
+   "cardDiffs": [],
+   "diffs": [
+    "건수 null≠9"
+   ],
+   "wrongConfident": false,
+   "kind": "clarification",
+   "answer": "이렇게 조회할까요? (범위 우리 팀, 상태 미완료, 기간 이번 주 (2026-11-30 ~ 2026-12-06)) 확인이 필요한 이유: 같은 질문을 두 번 해석했더니 조건이 달랐습니다. 다른 해석: 범위 우리 팀, 상태 전체(완료 포함), 기간 이번 주 (2026-11-30 ~ 2026-12-06). 다르면 아래 조건을 고치거나 다시 말씀해 주세요.",
+   "verification": null,
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "상태 미완료",
+    "기간 이번 주 (2026-11-30 ~ 2026-12-06)",
+    "날짜 기준 마감일"
+   ],
+   "expected": 9,
+   "got": null,
+   "ms": 55678,
+   "llmMs": 55585,
+   "engine": "llm-basic;qwen2.5:7b",
+   "http": 200
+  },
+  {
+   "id": "D-결재대기회의록",
+   "question": "결재 기다리는 회의록 있어?",
+   "ok": true,
+   "outcome": "correct",
+   "cardDiffs": null,
+   "diffs": [],
+   "wrongConfident": false,
+   "kind": "assignment",
+   "answer": "결재 대기 회의록은 1건입니다.",
+   "verification": "counted",
+   "conditions": null,
+   "expected": 1,
+   "got": 1,
+   "ms": 47810,
+   "llmMs": 47719,
+   "engine": "llm-basic;qwen2.5:7b",
+   "http": 200
+  },
+  {
+   "id": "E-오늘까지수",
+   "question": "오늘까지 해야 할 우리 팀 업무 몇 건",
+   "ok": false,
+   "outcome": "blocked",
+   "cardDiffs": [
+    "상태 \"all\"≠open",
+    "기간 [\"2026-12-03\",\"2026-12-03\"]"
+   ],
+   "diffs": [
+    "상태 \"all\"≠open",
+    "기간 [\"2026-12-03\",\"2026-12-03\"]",
+    "건수 null≠11"
+   ],
+   "wrongConfident": false,
+   "kind": "clarification",
+   "answer": "이렇게 조회할까요? (범위 우리 팀, 상태 전체(완료 포함), 기간 오늘 (2026-12-03 ~ 2026-12-03)) 확인이 필요한 이유: ‘오늘까지’는  ~ 2026-12-03 기간인데 조회 조건은 2026-12-03 ~ 2026-12-03 마감이었습니다. ‘해야 하는 일’은 미완료 업무인데 완료 업무가 조건에 들어갔습니다. 다르면 아래 조건을 고치거나 다시 말씀해 주세요.",
+   "verification": null,
+   "conditions": [
+    "요청 건수",
+    "범위 우리 팀",
+    "상태 전체(완료 포함)",
+    "기간 오늘 (2026-12-03 ~ 2026-12-03)",
+    "날짜 기준 마감일"
+   ],
+   "expected": 11,
+   "got": null,
+   "ms": 26279,
+   "llmMs": 26218,
+   "engine": "llm-basic;qwen2.5:7b",
+   "http": 200
+  },
+  {
+   "id": "E-이번주까지",
+   "question": "이번 주까지 해야 하는 내 일",
+   "ok": false,
+   "outcome": "blocked",
+   "cardDiffs": [
+    "상태 \"all\"≠open"
+   ],
+   "diffs": [
+    "상태 \"all\"≠open",
+    "건수 null≠10"
+   ],
+   "wrongConfident": false,
+   "kind": "clarification",
+   "answer": "이렇게 조회할까요? (범위 열람 가능한 전체, 담당 한지민 (평가검증팀), 상태 전체(완료 포함), 기간 지정 기간 (null ~ 2026-12-06)) 확인이 필요한 이유: ‘해야 하는 일’은 미완료 업무인데 완료 업무가 조건에 들어갔습니다. 다르면 아래 조건을 고치거나 다시 말씀해 주세요.",
+   "verification": null,
+   "conditions": [
+    "요청 목록",
+    "범위 열람 가능한 전체",
+    "담당 한지민 (평가검증팀)",
+    "상태 전체(완료 포함)",
+    "기간 지정 기간 (null ~ 2026-12-06)",
+    "날짜 기준 마감일"
+   ],
+   "expected": 10,
+   "got": null,
+   "ms": 24986,
+   "llmMs": 24913,
+   "engine": "llm-basic;qwen2.5:7b",
+   "http": 200
+  },
+  {
+   "id": "E-내일",
+   "question": "내일 해야 할 일 있어?",
+   "ok": false,
+   "outcome": "blocked",
+   "cardDiffs": [
+    "범위 self",
+    "상태 \"all\"≠open"
+   ],
+   "diffs": [
+    "범위 self",
+    "상태 \"all\"≠open",
+    "건수 null≠2"
+   ],
+   "wrongConfident": false,
+   "kind": "clarification",
+   "answer": "이렇게 조회할까요? (범위 열람 가능한 전체, 담당 한지민 (평가검증팀), 상태 전체(완료 포함), 기간 지정 기간 (2026-12-04 ~ 2026-12-04)) 확인이 필요한 이유: ‘해야 하는 일’은 미완료 업무인데 완료 업무가 조건에 들어갔습니다. 질문에 ‘내·나의’가 없는데 내 업무로 좁혔습니다. 다르면 아래 조건을 고치거나 다시 말씀해 주세요.",
+   "verification": null,
+   "conditions": [
+    "요청 건수",
+    "범위 열람 가능한 전체",
+    "담당 한지민 (평가검증팀)",
+    "상태 전체(완료 포함)",
+    "기간 지정 기간 (2026-12-04 ~ 2026-12-04)",
+    "날짜 기준 마감일"
+   ],
+   "expected": 2,
+   "got": null,
+   "ms": 26277,
+   "llmMs": 26203,
+   "engine": "llm-basic;qwen2.5:7b",
+   "http": 200
+  },
+  {
+   "id": "E-해야할몇개",
+   "question": "해야 할 일 몇 개 남았어",
+   "ok": true,
+   "outcome": "correct",
+   "cardDiffs": null,
+   "diffs": [],
+   "wrongConfident": false,
+   "kind": "assignment",
+   "answer": "조건(범위 우리 팀, 상태 미완료)에 맞는 업무는 33건입니다. (진행 중 18 · 대기 15)",
+   "verification": "counted",
+   "conditions": [
+    "요청 건수",
+    "범위 우리 팀",
+    "상태 미완료"
+   ],
+   "expected": 33,
+   "got": 33,
+   "ms": 43702,
+   "llmMs": 43615,
+   "engine": "llm-basic;qwen2.5:7b",
+   "http": 200
+  },
+  {
+   "id": "E-KT해야",
+   "question": "KT 건 중에 해야 하는 거 보여줘",
+   "ok": false,
+   "outcome": "unneeded",
+   "cardDiffs": [],
+   "diffs": [
+    "건수 null≠8"
+   ],
+   "wrongConfident": false,
+   "kind": "clarification",
+   "answer": "이렇게 조회할까요? (범위 우리 팀, 업체 KT, 상태 미완료) 확인이 필요한 이유: 같은 질문을 두 번 해석했더니 조건이 달랐습니다. 다르면 아래 조건을 고치거나 다시 말씀해 주세요.",
+   "verification": null,
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "업체 KT",
+    "상태 미완료"
+   ],
+   "expected": 8,
+   "got": null,
+   "ms": 44597,
+   "llmMs": 44533,
+   "engine": "llm-basic;qwen2.5:7b",
+   "http": 200
+  },
+  {
+   "id": "E-진행빼고",
+   "question": "진행 중인 거 빼고 우리 팀 미완료 업무",
+   "ok": false,
+   "outcome": "blocked",
+   "cardDiffs": [
+    "상태 \"open\"≠waiting"
+   ],
+   "diffs": [
+    "상태 \"open\"≠waiting",
+    "건수 null≠15"
+   ],
+   "wrongConfident": false,
+   "kind": "clarification",
+   "answer": "이렇게 조회할까요? (범위 우리 팀, 상태 미완료) 확인이 필요한 이유: ‘진행’ 표현이 조건에 맞게 반영됐는지 확인하지 못했습니다. 다르면 아래 조건을 고치거나 다시 말씀해 주세요.",
+   "verification": null,
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "상태 미완료"
+   ],
+   "expected": 15,
+   "got": null,
+   "ms": 23387,
+   "llmMs": 23315,
+   "engine": "llm-basic;qwen2.5:7b",
+   "http": 200
+  },
+  {
+   "id": "E-지난달미완",
+   "question": "지난달에 마감이었는데 아직 안 끝난 업무",
+   "ok": false,
+   "outcome": "blocked",
+   "cardDiffs": [
+    "기한초과 true",
+    "날짜기준 overlap"
+   ],
+   "diffs": [
+    "기한초과 true",
+    "날짜기준 overlap",
+    "건수 null≠6"
+   ],
+   "wrongConfident": false,
+   "kind": "clarification",
+   "answer": "이렇게 조회할까요? (범위 우리 팀, 상태 미완료, 기한 기한 초과만, 기간 지난 달 (2026-11-01 ~ 2026-11-30)) 확인이 필요한 이유: ‘지난달’는 2026-11-01 ~ 2026-11-30 마감 기간인데 조회 조건은 2026-11-01 ~ 2026-11-30이었습니다. 다르면 아래 조건을 고치거나 다시 말씀해 주세요.",
+   "verification": null,
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "상태 미완료",
+    "기한 기한 초과만",
+    "기간 지난 달 (2026-11-01 ~ 2026-11-30)",
+    "날짜 기준 업무 기간"
+   ],
+   "expected": 6,
+   "got": null,
+   "ms": 23734,
+   "llmMs": 23660,
+   "engine": "llm-basic;qwen2.5:7b",
+   "http": 200
+  }
+ ]
+}

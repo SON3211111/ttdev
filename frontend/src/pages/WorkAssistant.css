@@ -225,3 +225,12 @@
 .sw-assistant-advanced[open] > summary { margin-bottom: 8px; }
 .sw-assistant-history li { display: flex; flex-direction: column; gap: 6px; }
 .sw-assistant-history .sw-assistant-question { align-self: flex-end; font-weight: 500; }
+
+/* LLM 답 경고(2026-12-03): 답 끝 글자가 아니라 눈에 띄는 상자로. AI 안내는 업무 답마다 작게 */
+.sw-assistant-warning { margin: 10px 0 0; padding: 10px 12px; border: 1px solid #fcd34d; border-radius: 10px; background: #fffbeb; color: #78350f; }
+.sw-assistant-warning p { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; }
+.sw-assistant-warning svg { color: #b45309; }
+.sw-assistant-warning ul { margin: 0 0 8px; padding-left: 20px; font-size: 13px; }
+.sw-assistant-warning button { font-size: 12px; }
+.sw-assistant-disclaimer { margin: 8px 0 0; font-size: 12px; color: var(--sw-muted, #667085); }
+.sw-assistant-elapsed { margin-left: 8px; font-size: 12px; color: var(--sw-muted, #667085); }

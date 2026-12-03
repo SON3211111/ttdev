@@ -6,6 +6,8 @@ import './WorkAssistant.css'
 import { answerTitles, approvalLabels, normalizeAnswer, type Answer, type Choice, type Clarification, type InterpretationItem, type Override, type PlanEdit, type QueryPlan, type WorkContext } from '../api/assistantContract'
 import { AssistantErrorBoundary } from '../components/AssistantErrorBoundary'
 import { FeatureRunner, type FeatureDraft, type FeatureId, type RunParams } from './FeatureRunner'
+// 어시스턴트 답 대기 시간. 기본 45초. 개발 서버의 LLM 시험(CPU에서 질문당 1~3분)에서는 VITE_ASSISTANT_TIMEOUT_MS로 늘린다.
+const assistantTimeoutMs = Number(import.meta.env.VITE_ASSISTANT_TIMEOUT_MS) || 45000
 
 const examples = [
   '이번 주 마감 업무 알려줘',
@@ -101,6 +103,7 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
   const [result, setResult] = useState<Answer>()
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
+  const [elapsed, setElapsed] = useState(0)
   const [loadingMore, setLoadingMore] = useState(false)
   const [context, setContext] = useState<WorkContext>()
   const [feedback, setFeedback] = useState<'up' | 'down' | 'sent' | null>(null)
@@ -127,6 +130,12 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
   const latestQuestion = useRef<HTMLParagraphElement>(null)
 
   useEffect(() => () => active.current?.abort(), [])
+  useEffect(() => {
+    if (!pending) { setElapsed(0); return }
+    const started = Date.now()
+    const timer = window.setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000)
+    return () => window.clearInterval(timer)
+  }, [pending])
   useLayoutEffect(() => {
     const panel = log.current
     const question = latestQuestion.current
@@ -187,7 +196,7 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
     try {
       const answer = normalizeAnswer(await apiRequest<unknown>(url, {
         method: 'POST', body: JSON.stringify(payload), signal: controller.signal,
-      }, 45000))
+      }, assistantTimeoutMs))
       if (url === '/api/team/assistant') replay.current = payload
       setResult(answer)
       if (answer.run?.executed !== false && !answer.clarification) {
@@ -228,7 +237,7 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
     try {
       const page = normalizeAnswer(await apiRequest<unknown>(direct ? '/api/team/assistant/run' : '/api/team/assistant', {
         method: 'POST', body: JSON.stringify({ ...payload, workCursor }), signal: controller.signal,
-      }, 45000))
+      }, assistantTimeoutMs))
       setResult(previous => previous && { ...previous, sources: [...previous.sources, ...page.sources], workSummary: page.workSummary })
     } catch (error) {
       if (!controller.signal.aborted) setError(error instanceof Error ? error.message : '업무 원문을 더 불러오지 못했습니다.')
@@ -274,16 +283,12 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
   }
   const answerTitle = result?.kind ? answerTitles[result.kind] : '답변'
   const needsConfirmation = !!result?.clarification || result?.interpretation?.decision === 'confirm'
-  const trust = result && (needsConfirmation || result.kind === 'clarification' || result.agent?.status === 'CLARIFY' ? '추가 확인 필요'
-    : result.unavailable || result.agent?.status === 'ERROR' || result.agent?.status === 'DENIED' || result.agent?.status === 'UNSUPPORTED' ? '확인할 수 없음'
-    // 수치 검산과 요청 충족은 따로 표시한다: 수치가 맞아도 요청한 형태(담당자별·전달용 문장 등)가 빠졌으면 완료로 보이지 않는다.
-    : result.coverage?.status === 'unmet' ? (['verified', 'repaired', 'counted'].includes(result.verification?.status ?? '') ? '수치는 대조함 · 요청 일부 미처리' : '요청 일부 미처리')
-    // 확인 범위를 구분한다: 원문 조건까지 대조(verified) / 검증기가 조건을 고친 뒤 대조(repaired) / 수치만 대조(counted).
-    : result.verification?.status === 'verified' ? '요청 조건·수치 대조 완료'
-    : result.verification?.status === 'repaired' ? '조건 보정 후 수치 대조'
-    : result.verification?.status === 'counted' ? '수치 대조만 완료'
-    : result.verification?.status === 'partial' ? '일부 정보 확인'
-    : result.verification?.status === 'unchecked' ? '조회 결과' : null)
+  // 신뢰 표시는 문제가 있을 때만 쉬운 말로 보여 준다(정상 조회의 내부 검산 단계는 사용자에게 의미가 없어 숨긴다). 되묻는 답은 답 자체가 안내다.
+  const trust = result && !needsConfirmation && result.kind !== 'clarification' && result.agent?.status !== 'CLARIFY' && (
+    result.unavailable || result.agent?.status === 'ERROR' || result.agent?.status === 'DENIED' || result.agent?.status === 'UNSUPPORTED' ? '이 질문은 확인할 수 없었어요.'
+    : result.coverage?.status === 'unmet' ? '요청하신 내용 중 일부는 처리하지 못했어요.'
+    : result.verification?.status === 'mismatch' ? '조회 결과를 다시 확인하지 못했어요. 숫자가 정확하지 않을 수 있어요.' : null)
+  const workAnswer = Boolean(result?.workSummary || result?.plan)
   const followups = result && !needsConfirmation ? followupQuestions(result) : []
   function toggleRecovery() {
     if (!inlineOpen && result) setInlineDraft(recoveryDraft(result))
@@ -343,7 +348,9 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
         </li>)}</ol>}
         {asked && <p className="sw-assistant-question" ref={latestQuestion}><span>{asked.startsWith('[기능] ') ? '실행' : '질문'}</span>{asked.replace(/^\[기능\] /, '')}</p>}
         {pending && <p className="sw-assistant-pending" role="status">
-          <LoaderCircle size={18} aria-hidden="true" /> {asked.startsWith('[기능] ') ? '선택한 조건으로 조회하고 있습니다.' : '질문을 해석하고 업무 기록을 조회하고 있습니다.'}</p>}
+          <LoaderCircle size={18} aria-hidden="true" /> {asked.startsWith('[기능] ') ? '선택한 조건으로 조회하고 있어요.'
+            : elapsed < 20 ? '질문을 이해하고 있어요.' : elapsed < 45 ? '조건을 확인하고 업무를 조회하고 있어요.' : '답을 정리하고 있어요.'}
+          <span className="sw-assistant-elapsed">{elapsed}초{assistantTimeoutMs > 45000 && elapsed >= 10 ? ' · 시험 환경이라 1~3분 걸릴 수 있어요' : ''}</span></p>}
         {error && <p className="sw-error" role="alert">{error}</p>}
 
         <AssistantErrorBoundary key={asked + (result ? '1' : '0')} onReset={() => setResult(undefined)}>
@@ -363,12 +370,19 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
             </table>}
             {!!result.workSummary?.total && !result.presentation && <dl className="sw-assistant-counts" aria-label="상태별 업무 건수">
               {Object.entries({ 전체: result.workSummary.total, 완료: result.workSummary.byStatus.done, '진행 중': result.workSummary.byStatus.progress, 대기: result.workSummary.byStatus.waiting })
+                .filter(([label, value]) => label === '전체' || value > 0)
                 .map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}건</dd></div>)}
             </dl>}
             {result.choices.length > 0 && <div className="sw-assistant-choices" role="group" aria-label="선택지">
               {result.choices.map(choice => <button key={choice.text} type="button" disabled={pending} onClick={() => choose(choice)}>{choice.text}</button>)}
             </div>}
+            {!!result.warnings?.length && <div className="sw-assistant-warning" role="alert">
+              <p><AlertTriangle size={16} aria-hidden="true" /> <strong>이 답은 확인이 필요해요</strong></p>
+              <ul>{result.warnings.map(warning => <li key={warning}>{warning}</li>)}</ul>
+              {result.conditions && result.plan && <button type="button" className="sw-secondary" disabled={pending} onClick={() => setAdvanced(true)}>조건 확인·바꾸기</button>}
+            </div>}
             {trust && <p className="sw-assistant-verify" role="status">{trust}</p>}
+            {workAnswer && <p className="sw-assistant-disclaimer">AI 답은 틀릴 수 있어요. 아래 조건이 질문과 맞는지 확인해 주세요.</p>}
             {!!result.criteria?.length && <ul className="sw-assistant-criteria" aria-label="조회 기준">
               {result.criteria.map(item => <li key={item}>{item}</li>)}</ul>}
             {result.evidence && <details className="sw-assistant-evidence"><summary>답변 근거</summary>{result.evidence.map(group => <section key={group.title}>
@@ -464,7 +478,7 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
           </details> : null}
 
           {result.sources.length > 0 ? <details className="sw-assistant-sources" open={result.presentation === 'list' || undefined}>
-            <summary>{result.presentation === 'list' ? '업무 목록' : '관련 원문'} <span>{result.sources.length}{result.workSummary && ` / ${result.workSummary.total}건`}</span></summary>
+            <summary>{result.presentation === 'list' || result.workSummary ? '업무 목록' : '관련 원문'} <span>{result.sources.length}{result.workSummary && ` / ${result.workSummary.total}건`}</span></summary>
             <ul>{result.sources.map(source => <li key={source.route}>
               <a href={'#' + source.route} onClick={closeForLink}>
                 <FileText size={16} aria-hidden="true" />
