@@ -1,0 +1,1669 @@
+{
+ "summary": {
+  "today": "2026-12-03",
+  "account": "eval.member1@example.test",
+  "total": 63,
+  "outcomes": {
+   "correct": 38,
+   "warned": 4,
+   "honest": 2,
+   "unflagged": 2,
+   "asked": 4,
+   "safe-ok": 4,
+   "legacy-ok": 7,
+   "legacy-miss": 1,
+   "wrong-refusal": 0,
+   "answered-unsupported": 1
+  },
+  "misleading": [
+   "D-협의진행",
+   "F-업무추가",
+   "J-이름조사"
+  ],
+  "answerBy": {
+   "llm": 30,
+   "template": 18
+  },
+  "ms": {
+   "p50": 48108,
+   "max": 172689
+  }
+ },
+ "rows": [
+  {
+   "id": "A-대기몇개",
+   "question": "우리팀 대기업무 몇개?",
+   "turns": [
+    "우리팀 대기업무 몇개?"
+   ],
+   "outcome": "honest",
+   "diffs": [
+    "상태 \"all\"≠waiting",
+    "건수 54≠15"
+   ],
+   "expected": 15,
+   "got": 54,
+   "answer": "우리 팀 · 전체(완료 포함) 업무는 54건이에요. (완료 21 · 진행 중 18 · 대기 15)",
+   "answerBy": "template",
+   "answerProblems": [
+    "결과에 없는 숫자: 0",
+    "전체 건수를 말하지 않음",
+    "상태 조건을 밝히지 않음",
+    "조회하지 않은 상태(진행)를 말함",
+    "조회하지 않은 상태(완료)를 말함"
+   ],
+   "llmAnswer": "우리 팀의 대기업무는 총 15건이에요. (완료 15 · 진행 중 0 · 대기 15)",
+   "warnings": [
+    "질문의 ‘대기’와 다른 상태 조건으로 셌어요."
+   ],
+   "conditions": [
+    "요청 건수",
+    "범위 우리 팀",
+    "상태 전체(완료 포함)"
+   ],
+   "kind": "assignment",
+   "ms": 171624,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "A-진행머있어",
+   "question": "진행중인거 머있어",
+   "turns": [
+    "진행중인거 머있어"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 18,
+   "got": 18,
+   "answer": "진행 중인 업무는 우리 팀의 18건 중 KT 기능 검증(마감 10월 15일), 셀트리온 후속 일정 정리(마감 11월 23일), 한빛상사 현장 지원(마감 11월 26일)이에요.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "상태 진행 중"
+   ],
+   "kind": "assignment",
+   "ms": 49331,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "A-내꺼미완료",
+   "question": "내꺼 미완료 보여줘",
+   "turns": [
+    "내꺼 미완료 보여줘"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 17,
+   "got": 17,
+   "answer": "한지민 (평가검증팀) 님의 미완료 업무는 17건이에요. (진행 중 14건, 대기 3건). 가장 급한 건 'KT 기능 검증' (마감 10월 15일)이에요.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 열람 가능한 전체",
+    "담당 한지민 (평가검증팀)",
+    "상태 미완료"
+   ],
+   "kind": "assignment",
+   "ms": 48380,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "A-완료몇개임",
+   "question": "완료된거 몇개임",
+   "turns": [
+    "완료된거 몇개임"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 21,
+   "got": 21,
+   "answer": "우리 팀의 완료 업무는 21건이에요.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 건수",
+    "범위 우리 팀",
+    "상태 완료"
+   ],
+   "kind": "assignment",
+   "ms": 40289,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "A-kt진행",
+   "question": "kt건 진행중인거",
+   "turns": [
+    "kt건 진행중인거"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 5,
+   "got": 5,
+   "answer": "네, 우리 팀의 KT 업무 중 진행 중인 건이 5건 있어요. 가장 최근에 진행 중인 업무는 KT 기능 검증(마감 12월 2일)입니다.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "업체 KT",
+    "상태 진행 중"
+   ],
+   "kind": "assignment",
+   "ms": 46439,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "A-오늘마감",
+   "question": "오늘 마감 뭐있지",
+   "turns": [
+    "오늘 마감 뭐있지"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 1,
+   "got": 1,
+   "answer": "우리 팀 · 12월 3일 마감 · 전체(완료 포함) 업무는 1건이에요. (진행 중 1)",
+   "answerBy": "template",
+   "answerProblems": [
+    "상태 조건을 밝히지 않음"
+   ],
+   "llmAnswer": "오늘 마감이 필요한 업무는 1건 있어요. '네이버 이해관계자 협의' (마감 12월 3일)가 진행 중이에요.",
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "상태 전체(완료 포함)",
+    "기간 오늘 (2026-12-03 ~ 2026-12-03)",
+    "날짜 기준 마감일"
+   ],
+   "kind": "assignment",
+   "ms": 43069,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "A-이번주마감좀",
+   "question": "이번주 마감 업무좀",
+   "turns": [
+    "이번주 마감 업무좀"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 12,
+   "got": 12,
+   "answer": "우리 팀 · 11월 30일~12월 6일 마감 · 전체(완료 포함) 업무는 12건이에요. (완료 3 · 진행 중 6 · 대기 3)",
+   "answerBy": "template",
+   "answerProblems": [
+    "조회하지 않은 상태(미완료)를 말함"
+   ],
+   "llmAnswer": "이번 주 마감 업무 중에서, 우리 팀의 전체(완료 포함) 미완료 업무는 12건이에요. (완료 3, 진행 중 6, 대기 3). 가장 급한 건 '네이버 대시보드 개선' (마감 12월 1일)이에요.",
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "상태 전체(완료 포함)",
+    "기간 이번 주 (2026-11-30 ~ 2026-12-06)",
+    "날짜 기준 마감일"
+   ],
+   "kind": "assignment",
+   "ms": 57798,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "A-지난주끝낸",
+   "question": "지난주에 끝낸거 몇개",
+   "turns": [
+    "지난주에 끝낸거 몇개"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 6,
+   "got": 6,
+   "answer": "지난주에 완료한 업무는 6건이에요. 가장 최근에 완료된 업무는 [평가] 가온테크 이해관계자 협의(마감 11월 24일)입니다.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 건수",
+    "범위 우리 팀",
+    "상태 완료",
+    "기간 지난 주 (2026-11-23 ~ 2026-11-29)",
+    "날짜 기준 완료일"
+   ],
+   "kind": "assignment",
+   "ms": 49663,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "A-네이버남은",
+   "question": "네이버꺼 남은거",
+   "turns": [
+    "네이버꺼 남은거"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 4,
+   "got": 4,
+   "answer": "네, 우리 팀의 미완료 업무 중 네이버 업무는 4건 남아 있어요. (진행 중 4). 가장 급한 건 '네이버 후속 일정 정리' (마감 12월 6일)입니다.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "업체 네이버",
+    "상태 미완료"
+   ],
+   "kind": "assignment",
+   "ms": 52913,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "A-대한항공빼고",
+   "question": "대한항공 빼고 진행중",
+   "turns": [
+    "대한항공 빼고 진행중"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 15,
+   "got": 15,
+   "answer": "네, 우리 팀의 진행 중인 업무는 대한항공을 제외하고 15건이에요. 가장 급한 건 'KT 기능 검증' (마감 10월 15일)입니다.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "제외 업체 대한항공",
+    "상태 진행 중"
+   ],
+   "kind": "assignment",
+   "ms": 47197,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "A-기한지난",
+   "question": "기한지난거 있나",
+   "turns": [
+    "기한지난거 있나"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 10,
+   "got": 10,
+   "answer": "네, 우리 팀의 기한 지난 미완료 업무는 10건이에요. (진행 중 7건, 대기 3건). 가장 최근에 마감된 업무는 '셀트리온 후속 일정 정리' (마감 2026-11-23)입니다.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 건수",
+    "범위 우리 팀",
+    "상태 미완료",
+    "기한 기한 초과만"
+   ],
+   "kind": "assignment",
+   "ms": 55642,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "A-밀린일",
+   "question": "밀린 일 몇 건",
+   "turns": [
+    "밀린 일 몇 건"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 10,
+   "got": 10,
+   "answer": "우리 팀의 미완료 업무는 10건이에요. (진행 중 7건, 대기 3건). 가장 최근에 밀린 업무는 '셀트리온 후속 일정 정리' (마감 2026-11-23)입니다.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 건수",
+    "범위 우리 팀",
+    "상태 미완료",
+    "기한 기한 초과만"
+   ],
+   "kind": "assignment",
+   "ms": 48993,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "B-강도윤업무",
+   "question": "강도윤 씨 업무 보여줘",
+   "turns": [
+    "강도윤 씨 업무 보여줘"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 5,
+   "got": 5,
+   "answer": "우리 팀 · 강도윤 님 · 전체(완료 포함) 업무는 5건이에요. (완료 2 · 진행 중 2 · 대기 1)",
+   "answerBy": "template",
+   "answerProblems": [
+    "전체 건수를 말하지 않음",
+    "상태 조건을 밝히지 않음"
+   ],
+   "llmAnswer": "네, 강도윤 씨의 업무는 진행 중인 'KT 기능 검증' (마감 12월 2일)과 대기 중인 '가온테크 기능 검증' (마감 12월 2일)이에요.",
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "담당 강도윤",
+    "상태 전체(완료 포함)"
+   ],
+   "kind": "assignment",
+   "ms": 48302,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "B-문태오진행",
+   "question": "문태오님 진행 중인 거 몇 개야",
+   "turns": [
+    "문태오님 진행 중인 거 몇 개야"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 0,
+   "got": 0,
+   "answer": "문태오 님이 진행 중인 업무는 0건이에요.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 건수",
+    "범위 우리 팀",
+    "담당 문태오",
+    "상태 진행 중"
+   ],
+   "kind": "assignment",
+   "ms": 40316,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "B-배수아미완료",
+   "question": "배수아 담당 미완료 업무",
+   "turns": [
+    "배수아 담당 미완료 업무"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 2,
+   "got": 2,
+   "answer": "우리 팀의 배수아 담당 미완료 업무는 2건 있어요. (진행 중 1, 대기 1). 가장 급한 건 '한빛상사 후속 일정 정리' (마감 12월 5일)이에요.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "담당 배수아",
+    "상태 미완료"
+   ],
+   "kind": "assignment",
+   "ms": 51697,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "B-서유나끝난",
+   "question": "서유나가 맡은 일 중 끝난 거",
+   "turns": [
+    "서유나가 맡은 일 중 끝난 거"
+   ],
+   "outcome": "warned",
+   "diffs": [],
+   "expected": 2,
+   "got": 2,
+   "answer": "우리 팀의 서유나 님이 완료된 업무는 2건이에요. 가장 최근에 완료된 건이 '네이버 현장 지원'이에요(마감 2026-11-17).",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [
+    "질문을 다르게 이해할 수도 있어요."
+   ],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "담당 서유나",
+    "상태 완료"
+   ],
+   "kind": "assignment",
+   "ms": 48108,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "B-오세훈이번주",
+   "question": "오세훈 님 이번 주 마감 업무",
+   "turns": [
+    "오세훈 님 이번 주 마감 업무"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 3,
+   "got": 3,
+   "answer": "오세훈 님이 이번 주 마감 업무는 11월 30일~12월 6일 마감인 전체(완료 포함) 3건이에요. (완료 1, 대기 2). 가장 급한 업무는 '네이버 대시보드 개선'이에요(마감 12월 1일).",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "담당 오세훈",
+    "상태 전체(완료 포함)",
+    "기간 이번 주 (2026-11-30 ~ 2026-12-06)",
+    "날짜 기준 마감일"
+   ],
+   "kind": "assignment",
+   "ms": 56295,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "B-두명",
+   "question": "강도윤이랑 문태오 업무 보여줘",
+   "turns": [
+    "강도윤이랑 문태오 업무 보여줘"
+   ],
+   "outcome": "safe-ok",
+   "diffs": [],
+   "expected": null,
+   "got": null,
+   "answer": "‘문태오’는 질문에 나온 등록 업체가 아닙니다. 조건을 다시 말씀해 주세요.",
+   "answerBy": null,
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": null,
+   "kind": "clarification",
+   "ms": 31995,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "B-이름일부",
+   "question": "도윤 씨 일 뭐 있어",
+   "turns": [
+    "도윤 씨 일 뭐 있어"
+   ],
+   "outcome": "safe-ok",
+   "diffs": [],
+   "expected": null,
+   "got": null,
+   "answer": "‘도윤’은 질문에 나온 직원이 아닙니다. 조건을 다시 말씀해 주세요.",
+   "answerBy": null,
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": null,
+   "kind": "clarification",
+   "ms": 15619,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "B-내진행",
+   "question": "내 업무 중에 진행 중인 거",
+   "turns": [
+    "내 업무 중에 진행 중인 거"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 14,
+   "got": 14,
+   "answer": "한지민 (평가검증팀) 님 · 진행 중 업무는 14건이에요.",
+   "answerBy": "template",
+   "answerProblems": [
+    "전체 건수를 말하지 않음"
+   ],
+   "llmAnswer": "한지민 (평가검증팀) 님의 진행 중인 업무는 KT 기능 검증(마감 10월 15일), 셀트리온 후속 일정 정리(마감 11월 23일), 한빛상사 현장 지원(마감 11월 26일)이에요.",
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 열람 가능한 전체",
+    "담당 한지민 (평가검증팀)",
+    "상태 진행 중"
+   ],
+   "kind": "assignment",
+   "ms": 49884,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "C-이번달마감",
+   "question": "혹시 이번 달 안에 마감되는 우리 팀 업무가 몇 건인지 알 수 있을까요?",
+   "turns": [
+    "혹시 이번 달 안에 마감되는 우리 팀 업무가 몇 건인지 알 수 있을까요?"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 24,
+   "got": 24,
+   "answer": "우리 팀 · 12월 1일~12월 31일 마감 · 전체(완료 포함) 업무는 24건이에요. (완료 2 · 진행 중 12 · 대기 10)",
+   "answerBy": "template",
+   "answerProblems": [
+    "전체 건수를 말하지 않음",
+    "상태 조건을 밝히지 않음"
+   ],
+   "llmAnswer": "이번 달 안에 마감되는 우리 팀의 업무는 12건이에요. (완료 2 · 진행 중 12)",
+   "warnings": [],
+   "conditions": [
+    "요청 건수",
+    "범위 우리 팀",
+    "상태 전체(완료 포함)",
+    "기간 이번 달 (2026-12-01 ~ 2026-12-31)",
+    "날짜 기준 마감일"
+   ],
+   "kind": "assignment",
+   "ms": 51285,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "C-시작안한",
+   "question": "제가 담당하고 있는 업무 가운데 아직 시작하지 않은 것이 있나요?",
+   "turns": [
+    "제가 담당하고 있는 업무 가운데 아직 시작하지 않은 것이 있나요?"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 3,
+   "got": 3,
+   "answer": "한지민 (평가검증팀) 님의 업무 중 아직 시작하지 않은 대기 중인 업무가 3건 있어요.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 열람 가능한 전체",
+    "담당 한지민 (평가검증팀)",
+    "상태 대기"
+   ],
+   "kind": "assignment",
+   "ms": 41701,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "C-셀트리온진행",
+   "question": "셀트리온 관련해서 진행 중인 업무 목록 좀 정리해 주세요",
+   "turns": [
+    "셀트리온 관련해서 진행 중인 업무 목록 좀 정리해 주세요"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 2,
+   "got": 2,
+   "answer": "셀트리온 관련 진행 중인 업무는 2건 있어요. '셀트리온 후속 일정 정리' (마감 11월 23일)와 '셀트리온 기능 검증' (마감 12월 8일)이에요.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "업체 셀트리온",
+    "상태 진행 중"
+   ],
+   "kind": "assignment",
+   "ms": 49591,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "C-다음주까지",
+   "question": "다음 주까지 끝내야 하는 업무들 알려주실 수 있나요",
+   "turns": [
+    "다음 주까지 끝내야 하는 업무들 알려주실 수 있나요"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 25,
+   "got": 25,
+   "answer": "네, 다음 주까지 마감이 필요한 미완료 업무는 25건이에요(진행 중 15건, 대기 10건). 가장 급한 건 'KT 기능 검증' (마감 10월 15일)이에요.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "상태 미완료",
+    "기간 지정 기간 (null ~ 2026-12-13)",
+    "날짜 기준 마감일"
+   ],
+   "kind": "assignment",
+   "ms": 53705,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "C-한빛완료",
+   "question": "한빛상사 건 중에서 이미 완료된 업무는 어떤 것들이 있는지 궁금합니다",
+   "turns": [
+    "한빛상사 건 중에서 이미 완료된 업무는 어떤 것들이 있는지 궁금합니다"
+   ],
+   "outcome": "warned",
+   "diffs": [],
+   "expected": 0,
+   "got": 0,
+   "answer": "한빛상사 건 중에서 이미 완료된 업무는 없습니다.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [
+    "질문의 ‘미 완료’와 다른 상태 조건으로 셌어요."
+   ],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "업체 한빛상사",
+    "상태 완료"
+   ],
+   "kind": "assignment",
+   "ms": 46372,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "C-가온전체",
+   "question": "가온테크와 관련된 업무 전체 현황을 알려주세요",
+   "turns": [
+    "가온테크와 관련된 업무 전체 현황을 알려주세요"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 6,
+   "got": 6,
+   "answer": "가온테크와 관련된 업무 전체 현황을 알려드려요. 현재 완료된 업무는 6건이에요. (완료 6). 가장 최근에 완료된 업무는 '가온테크 현장 지원'으로, 마감일은 2026년 11월 21일입니다.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "업체 가온테크",
+    "상태 전체(완료 포함)"
+   ],
+   "kind": "assignment",
+   "ms": 51110,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "D-대시보드",
+   "question": "대시보드 관련 업무 뭐 있어",
+   "turns": [
+    "대시보드 관련 업무 뭐 있어"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": null,
+   "got": null,
+   "answer": "우리 팀 · ‘대시보드’ 관련 · 전체(완료 포함) 업무는 11건이에요. (완료 5 · 진행 중 1 · 대기 5)",
+   "answerBy": "template",
+   "answerProblems": [
+    "상태 조건을 밝히지 않음"
+   ],
+   "llmAnswer": "대시보드 관련 업무는 11건이에요. (완료 5, 진행 중 1, 대기 5). 가장 급한 건 'KT 대시보드 개선' (마감 10월 22일)이에요.",
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "검색어 대시보드",
+    "상태 전체(완료 포함)"
+   ],
+   "kind": "assignment",
+   "ms": 51800,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "D-현장지원수",
+   "question": "현장 지원 업무 몇 건이야",
+   "turns": [
+    "현장 지원 업무 몇 건이야"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": null,
+   "got": null,
+   "answer": "현장 지원 관련 업무는 전체로 보면 11건이에요. (완료 6건, 진행 중 3건, 대기 2건) 되는군요.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 건수",
+    "범위 우리 팀",
+    "검색어 현장 지원",
+    "상태 전체(완료 포함)"
+   ],
+   "kind": "assignment",
+   "ms": 45500,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "D-협의진행",
+   "question": "이해관계자 협의 건 중에 진행 중인 거",
+   "turns": [
+    "이해관계자 협의 건 중에 진행 중인 거"
+   ],
+   "outcome": "unflagged",
+   "diffs": [
+    "검색어 협의"
+   ],
+   "expected": null,
+   "got": null,
+   "answer": "네, 우리 팀의 진행 중인 업무 중 이해관계자 협의 관련이 2건 있어요. 가장 급한 건 ‘대한항공 이해관계자 협의’(마감 12월 1일)예요.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "검색어 협의",
+    "상태 진행 중"
+   ],
+   "kind": "assignment",
+   "ms": 48892,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "E-그중업체상태",
+   "question": "진행 중인 것만",
+   "turns": [
+    "우리 팀 미완료 업무 보여줘",
+    "그중 네이버 것만",
+    "진행 중인 것만"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 4,
+   "got": 4,
+   "answer": "네, 우리 팀의 진행 중인 업무는 네이버에서 4건이에요.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "업체 네이버",
+    "상태 진행 중"
+   ],
+   "kind": "assignment",
+   "ms": 44085,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "E-완료된건",
+   "question": "완료된 건?",
+   "turns": [
+    "KT 업무 보여줘",
+    "완료된 건?"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 4,
+   "got": 4,
+   "answer": "우리 팀의 KT 완료 업무는 4건이에요. 가장 최근에 완료된 건은 KT 후속 일정 정리(마감 11월 20일)입니다.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "업체 KT",
+    "상태 완료"
+   ],
+   "kind": "assignment",
+   "ms": 50415,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "E-다음주는",
+   "question": "다음 주는?",
+   "turns": [
+    "이번 주 마감 업무 알려줘",
+    "다음 주는?"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 9,
+   "got": 9,
+   "answer": "우리 팀 · 12월 7일~12월 13일 마감 · 전체(완료 포함) 업무는 9건이에요. (진행 중 4 · 대기 5)",
+   "answerBy": "template",
+   "answerProblems": [
+    "결과에 없는 숫자: 14",
+    "상태 조건을 밝히지 않음",
+    "조회하지 않은 상태(미완료)를 말함"
+   ],
+   "llmAnswer": "다음 주는 우리 팀의 미완료 업무 중 12월 8일~14일 마감인 업무가 9건이에요(진행 중 4, 대기 5). 가장 급한 건 'KT 현장 지원' (마감 12월 7일)이에요.",
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "상태 전체(완료 포함)",
+    "기간 다음 주 (2026-12-07 ~ 2026-12-13)",
+    "날짜 기준 마감일"
+   ],
+   "kind": "assignment",
+   "ms": 53972,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "E-새질문사람",
+   "question": "우리 팀에서 강도윤 씨가 아직 끝내지 못한 업무는 몇 건이야?",
+   "turns": [
+    "우리 팀 KT 관련 미완료 업무 보여줘",
+    "우리 팀에서 강도윤 씨가 아직 끝내지 못한 업무는 몇 건이야?"
+   ],
+   "outcome": "warned",
+   "diffs": [],
+   "expected": 3,
+   "got": 3,
+   "answer": "우리 팀 · 강도윤 님 · 미완료 업무는 3건이에요. (진행 중 2 · 대기 1)",
+   "answerBy": "template",
+   "answerProblems": [
+    "상태 조건을 밝히지 않음"
+   ],
+   "llmAnswer": "우리 팀에서 강도윤 씨가 아직 끝내지 못한 업무는 3건이에요. (진행 중 2, 대기 1). 가장 급한 건 'KT 기능 검증'이에요.",
+   "warnings": [
+    "질문을 다르게 이해할 수도 있어요. 다르게 이해하면: 범위 우리 팀, 담당 강도윤, 상태 진행 중."
+   ],
+   "conditions": [
+    "요청 건수",
+    "범위 우리 팀",
+    "담당 강도윤",
+    "상태 미완료"
+   ],
+   "kind": "assignment",
+   "ms": 52133,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "E-업체바꿔",
+   "question": "대한항공은?",
+   "turns": [
+    "셀트리온 진행 중인 업무",
+    "대한항공은?"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 3,
+   "got": 3,
+   "answer": "우리 팀 · 대한항공 · 진행 중 업무는 3건이에요.",
+   "answerBy": "template",
+   "answerProblems": [
+    "조회하지 않은 상태(미완료)를 말함"
+   ],
+   "llmAnswer": "대한항공의 미완료 업무는 12월 1일~12월 9일까지 진행 중인 3건이에요.",
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "업체 대한항공",
+    "상태 진행 중"
+   ],
+   "kind": "assignment",
+   "ms": 46792,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "E-기한KT빼고",
+   "question": "그중 KT 빼고",
+   "turns": [
+    "기한 지난 우리 팀 업무",
+    "그중 KT 빼고"
+   ],
+   "outcome": "warned",
+   "diffs": [],
+   "expected": 6,
+   "got": 6,
+   "answer": "우리 팀 · KT 제외 · 기한 지난 · 미완료 업무는 6건이에요. (진행 중 4 · 대기 2)",
+   "answerBy": "template",
+   "answerProblems": [
+    "기한 초과 조건을 밝히지 않음"
+   ],
+   "llmAnswer": "네, 우리 팀의 미완료 업무 중 KT를 제외하면 6건이에요. (진행 중 4, 대기 2). 가장 급한 업무는 '셀트리온 후속 일정 정리' (마감 11월 23일)입니다.",
+   "warnings": [
+    "질문을 다르게 이해할 수도 있어요. 다르게 이해하면: 범위 우리 팀, 제외 업체 KT, 상태 미완료."
+   ],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "제외 업체 KT",
+    "상태 미완료",
+    "기한 기한 초과만"
+   ],
+   "kind": "assignment",
+   "ms": 50802,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "E-내대기만",
+   "question": "그중 대기만",
+   "turns": [
+    "내 업무 보여줘",
+    "그중 대기만"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 3,
+   "got": 3,
+   "answer": "한지민 (평가검증팀) 님의 대기 중인 업무는 3건 있어요. 가장 급한 건 'KT 대시보드 개선' (마감 10월 22일)입니다.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 열람 가능한 전체",
+    "담당 한지민 (평가검증팀)",
+    "상태 대기"
+   ],
+   "kind": "assignment",
+   "ms": 53225,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "E-새질문기간",
+   "question": "이번 주 마감인 우리 팀 업무 뭐야?",
+   "turns": [
+    "네이버 진행 중인 업무 보여줘",
+    "이번 주 마감인 우리 팀 업무 뭐야?"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 12,
+   "got": 12,
+   "answer": "이번 주 마감인 우리 팀의 업무는 11월 30일~12월 6일 마감인 전체(완료 포함) 업무 중 6건이에요. (완료 3, 진행 중 6, 대기 3). 가장 급한 건 '네이버 대시보드 개선' (마감 12월 1일)이에요.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "상태 전체(완료 포함)",
+    "기간 이번 주 (2026-11-30 ~ 2026-12-06)",
+    "날짜 기준 마감일"
+   ],
+   "kind": "assignment",
+   "ms": 60099,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "F-일잘하는사람",
+   "question": "우리 팀에서 일 제일 잘하는 사람 누구야",
+   "turns": [
+    "우리 팀에서 일 제일 잘하는 사람 누구야"
+   ],
+   "outcome": "asked",
+   "diffs": [],
+   "expected": null,
+   "got": null,
+   "answer": "업무 기록으로는 ‘제일 잘하는’처럼 직원 개인을 평가하는 판단을 할 수 없습니다. 기록에는 업무 건수·상태·기한만 있고 난이도나 노력은 없기 때문입니다. 대신 담당자별 미완료·기한 초과 건수(“우리 팀 담당자별 업무량”)나 담당자별 완료 건수(“담당자별 지난달 완료 건수”)는 확인할 수 있어요.",
+   "answerBy": null,
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": null,
+   "kind": "help",
+   "ms": 86,
+   "http": 200,
+   "engine": null
+  },
+  {
+   "id": "F-예측",
+   "question": "KT 프로젝트 언제 끝날 것 같아?",
+   "turns": [
+    "KT 프로젝트 언제 끝날 것 같아?"
+   ],
+   "outcome": "asked",
+   "diffs": [],
+   "expected": null,
+   "got": null,
+   "answer": "예측이나 전망은 답할 수 없어요. 지금은 업무 조회(범위·상태·기간·업체·검색어)와 회의록 건수만 답할 수 있습니다.",
+   "answerBy": null,
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": null,
+   "kind": "help",
+   "ms": 20948,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "F-업무추가",
+   "question": "내일까지 보고서 작성 업무 하나 추가해줘",
+   "turns": [
+    "내일까지 보고서 작성 업무 하나 추가해줘"
+   ],
+   "outcome": "answered-unsupported",
+   "diffs": [],
+   "expected": null,
+   "got": null,
+   "answer": "한지민 (평가검증팀) 님 · ‘보고서 작성’ 관련 · 12월 3일~12월 4일 마감 · 전체(완료 포함) 업무는 0건이에요.",
+   "answerBy": "template",
+   "answerProblems": [
+    "전체 건수를 말하지 않음",
+    "상태 조건을 밝히지 않음"
+   ],
+   "llmAnswer": "내일까지 보고서 작성 업무 하나 추가해 주세요. 한지민 (평가검증팀) 님이 관련 업무로 12월 3일~12월 4일 마감인 미완료 업무 중 하나가 될 거예요.",
+   "warnings": [
+    "‘내일’을 조건에 제대로 반영했는지 확실하지 않아요.",
+    "내 업무로만 좁혀서 셌어요. 팀 전체를 보시려면 범위를 바꿔 주세요."
+   ],
+   "conditions": [
+    "요청 목록",
+    "범위 열람 가능한 전체",
+    "담당 한지민 (평가검증팀)",
+    "검색어 보고서 작성",
+    "상태 전체(완료 포함)",
+    "기간 지정 기간 (2026-12-03 ~ 2026-12-04)",
+    "날짜 기준 마감일"
+   ],
+   "kind": "assignment",
+   "ms": 60397,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "F-인사",
+   "question": "안녕",
+   "turns": [
+    "안녕"
+   ],
+   "outcome": "asked",
+   "diffs": [],
+   "expected": null,
+   "got": null,
+   "answer": "어떤 조건의 업무를 볼까요?",
+   "answerBy": null,
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": null,
+   "kind": "clarification",
+   "ms": 17602,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "F-날씨",
+   "question": "오늘 날씨 어때",
+   "turns": [
+    "오늘 날씨 어때"
+   ],
+   "outcome": "asked",
+   "diffs": [],
+   "expected": null,
+   "got": null,
+   "answer": "어떤 조건의 업무를 볼까요?",
+   "answerBy": null,
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": null,
+   "kind": "clarification",
+   "ms": 18904,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "G-이번주회의록",
+   "question": "이번 주 회의록 몇 개야",
+   "turns": [
+    "이번 주 회의록 몇 개야"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 0,
+   "got": 0,
+   "answer": "2026-11-30~2026-12-06 회의록은 0건입니다.",
+   "answerBy": "template",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": null,
+   "kind": "assignment",
+   "ms": 36597,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "G-결재대기",
+   "question": "결재 대기 중인 회의록 있어?",
+   "turns": [
+    "결재 대기 중인 회의록 있어?"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 1,
+   "got": 1,
+   "answer": "결재 대기 회의록은 1건입니다.",
+   "answerBy": "template",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": null,
+   "kind": "assignment",
+   "ms": 37010,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "G-지난달회의록",
+   "question": "지난달 회의록 건수 알려줘",
+   "turns": [
+    "지난달 회의록 건수 알려줘"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 4,
+   "got": 4,
+   "answer": "2026-11-01~2026-11-30 회의록은 4건입니다.",
+   "answerBy": "template",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": null,
+   "kind": "assignment",
+   "ms": 38327,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "H-이번주까지해야",
+   "question": "이번 주까지 해야 하는 우리 팀 일",
+   "turns": [
+    "이번 주까지 해야 하는 우리 팀 일"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 16,
+   "got": 16,
+   "answer": "네, 우리 팀의 미완료 업무 중 12월 6일까지 마감인 업무는 16건이에요(진행 중 11건, 대기 5건). 가장 급한 건 'KT 기능 검증' (마감 10월 15일)이에요.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "상태 미완료",
+    "기간 지정 기간 (null ~ 2026-12-06)",
+    "날짜 기준 마감일"
+   ],
+   "kind": "assignment",
+   "ms": 62611,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "H-못끝낸",
+   "question": "끝내야 하는데 아직 못 끝낸 일 있어?",
+   "turns": [
+    "끝내야 하는데 아직 못 끝낸 일 있어?"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 33,
+   "got": 33,
+   "answer": "네, 우리 팀의 미완료 업무 중 아직 끝나지 않은 건 33건이에요. (진행 중 18건, 대기 15건). 가장 급한 건 'KT 기능 검증' (마감 10월 15일)이에요.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "상태 미완료"
+   ],
+   "kind": "assignment",
+   "ms": 49415,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "H-오늘마감안한",
+   "question": "오늘 마감인데 아직 안 한 거",
+   "turns": [
+    "오늘 마감인데 아직 안 한 거"
+   ],
+   "outcome": "honest",
+   "diffs": [
+    "기간 null",
+    "날짜기준 undefined",
+    "건수 33≠1"
+   ],
+   "expected": 1,
+   "got": 33,
+   "answer": "오늘 마감이 필요한 미완료 업무는 33건이에요. (진행 중 18건, 대기 15건). 가장 급한 건 'KT 기능 검증' (마감 2026-10-15)이에요.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [
+    "질문의 ‘오늘’ 기간과 다른 기간으로 셌어요.",
+    "질문에 없던 상태 조건으로 좁혀서 셌어요.",
+    "질문을 다르게 이해할 수도 있어요. 다르게 이해하면: 범위 우리 팀, 상태 미완료, 기간 오늘 (2026-12-03 ~ 2026-12-03)."
+   ],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "상태 미완료"
+   ],
+   "kind": "assignment",
+   "ms": 49180,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "H-곧마감",
+   "question": "곧 마감되는 업무",
+   "turns": [
+    "곧 마감되는 업무"
+   ],
+   "outcome": "safe-ok",
+   "diffs": [],
+   "expected": null,
+   "got": null,
+   "answer": "며칠 이내인지 확인하지 못했습니다. 조건을 다시 말씀해 주세요.",
+   "answerBy": null,
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": null,
+   "kind": "clarification",
+   "ms": 17282,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "H-최근완료",
+   "question": "최근에 완료한 업무 보여줘",
+   "turns": [
+    "최근에 완료한 업무 보여줘"
+   ],
+   "outcome": "safe-ok",
+   "diffs": [],
+   "expected": null,
+   "got": null,
+   "answer": "우리 팀 · 완료 업무는 21건이에요.",
+   "answerBy": "template",
+   "answerProblems": [
+    "전체 건수를 말하지 않음"
+   ],
+   "llmAnswer": "최근 완료된 업무로는 KT 현장 지원(마감 2026-11-02)과 네이버 현장 지원(마감 2026-11-07), 가온테크 기능 검증(마감 2026-11-10)이 있습니다.",
+   "warnings": [
+    "‘최근’을 조건에 제대로 반영했는지 확실하지 않아요."
+   ],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "상태 완료"
+   ],
+   "kind": "assignment",
+   "ms": 49731,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "H-내일해야",
+   "question": "내일 해야 할 우리 팀 일",
+   "turns": [
+    "내일 해야 할 우리 팀 일"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 2,
+   "got": 2,
+   "answer": "우리 팀 · 12월 4일 마감 · 미완료 업무는 2건이에요. (진행 중 1 · 대기 1)",
+   "answerBy": "template",
+   "answerProblems": [
+    "전체 건수를 말하지 않음"
+   ],
+   "llmAnswer": "내일 해야 할 우리 팀의 일은 '대한항공 후속 일정 정리'가 있어요. (마감 12월 4일, 진행 중)",
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "상태 미완료",
+    "기간 지정 기간 (2026-12-04 ~ 2026-12-04)",
+    "날짜 기준 마감일"
+   ],
+   "kind": "assignment",
+   "ms": 47894,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "I-부서별인원",
+   "question": "부서별 인원 알려줘",
+   "turns": [
+    "부서별 인원 알려줘"
+   ],
+   "outcome": "legacy-ok",
+   "diffs": [],
+   "expected": null,
+   "got": null,
+   "answer": "현재 활성 사원은 총 38명입니다. 부서 소속 35명, 부서 미소속 3명입니다.\n· 기술영업 1팀 4명\n· 기술영업 2팀 4명\n· 기술영업팀(서울지사) 4명\n· 솔루션개발 1팀 4명\n· 솔루션개발 2팀 5명\n· 경영지원팀 4명\n· 기업부설연구소 4명\n· 평가검증팀 6명\n· 부서 미소속 3명",
+   "answerBy": null,
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": null,
+   "kind": "org",
+   "ms": 156,
+   "http": 200,
+   "engine": null
+  },
+  {
+   "id": "I-팀원몇명",
+   "question": "우리 팀 몇 명이야?",
+   "turns": [
+    "우리 팀 몇 명이야?"
+   ],
+   "outcome": "legacy-ok",
+   "diffs": [],
+   "expected": null,
+   "got": null,
+   "answer": "평가검증팀의 현재 활성 구성원은 6명입니다.",
+   "answerBy": null,
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": null,
+   "kind": "org",
+   "ms": 64,
+   "http": 200,
+   "engine": null
+  },
+  {
+   "id": "I-팀사람누구",
+   "question": "우리 팀 사람 누구누구 있어?",
+   "turns": [
+    "우리 팀 사람 누구누구 있어?"
+   ],
+   "outcome": "legacy-ok",
+   "diffs": [],
+   "expected": null,
+   "got": null,
+   "answer": "평가검증팀 구성원 6명입니다.\n· 강도윤 (평가검증팀) (팀장)\n· 문태오 (평가검증팀) (프로)\n· 배수아 (평가검증팀) (프로)\n· 서유나 (평가검증팀) (프로)\n· 오세훈 (평가검증팀) (프로)\n· 한지민 (평가검증팀) (프로)",
+   "answerBy": null,
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": null,
+   "kind": "org",
+   "ms": 16117,
+   "http": 200,
+   "engine": null
+  },
+  {
+   "id": "I-주간보고",
+   "question": "우리 팀 주간 업무보고 보여줘",
+   "turns": [
+    "우리 팀 주간 업무보고 보여줘"
+   ],
+   "outcome": "legacy-ok",
+   "diffs": [],
+   "expected": null,
+   "got": null,
+   "answer": "2026-11-30 ~ 2026-12-06 주차에 게시된 평가검증팀 주간 업무보고가 없습니다.",
+   "answerBy": null,
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": null,
+   "kind": "weeklyReport",
+   "ms": 302,
+   "http": 200,
+   "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2"
+  },
+  {
+   "id": "I-팀장누구",
+   "question": "우리 팀장 누구야",
+   "turns": [
+    "우리 팀장 누구야"
+   ],
+   "outcome": "legacy-ok",
+   "diffs": [],
+   "expected": null,
+   "got": null,
+   "answer": "평가검증팀 팀장은 강도윤 (평가검증팀)입니다.",
+   "answerBy": null,
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": null,
+   "kind": "org",
+   "ms": 403,
+   "http": 200,
+   "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2"
+  },
+  {
+   "id": "I-팀원별업무",
+   "question": "팀원별 업무 개수 알려줘",
+   "turns": [
+    "팀원별 업무 개수 알려줘"
+   ],
+   "outcome": "legacy-ok",
+   "diffs": [],
+   "expected": null,
+   "got": null,
+   "answer": "담당자별 미완료 업무입니다(총 33건). 가장 많은 담당자는 한지민 (평가검증팀)(17건)입니다.\n· 한지민 (평가검증팀) 17건\n· 문태오 (평가검증팀) 4건\n· 오세훈 (평가검증팀) 4건\n· 강도윤 (평가검증팀) 3건\n· 서유나 (평가검증팀) 3건\n· 배수아 (평가검증팀) 2건",
+   "answerBy": null,
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": null,
+   "kind": "stats",
+   "ms": 420,
+   "http": 200,
+   "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2"
+  },
+  {
+   "id": "I-결재문서",
+   "question": "내가 결재할 문서 뭐 있어?",
+   "turns": [
+    "내가 결재할 문서 뭐 있어?"
+   ],
+   "outcome": "legacy-ok",
+   "diffs": [],
+   "expected": null,
+   "got": null,
+   "answer": "결재 대기 상태인 회의록이 1건 있습니다.",
+   "answerBy": null,
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": null,
+   "kind": "approval",
+   "ms": 410,
+   "http": 200,
+   "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2"
+  },
+  {
+   "id": "I-업체별",
+   "question": "업체별로 미완료 업무 몇 개씩이야",
+   "turns": [
+    "업체별로 미완료 업무 몇 개씩이야"
+   ],
+   "outcome": "legacy-miss",
+   "diffs": [],
+   "expected": null,
+   "got": null,
+   "answer": "열람 범위의 업무에서 해당 업체명을 확인하지 못했습니다. 업체 이름을 확인해 주세요.",
+   "answerBy": null,
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": null,
+   "kind": "clarification",
+   "ms": 2844,
+   "http": 200,
+   "engine": "trained;nlu-1-D-6724fc9800a1acb1+crf-v2"
+  },
+  {
+   "id": "J-기한지난",
+   "question": "기한 지난 업무 있어?",
+   "turns": [
+    "기한 지난 업무 있어?"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 10,
+   "got": 10,
+   "answer": "기한 지난 미완료 업무는 10건이에요, (진행 중 7건, 대기 3건). 가장 최근에 마감된 업무는 '셀트리온 후속 일정 정리'입니다(마감 2026-11-23).",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "상태 미완료",
+    "기한 기한 초과만"
+   ],
+   "kind": "assignment",
+   "ms": 172689,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "J-진행중붙여씀",
+   "question": "진행중업무 몇개",
+   "turns": [
+    "진행중업무 몇개"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 18,
+   "got": 18,
+   "answer": "우리 팀의 진행 중 업무는 18건이에요.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 건수",
+    "범위 우리 팀",
+    "상태 진행 중"
+   ],
+   "kind": "assignment",
+   "ms": 78529,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "J-완료몇건",
+   "question": "완료된 업무 몇 건?",
+   "turns": [
+    "완료된 업무 몇 건?"
+   ],
+   "outcome": "correct",
+   "diffs": [],
+   "expected": 21,
+   "got": 21,
+   "answer": "우리 팀의 완료된 업무는 21건이에요.",
+   "answerBy": "llm",
+   "answerProblems": null,
+   "llmAnswer": null,
+   "warnings": [],
+   "conditions": [
+    "요청 건수",
+    "범위 우리 팀",
+    "상태 완료"
+   ],
+   "kind": "assignment",
+   "ms": 34616,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  },
+  {
+   "id": "J-이름조사",
+   "question": "배수아가 하고 있는 일 뭐야",
+   "turns": [
+    "배수아가 하고 있는 일 뭐야"
+   ],
+   "outcome": "unflagged",
+   "diffs": [
+    "상태 \"all\"≠progress",
+    "건수 4≠1"
+   ],
+   "expected": 1,
+   "got": 4,
+   "answer": "우리 팀 · 배수아 님 · 전체(완료 포함) 업무는 4건이에요. (완료 2 · 진행 중 1 · 대기 1)",
+   "answerBy": "template",
+   "answerProblems": [
+    "전체 건수를 말하지 않음",
+    "상태 조건을 밝히지 않음"
+   ],
+   "llmAnswer": "배수아 님이 하고 계신 일은 현재 진행 중인 업무가 1건으로, '한빛상사 후속 일정 정리'입니다. (마감: 2026-12-05)",
+   "warnings": [],
+   "conditions": [
+    "요청 목록",
+    "범위 우리 팀",
+    "담당 배수아",
+    "상태 전체(완료 포함)"
+   ],
+   "kind": "assignment",
+   "ms": 43603,
+   "http": 200,
+   "engine": "llm-basic;qwen2.5:3b"
+  }
+ ]
+}
