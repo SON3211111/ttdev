@@ -293,7 +293,10 @@ test('0건 답과 결과를 모두 제목으로 말한 답은 건수 누락이 �
 })
 test('기존 경로로 넘기는 요청과 넘기지 않는 요청', () => {
   for (const q of ['부서별 인원 알려줘', '우리 팀 주간 업무보고 보여줘', '내가 결재할 문서 뭐 있어?', '팀원별 업무 개수 알려줘']) assert.ok(legacyOnlyRequest(q), q)
-  for (const q of ['내일까지 보고서 작성 업무 하나 추가해줘', '결재 대기 중인 회의록 있어?', '우리 팀 업무 중 보고서 관련된 거', '대기업무 몇개']) assert.ok(!legacyOnlyRequest(q), q)
+  for (const q of ['내일까지 보고서 작성 업무 하나 추가해줘', '우리 팀 업무 중 보고서 관련된 거', '대기업무 몇개', '이번 주 회의록 건수랑 우리 팀 대기 업무 건수', '이해관계자 협의 진행 중인 거']) assert.ok(!legacyOnlyRequest(q), q)
+  // 회의록·결재가 대상이고 업무 말이 없으면 기존 회의·결재 경로(2026-12-04 persona-1)
+  for (const q of ['결재 대기 중인 회의록 있어?', '결재대기 문서 머있지', '내가 결재해야 되는 문서 쌓인 거 있나', '셀트리온 쪽 회의한 거 기록 있나요',
+    '2026년 11월 23일 우리 팀 주간회의 회의록 보여줘.', '우리 팀의 지난주 회의록 중 작성 중 상태인 회의록은 몇 건이야?', '회의록 초안 상태인 거']) assert.ok(legacyOnlyRequest(q), q)
 })
 test('예측 질문과 조사', () => {
   assert.ok(forecastRequest.test('KT 프로젝트 언제 끝날 것 같아?'))
@@ -301,4 +304,26 @@ test('예측 질문과 조사', () => {
   assert.equal(josa('주간', '을/를'), '을')
   assert.equal(josa('대기', '을/를'), '를')
   assert.equal(josa('KT', '을/를'), '을')
+})
+
+test('‘내·제가’는 본인 업무로 고정하고, 팀 전체·다른 직원을 말하면 고정하지 않는다(2026-12-04 persona-1)', async () => {
+  const { selfAsked } = await import('./assistant-llm-path.mjs')
+  for (const q of ['내 진행중 몇개', '오늘 제가 뭐부터 하면 좋을지 알려주실 수 있을까요?', '제가 지금 맡고 있는 업무가 어떤 게 있는지', '나의 대기 업무']) assert.ok(selfAsked(q), q)
+  for (const q of ['우리 팀 진행 중 몇 개', '내일 마감 업무', '이번 주 내용 정리', '7일 이내 마감', '내가 보기엔 팀 전체 업무가 많은데 몇 건이야', '전사 업무 중 내 거 말고']) assert.ok(!selfAsked(q), q)
+  const p = plan({ scope: 'my_team', status_text: '진행중', status: 'progress', output: 'count' }, '내 진행중 몇개')
+  assert.equal(p.filters.person, '홍길동')
+  assert.equal(p.filters.team, null)
+  // 다른 직원을 물으면 그 직원
+  const people = ['박서연', '홍길동']
+  const other = validateQueryPlan(workPlanFromRequest({ ...base, person: '박서연' }, { question: '내가 궁금한 건 박서연 업무', today, viewerName: '홍길동', companies, people }))
+  assert.equal(other.filters.person, '박서연')
+})
+test('요청이 여러 개면 다른 요청이 맡은 직원을 누락으로 경고하지 않는다(persona-1 P3-08)', async () => {
+  const { planDoubts } = await import('./assistant-llm-path.mjs')
+  const people = ['문태오', '배수아']
+  const q = '문태오 배수아 각각 대기 상태인 거 알려줘'
+  const make = person => validateQueryPlan(workPlanFromRequest({ ...base, person, status_text: '대기', status: 'waiting' }, { question: q, today, viewerName: '홍길동', companies, people }))
+  const [a, b] = [make('문태오'), make('배수아')]
+  assert.deepEqual(planDoubts(q, a, { today, companies, people, siblings: [b] }).filter(d => d.includes('담당자')), [])
+  assert.ok(planDoubts(q, a, { today, companies, people }).some(d => d.includes('배수아')))
 })

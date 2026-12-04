@@ -127,10 +127,16 @@ export function conditionsFromContext(context, viewerName) {
 const actionRequest = /(?:추가|등록|수정|삭제|변경|만들어|생성|승인|반려)\s*(?:해\s*줘|해\s*주세요|하자|해|할래|부탁)/u
 // 예측·전망: 기록 조회로 답할 수 없다(서버 판단, run-1: ‘KT 프로젝트 언제 끝날 것 같아?’를 업무 조회로 답했다).
 export const forecastRequest = /것\s*같(?:아|나|니|습니까|은가)|예상|예측|전망|가능성|언제쯤\s*(?:끝|완료|마무리)/u
+const meetingTarget = /회의|결재|미팅/u
+const workWord = /업무|작업|할\s*일|(?<!결재\s?)(?:해야|끝내야|처리해야)\s*(?:할|하는|될|되는)|(?:^|\s)일(?=\s|$|[?.!은는이도만을])/u
 // LLM 전용 경로가 아직 처리하지 않는 요청(기존 경로로 넘긴다): 조직·인원, 주간보고·보고서, 결재 목록, 팀별·담당자별 집계, 비율, 변경 경위.
 export function legacyOnlyRequest(question) {
   const text = String(question ?? '')
   if (actionRequest.test(text)) return false
+  // 회의록·결재(결재 = 회의록 결재)가 대상이고 업무 말이 없으면 기존 회의·결재 경로가 답한다(2026-12-04 persona-1: LLM 경로는 회의록을
+  // 건수로만 셀 수 있어 업체·회의 종류·목록 요청을 놓쳤고, 결재 문서를 업무 검색어 ‘결재’로 조회했다. 기존 경로는 원문과 결재 상태를 보여 준다).
+  // 업무와 회의록을 함께 묻는 복합 요청은 LLM 경로에 남긴다.
+  if (meetingTarget.test(text) && !workWord.test(text)) return true
   return /인원|몇\s*명|구성원|명단|조직도|팀장|본부장|(?:팀원|직원)\s*(?:은|는|이|가)?\s*(?:누구|목록|몇)|(?:부서|팀|담당자|사람|팀원|업체|고객사)\s*별|주간\s*(?:업무\s*)?보고|업무\s*보고|보고서\s*(?:보여|목록|있|뭐|알려|조회)|결재\s*(?:목록|문서|할\s*것|올라온)|결재할\s*(?:문서|것|거)|변경\s*(?:이력|경위|내역)|완료율|비율|퍼센트/u.test(text)
 }
 
@@ -306,6 +312,9 @@ export function statusNotes(request, question) {
 
 // 요청 → 업무 Query Plan 원형(검증 전). 검증은 호출하는 쪽이 validateQueryPlan으로 한다.
 export function workPlanFromRequest(request, { question, today, viewerName, companies, context, people = [] }) {
+  // ‘내·제가·나의’는 본인 업무다(서버가 고정). 3B가 ‘내 진행중 몇개’를 우리 팀으로 읽었다(2026-12-04 persona-1 P1-01, P2-04).
+  // 다른 직원을 물었거나 팀 전체·회사 전체를 함께 말했으면 고정하지 않는다.
+  if (request.scope !== 'self' && selfAsked(question) && !String(request.person ?? '').trim()) request = { ...request, scope: 'self' }
   const allowed = [...companiesInQuestion(question, companies), ...(context?.companies ?? []), ...(context?.excludeCompanies ?? [])]
   const namedPeople = [...companiesInQuestion(question, people), ...(context?.name && context.name !== viewerName ? [context.name] : [])]
   const isPerson = name => namedPeople.some(person => samePerson(name, person)) && !allowed.some(company => companyKey(company) === companyKey(name))
@@ -469,6 +478,11 @@ const mustDo = /(?:해야|끝내야|끝나야|마쳐야|처리해야|마무리�
 const delayCue = /밀린|밀려|밀리|지연|늦어|늦은|늦게|연체|미뤄|미룬|기한\s*(?:지난|넘긴|초과)|마감\s*(?:지난|넘긴)/u
 const selfCue = /(?:^|[^가-힣])(?:내|제|나의|저의|내가|제가|나한테|저한테|나에게|저에게|내꺼|내거)(?=\s|업무|담당|건|거|것|[?,.!]|$)/u
 const companyCue = /전사|회사\s*전체|전체\s*회사|모든\s*팀|전\s*부서|회사\s*업무/u
+const teamWideCue = /팀\s*(?:전체|전부|모두|다)|(?:우리|저희)\s*팀\s*(?:업무|일|거|것|건)|팀원\s*(?:전체|모두|다)/u
+export function selfAsked(question) {
+  const kept = withoutExclusions(String(question ?? ''))
+  return selfCue.test(kept) && !teamWideCue.test(kept) && !companyCue.test(kept)
+}
 export function planDoubts(question, plan, { today, companies, siblings = [], inherited = null, people = [] }) {
   const doubts = []
   const f = plan.filters
@@ -510,7 +524,9 @@ export function planDoubts(question, plan, { today, companies, siblings = [], in
   const askedPeople = companiesInQuestion(question, people)
   const otherPerson = f.person && askedPeople.some(name => companyKey(name) === companyKey(f.person))
   if (f.person && !otherPerson && !selfCue.test(question) && inherited?.scope !== 'self' && !inherited?.person) doubts.push('내 업무로만 좁혀서 셌어요. 팀 전체를 보시려면 범위를 바꿔 주세요.')
-  for (const name of askedPeople) if (companyKey(name) !== companyKey(f.person ?? '')) doubts.push(`‘${name}’ 님을 담당자 조건에 넣지 못했어요.`)
+  // 요청이 여러 개면(‘문태오 배수아 각각’) 다른 요청이 맡은 직원은 이 요청의 누락이 아니다(persona-1 P3-08의 잘못된 경고).
+  const handled = name => [f.person, ...siblings.map(other => other.filters?.person)].some(person => person && companyKey(person) === companyKey(name))
+  for (const name of askedPeople) if (!handled(name)) doubts.push(`‘${name}’ 님을 담당자 조건에 넣지 못했어요.`)
   if (plan.scope === 'company' && !companyCue.test(question) && inherited?.scope !== 'company') doubts.push('회사 전체로 넓혀서 셌어요.')
   if (inherited) {
     const widening = /전체|전부|다른|말고|빼고|제외|대신|모든|상관\s*없/u.test(question)
