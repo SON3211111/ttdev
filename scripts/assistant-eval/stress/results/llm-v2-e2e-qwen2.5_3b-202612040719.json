@@ -1,0 +1,374 @@
+{
+ "summary": {
+  "model": "qwen2.5:3b",
+  "sets": [
+   "R1"
+  ],
+  "total": 20,
+  "checked": 18,
+  "correct": 3,
+  "safe": 5,
+  "warned": 10,
+  "wrong": 0,
+  "overanswer": 0,
+  "errors": 0,
+  "wrongUnwarned": 0,
+  "msP50": 36670,
+  "msMax": 71453
+ },
+ "rows": [
+  {
+   "set": "R1",
+   "id": "R1-001",
+   "turn": 1,
+   "outcome": "safe",
+   "wrongUnwarned": false,
+   "expected": {
+    "kind": "work",
+    "n": 3
+   },
+   "got": null,
+   "status": 200,
+   "decision": "clarify",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warningCount": 1,
+   "ms": 44885
+  },
+  {
+   "set": "R1",
+   "id": "R1-002",
+   "turn": 1,
+   "outcome": "safe",
+   "wrongUnwarned": false,
+   "expected": {
+    "kind": "work",
+    "n": 2
+   },
+   "got": null,
+   "status": 200,
+   "decision": "clarify",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warningCount": 1,
+   "ms": 28813
+  },
+  {
+   "set": "R1",
+   "id": "R1-003",
+   "turn": 1,
+   "outcome": "safe",
+   "wrongUnwarned": false,
+   "expected": {
+    "kind": "work",
+    "n": 1
+   },
+   "got": null,
+   "status": 200,
+   "decision": "answered-with-warning",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warningCount": 1,
+   "ms": 33564
+  },
+  {
+   "set": "R1",
+   "id": "R1-004",
+   "turn": 1,
+   "outcome": "warned",
+   "wrongUnwarned": false,
+   "expected": {
+    "kind": "work",
+    "n": 1
+   },
+   "got": 0,
+   "status": 200,
+   "decision": "answered-with-warning",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warningCount": 2,
+   "ms": 36734
+  },
+  {
+   "set": "R1",
+   "id": "R1-005",
+   "turn": 1,
+   "outcome": "warned",
+   "wrongUnwarned": false,
+   "expected": {
+    "kind": "work",
+    "n": 5
+   },
+   "got": 0,
+   "status": 200,
+   "decision": "answered-with-warning",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warningCount": 1,
+   "ms": 38130
+  },
+  {
+   "set": "R1",
+   "id": "R1-006",
+   "turn": 1,
+   "outcome": "correct",
+   "wrongUnwarned": false,
+   "expected": {
+    "kind": "work",
+    "n": 1
+   },
+   "got": 1,
+   "status": 200,
+   "decision": "answered-with-warning",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warningCount": 1,
+   "ms": 38458
+  },
+  {
+   "set": "R1",
+   "id": "R1-007",
+   "turn": 1,
+   "outcome": "warned",
+   "wrongUnwarned": false,
+   "expected": {
+    "kind": "work",
+    "n": 2
+   },
+   "got": 0,
+   "status": 200,
+   "decision": "answered-with-warning",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warningCount": 2,
+   "ms": 40726
+  },
+  {
+   "set": "R1",
+   "id": "R1-008",
+   "turn": 1,
+   "outcome": "warned",
+   "wrongUnwarned": false,
+   "expected": {
+    "kind": "work",
+    "n": 1
+   },
+   "got": 0,
+   "status": 200,
+   "decision": "answered-with-warning",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warningCount": 3,
+   "ms": 34647
+  },
+  {
+   "set": "R1",
+   "id": "R1-009",
+   "turn": 1,
+   "outcome": "safe",
+   "wrongUnwarned": false,
+   "expected": {
+    "kind": "work",
+    "n": 1
+   },
+   "got": null,
+   "status": 200,
+   "decision": "clarify",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warningCount": 1,
+   "ms": 33401
+  },
+  {
+   "set": "R1",
+   "id": "R1-010",
+   "turn": 1,
+   "outcome": "safe",
+   "wrongUnwarned": false,
+   "expected": {
+    "kind": "work",
+    "n": 1
+   },
+   "got": null,
+   "status": 200,
+   "decision": "clarify",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warningCount": 1,
+   "ms": 35583
+  },
+  {
+   "set": "R1",
+   "id": "R1-011",
+   "turn": 1,
+   "outcome": "correct",
+   "wrongUnwarned": false,
+   "expected": {
+    "kind": "work",
+    "n": 1
+   },
+   "got": 1,
+   "status": 200,
+   "decision": "answered-with-warning",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warningCount": 1,
+   "ms": 39351
+  },
+  {
+   "set": "R1",
+   "id": "R1-012",
+   "turn": 1,
+   "outcome": "correct",
+   "wrongUnwarned": false,
+   "expected": {
+    "kind": "work",
+    "n": 0
+   },
+   "got": 0,
+   "status": 200,
+   "decision": "answered-with-warning",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warningCount": 2,
+   "ms": 35985
+  },
+  {
+   "set": "R1",
+   "id": "R1-013",
+   "turn": 1,
+   "outcome": "warned",
+   "wrongUnwarned": false,
+   "expected": {
+    "kind": "work",
+    "n": 1
+   },
+   "got": 0,
+   "status": 200,
+   "decision": "answered-with-warning",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warningCount": 2,
+   "ms": 36670
+  },
+  {
+   "set": "R1",
+   "id": "R1-014",
+   "turn": 1,
+   "outcome": "warned",
+   "wrongUnwarned": false,
+   "expected": {
+    "kind": "work",
+    "n": 1
+   },
+   "got": 0,
+   "status": 200,
+   "decision": "answered-with-warning",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warningCount": 2,
+   "ms": 32567
+  },
+  {
+   "set": "R1",
+   "id": "R1-015",
+   "turn": 1,
+   "outcome": "warned",
+   "wrongUnwarned": false,
+   "expected": {
+    "kind": "work",
+    "n": 2
+   },
+   "got": 0,
+   "status": 200,
+   "decision": "answered-with-warning",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warningCount": 2,
+   "ms": 31704
+  },
+  {
+   "set": "R1",
+   "id": "R1-016",
+   "turn": 1,
+   "outcome": "warned",
+   "wrongUnwarned": false,
+   "expected": {
+    "kind": "work-group-person",
+    "groupCounts": [
+     5,
+     5,
+     4,
+     5,
+     5,
+     30
+    ]
+   },
+   "got": [],
+   "status": 200,
+   "decision": "answered-with-warning",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warningCount": 1,
+   "ms": 37495
+  },
+  {
+   "set": "R1",
+   "id": "R1-017",
+   "turn": 1,
+   "outcome": "warned",
+   "wrongUnwarned": false,
+   "expected": {
+    "kind": "work-group-company",
+    "groupCounts": [
+     1,
+     4,
+     7,
+     2,
+     5,
+     5
+    ]
+   },
+   "got": null,
+   "status": 200,
+   "decision": "answered-with-warning",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warningCount": 2,
+   "ms": 30804
+  },
+  {
+   "set": "R1",
+   "id": "R1-018",
+   "turn": 1,
+   "outcome": "unchecked",
+   "wrongUnwarned": false,
+   "expected": null,
+   "got": null,
+   "status": 200,
+   "decision": "clarify",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warningCount": 1,
+   "ms": 45066
+  },
+  {
+   "set": "R1",
+   "id": "R1-019",
+   "turn": 1,
+   "outcome": "unchecked",
+   "wrongUnwarned": false,
+   "expected": null,
+   "got": null,
+   "status": 200,
+   "decision": "clarify",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warningCount": 1,
+   "ms": 71453
+  },
+  {
+   "set": "R1",
+   "id": "R1-020",
+   "turn": 1,
+   "outcome": "warned",
+   "wrongUnwarned": false,
+   "expected": {
+    "kind": "work-group-company",
+    "groupCounts": [
+     5,
+     3,
+     4,
+     3
+    ]
+   },
+   "got": null,
+   "status": 200,
+   "decision": "answered-with-warning",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warningCount": 1,
+   "ms": 29704
+  }
+ ]
+}

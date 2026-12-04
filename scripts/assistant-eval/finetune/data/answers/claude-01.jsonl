@@ -1,0 +1,98 @@
+{"id":"S050","question":"전사 기준으로 내일 잡힌 업무 중 안 끝난 거 몇 건인지 확인해봐","status_text":"안 끝난","period_text":"내일","keyword":""}
+{"id":"S050","question":"회사 전체에서 내일 일정 있는 업무 중에 아직 안 한 거 몇 개야? 정리해","status_text":"아직 안 한","period_text":"내일","keyword":""}
+{"id":"S050","question":"내일 예정된 전사 업무 중 남은 건 얼마나 되는지 보여줘","status_text":"남은","period_text":"내일","keyword":""}
+{"id":"S050","question":"전체 부서 통틀어서 내일 걸려 있는 미완료 업무 건수 확인해봐","status_text":"미완료","period_text":"내일","keyword":""}
+{"id":"S147","question":"가온테크는","status_text":"","period_text":"","keyword":""}
+{"id":"S147","question":"그중 가온테크만","status_text":"","period_text":"","keyword":""}
+{"id":"S147","question":"가온테크로 다시ㄱ","status_text":"","period_text":"","keyword":""}
+{"id":"S071","question":"KT 말고 내 계약 건 안 끝난 거","status_text":"안 끝난","period_text":"","keyword":"계약"}
+{"id":"S071","question":"내 계약 관련 남은 일 KT 빼고 보여줘","status_text":"남은","period_text":"","keyword":"계약"}
+{"id":"S071","question":"KT 제외하고 내가 아직 안 한 계약 업무 뭐 있어","status_text":"아직 안 한","period_text":"","keyword":"계약"}
+{"id":"S071","question":"나 계약 쪽 미완료 KT 빼고 알려줘","status_text":"미완료","period_text":"","keyword":"계약"}
+{"id":"S091","question":"우리 팀 기능 검증 업무 중에 오늘 마감인데 아직 안 끝난 거 몇 개예요?","status_text":"아직 안 끝난","period_text":"오늘","keyword":"기능 검증"}
+{"id":"S091","question":"오늘까지 마감인 우리 팀 기능 검증 건 중 남은 게 몇 건이나 돼요?","status_text":"남은","period_text":"오늘","keyword":"기능 검증"}
+{"id":"S091","question":"우리 팀에서 오늘이 마감인 기능 검증 일 중 미완료된 거 얼마나 있어요?","status_text":"미완료","period_text":"오늘","keyword":"기능 검증"}
+{"id":"S091","question":"기능 검증 관련해서 우리 팀이 오늘까지 끝내야 하는데 아직 못 끝낸 거 몇 건이에요?","status_text":"아직 못 끝낸","period_text":"오늘","keyword":"기능 검증"}
+{"id":"S067","question":"우리 팀 셀트리온, 한결테크 건 안 끝난 거","status_text":"안 끝난","period_text":"","keyword":""}
+{"id":"S067","question":"셀트리온이랑 한결테크 우리 팀 남은 일 뭐 있어","status_text":"남은","period_text":"","keyword":""}
+{"id":"S067","question":"우리 팀 미완료 중 셀트리온 한결테크만 보여줘","status_text":"미완료","period_text":"","keyword":""}
+{"id":"S067","question":"한결테크, 셀트리온 쪽 우리 팀 아직 안 한 거 알려줘","status_text":"아직 안 한","period_text":"","keyword":""}
+{"id":"S069","question":"제가 아직 시작 안 한 업무 뭐 있어요?","status_text":"아직 시작 안 한","period_text":"","keyword":""}
+{"id":"S069","question":"내 업무 중에 착수 전인 거 보여줄래요?","status_text":"착수 전","period_text":"","keyword":""}
+{"id":"S069","question":"나한테 걸려 있는 대기 상태 업무 좀 알려주세요","status_text":"대기 상태","period_text":"","keyword":""}
+{"id":"S069","question":"제 일 중에서 아직 시작 전인 거 찾아줄 수 있어요?","status_text":"아직 시작 전","period_text":"","keyword":""}
+{"id":"S064","question":"박서연 지난주 가온테크 건 시작 안 한 거","status_text":"시작 안 한","period_text":"지난주","keyword":""}
+{"id":"S064","question":"지난주에 잡혀 있던 박서연씨 가온테크 업무 중 대기인 거 보여줘","status_text":"대기","period_text":"지난주","keyword":""}
+{"id":"S064","question":"가온테크 박서연님 지난주 일정 중 착수 전 뭐 있어","status_text":"착수 전","period_text":"지난주","keyword":""}
+{"id":"S064","question":"박서연이 지난주 가온테크 일 아직 시작 전인 거 알려줘","status_text":"아직 시작 전","period_text":"지난주","keyword":""}
+{"id":"S100","question":"거래처 건들 중에 제가 지금 진행하고 있는 거 뭐 있어요?","status_text":"진행하고 있는","period_text":"","keyword":""}
+{"id":"S100","question":"고객사 미팅 다니느라 정신없는데, 내가 하고 있는 업무 목록 좀 보여줘","status_text":"하고 있는","period_text":"","keyword":""}
+{"id":"S100","question":"업체 대응하면서 내가 진행 중인 일들 알려줘요","status_text":"진행 중","period_text":"","keyword":""}
+{"id":"S100","question":"거래처 쪽으로 제가 현재 처리 중인 업무 찾아줘","status_text":"처리 중","period_text":"","keyword":""}
+{"id":"S082","question":"전사에서 한결테크 건 중에 2주 이내 마감인데 안 끝난 거 보여줘","status_text":"안 끝난","period_text":"2주 이내","keyword":""}
+{"id":"S082","question":"한결테크 관련 회사 전체 업무, 14일 안에 마감인 미완료 건 정리해","status_text":"미완료","period_text":"14일 안에","keyword":""}
+{"id":"S082","question":"앞으로 14일 이내에 마감 도래하는 한결테크 업무 중 남은 거 전사 기준으로 확인해봐","status_text":"남은","period_text":"앞으로 14일 이내","keyword":""}
+{"id":"S082","question":"전체 부서 한결테크 일 중 아직 안 한 것 중에 2주 안에 마감되는 거 뽑아봐","status_text":"아직 안 한","period_text":"2주 안에","keyword":""}
+{"id":"S083","question":"다음 주 마감인 업무 보여줘","status_text":"","period_text":"다음 주","keyword":""}
+{"id":"S083","question":"다음 주까지 마감되는 거 정리해","status_text":"","period_text":"다음 주","keyword":""}
+{"id":"S083","question":"팀 업무 중에 마감이 다음 주인 것들 확인해봐","status_text":"","period_text":"다음 주","keyword":""}
+{"id":"S083","question":"다음주 마감 걸린 일 리스트 뽑아봐","status_text":"","period_text":"다음주","keyword":""}
+{"id":"S027","question":"거래처 건들 중에 마감 넘긴 업무 몇 건이야?","status_text":"마감 넘긴","period_text":"","keyword":""}
+{"id":"S027","question":"업체들 쪽 일정 밀린 거 몇 개나 돼요?","status_text":"밀린","period_text":"","keyword":""}
+{"id":"S027","question":"고객사 대응하다 보니 기한 지난 업무가 꽤 될 것 같은데 몇 건인지 알려줘","status_text":"기한 지난","period_text":"","keyword":""}
+{"id":"S027","question":"업체 건들 중에 지연된 거 얼마나 있어요?","status_text":"지연된","period_text":"","keyword":""}
+{"id":"S101","question":"전사 동해물산 지난주마감인데 안끝난거 몇개임","status_text":"안끝난","period_text":"지난주","keyword":""}
+{"id":"S101","question":"동해물산건 지난주까지였던거 남은거 몇건","status_text":"남은","period_text":"지난주","keyword":""}
+{"id":"S101","question":"회사전체 동해물산 지난주 마감 미완료 몇개잇어","status_text":"미완료","period_text":"지난주","keyword":""}
+{"id":"S101","question":"지난주 마감이었던 동해물산꺼 아직안한거 전사로 몇건임","status_text":"아직안한","period_text":"지난주","keyword":""}
+{"id":"S008","question":"신예린 마감 지난 거 몇 건","status_text":"마감 지난","period_text":"","keyword":""}
+{"id":"S008","question":"신예린씨 밀린 업무 몇 개야","status_text":"밀린","period_text":"","keyword":""}
+{"id":"S008","question":"신예린님 기한 넘긴 거 얼마나 돼","status_text":"기한 넘긴","period_text":"","keyword":""}
+{"id":"S008","question":"신예린이 지연된 일 몇 건임","status_text":"지연된","period_text":"","keyword":""}
+{"id":"S095","question":"임가람 씨가 이번 달에 잡혀 있는 업무 중에 진행 중인 거 뭐 있어요?","status_text":"진행 중","period_text":"이번 달","keyword":""}
+{"id":"S095","question":"이번 달 일정 있는 임가람님 업무 중 지금 하고 있는 거 보여줄래요?","status_text":"하고 있는","period_text":"이번 달","keyword":""}
+{"id":"S095","question":"임가람이 이번달에 진행하고 있는 일 좀 알려주세요","status_text":"진행하고 있는","period_text":"이번달","keyword":""}
+{"id":"S095","question":"이번 달에 걸려 있는 임가람 씨 일 중 진행 중인 것 찾아줘요","status_text":"진행 중","period_text":"이번 달","keyword":""}
+{"id":"S044","question":"전사 SK텔레콤 업무 몇 건인지 확인해봐","status_text":"","period_text":"","keyword":""}
+{"id":"S044","question":"SK텔레콤 관련된 회사 전체 일 몇 개야? 정리해","status_text":"","period_text":"","keyword":""}
+{"id":"S044","question":"회사 전체로 SK텔레콤 건이 얼마나 되는지 보여줘","status_text":"","period_text":"","keyword":""}
+{"id":"S044","question":"전체 부서 통틀어서 SK텔레콤 업무 건수 뽑아봐","status_text":"","period_text":"","keyword":""}
+{"id":"S103","question":"박서연 업무 보여줘","status_text":"","period_text":"","keyword":""}
+{"id":"S103","question":"박서연 씨가 맡은 일 정리해","status_text":"","period_text":"","keyword":""}
+{"id":"S103","question":"박서연님 담당 업무 목록 확인해봐","status_text":"","period_text":"","keyword":""}
+{"id":"S103","question":"박서연이 담당하는 업무 다 뽑아봐","status_text":"","period_text":"","keyword":""}
+{"id":"S007","question":"우리 팀 현장 지원 업무 보여줘","status_text":"","period_text":"","keyword":"현장 지원"}
+{"id":"S007","question":"현장 지원 관련해서 우리 팀 일 정리해","status_text":"","period_text":"","keyword":"현장 지원"}
+{"id":"S007","question":"우리 팀에 현장 지원 건 뭐 있는지 확인해봐","status_text":"","period_text":"","keyword":"현장 지원"}
+{"id":"S007","question":"우리 팀 업무 중 현장 지원 들어간 거 다 뽑아봐","status_text":"","period_text":"","keyword":"현장 지원"}
+{"id":"S097","question":"혹시 저희 팀 업무 목록을 좀 볼 수 있을까요?","status_text":"","period_text":"","keyword":""}
+{"id":"S097","question":"죄송한데 지금 팀에 어떤 업무들이 있는지 알려주실 수 있을까요?","status_text":"","period_text":"","keyword":""}
+{"id":"S097","question":"아직 파악이 덜 돼서 그런데, 팀 업무 전체를 한번 보여주실 수 있나요?","status_text":"","period_text":"","keyword":""}
+{"id":"S097","question":"팀에서 맡고 있는 일들이 뭐가 있는지 여쭤봐도 될까요?","status_text":"","period_text":"","keyword":""}
+{"id":"S018","question":"혹시 회사 전체에서 10일 안에 마감되는 제안서 업무가 몇 건인지 알 수 있을까요?","status_text":"","period_text":"10일 안에","keyword":"제안서"}
+{"id":"S018","question":"전사 기준으로 앞으로 10일 이내 마감인 제안서 관련 일이 몇 개 정도 되는지 여쭤봐도 될까요?","status_text":"","period_text":"앞으로 10일 이내","keyword":"제안서"}
+{"id":"S018","question":"바쁘신데 죄송하지만, 제안서 건 중에 마감이 10일 이내인 게 회사 전체로 얼마나 있는지 확인 부탁드려요","status_text":"","period_text":"10일 이내","keyword":"제안서"}
+{"id":"S018","question":"전체 부서 통틀어 제안서 업무 중 10일 내로 마감 예정인 건수를 알려주실 수 있을까요?","status_text":"","period_text":"10일 내로","keyword":"제안서"}
+{"id":"S087","question":"팀 업무 전체 보여줘","status_text":"","period_text":"","keyword":""}
+{"id":"S087","question":"지금 팀에 걸려 있는 일 다 정리해","status_text":"","period_text":"","keyword":""}
+{"id":"S087","question":"우리 업무 목록 확인해봐","status_text":"","period_text":"","keyword":""}
+{"id":"S087","question":"팀원들 업무 리스트 뽑아봐","status_text":"","period_text":"","keyword":""}
+{"id":"S059","question":"내 기능 검증 마감지난거 머있어","status_text":"마감지난","period_text":"","keyword":"기능 검증"}
+{"id":"S059","question":"기능 검증 밀린거 내꺼 보여줘","status_text":"밀린","period_text":"","keyword":"기능 검증"}
+{"id":"S059","question":"나 기능 검증건 기한넘긴거 뭐잇나","status_text":"기한넘긴","period_text":"","keyword":"기능 검증"}
+{"id":"S059","question":"내가 맡은 기능 검증 지연된거 알려줘","status_text":"지연된","period_text":"","keyword":"기능 검증"}
+{"id":"S047","question":"네이버랑 동해물산 쪽 회사 전체 업무 좀 보여줘요","status_text":"","period_text":"","keyword":""}
+{"id":"S047","question":"거래처 네이버, 동해물산 건으로 전사에 뭐 있는지 알려줘","status_text":"","period_text":"","keyword":""}
+{"id":"S047","question":"동해물산하고 네이버 관련해서 회사 전체 업무들 찾아줘","status_text":"","period_text":"","keyword":""}
+{"id":"S047","question":"네이버, 동해물산 두 업체 건 전사 업무 목록 뽑아줄래요?","status_text":"","period_text":"","keyword":""}
+{"id":"S073","question":"우리 팀에 마감 지난 업무 몇 개 있어요?","status_text":"마감 지난","period_text":"","keyword":""}
+{"id":"S073","question":"우리 팀 기한 넘긴 일 몇 건이에요?","status_text":"기한 넘긴","period_text":"","keyword":""}
+{"id":"S073","question":"우리 팀에서 밀려 있는 업무 얼마나 돼요?","status_text":"밀려 있는","period_text":"","keyword":""}
+{"id":"S073","question":"우리 팀 지연된 업무 건수 좀 알려줄래요?","status_text":"지연된","period_text":"","keyword":""}
+{"id":"S079","question":"혹시 회사 전체에서 2주 이내에 잡혀 있는 청솔바이오 업무를 좀 볼 수 있을까요?","status_text":"","period_text":"2주 이내","keyword":""}
+{"id":"S079","question":"청솔바이오 관련해서 앞으로 14일 안에 일정이 있는 전사 업무 목록을 알려주실 수 있을까요?","status_text":"","period_text":"앞으로 14일 안에","keyword":""}
+{"id":"S079","question":"죄송하지만 전체 부서 기준으로 14일 이내 예정된 청솔바이오 건이 뭐가 있는지 여쭤봐도 될까요?","status_text":"","period_text":"14일 이내","keyword":""}
+{"id":"S079","question":"청솔바이오 쪽으로 향후 2주 안에 일정이 잡힌 회사 전체 업무들을 찾아주실 수 있나요?","status_text":"","period_text":"향후 2주 안에","keyword":""}
+{"id":"S145","question":"그중 이번 주 마감인 것만 보여줄래요?","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"S145","question":"이번 주까지 마감인 거만 추려주세요","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"S145","question":"거기서 마감이 이번주인 건 뭐예요?","status_text":"","period_text":"이번주","keyword":""}

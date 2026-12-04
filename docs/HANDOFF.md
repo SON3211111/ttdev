@@ -1,5 +1,84 @@
 # t&tech 인수인계
 
+## v2 학습 데이터 확정·Kaggle 학습·v2 서버 연결·채점기 (2026-12-04 저녁, 미커밋)
+
+지금 상태(12-04 퇴근 시점):
+- v2-e1(1 epoch): Kaggle 학습 61분, 손실 0.65→0.005. Kaggle 검증 123/138(89.1%), 칸 단위 99.3%, 형식 오류 0(`D:models2-e1-report.json`). 개발 Ollama `ttech-planner-v2-e1:latest`(Q4_K_M, GGUF 4,683,073,664바이트) 등록.
+  - 검증 오답 15: 내 업무보고 내용을 scope my_team으로 4(학습 데이터가 엇갈림 — ‘내/제가+업무보고 내용’ 20개 중 self 12·my_team 8, e2 전에 self로 통일), 업체 두 곳 중 하나만 3, 회의록 결재자를 MINE으로 3, ‘기아 건을 제외하고’를 포함으로 1(가장 위험), 기타.
+- v2-e2(2 epoch): 12-04 저녁 Kaggle에서 실행 중(Save & Run All). 다음 주에 Output `v2-e2-q4_k_m.gguf`를 받아 `import-model.sh v2-e2`.
+- 화면 연결함: `docker-compose.override.yml` backend에 `ASSISTANT_LLM_V2: "true"`, `ASSISTANT_BASIC_LLM_MODEL: ttech-planner-v2-e1`(이전 qwen2.5:3b). 브라우저 비서가 v2 경로·파인튜닝 7B로 답한다(CPU, 질문당 약 20초~2분).
+- R3 맛보기(`score-v2 … R3 --second --limit 10`, `bench/results/v2-e1-r3-10.log`): **정답 1/10, 경고 없이 틀림 6/10**, 응답 중앙값 21초. 오답 원인(한 문항에 여럿):
+  - 기간 해석기 보강 완료. 원문 시제로 요일과 월의 시점을 고르고, 일자·요일 묶음·이후/이전 경계를 해석한다. 회의록은 한쪽 경계를 그대로 조회하고 업무보고는 주차를 다시 확인한다. 수정 후 R3 앞 10문항은 2/10, 경고 없이 틀림 5/10, 형식 오류 0. 다섯 날짜 범위(R3-001~004·010)가 모두 정답과 일치했다. 결과 `bench/results/score-v2-ttech-planner-v2-e1-202612040858.json`.
+  - 모델: 날짜 기준(마감/완료/걸친 일정)·상태(대기→미완료)·출력 혼동, 한 질문을 요청 둘로 쪼갬(R3-007·008), 검색어에 업체명 포함·줄임(004·005·009, 실제 결과는 같을 수 있음 — 채점 완화 검토).
+  - 해석기만 고쳐서 확실히 맞는 것은 1문항(003). 검증 89% vs R3 10% → 학습 말투에 과적합, 처음 보는 표현에 약함. 10문항이라 표본은 작다.
+
+해석기 보강 확인 완료(12-04): 팀 단위 시험 511건 중 508 통과, 기존 담당자 질문 시험 1건 실패, TODO 2건.
+
+다음(월요일 아침부터):
+0. Kaggle v2-e2(2 epoch, 12-04 저녁 Save & Run All로 실행)가 Complete인지 확인 → Output `v2-e2-q4_k_m.gguf`를 `D:\models\`에(JSON은 브라우저에서 열리기만 하면 내용을 복사해 저장) → `bash scripts/assistant-eval/finetune/import-model.sh v2-e2`.
+1. 질문 이해 채점(Codex, 단계마다 결과 저장): score-v2 v2-e1 R3 → v2-e2 R3 → v2-e1 persona → v2-e2 persona(전부 `--second`). CPU 7B라 세트당 약 2시간. persona가 ‘일반 조회는 괜찮은가’의 기준(목표 경고 없이 틀림 ≤2%). 채점 중 사용자는 브라우저에서 단순 조회·후속 질문(‘그중 주간회의만’)을 몇 개 직접 시험(Ollama가 한 요청씩 처리해 느려진다).
+2. 결과를 질문 원문과 함께 보고 → e1/e2 선택. 남은 모델 오답을 유형별로 세어 나눈다: 데이터가 엇갈린 곳은 수정(먼저 ‘내/제가+업무보고 내용’ → self 통일), 자주 나오는 혼동(날짜 기준 마감/완료/걸친 일정, 상태 대기/미완료, 요청 하나/둘, 복합 조건)은 같은 유형의 새 문장으로 대조 예 보강 후 e3(R3 문항 자체는 학습 금지), 드물거나 위험한 혼동(제외↔포함, ‘대기’인데 미완료 전체, ‘이후’인데 하루짜리)은 서버 검증 경고.
+3. 고른 모델로 실제 API 채점(`stress/llm-v2-e2e.mjs`) R3·persona → 경고 없는 오답률의 실제 값. R1·R2는 필요할 때. 내용 질문·요청 여러 개(약 25%)는 자동 대조가 안 돼 사람이 본다.
+4. 별도 결정 과제: 속도(CPU 질문당 20초~2분 → 운영엔 GPU 필요), 스키마 밖 질문(직급 제외, 두 팀 합·차)을 지원할지 안내할지.
+- 되돌리기: 브라우저 비서를 이전 경로로 돌리려면 `docker-compose.override.yml`의 `ASSISTANT_LLM_V2` 줄을 지우고 backend만 재생성.
+- 실제 API 채점기 범위(V2-C7, Codex): 348턴 중 대조 260(75%, 이전 167). 대조 못 함 88: 요청 여러 개 33(서버가 요청별 숫자를 내보내면 가능), 회의록 내용 28·업무보고 내용 17(글), 회의록 키워드 6, 내 결재 4. `node with-demo-auth.mjs llm-v2-e2e.mjs x --coverage`. 3B 20문항으로 동작 확인(오류 0).
+
+학습 데이터(`scripts/assistant-eval/finetune/v2/`, `node v2/build-dataset-v2.mjs`): 작성 답 Claude 705 + Codex 654, 말투 변형 271 → 학습 1,492 · 검증 138(업무 714·회의록 310·보고 236·조직 178·지원 안 함 148·되묻기 44). 거부 4(중복 1, 새 날짜 규칙과 어긋난 3).
+- 말투 변형(자동): 학습 몫의 약 35%를 붙여쓰기·반말 줄임·흔한 오타(결재→결제, 됐→됬, 몇개→몇게, 줘→조)로 바꿔 한 번 더 넣는다. 같은 검사를 거치고, 걸러진 것은 `data/noise-rejects.jsonl`. 검증 몫은 원문만. 변형끼리만 글자 그대로 중복 검사.
+- 실제 직원 질문 수집은 하지 않는다(사용자 결정 12-04: 나중에 사용자가 직접 테스트).
+- 노트북 3판: MAX_LEN 4096(실제 최대 1,593토큰, 평균 1,331), 배치 1×누적 8, 이름에 `v2`가 든 데이터셋만 사용, Kaggle 새 라이브러리(transformers 5·datasets 4·최신 trl) 대응. 처음 두 번 실패 원인: 길이 확인 줄의 `Column + Column`(datasets 4), v1 데이터셋을 잘못 붙임.
+
+날짜 규칙(사용자 결정, 스키마 초안 §13): 미완료 업무의 기간은 기간에 붙은 말로 정한다. ‘마감·까지·기한’ → 마감일, ‘잡힌·걸린·일정·~에 있는’ → 걸친 일정, 둘 다 없으면 마감일(`openDateField`, 검색어 안의 말은 보지 않음). ‘해야 하는 일’ 검증 경고도 같은 규칙.
+
+교차 정답:
+- R2: 기간 날짜로 풀어 93/96(96.9%) — 처음으로 95% 이상(두 회차 연속이 기준이라 R3 필요). `--strict`(첫 정답끼리) 91/96, R1은 86.5%. 결정 3턴(054 부서 거르기 = teams 전체·‘개발’, 077 남의 개인 캘린더 = unsupported, 079 대신 결재 = unsupported) → `rounds/R2/gold.json`.
+- persona(고정 세트 48문항 60턴, 학습 금지): 56/60(93.3%), strict 51/60. 결정 3턴(P1-03 승인 안 된 것 = 초안+결재 대기 요청 둘, P6-04 어제 = 12-03 상세, P6-06 없는 사람 = person 그대로 또는 ask) → `rounds/persona/gold.json`. `check-round.mjs persona`는 정답 파일만 검사.
+- R3: Codex 질문 작성(지시 A) 프롬프트 전달함, 대기.
+
+서버(v2 경로, 기본 꺼짐):
+- `team/assistant-llm-v2-answer.mjs` `llmV2Answer`: 개발 서버에서 `ASSISTANT_LLM_V2=true` 또는 평가 헤더 `X-Assistant-Eval-Schema: v2`일 때 LLM 경로 대신 사용(기존 경로로 넘기지 않음). 예측·등록 요청 서버 거절 → ask/unsupported → 두 번째 해석이 다르면 경고 → 요청 실행(업무 목록·건수·묶음·비교, 회의록 목록·건수·내용·내 결재, 업무보고, 조직). 비교로 묶이지 않는 여러 요청은 하나씩 실행해 답을 이어 붙인다. 후속 기록 `turnV2`(서버가 만들고 화면이 돌려보냄, `readTurnRecordV2`로 검증, 후속 질문일 때만 LLM에 보임, ask·실패면 이전 기록 유지). `ASSISTANT_V2_LOG=<파일>`이면 되묻기·지원 안 함·경고·확인 실패 턴을 JSONL로 남긴다(시범 운영 학습용, 사용자 이름·ID 없음).
+- 화면: `WorkAssistant.tsx`가 응답의 `turnV2`를 다음 질문에 보내고 ‘새로 시작’에서 지운다(`assistantContract.ts` 통과). 요청 본문 허용 칸에 `turnV2` 추가.
+- 고친 것: 별칭 파일 읽기(`new URL(..., import.meta.url)`)가 next dev(webpack)에서 실패해 로그인까지 500 → 실행 디렉터리 기준으로 찾게 바꿈(위쪽 폴더로 올라가며). ‘어제·그제’를 period_text로 읽음. 질문에 쓴 직원이 명단에 없으면 ‘찾지 못했습니다’. `ollamaChat` export. 허용 모델에 `ttech-planner-7b`·`ttech-planner-v2-e1`·`-e2` 추가.
+- 연결 확인: `stress/llm-v2-smoke.mjs`(학습 안 한 3B: 경로·후속 기록·거절 동작 확인. 답 품질은 의미 없음 — 칸을 아무 값으로나 채움).
+- 테스트: `team/assistant-llm-v2-answer.test.mjs` 8개(가짜 Ollama·회의록 도구). 전체 508 중 505 통과·1 실패(기존 ‘담당자를 묻는 표현…’)·todo 2.
+
+채점기:
+- `bench/score-v2.mjs`: 서버와 같은 입력(`rounds/names-db.json` = 개발 DB 업체·직원, `backend-next/testing/dump-names.mjs`로 생성) → 확정 정답 대안과 비교(`rounds/gold-lib.mjs`: 기본값·표기 정리·기간을 날짜로). 후속은 정답 첫 대안을 이전 조건으로(teacher forcing). `--second`면 두 번째 해석으로 경고를 세어 경고 없이 틀린 턴 비율. `--limit N`.
+- `stress/llm-v2-e2e.mjs`: 실제 API + 독립 SQL. 분류 correct·safe(되묻기 등)·warned·wrong(경고 없는 오답)·overanswer·unchecked(내용·묶음·비교·보고 현황·조직은 대조 안 함).
+
+## 방향 확정·기준점·스키마 v2 초안 (2026-12-04 오후)
+
+결과(채점기 `scripts/assistant-eval/finetune/bench/score.mjs`, persona 48, few = 현재 서버 프롬프트):
+- 3B 25/48(52%) 10.9초/턴(`results-3b-few-persona.log`), 학습 안 한 7B 30/48(63%) 24.2초/턴(`results-7b-few.log`). 결과 JSON은 `bench/results/`.
+- 7B 오답 턴 원인: 스키마에 칸 없음 10(회의록 목록·결재 문서·내 결재 대상·조직·업체별/담당자별 집계), 서버 별칭 없음 2(케이티→KT, 도윤씨→강도윤), 모델 이해 2(P3-05 ‘손에 쥐고 있는’, P5-07). P6-03 ‘업무 등록해줘’를 조회로 처리(서버 `actionRequest` 검증을 LLM 결과에도 적용할 것).
+- **학습한 7B 37/48(77%) 13.0초/턴**(`zero`, `results-ft7b-zero-persona.log`). Ollama 이름 `ttech-planner-7b`(바탕 qwen2.5:7b 템플릿. 원본·Modelfile은 `D:\models\`). 학습 안 한 7B 대비 +10턴(결재·회의록 질문을 other로 바르게 보냄, ‘손에 쥐고 있는’, 등록 요청·날씨 거절), -3턴(P2-03 보고서를 업무 검색어로, P3-01 팀원별 집계 누락, P5-08 후속에서 기간을 잘못 이어받음). 주의: other는 기존 경로로 넘긴다는 뜻이라 기존 경로 답 품질은 별개다. Kaggle 설정: 현재 스키마, train 628·val 76, 2 epoch, 손실 0.004. val 채점 결과 미수신. packing이 켜져 있어 시스템 프롬프트가 학습 대상에 섞였는지 미확인(확인 셀: `trainer.train_dataset[0]`의 labels≠-100 토큰 디코드).
+
+사용자와 합의한 방향:
+- 스키마(할 수 있는 범위)가 먼저, 파인튜닝은 그 칸을 빠르고 정확하게 채우는 능력, 검증·경고는 항상 유지. 지표는 경고 없는 오답률.
+- 스키마 설계: 실제 질문에서 출발 → action = 서버 도구 하나 → 칸은 질문만으로 정할 수 있는 것 → 정의는 사용자가 결정 → 표현 가능률·작성자 간(Claude·Codex) 일치율로 검증 → 작게 시작해 넓힘.
+- 질문 수집: AI(Claude·Codex)는 양·말투 변형, 실제 직원 질문 소량(50~100)은 요구·사내 용어 확인과 평가용. 실제 질문 일부는 학습에 쓰지 않는다.
+
+문서: `docs/AI_ASSISTANT_SCHEMA_V2_DRAFT.md`(초안·분담), `docs/CODEX_TASKS_SCHEMA_V2.md`(Codex 지시서), `docs/AI_ASSISTANT_SCHEMA_V2_SURVEY.md`(Codex V2-C1 조사, 파일:줄 근거), `scripts/assistant-eval/finetune/bench/blind-v2/`(Codex V2-C2 맹검 60문항+정답, 학습 금지).
+
+평가 회차 운영: `docs/EVAL_ROUNDS.md`(고정·회차·회귀 세트, Codex 지시 A·B, 멈추는 기준, 회차 기록). 검사 `bench/rounds/check-round.mjs R{N}`, 비교 `bench/rounds/compare-round.mjs R{N}`. blind-v2·persona·e2e는 학습 조립에서 자동 제외(`build-dataset.mjs`, 기존 train/val과 겹침 0). 초안 §9 반영(approval MINE, org_target members·teams, report content=detail, 비교는 대상마다 요청).
+
+v2 구현 진행(12-04, 미커밋, v1 경로 그대로): `backend-next/team/assistant-llm-v2.mjs`(v2 스키마·SYSTEM_V2·planMessagesV2, meetingToolCall: 회의록 목록·건수·결재 대기/초안/승인·팀·전사·최신순, 내용·주제어·MINE·묶음은 아직 unsupported, orgCall), `assistant-llm-v2-exec.mjs`(runOrg: 명단 readOrg, 인원 visibleTeamCounts, 부서 목록; 팀 목록의 업무 건수는 쓰지 않음), 테스트 `assistant-llm-v2.test.mjs` 7/7. 실제 DB 확인 `docker exec -w /app dev-backend node testing/v2-org-probe.mjs`(ttech_demo, 한지민: 평가검증팀 6명, 경영지원팀 4명, 전사 38명=8부서 35+미소속 3, 부서 8개, 없는 팀 안내). 주의: ttech_demo의 직원 이름에 ‘(팀명)’ 접미사가 붙어 있다(별칭 연결 때 고려). 노트북 2판(`make-notebook.mjs`): RUN·EPOCHS·PACKING 설정 셀, packing 끔, 손실 대상 확인 assert, {RUN}-report.json 저장, 다운로드 링크 셀. 업무 집계: `workGroupCall`(group_count → 기존 통계 입력) + `runWorkGroup` → `team-assistant.mjs` `assistantStats`(새 export, runParams 검증 뒤 runStats). runStats에 업체별 묶음 추가(빈 업체는 ‘업체 없음’). 실제 DB 확인 `testing/v2-group-probe.mjs`: 상태별 54(대기 15·진행 18)가 독립 SQL과 일치, 업체별 대기 합 15, 담당자별 진행 합 18. 테스트 v2 8/8, 전체 492 중 488 통과·1 실패(기존). 업무보고: `reportCall`(주=월요일 시작, 기간 없으면 이번 주, 두 주 이상이면 되묻기; status/content 구분, 사람 지정) + `runReport`. 제출 현황은 제출 여부만 읽는 쿼리(전 직원, 모집단=현재 소속 활성 구성원, 임시 저장=미제출), 내용은 `team-reports.mjs` 새 export `reportData`(화면 readReports와 같은 함수, readReports는 이를 감싸게 바꿈)로 같은 권한. 자기 이름을 말하면 본인 보고. 실제 DB 확인 `testing/v2-report-probe.mjs`·`v2-report-probe2.mjs`: 11-30 주 전사 제출 21/활성 35가 독립 SQL과 일치, 팀원은 다른 사람 내용·다른 팀 내용 거절, 팀장은 팀원 제출본 열람. 테스트 v2 9/9, 호스트 전체 493 중 489 통과·1 실패(기존). (컨테이너 안 전체 실행은 통합 테스트 다수 실패: 환경 차이, 기준은 호스트 실행.) 회의록: `meetingToolCall`이 내용(detail)·검색어를 `{content}`, 내가 결재할 것(MINE)을 `{mine}`으로 돌려준다(목록·건수는 기존 도구 그대로, 묶음 건수만 아직 unsupported). `runMeetingContent`(열람=소속 팀, 관리자 전 부서, 화면처럼 결재 상태 무관, 검색어는 안건·결정·후속 본문, 못 찾으면 없다고만 답함) + `runMyApprovals`(team-meetings.mjs 승인 자격과 같음: 대표·본부장·처음 관리자는 전 부서, 팀장은 맡은 팀, 그 외 없음). 실제 DB `testing/v2-meeting-probe.mjs`: 검색어 ‘대한항공’ 우리 팀 4=독립 SQL 4, 팀장 결재 대기 1=1, 관리자 85=85, 팀원은 전사·다른 팀 내용 거절. 업무 정렬·비교: `workListCall`(v1 workPlanFromRequest 그대로 + sort due_asc/desc → plan.sort {field:due}, 목록만; recent는 업무에 등록일이 없어 정렬 안 함), `team-assistant.mjs` executeWorkPlan이 plan.sort를 반영(`sortedByDue`, 기본 목록이 이미 마감 빠른 순이라 늦은 순은 뒤집음)하고 verifyOutcome에 ‘마감일 순서’ 검사 추가, 새 export `assistantWorkRun`(실행+검증). `workCompareCall`(대상=사람·업체·팀·범위·검색어만 다른 work 요청 2~3개 → 비교, 조건이 다르면 null=각각 실행) + `runWorkCompare`(대상마다 실행·검증, 한쪽이라도 거절·확인 질문·검증 불일치면 비교하지 않음; 건수 비교 또는 마감 비교). 실제 DB `testing/v2-work-probe.mjs`: 진행 18건 빠른/늦은 순 검증 통과, 강도윤 2 vs 오세훈 0, KT 첫 마감 10-15·가온테크 없음 모두 독립 SQL 일치. 후속 질문: `turnRecordV2`(실행한 v2 요청에서 근거 말·clarify를 빼고 실제 기간 `period_range`를 붙인 기록, ask·unsupported는 기록 안 함, 최대 3개) → 화면이 돌려보냄 → `readTurnRecordV2`(스키마 enum·길이 40·배열 5·실제 달력 날짜만 허용, 아니면 이전 조건 없이) → LLM에는 `shownContextV2`(하나면 객체, 비교 뒤면 배열), 어댑터에는 `serverContextV2(record,i)`(v1 context 모양 + action, 요청 i는 이전 요청 i). SYSTEM_V2에 ‘이전 조건이 목록이면 같은 수·순서로’ 한 줄 추가(학습 데이터는 확정본으로 만들 것). 테스트: 회의록 지난주 → previous 내용, 보고 미제출 → 제출, KT 진행 → 그 중 늦은 순, 비교 뒤 이어받기, 조작된 기록 거부. v2 14/14, 전체 498 중 494 통과·1 실패(기존). 서버 연결(화면 context 필드 교체)은 v2 플래그 단계에서. 별칭: Codex 제안 파일을 `team/assistant-aliases.json`으로 채택(이름 변경), `team/assistant-aliases.mjs` — `companyAliasesFor(등록 업체)`(등록된 정식 이름의 별칭만, 한글 위험 별칭·법인 표지·다른 업체 이름과 같은 별칭 제외, 영문 별칭은 낱말 경계), `personAliasesFor(열람 범위 직원)`(‘도윤씨·도윤님’, 그 범위에 같은 이름이 하나일 때만, 이름만은 안 씀). `companiesInQuestion(question, names, aliases)` 세 번째 인자(선택): 별칭으로 찾아도 정식 이름, aliases를 넘기면 정식 영문 이름(KT)도 낱말 경계 확인(v1 호출은 그대로; v1은 ‘sneaktest’에서 KT를 찾는 기존 문제가 남아 있음). `workPlanFromRequest` ctx에 companyAliases·personAliases(LLM이 별칭을 그대로 적어도 정식 이름으로). `planMessagesV2`도 별칭을 받아 ‘질문에 나온 업체·직원’에 정식 이름. 실제 DB `testing/v2-alias-probe.mjs`: 등록 32개 중 30개 업체에 별칭, 한지민 팀 6명 별칭; 케이티=KT 12건, 도윤씨=강도윤 5건. 후속 질문 결정(사용자): ask·unsupported·실패 턴은 이전 기록 유지(`nextTurnRecordV2`). 테스트 v2 16/16, 전체 500 중 496 통과·1 실패(기존). v2 학습 데이터 도구(`scripts/assistant-eval/finetune/v2/`): `make-specs-v2.mjs`(spec 366개·질문 1,339개, 업무 43%(헷갈리는 쌍·비교·정렬·묶음 포함)·회의록 20·보고 14·조직 11·ask 3·unsupported 9, 후속 질문은 대상별+대상 바뀜+비교 뒤, 별칭(케이티·도윤씨) 섞음; 배치 claude 7·codex 6, 각 30 spec), `build-dataset-v2.mjs`(근거 말 부분 문자열, 이름(별칭 포함), 의미 검증 = 실제 v2 어댑터로 질문+정답과 spec의 실행 호출 비교, 평가 세트 오염(persona·blind·blind-v2·R{N}·e2e·회귀), 중복; 입력은 planMessagesV2+별칭), `names-v2.mjs`. 시험 답 22개로 확인: 일부러 틀린 4개 모두 걸러짐, 그 과정에서 후속 비교 버그(두 번째 대상이 이전 조건을 못 받음) 수정(`workCompareCall` ctx를 (i)=>ctx로). 두 글자 성(남궁·황보) 별칭 처리(`givenName`). Codex 지시 V2-C6(`docs/CODEX_TASKS_SCHEMA_V2.md`). 질문 작성은 R1 비교로 스키마 확정 뒤(생성기를 고치면 spec id가 바뀜). 테스트 v2 17/17, 전체 501 중 497 통과·1 실패(기존). **R1 교차 비교 완료(12-04)**: 표기 그대로 73/96(76%), 기간 날짜로 풀어 87/96(90.6%, 기준 95% 미달). 갈린 9턴 → 스키마 초안 §12 규칙(작성자·결재자=detail, 제출률=report 하나, org+사람=소속 조회 whois, teams+keyword 부서 거르기, 미등록 업체=keyword, 하나만·최근=sort) + 서버 반영(`orgCall` whois·teams keyword, `runMeetingContent` 작성·결재 줄, `runReport` 제출 시각; 실제 DB `testing/v2-r1-probe.mjs`로 R1 의도와 일치 확인), SYSTEM_V2 설명 4줄 추가, `compare-round.mjs` 기간을 날짜로 풀어 비교(`--raw`는 표기 그대로), `R1/finalize-gold.mjs` → `R1/gold.json`(채점용). 학습 spec 생성기에 새 규칙 반영(소속 조회·부서 거르기·작성자 질문·미등록 업체·제출률; spec 374·질문 1,363). R2 교차 비교로 규칙 재확인 예정. R1 질문 83문항 96턴(Codex, 검사 통과), Claude 정답 `rounds/R1/gold-claude.json`(Codex 정답 보지 않음, 날짜를 직접 말한 질문은 period_range), Codex 정답(B) 대기.
+
+다음:
+1. (완료) 3모델 비교: 3B 52% 10.9초 → 학습 안 한 7B 63% 24.2초 → 학습한 7B 77% 13.0초. Codex V2-C4 별칭(`backend-next/team/assistant-aliases.proposed.json`): 업체는 고정 표로 쓰고(위험 목록은 자동 확장 안 함), 직원은 회사 전체에 동명 계정이 많아 질문자가 볼 수 있는 팀원 안에서 실행할 때 찾는다. V2-C5 수집 양식(`docs/ASSISTANT_QUESTION_COLLECTION.md`): 실명을 ‘동료 A’로 바꾸는 규칙이 별칭 정보를 지운다. 업체명은 그대로 쓰게 할지 사용자 결정 필요.
+2. blind-v2 교차 정답 1차 완료: 일치 57/70(81%), 불일치 13턴 모두 초안 애매함(같은 뜻을 두 칸이 표현 10, ‘내가 결재할’ 칸 없음 1, 부서 목록 scope 1, 두 대상 비교 요청 수 1). 고칠 것은 초안 §9. 초안 고친 뒤 재비교(목표 95%).
+3. 서버 빠른 수정: 등록·수정·삭제·승인 요청 차단 완료(미커밋, `actionRequest`를 LLM 결과 뒤에도 적용, 테스트 추가. 전체 484 중 480 통과·1 실패는 기존 ‘담당자를 묻는 표현…’). 채점기는 서버 차단을 흉내 내지 않으므로 persona P6-03 점수는 그대로. 별칭은 Codex V2-C4 결과 뒤 연결.
+4. v2 구현 순서: 회의록·결재(하) → 조직(하) → 업무 집계·마감 비교(중) → 내 결재 대상(중) → 업무보고 제출·미제출(상. 사용자 결정 12-04: 제출 여부·미제출자 명단은 전 직원 조회 가능, 보고 내용은 화면과 같은 기존 권한(타인 개인 보고는 팀장·관리자만). 초안 §10).
+5. v2 학습 계획(사용자 합의 12-04): 스키마 확정(R1 비교) 즉시 학습, 어댑터는 병행. 데이터 1,000~1,500(업무 35·회의록 20·보고 12·조직 10·ask/unsupported 13%, 후속은 섞기, 헷갈리는 쌍 포함), v2-e1·v2-e2 두 설정(packing 끔) 비교. persona 정답은 v2 형식으로 Claude·Codex가 따로 옮겨 확정. R1은 v2 모델 채점 뒤 회귀로.
+
+환경: WSL 12GB, ollama `mem_limit: 7g`(override, 미커밋). C: 공간 부족으로 Docker가 멈춘 적 있음(12-04, Temp 정리로 18.5GB 확보). 큰 파일은 D:에. WSL 재시작 뒤 127.0.0.1:11434 포트가 빈 응답이면 `docker compose up -d --force-recreate --no-deps ollama`.
+
+## 파인튜닝 질문 배치 작성 (2026-12-04)
+
+- `scripts/assistant-eval/finetune/data/answers/`에 Codex 배치 4개 작성. 명세 100개, 질문 360개(93/88/91/88).
+- 직접 검증에서 UTF-8 JSONL, 필드 형식, 명세별 질문 수, 질문 내 라벨 일치, 4개 파일 간 문장 중복 여부를 확인했다.
+- 다음 작업은 학습 데이터 조립이다. 기존 조립기는 평가 세트를 참조하며 미래 완료일 명세(S070)는 제외하도록 되어 있다. 이번 작업에서는 배치 요구대로 S070의 질문도 작성했고 조립기는 실행하지 않았다.
+
 ## LLM 상용 방식 전환·사용자 회귀(2026-12-03 오후, 개발 전용)
 
 완료:
@@ -21,6 +100,8 @@
 - persona-1(48문항, 점수 전용, run-2 코드 기준 기준점) 완료: P1-01~07은 12-03 `persona-1.json`, P1-08~P6-08은 12-04 `persona-1b.json`. 채점 `results/llm-user-20261203/persona-1-grade.md`(기준+독립 SQL). 정답 19/48(40%)·조건 차이 밝힘 5·불필요한 되물음 6·기존 경로 실패 4·경고 있는 오답 7·**경고 없는 오답 5(10%)**·잘못된 거절 1·시간 초과 1(P1-08, 180초 빈 답). 원인 최다: 업무가 아닌 대상(결재 문서·회의록·조직)을 업무로 처리 10건 → 집계·비교 5 → ‘내/제가’ 범위 3 → 후속 조건 유지·해제 2. 정정: ‘KT 기능 검증’ 마감일이 답마다 다른 것은 같은 제목 업무 3건이라서(지어낸 날짜 아님). 버그: P3-08 담당자 2명을 맞게 셌는데 ‘담당자 조건에 넣지 못했어요’ 경고.
 - 브라우저(12-04, 솔루션개발 2팀): ‘지난주 회의록 중 작성 중 상태’ → 상태 빠진 6건, ‘11월 23일 주간회의 회의록 보여줘’ → 건수만(회의 종류 버림, 원문 없음), 회의록 답 제목이 ‘업무 조회’, ‘지난달 업무보고 보여줘’ → 주차를 다시 물음. LLM 경로 회의록은 건수만(`meetingPlanFromRequest` intent count·meetingKind null). 건수 질문은 `workPage`가 원문을 비워 보내서 근거 원문이 거의 안 보임.
 - 12-04 수정(persona-1 뒤, 미커밋): ① 회의록·결재(=회의록 결재)가 대상이고 업무 말이 없으면 `legacyOnlyRequest`가 기존 회의·결재 경로로 넘긴다(기존 경로 0.1~0.2초, 원문·결재 상태 표시. 업무+회의록 복합은 LLM 경로 유지) ② ‘내·제가·나의’(`selfAsked`: `selfCue`, 팀 전체·전사 말이 함께 있으면 제외)는 `workPlanFromRequest`가 본인 범위로 고정 ③ 요청 여러 개일 때 다른 요청의 담당자를 누락 경고하지 않음(P3-08). 단위 34/34, 전체 483 중 479 통과·1 실패(기존 ‘담당자를 묻는 표현…’). 실제 API: ‘내 진행중 몇개’ 14건(본인), ‘결재대기 문서 머있지’ 결재 대기 회의록 1건+원문, ‘11월 23일 주간회의 회의록 보여줘’ 주간회의 1건+결정·후속. 남은 것: 기존 경로도 ‘지난주 초안 회의록 몇 건’·‘작성 중 회의록’을 못 읽음(‘찾지 못했습니다’), ‘문태오 배수아 각각’에서 3B가 직원을 제외 업체 칸에 넣으면 ‘등록 업체가 아닙니다’로 되물음(제외 칸은 직원 이름을 옮기지 않음). persona 재채점은 미실시.
+- persona-2(8c9c5af 기준, `results/llm-user-20261204/persona-2.json`·`persona-2.md`): 정답 19→23, 경고 없는 오답 5→2(4%), 시간 초과 1→0, 잘못된 거절 1→2. 새 문제: 회의록·결재 답 다음 후속 질문(‘그중 이번 달 것만’, ‘승인된 건은?’)이 LLM 경로로 가서 업무로 처리됨(P5-04, P5-06). P3-08은 3B 출력 차이로 되물음(제외 업체 칸의 직원 이름).
+- 방향 논의(12-04): 남은 실패 상당수가 규칙(정규식·기존 NLU)으로 하는 경로 선택·이름 찾기 문제. 사용자 의견: 좋은 언어 모델이 이해를 맡아야 한다. 후보: 상용 API(질문·이름 목록만 외부로, 보안 결정 필요) 또는 공개 모델 7B QLoRA(Colab/Kaggle 무료 T4, Unsloth, GGUF로 Ollama). 어느 쪽이든 모델이 고를 도구 목록(업무·회의록 목록·결재·조직·업무보고·집계) 정리가 필요. 먼저 학습 안 한 7B를 persona로 측정해 비교 기준을 만들 것.
 - 다음 수정(2026-12-04, run-2·persona 결과 확인 뒤):
   1. LLM이 기간을 비우면 질문의 분명한 기간 말(`requirementSpec(...).window`)로 채운다(H-오늘마감안한: 기간 누락 33건).
   2. `answerProblems`: 조회하지 않은 기간 말(오늘·이번 주 등)을 답이 말하면 실패(같은 문항에서 3B가 ‘오늘 마감 … 33건’이라고 씀, 검증이 놓침).

@@ -1,0 +1,497 @@
+{
+ "model": "qwen2.5:3b",
+ "sets": [
+  "persona",
+  "R2"
+ ],
+ "second": false,
+ "today": "2026-12-04",
+ "summary": {
+  "persona": {
+   "turns": 4,
+   "correct": 0,
+   "formatErrors": 0,
+   "warned": 0,
+   "wrongUnwarned": 4,
+   "byAction": {
+    "work": {
+     "turns": 3,
+     "correct": 0
+    },
+    "meeting": {
+     "turns": 1,
+     "correct": 0
+    }
+   },
+   "medianMs": 21110
+  },
+  "R2": {
+   "turns": 4,
+   "correct": 0,
+   "formatErrors": 0,
+   "warned": 0,
+   "wrongUnwarned": 4,
+   "byAction": {
+    "work": {
+     "turns": 4,
+     "correct": 0
+    }
+   },
+   "medianMs": 24656
+  }
+ },
+ "rows": [
+  {
+   "set": "persona",
+   "id": "P1-01",
+   "turn": 1,
+   "q": "내 진행중 몇개",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 21110,
+   "model": [
+    {
+     "action": "work",
+     "scope": "self",
+     "team": "",
+     "person": "",
+     "status_text": "진행 중",
+     "status": "progress",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "due",
+     "output": "count",
+     "group_by": "person",
+     "sort": "due_asc",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "진행 중",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "submitted",
+     "org_target": "members",
+     "clarify": "내 진행중 몇개"
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "scope": "self",
+     "status": "progress",
+     "output": "count"
+    }
+   ],
+   "diff": [
+    "keyword: 정답=\"\" 모델=\"진행 중\"",
+    "sort: 정답=\"none\" 모델=\"due_asc\"",
+    "report_target: 정답=\"none\" 모델=\"submitted\"",
+    "org_target: 정답=\"none\" 모델=\"members\""
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P1-02",
+   "turn": 1,
+   "q": "ㅇㅇ 마감 지난거 머있어",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 19354,
+   "model": [
+    {
+     "action": "work",
+     "scope": "self",
+     "team": "",
+     "person": "ㅇㅇ",
+     "status_text": "마감 지난거",
+     "status": "done",
+     "overdue": true,
+     "period_text": "마감",
+     "period": "next_days",
+     "days": 0,
+     "date_field": "completed",
+     "output": "count",
+     "group_by": "person",
+     "sort": "due_desc",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "마감 지난거",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "submitted",
+     "org_target": "members",
+     "clarify": "질문에 나온 직원"
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "scope": "self",
+     "status": "open",
+     "overdue": true
+    }
+   ],
+   "diff": [
+    "output: 정답=\"list\" 모델=\"count\"",
+    "keyword: 정답=\"\" 모델=\"마감 지난거\"",
+    "sort: 정답=\"none\" 모델=\"due_desc\"",
+    "status: 정답=\"open\" 모델=\"done\"",
+    "report_target: 정답=\"none\" 모델=\"submitted\"",
+    "org_target: 정답=\"none\" 모델=\"members\"",
+    "person: 정답=\"\" 모델=\"ㅇㅇ\"",
+    "range: 정답=\"\" 모델=\"?next_days\""
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P1-03",
+   "turn": 1,
+   "q": "이번주 회의록 결재 아직인거",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 20882,
+   "model": [
+    {
+     "action": "meeting",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "결재 대기",
+     "status": "waiting",
+     "overdue": false,
+     "period_text": "N일 안에",
+     "period": "next_days",
+     "days": 7,
+     "date_field": "completed",
+     "output": "count",
+     "group_by": "person",
+     "sort": "due_desc",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "결재 대기",
+     "meeting_kind": "any",
+     "approval": "PENDING",
+     "report_target": "submitted",
+     "org_target": "members",
+     "clarify": "질문에 나온 직원"
+    }
+   ],
+   "gold": [
+    {
+     "action": "meeting",
+     "period": "this_week",
+     "approval": "DRAFT"
+    },
+    {
+     "action": "meeting",
+     "period": "this_week",
+     "approval": "PENDING"
+    }
+   ],
+   "diff": [
+    "요청 수: 정답 2 모델 1"
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P1-04",
+   "turn": 1,
+   "q": "케이티 남은거",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 21572,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "남은 것",
+     "status": "waiting",
+     "overdue": false,
+     "period_text": "남은 것",
+     "period": "none",
+     "days": 0,
+     "date_field": "due",
+     "output": "group_count",
+     "group_by": "person",
+     "sort": "due_desc",
+     "include_companies": [
+      "KT"
+     ],
+     "exclude_companies": [],
+     "keyword": "남은 것",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "submitted",
+     "org_target": "members",
+     "clarify": "제일 급한 것 하나"
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "KT"
+     ],
+     "status": "open"
+    }
+   ],
+   "diff": [
+    "output: 정답=\"list\" 모델=\"group_count\"",
+    "keyword: 정답=\"\" 모델=\"남은 것\"",
+    "group_by: 정답=\"none\" 모델=\"person\"",
+    "sort: 정답=\"none\" 모델=\"due_desc\"",
+    "status: 정답=\"open\" 모델=\"waiting\"",
+    "report_target: 정답=\"none\" 모델=\"submitted\"",
+    "org_target: 정답=\"none\" 모델=\"members\""
+   ]
+  },
+  {
+   "set": "R2",
+   "id": "R2-001",
+   "turn": 1,
+   "q": "케이티 기능 검증이라고 제목 붙은 일이 여러 개라 헷갈립니다. 지금 진행 중인 것들 담당이랑 마감일을 같이 볼 수 있을까요?",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 24656,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "KT",
+     "person": "",
+     "status_text": "진행 중",
+     "status": "progress",
+     "overdue": false,
+     "period_text": "N일 안에",
+     "period": "next_days",
+     "days": 0,
+     "date_field": "due",
+     "output": "list",
+     "group_by": "person",
+     "sort": "due_asc",
+     "include_companies": [
+      "KT"
+     ],
+     "exclude_companies": [],
+     "keyword": "기능 검증",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "submitted",
+     "org_target": "members",
+     "clarify": "질문에 나온 직원: 없음"
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "KT"
+     ],
+     "keyword": "기능 검증",
+     "status": "progress",
+     "status_text": "진행 중인"
+    }
+   ],
+   "diff": [
+    "team: 정답=\"\" 모델=\"KT\"",
+    "sort: 정답=\"none\" 모델=\"due_asc\"",
+    "report_target: 정답=\"none\" 모델=\"submitted\"",
+    "org_target: 정답=\"none\" 모델=\"members\"",
+    "range: 정답=\"\" 모델=\"?next_days\""
+   ]
+  },
+  {
+   "set": "R2",
+   "id": "R2-002",
+   "turn": 1,
+   "q": "셀트리온 현장 지원 내가 맡은 것만 두고, 11월에 완료한 기록 있으면 그 날짜 좀",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 28535,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "셀트리온",
+     "person": "",
+     "status_text": "11월에 완료한 기록",
+     "status": "done",
+     "overdue": false,
+     "period_text": "11월",
+     "period": "next_days",
+     "days": 30,
+     "date_field": "completed",
+     "output": "list",
+     "group_by": "person",
+     "sort": "due_desc",
+     "include_companies": [
+      "셀트리온"
+     ],
+     "exclude_companies": [],
+     "keyword": "현장 지원 내가 맡은 것만",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "submitted",
+     "org_target": "members",
+     "clarify": "질문에 나온 직원이 없으므로, 셀트리온 현장 지원 내가 맡은 것만을 11월에 완료한 기록을 찾습니다."
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "셀트리온"
+     ],
+     "keyword": "현장 지원",
+     "scope": "self",
+     "period_range": [
+      "2026-11-01",
+      "2026-11-30"
+     ],
+     "date_field": "completed",
+     "status": "done",
+     "status_text": "완료한"
+    }
+   ],
+   "diff": [
+    "keyword: 정답=\"현장 지원\" 모델=\"현장 지원 내가 맡은 것만\"",
+    "team: 정답=\"\" 모델=\"셀트리온\"",
+    "sort: 정답=\"none\" 모델=\"due_desc\"",
+    "scope: 정답=\"self\" 모델=\"my_team\"",
+    "report_target: 정답=\"none\" 모델=\"submitted\"",
+    "org_target: 정답=\"none\" 모델=\"members\""
+   ]
+  },
+  {
+   "set": "R2",
+   "id": "R2-003",
+   "turn": 1,
+   "q": "다음 주 초에 한빛상사 전화해야 해서요. 월요일부터 수요일까지만 마감 잡힌 미완료 항목 볼게요",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 18227,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "한빛상사",
+     "person": "",
+     "status_text": "마감 잡힌 미완료 항목",
+     "status": "waiting",
+     "overdue": true,
+     "period_text": "다음 주 초",
+     "period": "next_days",
+     "days": 3,
+     "date_field": "due",
+     "output": "list",
+     "group_by": "status",
+     "sort": "due_asc",
+     "include_companies": [
+      "한빛상사"
+     ],
+     "exclude_companies": [],
+     "keyword": "미완료",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "submitted",
+     "org_target": "members",
+     "clarify": "질문에 나온 직원이 없으므로, 한빛상사의 미완료 미마감 항목을 다음 주 초까지 확인해 주실 수 있나요?"
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "한빛상사"
+     ],
+     "period_range": [
+      "2026-12-07",
+      "2026-12-09"
+     ],
+     "date_field": "due",
+     "status": "open",
+     "status_text": "미완료"
+    }
+   ],
+   "diff": [
+    "keyword: 정답=\"\" 모델=\"미완료\"",
+    "team: 정답=\"\" 모델=\"한빛상사\"",
+    "sort: 정답=\"none\" 모델=\"due_asc\"",
+    "status: 정답=\"open\" 모델=\"waiting\"",
+    "report_target: 정답=\"none\" 모델=\"submitted\"",
+    "org_target: 정답=\"none\" 모델=\"members\"",
+    "overdue: 정답=false 모델=true",
+    "range: 정답=\"2026-12-07~2026-12-09\" 모델=\"2026-12-07~2026-12-13\""
+   ]
+  },
+  {
+   "set": "R2",
+   "id": "R2-004",
+   "turn": 1,
+   "q": "오늘 기준으로 문태오한테 남아 있는 대한항공 건, 제목에 협의 들어간 것 몇 개",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 16290,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "대한항공",
+     "person": "문태오",
+     "status_text": "남아 있는",
+     "status": "waiting",
+     "overdue": false,
+     "period_text": "오늘 기준",
+     "period": "none",
+     "days": 0,
+     "date_field": "due",
+     "output": "list",
+     "group_by": "person",
+     "sort": "due_desc",
+     "include_companies": [
+      "대한항공"
+     ],
+     "exclude_companies": [],
+     "keyword": "협의",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "submitted",
+     "org_target": "members",
+     "clarify": "제목에 협의 들어간 것 몇 개"
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "person": "문태오",
+     "include_companies": [
+      "대한항공"
+     ],
+     "keyword": "협의",
+     "status": "open",
+     "status_text": "남아 있는",
+     "output": "count"
+    }
+   ],
+   "diff": [
+    "output: 정답=\"count\" 모델=\"list\"",
+    "team: 정답=\"\" 모델=\"대한항공\"",
+    "sort: 정답=\"none\" 모델=\"due_desc\"",
+    "status: 정답=\"open\" 모델=\"waiting\"",
+    "report_target: 정답=\"none\" 모델=\"submitted\"",
+    "org_target: 정답=\"none\" 모델=\"members\""
+   ]
+  }
+ ]
+}

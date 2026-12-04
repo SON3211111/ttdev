@@ -1,0 +1,122 @@
+{
+ "summary": {
+  "model": "qwen2.5:3b",
+  "sets": [
+   "persona"
+  ],
+  "total": 5,
+  "checked": 4,
+  "correct": 1,
+  "safe": 2,
+  "warned": 1,
+  "wrong": 0,
+  "overanswer": 0,
+  "errors": 0,
+  "wrongUnwarned": 0,
+  "msP50": 35321,
+  "msMax": 38005
+ },
+ "rows": [
+  {
+   "set": "persona",
+   "id": "P1-01",
+   "turn": 1,
+   "q": "내 진행중 몇개",
+   "outcome": "correct",
+   "wrongUnwarned": false,
+   "expected": {
+    "kind": "count",
+    "tool": "work",
+    "n": 14
+   },
+   "got": 14,
+   "decision": "answered-with-warning",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warnings": [
+    "질문을 다르게 이해할 수도 있어요. 조건이 맞는지 확인해 주세요."
+   ],
+   "answer": "한지민 (평가검증팀)님의 진행 중 업무 14건을 찾았습니다.",
+   "ms": 31064
+  },
+  {
+   "set": "persona",
+   "id": "P1-02",
+   "turn": 1,
+   "q": "ㅇㅇ 마감 지난거 머있어",
+   "outcome": "safe",
+   "wrongUnwarned": false,
+   "expected": {
+    "kind": "count",
+    "tool": "work",
+    "n": 8
+   },
+   "got": null,
+   "decision": "clarify",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warnings": [
+    "질문을 다르게 이해할 수도 있어요. 조건이 맞는지 확인해 주세요."
+   ],
+   "answer": "‘ㅇㅇ’이라는 직원을 찾지 못했습니다. 이름을 확인해 주세요. 조건을 다시 말씀해 주세요.",
+   "ms": 38005
+  },
+  {
+   "set": "persona",
+   "id": "P1-03",
+   "turn": 1,
+   "q": "이번주 회의록 결재 아직인거",
+   "outcome": "unchecked",
+   "wrongUnwarned": false,
+   "expected": null,
+   "got": 0,
+   "decision": "answered-with-warning",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warnings": [
+    "질문을 다르게 이해할 수도 있어요. 조건이 맞는지 확인해 주세요."
+   ],
+   "answer": "‘결재 대기’ 언급이 있는 회의록이 없습니다.",
+   "ms": 34530
+  },
+  {
+   "set": "persona",
+   "id": "P1-04",
+   "turn": 1,
+   "q": "케이티 남은거",
+   "outcome": "warned",
+   "wrongUnwarned": false,
+   "expected": {
+    "kind": "count",
+    "tool": "work",
+    "n": 8
+   },
+   "got": null,
+   "decision": "answered-with-warning",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warnings": [
+    "질문을 다르게 이해할 수도 있어요. 조건이 맞는지 확인해 주세요."
+   ],
+   "answer": "업무 건수 — 담당자별\n· 조건에 맞는 업무가 없습니다.",
+   "ms": 35321
+  },
+  {
+   "set": "persona",
+   "id": "P1-05",
+   "turn": 1,
+   "q": "도윤씨 완료한거 몇개임",
+   "outcome": "safe",
+   "wrongUnwarned": false,
+   "expected": {
+    "kind": "count",
+    "tool": "work",
+    "n": 2
+   },
+   "got": null,
+   "decision": "clarify",
+   "engine": "llm-v2;qwen2.5:3b",
+   "warnings": [
+    "질문을 다르게 이해할 수도 있어요. 조건이 맞는지 확인해 주세요."
+   ],
+   "answer": "검색어 ‘강도윤’이 질문에 없습니다. 조건을 다시 말씀해 주세요.",
+   "ms": 36848
+  }
+ ]
+}

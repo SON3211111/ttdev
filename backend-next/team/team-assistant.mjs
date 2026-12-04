@@ -16,8 +16,9 @@ import { conflictingDecisions, validCount, validEvidenceRow, verifiedCitations }
 import { approvalTodo, classifyIntent, deadlineVerb, dueWords, expressionSlots, historyAsk, impliedOverdue, splitCompound, statusSlot, stripExpressions, workStatusSet } from './assistant-slots.mjs'
 import { createMeetingTools } from './assistant-meeting-tools.mjs'
 import { applyEvalFaults, evalFaults } from './assistant-eval-faults.mjs'
-import { LlmRequestError, answerProblems, conditionsFromContext, followsUp, forecastRequest, legacyOnlyRequest, llmEngineOf, llmPlanRequests, llmWriteAnswer, meetingPlanFromRequest, planDoubts, samePlan, statusNotes, workPlanFromRequest } from './assistant-llm-path.mjs'
+import { LlmRequestError, actionRequest, answerProblems, conditionsFromContext, followsUp, forecastRequest, legacyOnlyRequest, llmEngineOf, llmPlanRequests, llmWriteAnswer, meetingPlanFromRequest, planDoubts, samePlan, statusNotes, workPlanFromRequest } from './assistant-llm-path.mjs'
 import { companyKey as companyNameKey } from './assistant-work-definitions.mjs'
+import { llmV2Answer, llmV2Enabled } from './assistant-llm-v2-answer.mjs'
 import { requirementCoverage, requirementSpec } from './assistant-requirements.mjs'
 import { collectPart, collectResults, collectedParts, endConversation, previousResult, recordTurn, validConversation } from './assistant-result-store.mjs'
 import { analyzeWorkRequests, checkCandidate, verifyWorkRequests } from './assistant-request-analysis.mjs'
@@ -1244,7 +1245,26 @@ async function executeWorkPlan(db, user, rawPlan, question, today) {
   if (access.decision === 'deny') return { plan, result: { kind: 'assignment', answer: access.answer, sources: [], unavailable: false }, denied: true }
   const filters = filtersFromWorkPlan(plan)
   const result = await assignedWork(db, user, filters, { urgent: plan.intent === 'priority', question, today, countOnly: plan.intent === 'count', companyOnly: false, freeText: Boolean(filters.keyword) })
-  return { plan, result, filters }
+  return { plan, result: plan.sort?.field === 'due' && plan.intent === 'list' ? sortedByDue(result, plan.sort.direction, today) : result, filters }
+}
+
+// 마감일 정렬(스키마 v2 sort=due_asc·due_desc). 목록은 이미 마감일 빠른 순(v.[date]=마감일)이라 늦은 순은 뒤집는다.
+// 답 첫 줄(건수)은 그대로 두고 정렬 기준과 맨 앞 업무를 덧붙인다. 순서는 검증(verifyOutcome)에서 다시 확인한다.
+function sortedByDue(result, direction, today) {
+  if (!result.workList || !result.sources?.length) return result
+  const asc = [...result.sources].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0)
+  const sources = direction === 'desc' ? asc.reverse() : asc
+  const first = sources[0]
+  const line = `· ${direction === 'desc' ? '마감이 가장 늦은' : '마감이 가장 이른'} 업무: ${first.title} (${first.date}, ${dueText(first.date, today)})`
+  return { ...result, sources, criteria: [...(result.criteria ?? []), direction === 'desc' ? '마감일 늦은 순' : '마감일 빠른 순'],
+    answer: [result.answer.split('\n')[0], line, `기준: 마감일이 ${direction === 'desc' ? '늦은' : '빠른'} 순입니다.`].join('\n') }
+}
+
+// 스키마 v2 실행(assistant-llm-v2-exec.mjs)용: 검증된 작업 계획을 실행하고 같은 검증을 붙인다.
+export async function assistantWorkRun(db, user, plan, { question = '', today = seoulToday() } = {}) {
+  const ran = await executeWorkPlan(db, user, plan, question, today)
+  const verification = ran.result.workList ? await verifyOutcome(db, user, { tool: 'work', plan: ran.plan, result: ran.result, today }) : null
+  return { ...ran, verification }
 }
 
 // 직전 결과 집합 복원(F05). 서버가 보관한 직전 결과(assistant-result-store.mjs)의 조건으로 다시 실행하고 현재 권한으로 다시 읽는다.
@@ -1420,6 +1440,11 @@ async function llmBasicAnswer(db, user, input, question, today, model) {
   if (forecastRequest.test(question) && first.action !== 'unsupported') {
     decision = 'unsupported'
     return headers(Response.json({ kind: 'help', unavailable: false, sources: [], answer: '예측이나 전망은 답할 수 없어요. 지금은 업무 조회(범위·상태·기간·업체·검색어)와 회의록 건수만 답할 수 있습니다.' }))
+  }
+  // 등록·수정·삭제·승인 요청도 서버가 지원 안 함으로 답한다(LLM이 조회로 고르더라도). 비서는 읽기 전용이다.
+  if (actionRequest.test(question) && first.action !== 'unsupported') {
+    decision = 'unsupported'
+    return headers(Response.json({ kind: 'help', unavailable: false, sources: [], answer: '업무 등록·수정·삭제·승인은 비서가 대신할 수 없어요. 해당 화면에서 직접 해 주세요. 조회는 도와드릴 수 있습니다.' }))
   }
   if (first.action === 'ask') return ask(first.clarify || '어떤 조건의 업무를 볼까요?')
   if (first.action === 'unsupported') {
@@ -1684,6 +1709,8 @@ async function verifyOutcome(db, user, { tool, plan, result, today }) {
       const sources = result.sources ?? []
       const byStatus = sourceStatusCounts(sources)
       checks.push({ label: '상태별 합계 = 전체 건수', ok: byStatus.done + byStatus.progress + byStatus.waiting === sources.length })
+      if (plan.sort?.field === 'due' && plan.intent === 'list') checks.push({ label: `마감일 ${plan.sort.direction === 'desc' ? '늦은' : '빠른'} 순서`,
+        ok: sources.every((x, i) => i === 0 || (plan.sort.direction === 'desc' ? sources[i - 1].date >= x.date : sources[i - 1].date <= x.date)) })
       const excluded = (plan.filters.excludeCompanies ?? []).map(c => c.replace(/\s/gu, ''))
       if (excluded.length) checks.push({ label: `제외 업체(${plan.filters.excludeCompanies.join(', ')}) 미포함`, ok: sources.every(s => !excluded.includes((workExcerpt.exec(s.excerpt ?? '')?.groups?.company ?? '').replace(/\s/gu, ''))) })
       const n = await independentWorkCount(db, user, plan, today)
@@ -2493,7 +2520,7 @@ const runFeatures = {
 const runScopes = ['self', 'my_team', 'team', 'company']
 const runStatuses = ['all', 'open', 'done', 'progress', 'waiting', 'done+progress', 'done+waiting']
 const runStatus = status => status.includes('+') ? { include: status.split('+') } : status
-const runGroups = ['none', 'team', 'person', 'status']
+const runGroups = ['none', 'team', 'person', 'status', 'company']
 const scopedRunFields = ['scope', 'team']
 const companyKey = value => value.normalize('NFKC').replace(/\s/gu, '').toLowerCase()
 const companyList = value => value?.split(/\r?\n/u).map(name => name.trim()).filter(Boolean) ?? []
@@ -2554,12 +2581,15 @@ async function runWorkScope(db, user, p, extra = {}) {
 }
 const statusCountSql = `COUNT(*) AS total, SUM(CASE WHEN v.workStatus='DONE' THEN 1 ELSE 0 END) AS done,
   SUM(CASE WHEN v.workStatus='IN_PROGRESS' THEN 1 ELSE 0 END) AS progress, SUM(CASE WHEN v.workStatus='WAITING' THEN 1 ELSE 0 END) AS waiting`
+// 스키마 v2 집계(assistant-llm-v2-exec.mjs)가 쓰는 입구: 구조화 인자를 runParams로 검증한 뒤 같은 통계를 실행한다.
+export async function assistantStats(db, user, params, today = seoulToday()) { return runStats(db, user, runParams('stats', params), today) }
 async function runStats(db, user, p, today) {
   const rate = p.metric === 'completionRate'
   const prepared = await runWorkScope(db, user, p, { period: p.period, status: rate ? 'all' : runStatus(p.status), dateField: p.period ? (rate ? 'due' : 'overlap') : 'overlap' })
   if (prepared.reply) return prepared.reply
   const { sql, params, criteria } = workFilter(user, prepared.filters, today, { entities: prepared.entities, dateFieldOverride: p.dateField, ...(rate && { ignoreStatus: true }) })
-  const label = { team: 'v.context', person: 'v.assigneeName', status: 'v.workStatus' }[p.groupBy]
+  // 업체별(2026-12-04 v2 집계): 업체 칸이 빈 업무는 ‘업체 없음’으로 묶는다(조사서 work 절: 빈 업체 정책).
+  const label = { team: 'v.context', person: 'v.assigneeName', status: 'v.workStatus', company: "COALESCE(NULLIF(v.company,N''),N'업체 없음')" }[p.groupBy]
   const rows = await query(db, `SELECT ${label ? `${label} AS label,` : ''}${statusCountSql} FROM ${assistantSourceRows} v WHERE ${sql}${label ? ` GROUP BY ${label} ORDER BY total DESC, label` : ''}`, params)
   if (!rows.every(r => validCount(r.total))) return inconsistentSql('stats', criteria)
   const pctOf = r => r.total ? `전체 ${r.total}건 중 완료 ${r.done}건 · ${pct(r.done, r.total)}%` : '대상 없음'
@@ -2567,7 +2597,7 @@ async function runStats(db, user, p, today) {
   const statusName = { DONE: '완료', IN_PROGRESS: '진행 중', WAITING: '대기' }
   const scopeText = criteria.slice(0, 1).join('') || '열람 가능한 업무'
   const lines = label
-    ? [`${rate ? '완료율' : '업무 건수'} — ${{ team: '팀별', person: '담당자별', status: '상태별' }[p.groupBy]}`, ...rows.map(r => `· ${p.groupBy === 'status' ? statusName[r.label] ?? r.label : r.label ?? '-'}: ${describe(r)}`)]
+    ? [`${rate ? '완료율' : '업무 건수'} — ${{ team: '팀별', person: '담당자별', status: '상태별', company: '업체별' }[p.groupBy]}`, ...rows.map(r => `· ${p.groupBy === 'status' ? statusName[r.label] ?? r.label : r.label ?? '-'}: ${describe(r)}`)]
     : [`${rate ? '완료율' : '업무 건수'}: ${describe(rows[0] ?? { total: 0 })}`]
   if (!rows.length || (rows.length === 1 && !rows[0].total)) lines.push('· 조건에 맞는 업무가 없습니다.')
   return { kind: 'stats', sources: [], unavailable: false, answer: lines.join('\n'), context: prepared.filters,
@@ -2892,7 +2922,7 @@ async function answerApprovedMeetings(db, user, question, plan, today) {
 }
 
 async function assistantRoute(db, request, user) {
-  const input = await body(request, ['question', 'context', 'references', 'clarification', 'workCursor', 'override', 'plan', 'edit', 'origin', 'agent', 'conversation', 'lastResult'])
+  const input = await body(request, ['question', 'context', 'references', 'clarification', 'workCursor', 'override', 'plan', 'edit', 'origin', 'agent', 'conversation', 'lastResult', 'turnV2'])
   // lastResult(브라우저가 보내던 직전 결과 건수)는 서버 보관으로 대체돼 읽지 않는다. 옛 화면이 보내도 오류가 되지 않게 받기만 한다.
   if (input.conversation != null && !validConversation(input.conversation)) validate('conversation')
   const cursor = input.workCursor
@@ -2920,6 +2950,11 @@ async function assistantRoute(db, request, user) {
   const llmModel = llmEngineOf(request, { basicModel: process.env.ASSISTANT_BASIC_LLM_MODEL })
   // LLM 전용 경로는 업무 조회·회의록 건수만 처리한다. 조직·인원, 주간보고, 결재 목록, 그룹 집계, 변경 경위는 기존 경로로 넘긴다
   // (2026-12-03 브라우저 시험: ‘부서별 인원’, ‘주간 업무보고’가 업무 조회로 바뀌었다).
+  // 스키마 v2 경로(ASSISTANT_LLM_V2=true, 기본 꺼짐): 업무·회의록·업무보고·조직을 모두 v2 요청으로 처리한다(기존 경로로 넘기지 않음).
+  if (llmModel && !cursor && llmV2Enabled(request) && !input.agent?.state) {
+    return llmV2Answer(db, user, input, question, today, llmModel,
+      { knownCompanies, knownPeople, clarificationReply, workPage, planView, unconfirmedResult, executeMeetingTool: executeMeetingCount })
+  }
   if (llmModel && !cursor && !legacyOnlyRequest(question)) {
     // 확인 카드의 '네, 이대로 조회' 버튼: 카드에 보였던 조건을 그대로 실행한다. 버튼이 아닌 새 질문은 새로 해석한다.
     const confirm = input.agent?.choose === 'yes' ? validateAgentState(input.agent?.state) : null

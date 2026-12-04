@@ -1,0 +1,109 @@
+{"id":"V217","question":"전사 직원 명단 보여줘","status_text":"","period_text":"","keyword":""}
+{"id":"V217","question":"우리 회사 누구누구 있어","status_text":"","period_text":"","keyword":""}
+{"id":"V217","question":"회사 전체 사람들 누구 있음?","status_text":"","period_text":"","keyword":""}
+{"id":"V217","question":"전체 직원 목록","status_text":"","period_text":"","keyword":""}
+{"id":"V003","question":"오늘 일정 있는 내 업무 아직 남은 거 몇 개","status_text":"남은","period_text":"오늘","keyword":""}
+{"id":"V003","question":"나 오늘 잡힌 일 중에 남은 거 몇 건?","status_text":"남은","period_text":"오늘","keyword":""}
+{"id":"V003","question":"오늘 걸려 있는 내 일 중 미완료 얼마나 돼","status_text":"미완료","period_text":"오늘","keyword":""}
+{"id":"V003","question":"내 오늘 일정 업무 미완료 몇개","status_text":"미완료","period_text":"오늘","keyword":""}
+{"id":"V263","question":"다온상사 관련 업무 뭐 있어요?","status_text":"","period_text":"","keyword":""}
+{"id":"V263","question":"다온상사 쪽 업무 좀 알려주세요","status_text":"","period_text":"","keyword":""}
+{"id":"V263","question":"다온상사랑 관련된 업무들 리스트 볼 수 있을까요?","status_text":"","period_text":"","keyword":""}
+{"id":"V095","question":"업체 쪽에서 자꾸 물어보는데 유태양 님 기한 넘긴 업무 몇 개나 돼요?","status_text":"기한 넘긴","period_text":"","keyword":""}
+{"id":"V095","question":"고객사 대응 때문에 그런데 유태양이 밀린 업무 얼마나 있어?","status_text":"밀린","period_text":"","keyword":""}
+{"id":"V095","question":"업체에서 독촉 와서 그러는데 유태양 씨 지연된 거 몇 건이야?","status_text":"지연된","period_text":"","keyword":""}
+{"id":"V095","question":"거래처 연락 오기 전에 유태양 님 마감 지난 업무 개수 좀 알려줘","status_text":"마감 지난","period_text":"","keyword":""}
+{"id":"V120","question":"저희 팀 지난주 일일회의 회의록 목록 좀 보여주시겠어요?","status_text":"","period_text":"지난주","keyword":""}
+{"id":"V120","question":"지난주에 저희 팀 데일리 회의 어떤 게 있었는지 확인 부탁드립니다.","status_text":"","period_text":"지난주","keyword":""}
+{"id":"V120","question":"저번 주 저희 팀 일일회의록 무엇무엇 있었는지 알려주세요.","status_text":"","period_text":"저번 주","keyword":""}
+{"id":"V120","question":"우리 팀 데일리 회의록 지난주 것들 목록으로 정리해 주실 수 있나요?","status_text":"","period_text":"지난주","keyword":""}
+{"id":"V047","question":"업체들 일정 챙기려고 하는데, 전사에서 아직 착수 전인 업무 뭐 있어?","status_text":"착수 전","period_text":"","keyword":""}
+{"id":"V047","question":"고객사 일정 잡으려는데 회사 전체 업무 중에 시작 안 한 거 보여줘","status_text":"시작 안 한","period_text":"","keyword":""}
+{"id":"V047","question":"전사 대기 업무 목록 좀 알려줘요, 업체 대응 순서 잡으려고","status_text":"대기","period_text":"","keyword":""}
+{"id":"V047","question":"거래처 쪽 정리하려는데 회사 전체에서 아직 시작 전인 업무 찾아줘","status_text":"시작 전","period_text":"","keyword":""}
+{"id":"V233","question":"경영지원팀 인원 몇 명인지 확인해봐","status_text":"","period_text":"","keyword":""}
+{"id":"V233","question":"경영지원팀 사람 몇 명이야? 정리해서 알려줘","status_text":"","period_text":"","keyword":""}
+{"id":"V233","question":"경영지원팀 총원 보여줘","status_text":"","period_text":"","keyword":""}
+{"id":"V233","question":"경영지원팀 몇 명으로 돼 있는지 확인해","status_text":"","period_text":"","keyword":""}
+{"id":"V063","question":"오늘 끝낸 동해물산 건 전사 상태별로 몇건씩","status_text":"끝낸","period_text":"오늘","keyword":""}
+{"id":"V063","question":"전사 동해물산 오늘완료한거 상태별 몇개임","status_text":"완료한","period_text":"오늘","keyword":""}
+{"id":"V063","question":"동해물산 오늘 끝난업무 회사전체 상태별로 몇건씩 잇나","status_text":"끝난","period_text":"오늘","keyword":""}
+{"id":"V063","question":"회사 전체 동해물산꺼 오늘 완료된거 상태별 건수","status_text":"완료된","period_text":"오늘","keyword":""}
+{"id":"V277","question":"이번 주만 보면","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"V277","question":"이번주 마감만 치면?","status_text":"","period_text":"이번주","keyword":""}
+{"id":"V277","question":"이번 주 마감 걸로만","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"V290","question":"그래서 몇 명인지 확인해봐","status_text":"","period_text":"","keyword":""}
+{"id":"V290","question":"총 몇 명이야? 숫자로 정리해","status_text":"","period_text":"","keyword":""}
+{"id":"V290","question":"인원수만 보여줘","status_text":"","period_text":"","keyword":""}
+{"id":"V293","question":"그럼 안 낸 사람은 누구인가요?","status_text":"","period_text":"","keyword":""}
+{"id":"V293","question":"그렇다면 미제출한 분들은요?","status_text":"","period_text":"","keyword":""}
+{"id":"V293","question":"아직 제출 안 한 사람은 어떻게 되나요?","status_text":"","period_text":"","keyword":""}
+{"id":"V222","question":"우리회사 부서 머있어","status_text":"","period_text":"","keyword":""}
+{"id":"V222","question":"회사 팀 뭐뭐 잇나","status_text":"","period_text":"","keyword":""}
+{"id":"V222","question":"부서 리스트 ㄱ","status_text":"","period_text":"","keyword":""}
+{"id":"V222","question":"전사 팀 목록 보여줘","status_text":"","period_text":"","keyword":""}
+{"id":"V059","question":"이번 주 마감인 전사 업무 중 안 끝난 거 엘지화학 빼고 보여줘","status_text":"안 끝난","period_text":"이번 주","keyword":""}
+{"id":"V059","question":"엘지화학 말고 회사 전체 이번주 마감 남은 거 뭐 있어","status_text":"남은","period_text":"이번주","keyword":""}
+{"id":"V059","question":"전사 이번 주 마감 업무 미완료 목록 엘지화학 제외","status_text":"미완료","period_text":"이번 주","keyword":""}
+{"id":"V059","question":"엘지화학 건 빼고 이번 주가 마감인데 아직 안 한 회사 전체 업무 알려줘","status_text":"아직 안 한","period_text":"이번 주","keyword":""}
+{"id":"V096","question":"신예린이랑 이민준 중 안 끝난 일 누가 더 많아","status_text":"안 끝난","period_text":"","keyword":""}
+{"id":"V096","question":"신예린 씨랑 이민준 씨 남은 업무 누가 더 많음","status_text":"남은","period_text":"","keyword":""}
+{"id":"V096","question":"이민준이랑 신예린 중에 미완료 더 많은 사람?","status_text":"미완료","period_text":"","keyword":""}
+{"id":"V112","question":"오늘 우리 팀 회의 뭐 결정했어","status_text":"","period_text":"오늘","keyword":""}
+{"id":"V112","question":"오늘 회의록 후속 조치 뭐야","status_text":"","period_text":"오늘","keyword":""}
+{"id":"V112","question":"우리 팀 오늘 회의 안건 정리해줘","status_text":"","period_text":"오늘","keyword":""}
+{"id":"V112","question":"오늘 팀 회의 내용 요약","status_text":"","period_text":"오늘","keyword":""}
+{"id":"V004","question":"전사 기준으로 네이버 건 중 아직 안 끝난 업무 목록 좀 보여주시겠어요?","status_text":"아직 안 끝난","period_text":"","keyword":""}
+{"id":"V004","question":"회사 전체에서 네이버 관련해 남은 업무가 뭐가 있는지 알려주실 수 있을까요?","status_text":"남은","period_text":"","keyword":""}
+{"id":"V004","question":"네이버 건만 해서 전사 미완료 업무 확인 부탁드립니다.","status_text":"미완료","period_text":"","keyword":""}
+{"id":"V004","question":"회사 전체 업무 중에 진행 중이거나 대기인 네이버 건 찾아주시겠어요?","status_text":"진행 중이거나 대기인","period_text":"","keyword":""}
+{"id":"V285","question":"급한 순으로 보여주실 수 있을까요?","status_text":"","period_text":"","keyword":""}
+{"id":"V285","question":"그럼 마감 빠른 순서대로 정렬 부탁드립니다.","status_text":"","period_text":"","keyword":""}
+{"id":"V285","question":"그 목록 마감 임박한 순으로 볼 수 있을까요?","status_text":"","period_text":"","keyword":""}
+{"id":"V301","question":"급한 순으로 보여줘","status_text":"","period_text":"","keyword":""}
+{"id":"V301","question":"마감 빠른 순으로 정리해","status_text":"","period_text":"","keyword":""}
+{"id":"V301","question":"마감 먼저 오는 순서대로 다시 확인해봐","status_text":"","period_text":"","keyword":""}
+{"id":"V006","question":"혹시 이번 주에 끝낸 업무 중에서 그린에너지솔루션이랑 KT 건만 마감이 빠른 순서로 보여주실 수 있을까요?","status_text":"끝낸","period_text":"이번 주","keyword":""}
+{"id":"V006","question":"죄송한데 저희 팀이 이번 주 완료한 일들 가운데 그린에너지솔루션, KT 관련된 것만 마감 먼저 오는 순으로 정리해 주실 수 있을지 여쭤봐도 될까요?","status_text":"완료한","period_text":"이번 주","keyword":""}
+{"id":"V006","question":"이번 주에 완료된 그린에너지솔루션과 KT 업무를 마감일 이른 순서대로 확인하고 싶은데, 부탁드려도 될까요?","status_text":"완료된","period_text":"이번 주","keyword":""}
+{"id":"V006","question":"바쁘신데 죄송합니다만, 우리 팀에서 이번주 끝난 업무 중 KT랑 그린에너지솔루션 것만 급한 순서로 볼 수 있을까요?","status_text":"끝난","period_text":"이번주","keyword":""}
+{"id":"V309","question":"이번 주만 보면 어떻게 되나요?","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"V309","question":"이번 주 마감 건으로만 좁히면요?","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"V309","question":"그럼 이번주 마감인 것만 놓고 보면 어떨까요?","status_text":"","period_text":"이번주","keyword":""}
+{"id":"V291","question":"일일회의는요?","status_text":"","period_text":"","keyword":""}
+{"id":"V291","question":"그럼 데일리 회의는 어떻게 되나요?","status_text":"","period_text":"","keyword":""}
+{"id":"V291","question":"일일회의록 쪽은 몇 건인가요?","status_text":"","period_text":"","keyword":""}
+{"id":"V119","question":"이번 달 전 부서 회의록 중에 배포 얘기가 나온 건 몇 건인가요?","status_text":"","period_text":"이번 달","keyword":"배포"}
+{"id":"V119","question":"전사 회의록에서 이달에 배포 관련 언급된 회의가 몇 건 있었는지 알려주시겠어요?","status_text":"","period_text":"이달","keyword":"배포"}
+{"id":"V119","question":"회사 전체 회의록 기준으로 이번달 배포가 언급된 게 몇 개인지 확인 부탁드립니다.","status_text":"","period_text":"이번달","keyword":"배포"}
+{"id":"V119","question":"모든 부서 회의록 중 이번 달에 배포 이야기 나온 회의 수 좀 알려주세요.","status_text":"","period_text":"이번 달","keyword":"배포"}
+{"id":"V048","question":"업체 대응하다 보니 정신없네, 우리 팀 업무 뭐 있어?","status_text":"","period_text":"","keyword":""}
+{"id":"V048","question":"고객사 미팅 전에 팀 업무 목록 좀 보여줘","status_text":"","period_text":"","keyword":""}
+{"id":"V048","question":"거래처들 건 챙기려는데 우리 팀 업무 쭉 알려줘","status_text":"","period_text":"","keyword":""}
+{"id":"V048","question":"업체 쪽 문의가 많아서 그러는데 팀 업무 리스트 좀 찾아줘","status_text":"","period_text":"","keyword":""}
+{"id":"V219","question":"우리팀 몇명임","status_text":"","period_text":"","keyword":""}
+{"id":"V219","question":"울팀 인원 몇명","status_text":"","period_text":"","keyword":""}
+{"id":"V219","question":"우리 팀 사람 몇명이야","status_text":"","period_text":"","keyword":""}
+{"id":"V219","question":"우리 팀원 몇명잇나","status_text":"","period_text":"","keyword":""}
+{"id":"V318","question":"그 기간 업무보고 안 낸 사람은?","status_text":"","period_text":"","keyword":""}
+{"id":"V318","question":"그때 업무보고 안 올린 사람은 누구예요?","status_text":"","period_text":"","keyword":""}
+{"id":"V318","question":"그럼 그 기간에 업무보고 미제출자는요?","status_text":"","period_text":"","keyword":""}
+{"id":"V264","question":"바른정보 안 끝난 거","status_text":"안 끝난","period_text":"","keyword":""}
+{"id":"V264","question":"바른정보 남은 업무 뭐 있어","status_text":"남은","period_text":"","keyword":""}
+{"id":"V264","question":"바른정보 건 미완료 보여줘","status_text":"미완료","period_text":"","keyword":""}
+{"id":"V086","question":"태성정밀 빼고 우리 팀 안 끝난 업무 상태별로 몇 건씩인지 정리해","status_text":"안 끝난","period_text":"","keyword":""}
+{"id":"V086","question":"팀 미완료 업무 태성정밀 제외하고 상태별 건수 보여줘","status_text":"미완료","period_text":"","keyword":""}
+{"id":"V086","question":"우리 팀 남은 업무 상태별로 몇 건씩 있는지 확인해봐, 태성정밀 건은 말고","status_text":"남은","period_text":"","keyword":""}
+{"id":"V086","question":"태성정밀 말고 진행 중이랑 대기 각각 몇 건인지 팀 기준으로 정리해","status_text":"진행 중이랑 대기","period_text":"","keyword":""}
+{"id":"V144","question":"지난달 우리팀 회의 머있었어","status_text":"","period_text":"지난달","keyword":""}
+{"id":"V144","question":"저번달 회의록 목록","status_text":"","period_text":"저번달","keyword":""}
+{"id":"V144","question":"울팀 지난달 회의 뭐뭐 했나","status_text":"","period_text":"지난달","keyword":""}
+{"id":"V144","question":"지난 달 팀회의록 리스트 ㄱ","status_text":"","period_text":"지난 달","keyword":""}
+{"id":"V183","question":"저희 팀에서 주간보고 아직 안 낸 사람이 누구인지 알 수 있을까요?","status_text":"","period_text":"","keyword":""}
+{"id":"V183","question":"우리 팀 업무보고 미제출자 명단 확인 부탁드립니다.","status_text":"","period_text":"","keyword":""}
+{"id":"V183","question":"저희 팀원 중 주간보고를 제출하지 않은 분들 알려주시겠어요?","status_text":"","period_text":"","keyword":""}
+{"id":"V183","question":"저희 팀 기준으로 업무보고 안 올린 사람 누구누구인가요?","status_text":"","period_text":"","keyword":""}
+{"id":"V068","question":"우리 팀 지난주에 끝낸 SKT 건 마감 늦은 순으로 보여줄래요?","status_text":"끝낸","period_text":"지난주","keyword":""}
+{"id":"V068","question":"지난주 우리 팀이 완료한 SKT 업무, 마감 먼 순서대로 볼 수 있어요?","status_text":"완료한","period_text":"지난주","keyword":""}
+{"id":"V068","question":"SKT 건만 우리 팀 저번 주에 끝난 거 마감일 늦은 것부터 알려주세요","status_text":"끝난","period_text":"저번 주","keyword":""}
+{"id":"V068","question":"우리 팀 지난주 완료된 업무 중에 SKT만 마감 느린 순으로 정렬해 줘요","status_text":"완료된","period_text":"지난주","keyword":""}

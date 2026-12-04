@@ -24,7 +24,8 @@ services:
       ASSISTANT_WORK_PLAN_V1: "true"
       # 학습된 NLU: legacy(기존) | shadow(분석만 기록) | trained(신규 경로). 롤백은 legacy로 바꾸고 backend만 재생성.
       NLU_ENGINE: trained
-      ASSISTANT_BASIC_LLM_MODEL: qwen2.5:3b # LLM 전용 기본 조회(assistant-llm-path.mjs v2). 비우면 기존 경로
+      ASSISTANT_LLM_V2: "true" # v2 스키마 경로(assistant-llm-v2-answer.mjs), 개발 서버 전용
+      ASSISTANT_BASIC_LLM_MODEL: ttech-planner-v2-e1 # LLM 전용 기본 조회(assistant-llm-path.mjs v2). 비우면 기존 경로
       NLU_TRACE_LOG: "true"            # 개발 전용 진단·피드백 로그(backend-next/nlu/feedback, git 제외)
       NLU_EMBED_TIMEOUT_MS: "${TTECH_DEMO_NLU_EMBED_TIMEOUT_MS:-8000}" # CPU의 BGE 초기 로드 시간 포함
       # LLM 역할(개발·데모 전용). judge: 복구 신호가 있을 때만 기능 재판단, exclude: 포함·제외 방향 재확인,
@@ -59,6 +60,11 @@ services:
       WATCHFILES_FORCE_POLLING: "true"
     volumes:
       - ./ai:/app
+
+  ollama:
+    # 7B(q4_k_m 약 4.7GB + 문맥) 시험용. WSL 메모리 12GB(%USERPROFILE%\.wslconfig) 전제
+    mem_limit: 7g
+    cpus: 10.0
 
   assistant-index:
     profiles: ["indexer"]

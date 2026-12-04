@@ -11,7 +11,7 @@ import { calendarRange, companyKey, relativeWindow, shiftDay, statesOfStatus, st
 import { withoutExclusions } from './assistant-exclusions.mjs'
 import { compareRequirements, requiredDates, requiredPeriod, requiredStates, requiredWindow, requirementSpec } from './assistant-requirements.mjs'
 
-const MODELS = new Set(['qwen2.5:1.5b', 'qwen2.5:3b', 'qwen2.5:7b'])
+const MODELS = new Set(['qwen2.5:1.5b', 'qwen2.5:3b', 'qwen2.5:7b', 'ttech-planner-7b', 'ttech-planner-v2-e1', 'ttech-planner-v2-e2'])
 export function llmEngineOf(request, { basicModel } = {}) {
   if (!['development', 'test'].includes(process.env.NODE_ENV)) return null
   const raw = request?.headers?.get?.('x-assistant-eval-engine') ?? ''
@@ -100,14 +100,21 @@ export const EXAMPLES = [
 ]
 
 // 질문에 나온 등록 업체(긴 이름 우선, 겹친 짧은 이름은 버림: 포스코DX ⊃ 포스코). 대소문자·공백 차이는 무시한다.
-export function companiesInQuestion(question, companies) {
+// aliases(선택, v2): { 정식 이름: [별칭…] } — assistant-aliases.mjs가 거른 것만. 별칭으로 찾아도 정식 이름을 돌려준다.
+// 영문 별칭(kt·SKT)은 앞뒤가 영문·숫자가 아닐 때만 인정한다(sneaktest 같은 낱말 속 일치 차단).
+const latinEdge = /[a-z0-9]/u
+export function companiesInQuestion(question, companies, aliases = null) {
   const text = companyKey(question)
+  const surfaces = [...new Set(companies)].flatMap(name => [{ name, key: companyKey(name), alias: false },
+    ...(aliases?.[name] ?? []).map(alias => ({ name, key: companyKey(alias), alias: true }))])
   const found = []
-  for (const name of [...new Set(companies)].sort((a, b) => companyKey(b).length - companyKey(a).length)) {
-    const key = companyKey(name)
+  for (const { name, key, alias } of surfaces.sort((a, b) => b.key.length - a.key.length)) {
     if (!key) continue
-    const at = text.indexOf(key)
-    if (at >= 0 && !found.some(item => item.at <= at && at < item.at + item.key.length)) found.push({ name, key, at })
+    let at = text.indexOf(key)
+    // 영문 별칭은 경계가 맞는 첫 위치를 찾는다
+    // v2(aliases를 넘긴 경우)는 정식 영문 이름(KT)에도 경계를 확인한다. v1 호출(aliases 없음)은 기존과 같다.
+    while (at >= 0 && (alias || aliases) && /[a-z]/u.test(key) && ((at > 0 && latinEdge.test(text[at - 1])) || latinEdge.test(text[at + key.length] ?? ''))) at = text.indexOf(key, at + 1)
+    if (at >= 0 && !found.some(item => item.at <= at && at < item.at + item.key.length) && !found.some(item => item.name === name)) found.push({ name, key, at })
   }
   return found.sort((a, b) => a.at - b.at).map(item => item.name)
 }
@@ -124,7 +131,9 @@ export function conditionsFromContext(context, viewerName) {
 }
 
 // 등록·수정·삭제 요청: 기존 경로로 넘기지 않는다(run-1: ‘보고서 작성 업무 하나 추가해줘’가 ‘보고서’ 때문에 주간보고로 갔다).
-const actionRequest = /(?:추가|등록|수정|삭제|변경|만들어|생성|승인|반려)\s*(?:해\s*줘|해\s*주세요|하자|해|할래|부탁)/u
+// 서버는 LLM 결과와 상관없이 이 요청을 지원 안 함으로 답한다(2026-12-04 7B 기준점: ‘네이버 제안서 작성 업무 하나 등록해줘’를 조회로 바꿨다).
+// ‘바꿔줘’는 넣지 않는다: ‘KT 말고 다른 업체로 바꿔줘’는 조회 조건 변경이다.
+export const actionRequest = /(?:추가|등록|수정|삭제|변경|만들어|생성|승인|반려)\s*(?:해\s*줘|해\s*주세요|하자|해|할래|부탁)/u
 // 예측·전망: 기록 조회로 답할 수 없다(서버 판단, run-1: ‘KT 프로젝트 언제 끝날 것 같아?’를 업무 조회로 답했다).
 export const forecastRequest = /것\s*같(?:아|나|니|습니까|은가)|예상|예측|전망|가능성|언제쯤\s*(?:끝|완료|마무리)/u
 const meetingTarget = /회의|결재|미팅/u
@@ -167,7 +176,7 @@ export function planMessages(question, { companies, context, people = [] }) {
   return messages
 }
 
-async function chat(model, messages, format, sampling = { temperature: 0, seed: 1 }) {
+export async function ollamaChat(model, messages, format, sampling = { temperature: 0, seed: 1 }) {
   const started = performance.now()
   const response = await fetch(`${process.env.OLLAMA_URL ?? 'http://ollama:11434'}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ model, messages, stream: false, format, options: { ...sampling, num_ctx: 8192 }, keep_alive: '30m' }), signal: AbortSignal.timeout(180000) })
@@ -179,7 +188,7 @@ async function chat(model, messages, format, sampling = { temperature: 0, seed: 
 // 질문 → 요청 목록. 스키마 밖 출력(JSON 아님, 항목 누락)은 형식 위반으로 세고 빈 목록을 돌려준다(호출 쪽이 확인 질문으로 처리).
 // second: 두 번째 해석(검증용). 같은 프롬프트(앞부분 계산 재사용)를 표본 추출로 다시 읽는다. 모델이 확신하지 못하는 해석은 두 번이 달라진다.
 export async function llmPlanRequests(model, question, { companies, context, people = [], second = false }) {
-  const out = await chat(model, planMessages(question, { companies, context, people }), planSchemaFor({ hasContext: Boolean(context) }),
+  const out = await ollamaChat(model, planMessages(question, { companies, context, people }), planSchemaFor({ hasContext: Boolean(context) }),
     second ? { temperature: 0.7, seed: 7 } : undefined)
   const requests = Array.isArray(out.value?.requests) ? out.value.requests.filter(item => item && requestFields.every(key => key in item)) : []
   return { requests, ms: out.ms, formatError: Boolean(out.formatError) || !requests.length }
@@ -206,29 +215,143 @@ export class LlmRequestError extends Error {
 }
 // 옮겨 적은 말이 질문에 실제로 있는가(공백·대소문자 무시). 질문에 없는 말은 근거로 쓰지 않는다.
 const quoted = (text, question) => Boolean(text) && companyKey(question).includes(companyKey(text))
+function periodQuoted(text, question) {
+  const value = companyKey(text)
+  if (!/^\d/u.test(value)) return quoted(text, question)
+  const source = companyKey(question)
+  for (let index = source.indexOf(value); index >= 0; index = source.indexOf(value, index + 1)) {
+    if (!/\d/u.test(source[index - 1] ?? '')) return true
+  }
+  return false
+}
 
-// 옮겨 적은 기간 표현 → 날짜. 검증기가 쓰는 기존 기간 해석기(N일·주 이내, 날짜·날짜 범위·달, 이번 주·지난달 등)를 그대로 쓴다.
-// 해석하지 못하면 null(호출 쪽이 토큰으로 대신한다).
-export function parsePeriodText(text, today) {
+const weekdayNames = '월화수목금토일'
+const weekKeys = { 지난: 'lastWeek', 저번: 'lastWeek', 이번: 'thisWeek', 다음: 'nextWeek' }
+const explicitWeek = /(?:지난|저번|이번|다음)\s*주/u
+const calendarDayPattern = /(?<![\d/])(?:(?<iso>\d{4}-\d{1,2}-\d{1,2})(?!\d)|(?:(?:(?<year>\d{4})\s*년\s*)?(?<month>\d{1,2})\s*월\s*)?(?<day>\d{1,2})\s*일(?!\s*(?:이내|안에|안으로|동안|간|차))|(?<slashMonth>\d{1,2})\/(?<slashDay>\d{1,2})(?![\d/])|(?<![가-힣])(?:(?<week>지난|저번|이번|다음)\s*주\s*)?(?<weekday>[월화수목금토일])요일)/gu
+const lowerBound = /^\s*(?:이후|부터)/u
+const upperBound = /^\s*(?:이전|전까지|까지)/u
+const rangeSeparator = /^\s*(?:부터|에서|~|∼|–|-)\s*$/u
+const pastDateCue = /이었던|였던|이었다|였어|했던|났던|됐던|마감한|끝낸|다던/u
+const futureDateCue = /마감(?:일)?\s*(?:인|이\s*될|해야|할|될)|해야\s*할|기한이?\s*돌아올|예정/u
+const monthOnly = /(?:(?<year>\d{4})\s*년\s*)?(?<!\d)(?<month>\d{1,2})\s*월(?!\s*(?:\d{1,2}\s*일|달|개월))/gu
+
+function calendarDetails(source, today, anchor = source) {
+  const week = source.match(explicitWeek)?.[0].replace(/\s/gu, '')
+  const weekKey = weekKeys[week?.slice(0, -1)] ?? 'thisWeek'
+  const monday = calendarRange(weekKey, today).start
+  const sequence = source.match(/(?<![가-힣])(?<days>[월화수목금토일]{2,7})(?=$|[\s,.?!]|만(?![가-힣]))|(?<![가-힣])(?<first>[월화수목금토일])\s*[~∼–-]\s*(?<last>[월화수목금토일])(?=$|[\s,.?!]|에|까지|만)/u)
+  if (sequence && (quoted(sequence[0], anchor) || quoted(week, anchor))) {
+    const { days, first, last } = sequence.groups
+    const indexes = [...(days ?? first + last)].map(day => weekdayNames.indexOf(day))
+    const start = indexes[0], end = indexes.at(-1)
+    if (end < start || (days && !indexes.every((day, index) => day === start + index))) throw new LlmRequestError('period', '이어지는 요일 범위를 말씀해 주세요.')
+    return { start: shiftDay(monday, start), end: shiftDay(monday, end) }
+  }
+  const hits = [...source.matchAll(calendarDayPattern)]
+  if (!hits.length || hits.length > 2 || !hits.some(match => periodQuoted(match[0], anchor) || periodQuoted(anchor, match[0]))) return null
+
+  const days = []
+  for (const [index, match] of hits.entries()) {
+    const g = match.groups
+    const tail = source.slice(match.index + match[0].length, hits[index + 1]?.index)
+    const clause = tail.split(/[,.;?!]/u)[0]
+    if (g.weekday) {
+      const start = g.week ? calendarRange(weekKeys[g.week], today).start : monday
+      let day = shiftDay(start, weekdayNames.indexOf(g.weekday))
+      if (!g.week && !week) {
+        if (pastDateCue.test(clause)) {
+          if (day >= today) day = shiftDay(day, -7)
+        } else if (day < today && (futureDateCue.test(clause) || lowerBound.test(tail))) day = shiftDay(day, 7)
+      }
+      days.push(day)
+      continue
+    }
+    const iso = g.iso?.split('-')
+    const base = days.at(-1) ?? today
+    const year = Number(iso?.[0] ?? g.year ?? base.slice(0, 4))
+    const month = Number(iso?.[1] ?? g.month ?? g.slashMonth ?? base.slice(5, 7))
+    const day = Number(iso?.[2] ?? g.day ?? g.slashDay)
+    const date = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+    const parsed = new Date(`${date}T00:00:00Z`)
+    if (!Number.isFinite(parsed.valueOf()) || parsed.toISOString().slice(0, 10) !== date) return null
+    days.push(date)
+  }
+  const atEnd = match => match.index + match[0].length
+  if (hits.length === 2) {
+    const between = source.slice(atEnd(hits[0]), hits[1].index)
+    const after = source.slice(atEnd(hits[1]))
+    if (days[0] > days[1] || !(rangeSeparator.test(between) || (lowerBound.test(between) && upperBound.test(after)))) return null
+    return { start: days[0], end: days[1] }
+  }
+  const tail = source.slice(atEnd(hits[0]))
+  if (lowerBound.test(tail)) return { start: days[0] }
+  if (upperBound.test(tail)) return { end: days[0] }
+  return { start: days[0], end: days[0] }
+}
+
+function calendarMonth(source, today, anchor) {
+  const matches = [...source.matchAll(monthOnly)]
+  if (matches.length !== 1) return null
+  const [match] = matches
+  if (!periodQuoted(match[0], anchor) && !periodQuoted(anchor, match[0])) return null
+  const month = Number(match.groups.month), currentMonth = Number(today.slice(5, 7))
+  if (month < 1 || month > 12) return null
+  let year = Number(match.groups.year ?? today.slice(0, 4))
+  const tail = source.slice(match.index + match[0].length)
+  if (!match.groups.year) {
+    const past = pastDateCue.test(tail.split(/[,.;?!]/u)[0])
+    if (past && month > currentMonth) year--
+    if (!past && month < currentMonth) year++
+  }
+  const start = `${year}-${String(month).padStart(2, '0')}-01`
+  const end = new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10)
+  if (lowerBound.test(tail)) return { start }
+  if (upperBound.test(tail)) return { end }
+  return { start, end }
+}
+
+// 날짜 계산에는 원문의 시제와 경계말을 사용하되, 모델이 옮긴 기간 표현을 기준점으로 삼는다.
+export function parsePeriodText(text, today, question = text) {
   const source = String(text ?? '').trim()
-  if (!source) return null
-  if (/^(?:내일|모레)$/u.test(source)) { const day = shiftDay(today, source === '내일' ? 1 : 2); return { start: day, end: day } }
+  if (!source || !today) return null
+  const original = periodQuoted(source, question) ? withoutExclusions(String(question).trim()) : source
   const window = requiredWindow(source, today)
   if (window) return { start: window.start, end: window.end }
+  const calendar = calendarDetails(original, today, source) ?? calendarDetails(source, today)
+  if (calendar) return calendar
+  const month = calendarMonth(original, today, source) ?? calendarMonth(source, today, source)
+  if (month) return month
+  const relativeDay = [...original.matchAll(/(오늘|내일|모레|어제|그저께|그제)(\s*(?:이후|부터|이전|전까지|까지))?/gu)]
+    .find(match => quoted(match[0], source) || quoted(source, match[0]))
+  if (relativeDay) {
+    const [, name, tail = ''] = relativeDay
+    const day = shiftDay(today, { 오늘: 0, 내일: 1, 모레: 2, 어제: -1, 그제: -2, 그저께: -2 }[name])
+    if (lowerBound.test(tail)) return { start: day }
+    if (upperBound.test(tail)) return { end: day }
+    if (name !== '오늘') return { start: day, end: day }
+  }
   const dates = requiredDates(source, today)
-  if (dates) return { ...(dates.start && { start: dates.start }), end: dates.end }
+  if (dates) return { ...(dates.start && { start: dates.start }), ...(dates.end && { end: dates.end }) }
   const relative = requiredPeriod(source, today)
+  if (!relative) return null
+  const named = relative.evidence.replace(/(?:이전|전까지|까지|이후|부터)$/u, '')
+  const index = original.indexOf(named)
+  const suffix = index < 0 ? '' : original.slice(index + named.length)
+  const namedPeriod = calendarRange(relative.key, today)
+  if (lowerBound.test(suffix)) return { start: namedPeriod.start }
+  if (upperBound.test(suffix)) return { end: namedPeriod.end }
   // ‘다음 주까지’처럼 시작이 열린 범위는 달력 기간 키가 아니다(키는 시작·끝이 모두 있는 달력 기간에만 붙인다).
-  if (relative) return { ...(relative.start && { start: relative.start }), end: relative.end, ...(relative.start && { key: relative.key }) }
-  return null
+  return { ...(relative.start && { start: relative.start }), ...(relative.end && { end: relative.end }),
+    ...(relative.start && relative.end && { key: relative.key }) }
 }
 
 // 기간 → { start, end, key? }. 날짜 계산은 서버만 한다.
 // 순서: 질문에 실제로 있는 period_text를 해석할 수 있으면 그 날짜 → 아니면 토큰(previous·none·this_week…·next_days).
 export function periodOf(request, { today, context, question = '' }) {
   const token = request.period
-  if (token !== 'previous' && quoted(request.period_text, question)) {
-    const parsed = parsePeriodText(request.period_text, today)
+  if (token !== 'previous' && periodQuoted(request.period_text, question)) {
+    const parsed = parsePeriodText(request.period_text, today, question)
     if (parsed) return parsed
   }
   if (!token || token === 'none') return null
@@ -311,17 +434,23 @@ export function statusNotes(request, question) {
 }
 
 // 요청 → 업무 Query Plan 원형(검증 전). 검증은 호출하는 쪽이 validateQueryPlan으로 한다.
-export function workPlanFromRequest(request, { question, today, viewerName, companies, context, people = [] }) {
+export function workPlanFromRequest(request, { question, today, viewerName, companies, context, people = [], companyAliases = null, personAliases = null }) {
   // ‘내·제가·나의’는 본인 업무다(서버가 고정). 3B가 ‘내 진행중 몇개’를 우리 팀으로 읽었다(2026-12-04 persona-1 P1-01, P2-04).
   // 다른 직원을 물었거나 팀 전체·회사 전체를 함께 말했으면 고정하지 않는다.
   if (request.scope !== 'self' && selfAsked(question) && !String(request.person ?? '').trim()) request = { ...request, scope: 'self' }
-  const allowed = [...companiesInQuestion(question, companies), ...(context?.companies ?? []), ...(context?.excludeCompanies ?? [])]
-  const namedPeople = [...companiesInQuestion(question, people), ...(context?.name && context.name !== viewerName ? [context.name] : [])]
+  const allowed = [...companiesInQuestion(question, companies, companyAliases), ...(context?.companies ?? []), ...(context?.excludeCompanies ?? [])]
+  const namedPeople = [...companiesInQuestion(question, people, personAliases), ...(context?.name && context.name !== viewerName ? [context.name] : [])]
+  // LLM이 별칭(‘케이티’·‘도윤씨’)을 그대로 적었으면 정식 이름으로 바꾼다(질문에서 찾은 이름 안에서만)
+  const canonical = (value, aliases, names) => { const key = companyKey(value); return names.find(name => (aliases?.[name] ?? []).some(alias => companyKey(alias) === key)) ?? value }
+  if (companyAliases || personAliases) request = { ...request, person: canonical(String(request.person ?? ''), personAliases, namedPeople),
+    include_companies: (request.include_companies ?? []).map(name => canonical(name, companyAliases, allowed)), exclude_companies: (request.exclude_companies ?? []).map(name => canonical(name, companyAliases, allowed)) }
   const isPerson = name => namedPeople.some(person => samePerson(name, person)) && !allowed.some(company => companyKey(company) === companyKey(name))
   const strayPeople = (request.include_companies ?? []).filter(isPerson)
   const personAsked = String(request.person ?? '').trim() || strayPeople[0] || ''
   const person = personAsked ? namedPeople.find(name => samePerson(personAsked, name)) : null
-  if (personAsked && !person) throw new LlmRequestError('person', `${q(personAsked, '은/는')} 질문에 나온 직원이 아닙니다.`)
+  // 질문에 쓴 이름인데 직원 명단에 없으면 ‘찾지 못했다’고 밝힌다(persona P6-06: 없는 사람을 빈 결과로 꾸미지 않는다). 질문에 없는 이름은 LLM이 지어낸 것.
+  if (personAsked && !person) throw new LlmRequestError('person', companyKey(question).includes(companyKey(personAsked))
+    ? `${q(personAsked, '이라는/라는')} 직원을 찾지 못했습니다. 이름을 확인해 주세요.` : `${q(personAsked, '은/는')} 질문에 나온 직원이 아닙니다.`)
   const include = registeredNames((request.include_companies ?? []).filter(name => !isPerson(name)), { allowed, field: 'companies' })
   const exclude = registeredNames(request.exclude_companies, { allowed, field: 'excludeCompanies' }).filter(name => !include.includes(name))
   const rawKeyword = String(request.keyword ?? '').trim().slice(0, 40)
@@ -354,7 +483,10 @@ export function workPlanFromRequest(request, { question, today, viewerName, comp
   const window = spec.window
   if (range && window && window.start == null && window.end === range.end && range.start != null) range = { end: window.end }
   // 업무 정의: 완료 업무의 기간은 완료일 기준(독립 검산과 같은 규칙). 실행기와 검산이 다른 날짜로 세면 답이 '확인 실패'가 된다.
-  const field = mustDoAsked && range ? 'due' : status === 'done' && (request.date_field ?? 'overlap') === 'overlap' ? 'completed' : request.date_field ?? 'overlap'
+  // 미완료 업무의 기간(2026-12-04 결정): 상태 말(‘안 끝난’·‘남은’)이 아니라 기간에 붙은 말로 정한다.
+  // ‘마감·까지·기한’ → 마감일, ‘잡힌·일정·~에 있는’ → 그 기간에 걸친 일정, 둘 다 없으면 마감일. 검색어 안의 말은 보지 않는다.
+  const field = status === 'open' && range ? openDateField(question, searchWord)
+    : status === 'done' && (request.date_field ?? 'overlap') === 'overlap' ? 'completed' : request.date_field ?? 'overlap'
   const other = person && person !== viewerName ? person : null
   const scope = request.scope === 'company' ? 'company' : request.scope === 'my_team' ? 'team' : 'authorized'
   return { version: 1, domain: 'work', intent: request.output === 'count' ? 'count' : 'list', scope,
@@ -395,7 +527,7 @@ export async function llmWriteAnswer(model, facts) {
   const messages = [{ role: 'system', content: ANSWER_SYSTEM },
     { role: 'user', content: JSON.stringify(ANSWER_EXAMPLE.facts) }, { role: 'assistant', content: JSON.stringify({ answer: ANSWER_EXAMPLE.answer }) },
     { role: 'user', content: JSON.stringify(facts) }]
-  const out = await chat(model, messages, { type: 'object', additionalProperties: false, required: ['answer'], properties: { answer: { type: 'string' } } })
+  const out = await ollamaChat(model, messages, { type: 'object', additionalProperties: false, required: ['answer'], properties: { answer: { type: 'string' } } })
   return { text: String(out.value?.answer ?? '').trim(), ms: out.ms, formatError: Boolean(out.formatError) }
 }
 // 답 문장 대조. facts: { total, counts: { done, progress, waiting }, items: [{ title, company, due }], period, status, overdue, scope, companies, excludeCompanies, viewerName, days }
@@ -473,6 +605,12 @@ export function answerNumbersFit(answer, facts) {
 //   읽지 못한 시간 표현은 그 표현을 해석한 날짜가 조건의 기간과 같을 때만 쓰인 것으로 본다.
 //   정의 확장(사용자 확인 전 제안): ‘끝내야·끝나야·처리해야 하는 업무’도 미완료 + 마감일 기준.
 // ‘아직 안 한·못 끝낸·덜 된’ = 미완료(업무 정의, run-1: ‘오늘 마감인데 아직 안 한 거’를 완료 포함으로 셌다)
+const deadlineCue = /마감|까지|기한/u
+const scheduledCue = /잡힌|잡혀\s*있|걸린|걸려\s*있|일정|(?:에|중에?)\s*있는/u
+export function openDateField(question, keyword = null) {
+  const text = withoutExclusions(keyword ? String(question).split(keyword).join(' ') : String(question))
+  return deadlineCue.test(text) ? 'due' : scheduledCue.test(text) ? 'overlap' : 'due'
+}
 export const notDoneCue = /아직\s*(?:안|못|덜)\s*(?:한|했|끝|된|됐|마친|처리)|(?:안|못|덜)\s*(?:끝난|끝낸|끝냈|마친|된|처리한)|안\s*끝|못\s*끝/u
 const mustDo = /(?:해야|끝내야|끝나야|마쳐야|처리해야|마무리해야)\s*(?:하는|할|될|되는|돼|함)|(?:해야|끝내야|처리해야)\s*하(?:지|나)/u
 const delayCue = /밀린|밀려|밀리|지연|늦어|늦은|늦게|연체|미뤄|미룬|기한\s*(?:지난|넘긴|초과)|마감\s*(?:지난|넘긴)/u
@@ -487,7 +625,7 @@ export function planDoubts(question, plan, { today, companies, siblings = [], in
   const doubts = []
   const f = plan.filters
   const spec = requirementSpec(question, today)
-  const sameWindow = p => p && spec.window && (p.start ?? null) === (spec.window.start ?? null) && p.end === spec.window.end
+  const sameWindow = p => p && spec.window && (p.start ?? null) === (spec.window.start ?? null) && (p.end ?? null) === (spec.window.end ?? null)
   for (const issue of compareRequirements(spec, f).mismatches) {
     if (issue.code === 'REQUIREMENT_PERIOD' && siblings.some(other => sameWindow(other.filters?.period))) continue
     const said = issue.detail.match(/‘[^’]+’(?:, ‘[^’]+’)*/u)?.[0] ?? ''
@@ -502,7 +640,7 @@ export function planDoubts(question, plan, { today, companies, siblings = [], in
     if (cue.kind === 'status' && !inExclusion && hasStatus) continue
     if (cue.kind === 'status' && cue.phrase === '끝' && /끝\s*(?:내|나)야/u.test(question) && f.period?.field === 'due') continue
     if (cue.kind === 'period') {
-      const read = parsePeriodText(cue.phrase, today)
+      const read = parsePeriodText(cue.phrase, today, question)
       const fits = p => p && read && (p.start ?? null) === (read.start ?? null) && p.end === read.end
       if (fits(f.period) || siblings.some(other => fits(other.filters?.period))) continue
     }
@@ -510,7 +648,7 @@ export function planDoubts(question, plan, { today, companies, siblings = [], in
   }
   if (mustDo.test(question)) {
     if (statesOfStatus(f.status).includes('done')) doubts.push('‘해야 하는 일’인데 완료된 업무까지 셌어요.')
-    if (f.period && f.period.field !== 'due') doubts.push('‘해야 하는 일’인데 마감일이 아닌 다른 날짜로 기간을 셌어요.')
+    if (f.period && f.period.field !== openDateField(question, f.keyword)) doubts.push('‘해야 하는 일’인데 마감일이 아닌 다른 날짜로 기간을 셌어요.')
   }
   // 근거 없는 조건
   // 기한 초과 말(밀린·지연된)은 ‘미완료 + 기한 초과’의 근거일 뿐, 대기·진행처럼 더 좁은 상태의 근거가 아니다(3차 측정에서 샌 답).

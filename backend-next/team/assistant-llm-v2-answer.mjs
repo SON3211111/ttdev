@@ -1,0 +1,181 @@
+// 스키마 v2 경로(2026-12-04, 개발 서버 전용 플래그): 질문 → v2 요청(LLM) → 어댑터 → 기존 조회 코드 → 답.
+// 켜는 조건: 개발 서버에서 LLM 경로 모델이 정해져 있고(ASSISTANT_BASIC_LLM_MODEL 또는 평가 헤더) ASSISTANT_LLM_V2=true. 기본은 꺼짐.
+// 검증·경고(사용자 결정: 항상 유지): 서버 거절 규칙(예측·등록 요청), 원문 근거 대조(planDoubts), 두 번째 해석이 다르면 경고, 실행 뒤 독립 검산.
+// 후속 질문: 화면이 직전 응답의 turnV2를 돌려보낸다. 기록은 readTurnRecordV2로 스키마 값만 받아들이고, 후속 질문(followsUp)일 때만 LLM에 보인다.
+// 실패 기록(시범 운영 학습용): ASSISTANT_V2_LOG에 파일 경로가 있으면 되묻기·지원 안 함·경고·확인 실패 턴을 JSONL로 남긴다(사용자 이름·ID는 남기지 않음).
+import { appendFile } from 'node:fs/promises'
+import { ACTIONS_V2, BASE_V2, meetingToolCall, nextTurnRecordV2, orgCall, planMessagesV2, planSchemaV2, readTurnRecordV2, reportCall, serverContextV2,
+  shownContextV2, workCompareCall, workGroupCall, workListCall } from './assistant-llm-v2.mjs'
+import { runMeetingContent, runMyApprovals, runOrg, runReport, runWorkCompare, runWorkGroup, runWorkList } from './assistant-llm-v2-exec.mjs'
+import { LlmRequestError, actionRequest, followsUp, forecastRequest, ollamaChat, planDoubts } from './assistant-llm-path.mjs'
+import { companyAliasesFor, personAliasesFor } from './assistant-aliases.mjs'
+import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
+import { MeetingToolError } from './assistant-meeting-tools.mjs'
+
+// 평가 스크립트는 개발 서버에서 헤더 X-Assistant-Eval-Schema: v2로 켤 수 있다(화면 설정은 그대로).
+export const llmV2Enabled = (request = null) => ['development', 'test'].includes(process.env.NODE_ENV)
+  && (process.env.ASSISTANT_LLM_V2 === 'true' || request?.headers?.get?.('x-assistant-eval-schema') === 'v2')
+
+const SCOPE_TEXT = '업무·회의록·업무보고·조직 정보 조회'
+const meetingKindLabel = { daily: '일일회의', weekly: '주간회의' }
+const approvalLabel = { APPROVED: '승인', PENDING: '결재 대기', DRAFT: '초안' }
+
+// 두 해석이 같은지: 근거 말(*_text)·clarify는 비교하지 않는다
+const meaning = requests => JSON.stringify(requests.map(r => Object.fromEntries(Object.entries({ ...BASE_V2, ...r }).filter(([key]) => !key.endsWith('_text') && key !== 'clarify'))))
+
+export async function llmPlanV2(model, question, { companies, people, context, companyAliases, personAliases, second = false }) {
+  const out = await ollamaChat(model, planMessagesV2(question, { companies, context, people, companyAliases, personAliases }), planSchemaV2({ hasContext: Boolean(context) }),
+    second ? { temperature: 0.7, seed: 7 } : undefined)
+  const raw = Array.isArray(out.value?.requests) ? out.value.requests : []
+  const requests = raw.filter(item => item && typeof item === 'object' && ACTIONS_V2.includes(item.action)).map(item => ({ ...BASE_V2, ...item }))
+  return { requests, ms: out.ms, formatError: Boolean(out.formatError) || !requests.length || requests.length !== raw.length }
+}
+
+// helpers: team-assistant.mjs가 넘긴다(순환 import 방지) — { knownCompanies, knownPeople, clarificationReply, workPage, planView, unconfirmedResult }
+export async function llmV2Answer(db, user, input, question, today, model, helpers) {
+  const started = performance.now()
+  const { knownCompanies, knownPeople, clarificationReply, workPage, planView, unconfirmedResult } = helpers
+  const companies = await knownCompanies(db), people = await knownPeople(db)
+  const companyAliases = companyAliasesFor(companies), personAliases = personAliasesFor(people)
+  const previous = readTurnRecordV2(input.turnV2)
+  const record = previous && followsUp(question) ? previous : null
+  const shown = shownContextV2(record)
+  const planned = await llmPlanV2(model, question, { companies, people, context: shown, companyAliases, personAliases })
+  let calls = 1, llmMs = planned.ms, decision = 'answered'
+  const formatErrors = planned.formatError ? 1 : 0
+  const requests = planned.requests
+  const ctxFor = i => serverContextV2(record, i)
+  const workCtx = i => ({ question, today, viewerName: user.name, companies, context: ctxFor(i), people, companyAliases, personAliases })
+  // 근거 대조용 이전 조건(요청 i는 이전 요청 i를 잇는다)
+  const inheritedAt = i => { if (!record) return null; const { period_range: _range, ...r } = record.requests[Math.min(i, record.requests.length - 1)]; return r }
+  const warnings = []
+  // 응답 마무리: 다음 턴 기록·경고·진단 헤더·실패 기록
+  const finish = async (payload, { ran = requests, response = null } = {}) => {
+    const turnV2 = ['answered', 'answered-with-warning'].includes(decision) ? nextTurnRecordV2(previous, ran, { today, contexts: ran.map((_, i) => ctxFor(i)), question }) : previous
+    const out = response ?? Response.json({ ...payload, ...(warnings.length ? { warnings: [...new Set([...(payload.warnings ?? []), ...warnings])] } : {}), turnV2 })
+    out.headers.set('X-Assistant-Engine', `llm-v2;${model}`)
+    out.headers.set('X-Assistant-LLM-Calls', String(calls))
+    out.headers.set('X-Assistant-LLM-Format-Errors', String(formatErrors))
+    out.headers.set('X-Assistant-LLM-Ms', String(llmMs))
+    out.headers.set('X-Assistant-Decision', decision)
+    out.headers.set('X-Assistant-Total-Ms', String(Math.round(performance.now() - started)))
+    if (process.env.ASSISTANT_V2_LOG && decision !== 'answered') {
+      const line = { at: new Date().toISOString(), decision, question, followup: Boolean(record), requests: requests.map(r => Object.fromEntries(Object.entries(r).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(BASE_V2[k])))), warnings, model }
+      await appendFile(process.env.ASSISTANT_V2_LOG, `${JSON.stringify(line)}\n`).catch(() => {})
+    }
+    return out
+  }
+  const ask = text => { decision = 'clarify'; return finish(clarificationReply(question, 'subject', text)) }
+  const help = (text, why = 'unsupported') => { decision = why; return finish({ kind: 'help', unavailable: false, sources: [], answer: text }) }
+  const reply = result => finish({ sources: [], unavailable: false, ...result })
+
+  if (!requests.length) return ask('질문을 조회 조건으로 바꾸지 못했습니다. 무엇을(업무·회의록·업무보고·조직) 어떤 조건으로 볼지 다시 말씀해 주세요.')
+  const first = requests[0]
+  // 서버 규칙: 예측·전망과 등록·수정·승인 요청은 LLM 판단과 상관없이 지원 안 함(비서는 읽기 전용)
+  if (forecastRequest.test(question) && first.action !== 'unsupported') return help(`예측이나 전망은 답할 수 없어요. 지금은 ${SCOPE_TEXT}만 할 수 있습니다.`)
+  if (actionRequest.test(question) && first.action !== 'unsupported') return help('등록·수정·삭제·승인·결재는 비서가 대신할 수 없어요. 해당 화면에서 직접 해 주세요. 조회는 도와드릴 수 있습니다.')
+  if (first.action === 'ask') return ask(first.clarify || '어떤 정보를 어떤 조건으로 볼까요?')
+  if (first.action === 'unsupported') return help(`${first.clarify ? `${first.clarify} ` : ''}지금은 ${SCOPE_TEXT}만 할 수 있습니다.`)
+  if (requests.some(r => ['ask', 'unsupported'].includes(r.action))) return ask('조회와 다른 요청이 섞여 있어요. 하나씩 나눠서 말씀해 주세요.')
+
+  // 두 번째 해석(검증): 표본 추출로 다시 읽어 뜻이 다르면 경고한다(답은 첫 해석으로)
+  const again = await llmPlanV2(model, question, { companies, people, context: shown, companyAliases, personAliases, second: true })
+  calls++; llmMs += again.ms
+  if (!again.requests.length || meaning(again.requests) !== meaning(requests)) warnings.push('질문을 다르게 이해할 수도 있어요. 조건이 맞는지 확인해 주세요.')
+  const warned = () => { if (warnings.length) decision = 'answered-with-warning' }
+
+  // 요청 하나 실행 → { ask } | { help } | { stop, why } | { unconfirmed } | { work: { plan, ran } } | { result }
+  const part = async (r, i) => {
+    if (r.action === 'work' && r.output === 'group_count') {
+      const call = workGroupCall(r, { today, context: ctxFor(i), question })
+      if (call.unsupported) return { ask: call.unsupported }
+      return { result: await runWorkGroup(db, user, call, today) }
+    }
+    if (r.action === 'work') {
+      const plan = validateQueryPlan(workListCall(r, workCtx(i)))
+      warnings.push(...planDoubts(question, plan, { today, companies, people, inherited: inheritedAt(i) }))
+      const ran = await runWorkList(db, user, plan, { question, today })
+      if (ran.denied || ran.result.clarification) return { stop: ran.result, why: ran.denied ? 'denied' : 'clarify' }
+      if (!ran.result.workList || ran.verification?.status === 'mismatch') return { unconfirmed: true }
+      return { work: { plan: ran.plan ?? plan, ran } }
+    }
+    if (r.action === 'meeting') {
+      const call = meetingToolCall(r, { today, context: ctxFor(i), question })
+      if (call.unsupported) return { help: `${call.unsupported.replace(/한다\.$/u, '해요.')} 회의록 목록·건수·내용은 조회할 수 있습니다.` }
+      if (call.mine) return { result: await runMyApprovals(db, user, call.mine) }
+      if (call.content) return { result: await runMeetingContent(db, user, call.content, today) }
+      const result = await helpers.executeMeetingTool(db, user, call.name, call.plan)
+      const f = call.plan.filters
+      const periodLabel = f.period && (!f.period.start ? `${f.period.end}까지` : !f.period.end ? `${f.period.start}부터`
+        : f.period.start === f.period.end ? f.period.start : `${f.period.start}~${f.period.end}`)
+      const label = [periodLabel, f.meetingKind && meetingKindLabel[f.meetingKind],
+        f.approvalStatus && approvalLabel[f.approvalStatus.toUpperCase()]].filter(Boolean).join(' ')
+      const subject = `${label ? `${label} ` : ''}회의록`
+      if (result.kind === 'count') return { result: { kind: 'meeting', answer: `${subject}은 ${result.total}건입니다.`, facts: { total: result.total } } }
+      if (!result.items.length) return { result: { kind: 'meeting', answer: `조건에 맞는 ${subject}이 없습니다.` } }
+      return { result: { kind: 'meeting', answer: [`${subject} ${result.items.length}건${result.truncated ? '(일부)' : ''}:`,
+        ...result.items.map(item => `· ${item.meetingDate} ${meetingKindLabel[item.meetingKind]} (${item.teamName}, ${approvalLabel[item.approvalStatus] ?? item.approvalStatus})`)].join('\n'),
+        sources: result.items.map(item => ({ route: item.route, title: item.title, context: item.teamName, date: item.meetingDate, excerpt: '', approvalStatus: item.approvalStatus })) } }
+    }
+    if (r.action === 'report') {
+      const call = reportCall(r, { today, context: ctxFor(i), question })
+      if (call.unsupported) return { ask: call.unsupported }
+      return { result: await runReport(db, user, call, today) }
+    }
+    if (r.action === 'org') return { result: await runOrg(db, user, orgCall(r)) }
+    return { ask: '어떤 정보를 어떤 조건으로 볼까요?' }
+  }
+  // 실행하지 못한 결과(되묻기·지원 안 함·거절·확인 실패)는 그대로 답한다
+  const blocked = p => {
+    if (p.ask) return ask(p.ask)
+    if (p.help) return help(p.help)
+    if (p.stop) { decision = p.why; return reply(p.stop) }
+    if (p.unconfirmed) { decision = 'unconfirmed'; return finish(unconfirmedResult()) }
+    return null
+  }
+
+  try {
+    if (requests.length > 1) {
+      // 대상만 다른 업무 요청(사람·업체·팀 등)은 비교로 묶는다. 묶이지 않으면 요청마다 실행해 답을 이어 붙인다(예: 초안 + 결재 대기 회의록).
+      const call = requests.every(r => r.action === 'work') ? workCompareCall(requests, workCtx) : null
+      if (call) {
+        for (const plan of call.plans) validateQueryPlan(plan)
+        call.plans.forEach((plan, i) => warnings.push(...planDoubts(question, plan, { today, companies, people, siblings: call.plans.filter((_, j) => j !== i), inherited: inheritedAt(i) })))
+        const ran = await runWorkCompare(db, user, call, { question, today })
+        if (ran.stopped) return reply(ran.result)
+        if (ran.mismatch) { decision = 'unconfirmed'; return finish(unconfirmedResult()) }
+        warned(); return reply(ran)
+      }
+      const parts = []
+      for (const [i, r] of requests.entries()) {
+        const p = await part(r, i)
+        const stop = blocked(p)
+        if (stop) return stop
+        parts.push(p)
+      }
+      warned()
+      const answers = parts.map(p => p.work ? p.work.ran.result.answer : p.result.answer).filter(Boolean)
+      const sources = parts.flatMap(p => p.work ? p.work.ran.result.sources ?? [] : p.result.sources ?? []).slice(0, 10)
+      const unverified = parts.some(p => p.work && p.work.ran.verification?.status !== 'verified')
+      return reply({ kind: 'assignment', answer: answers.join('\n\n'), sources, criteria: [...new Set(parts.flatMap(p => (p.work ? p.work.ran.result.criteria : p.result.criteria) ?? []))],
+        ...(parts.some(p => p.work) ? { verification: { status: unverified ? 'counted' : 'verified', checks: [] } } : {}) })
+    }
+    const p = await part(first, 0)
+    const stop = blocked(p)
+    if (stop) return stop
+    warned()
+    if (p.work) {
+      const { plan, ran } = p.work
+      const turnV2 = nextTurnRecordV2(previous, requests, { today, contexts: [ctxFor(0)], question })
+      const page = workPage({ ...ran.result, answer: ran.result.answer, plan, conditions: planView(plan), verification: ran.verification,
+        warnings: [...new Set([...(ran.result.warnings ?? []), ...warnings])], turnV2 }, null, plan.intent === 'count')
+      return finish(null, { response: page })
+    }
+    return reply(p.result)
+  } catch (error) {
+    if (error instanceof LlmRequestError) return ask(`${error.message.replace(/\s*조건을 다시 말씀해 주세요\.?$/u, '')} 조건을 다시 말씀해 주세요.`)
+    if (error instanceof QueryPlanError) return ask('요청 조건을 실행 가능한 조회로 옮기지 못했습니다. 조건을 다시 말씀해 주세요.')
+    if (error instanceof MeetingToolError) { decision = 'denied'; return reply({ kind: 'meeting', answer: `${error.message} 우리 팀 회의록은 찾아 드릴 수 있어요.` }) }
+    throw error
+  }
+}

@@ -78,10 +78,11 @@ export function requiredPeriod(text, today) {
   const [[key, m]] = hits
   // 뒤에 요일·날짜가 붙으면(“다음 주 월요일”) 주 전체가 아니다.
   const after = source.slice(m.index + m[0].length)
-  if (/^\s*(?:[월화수목금토일]요일|\d{1,2}\s*일)/u.test(after)) return null
+  if (/^\s*(?:[월화수목금토일]요일|\d{1,2}\s*일)|(?<![가-힣])[월화수목금토일]{2,7}(?=$|[\s,.?!]|만(?![가-힣]))|[월화수목금토일]\s*[~∼–-]\s*[월화수목금토일]/u.test(after)) return null
   const range = calendarRange(key, today)
-  const upTo = /^\s*(?:까지|이전|전까지)/u.test(after)
-  return { key, start: upTo ? null : range.start, end: range.end, field: dueCue.test(source) ? 'due' : null, evidence: m[0].trim() + (upTo ? '까지' : '') }
+  const bound = after.match(/^\s*(이전|전까지|까지|이후|부터)/u)?.[1]
+  const from = bound === '이후' || bound === '부터'
+  return { key, start: bound && !from ? null : range.start, end: from ? null : range.end, field: dueCue.test(source) ? 'due' : null, evidence: m[0].trim() + (bound ?? '') }
 }
 
 // ── 기간 요구: 기준일에서 N일 이내(“오늘부터 7일 이내”, “앞으로 일주일 안에”, “향후 2주”)를 절대 날짜로 바꾼다. ──
@@ -149,14 +150,14 @@ export function compareRequirements(spec, filters) {
   if (spec.window) {
     const w = spec.window, p = f.period
     // 연도를 말하지 않은 날짜(“12월 7일”)는 월·일만 대조한다(연도 추정은 해석 쪽 몫).
-    const day = value => w.yearless ? value?.slice(5) : value
+    const day = value => value == null ? null : w.yearless ? value.slice(5) : value
     // ‘…까지’(시작 없음)는 그 날 이전 전체다. 계획에 시작일이 있으면(그날 하루 등) 요구보다 좁다.
     const sameRange = p && (w.start == null ? !p.start : day(p.start) === day(w.start)) && day(p.end) === day(w.end)
     const sameField = !w.field || p?.field === w.field
     if (!sameRange || !sameField) {
       mismatches.push({ code: 'REQUIREMENT_PERIOD', repairable: true,
-        detail: `‘${w.evidence}’는 ${w.start ?? ''} ~ ${w.end}${w.field === 'due' ? ' 마감' : ''} 기간인데 조회 조건은 ${p ? `${p.start ?? ''} ~ ${p.end ?? ''}${p.field === 'due' ? ' 마감' : ''}` : '기간 없음'}이었습니다.` })
-      f = { ...f, period: { ...(w.start && { start: w.start }), end: w.end, field: w.field ?? p?.field ?? 'overlap', ...(w.key && w.start && { key: w.key }) } }
+        detail: `‘${w.evidence}’는 ${w.start ?? ''} ~ ${w.end ?? ''}${w.field === 'due' ? ' 마감' : ''} 기간인데 조회 조건은 ${p ? `${p.start ?? ''} ~ ${p.end ?? ''}${p.field === 'due' ? ' 마감' : ''}` : '기간 없음'}이었습니다.` })
+      f = { ...f, period: { ...(w.start && { start: w.start }), ...(w.end && { end: w.end }), field: w.field ?? p?.field ?? 'overlap', ...(w.key && w.start && w.end && { key: w.key }) } }
     }
   }
   return { mismatches, repaired: mismatches.length ? f : null }
@@ -218,9 +219,10 @@ export function requiredDates(text, today) {
   if (hits.length === 1) {
     const h = hits[0]
     if (!valid(h)) return null
-    const upTo = /^\s*(?:까지|이전|전까지)/u.test(source.slice(h.end))
+    const bound = source.slice(h.end).match(/^\s*(이전|전까지|까지|이후|부터)/u)?.[1]
+    const from = bound === '이후' || bound === '부터'
     const iso = toIso(h.y, h.m, h.d)
-    return { start: upTo ? null : iso, end: iso, field, yearless: !h.y, evidence: h.text.trim() + (upTo ? '까지' : '') }
+    return { start: bound && !from ? null : iso, end: from ? null : iso, field, yearless: !h.y, evidence: h.text.trim() + (bound ?? '') }
   }
   // 달 단위: “11월 마감”, “2026년 11월 업무”. 바로 뒤에 일이 붙지 않은 월만 본다. 두 달 이상이면(“10월과 11월”) 정하지 않는다.
   const months = [...source.matchAll(/(?:(?<y>\d{4})\s*년\s*)?(?<![\d.])(?<m>\d{1,2})\s*월(?!\s*\d{1,2}\s*일)(?!\s*(?:달|개월))/gu)]

@@ -1,0 +1,88 @@
+{"id":"S120","question":"전사에서 대시보드 관련해서 어떤 업무가 있어요?","status_text":"","period_text":"","keyword":"대시보드"}
+{"id":"S120","question":"대시보드 관련 일 좀 찾아주세요. 회사 전체 기준으로요.","status_text":"","period_text":"","keyword":"대시보드"}
+{"id":"S120","question":"회사 전체 업무 중에 대시보드 관련된 것만 볼 수 있을까요?","status_text":"","period_text":"","keyword":"대시보드"}
+{"id":"S120","question":"전사 업무 목록에서 대시보드와 관련된 항목을 보여줄래요?","status_text":"","period_text":"","keyword":"대시보드"}
+{"id":"S175","question":"그거 좀 봐줄래요?","status_text":"","period_text":"","keyword":""}
+{"id":"S175","question":"전에 봤던 건요?","status_text":"","period_text":"","keyword":""}
+{"id":"S175","question":"그때 거 다시 볼 수 있어요?","status_text":"","period_text":"","keyword":""}
+{"id":"S105","question":"오늘 마감인 전사 진행중 업무 몇개야","status_text":"진행중","period_text":"오늘","keyword":""}
+{"id":"S105","question":"회사 전체 하고 있는 일 중 마감 오늘인 거 몇 건?","status_text":"하고 있는","period_text":"오늘","keyword":""}
+{"id":"S105","question":"오늘이 마감인데 진행 중인 거 전사에 몇 개 있어","status_text":"진행 중","period_text":"오늘","keyword":""}
+{"id":"S105","question":"전사 업무로 보면 진행중에 오늘 마감 몇 건임","status_text":"진행중","period_text":"오늘","keyword":""}
+{"id":"S155","question":"진행 중인 것만 볼 수 있나요?","status_text":"진행 중","period_text":"","keyword":""}
+{"id":"S155","question":"이번엔 하고 있는 건만 보여줄래요?","status_text":"하고 있는","period_text":"","keyword":""}
+{"id":"S155","question":"진행 중 기준으로 다시 봐주세요.","status_text":"진행 중","period_text":"","keyword":""}
+{"id":"S204","question":"업체마다 업무 몇개씩임","status_text":"","period_text":"","keyword":""}
+{"id":"S204","question":"담당자별로 일 몇건인지 뽑아줘","status_text":"","period_text":"","keyword":""}
+{"id":"S204","question":"팀마다 업무 건수 좀","status_text":"","period_text":"","keyword":""}
+{"id":"S202","question":"결재 대기 걸려 있는 문서 뭐가 있어요?","status_text":"대기","period_text":"","keyword":""}
+{"id":"S202","question":"지금 결재 기다리는 문서 목록 좀 볼게요.","status_text":"결재 기다리는","period_text":"","keyword":""}
+{"id":"S202","question":"결재 대기 문서만 모아서 띄워줄래요?","status_text":"결재 대기","period_text":"","keyword":""}
+{"id":"S132","question":"이번 달 회의록 몇 개고 우리 팀 대기 업무 몇 개야","status_text":"대기","period_text":"이번 달","keyword":""}
+{"id":"S132","question":"우리 팀 착수 전 업무 건수랑 이번달 회의록 건수 좀","status_text":"착수 전","period_text":"이번달","keyword":""}
+{"id":"S132","question":"이번 달 회의록 몇 건이고 우리 팀 시작 안 한 일은 몇 건 있어","status_text":"시작 안 한","period_text":"이번 달","keyword":""}
+{"id":"S118","question":"CJ제일제당 전사 업무 중 마감 넘긴 미완료 몇개임","status_text":"마감 넘긴 미완료","period_text":"","keyword":""}
+{"id":"S118","question":"전사 CJ제일제당 건에 기한 지났는데 못 끝낸 일 몇 건 있어","status_text":"기한 지났는데 못 끝낸","period_text":"","keyword":""}
+{"id":"S118","question":"마감일 지난 미완료 건수 좀. CJ제일제당만 전사로","status_text":"마감일 지난 미완료","period_text":"","keyword":""}
+{"id":"S118","question":"회사 전체 CJ제일제당 일 중 안 끝났고 기한도 지난 거 몇개야","status_text":"안 끝났고 기한도 지난","period_text":"","keyword":""}
+{"id":"S070","question":"우리 팀 업무 중에서 내일 날짜에 완료된 건이 어떤 건지 보여주실 수 있을까요?","status_text":"완료된","period_text":"내일","keyword":""}
+{"id":"S070","question":"완료 날짜가 내일인 우리 팀 업무 목록을 확인하고 싶습니다.","status_text":"완료","period_text":"내일","keyword":""}
+{"id":"S070","question":"우리 팀에서 내일 끝낸 업무가 어떤 것들인지 알려주실 수 있나요?","status_text":"끝낸","period_text":"내일","keyword":""}
+{"id":"S070","question":"내일을 완료일로 해서 우리 팀 업무를 조회해 주시겠어요?","status_text":"완료일","period_text":"내일","keyword":""}
+{"id":"S017","question":"우리 팀 점검 관련 일 중 마감 넘긴 미완료 머있어","status_text":"마감 넘긴 미완료","period_text":"","keyword":"점검"}
+{"id":"S017","question":"점검 건에서 기한 지났는데 안 끝난 우리 팀 업무만 띄워줘","status_text":"기한 지났는데 안 끝난","period_text":"","keyword":"점검"}
+{"id":"S017","question":"마감 지난 미완료 업무 좀 찾아줘, 우리 팀 점검 것만","status_text":"마감 지난 미완료","period_text":"","keyword":"점검"}
+{"id":"S017","question":"우리 팀에서 맡은 점검 업무 중 아직 안 끝났고 기한도 지난 거 뭐있어","status_text":"아직 안 끝났고 기한도 지난","period_text":"","keyword":"점검"}
+{"id":"S057","question":"전사 업무 목록을 볼 수 있나요?","status_text":"","period_text":"","keyword":""}
+{"id":"S057","question":"회사 전체에 어떤 업무가 등록돼 있어요?","status_text":"","period_text":"","keyword":""}
+{"id":"S057","question":"업무 목록 좀 보여주세요. 전사 기준으로요.","status_text":"","period_text":"","keyword":""}
+{"id":"S057","question":"회사 전체 업무가 뭐가 있는지 찾아줄래요?","status_text":"","period_text":"","keyword":""}
+{"id":"S203","question":"업체마다 업무가 몇 건씩 있는지 알려주실 수 있을까요?","status_text":"","period_text":"","keyword":""}
+{"id":"S203","question":"업무 건수를 담당자별로 나눠서 확인할 수 있을까요?","status_text":"","period_text":"","keyword":""}
+{"id":"S203","question":"각 팀에 업무가 몇 건씩 잡혀 있는지 집계해 주시면 좋겠습니다.","status_text":"","period_text":"","keyword":""}
+{"id":"S003","question":"우리 팀 업무 중에 대기인 건 뭐가 있어요?","status_text":"대기","period_text":"","keyword":""}
+{"id":"S003","question":"아직 시작 안 한 우리 팀 일 좀 보여주세요.","status_text":"아직 시작 안 한","period_text":"","keyword":""}
+{"id":"S003","question":"착수 전인 업무를 우리 팀 기준으로 볼 수 있나요?","status_text":"착수 전","period_text":"","keyword":""}
+{"id":"S003","question":"우리 팀에서 대기 상태인 일들을 따로 찾아줄래요?","status_text":"대기 상태","period_text":"","keyword":""}
+{"id":"S113","question":"전사에서 마감 넘긴 미완료 업무가 몇 건인지 확인해봐.","status_text":"마감 넘긴 미완료","period_text":"","keyword":""}
+{"id":"S113","question":"기한이 지났는데 안 끝난 일만 회사 전체로 세어줘.","status_text":"기한이 지났는데 안 끝난","period_text":"","keyword":""}
+{"id":"S113","question":"회사 전체 기준으로 마감일 지난 미완료 건수 알려줘.","status_text":"마감일 지난 미완료","period_text":"","keyword":""}
+{"id":"S113","question":"아직 못 끝냈고 마감도 지난 전사 업무가 얼마나 되는지 집계해.","status_text":"아직 못 끝냈고 마감도 지난","period_text":"","keyword":""}
+{"id":"S156","question":"이번 주에 마감하는 것만 보여줘.","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"S156","question":"마감일 이번 주로 좁혀봐.","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"S156","question":"거기서 이번 주 마감 건만 추려줘.","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"S117","question":"제안서 건 중에 내 업무로 잡힌 것 있잖아요, 기한 지나도 못 끝낸 건 뭐예요?","status_text":"기한 지나도 못 끝낸","period_text":"","keyword":"제안서"}
+{"id":"S117","question":"제안서 관련해서 제가 맡은 일 중 마감 넘긴 미완료 건만 보여줘요.","status_text":"마감 넘긴 미완료","period_text":"","keyword":"제안서"}
+{"id":"S117","question":"제안서 쪽 제 업무 중 아직 안 끝났고 마감도 지난 것 좀 찾아줄래요?","status_text":"아직 안 끝났고 마감도 지난","period_text":"","keyword":"제안서"}
+{"id":"S117","question":"제안서 관련 제 담당 건에서 기한 지난 미완료 목록 좀 볼게요.","status_text":"기한 지난 미완료","period_text":"","keyword":"제안서"}
+{"id":"S198","question":"회의록 목록 띄워줘.","status_text":"","period_text":"","keyword":""}
+{"id":"S198","question":"어떤 회의가 있었는지 회의록으로 확인해봐.","status_text":"","period_text":"","keyword":""}
+{"id":"S198","question":"등록된 회의록 본문 좀 보여줘.","status_text":"","period_text":"","keyword":""}
+{"id":"S088","question":"우리 팀 이번 달 일정에 들어 있는 업무 중에서 SK텔레콤과 셀트리온의 대기 건을 보여주실 수 있을까요?","status_text":"대기","period_text":"이번 달","keyword":""}
+{"id":"S088","question":"SK텔레콤이랑 셀트리온 업무 가운데 이번 달에 걸쳐 있고 아직 시작하지 않은 우리 팀 일은 어떤 게 있나요?","status_text":"아직 시작하지 않은","period_text":"이번 달","keyword":""}
+{"id":"S088","question":"착수 전인 우리 팀 업무를 확인하고 싶어요. 이번 달 일정에 잡힌 SK텔레콤과 셀트리온 건으로 부탁드려요.","status_text":"착수 전","period_text":"이번 달","keyword":""}
+{"id":"S088","question":"이번 달 우리 팀 일정에서 대기 상태인 업무를 보고 싶은데, SK텔레콤과 셀트리온 건만 볼 수 있을까요?","status_text":"대기 상태","period_text":"이번 달","keyword":""}
+{"id":"S149","question":"셀트리온으로 바꿔주실래요?","status_text":"","period_text":"","keyword":""}
+{"id":"S149","question":"이번엔 셀트리온 건 부탁드려요.","status_text":"","period_text":"","keyword":""}
+{"id":"S149","question":"셀트리온 쪽으로 다시 볼 수 있을까요?","status_text":"","period_text":"","keyword":""}
+{"id":"S068","question":"임가람 님 건 중에 대기 업무가 몇 건이에요?","status_text":"대기","period_text":"","keyword":""}
+{"id":"S068","question":"임가람 쪽 업무에서 아직 시작 안 한 일이 몇 개나 있어요?","status_text":"아직 시작 안 한","period_text":"","keyword":""}
+{"id":"S068","question":"임가람 씨가 맡은 건, 착수 전인 것만 세어줄래요?","status_text":"착수 전","period_text":"","keyword":""}
+{"id":"S068","question":"임가람 님이 맡은 업무 중 대기 상태가 얼마나 돼요?","status_text":"대기 상태","period_text":"","keyword":""}
+{"id":"S177","question":"일처리 제일 잘하는 직원이 누구예요?","status_text":"","period_text":"","keyword":""}
+{"id":"S177","question":"팀마다 일 잘하는 순서로 줄 세워줄래요?","status_text":"","period_text":"","keyword":""}
+{"id":"S177","question":"우리 직원들 중에서 업무 능력이 가장 떨어지는 사람이 누군가요?","status_text":"","period_text":"","keyword":""}
+{"id":"S139","question":"지난주 회의록은 몇 건이고 우리 팀 미완료 업무는 몇 건인지 같이 알려주실 수 있을까요?","status_text":"미완료","period_text":"지난주","keyword":""}
+{"id":"S139","question":"우리 팀 일이 아직 끝나지 않은 건 몇 개인지, 그리고 지난주 회의록은 몇 건인지 궁금합니다.","status_text":"아직 끝나지 않은","period_text":"지난주","keyword":""}
+{"id":"S139","question":"지난주 회의록 수와 우리 팀에서 아직 마무리 못 한 업무 수를 함께 확인해 주시겠어요?","status_text":"아직 마무리 못 한","period_text":"지난주","keyword":""}
+{"id":"S022","question":"KT 건을 제외하면 전사에 미완료 업무가 몇 건인지 알려주실 수 있을까요?","status_text":"미완료","period_text":"","keyword":""}
+{"id":"S022","question":"회사 전체 기준으로 아직 끝나지 않은 일이 몇 개나 있나요? KT 업무는 빼 주세요.","status_text":"아직 끝나지 않은","period_text":"","keyword":""}
+{"id":"S022","question":"마무리하지 못한 전사 업무 수를 보고 싶은데, KT 건을 제외한 건수로 확인 부탁드려요.","status_text":"마무리하지 못한","period_text":"","keyword":""}
+{"id":"S022","question":"KT 말고 다른 업무 중에 회사 전체에서 미완료 상태인 건이 몇 개 있는지 확인해 주시겠어요?","status_text":"미완료 상태","period_text":"","keyword":""}
+{"id":"S014","question":"제가 맡고 있는 업무 목록을 확인할 수 있을까요?","status_text":"","period_text":"","keyword":""}
+{"id":"S014","question":"제 담당으로 등록된 업무에 어떤 것들이 있는지 알려주실 수 있나요?","status_text":"","period_text":"","keyword":""}
+{"id":"S014","question":"제가 담당자인 업무를 한 번에 볼 수 있을까요?","status_text":"","period_text":"","keyword":""}
+{"id":"S014","question":"저에게 배정된 업무를 목록으로 보여주시면 감사하겠습니다.","status_text":"","period_text":"","keyword":""}
+{"id":"S152","question":"다음 주 마감인 건만 볼게요.","status_text":"","period_text":"다음 주","keyword":""}
+{"id":"S152","question":"마감 기준 다음 주로 좁혀줘요.","status_text":"","period_text":"다음 주","keyword":""}
+{"id":"S152","question":"거기서 마감일이 다음 주인 것만 보여줘요.","status_text":"","period_text":"다음 주","keyword":""}

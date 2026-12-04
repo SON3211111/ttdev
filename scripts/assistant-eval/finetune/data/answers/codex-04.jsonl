@@ -1,0 +1,88 @@
+{"id":"S180","question":"이 일 언제쯤 끝날 거 같아","status_text":"","period_text":"","keyword":""}
+{"id":"S180","question":"이번 업무 마감 넘길 확률 높아?","status_text":"","period_text":"","keyword":""}
+{"id":"S180","question":"앞으로 일 더 밀릴까","status_text":"","period_text":"","keyword":""}
+{"id":"S112","question":"조은비 씨 업무 중 기한이 지났는데 아직 안 끝난 게 뭐예요?","status_text":"기한이 지났는데 아직 안 끝난","period_text":"","keyword":""}
+{"id":"S112","question":"마감일 지난 미완료 업무 가운데 조은비 님 담당인 것만 보여주세요.","status_text":"마감일 지난 미완료","period_text":"","keyword":""}
+{"id":"S112","question":"조은비가 맡은 일에서 마감도 넘겼고 끝내지도 못한 건 어떤 게 있어요?","status_text":"마감도 넘겼고 끝내지도 못한","period_text":"","keyword":""}
+{"id":"S112","question":"조은비 님 업무에서 기한 넘긴 미완료 건들을 볼 수 있나요?","status_text":"기한 넘긴 미완료","period_text":"","keyword":""}
+{"id":"S061","question":"우리 팀 업무 목록을 보여주실 수 있을까요?","status_text":"","period_text":"","keyword":""}
+{"id":"S061","question":"우리 팀에 어떤 일들이 등록되어 있는지 알고 싶습니다.","status_text":"","period_text":"","keyword":""}
+{"id":"S061","question":"우리 팀에서 맡은 업무를 한 번에 확인해 볼 수 있을까요?","status_text":"","period_text":"","keyword":""}
+{"id":"S061","question":"우리 팀 업무에 어떤 항목이 있는지 목록으로 알려주시겠어요?","status_text":"","period_text":"","keyword":""}
+{"id":"S181","question":"지금 일정대로라면 이 일이 언제쯤 끝날 것 같아요?","status_text":"","period_text":"","keyword":""}
+{"id":"S181","question":"이 업무가 기한을 넘길 가능성이 어느 정도라고 보세요?","status_text":"","period_text":"","keyword":""}
+{"id":"S181","question":"앞으로 우리 업무가 더 몰릴까요?","status_text":"","period_text":"","keyword":""}
+{"id":"S104","question":"누리시스템이랑 동해물산 우리 팀 완료 몇건","status_text":"완료","period_text":"","keyword":""}
+{"id":"S104","question":"우리 팀 일 중 누리시스템, 동해물산 끝낸 거 몇개임","status_text":"끝낸","period_text":"","keyword":""}
+{"id":"S104","question":"끝난 업무 숫자 좀. 우리 팀 누리시스템하고 동해물산만","status_text":"끝난","period_text":"","keyword":""}
+{"id":"S104","question":"우리 팀 누리시스템이랑 동해물산 업무에서 완료된 건 얼마나 돼","status_text":"완료된","period_text":"","keyword":""}
+{"id":"S074","question":"전사 KT 업무 중 앞으로 7일 이내 마감이고 대기인 일은 어떤 게 있어요?","status_text":"대기","period_text":"앞으로 7일 이내","keyword":""}
+{"id":"S074","question":"착수 전인 KT 업무를 회사 전체로 보고 싶어요. 앞으로 일주일 안에 마감하는 것만요.","status_text":"착수 전","period_text":"앞으로 일주일 안에","keyword":""}
+{"id":"S074","question":"KT 건 중 마감일이 앞으로 7일 안에 들어오고 아직 시작 안 한 업무를 전사 기준으로 보여주세요.","status_text":"아직 시작 안 한","period_text":"앞으로 7일 안에","keyword":""}
+{"id":"S074","question":"향후 일주일 이내에 마감하는 전사 업무를 볼 수 있을까요? KT 대기 상태 건만요.","status_text":"대기 상태","period_text":"향후 일주일 이내","keyword":""}
+{"id":"S089","question":"누리시스템 건 중 내 미완료 업무가 오늘 마감으로 몇 개 있는지 확인해봐.","status_text":"미완료","period_text":"오늘","keyword":""}
+{"id":"S089","question":"오늘이 마감인데 아직 안 끝난 내 누리시스템 업무만 세어줘.","status_text":"아직 안 끝난","period_text":"오늘","keyword":""}
+{"id":"S089","question":"내 누리시스템 건에서 남은 업무가 오늘 마감 기준으로 몇 건인지 집계해.","status_text":"남은","period_text":"오늘","keyword":""}
+{"id":"S089","question":"내가 맡은 누리시스템 업무 중 마감일이 오늘인 완료 안 된 건수 알려줘.","status_text":"완료 안 된","period_text":"오늘","keyword":""}
+{"id":"S023","question":"유태양 님이 진행 중인 업무가 몇 건인지 확인해 주실 수 있을까요?","status_text":"진행 중","period_text":"","keyword":""}
+{"id":"S023","question":"유태양 님이 지금 하고 계신 일이 몇 개인지 알고 싶습니다.","status_text":"하고 계신","period_text":"","keyword":""}
+{"id":"S023","question":"업무 담당자가 유태양 님인 경우, 진행 중 상태인 건수를 알려주시겠어요?","status_text":"진행 중","period_text":"","keyword":""}
+{"id":"S023","question":"유태양 님 업무 가운데 현재 진행하고 있는 것만 세면 몇 건인가요?","status_text":"현재 진행하고 있는","period_text":"","keyword":""}
+{"id":"S131","question":"이번 주 회의록 몇 개고 우리 팀 대기 업무는 몇 건이야","status_text":"대기","period_text":"이번 주","keyword":""}
+{"id":"S131","question":"우리 팀 착수 전 일 몇 건, 이번주 회의록은 몇 건?","status_text":"착수 전","period_text":"이번주","keyword":""}
+{"id":"S131","question":"이번 주 회의록이랑 우리 팀 아직 시작 안 한 일 각각 몇 개야","status_text":"아직 시작 안 한","period_text":"이번 주","keyword":""}
+{"id":"S029","question":"우리 팀 대시보드 대기 건 중 앞으로 2주 안에 마감인 거 보여줘","status_text":"대기","period_text":"앞으로 2주 안에","keyword":"대시보드"}
+{"id":"S029","question":"앞으로 14일 이내 마감인 우리 팀 일, 대시보드 착수 전만 띄워줘","status_text":"착수 전","period_text":"앞으로 14일 이내","keyword":"대시보드"}
+{"id":"S029","question":"대시보드 우리 팀 건에서 아직 시작 안 한 거 뭐 있어? 향후 14일 안에 마감인 것만","status_text":"아직 시작 안 한","period_text":"향후 14일 안에","keyword":"대시보드"}
+{"id":"S029","question":"우리 팀 대시보드 일 마감이 앞으로 2주 이내인 대기 상태 건만 좀","status_text":"대기 상태","period_text":"앞으로 2주 이내","keyword":"대시보드"}
+{"id":"S109","question":"전사 기능 검증 진행중 몇 건이야","status_text":"진행중","period_text":"","keyword":"기능 검증"}
+{"id":"S109","question":"회사 전체에서 하고 있는 기능 검증 업무 몇개","status_text":"하고 있는","period_text":"","keyword":"기능 검증"}
+{"id":"S109","question":"기능 검증 업무 건수 전사로 좀, 진행 중만","status_text":"진행 중","period_text":"","keyword":"기능 검증"}
+{"id":"S109","question":"전사 기능 검증 일 중 진행 중인 거 몇 개 있어","status_text":"진행 중","period_text":"","keyword":"기능 검증"}
+{"id":"S036","question":"기한을 넘겼는데 아직 안 끝난 제 업무가 뭐가 있나요?","status_text":"기한을 넘겼는데 아직 안 끝난","period_text":"","keyword":""}
+{"id":"S036","question":"내 업무 중 마감일 지난 미완료 건만 보여줄래요?","status_text":"마감일 지난 미완료","period_text":"","keyword":""}
+{"id":"S036","question":"아직 못 끝냈고 마감도 넘긴 일 중에 제 담당 건을 찾고 싶어요.","status_text":"아직 못 끝냈고 마감도 넘긴","period_text":"","keyword":""}
+{"id":"S036","question":"제가 맡은 일에서 기한 지난 미완료 업무 목록을 볼 수 있어요?","status_text":"기한 지난 미완료","period_text":"","keyword":""}
+{"id":"S116","question":"앞으로 2주 안에 일정이 잡힌 제 업무는 몇 개예요?","status_text":"","period_text":"앞으로 2주 안에","keyword":""}
+{"id":"S116","question":"내 일 중 향후 14일 이내에 걸쳐 있는 게 얼마나 되나요?","status_text":"","period_text":"향후 14일 이내","keyword":""}
+{"id":"S116","question":"앞으로 14일 동안 일정에 들어 있는 제 업무 건수를 알려주세요.","status_text":"","period_text":"앞으로 14일 동안","keyword":""}
+{"id":"S116","question":"제가 맡은 업무 가운데 앞으로 2주 이내에 일정이 있는 건은 몇 건이에요?","status_text":"","period_text":"앞으로 2주 이내","keyword":""}
+{"id":"S137","question":"유태양 윤서진 미완료 각각 몇 개","status_text":"미완료","period_text":"","keyword":""}
+{"id":"S137","question":"두 사람 안 끝난 일 몇 건씩? 유태양이랑 윤서진","status_text":"안 끝난","period_text":"","keyword":""}
+{"id":"S137","question":"유태양, 윤서진 각자 남은 일 건수 좀","status_text":"남은","period_text":"","keyword":""}
+{"id":"S032","question":"내일 일정에 잡힌 우리 팀 미완료 업무 보여줘.","status_text":"미완료","period_text":"내일","keyword":""}
+{"id":"S032","question":"우리 팀에서 아직 끝나지 않은 일 중 내일에 걸친 것만 확인해봐.","status_text":"아직 끝나지 않은","period_text":"내일","keyword":""}
+{"id":"S032","question":"내일 우리 팀 일정에서 마무리 안 된 업무만 정리해.","status_text":"마무리 안 된","period_text":"내일","keyword":""}
+{"id":"S032","question":"우리 팀 남은 업무 중 내일 일정에 들어 있는 것 뽑아줘.","status_text":"남은","period_text":"내일","keyword":""}
+{"id":"S178","question":"일 제일 못하는 팀 어디임","status_text":"","period_text":"","keyword":""}
+{"id":"S178","question":"업무 능력으로 직원 순위좀 뽑아봐","status_text":"","period_text":"","keyword":""}
+{"id":"S178","question":"우리 직원 중 누가 제일 일 잘해","status_text":"","period_text":"","keyword":""}
+{"id":"S144","question":"최현우 담당으로 바꿔줘","status_text":"","period_text":"","keyword":""}
+{"id":"S144","question":"이번엔 최현우 건","status_text":"","period_text":"","keyword":""}
+{"id":"S144","question":"최현우가 맡은 걸로","status_text":"","period_text":"","keyword":""}
+{"id":"S041","question":"내 기아 일 중 마감 넘긴 미완료 몇 개야","status_text":"마감 넘긴 미완료","period_text":"","keyword":""}
+{"id":"S041","question":"기아 건에서 내가 안 끝냈는데 기한 지난 일이 몇 건","status_text":"안 끝냈는데 기한 지난","period_text":"","keyword":""}
+{"id":"S041","question":"기한 지난 미완료 내 업무 몇 건? 기아만","status_text":"기한 지난 미완료","period_text":"","keyword":""}
+{"id":"S041","question":"나한테 배정된 기아 일 중 아직 못 끝냈고 마감도 넘긴 거 몇 개 있어","status_text":"아직 못 끝냈고 마감도 넘긴","period_text":"","keyword":""}
+{"id":"S151","question":"카카오 건으로 부탁드려요.","status_text":"","period_text":"","keyword":""}
+{"id":"S151","question":"이번에는 카카오 쪽을 볼 수 있을까요?","status_text":"","period_text":"","keyword":""}
+{"id":"S151","question":"업체를 카카오로 바꿔주시겠어요?","status_text":"","period_text":"","keyword":""}
+{"id":"S172","question":"그거 합치면 몇 건?","status_text":"","period_text":"","keyword":""}
+{"id":"S172","question":"건수만 찍어줘","status_text":"","period_text":"","keyword":""}
+{"id":"S172","question":"몇 개인지만 좀","status_text":"","period_text":"","keyword":""}
+{"id":"S160","question":"미완료 건으로 바꿔주실래요?","status_text":"미완료","period_text":"","keyword":""}
+{"id":"S160","question":"아직 끝나지 않은 것만 볼 수 있을까요?","status_text":"아직 끝나지 않은","period_text":"","keyword":""}
+{"id":"S160","question":"이번에는 마무리 못 한 업무로 부탁드려요.","status_text":"마무리 못 한","period_text":"","keyword":""}
+{"id":"S182","question":"회의 얘기 요약 좀","status_text":"","period_text":"","keyword":""}
+{"id":"S182","question":"이 업무 내용 핵심만 뽑아줘","status_text":"","period_text":"","keyword":""}
+{"id":"S182","question":"이걸로 보고서 대신 써줘","status_text":"","period_text":"","keyword":""}
+{"id":"S130","question":"LG화학과 그린에너지솔루션 건 중에서 우리 팀 기한 지난 미완료 업무를 보여주실 수 있을까요?","status_text":"기한 지난 미완료","period_text":"","keyword":""}
+{"id":"S130","question":"우리 팀에서 맡은 LG화학과 그린에너지솔루션 업무 중 마감이 지났는데 끝나지 않은 일이 어떤 건지 궁금합니다.","status_text":"마감이 지났는데 끝나지 않은","period_text":"","keyword":""}
+{"id":"S130","question":"아직 마무리 못 했고 기한도 넘긴 우리 팀 업무를 확인하고 싶어요. LG화학과 그린에너지솔루션 건으로 부탁드립니다.","status_text":"아직 마무리 못 했고 기한도 넘긴","period_text":"","keyword":""}
+{"id":"S130","question":"우리 팀의 마감일 지난 미완료 업무 목록을 보고 싶은데, LG화학과 그린에너지솔루션 건만 찾아주시겠어요?","status_text":"마감일 지난 미완료","period_text":"","keyword":""}
+{"id":"S143","question":"네이버 건으로 다시 봐줘","status_text":"","period_text":"","keyword":""}
+{"id":"S143","question":"업체 네이버로 바꿔봐","status_text":"","period_text":"","keyword":""}
+{"id":"S143","question":"이번엔 네이버 쪽 띄워줘","status_text":"","period_text":"","keyword":""}
+{"id":"S168","question":"끝난 일로 바꿔줘","status_text":"끝난","period_text":"","keyword":""}
+{"id":"S168","question":"완료 건만 다시 띄워줘","status_text":"완료","period_text":"","keyword":""}
+{"id":"S168","question":"끝낸 거 보여줘","status_text":"끝낸","period_text":"","keyword":""}

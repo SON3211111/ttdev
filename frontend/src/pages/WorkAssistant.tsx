@@ -17,7 +17,7 @@ const examples = [
 // 조건 출처 표시: 사용자가 정한 조건·AI 해석·시스템 기본값·이전 대화에서 이어진 조건을 구분한다.
 const sourceText = { user: '직접 지정', ai: 'AI 해석', default: '기본값', inherited: '이전 대화' } as const
 type AssistantRequest = { question: string; context?: WorkContext; clarification?: Clarification; references: string[]; conversation?: string; override?: Override
-  plan?: QueryPlan; edit?: PlanEdit[]; origin?: string; agent?: { state: Record<string, unknown>; choose?: string } }
+  plan?: QueryPlan; edit?: PlanEdit[]; origin?: string; turnV2?: Record<string, unknown>; agent?: { state: Record<string, unknown>; choose?: string } }
 type Turn = { asked: string; answer: string; title: string }
 
 function followupQuestions(answer: Answer) {
@@ -118,6 +118,8 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
   const clarification = useRef<Clarification>(undefined)
   // 에이전트 확인 질문 상태(서버가 준 그대로 돌려보낸다). 짧은 답("응", "둘 다")과 선택지가 같은 경로로 처리된다.
   const agentState = useRef<Record<string, unknown>>(undefined)
+  // 스키마 v2 경로의 직전 조건 기록(서버가 만들어 돌려준 값을 그대로 돌려보낸다. 서버가 다시 검증한다)
+  const turnV2 = useRef<Record<string, unknown>>(undefined)
   // 이전 대화(최근 6턴): 질문과 답변 요약만 보관한다.
   const [turns, setTurns] = useState<Turn[]>([])
   const [advanced, setAdvanced] = useState(false)
@@ -152,7 +154,7 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
     // 해석 수정·선택지는 직전 질문과 같은 문맥으로 다시 보낸다(서버가 허용 값만 받아들인다). 직접 수정한 Plan은 버리고 다시 해석한다.
     const payload: AssistantRequest = override && replay.current
       ? { ...replay.current, plan: undefined, edit: undefined, override: { ...replay.current.override, ...override }, origin: origin() }
-      : { question: text, context, clarification: clarification.current, references: references.current, conversation: conversation.current, origin: origin(),
+      : { question: text, context, clarification: clarification.current, references: references.current, conversation: conversation.current, origin: origin(), turnV2: turnV2.current,
         ...(agentState.current && { agent: { state: agentState.current } }) }
     void send(payload, text.trim())
   }
@@ -208,6 +210,7 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
       } else if (url === '/api/team/assistant/run' && !inlineOpen) setShowFeatures(true)
       clarification.current = answer.clarification
       agentState.current = answer.agent?.state
+      if (url !== '/api/team/assistant/run' && answer.turnV2) turnV2.current = answer.turnV2
       // 되묻는 답이나 원문 없는 답 뒤에도 이어지는 질문("그중", "그거")이 앞 조건·원문을 쓰도록 유지한다.
       setContext(url === '/api/team/assistant/run' ? undefined : answer.context ?? context)
       const routes = answer.workSummary?.referenceRoutes ?? answer.sources.slice(0, 5).map(source => source.route)
@@ -314,6 +317,7 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
           setAsked('')
           setResult(undefined)
           setContext(undefined)
+          turnV2.current = undefined
           setLastRun(undefined)
           setShowFeatures(false)
           setInlineOpen(false)

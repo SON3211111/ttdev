@@ -32,7 +32,8 @@ async function weekWork(db, week, userId, team) {
 }
 
 // 보고서는 팀 단위입니다. 다른 팀을 조회(관리자·대표·본부장)할 때는 그 팀의 게시된 팀 보고만 읽습니다.
-async function readReports(db, week, user, team) {
+// 업무 비서(assistant-llm-v2-exec.mjs)도 같은 권한으로 내용을 읽도록 데이터만 돌려주는 함수를 export합니다.
+export async function reportData(db, week, user, team) {
   const self = user.id
   const own = team === user.teamId
   const lead = canManageTeam(user, team) ? 1 : 0
@@ -46,7 +47,11 @@ async function readReports(db, week, user, team) {
   const teamReport = reportView(rows.find(row => row.kind === 'team'))
   const submissions = canReadSubmissions ? rows.filter(row => row.kind === 'personal' && row.submittedAt).map(reportView) : []
   const work = personal?.work ?? (own ? await weekWork(db, week, self, team) : { completed: [], upcoming: [] })
-  return Response.json({ personal, team: teamReport, submissions, ...work })
+  return { personal, team: teamReport, submissions, ...work }
+}
+
+async function readReports(db, week, user, team) {
+  return Response.json(await reportData(db, week, user, team))
 }
 
 async function saveReport(db, request, week, kind, user, team) {

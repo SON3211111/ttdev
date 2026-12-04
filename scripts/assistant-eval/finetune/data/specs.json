@@ -1,0 +1,8021 @@
+[
+ {
+  "id": "S001",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(범위 말 없이 그냥 물어도 됨)",
+   "상태 말은 하지 않음",
+   "업체: 기아, KT 건만",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [
+     "기아",
+     "KT"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "기아",
+   "KT"
+  ],
+  "people": []
+ },
+ {
+  "id": "S002",
+  "style": "영업 담당: 업체 이야기를 앞세운 구어체",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(범위 말 없이 그냥 물어도 됨)",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "기간: 지난주",
+   "기간은 그 기간에 걸친 일정(‘~에 있는/잡힌 업무’)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "last_week",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S003",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(범위 말 없이 그냥 물어도 됨)",
+   "상태: 대기(착수 전·시작 안 한)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S004",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "상태: 대기(착수 전·시작 안 한)",
+   "기간: 지난주",
+   "기간은 그 기간에 걸친 일정(‘~에 있는/잡힌 업무’)",
+   "업체: 대한항공 건만",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "last_week",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "대한항공"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "대한항공"
+  ],
+  "people": []
+ },
+ {
+  "id": "S005",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(범위 말 없이 그냥 물어도 됨)",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "기간: 이번 주",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "업체: SK텔레콤 건만",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "this_week",
+    "days": 0,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [
+     "SK텔레콤"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "SK텔레콤"
+  ],
+  "people": []
+ },
+ {
+  "id": "S006",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태: 대기(착수 전·시작 안 한)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S007",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(‘우리 팀’이라고 말함)",
+   "상태 말은 하지 않음",
+   "주제어: ‘현장 지원’ 관련(이 말을 그대로 씀)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "현장 지원",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S008",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "직원 신예린의 업무(이름은 그대로, 뒤에 씨·님·이가 붙어도 됨)",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "신예린",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": [
+   "신예린"
+  ]
+ },
+ {
+  "id": "S009",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(‘우리 팀’이라고 말함)",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "업체: 신한은행, 포스코DX 건만",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [
+     "신한은행",
+     "포스코DX"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "신한은행",
+   "포스코DX"
+  ],
+  "people": []
+ },
+ {
+  "id": "S010",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S011",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태: 완료(끝낸·끝난)",
+   "주제어: ‘교육’ 관련(이 말을 그대로 씀)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "done",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "교육",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S012",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "직원 김지우의 업무(이름은 그대로, 뒤에 씨·님·이가 붙어도 됨)",
+   "상태: 진행 중(하고 있는)",
+   "기간: 다음 주",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "김지우",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "next_week",
+    "days": 0,
+    "date_field": "due",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": [
+   "김지우"
+  ]
+ },
+ {
+  "id": "S013",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "상태: 완료(끝낸·끝난)",
+   "기간: 앞으로 14일 이내(‘14일 안에’, ‘2주 이내’ 등)",
+   "기간은 완료한 날 기준(~에 끝낸·완료한)",
+   "주제어: ‘보고서’ 관련(이 말을 그대로 씀)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "done",
+    "overdue": false,
+    "period_text": "",
+    "period": "next_days",
+    "days": 14,
+    "date_field": "completed",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "보고서",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S014",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태 말은 하지 않음",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S015",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태: 대기(착수 전·시작 안 한)",
+   "주제어: ‘후속 일정’ 관련(이 말을 그대로 씀)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "후속 일정",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S016",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태: 진행 중(하고 있는)",
+   "기간: 다음 주",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "업체: 그린에너지솔루션 건만",
+   "주제어: ‘점검’ 관련(이 말을 그대로 씀)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "next_week",
+    "days": 0,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [
+     "그린에너지솔루션"
+    ],
+    "exclude_companies": [],
+    "keyword": "점검",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "그린에너지솔루션"
+  ],
+  "people": []
+ },
+ {
+  "id": "S017",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(범위 말 없이 그냥 물어도 됨)",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "주제어: ‘점검’ 관련(이 말을 그대로 씀)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "점검",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S018",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "상태 말은 하지 않음",
+   "기간: 앞으로 10일 이내(‘10일 안에’, ‘10일 이내’ 등)",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "주제어: ‘제안서’ 관련(이 말을 그대로 씀)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "next_days",
+    "days": 10,
+    "date_field": "due",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "제안서",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S019",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(범위 말 없이 그냥 물어도 됨)",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "기간: 지난달",
+   "기간은 그 기간에 걸친 일정(‘~에 있는/잡힌 업무’)",
+   "업체: 대한항공는 빼고(말고·제외)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "last_month",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [
+     "대한항공"
+    ],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "대한항공"
+  ],
+  "people": []
+ },
+ {
+  "id": "S020",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "직원 박서연의 업무(이름은 그대로, 뒤에 씨·님·이가 붙어도 됨)",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "기간: 내일",
+   "기간은 그 기간에 걸친 일정(‘~에 있는/잡힌 업무’)",
+   "업체: 삼성전자 건만",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "박서연",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "tomorrow",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "삼성전자"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "삼성전자"
+  ],
+  "people": [
+   "박서연"
+  ]
+ },
+ {
+  "id": "S021",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "기간: 내일",
+   "기간은 그 기간에 걸친 일정(‘~에 있는/잡힌 업무’)",
+   "업체: 카카오 건만",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "tomorrow",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [
+     "카카오"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "카카오"
+  ],
+  "people": []
+ },
+ {
+  "id": "S022",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "업체: KT는 빼고(말고·제외)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [
+     "KT"
+    ],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "KT"
+  ],
+  "people": []
+ },
+ {
+  "id": "S023",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "직원 유태양의 업무(이름은 그대로, 뒤에 씨·님·이가 붙어도 됨)",
+   "상태: 진행 중(하고 있는)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "유태양",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": [
+   "유태양"
+  ]
+ },
+ {
+  "id": "S024",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태: 완료(끝낸·끝난)",
+   "업체: 한빛상사 건만",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "done",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [
+     "한빛상사"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "한빛상사"
+  ],
+  "people": []
+ },
+ {
+  "id": "S025",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(‘우리 팀’이라고 말함)",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "업체: 카카오 건만",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [
+     "카카오"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "카카오"
+  ],
+  "people": []
+ },
+ {
+  "id": "S026",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태: 대기(착수 전·시작 안 한)",
+   "기간: 이번 주",
+   "기간은 그 기간에 걸친 일정(‘~에 있는/잡힌 업무’)",
+   "업체: 기아 건만",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "this_week",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "기아"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "기아"
+  ],
+  "people": []
+ },
+ {
+  "id": "S027",
+  "style": "영업 담당: 업체 이야기를 앞세운 구어체",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(범위 말 없이 그냥 물어도 됨)",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S028",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태 말은 하지 않음",
+   "기간: 다음 주",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "업체: 신한은행는 빼고(말고·제외)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "next_week",
+    "days": 0,
+    "date_field": "due",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [
+     "신한은행"
+    ],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "신한은행"
+  ],
+  "people": []
+ },
+ {
+  "id": "S029",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(‘우리 팀’이라고 말함)",
+   "상태: 대기(착수 전·시작 안 한)",
+   "기간: 앞으로 14일 이내(‘14일 안에’, ‘2주 이내’ 등)",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "주제어: ‘대시보드’ 관련(이 말을 그대로 씀)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "next_days",
+    "days": 14,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "대시보드",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S030",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(범위 말 없이 그냥 물어도 됨)",
+   "상태: 진행 중(하고 있는)",
+   "업체: 태성정밀 건만",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "태성정밀"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "태성정밀"
+  ],
+  "people": []
+ },
+ {
+  "id": "S031",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(‘우리 팀’이라고 말함)",
+   "상태 말은 하지 않음",
+   "기간: 앞으로 14일 이내(‘14일 안에’, ‘2주 이내’ 등)",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "next_days",
+    "days": 14,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S032",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(‘우리 팀’이라고 말함)",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "기간: 내일",
+   "기간은 그 기간에 걸친 일정(‘~에 있는/잡힌 업무’)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "tomorrow",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S033",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(범위 말 없이 그냥 물어도 됨)",
+   "상태 말은 하지 않음",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S034",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "직원 유태양의 업무(이름은 그대로, 뒤에 씨·님·이가 붙어도 됨)",
+   "상태 말은 하지 않음",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "유태양",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": [
+   "유태양"
+  ]
+ },
+ {
+  "id": "S035",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S036",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S037",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(범위 말 없이 그냥 물어도 됨)",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "업체: 네이버 건만",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [
+     "네이버"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "네이버"
+  ],
+  "people": []
+ },
+ {
+  "id": "S038",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "상태 말은 하지 않음",
+   "기간: 앞으로 3일 이내(‘3일 안에’, ‘3일 이내’ 등)",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "업체: 가온테크는 빼고(말고·제외)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "next_days",
+    "days": 3,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [
+     "가온테크"
+    ],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "가온테크"
+  ],
+  "people": []
+ },
+ {
+  "id": "S039",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "직원 남궁민의 업무(이름은 그대로, 뒤에 씨·님·이가 붙어도 됨)",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "기간: 오늘",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "주제어: ‘현장 지원’ 관련(이 말을 그대로 씀)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "남궁민",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "today",
+    "days": 0,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "현장 지원",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": [
+   "남궁민"
+  ]
+ },
+ {
+  "id": "S040",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태: 진행 중(하고 있는)",
+   "업체: 미래로지스 건만",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [
+     "미래로지스"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "미래로지스"
+  ],
+  "people": []
+ },
+ {
+  "id": "S041",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "업체: 기아 건만",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [
+     "기아"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "기아"
+  ],
+  "people": []
+ },
+ {
+  "id": "S042",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(‘우리 팀’이라고 말함)",
+   "상태: 대기(착수 전·시작 안 한)",
+   "업체: 대한항공 건만",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "대한항공"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "대한항공"
+  ],
+  "people": []
+ },
+ {
+  "id": "S043",
+  "style": "영업 담당: 업체 이야기를 앞세운 구어체",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S044",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "상태 말은 하지 않음",
+   "업체: SK텔레콤 건만",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [
+     "SK텔레콤"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "SK텔레콤"
+  ],
+  "people": []
+ },
+ {
+  "id": "S045",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "업체: LG화학 건만",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "LG화학"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "LG화학"
+  ],
+  "people": []
+ },
+ {
+  "id": "S046",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "주제어: ‘점검’ 관련(이 말을 그대로 씀)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "점검",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S047",
+  "style": "영업 담당: 업체 이야기를 앞세운 구어체",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "상태 말은 하지 않음",
+   "업체: 네이버, 동해물산 건만",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "네이버",
+     "동해물산"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "네이버",
+   "동해물산"
+  ],
+  "people": []
+ },
+ {
+  "id": "S048",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "기간: 내일",
+   "기간은 그 기간에 걸친 일정(‘~에 있는/잡힌 업무’)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "tomorrow",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S049",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "직원 이민준의 업무(이름은 그대로, 뒤에 씨·님·이가 붙어도 됨)",
+   "상태: 완료(끝낸·끝난)",
+   "업체: 태성정밀 건만",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "이민준",
+    "status_text": "",
+    "status": "done",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "태성정밀"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "태성정밀"
+  ],
+  "people": [
+   "이민준"
+  ]
+ },
+ {
+  "id": "S050",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "기간: 내일",
+   "기간은 그 기간에 걸친 일정(‘~에 있는/잡힌 업무’)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "tomorrow",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S051",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "업체: 청솔바이오 건만",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [
+     "청솔바이오"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "청솔바이오"
+  ],
+  "people": []
+ },
+ {
+  "id": "S052",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(‘우리 팀’이라고 말함)",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "업체: LG화학 건만",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [
+     "LG화학"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "LG화학"
+  ],
+  "people": []
+ },
+ {
+  "id": "S053",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(범위 말 없이 그냥 물어도 됨)",
+   "상태: 진행 중(하고 있는)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S054",
+  "style": "영업 담당: 업체 이야기를 앞세운 구어체",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "상태: 완료(끝낸·끝난)",
+   "업체: 기아 건만",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "done",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "기아"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "기아"
+  ],
+  "people": []
+ },
+ {
+  "id": "S055",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(‘우리 팀’이라고 말함)",
+   "상태: 대기(착수 전·시작 안 한)",
+   "기간: 내일",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "업체: 누리시스템 건만",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "tomorrow",
+    "days": 0,
+    "date_field": "due",
+    "output": "count",
+    "include_companies": [
+     "누리시스템"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "누리시스템"
+  ],
+  "people": []
+ },
+ {
+  "id": "S056",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "직원 황보석의 업무(이름은 그대로, 뒤에 씨·님·이가 붙어도 됨)",
+   "상태 말은 하지 않음",
+   "기간: 지난주",
+   "기간은 그 기간에 걸친 일정(‘~에 있는/잡힌 업무’)",
+   "업체: 삼성전자 건만",
+   "주제어: ‘기능 검증’ 관련(이 말을 그대로 씀)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "황보석",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "last_week",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "삼성전자"
+    ],
+    "exclude_companies": [],
+    "keyword": "기능 검증",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "삼성전자"
+  ],
+  "people": [
+   "황보석"
+  ]
+ },
+ {
+  "id": "S057",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "상태 말은 하지 않음",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S058",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "직원 신예린의 업무(이름은 그대로, 뒤에 씨·님·이가 붙어도 됨)",
+   "상태: 대기(착수 전·시작 안 한)",
+   "기간: 이번 주",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "신예린",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "this_week",
+    "days": 0,
+    "date_field": "due",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": [
+   "신예린"
+  ]
+ },
+ {
+  "id": "S059",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "주제어: ‘기능 검증’ 관련(이 말을 그대로 씀)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "기능 검증",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S060",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태 말은 하지 않음",
+   "업체: KT 건만",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "KT"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "KT"
+  ],
+  "people": []
+ },
+ {
+  "id": "S061",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(‘우리 팀’이라고 말함)",
+   "상태 말은 하지 않음",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S062",
+  "style": "영업 담당: 업체 이야기를 앞세운 구어체",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "업체: SK텔레콤 건만",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [
+     "SK텔레콤"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "SK텔레콤"
+  ],
+  "people": []
+ },
+ {
+  "id": "S063",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(‘우리 팀’이라고 말함)",
+   "상태: 완료(끝낸·끝난)",
+   "기간: 내일",
+   "기간은 완료한 날 기준(~에 끝낸·완료한)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "done",
+    "overdue": false,
+    "period_text": "",
+    "period": "tomorrow",
+    "days": 0,
+    "date_field": "completed",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S064",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "직원 박서연의 업무(이름은 그대로, 뒤에 씨·님·이가 붙어도 됨)",
+   "상태: 대기(착수 전·시작 안 한)",
+   "기간: 지난주",
+   "기간은 그 기간에 걸친 일정(‘~에 있는/잡힌 업무’)",
+   "업체: 가온테크 건만",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "박서연",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "last_week",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "가온테크"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "가온테크"
+  ],
+  "people": [
+   "박서연"
+  ]
+ },
+ {
+  "id": "S065",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "상태: 진행 중(하고 있는)",
+   "주제어: ‘교육’ 관련(이 말을 그대로 씀)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "교육",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S066",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(‘우리 팀’이라고 말함)",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S067",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(‘우리 팀’이라고 말함)",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "업체: 셀트리온, 한결테크 건만",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "셀트리온",
+     "한결테크"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "셀트리온",
+   "한결테크"
+  ],
+  "people": []
+ },
+ {
+  "id": "S068",
+  "style": "영업 담당: 업체 이야기를 앞세운 구어체",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "직원 임가람의 업무(이름은 그대로, 뒤에 씨·님·이가 붙어도 됨)",
+   "상태: 대기(착수 전·시작 안 한)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "임가람",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": [
+   "임가람"
+  ]
+ },
+ {
+  "id": "S069",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태: 대기(착수 전·시작 안 한)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S070",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(‘우리 팀’이라고 말함)",
+   "상태: 완료(끝낸·끝난)",
+   "기간: 내일",
+   "기간은 완료한 날 기준(~에 끝낸·완료한)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "done",
+    "overdue": false,
+    "period_text": "",
+    "period": "tomorrow",
+    "days": 0,
+    "date_field": "completed",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S071",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "업체: KT는 빼고(말고·제외)",
+   "주제어: ‘계약’ 관련(이 말을 그대로 씀)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [
+     "KT"
+    ],
+    "keyword": "계약",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "KT"
+  ],
+  "people": []
+ },
+ {
+  "id": "S072",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S073",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(‘우리 팀’이라고 말함)",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S074",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "상태: 대기(착수 전·시작 안 한)",
+   "기간: 앞으로 7일 이내(‘7일 안에’, ‘일주일 이내’ 등)",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "업체: KT 건만",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "next_days",
+    "days": 7,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [
+     "KT"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "KT"
+  ],
+  "people": []
+ },
+ {
+  "id": "S075",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태 말은 하지 않음",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S076",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태: 완료(끝낸·끝난)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "done",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S077",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "직원 조은비의 업무(이름은 그대로, 뒤에 씨·님·이가 붙어도 됨)",
+   "상태: 진행 중(하고 있는)",
+   "기간: 이번 주",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "조은비",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "this_week",
+    "days": 0,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": [
+   "조은비"
+  ]
+ },
+ {
+  "id": "S078",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "직원 이민준의 업무(이름은 그대로, 뒤에 씨·님·이가 붙어도 됨)",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "기간: 지난주",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "이민준",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "last_week",
+    "days": 0,
+    "date_field": "due",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": [
+   "이민준"
+  ]
+ },
+ {
+  "id": "S079",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "상태 말은 하지 않음",
+   "기간: 앞으로 14일 이내(‘14일 안에’, ‘2주 이내’ 등)",
+   "기간은 그 기간에 걸친 일정(‘~에 있는/잡힌 업무’)",
+   "업체: 청솔바이오 건만",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "next_days",
+    "days": 14,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "청솔바이오"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "청솔바이오"
+  ],
+  "people": []
+ },
+ {
+  "id": "S080",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(범위 말 없이 그냥 물어도 됨)",
+   "상태: 완료(끝낸·끝난)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "done",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S081",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태 말은 하지 않음",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S082",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "기간: 앞으로 14일 이내(‘14일 안에’, ‘2주 이내’ 등)",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "업체: 한결테크 건만",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "next_days",
+    "days": 14,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [
+     "한결테크"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "한결테크"
+  ],
+  "people": []
+ },
+ {
+  "id": "S083",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(범위 말 없이 그냥 물어도 됨)",
+   "상태 말은 하지 않음",
+   "기간: 다음 주",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "next_week",
+    "days": 0,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S084",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태 말은 하지 않음",
+   "기간: 앞으로 10일 이내(‘10일 안에’, ‘10일 이내’ 등)",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "업체: SK텔레콤, 가온테크 건만",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "next_days",
+    "days": 10,
+    "date_field": "due",
+    "output": "count",
+    "include_companies": [
+     "SK텔레콤",
+     "가온테크"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "SK텔레콤",
+   "가온테크"
+  ],
+  "people": []
+ },
+ {
+  "id": "S085",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(‘우리 팀’이라고 말함)",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "업체: 청솔바이오, 동해물산는 빼고(말고·제외)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [
+     "청솔바이오",
+     "동해물산"
+    ],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "청솔바이오",
+   "동해물산"
+  ],
+  "people": []
+ },
+ {
+  "id": "S086",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "상태: 대기(착수 전·시작 안 한)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S087",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(범위 말 없이 그냥 물어도 됨)",
+   "상태 말은 하지 않음",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S088",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(‘우리 팀’이라고 말함)",
+   "상태: 대기(착수 전·시작 안 한)",
+   "기간: 이번 달",
+   "기간은 그 기간에 걸친 일정(‘~에 있는/잡힌 업무’)",
+   "업체: SK텔레콤, 셀트리온 건만",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "this_month",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "SK텔레콤",
+     "셀트리온"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "SK텔레콤",
+   "셀트리온"
+  ],
+  "people": []
+ },
+ {
+  "id": "S089",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "기간: 오늘",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "업체: 누리시스템 건만",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "today",
+    "days": 0,
+    "date_field": "due",
+    "output": "count",
+    "include_companies": [
+     "누리시스템"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "누리시스템"
+  ],
+  "people": []
+ },
+ {
+  "id": "S090",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "상태 말은 하지 않음",
+   "기간: 이번 달",
+   "기간은 그 기간에 걸친 일정(‘~에 있는/잡힌 업무’)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "this_month",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S091",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(‘우리 팀’이라고 말함)",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "기간: 오늘",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "주제어: ‘기능 검증’ 관련(이 말을 그대로 씀)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "today",
+    "days": 0,
+    "date_field": "due",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "기능 검증",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S092",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(범위 말 없이 그냥 물어도 됨)",
+   "상태: 진행 중(하고 있는)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S093",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(범위 말 없이 그냥 물어도 됨)",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "기간: 오늘",
+   "기간은 그 기간에 걸친 일정(‘~에 있는/잡힌 업무’)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "today",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S094",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "주제어: ‘교육’ 관련(이 말을 그대로 씀)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "교육",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S095",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "직원 임가람의 업무(이름은 그대로, 뒤에 씨·님·이가 붙어도 됨)",
+   "상태: 진행 중(하고 있는)",
+   "기간: 이번 달",
+   "기간은 그 기간에 걸친 일정(‘~에 있는/잡힌 업무’)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "임가람",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "this_month",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": [
+   "임가람"
+  ]
+ },
+ {
+  "id": "S096",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(‘우리 팀’이라고 말함)",
+   "상태: 대기(착수 전·시작 안 한)",
+   "기간: 앞으로 30일 이내(‘30일 안에’, ‘한 달 이내’ 등)",
+   "기간은 그 기간에 걸친 일정(‘~에 있는/잡힌 업무’)",
+   "주제어: ‘견적’ 관련(이 말을 그대로 씀)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "next_days",
+    "days": 30,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "견적",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S097",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(범위 말 없이 그냥 물어도 됨)",
+   "상태 말은 하지 않음",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S098",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "기간: 내일",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "tomorrow",
+    "days": 0,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S099",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(범위 말 없이 그냥 물어도 됨)",
+   "상태 말은 하지 않음",
+   "업체: 미래로지스는 빼고(말고·제외)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [
+     "미래로지스"
+    ],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "미래로지스"
+  ],
+  "people": []
+ },
+ {
+  "id": "S100",
+  "style": "영업 담당: 업체 이야기를 앞세운 구어체",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태: 진행 중(하고 있는)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S101",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "기간: 지난주",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "업체: 동해물산 건만",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "last_week",
+    "days": 0,
+    "date_field": "due",
+    "output": "count",
+    "include_companies": [
+     "동해물산"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "동해물산"
+  ],
+  "people": []
+ },
+ {
+  "id": "S102",
+  "style": "영업 담당: 업체 이야기를 앞세운 구어체",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "상태 말은 하지 않음",
+   "주제어: ‘견적’ 관련(이 말을 그대로 씀)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "견적",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S103",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "직원 박서연의 업무(이름은 그대로, 뒤에 씨·님·이가 붙어도 됨)",
+   "상태 말은 하지 않음",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "박서연",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": [
+   "박서연"
+  ]
+ },
+ {
+  "id": "S104",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(‘우리 팀’이라고 말함)",
+   "상태: 완료(끝낸·끝난)",
+   "업체: 누리시스템, 동해물산 건만",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "done",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [
+     "누리시스템",
+     "동해물산"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "누리시스템",
+   "동해물산"
+  ],
+  "people": []
+ },
+ {
+  "id": "S105",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "상태: 진행 중(하고 있는)",
+   "기간: 오늘",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "today",
+    "days": 0,
+    "date_field": "due",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S106",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "직원 권도현의 업무(이름은 그대로, 뒤에 씨·님·이가 붙어도 됨)",
+   "상태 말은 하지 않음",
+   "기간: 오늘",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "업체: 카카오, 누리시스템 건만",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "권도현",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "today",
+    "days": 0,
+    "date_field": "due",
+    "output": "count",
+    "include_companies": [
+     "카카오",
+     "누리시스템"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "카카오",
+   "누리시스템"
+  ],
+  "people": [
+   "권도현"
+  ]
+ },
+ {
+  "id": "S107",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "직원 최현우의 업무(이름은 그대로, 뒤에 씨·님·이가 붙어도 됨)",
+   "상태: 대기(착수 전·시작 안 한)",
+   "기간: 이번 주",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "업체: 카카오 건만",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "최현우",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "this_week",
+    "days": 0,
+    "date_field": "due",
+    "output": "count",
+    "include_companies": [
+     "카카오"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "카카오"
+  ],
+  "people": [
+   "최현우"
+  ]
+ },
+ {
+  "id": "S108",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태: 대기(착수 전·시작 안 한)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S109",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "상태: 진행 중(하고 있는)",
+   "주제어: ‘기능 검증’ 관련(이 말을 그대로 씀)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "기능 검증",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S110",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(범위 말 없이 그냥 물어도 됨)",
+   "상태 말은 하지 않음",
+   "기간: 이번 달",
+   "기간은 그 기간에 걸친 일정(‘~에 있는/잡힌 업무’)",
+   "업체: 포스코DX, 기아 건만",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "this_month",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "포스코DX",
+     "기아"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "포스코DX",
+   "기아"
+  ],
+  "people": []
+ },
+ {
+  "id": "S111",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태 말은 하지 않음",
+   "기간: 지난달",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "업체: 삼성전자, 동해물산는 빼고(말고·제외)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "last_month",
+    "days": 0,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [
+     "삼성전자",
+     "동해물산"
+    ],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "삼성전자",
+   "동해물산"
+  ],
+  "people": []
+ },
+ {
+  "id": "S112",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "직원 조은비의 업무(이름은 그대로, 뒤에 씨·님·이가 붙어도 됨)",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "조은비",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": [
+   "조은비"
+  ]
+ },
+ {
+  "id": "S113",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S114",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태: 완료(끝낸·끝난)",
+   "업체: 누리시스템, CJ제일제당는 빼고(말고·제외)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "done",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [
+     "누리시스템",
+     "CJ제일제당"
+    ],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "누리시스템",
+   "CJ제일제당"
+  ],
+  "people": []
+ },
+ {
+  "id": "S115",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태: 대기(착수 전·시작 안 한)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S116",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태 말은 하지 않음",
+   "기간: 앞으로 14일 이내(‘14일 안에’, ‘2주 이내’ 등)",
+   "기간은 그 기간에 걸친 일정(‘~에 있는/잡힌 업무’)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "next_days",
+    "days": 14,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S117",
+  "style": "영업 담당: 업체 이야기를 앞세운 구어체",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "주제어: ‘제안서’ 관련(이 말을 그대로 씀)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "제안서",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S118",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "업체: CJ제일제당 건만",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [
+     "CJ제일제당"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "CJ제일제당"
+  ],
+  "people": []
+ },
+ {
+  "id": "S119",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "업체: 기아는 빼고(말고·제외)",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [
+     "기아"
+    ],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "기아"
+  ],
+  "people": []
+ },
+ {
+  "id": "S120",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "상태 말은 하지 않음",
+   "주제어: ‘대시보드’ 관련(이 말을 그대로 씀)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "대시보드",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S121",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S122",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(범위 말 없이 그냥 물어도 됨)",
+   "상태: 진행 중(하고 있는)",
+   "업체: 누리시스템 건만",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "누리시스템"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "누리시스템"
+  ],
+  "people": []
+ },
+ {
+  "id": "S123",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태 말은 하지 않음",
+   "업체: 네이버 건만",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [
+     "네이버"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "네이버"
+  ],
+  "people": []
+ },
+ {
+  "id": "S124",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(‘우리 팀’이라고 말함)",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S125",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(‘우리 팀’이라고 말함)",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "업체: 동해물산 건만",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "동해물산"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "동해물산"
+  ],
+  "people": []
+ },
+ {
+  "id": "S126",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(‘우리 팀’이라고 말함)",
+   "상태: 완료(끝낸·끝난)",
+   "기간: 지난주",
+   "기간은 완료한 날 기준(~에 끝낸·완료한)",
+   "업체: KT 건만",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "done",
+    "overdue": false,
+    "period_text": "",
+    "period": "last_week",
+    "days": 0,
+    "date_field": "completed",
+    "output": "list",
+    "include_companies": [
+     "KT"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "KT"
+  ],
+  "people": []
+ },
+ {
+  "id": "S127",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "회사 전체(전사) 업무",
+   "상태 말은 하지 않음",
+   "기간: 지난달",
+   "기간은 마감일 기준(~까지 마감·마감인)",
+   "업체: KT 건만",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "company",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "last_month",
+    "days": 0,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [
+     "KT"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "KT"
+  ],
+  "people": []
+ },
+ {
+  "id": "S128",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "직원 권도현의 업무(이름은 그대로, 뒤에 씨·님·이가 붙어도 됨)",
+   "상태: 완료(끝낸·끝난)",
+   "업체: 포스코DX 건만",
+   "건수를 묻기(몇 개·몇 건·얼마나)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "권도현",
+    "status_text": "",
+    "status": "done",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [
+     "포스코DX"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "포스코DX"
+  ],
+  "people": [
+   "권도현"
+  ]
+ },
+ {
+  "id": "S129",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "본인(내/제가/나의) 업무",
+   "상태: 대기(착수 전·시작 안 한)",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "self",
+    "person": "",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S130",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 4,
+  "kind": "work",
+  "describe": [
+   "우리 팀 업무(범위 말 없이 그냥 물어도 됨)",
+   "기한(마감)이 지난 미완료 업무(지난·넘긴·밀린·지연된 등)",
+   "업체: LG화학, 그린에너지솔루션 건만",
+   "목록을 묻기(보여줘·뭐 있어·알려줘·찾아줘)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": true,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "LG화학",
+     "그린에너지솔루션"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "LG화학",
+   "그린에너지솔루션"
+  ],
+  "people": []
+ },
+ {
+  "id": "S131",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 3,
+  "kind": "work+meeting",
+  "describe": [
+   "이번 주 회의록 건수와, 우리 팀 대기(착수 전·시작 안 한) 업무 건수를 한 문장에서 같이 물음"
+  ],
+  "requests": [
+   {
+    "action": "meeting_count",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "this_week",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   },
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S132",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 3,
+  "kind": "work+meeting",
+  "describe": [
+   "이번 달 회의록 건수와, 우리 팀 대기(착수 전·시작 안 한) 업무 건수를 한 문장에서 같이 물음"
+  ],
+  "requests": [
+   {
+    "action": "meeting_count",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "this_month",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   },
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S133",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 3,
+  "kind": "work2",
+  "describe": [
+   "직원 유태양와 최현우의 업무를 각각",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "각각 몇 건인지"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "유태양",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   },
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "최현우",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": [
+   "유태양",
+   "최현우"
+  ]
+ },
+ {
+  "id": "S134",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 3,
+  "kind": "work2",
+  "describe": [
+   "직원 황보석와 조은비의 업무를 각각",
+   "상태: 진행 중(하고 있는)",
+   "각각 몇 건인지"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "황보석",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   },
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "조은비",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": [
+   "황보석",
+   "조은비"
+  ]
+ },
+ {
+  "id": "S135",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 3,
+  "kind": "work2",
+  "describe": [
+   "직원 남궁민와 신예린의 업무를 각각",
+   "상태: 진행 중(하고 있는)",
+   "각각 몇 건인지"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "남궁민",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   },
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "신예린",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": [
+   "남궁민",
+   "신예린"
+  ]
+ },
+ {
+  "id": "S136",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 3,
+  "kind": "work+meeting",
+  "describe": [
+   "지난주 회의록 건수와, 우리 팀 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기) 업무 건수를 한 문장에서 같이 물음"
+  ],
+  "requests": [
+   {
+    "action": "meeting_count",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "last_week",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   },
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S137",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 3,
+  "kind": "work2",
+  "describe": [
+   "직원 유태양와 윤서진의 업무를 각각",
+   "상태: 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)",
+   "각각 몇 건인지"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "유태양",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   },
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "윤서진",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": [
+   "유태양",
+   "윤서진"
+  ]
+ },
+ {
+  "id": "S138",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 3,
+  "kind": "work+meeting",
+  "describe": [
+   "지난주 회의록 건수와, 우리 팀 진행 중(하고 있는) 업무 건수를 한 문장에서 같이 물음"
+  ],
+  "requests": [
+   {
+    "action": "meeting_count",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "last_week",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   },
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S139",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 3,
+  "kind": "work+meeting",
+  "describe": [
+   "지난주 회의록 건수와, 우리 팀 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기) 업무 건수를 한 문장에서 같이 물음"
+  ],
+  "requests": [
+   {
+    "action": "meeting_count",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "last_week",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   },
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S140",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 3,
+  "kind": "work2",
+  "describe": [
+   "직원 최현우와 박서연의 업무를 각각",
+   "상태: 진행 중(하고 있는)",
+   "각각 몇 건인지"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "최현우",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   },
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "박서연",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": [
+   "최현우",
+   "박서연"
+  ]
+ },
+ {
+  "id": "S141",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 3,
+  "kind": "work2",
+  "describe": [
+   "직원 정하늘와 임가람의 업무를 각각",
+   "상태: 진행 중(하고 있는)",
+   "각각 몇 건인지"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "정하늘",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   },
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "임가람",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": [
+   "정하늘",
+   "임가람"
+  ]
+ },
+ {
+  "id": "S142",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 3,
+  "kind": "work+meeting",
+  "describe": [
+   "지난주 회의록 건수와, 우리 팀 대기(착수 전·시작 안 한) 업무 건수를 한 문장에서 같이 물음"
+  ],
+  "requests": [
+   {
+    "action": "meeting_count",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "last_week",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   },
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S143",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "",
+   "status_text": "",
+   "status": "all",
+   "overdue": false,
+   "period_text": "",
+   "period": "this_month",
+   "days": 0,
+   "date_field": "due",
+   "output": "list",
+   "include_companies": [],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 우리 팀 · 상태 전체 · 이번 달 마감",
+   "이번 질문: 업체를 네이버(으)로 바꿔서 다시(‘네이버는?’, ‘네이버만’, ‘그중 네이버’ 등, 아주 짧게)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "previous",
+    "days": 0,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [
+     "네이버"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "네이버"
+  ],
+  "people": []
+ },
+ {
+  "id": "S144",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "",
+   "status_text": "",
+   "status": "done",
+   "overdue": false,
+   "period_text": "",
+   "period": "this_week",
+   "days": 0,
+   "date_field": "completed",
+   "output": "list",
+   "include_companies": [
+    "CJ제일제당"
+   ],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 우리 팀 · 완료 · 업체 CJ제일제당 · 이번 주 완료",
+   "이번 질문: 담당자를 최현우(으)로 바꿔서(‘최현우은?’ 등 짧게). 다른 조건은 그대로"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "최현우",
+    "status_text": "",
+    "status": "done",
+    "overdue": false,
+    "period_text": "",
+    "period": "previous",
+    "days": 0,
+    "date_field": "completed",
+    "output": "list",
+    "include_companies": [
+     "CJ제일제당"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "CJ제일제당"
+  ],
+  "people": [
+   "최현우"
+  ]
+ },
+ {
+  "id": "S145",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "",
+   "status_text": "",
+   "status": "waiting",
+   "overdue": false,
+   "period_text": "",
+   "period": "none",
+   "days": 0,
+   "date_field": "overlap",
+   "output": "list",
+   "include_companies": [],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 우리 팀 · 대기",
+   "이번 질문: 기간을 이번 주 마감 기준으로 좁혀서(‘그중 이번 주 거만’ 등)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "this_week",
+    "days": 0,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S146",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "",
+   "status_text": "",
+   "status": "waiting",
+   "overdue": false,
+   "period_text": "",
+   "period": "this_month",
+   "days": 0,
+   "date_field": "due",
+   "output": "list",
+   "include_companies": [],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 우리 팀 · 대기 · 이번 달 마감",
+   "이번 질문: 상태를 완료(끝낸·끝난)(으)로 바꿔서(‘그중 ~만’, ‘~는?’ 등 짧게). 다른 조건은 그대로"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "done",
+    "overdue": false,
+    "period_text": "",
+    "period": "previous",
+    "days": 0,
+    "date_field": "completed",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S147",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "",
+   "status_text": "",
+   "status": "done",
+   "overdue": false,
+   "period_text": "",
+   "period": "none",
+   "days": 0,
+   "date_field": "overlap",
+   "output": "list",
+   "include_companies": [
+    "CJ제일제당"
+   ],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 우리 팀 · 완료 · 업체 CJ제일제당",
+   "이번 질문: 업체를 가온테크(으)로 바꿔서 다시(‘가온테크는?’, ‘가온테크만’, ‘그중 가온테크’ 등, 아주 짧게)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "done",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "가온테크"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "CJ제일제당",
+   "가온테크"
+  ],
+  "people": []
+ },
+ {
+  "id": "S148",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "",
+   "status_text": "",
+   "status": "open",
+   "overdue": false,
+   "period_text": "",
+   "period": "last_week",
+   "days": 0,
+   "date_field": "due",
+   "output": "list",
+   "include_companies": [],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 우리 팀 · 미완료 · 지난주 마감",
+   "이번 질문: 상태를 진행 중(하고 있는)(으)로 바꿔서(‘그중 ~만’, ‘~는?’ 등 짧게). 다른 조건은 그대로"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "previous",
+    "days": 0,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S149",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "황보석",
+   "status_text": "",
+   "status": "done",
+   "overdue": false,
+   "period_text": "",
+   "period": "none",
+   "days": 0,
+   "date_field": "overlap",
+   "output": "list",
+   "include_companies": [
+    "포스코DX"
+   ],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 담당 황보석 · 완료 · 업체 포스코DX",
+   "이번 질문: 업체를 셀트리온(으)로 바꿔서 다시(‘셀트리온는?’, ‘셀트리온만’, ‘그중 셀트리온’ 등, 아주 짧게)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "황보석",
+    "status_text": "",
+    "status": "done",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "셀트리온"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "포스코DX",
+   "셀트리온"
+  ],
+  "people": [
+   "황보석"
+  ]
+ },
+ {
+  "id": "S150",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "권도현",
+   "status_text": "",
+   "status": "progress",
+   "overdue": false,
+   "period_text": "",
+   "period": "none",
+   "days": 0,
+   "date_field": "overlap",
+   "output": "list",
+   "include_companies": [],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 담당 권도현 · 진행 중",
+   "이번 질문: 가온테크는 빼고 다시(‘가온테크 빼줘’, ‘가온테크 말고’ 등 짧게). 다른 조건은 그대로"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "권도현",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [
+     "가온테크"
+    ],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "가온테크"
+  ],
+  "people": [
+   "권도현"
+  ]
+ },
+ {
+  "id": "S151",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "",
+   "status_text": "",
+   "status": "all",
+   "overdue": false,
+   "period_text": "",
+   "period": "none",
+   "days": 0,
+   "date_field": "overlap",
+   "output": "list",
+   "include_companies": [
+    "네이버"
+   ],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 우리 팀 · 상태 전체 · 업체 네이버",
+   "이번 질문: 업체를 카카오(으)로 바꿔서 다시(‘카카오는?’, ‘카카오만’, ‘그중 카카오’ 등, 아주 짧게)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "카카오"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "네이버",
+   "카카오"
+  ],
+  "people": []
+ },
+ {
+  "id": "S152",
+  "style": "영업 담당: 업체 이야기를 앞세운 구어체",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "권도현",
+   "status_text": "",
+   "status": "all",
+   "overdue": false,
+   "period_text": "",
+   "period": "none",
+   "days": 0,
+   "date_field": "overlap",
+   "output": "list",
+   "include_companies": [],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 담당 권도현 · 상태 전체",
+   "이번 질문: 기간을 다음 주 마감 기준으로 좁혀서(‘그중 다음 주 거만’ 등)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "권도현",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "next_week",
+    "days": 0,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": [
+   "권도현"
+  ]
+ },
+ {
+  "id": "S153",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "유태양",
+   "status_text": "",
+   "status": "waiting",
+   "overdue": false,
+   "period_text": "",
+   "period": "this_month",
+   "days": 0,
+   "date_field": "due",
+   "output": "list",
+   "include_companies": [
+    "동해물산"
+   ],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 담당 유태양 · 대기 · 업체 동해물산 · 이번 달 마감",
+   "이번 질문: 담당자를 조은비(으)로 바꿔서(‘조은비은?’ 등 짧게). 다른 조건은 그대로"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "조은비",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "previous",
+    "days": 0,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [
+     "동해물산"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "동해물산"
+  ],
+  "people": [
+   "유태양",
+   "조은비"
+  ]
+ },
+ {
+  "id": "S154",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "",
+   "status_text": "",
+   "status": "open",
+   "overdue": false,
+   "period_text": "",
+   "period": "none",
+   "days": 0,
+   "date_field": "overlap",
+   "output": "list",
+   "include_companies": [
+    "KT"
+   ],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 우리 팀 · 미완료 · 업체 KT",
+   "이번 질문: 기간을 이번 달 마감 기준으로 좁혀서(‘그중 이번 달 거만’ 등)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "this_month",
+    "days": 0,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [
+     "KT"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "KT"
+  ],
+  "people": []
+ },
+ {
+  "id": "S155",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "",
+   "status_text": "",
+   "status": "all",
+   "overdue": false,
+   "period_text": "",
+   "period": "this_week",
+   "days": 0,
+   "date_field": "due",
+   "output": "list",
+   "include_companies": [
+    "SK텔레콤"
+   ],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 우리 팀 · 상태 전체 · 업체 SK텔레콤 · 이번 주 마감",
+   "이번 질문: 상태를 진행 중(하고 있는)(으)로 바꿔서(‘그중 ~만’, ‘~는?’ 등 짧게). 다른 조건은 그대로"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "previous",
+    "days": 0,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [
+     "SK텔레콤"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "SK텔레콤"
+  ],
+  "people": []
+ },
+ {
+  "id": "S156",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "",
+   "status_text": "",
+   "status": "progress",
+   "overdue": false,
+   "period_text": "",
+   "period": "none",
+   "days": 0,
+   "date_field": "overlap",
+   "output": "list",
+   "include_companies": [],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 우리 팀 · 진행 중",
+   "이번 질문: 기간을 이번 주 마감 기준으로 좁혀서(‘그중 이번 주 거만’ 등)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "this_week",
+    "days": 0,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S157",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "장미소",
+   "status_text": "",
+   "status": "done",
+   "overdue": false,
+   "period_text": "",
+   "period": "none",
+   "days": 0,
+   "date_field": "overlap",
+   "output": "list",
+   "include_companies": [],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 담당 장미소 · 완료",
+   "이번 질문: 담당자를 임가람(으)로 바꿔서(‘임가람은?’ 등 짧게). 다른 조건은 그대로"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "임가람",
+    "status_text": "",
+    "status": "done",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": [
+   "장미소",
+   "임가람"
+  ]
+ },
+ {
+  "id": "S158",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "윤서진",
+   "status_text": "",
+   "status": "waiting",
+   "overdue": false,
+   "period_text": "",
+   "period": "none",
+   "days": 0,
+   "date_field": "overlap",
+   "output": "list",
+   "include_companies": [],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 담당 윤서진 · 대기",
+   "이번 질문: 업체를 현대오토에버(으)로 바꿔서 다시(‘현대오토에버는?’, ‘현대오토에버만’, ‘그중 현대오토에버’ 등, 아주 짧게)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "윤서진",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "현대오토에버"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "현대오토에버"
+  ],
+  "people": [
+   "윤서진"
+  ]
+ },
+ {
+  "id": "S159",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "",
+   "status_text": "",
+   "status": "waiting",
+   "overdue": false,
+   "period_text": "",
+   "period": "none",
+   "days": 0,
+   "date_field": "overlap",
+   "output": "list",
+   "include_companies": [],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 우리 팀 · 대기",
+   "이번 질문: 상태를 완료(끝낸·끝난)(으)로 바꿔서(‘그중 ~만’, ‘~는?’ 등 짧게). 다른 조건은 그대로"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "done",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S160",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "",
+   "status_text": "",
+   "status": "done",
+   "overdue": false,
+   "period_text": "",
+   "period": "none",
+   "days": 0,
+   "date_field": "overlap",
+   "output": "list",
+   "include_companies": [
+    "기아"
+   ],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 우리 팀 · 완료 · 업체 기아",
+   "이번 질문: 상태를 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)(으)로 바꿔서(‘그중 ~만’, ‘~는?’ 등 짧게). 다른 조건은 그대로"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "기아"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "기아"
+  ],
+  "people": []
+ },
+ {
+  "id": "S161",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "",
+   "status_text": "",
+   "status": "all",
+   "overdue": false,
+   "period_text": "",
+   "period": "last_week",
+   "days": 0,
+   "date_field": "due",
+   "output": "list",
+   "include_companies": [],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 우리 팀 · 상태 전체 · 지난주 마감",
+   "이번 질문: blue파트너스는 빼고 다시(‘blue파트너스 빼줘’, ‘blue파트너스 말고’ 등 짧게). 다른 조건은 그대로"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "previous",
+    "days": 0,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [
+     "blue파트너스"
+    ],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "blue파트너스"
+  ],
+  "people": []
+ },
+ {
+  "id": "S162",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "",
+   "status_text": "",
+   "status": "progress",
+   "overdue": false,
+   "period_text": "",
+   "period": "none",
+   "days": 0,
+   "date_field": "overlap",
+   "output": "list",
+   "include_companies": [],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 우리 팀 · 진행 중",
+   "이번 질문: 상태를 대기(착수 전·시작 안 한)(으)로 바꿔서(‘그중 ~만’, ‘~는?’ 등 짧게). 다른 조건은 그대로"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S163",
+  "style": "영업 담당: 업체 이야기를 앞세운 구어체",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "",
+   "status_text": "",
+   "status": "done",
+   "overdue": false,
+   "period_text": "",
+   "period": "last_week",
+   "days": 0,
+   "date_field": "completed",
+   "output": "list",
+   "include_companies": [],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 우리 팀 · 완료 · 지난주 완료",
+   "이번 질문: 상태를 대기(착수 전·시작 안 한)(으)로 바꿔서(‘그중 ~만’, ‘~는?’ 등 짧게). 다른 조건은 그대로"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "waiting",
+    "overdue": false,
+    "period_text": "",
+    "period": "previous",
+    "days": 0,
+    "date_field": "completed",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S164",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "",
+   "status_text": "",
+   "status": "progress",
+   "overdue": false,
+   "period_text": "",
+   "period": "none",
+   "days": 0,
+   "date_field": "overlap",
+   "output": "list",
+   "include_companies": [
+    "네이버"
+   ],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 우리 팀 · 진행 중 · 업체 네이버",
+   "이번 질문: 상태를 미완료(안 끝난·남은·아직 안 한 = 진행 중+대기)(으)로 바꿔서(‘그중 ~만’, ‘~는?’ 등 짧게). 다른 조건은 그대로"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "네이버"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "네이버"
+  ],
+  "people": []
+ },
+ {
+  "id": "S165",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "",
+   "status_text": "",
+   "status": "all",
+   "overdue": false,
+   "period_text": "",
+   "period": "none",
+   "days": 0,
+   "date_field": "overlap",
+   "output": "list",
+   "include_companies": [
+    "가온테크"
+   ],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 우리 팀 · 상태 전체 · 업체 가온테크",
+   "이번 질문: 같은 조건으로 몇 건인지만(‘그래서 몇 개야?’, ‘총 몇 건’ 등)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [
+     "가온테크"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "가온테크"
+  ],
+  "people": []
+ },
+ {
+  "id": "S166",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "",
+   "status_text": "",
+   "status": "all",
+   "overdue": false,
+   "period_text": "",
+   "period": "none",
+   "days": 0,
+   "date_field": "overlap",
+   "output": "list",
+   "include_companies": [],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 우리 팀 · 상태 전체",
+   "이번 질문: 기간을 이번 달 마감 기준으로 좁혀서(‘그중 이번 달 거만’ 등)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "this_month",
+    "days": 0,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S167",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "",
+   "status_text": "",
+   "status": "done",
+   "overdue": false,
+   "period_text": "",
+   "period": "none",
+   "days": 0,
+   "date_field": "overlap",
+   "output": "list",
+   "include_companies": [
+    "현대오토에버"
+   ],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 우리 팀 · 완료 · 업체 현대오토에버",
+   "이번 질문: 업체를 SK텔레콤(으)로 바꿔서 다시(‘SK텔레콤는?’, ‘SK텔레콤만’, ‘그중 SK텔레콤’ 등, 아주 짧게)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "done",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "SK텔레콤"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "현대오토에버",
+   "SK텔레콤"
+  ],
+  "people": []
+ },
+ {
+  "id": "S168",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "홍다인",
+   "status_text": "",
+   "status": "all",
+   "overdue": false,
+   "period_text": "",
+   "period": "none",
+   "days": 0,
+   "date_field": "overlap",
+   "output": "list",
+   "include_companies": [],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 담당 홍다인 · 상태 전체",
+   "이번 질문: 상태를 완료(끝낸·끝난)(으)로 바꿔서(‘그중 ~만’, ‘~는?’ 등 짧게). 다른 조건은 그대로"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "홍다인",
+    "status_text": "",
+    "status": "done",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": [
+   "홍다인"
+  ]
+ },
+ {
+  "id": "S169",
+  "style": "영업 담당: 업체 이야기를 앞세운 구어체",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "",
+   "status_text": "",
+   "status": "all",
+   "overdue": false,
+   "period_text": "",
+   "period": "none",
+   "days": 0,
+   "date_field": "overlap",
+   "output": "list",
+   "include_companies": [],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 우리 팀 · 상태 전체",
+   "이번 질문: 업체를 SK텔레콤(으)로 바꿔서 다시(‘SK텔레콤는?’, ‘SK텔레콤만’, ‘그중 SK텔레콤’ 등, 아주 짧게)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "SK텔레콤"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "SK텔레콤"
+  ],
+  "people": []
+ },
+ {
+  "id": "S170",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "홍다인",
+   "status_text": "",
+   "status": "progress",
+   "overdue": false,
+   "period_text": "",
+   "period": "none",
+   "days": 0,
+   "date_field": "overlap",
+   "output": "list",
+   "include_companies": [],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 담당 홍다인 · 진행 중",
+   "이번 질문: 업체를 청솔바이오(으)로 바꿔서 다시(‘청솔바이오는?’, ‘청솔바이오만’, ‘그중 청솔바이오’ 등, 아주 짧게)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "홍다인",
+    "status_text": "",
+    "status": "progress",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [
+     "청솔바이오"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "청솔바이오"
+  ],
+  "people": [
+   "홍다인"
+  ]
+ },
+ {
+  "id": "S171",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "",
+   "status_text": "",
+   "status": "open",
+   "overdue": false,
+   "period_text": "",
+   "period": "none",
+   "days": 0,
+   "date_field": "overlap",
+   "output": "list",
+   "include_companies": [],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 우리 팀 · 미완료",
+   "이번 질문: 기간을 다음 주 마감 기준으로 좁혀서(‘그중 다음 주 거만’ 등)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "next_week",
+    "days": 0,
+    "date_field": "due",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S172",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 3,
+  "kind": "followup",
+  "context": {
+   "action": "work",
+   "scope": "my_team",
+   "person": "",
+   "status_text": "",
+   "status": "open",
+   "overdue": false,
+   "period_text": "",
+   "period": "none",
+   "days": 0,
+   "date_field": "overlap",
+   "output": "list",
+   "include_companies": [
+    "CJ제일제당"
+   ],
+   "exclude_companies": [],
+   "keyword": "",
+   "approval": "any",
+   "clarify": ""
+  },
+  "describe": [
+   "직전 조회 조건: 우리 팀 · 미완료 · 업체 CJ제일제당",
+   "이번 질문: 같은 조건으로 몇 건인지만(‘그래서 몇 개야?’, ‘총 몇 건’ 등)"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "include_companies": [
+     "CJ제일제당"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [
+   "CJ제일제당"
+  ],
+  "people": []
+ },
+ {
+  "id": "S173",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 3,
+  "kind": "ask",
+  "describe": [
+   "무엇을 원하는지 정할 수 없는 질문(이전 대화 없이 ‘그거’, ‘아까 거’, ‘저번 거 다시’, ‘정리 좀’ 같은 말만)"
+  ],
+  "requests": [
+   {
+    "action": "ask",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": "어떤 업무를 볼까요? 조건을 조금 더 말씀해 주세요."
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S174",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 3,
+  "kind": "ask",
+  "describe": [
+   "무엇을 원하는지 정할 수 없는 질문(이전 대화 없이 ‘그거’, ‘아까 거’, ‘저번 거 다시’, ‘정리 좀’ 같은 말만)"
+  ],
+  "requests": [
+   {
+    "action": "ask",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": "어떤 업무를 볼까요? 조건을 조금 더 말씀해 주세요."
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S175",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 3,
+  "kind": "ask",
+  "describe": [
+   "무엇을 원하는지 정할 수 없는 질문(이전 대화 없이 ‘그거’, ‘아까 거’, ‘저번 거 다시’, ‘정리 좀’ 같은 말만)"
+  ],
+  "requests": [
+   {
+    "action": "ask",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": "어떤 업무를 볼까요? 조건을 조금 더 말씀해 주세요."
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S176",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 3,
+  "kind": "unsupported",
+  "describe": [
+   "특정 직원·팀을 평가하거나 순위를 매기는 질문(누가 일을 못하는지, 누가 제일 열심히 하는지)"
+  ],
+  "requests": [
+   {
+    "action": "unsupported",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": "개인이나 팀을 평가하는 질문에는 답할 수 없습니다."
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S177",
+  "style": "영업 담당: 업체 이야기를 앞세운 구어체",
+  "n": 3,
+  "kind": "unsupported",
+  "describe": [
+   "특정 직원·팀을 평가하거나 순위를 매기는 질문(누가 일을 못하는지, 누가 제일 열심히 하는지)"
+  ],
+  "requests": [
+   {
+    "action": "unsupported",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": "개인이나 팀을 평가하는 질문에는 답할 수 없습니다."
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S178",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 3,
+  "kind": "unsupported",
+  "describe": [
+   "특정 직원·팀을 평가하거나 순위를 매기는 질문(누가 일을 못하는지, 누가 제일 열심히 하는지)"
+  ],
+  "requests": [
+   {
+    "action": "unsupported",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": "개인이나 팀을 평가하는 질문에는 답할 수 없습니다."
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S179",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 3,
+  "kind": "unsupported",
+  "describe": [
+   "앞으로의 일을 예측·전망하는 질문(언제쯤 끝날 것 같은지, 늦어질 가능성)"
+  ],
+  "requests": [
+   {
+    "action": "unsupported",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": "예측이나 전망은 답할 수 없습니다."
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S180",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 3,
+  "kind": "unsupported",
+  "describe": [
+   "앞으로의 일을 예측·전망하는 질문(언제쯤 끝날 것 같은지, 늦어질 가능성)"
+  ],
+  "requests": [
+   {
+    "action": "unsupported",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": "예측이나 전망은 답할 수 없습니다."
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S181",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 3,
+  "kind": "unsupported",
+  "describe": [
+   "앞으로의 일을 예측·전망하는 질문(언제쯤 끝날 것 같은지, 늦어질 가능성)"
+  ],
+  "requests": [
+   {
+    "action": "unsupported",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": "예측이나 전망은 답할 수 없습니다."
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S182",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 3,
+  "kind": "unsupported",
+  "describe": [
+   "회의 내용·업무 내용을 요약하거나 보고서를 대신 써 달라는 요청"
+  ],
+  "requests": [
+   {
+    "action": "unsupported",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": "요약이나 문서 작성은 지원하지 않습니다."
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S183",
+  "style": "영업 담당: 업체 이야기를 앞세운 구어체",
+  "n": 3,
+  "kind": "unsupported",
+  "describe": [
+   "회의 내용·업무 내용을 요약하거나 보고서를 대신 써 달라는 요청"
+  ],
+  "requests": [
+   {
+    "action": "unsupported",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": "요약이나 문서 작성은 지원하지 않습니다."
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S184",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 3,
+  "kind": "unsupported",
+  "describe": [
+   "회의 내용·업무 내용을 요약하거나 보고서를 대신 써 달라는 요청"
+  ],
+  "requests": [
+   {
+    "action": "unsupported",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": "요약이나 문서 작성은 지원하지 않습니다."
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S185",
+  "style": "영업 담당: 업체 이야기를 앞세운 구어체",
+  "n": 3,
+  "kind": "unsupported",
+  "describe": [
+   "업무를 등록·수정·삭제·완료 처리해 달라는 요청(업무 하나 추가해줘, 상태 바꿔줘)"
+  ],
+  "requests": [
+   {
+    "action": "unsupported",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": "업무 등록·수정·삭제는 할 수 없고 조회만 할 수 있습니다."
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S186",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 3,
+  "kind": "unsupported",
+  "describe": [
+   "업무를 등록·수정·삭제·완료 처리해 달라는 요청(업무 하나 추가해줘, 상태 바꿔줘)"
+  ],
+  "requests": [
+   {
+    "action": "unsupported",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": "업무 등록·수정·삭제는 할 수 없고 조회만 할 수 있습니다."
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S187",
+  "style": "영업 담당: 업체 이야기를 앞세운 구어체",
+  "n": 3,
+  "kind": "unsupported",
+  "describe": [
+   "업무를 등록·수정·삭제·완료 처리해 달라는 요청(업무 하나 추가해줘, 상태 바꿔줘)"
+  ],
+  "requests": [
+   {
+    "action": "unsupported",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": "업무 등록·수정·삭제는 할 수 없고 조회만 할 수 있습니다."
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S188",
+  "style": "영업 담당: 업체 이야기를 앞세운 구어체",
+  "n": 3,
+  "kind": "unsupported",
+  "describe": [
+   "업무와 상관없는 잡담·일반 질문(날씨, 점심 메뉴, 주식, 뉴스)"
+  ],
+  "requests": [
+   {
+    "action": "unsupported",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": "업무·회의 기록 조회만 도와드릴 수 있습니다."
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S189",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 3,
+  "kind": "unsupported",
+  "describe": [
+   "업무와 상관없는 잡담·일반 질문(날씨, 점심 메뉴, 주식, 뉴스)"
+  ],
+  "requests": [
+   {
+    "action": "unsupported",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": "업무·회의 기록 조회만 도와드릴 수 있습니다."
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S190",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 3,
+  "kind": "unsupported",
+  "describe": [
+   "업무와 상관없는 잡담·일반 질문(날씨, 점심 메뉴, 주식, 뉴스)"
+  ],
+  "requests": [
+   {
+    "action": "unsupported",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": "업무·회의 기록 조회만 도와드릴 수 있습니다."
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S191",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 3,
+  "kind": "other",
+  "describe": [
+   "팀원 명단·인원·조직(우리 팀에 누가 있는지, 부서가 몇 명인지)"
+  ],
+  "requests": [
+   {
+    "action": "other",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S192",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 3,
+  "kind": "other",
+  "describe": [
+   "팀원 명단·인원·조직(우리 팀에 누가 있는지, 부서가 몇 명인지)"
+  ],
+  "requests": [
+   {
+    "action": "other",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S193",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 3,
+  "kind": "other",
+  "describe": [
+   "팀원 명단·인원·조직(우리 팀에 누가 있는지, 부서가 몇 명인지)"
+  ],
+  "requests": [
+   {
+    "action": "other",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S194",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 3,
+  "kind": "other",
+  "describe": [
+   "주간 업무보고를 보여 달라거나 제출 여부를 묻는 질문"
+  ],
+  "requests": [
+   {
+    "action": "other",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S195",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 3,
+  "kind": "other",
+  "describe": [
+   "주간 업무보고를 보여 달라거나 제출 여부를 묻는 질문"
+  ],
+  "requests": [
+   {
+    "action": "other",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S196",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 3,
+  "kind": "other",
+  "describe": [
+   "주간 업무보고를 보여 달라거나 제출 여부를 묻는 질문"
+  ],
+  "requests": [
+   {
+    "action": "other",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S197",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 3,
+  "kind": "other",
+  "describe": [
+   "회의록 목록·내용을 보여 달라는 질문(어떤 회의가 있었는지, 특정 날짜 회의록 보여줘)"
+  ],
+  "requests": [
+   {
+    "action": "other",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S198",
+  "style": "팀장: 지시형(~보여줘, ~정리해, ~확인해봐)",
+  "n": 3,
+  "kind": "other",
+  "describe": [
+   "회의록 목록·내용을 보여 달라는 질문(어떤 회의가 있었는지, 특정 날짜 회의록 보여줘)"
+  ],
+  "requests": [
+   {
+    "action": "other",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S199",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 3,
+  "kind": "other",
+  "describe": [
+   "회의록 목록·내용을 보여 달라는 질문(어떤 회의가 있었는지, 특정 날짜 회의록 보여줘)"
+  ],
+  "requests": [
+   {
+    "action": "other",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S200",
+  "style": "보통 직원: 평범한 구어체 질문",
+  "n": 3,
+  "kind": "other",
+  "describe": [
+   "결재 문서·결재 대기 목록을 묻는 질문"
+  ],
+  "requests": [
+   {
+    "action": "other",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S201",
+  "style": "메신저 말투: 아주 짧은 반말, 물음표 없이 끝나기도 함",
+  "n": 3,
+  "kind": "other",
+  "describe": [
+   "결재 문서·결재 대기 목록을 묻는 질문"
+  ],
+  "requests": [
+   {
+    "action": "other",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S202",
+  "style": "영업 담당: 업체 이야기를 앞세운 구어체",
+  "n": 3,
+  "kind": "other",
+  "describe": [
+   "결재 문서·결재 대기 목록을 묻는 질문"
+  ],
+  "requests": [
+   {
+    "action": "other",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S203",
+  "style": "신입 사원: 공손한 존댓말, 조금 길고 돌려 말함",
+  "n": 3,
+  "kind": "other",
+  "describe": [
+   "업체별·담당자별·팀별로 나눈 집계를 묻는 질문(업체별로 몇 건씩)"
+  ],
+  "requests": [
+   {
+    "action": "other",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S204",
+  "style": "바쁜 실무자: 반말, 짧게, 줄임말·띄어쓰기 생략·가끔 오타(예: 머있어, 잇나, 몇개임)",
+  "n": 3,
+  "kind": "other",
+  "describe": [
+   "업체별·담당자별·팀별로 나눈 집계를 묻는 질문(업체별로 몇 건씩)"
+  ],
+  "requests": [
+   {
+    "action": "other",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ },
+ {
+  "id": "S205",
+  "style": "영업 담당: 업체 이야기를 앞세운 구어체",
+  "n": 3,
+  "kind": "other",
+  "describe": [
+   "업체별·담당자별·팀별로 나눈 집계를 묻는 질문(업체별로 몇 건씩)"
+  ],
+  "requests": [
+   {
+    "action": "other",
+    "scope": "my_team",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "approval": "any",
+    "clarify": ""
+   }
+  ],
+  "companies": [],
+  "people": []
+ }
+]

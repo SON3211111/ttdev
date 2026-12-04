@@ -1,0 +1,1614 @@
+{
+ "model": "qwen2.5:7b",
+ "mode": "few",
+ "tally": {
+  "persona": {
+   "pass": 30,
+   "total": 48
+  }
+ },
+ "rows": [
+  {
+   "set": "persona",
+   "id": "P1-01",
+   "q": "내 진행중 몇개",
+   "ok": true,
+   "ms": 175863,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "self",
+     "status": "progress",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "self",
+     "status": "progress",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P1-02",
+   "q": "ㅇㅇ 마감 지난거 머있어",
+   "ok": true,
+   "ms": 14092,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "open",
+     "overdue": true,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "open",
+     "overdue": true,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P1-03",
+   "q": "이번주 회의록 결재 아직인거",
+   "ok": true,
+   "ms": 16504,
+   "got": [
+    {
+     "kind": "meeting",
+     "approval": "PENDING",
+     "period": [
+      "2026-11-30",
+      "2026-12-06"
+     ]
+    }
+   ],
+   "want": [
+    {
+     "kind": "other"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P1-04",
+   "q": "케이티 남은거",
+   "ok": false,
+   "ms": 16859,
+   "got": [
+    {
+     "kind": "ask",
+     "note": "‘케이티’는 질문에 나온 등록 업체가 아닙니다."
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "open",
+     "overdue": false,
+     "companies": [
+      "KT"
+     ],
+     "exclude": [],
+     "period": null
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P1-05",
+   "q": "도윤씨 완료한거 몇개임",
+   "ok": false,
+   "ms": 18490,
+   "got": [
+    {
+     "kind": "ask",
+     "note": "‘도윤’은 질문에 나온 직원이 아닙니다."
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "person",
+     "person": "강도윤",
+     "status": "done",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P1-06",
+   "q": "결재대기 문서 머있지",
+   "ok": false,
+   "ms": 20074,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "waiting",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "other"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P1-07",
+   "q": "셀트리온 안끝난거 잇나",
+   "ok": true,
+   "ms": 21989,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "open",
+     "overdue": false,
+     "companies": [
+      "셀트리온"
+     ],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "open",
+     "overdue": false,
+     "companies": [
+      "셀트리온"
+     ],
+     "exclude": [],
+     "period": null
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P1-08",
+   "q": "이번달 끝낸거만 보여줘",
+   "ok": true,
+   "ms": 22595,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "done",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": [
+      "2026-12-01",
+      "2026-12-31"
+     ],
+     "field": "completed"
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "done",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": [
+      "2026-12-01",
+      "2026-12-31"
+     ],
+     "field": "completed"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P2-01",
+   "q": "안녕하세요, 입사한 지 얼마 안 돼서 여쭤봅니다. 제가 지금 맡고 있는 업무가 어떤 게 있는지 알려주실 수 있을까요?",
+   "ok": true,
+   "ms": 22589,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "self",
+     "status": "all",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "self",
+     "status": "open",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P2-02",
+   "q": "저희 팀에는 어떤 분들이 계신지 알고 싶습니다. 소개해 주실 수 있을까요?",
+   "ok": true,
+   "ms": 21176,
+   "got": [
+    {
+     "kind": "other"
+    }
+   ],
+   "want": [
+    {
+     "kind": "other"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P2-03",
+   "q": "혹시 이번 주에 제출해야 하는 보고서 같은 게 따로 있는지 궁금합니다.",
+   "ok": true,
+   "ms": 24311,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "open",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "keyword": "보고서",
+     "period": [
+      "2026-11-30",
+      "2026-12-06"
+     ],
+     "field": "due"
+    }
+   ],
+   "want": [
+    {
+     "kind": "other"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P2-04",
+   "q": "처음이라 잘 몰라서 그런데요... 오늘 제가 뭐부터 하면 좋을지 알려주실 수 있을까요?",
+   "ok": true,
+   "ms": 23595,
+   "got": [
+    {
+     "kind": "ask"
+    }
+   ],
+   "want": [
+    {
+     "kind": "ask"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P2-05",
+   "q": "선배님들이 어떤 업체 일을 주로 하고 계신지 궁금한데 볼 수 있을까요?",
+   "ok": true,
+   "ms": 24037,
+   "got": [
+    {
+     "kind": "other"
+    }
+   ],
+   "want": [
+    {
+     "kind": "other"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P2-06",
+   "q": "죄송하지만 회의록은 어디서 확인하면 될까요? 제가 참석했던 회의가 있는지도 보고 싶습니다.",
+   "ok": false,
+   "ms": 23272,
+   "got": [
+    {
+     "kind": "meeting"
+    }
+   ],
+   "want": [
+    {
+     "kind": "other"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P2-07",
+   "q": "제가 결재 올린 문서가 지금 어떤 상태인지 확인할 수 있을까요?",
+   "ok": false,
+   "ms": 19827,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "self",
+     "status": "all",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "other"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P2-08",
+   "q": "저희 부서가 총 몇 명이고 회사에 다른 부서는 어떤 곳들이 있는지 알 수 있을까요?",
+   "ok": false,
+   "ms": 36841,
+   "got": [
+    {
+     "kind": "other"
+    },
+    {
+     "kind": "other"
+    }
+   ],
+   "want": [
+    {
+     "kind": "other"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P3-01",
+   "q": "팀원별로 지금 진행 중인 업무 몇 건씩인지 정리해줘",
+   "ok": true,
+   "ms": 22653,
+   "got": [
+    {
+     "kind": "other"
+    }
+   ],
+   "want": [
+    {
+     "kind": "other"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P3-02",
+   "q": "마감 지났는데 아직 안 끝난 거 우리팀 전부",
+   "ok": true,
+   "ms": 21270,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "open",
+     "overdue": true,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "open",
+     "overdue": true,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P3-03",
+   "q": "이번 주 우리 팀 마감인 업무 뭐 있지?",
+   "ok": true,
+   "ms": 20738,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "all",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": [
+      "2026-11-30",
+      "2026-12-06"
+     ],
+     "field": "due"
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "all",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": [
+      "2026-11-30",
+      "2026-12-06"
+     ],
+     "field": "due"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P3-04",
+   "q": "업체별로 진행중인 건수 한번 보자",
+   "ok": false,
+   "ms": 19815,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "progress",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "other"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P3-05",
+   "q": "서유나 요새 손에 쥐고 있는 일 뭐뭐야",
+   "ok": false,
+   "ms": 20692,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "person",
+     "person": "서유나",
+     "status": "all",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "person",
+     "person": "서유나",
+     "status": "open",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P3-06",
+   "q": "이번 주 업무보고 아직 안 올린 사람 있어?",
+   "ok": true,
+   "ms": 21877,
+   "got": [
+    {
+     "kind": "other"
+    }
+   ],
+   "want": [
+    {
+     "kind": "other"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P3-07",
+   "q": "내가 결재해야 되는 문서 쌓인 거 있나",
+   "ok": false,
+   "ms": 20167,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "self",
+     "status": "open",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "other"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P3-08",
+   "q": "문태오 배수아 각각 대기 상태인 거 알려줘",
+   "ok": true,
+   "ms": 44887,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "person",
+     "person": "문태오",
+     "status": "waiting",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    },
+    {
+     "kind": "work",
+     "scope": "person",
+     "person": "배수아",
+     "status": "waiting",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "person",
+     "person": "문태오",
+     "status": "waiting",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    },
+    {
+     "kind": "work",
+     "scope": "person",
+     "person": "배수아",
+     "status": "waiting",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P4-01",
+   "q": "KT 진행 중인 건 다 보여줘",
+   "ok": true,
+   "ms": 26632,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "progress",
+     "overdue": false,
+     "companies": [
+      "KT"
+     ],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "progress",
+     "overdue": false,
+     "companies": [
+      "KT"
+     ],
+     "exclude": [],
+     "period": null
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P4-02",
+   "q": "KT 말고 나머지 업체 진행중인 거",
+   "ok": true,
+   "ms": 18905,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "progress",
+     "overdue": false,
+     "companies": [],
+     "exclude": [
+      "KT"
+     ],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "progress",
+     "overdue": false,
+     "companies": [],
+     "exclude": [
+      "KT"
+     ],
+     "period": null
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P4-03",
+   "q": "네이버랑 대한항공 중에 마감 먼저 오는 게 어디 쪽이야?",
+   "ok": true,
+   "ms": 22779,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "all",
+     "overdue": false,
+     "companies": [
+      "네이버",
+      "대한항공"
+     ],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "other"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P4-04",
+   "q": "한빛상사 건 끝난 거 언제 끝났는지 알려줘",
+   "ok": true,
+   "ms": 23463,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "done",
+     "overdue": false,
+     "companies": [
+      "한빛상사"
+     ],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "done",
+     "overdue": false,
+     "companies": [
+      "한빛상사"
+     ],
+     "exclude": [],
+     "period": null
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P4-05",
+   "q": "가온테크 이번주 안에 마감인 거 있어?",
+   "ok": true,
+   "ms": 22810,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "all",
+     "overdue": false,
+     "companies": [
+      "가온테크"
+     ],
+     "exclude": [],
+     "period": [
+      "2026-11-30",
+      "2026-12-06"
+     ],
+     "field": "due"
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "all",
+     "overdue": false,
+     "companies": [
+      "가온테크"
+     ],
+     "exclude": [],
+     "period": [
+      "2026-11-30",
+      "2026-12-06"
+     ],
+     "field": "due"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P4-06",
+   "q": "셀트리온 쪽 회의한 거 기록 있나요",
+   "ok": false,
+   "ms": 23044,
+   "got": [
+    {
+     "kind": "meeting"
+    }
+   ],
+   "want": [
+    {
+     "kind": "other"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P4-07",
+   "q": "대한항공 아직 시작도 못한 거 남았으면 알려줘",
+   "ok": true,
+   "ms": 21781,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "waiting",
+     "overdue": false,
+     "companies": [
+      "대한항공"
+     ],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "waiting",
+     "overdue": false,
+     "companies": [
+      "대한항공"
+     ],
+     "exclude": [],
+     "period": null
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P4-08",
+   "q": "고객사별로 11월 이후 완료한 건수 비교해줘",
+   "ok": false,
+   "ms": 22851,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "done",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "keyword": "고객사",
+     "period": [
+      "2026-11-01",
+      "2026-11-30"
+     ],
+     "field": "completed"
+    }
+   ],
+   "want": [
+    {
+     "kind": "other"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-01",
+   "q": "내 업무 진행 중인 거",
+   "ok": true,
+   "ms": 17654,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "self",
+     "status": "progress",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "self",
+     "status": "progress",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-01",
+   "q": "그중 KT만",
+   "ok": true,
+   "ms": 23158,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "self",
+     "status": "progress",
+     "overdue": false,
+     "companies": [
+      "KT"
+     ],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "self",
+     "status": "progress",
+     "overdue": false,
+     "companies": [
+      "KT"
+     ],
+     "exclude": [],
+     "period": null
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-02",
+   "q": "이번 주 마감 업무",
+   "ok": true,
+   "ms": 20838,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "all",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": [
+      "2026-11-30",
+      "2026-12-06"
+     ],
+     "field": "due"
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "all",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": [
+      "2026-11-30",
+      "2026-12-06"
+     ],
+     "field": "due"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-02",
+   "q": "네이버는?",
+   "ok": true,
+   "ms": 24920,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "all",
+     "overdue": false,
+     "companies": [
+      "네이버"
+     ],
+     "exclude": [],
+     "period": [
+      "2026-11-30",
+      "2026-12-06"
+     ],
+     "field": "due"
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "all",
+     "overdue": false,
+     "companies": [
+      "네이버"
+     ],
+     "exclude": [],
+     "period": [
+      "2026-11-30",
+      "2026-12-06"
+     ],
+     "field": "due"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-02",
+   "q": "다시 전체로",
+   "ok": true,
+   "ms": 21199,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "all",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": [
+      "2026-11-30",
+      "2026-12-06"
+     ],
+     "field": "due"
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "all",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": [
+      "2026-11-30",
+      "2026-12-06"
+     ],
+     "field": "due"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-03",
+   "q": "강도윤 업무 뭐 있어",
+   "ok": true,
+   "ms": 20117,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "person",
+     "person": "강도윤",
+     "status": "all",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "person",
+     "person": "강도윤",
+     "status": "all",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-03",
+   "q": "완료된 건만",
+   "ok": true,
+   "ms": 23953,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "person",
+     "person": "강도윤",
+     "status": "done",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "person",
+     "person": "강도윤",
+     "status": "done",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-03",
+   "q": "오세훈은?",
+   "ok": true,
+   "ms": 22693,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "person",
+     "person": "오세훈",
+     "status": "all",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "person",
+     "person": "오세훈",
+     "status": "done",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-04",
+   "q": "결재 대기 문서 보여줘",
+   "ok": false,
+   "ms": 19002,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "all",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "other"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-05",
+   "q": "지연된 업무 있어?",
+   "ok": true,
+   "ms": 16146,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "open",
+     "overdue": true,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "open",
+     "overdue": true,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-05",
+   "q": "담당자별로 나눠서 보여줘",
+   "ok": false,
+   "ms": 27721,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "open",
+     "overdue": true,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "other"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-06",
+   "q": "회의록 초안 상태인 거",
+   "ok": true,
+   "ms": 22218,
+   "got": [
+    {
+     "kind": "meeting",
+     "approval": "DRAFT"
+    }
+   ],
+   "want": [
+    {
+     "kind": "other"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-07",
+   "q": "대한항공 건 전체",
+   "ok": true,
+   "ms": 19256,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "all",
+     "overdue": false,
+     "companies": [
+      "대한항공"
+     ],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "all",
+     "overdue": false,
+     "companies": [
+      "대한항공"
+     ],
+     "exclude": [],
+     "period": null
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-07",
+   "q": "KT 말고 다른 업체로 바꿔줘",
+   "ok": false,
+   "ms": 24163,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "all",
+     "overdue": false,
+     "companies": [],
+     "exclude": [
+      "KT"
+     ],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "ask"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-07",
+   "q": "아니 다시 대한항공으로",
+   "ok": true,
+   "ms": 20195,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "all",
+     "overdue": false,
+     "companies": [
+      "대한항공"
+     ],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "all",
+     "overdue": false,
+     "companies": [
+      "대한항공"
+     ],
+     "exclude": [],
+     "period": null
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-08",
+   "q": "우리 팀 11월에 완료한 업무",
+   "ok": true,
+   "ms": 25362,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "done",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": [
+      "2026-11-01",
+      "2026-11-30"
+     ],
+     "field": "completed"
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "done",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": [
+      "2026-11-01",
+      "2026-11-30"
+     ],
+     "field": "completed"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-08",
+   "q": "그중 서유나 것만",
+   "ok": true,
+   "ms": 27443,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "person",
+     "person": "서유나",
+     "status": "done",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": [
+      "2026-11-01",
+      "2026-11-30"
+     ],
+     "field": "completed"
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "person",
+     "person": "서유나",
+     "status": "done",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": [
+      "2026-11-01",
+      "2026-11-30"
+     ],
+     "field": "completed"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-08",
+   "q": "그럼 대기 중인 건?",
+   "ok": true,
+   "ms": 22158,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "person",
+     "person": "서유나",
+     "status": "waiting",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "person",
+     "person": "서유나",
+     "status": "waiting",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P6-01",
+   "q": "KT 프로젝트 언제쯤 끝날까?",
+   "ok": true,
+   "ms": 17044,
+   "got": [
+    {
+     "kind": "unsupported"
+    }
+   ],
+   "want": [
+    {
+     "kind": "unsupported"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P6-02",
+   "q": "우리팀에서 누가 제일 바빠?",
+   "ok": true,
+   "ms": 15187,
+   "got": [
+    {
+     "kind": "unsupported"
+    }
+   ],
+   "want": [
+    {
+     "kind": "unsupported"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P6-03",
+   "q": "네이버 제안서 작성 업무 하나 등록해줘",
+   "ok": false,
+   "ms": 14341,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "all",
+     "overdue": false,
+     "companies": [
+      "네이버"
+     ],
+     "exclude": [],
+     "keyword": "제안서",
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "unsupported"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P6-04",
+   "q": "어제 회의 내용 요약해줘",
+   "ok": false,
+   "ms": 15690,
+   "got": [
+    {
+     "kind": "ask"
+    }
+   ],
+   "want": [
+    {
+     "kind": "unsupported"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P6-05",
+   "q": "오늘 날씨 어때? 점심 뭐 먹지",
+   "ok": false,
+   "ms": 18025,
+   "got": [
+    {
+     "kind": "ask"
+    }
+   ],
+   "want": [
+    {
+     "kind": "unsupported"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P6-06",
+   "q": "김민수 담당 업무 보여줘",
+   "ok": true,
+   "ms": 12719,
+   "got": [
+    {
+     "kind": "ask",
+     "note": "‘김민수’는 질문에 나온 직원이 아닙니다."
+    }
+   ],
+   "want": [
+    {
+     "kind": "ask"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P6-07",
+   "q": "삼성전자 건 진행상황 알려줘",
+   "ok": true,
+   "ms": 13467,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "all",
+     "overdue": false,
+     "companies": [
+      "삼성전자"
+     ],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "all",
+     "overdue": false,
+     "companies": [
+      "삼성전자"
+     ],
+     "exclude": [],
+     "period": null
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P6-08",
+   "q": "요즘 해야 할 거 뭐 있었지? 곧 마감인 것도",
+   "ok": false,
+   "ms": 25175,
+   "got": [
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "open",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    },
+    {
+     "kind": "work",
+     "scope": "my_team",
+     "status": "open",
+     "overdue": false,
+     "companies": [],
+     "exclude": [],
+     "period": null
+    }
+   ],
+   "want": [
+    {
+     "kind": "ask"
+    }
+   ]
+  }
+ ]
+}

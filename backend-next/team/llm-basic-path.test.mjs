@@ -1,7 +1,7 @@
 // LLM 전용 기본 조회(v2) 서버 쪽 결정적 처리: 업체 찾기, 기간 토큰 → 날짜, 요청 → Query Plan, 직전 조건 변환. LLM 호출 없음.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { EXAMPLES, LlmRequestError, PERIODS, parsePeriodText, planSchemaFor, companiesInQuestion, conditionsFromContext, meetingPlanFromRequest, periodOf, planMessages, workPlanFromRequest } from './assistant-llm-path.mjs'
+import { EXAMPLES, actionRequest, LlmRequestError, PERIODS, parsePeriodText, planSchemaFor, companiesInQuestion, conditionsFromContext, meetingPlanFromRequest, periodOf, planDoubts, planMessages, workPlanFromRequest } from './assistant-llm-path.mjs'
 import { validateQueryPlan } from './assistant-query-plan.mjs'
 
 const today = '2026-12-03' // 목요일
@@ -26,6 +26,49 @@ test('기간 토큰은 서버가 날짜로 바꾼다', () => {
   assert.throws(() => periodOf({ period: 'previous' }, { today, context: null }), LlmRequestError)
   assert.deepEqual(periodOf({ period: 'previous' }, { today, context: { period: '2026-12-03~2026-12-17' } }), { start: '2026-12-03', end: '2026-12-17' })
   assert.deepEqual(periodOf({ period: 'previous' }, { today, context: { period: 'nextWeek' } }), { start: '2026-12-07', end: '2026-12-13', key: 'nextWeek' })
+})
+
+test('짧게 옮겨 적은 날짜는 질문에 있는 요일, 시제와 범위 표지로 해석한다', () => {
+  const friday = '2026-12-04'
+  for (const [question, period_text, period, expected] of [
+    ['수요일에 마감이었던 일', '수요일', 'tomorrow', { start: '2026-12-02', end: '2026-12-02' }],
+    ['토요일에 마감이었던 일', '토요일', 'this_week', { start: '2026-11-28', end: '2026-11-28' }],
+    ['금요일에 끝낸 일', '금요일', 'this_week', { start: '2026-11-27', end: '2026-11-27' }],
+    ['토요일에 마감인 일', '토요일', 'this_week', { start: '2026-12-05', end: '2026-12-05' }],
+    ['월요일에 마감인 일', '월요일', 'this_week', { start: '2026-12-07', end: '2026-12-07' }],
+    ['월요일 업무', '월요일', 'none', { start: '2026-11-30', end: '2026-11-30' }],
+    ['11월 20일 이후 마감인 일', '11월 20일', 'none', { start: '2026-11-20' }],
+    ['13일 이전 마감인 일', '13일', 'none', { end: '2026-12-13' }],
+    ['13일까지', '13일까지', 'none', { end: '2026-12-13' }],
+    ['13일부터', '13일부터', 'none', { start: '2026-12-13' }],
+    ['어제까지 마감인 일', '어제', 'none', { end: '2026-12-03' }],
+    ['오늘 일일회의하고 어제 일일회의', '어제', 'none', { start: '2026-12-03', end: '2026-12-03' }],
+    ['다음 주부터 마감하는 일', '다음 주', 'none', { start: '2026-12-07' }],
+    ['13일부터 15일까지 마감인 일', '13일부터', 'none', { start: '2026-12-13', end: '2026-12-15' }],
+    ['12일이 마감인 일', '12일', 'none', { start: '2026-12-12', end: '2026-12-12' }],
+    ['13일', '13일', 'none', { start: '2026-12-13', end: '2026-12-13' }],
+    ['월요일 이후에 마감해야 할 업무, 13일까지', '월요일 이후', 'next_days', { start: '2026-12-07', end: '2026-12-13' }],
+    ['월요일 이후 13일까지', '월요일 이후 13일까지', 'none', { start: '2026-12-07', end: '2026-12-13' }],
+    ['다음 주 초 업무 중 월화수만', '다음 주 초', 'next_week', { start: '2026-12-07', end: '2026-12-09' }],
+    ['다음 주 월~수에 마감인 일', '다음 주', 'next_week', { start: '2026-12-07', end: '2026-12-09' }],
+    ['1월로 넘어가는 대기 업무', '1월', 'this_month', { start: '2027-01-01', end: '2027-01-31' }],
+    ['1월에 끝낸 업무', '1월', 'this_month', { start: '2026-01-01', end: '2026-01-31' }],
+    ['2026년 1월 업무', '1월', 'this_month', { start: '2026-01-01', end: '2026-01-31' }],
+  ]) {
+    assert.deepEqual(periodOf({ period_text, period, days: 13 }, { today: friday, question }), expected, question)
+  }
+  assert.equal(periodOf({ period_text: '3일', period: 'none' }, { today: friday, question: '13일 업무' }), null)
+  assert.equal(periodOf({ period_text: '1월', period: 'none' }, { today: friday, question: '11월 업무' }), null)
+})
+
+test('정확히 적용한 열린 기간과 요일 범위를 기간 불일치로 경고하지 않는다', () => {
+  for (const [question, phrase] of [
+    ['11월 20일 이후 마감인 일', '11월 20일'],
+    ['다음 주 초에 마감인 업무, 월화수만', '다음 주 초'],
+  ]) {
+    const work = plan({ period_text: phrase, date_field: 'due' }, question)
+    assert.ok(!planDoubts(question, work, { today, companies }).some(doubt => doubt.includes('다른 기간')), question)
+  }
 })
 
 test('요청 → 업무 Query Plan: 범위·상태·건수·기간·업체', () => {
@@ -81,8 +124,21 @@ test('예시는 스키마 값만 쓰고, 프롬프트는 질문에 나온 업체
 
 test('완료 업무의 기간은 완료일 기준으로 센다(독립 검산과 같은 규칙)', () => {
   assert.equal(plan({ status: 'done', period: 'last_week' }, '지난주 완료 업무').filters.period.field, 'completed')
-  assert.equal(plan({ status: 'open', period: 'last_week' }, '지난주 미완료 업무').filters.period.field, 'overlap')
+  assert.equal(plan({ status: 'open', period: 'last_week' }, '지난주 미완료 업무').filters.period.field, 'due')
   assert.equal(plan({ status: 'done', period: 'last_week', date_field: 'due' }, '지난주 마감 완료 업무').filters.period.field, 'due')
+})
+
+test('미완료 업무의 기간은 상태 말이 아니라 기간에 붙은 말로 정한다(마감·까지 → 마감일, 잡힌·일정 → 걸친 일정, 없으면 마감일)', () => {
+  const field = (q, r = {}) => plan({ status: 'open', period: 'this_week', ...r }, q).filters.period.field
+  assert.equal(field('이번 주 안 끝난 업무'), 'due')
+  assert.equal(field('이번 주 남은 업무'), 'due')
+  assert.equal(field('이번 주까지 아직 안 한 일'), 'due')
+  assert.equal(field('이번 주 마감인 미완료 업무'), 'due')
+  assert.equal(field('이번 주에 잡힌 안 끝난 업무'), 'overlap')
+  assert.equal(field('이번 주 일정 중 남은 업무'), 'overlap')
+  assert.equal(field('오늘 걸려 있는 내 일 중 미완료'), 'overlap')
+  assert.equal(field('이번 주에 있는 미완료 업무', { date_field: 'due' }), 'overlap')
+  assert.equal(field('이번 주 남은 업무 중 일정 조율 건', { keyword: '일정 조율' }), 'due')
 })
 
 test('이전 조건이 없으면 기간 선택지에 previous가 없다', () => {
@@ -326,4 +382,9 @@ test('요청이 여러 개면 다른 요청이 맡은 직원을 누락으로 경
   const [a, b] = [make('문태오'), make('배수아')]
   assert.deepEqual(planDoubts(q, a, { today, companies, people, siblings: [b] }).filter(d => d.includes('담당자')), [])
   assert.ok(planDoubts(q, a, { today, companies, people }).some(d => d.includes('배수아')))
+})
+
+test('등록·수정·삭제·승인 요청은 서버가 지원 안 함으로 막고, 조회 조건 변경은 막지 않는다', () => {
+  for (const q of ['네이버 제안서 작성 업무 하나 등록해줘', '이민준한테 삼성전자 견적 확인 업무 하나 추가해줘', '이 회의록 승인해 주세요', '그 업무 삭제해']) assert.ok(actionRequest.test(q), q)
+  for (const q of ['KT 말고 다른 업체로 바꿔줘', '변경 이력 보여줘', '등록된 업무 몇 개야', '이번 주 추가된 업무 보여줘']) assert.ok(!actionRequest.test(q), q)
 })

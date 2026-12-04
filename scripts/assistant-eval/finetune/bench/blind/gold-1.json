@@ -1,0 +1,1365 @@
+[
+ {
+  "id": "B001",
+  "turns": [
+   {
+    "q": "내꺼 오늘 마감인데 아직 안끝난거 몇개",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "status": "open",
+       "period": "today",
+       "date_field": "due"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B002",
+  "turns": [
+   {
+    "q": "낼 우리팀 일정 잡힌 일 뭐잇음",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "period": "tomorrow",
+       "date_field": "overlap"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B003",
+  "turns": [
+   {
+    "q": "배수아 지금 진행중인거 건수만",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "배수아",
+       "status": "progress"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B004",
+  "turns": [
+   {
+    "q": "강도윤 일 중에 마감 넘겼는데 덜 끝낸 거 띄워줘",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "강도윤",
+       "status": "open",
+       "overdue": true
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B005",
+  "turns": [
+   {
+    "q": "지난주에 내가 끝낸 일 제목좀",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "status": "done",
+       "period": "last_week",
+       "date_field": "completed"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B006",
+  "turns": [
+   {
+    "q": "이번주 마감 우리팀 대기건 머야",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "waiting",
+       "period": "this_week",
+       "date_field": "due"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B007",
+  "turns": [
+   {
+    "q": "전사 이번달 끝낸 업무 몇건임",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "company",
+       "status": "done",
+       "period": "this_month",
+       "date_field": "completed"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B008",
+  "turns": [
+   {
+    "q": "내 업무 5일 안에 마감하는 거만 보여줘",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "period": "next_days",
+       "days": 5,
+       "date_field": "due"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B009",
+  "turns": [
+   {
+    "q": "지난달 우리팀 일정에서 KT 빼고 보여줘",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "period": "last_month",
+       "date_field": "overlap",
+       "exclude_companies": [
+        "KT"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B010",
+  "turns": [
+   {
+    "q": "서유나 업무 중 점검 관련된 거 뭐있어",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "서유나",
+       "keyword": "점검"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B011",
+  "turns": [
+   {
+    "q": "한빛상사 맡은 내 일 중에 시작도 안한게 몇개야",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "status": "waiting",
+       "include_companies": [
+        "한빛상사"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B012",
+  "turns": [
+   {
+    "q": "담주 우리팀 마감 일들, 대한항공만 뽑아줘",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "period": "next_week",
+       "date_field": "due",
+       "include_companies": [
+        "대한항공"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B013",
+  "turns": [
+   {
+    "q": "회사 전체로 네이버 일 몇 건 잡혀있음",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "company",
+       "include_companies": [
+        "네이버"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B014",
+  "turns": [
+   {
+    "q": "내일 마감인 내 진행건 제목만",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "status": "progress",
+       "period": "tomorrow",
+       "date_field": "due"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B015",
+  "turns": [
+   {
+    "q": "우리팀 기한 넘긴 미완료 일 뭐임",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "open",
+       "overdue": true
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B016",
+  "turns": [
+   {
+    "q": "지난주 회의록 우리팀 거 몇개 올라옴",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ],
+     [
+      {
+       "action": "meeting_count",
+       "period": "last_week",
+       "approval": "any"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B017",
+  "turns": [
+   {
+    "q": "오늘 우리팀 회의록 본문 어디서 봐",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B018",
+  "turns": [
+   {
+    "q": "내가 올린 결재중에 답 아직 안 난거 보여줘",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B019",
+  "turns": [
+   {
+    "q": "어제 승인 난 우리팀 결재 몇개냐",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B020",
+  "turns": [
+   {
+    "q": "오세훈 어느 팀임",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B021",
+  "turns": [
+   {
+    "q": "박서연 직급 머야",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B022",
+  "turns": [
+   {
+    "q": "내 지난주 업무보고 볼수있어?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B023",
+  "turns": [
+   {
+    "q": "이번주 업무보고 올렸는지 우리팀꺼 확인좀",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B024",
+  "turns": [
+   {
+    "q": "문태오랑 김지우 대기건 각각 몇개",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "문태오",
+       "status": "waiting"
+      },
+      {
+       "action": "work",
+       "person": "김지우",
+       "status": "waiting"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B025",
+  "turns": [
+   {
+    "q": "우리팀 일 상태별로 몇건씩임",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B026",
+  "turns": [
+   {
+    "q": "제가 담당하고 있는 업무 가운데 이번 달에 일정이 걸쳐 있는 것들을 목록으로 확인할 수 있을까요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "period": "this_month",
+       "date_field": "overlap"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B027",
+  "turns": [
+   {
+    "q": "혹시 다음 주에 마감되는 우리 팀 업무 중 아직 착수 전인 항목이 몇 개인지 알려주실 수 있을까요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "waiting",
+       "period": "next_week",
+       "date_field": "due"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B028",
+  "turns": [
+   {
+    "q": "배수아 님이 지난달에 완료하신 업무를 한 번에 볼 수 있을까요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "배수아",
+       "status": "done",
+       "period": "last_month",
+       "date_field": "completed"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B029",
+  "turns": [
+   {
+    "q": "서유나 님 담당 건 중 아직 마무리가 안 된 일에 어떤 게 있는지 궁금합니다.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "서유나",
+       "status": "open"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B030",
+  "turns": [
+   {
+    "q": "회사 전체 업무 중에서 앞으로 9일 안에 마감하는 항목이 몇 건인지 확인 부탁드려요.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "company",
+       "period": "next_days",
+       "days": 9,
+       "date_field": "due"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B031",
+  "turns": [
+   {
+    "q": "우리 팀 업무에서 가온테크 건을 제외하고 현재 진행 중인 것만 알려주실 수 있나요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "progress",
+       "exclude_companies": [
+        "가온테크"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B032",
+  "turns": [
+   {
+    "q": "제 담당 업무 중 ‘교육 자료’ 관련으로 등록된 게 몇 건인지도 확인할 수 있을까요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "keyword": "교육 자료"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B033",
+  "turns": [
+   {
+    "q": "박서연 님 업무 가운데 오늘 마감인데 아직 완료되지 않은 항목을 확인하고 싶어요.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "박서연",
+       "status": "open",
+       "period": "today",
+       "date_field": "due"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B034",
+  "turns": [
+   {
+    "q": "우리 팀이 지난주에 완료한 일 중에 셀트리온 건만 따로 볼 수 있을까요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "done",
+       "period": "last_week",
+       "date_field": "completed",
+       "include_companies": [
+        "셀트리온"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B035",
+  "turns": [
+   {
+    "q": "평가검증팀에서 이번 달에 작성한 회의록이 몇 건인지 알려주시면 감사하겠습니다.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ],
+     [
+      {
+       "action": "meeting_count",
+       "period": "this_month",
+       "approval": "any"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B036",
+  "turns": [
+   {
+    "q": "지난달 우리 팀 회의록 중에서 인수인계가 안건으로 나온 회의록을 찾고 있어요.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B037",
+  "turns": [
+   {
+    "q": "이번 주 우리 팀 회의록에서 정해진 후속 조치가 무엇인지 원문과 함께 볼 수 있나요?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B038",
+  "turns": [
+   {
+    "q": "제가 상신한 문서 가운데 이번 주에 반려된 것이 있다면 목록으로 확인해 주실 수 있나요?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B039",
+  "turns": [
+   {
+    "q": "제가 아직 결재해야 하는 문서가 몇 건인지 확인 부탁드립니다.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B040",
+  "turns": [
+   {
+    "q": "지난달에 제가 올린 결재 문서들을 상태 구분 없이 볼 수 있을까요?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B041",
+  "turns": [
+   {
+    "q": "평가검증팀에 현재 소속되어 있는 분들의 이름이 궁금합니다. 명단을 볼 수 있을까요?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B042",
+  "turns": [
+   {
+    "q": "김지우 님이 어느 부서에 계신지와 현재 직급을 함께 알려주시겠어요?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B043",
+  "turns": [
+   {
+    "q": "회사 조직을 아직 잘 몰라서요. 어떤 팀들이 있는지 목록을 확인할 수 있을까요?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B044",
+  "turns": [
+   {
+    "q": "혹시 평가검증팀의 팀장님이 누구신지 확인해 주실 수 있나요?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B045",
+  "turns": [
+   {
+    "q": "문태오 님의 지난주 주간업무보고 원문을 볼 수 있을까요?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B046",
+  "turns": [
+   {
+    "q": "이번 주 제 주간업무보고가 제출된 상태인지 확인해 주실 수 있을까요?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B047",
+  "turns": [
+   {
+    "q": "지난주 우리 팀 업무보고를 아직 제출하지 않은 분이 계시면 누구인지 알려주세요.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B048",
+  "turns": [
+   {
+    "q": "오세훈 님과 박서연 님이 완료하신 업무가 각각 몇 건인지 비교해 볼 수 있을까요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "오세훈",
+       "status": "done"
+      },
+      {
+       "action": "work",
+       "person": "박서연",
+       "status": "done"
+      }
+     ],
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B049",
+  "turns": [
+   {
+    "q": "업체를 두 곳만 보고 싶습니다. 회사 전체에서 SK텔레콤과 포스코DX 담당 업무를 업체별로 몇 건인지 알려주시겠어요?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "scope": "company",
+       "include_companies": [
+        "SK텔레콤"
+       ]
+      },
+      {
+       "action": "work",
+       "scope": "company",
+       "include_companies": [
+        "포스코DX"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B050",
+  "turns": [
+   {
+    "q": "우리 팀 업무 중 마감이 지났고 아직 종료되지 않은 일을 담당자별로 몇 건씩인지 확인하고 싶습니다.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B051",
+  "turns": [
+   {
+    "q": "우리 팀 이번 주 마감 건 중 미완료만 담당자별로 집계해줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B052",
+  "turns": [
+   {
+    "q": "지난주 우리 팀에서 끝낸 업무 건수하고 목록 같이 보여줘.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "done",
+       "period": "last_week",
+       "date_field": "completed"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B053",
+  "turns": [
+   {
+    "q": "내가 맡은 일 중 내일까지 마감인데 대기인 건만 뽑아줘.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "status": "waiting",
+       "period_range": [
+        null,
+        "2026-12-05"
+       ],
+       "date_field": "due"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B054",
+  "turns": [
+   {
+    "q": "전사 진행 중 업무를 팀별로 몇 건씩 맡고 있는지 정리해.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B055",
+  "turns": [
+   {
+    "q": "이번 달 우리 팀 일정에 걸친 업무를 업체별로 집계해봐.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B056",
+  "turns": [
+   {
+    "q": "문태오랑 배수아가 지난주에 완료한 업무 수를 각각 확인해.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "문태오",
+       "status": "done",
+       "period": "last_week",
+       "date_field": "completed"
+      },
+      {
+       "action": "work",
+       "person": "배수아",
+       "status": "done",
+       "period": "last_week",
+       "date_field": "completed"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B057",
+  "turns": [
+   {
+    "q": "기한 넘긴 우리 팀 미완료 업무에서 가온테크, 한빛상사 건만 추려줘.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "open",
+       "overdue": true,
+       "include_companies": [
+        "가온테크",
+        "한빛상사"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B058",
+  "turns": [
+   {
+    "q": "내일 일정에 걸친 우리 팀 업무, 네이버와 KT는 제외하고 목록 보여줘.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "period": "tomorrow",
+       "date_field": "overlap",
+       "exclude_companies": [
+        "네이버",
+        "KT"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B059",
+  "turns": [
+   {
+    "q": "전사에서 앞으로 12일 안에 마감하는 대기 업무의 총건수 확인해.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "company",
+       "status": "waiting",
+       "period": "next_days",
+       "days": 12,
+       "date_field": "due"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B060",
+  "turns": [
+   {
+    "q": "지난달 우리 팀에서 완료한 데이터 이관 업무만 찾아줘.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "done",
+       "period": "last_month",
+       "date_field": "completed",
+       "keyword": "데이터 이관"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B061",
+  "turns": [
+   {
+    "q": "김지우 업무 중 마감일이 지난 미완료 건을 마감일 오래된 순으로 보여줘.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "김지우",
+       "status": "open",
+       "overdue": true
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B062",
+  "turns": [
+   {
+    "q": "다음 주 마감인 우리 팀 업무를 완료, 미완료로 나눠 몇 건인지 봐줘.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "done",
+       "period": "next_week",
+       "date_field": "due"
+      },
+      {
+       "action": "work",
+       "status": "open",
+       "period": "next_week",
+       "date_field": "due"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "status": "done",
+       "period": "next_week",
+       "date_field": "completed"
+      },
+      {
+       "action": "work",
+       "status": "open",
+       "period": "next_week",
+       "date_field": "due"
+      }
+     ],
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B063",
+  "turns": [
+   {
+    "q": "지난주랑 이번 주 우리 팀 회의록이 각각 몇 건인지 세어줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ],
+     [
+      {
+       "action": "meeting_count",
+       "period": "last_week",
+       "approval": "any"
+      },
+      {
+       "action": "meeting_count",
+       "period": "this_week",
+       "approval": "any"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B064",
+  "turns": [
+   {
+    "q": "지난달 우리 팀 회의록에서 보안 관련 안건이 나온 회의만 추려줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B065",
+  "turns": [
+   {
+    "q": "이번 주 우리 팀 회의록 중 결정 사항이 적힌 문서만 보여줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B066",
+  "turns": [
+   {
+    "q": "우리 팀 문서 중 지난주에 상신했고 아직 결재 대기인 거 뽑아줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B067",
+  "turns": [
+   {
+    "q": "이번 달 결재 처리된 우리 팀 문서, 승인과 반려로 나눠 건수 확인해봐.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B068",
+  "turns": [
+   {
+    "q": "결재 대기 중인 우리 팀 문서에서 지금 누구 차례인지 문서마다 표시해줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B069",
+  "turns": [
+   {
+    "q": "회사 전체 팀별 소속 인원수를 표로 정리해.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B070",
+  "turns": [
+   {
+    "q": "평가검증팀 명단에 직급도 붙여서 보여줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B071",
+  "turns": [
+   {
+    "q": "강도윤이 지금 어느 팀에 소속인지 조회해봐.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B072",
+  "turns": [
+   {
+    "q": "지난주 우리 팀 주간업무보고 제출 인원하고 미제출 인원 수를 각각 알려줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B073",
+  "turns": [
+   {
+    "q": "강도윤과 서유나의 이번 주 주간업무보고를 볼 수 있게 열어줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B074",
+  "turns": [
+   {
+    "q": "지난달 우리 팀 회의록 건수랑, 같은 달에 끝낸 우리 팀 업무 건수 같이 뽑아줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      },
+      {
+       "action": "work",
+       "status": "done",
+       "period": "last_month",
+       "date_field": "completed"
+      }
+     ],
+     [
+      {
+       "action": "meeting_count",
+       "period": "last_month",
+       "approval": "any"
+      },
+      {
+       "action": "work",
+       "status": "done",
+       "period": "last_month",
+       "date_field": "completed"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B075",
+  "turns": [
+   {
+    "q": "우리 팀 주간업무보고 지난주 제출본을 사람 이름별로 찾아볼 수 있게 모아줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ }
+]

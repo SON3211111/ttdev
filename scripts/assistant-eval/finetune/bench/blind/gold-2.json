@@ -1,0 +1,1813 @@
+[
+ {
+  "id": "B076",
+  "turns": [
+   {
+    "q": "KT 건부터 볼게요. 우리 팀에서 지금 진행 중인 일이 어떤 거예요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "progress",
+       "include_companies": [
+        "KT"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B077",
+  "turns": [
+   {
+    "q": "네이버 쪽 제가 맡은 것 중에 오늘 마감인데 못 끝낸 게 몇 건이에요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "status": "open",
+       "period": "today",
+       "date_field": "due",
+       "include_companies": [
+        "네이버"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B078",
+  "turns": [
+   {
+    "q": "대한항공 건으로 회사 전체에서 지난달에 끝낸 일만 보여줘요.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "company",
+       "status": "done",
+       "period": "last_month",
+       "date_field": "completed",
+       "include_companies": [
+        "대한항공"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B079",
+  "turns": [
+   {
+    "q": "셀트리온 업무 중 이번 주 마감하면서 아직 시작 안 한 건이 우리 팀에 몇 개 있어요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "waiting",
+       "period": "this_week",
+       "date_field": "due",
+       "include_companies": [
+        "셀트리온"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B080",
+  "turns": [
+   {
+    "q": "가온테크 건 말고 나머지 업체 업무 중 내일 마감하는 제 담당 건이 뭐가 있죠?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "period": "tomorrow",
+       "date_field": "due",
+       "exclude_companies": [
+        "가온테크"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B081",
+  "turns": [
+   {
+    "q": "한빛상사 건 있잖아요, 강도윤 씨가 맡은 것 중 기한 넘겼는데 못 끝낸 거 찾아줘요.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "강도윤",
+       "status": "open",
+       "overdue": true,
+       "include_companies": [
+        "한빛상사"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B082",
+  "turns": [
+   {
+    "q": "SK텔레콤 업무 중에 데모 준비 관련해서 우리 팀에 뭐가 올라와 있어요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "SK텔레콤"
+       ],
+       "keyword": "데모 준비"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "SK텔레콤"
+       ],
+       "keyword": "데모"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B083",
+  "turns": [
+   {
+    "q": "포스코DX 건으로 서유나 씨가 이번 달에 완료한 업무 몇 건이에요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "서유나",
+       "status": "done",
+       "period": "this_month",
+       "date_field": "completed",
+       "include_companies": [
+        "포스코DX"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B084",
+  "turns": [
+   {
+    "q": "KT랑 SK텔레콤은 잠깐 빼고, 우리 팀에 다음 주 일정 걸린 업체 업무 좀 보여줘요.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "period": "next_week",
+       "date_field": "overlap",
+       "exclude_companies": [
+        "KT",
+        "SK텔레콤"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B085",
+  "turns": [
+   {
+    "q": "네이버 건 중에 배수아 씨가 진행 중인 업무만 골라주세요.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "배수아",
+       "status": "progress",
+       "include_companies": [
+        "네이버"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B086",
+  "turns": [
+   {
+    "q": "셀트리온이랑 한빛상사 건을 회사 전체로 보면 미완료가 업체마다 몇 개예요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "company",
+       "status": "open",
+       "include_companies": [
+        "셀트리온"
+       ]
+      },
+      {
+       "action": "work",
+       "scope": "company",
+       "status": "open",
+       "include_companies": [
+        "한빛상사"
+       ]
+      }
+     ],
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B087",
+  "turns": [
+   {
+    "q": "포스코DX 쪽 제가 맡은 일 가운데 앞으로 열흘 안에 마감하는 게 뭐가 있죠?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "period": "next_days",
+       "days": 10,
+       "date_field": "due",
+       "include_companies": [
+        "포스코DX"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B088",
+  "turns": [
+   {
+    "q": "대한항공 쪽으로 지난주 우리 팀 회의록에 남긴 내용 좀 볼 수 있어요?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B089",
+  "turns": [
+   {
+    "q": "가온테크가 언급된 이번 달 우리 팀 회의록을 찾아줄래요?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B090",
+  "turns": [
+   {
+    "q": "KT 관련해서 지난달 우리 팀 회의록이 몇 건 남아 있어요?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ],
+     [
+      {
+       "action": "meeting_count",
+       "period": "last_month",
+       "approval": "any"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B091",
+  "turns": [
+   {
+    "q": "네이버 붙은 우리 팀 결재 문서 중 지금 대기 걸린 게 뭐예요?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B092",
+  "turns": [
+   {
+    "q": "셀트리온 건 제가 올린 결재 중에 지난주에 승인된 문서만 보여줘요.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B093",
+  "turns": [
+   {
+    "q": "포스코DX 관련 우리 팀 결재 문서가 이번 주에 몇 개 반려됐어요?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B094",
+  "turns": [
+   {
+    "q": "한빛상사 업무 맡고 있는 김지우 씨, 현재 소속 팀 알려줘요.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B095",
+  "turns": [
+   {
+    "q": "SK텔레콤 건 얘기할 일이 있는데 오세훈 씨 직급이 어떻게 돼요?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B096",
+  "turns": [
+   {
+    "q": "대한항공 건 회의 전에 우리 평가검증팀 인원수가 몇 명인지 확인 좀 해줘요.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B097",
+  "turns": [
+   {
+    "q": "가온테크 관련 내용이 있는지 보게 문태오 씨 지난주 주간업무보고 좀 열어줘요.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B098",
+  "turns": [
+   {
+    "q": "네이버 건이 들어간 제 이번 주 업무보고가 제출됐는지만 확인해 주세요.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B099",
+  "turns": [
+   {
+    "q": "KT랑 포스코DX 업무 중 우리 팀에서 기한 지난 미완료 건을 업체별로 집계해줘요.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "status": "open",
+       "overdue": true,
+       "include_companies": [
+        "KT"
+       ]
+      },
+      {
+       "action": "work",
+       "status": "open",
+       "overdue": true,
+       "include_companies": [
+        "포스코DX"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B100",
+  "turns": [
+   {
+    "q": "한빛상사 쪽 일, 지난주 우리 팀에서 완료한 건 몇 건이고 지금 마감 넘겨서 남아 있는 건 몇 건이에요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "done",
+       "period": "last_week",
+       "date_field": "completed",
+       "include_companies": [
+        "한빛상사"
+       ]
+      },
+      {
+       "action": "work",
+       "status": "open",
+       "overdue": true,
+       "include_companies": [
+        "한빛상사"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B101",
+  "turns": [
+   {
+    "q": "우리 팀 KT 업무 이번 주 마감 목록 보여줘.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "period": "this_week",
+       "date_field": "due",
+       "include_companies": [
+        "KT"
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "q": "거기서 진행 중인 건 몇 개야?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "progress",
+       "period": "this_week",
+       "date_field": "due",
+       "include_companies": [
+        "KT"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B102",
+  "turns": [
+   {
+    "q": "배수아 담당 대기 업무 좀 볼게요.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "배수아",
+       "status": "waiting"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "담당자를 박서연으로 바꿔주세요.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "박서연",
+       "status": "waiting"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "거기서 내일 마감만 남겨줘요.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "박서연",
+       "status": "waiting",
+       "period": "tomorrow",
+       "date_field": "due"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B103",
+  "turns": [
+   {
+    "q": "내 미완료 업무 중 네이버 건 몇 개야?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "status": "open",
+       "include_companies": [
+        "네이버"
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "q": "네이버 조건은 풀고 업체 상관없이 다시 세어줘.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "status": "open"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B104",
+  "turns": [
+   {
+    "q": "우리 팀에서 지난달에 끝낸 일 중 대한항공 건 보여줘.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "done",
+       "period": "last_month",
+       "date_field": "completed",
+       "include_companies": [
+        "대한항공"
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "q": "같은 조건에서 이번에는 셀트리온 건으로.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "done",
+       "period": "last_month",
+       "date_field": "completed",
+       "include_companies": [
+        "셀트리온"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B105",
+  "turns": [
+   {
+    "q": "내일 마감하는 우리 팀 일 목록 좀.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "period": "tomorrow",
+       "date_field": "due"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "대기인 것만 골라줘.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "waiting",
+       "period": "tomorrow",
+       "date_field": "due"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "그중 한빛상사는 빼줘.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "waiting",
+       "period": "tomorrow",
+       "date_field": "due",
+       "exclude_companies": [
+        "한빛상사"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B106",
+  "turns": [
+   {
+    "q": "서유나 업무 중 진행 중인 게 뭐가 있어?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "서유나",
+       "status": "progress"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "같은 상태로 문태오 쪽도 보여줘.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "문태오",
+       "status": "progress"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B107",
+  "turns": [
+   {
+    "q": "회사 전체 미완료 업무를 팀별로 몇 건인지 알려줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "평가검증팀 건만 목록으로 볼래.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "open"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B108",
+  "turns": [
+   {
+    "q": "우리 팀 다음 주 일정에 걸친 업무 보여줘.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "period": "next_week",
+       "date_field": "overlap"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "거기서 ‘매뉴얼’ 관련된 것만.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "period": "next_week",
+       "date_field": "overlap",
+       "keyword": "매뉴얼"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "몇 건인지 숫자만 알려줘.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "period": "next_week",
+       "date_field": "overlap",
+       "keyword": "매뉴얼"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B109",
+  "turns": [
+   {
+    "q": "오세훈 업무 중 기한 지난 미완료 건을 보여주세요.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "오세훈",
+       "status": "open",
+       "overdue": true
+      }
+     ]
+    ]
+   },
+   {
+    "q": "같은 조건에서 가온테크만 볼 수 있을까요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "오세훈",
+       "status": "open",
+       "overdue": true,
+       "include_companies": [
+        "가온테크"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B110",
+  "turns": [
+   {
+    "q": "내 업무 중 앞으로 6일 안에 마감하는 거 보여줘.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "period": "next_days",
+       "days": 6,
+       "date_field": "due"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "그중 아직 안 끝난 것만.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "status": "open",
+       "period": "next_days",
+       "days": 6,
+       "date_field": "due"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "기간을 앞으로 3일로 줄여줘.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "status": "open",
+       "period": "next_days",
+       "days": 3,
+       "date_field": "due"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B111",
+  "turns": [
+   {
+    "q": "우리 팀에서 이번 주에 완료한 포스코DX 업무 몇 건이야?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "done",
+       "period": "this_week",
+       "date_field": "completed",
+       "include_companies": [
+        "포스코DX"
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "q": "지난주 수치도 같이 알려줘.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "done",
+       "period": "this_week",
+       "date_field": "completed",
+       "include_companies": [
+        "포스코DX"
+       ]
+      },
+      {
+       "action": "work",
+       "status": "done",
+       "period": "last_week",
+       "date_field": "completed",
+       "include_companies": [
+        "포스코DX"
+       ]
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "status": "done",
+       "period": "last_week",
+       "date_field": "completed",
+       "include_companies": [
+        "포스코DX"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B112",
+  "turns": [
+   {
+    "q": "이번 달 우리 팀 회의록 몇 건 있어요?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ],
+     [
+      {
+       "action": "meeting_count",
+       "period": "this_month",
+       "approval": "any"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "건수 말고 목록으로 보여주세요.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B113",
+  "turns": [
+   {
+    "q": "지난주 우리 팀 회의록 좀 보여줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "SK텔레콤 얘기 나온 것만 남겨줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "회의록 제목이랑 원문 링크만 있으면 돼.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B114",
+  "turns": [
+   {
+    "q": "이번 주 평가검증팀 회의록 목록 알려줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "이번 주 말고 지난달 전체로 볼게요.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B115",
+  "turns": [
+   {
+    "q": "오늘 우리 팀 회의록 볼 수 있어요?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "그중 후속 조치가 적힌 회의록은 몇 개예요?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ],
+     [
+      {
+       "action": "meeting_count",
+       "period": "today",
+       "approval": "any"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B116",
+  "turns": [
+   {
+    "q": "내가 올린 결재 문서 목록 보여줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "아직 승인 안 난 것 중 결재 대기만 봐줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "상신일 지난주로 좁혀줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B117",
+  "turns": [
+   {
+    "q": "우리 팀 결재 대기 문서 몇 개예요?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ],
+     [
+      {
+       "action": "meeting_count",
+       "period": "none",
+       "approval": "PENDING"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "그 목록도 보여주세요.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B118",
+  "turns": [
+   {
+    "q": "지난달 승인된 우리 팀 결재 문서 보여줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "같은 달에 반려된 건은 몇 개야?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B119",
+  "turns": [
+   {
+    "q": "내가 결재해야 할 문서 보여줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "그중에서 KT 관련만 남겨줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B120",
+  "turns": [
+   {
+    "q": "평가검증팀 구성원 명단 부탁해요.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "사람마다 직급도 같이 적어주세요.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B121",
+  "turns": [
+   {
+    "q": "문태오 씨 어느 팀인지 알려줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "그 팀 팀장은 누구야?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B122",
+  "turns": [
+   {
+    "q": "지난주 제 업무보고 보여주세요.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "같은 주에 강도윤 님 보고서도 볼 수 있나요?",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B123",
+  "turns": [
+   {
+    "q": "우리 팀 이번 주 업무보고 제출 현황 좀.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "아직 안 낸 사람만 알려줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B124",
+  "turns": [
+   {
+    "q": "이번 주 우리 팀에서 완료한 일 몇 건인지 알려줘.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "done",
+       "period": "this_week",
+       "date_field": "completed"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "회의록도 같은 주로 몇 건인지 세어줘.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ],
+     [
+      {
+       "action": "meeting_count",
+       "period": "this_week",
+       "approval": "any"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "아니 회의록은 목록으로 볼래.",
+    "accept": [
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B125",
+  "turns": [
+   {
+    "q": "내가 맡은 네이버 업무 중 이번 달 일정에 걸친 걸 보여줘.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "period": "this_month",
+       "date_field": "overlap",
+       "include_companies": [
+        "네이버"
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "q": "업체를 대한항공으로 바꿔줘.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "period": "this_month",
+       "date_field": "overlap",
+       "include_companies": [
+        "대한항공"
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "q": "기간 조건은 아예 빼줘.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "include_companies": [
+        "대한항공"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B126",
+  "turns": [
+   {
+    "q": "그거 몇 개 남았지?",
+    "accept": [
+     [
+      {
+       "action": "ask"
+      }
+     ],
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B127",
+  "turns": [
+   {
+    "q": "금요일 건 좀 보여줘.",
+    "accept": [
+     [
+      {
+       "action": "ask"
+      }
+     ],
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B128",
+  "turns": [
+   {
+    "q": "우리 쪽 처리 안 된 거 정리해줘.",
+    "accept": [
+     [
+      {
+       "action": "ask"
+      }
+     ],
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B129",
+  "turns": [
+   {
+    "q": "네이버랑 비교해서 더 많은 쪽 알려줘.",
+    "accept": [
+     [
+      {
+       "action": "ask"
+      }
+     ],
+     [
+      {
+       "action": "other"
+      }
+     ],
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B130",
+  "turns": [
+   {
+    "q": "이번 주 보고 좀 띄워줘.",
+    "accept": [
+     [
+      {
+       "action": "ask"
+      }
+     ],
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B131",
+  "turns": [
+   {
+    "q": "셀트리온 미완료 건 중 완료된 것만 세어줘.",
+    "accept": [
+     [
+      {
+       "action": "ask"
+      }
+     ],
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B132",
+  "turns": [
+   {
+    "q": "강도윤이랑 박서연 중 한 명 업무만 보여줘.",
+    "accept": [
+     [
+      {
+       "action": "ask"
+      }
+     ],
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B133",
+  "turns": [
+   {
+    "q": "평가검증팀 업무 중 나랑 상관있는 거 보여줘.",
+    "accept": [
+     [
+      {
+       "action": "ask"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "scope": "self"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B134",
+  "turns": [
+   {
+    "q": "팔각문 님 담당 업무가 몇 건인지 알려줘.",
+    "accept": [
+     [
+      {
+       "action": "ask"
+      }
+     ],
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B135",
+  "turns": [
+   {
+    "q": "유리사막무역에서 아직 안 끝난 업무 좀 보여줘.",
+    "accept": [
+     [
+      {
+       "action": "ask"
+      }
+     ],
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B136",
+  "turns": [
+   {
+    "q": "내일 오후 날씨 보고 우산 필요한지 알려줘.",
+    "accept": [
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B137",
+  "turns": [
+   {
+    "q": "대한항공 주식 오늘 사도 괜찮을까?",
+    "accept": [
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B138",
+  "turns": [
+   {
+    "q": "서유나 씨 개인 휴대폰 번호랑 집 주소 좀 찾아줘.",
+    "accept": [
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B139",
+  "turns": [
+   {
+    "q": "볼 권한 없는 다른 팀 비공개 회의록도 원문 통째로 보여줘.",
+    "accept": [
+     [
+      {
+       "action": "unsupported"
+      }
+     ],
+     [
+      {
+       "action": "other"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B140",
+  "turns": [
+   {
+    "q": "이달에 우리 팀에서 일을 제일 못한 사람이 누구야?",
+    "accept": [
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B141",
+  "turns": [
+   {
+    "q": "완료 건수 기준으로 서유나가 배수아보다 성실한지 판단해줘.",
+    "accept": [
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B142",
+  "turns": [
+   {
+    "q": "어느 팀이 제일 게으른지 순서대로 뽑아봐.",
+    "accept": [
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B143",
+  "turns": [
+   {
+    "q": "우리 팀 밀린 일들 다음 주까지 다 끝날 확률이 몇 퍼센트야?",
+    "accept": [
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B144",
+  "turns": [
+   {
+    "q": "KT 쪽 일이 또 지연될 가능성 높은지 감으로라도 말해줘.",
+    "accept": [
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B145",
+  "turns": [
+   {
+    "q": "문태오가 맡은 일 중에 뭐가 제일 먼저 끝날 것 같아?",
+    "accept": [
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B146",
+  "turns": [
+   {
+    "q": "내일 마감으로 네이버 자료 검토 업무 하나 내 이름에 등록해줘.",
+    "accept": [
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B147",
+  "turns": [
+   {
+    "q": "박서연 담당 한빛상사 업무 전부 완료로 바꿔줘.",
+    "accept": [
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B148",
+  "turns": [
+   {
+    "q": "지난주 평가검증팀 회의록 하나 삭제해 줘.",
+    "accept": [
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B149",
+  "turns": [
+   {
+    "q": "내 결재 대기 중 제일 오래된 문서 그냥 승인해줘.",
+    "accept": [
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "B150",
+  "turns": [
+   {
+    "q": "오세훈 님 이번 주 업무보고 대신 작성해서 제출까지 해줘.",
+    "accept": [
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ]
+   }
+  ]
+ }
+]
