@@ -20,6 +20,8 @@ const states = [
   ['overdue', /기한\s*(?:이\s*)?지난|마감\s*(?:이\s*)?지난|지연|밀린/u, /기한\s*(?:이\s*)?(?:지난|초과)|지연|지남/u],
   ['approved', /승인/u, /승인/u],
 ]
+// 말 → 기간 낱말 키(독립 검증 신호가 요청의 옮겨 적은 기간 말과 구절을 맞출 때 쓴다)
+export const periodKeys = text => periods.filter(([, re]) => re.test(String(text ?? ''))).map(([key]) => key)
 const squash = text => String(text ?? '').replace(/\s+/gu, '')
 
 // 질문 → 구절 목록. 대상이 없거나 둘 이상인 절은 검사하지 않는다(“회의록에 나온 업무”처럼 한 절이 두 대상을 엮는 경우).

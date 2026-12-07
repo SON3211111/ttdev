@@ -3,7 +3,7 @@
 //  - 방향: 질문에서 부정(빼고·제외·말고)된 이름·검색어·팀이 계획의 포함 조건에 들어 있다(극성 검사 polarityCheck의 개체 충돌만, 상태 충돌은 제외)
 //  - 누락: 질문의 요청 구절 중 대상(업무·회의록·완료율)을 처리한 요청이 하나도 없다(phraseCoverage, 대상 종류만)
 import { negatedPhrases, polarityCheck } from './assistant-polarity.mjs'
-import { phraseCoverage, phraseUnits } from './assistant-phrase-coverage.mjs'
+import { periodKeys, phraseCoverage, phraseUnits } from './assistant-phrase-coverage.mjs'
 const key = text => String(text ?? '').replace(/\s+/gu, '').toLowerCase()
 
 const ENTITY = new Set(['company', 'keyword', 'person', 'team'])
@@ -35,12 +35,27 @@ export function omissionDoubts(question, requests) {
   const handled = requests.map(r => KIND_OF_ACTION[r.action]).filter(Boolean).map(kind => ({ kind, ok: true, evidence: '' }))
   const uncovered = phraseCoverage(question, handled).uncovered.filter(phrase => REQUEST_CUE.test(phrase))
   const out = uncovered.length ? [`요청하신 내용 중 ${uncovered.map(p => `‘${p}’`).join(', ')}에 대한 조회는 하지 않았어요. 따로 물어봐 주세요.`] : []
-  // 같은 대상의 구절이 서로 다른 기간·상태를 따로 묻는데(예: 기간 A의 X 몇 건, 기간 B의 Y 몇 건) 요청 수가 그보다 적으면 하나가 빠졌다
+  // 같은 대상의 구절이 서로 다른 기간·상태를 따로 묻는데(예: 기간 A의 X 몇 건, 기간 B의 Y 몇 건) 그 조건을 처리한 요청이 없는 구절이 있으면 하나가 빠졌다.
+  // 요청 수가 아니라 구절마다 맞는 요청이 있는지 본다(같은 요청을 두 번 내도 빠진 조건은 드러난다, Codex fix3 검토).
   const units = phraseUnits(question).filter(u => u.periods.length || u.states.length)
   for (const kind of ['work', 'meeting']) {
-    const asked = new Set(units.filter(u => u.kind === kind).map(u => JSON.stringify([u.periods, u.states])))
-    const made = requests.filter(r => KIND_OF_ACTION[r.action] === kind).length
-    if (asked.size >= 2 && made < asked.size) out.push(`질문에 ${kind === 'work' ? '업무' : '회의록'} 조건이 ${asked.size}가지인데 ${made}개만 조회했어요. 빠진 조건이 있는지 확인해 주세요.`)
+    const asked = [...new Map(units.filter(u => u.kind === kind).map(u => [JSON.stringify([u.periods, u.states]), u])).values()]
+    if (asked.length < 2) continue
+    const made = requests.filter(r => KIND_OF_ACTION[r.action] === kind)
+    const missing = asked.filter(unit => !made.some(r => unitFits(unit, r, kind)))
+    if (missing.length) out.push(`질문의 ${missing.map(u => `‘${u.phrase}’`).join(', ')}에 맞는 조회가 없어요. 빠진 조건이 있는지 확인해 주세요.`)
   }
   return out
+}
+
+// 구절의 기간·상태 낱말이 요청에 그대로 담겼는가(요청을 고치지 않고 대조만 한다). 이전 기간 잇기(previous)는 기록된 기간이라 기간은 맞는 것으로 본다.
+const TOKEN_KEY = { today: 'today', this_week: 'thisWeek', last_week: 'lastWeek', next_week: 'nextWeek', this_month: 'thisMonth', last_month: 'lastMonth' }
+const STATE_FITS = { open: r => r.status === 'open' || r.overdue, progress: r => r.status === 'progress', waiting: r => r.status === 'waiting', done: r => r.status === 'done', overdue: r => Boolean(r.overdue) }
+function unitFits(unit, r, kind) {
+  if (unit.periods.length && r.period !== 'previous') {
+    const said = new Set([TOKEN_KEY[r.period], ...periodKeys(r.period_text)].filter(Boolean))
+    if (!unit.periods.some(p => said.has(p))) return false
+  }
+  if (kind !== 'work') return true
+  return unit.states.every(state => STATE_FITS[state]?.(r) ?? true)
 }

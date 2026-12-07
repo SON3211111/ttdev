@@ -43,8 +43,16 @@ test('방향 신호(반대쪽): 질문에서 뺀 업체를 제외 조건에 넣�
 
 test('누락 신호: 같은 대상을 서로 다른 기간·상태로 따로 물었는데 요청이 하나면 경고', () => {
   const q = '지난주 진행 업무 몇 건이고, 이번 주 대기 업무 몇 건인가요?'
-  assert.equal(omissionDoubts(q, [{ ...BASE_V2, action: 'work' }]).length, 1)
-  assert.equal(omissionDoubts(q, [{ ...BASE_V2, action: 'work' }, { ...BASE_V2, action: 'work' }]).length, 0)
+  const lastProgress = { ...BASE_V2, action: 'work', period: 'last_week', period_text: '지난주', status: 'progress' }
+  const thisWaiting = { ...BASE_V2, action: 'work', period: 'this_week', period_text: '이번 주', status: 'waiting' }
+  assert.equal(omissionDoubts(q, [lastProgress]).length, 1)
+  assert.equal(omissionDoubts(q, [lastProgress, thisWaiting]).length, 0)
+  // 같은 요청을 두 번 내면 요청 수는 맞아도 이번 주 대기 조건이 빠졌다(Codex fix3 검토)
+  assert.match(omissionDoubts(q, [lastProgress, lastProgress])[0], /이번 주 대기/u)
+  // 조건이 하나라도 다르면(이번 주 진행) 그 구절에 맞는 조회가 없다
+  assert.equal(omissionDoubts(q, [lastProgress, { ...thisWaiting, status: 'progress' }]).length, 1)
+  // 이전 기간 잇기는 기간을 맞는 것으로 본다
+  assert.equal(omissionDoubts(q, [lastProgress, { ...thisWaiting, period: 'previous', period_text: '' }]).length, 0)
 })
 
 test('기간 근거: 옮겨 적은 말이 기간 표현이 아니면 경고', () => {
