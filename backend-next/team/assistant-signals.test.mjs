@@ -34,3 +34,20 @@ test('집계(스위치 켬)는 목록과 같은 확정 계획에서 만든다: �
   assert.equal(call.params.company, 'KT'); assert.equal(call.params.status, 'open'); assert.equal(call.params.overdue, 'yes')
   assert.ok(call.plan)
 })
+
+test('방향 신호(반대쪽): 질문에서 뺀 업체를 제외 조건에 넣지 않고 범위도 좁히지 않았으면 경고', () => {
+  assert.equal(directionDoubts('KT 빼고 우리 팀 업무', [plan({})], { companies: ['KT', '네이버'] }).length, 1)
+  assert.equal(directionDoubts('KT 빼고 우리 팀 업무', [plan({ excludeCompanies: ['KT'] })], { companies: ['KT'] }).length, 0)
+  assert.equal(directionDoubts('KT 말고 네이버 업무', [plan({ companies: ['네이버'] })], { companies: ['KT', '네이버'] }).length, 0)
+})
+
+test('누락 신호: 같은 대상을 서로 다른 기간·상태로 따로 물었는데 요청이 하나면 경고', () => {
+  const q = '지난주 진행 업무 몇 건이고, 이번 주 대기 업무 몇 건인가요?'
+  assert.equal(omissionDoubts(q, [{ ...BASE_V2, action: 'work' }]).length, 1)
+  assert.equal(omissionDoubts(q, [{ ...BASE_V2, action: 'work' }, { ...BASE_V2, action: 'work' }]).length, 0)
+})
+
+test('기간 근거: 옮겨 적은 말이 기간 표현이 아니면 경고', () => {
+  assert.equal(periodEvidenceDoubts([{ ...BASE_V2, period: 'last_month', period_text: '업무' }], '우리 팀 업무 몇 건?', '2026-12-04').length, 1)
+  assert.equal(periodEvidenceDoubts([{ ...BASE_V2, period: 'last_month', period_text: '지난달' }], '지난달 업무 몇 건?', '2026-12-04').length, 0)
+})

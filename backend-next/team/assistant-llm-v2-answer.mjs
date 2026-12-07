@@ -11,7 +11,8 @@ import { runMeetingContent, runMyApprovals, runOrg, runReport, runWorkCompare, r
 import { LlmRequestError, actionRequest, answerProblems, followsUp, forecastRequest, llmWriteAnswer, ollamaChat, planDoubts } from './assistant-llm-path.mjs'
 import { companyAliasesFor, personAliasesFor } from './assistant-aliases.mjs'
 import { canonicalPeriod, canonicalRecordEntry, canonicalWork, periodEvidenceDoubts } from './assistant-canonical.mjs'
-import { conditionText, workFacts, workHead } from './assistant-facts.mjs'
+import { compareText, conditionText, recordScopeFacts, workFacts, workHead } from './assistant-facts.mjs'
+import { canViewAll } from './team-auth.mjs'
 import { directionDoubts, omissionDoubts } from './assistant-signals.mjs'
 import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
 import { MeetingToolError } from './assistant-meeting-tools.mjs'
@@ -120,9 +121,10 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   // v3(A5): 업무 목록·건수 답의 첫 줄(적용 조건 + 건수)은 확정 사실(Fact Object)의 조건 표시 하나로 만든다. 나머지 줄(상태별·가장 이른 마감)은 그대로.
   const factHead = (work, answer) => {
     if (!arch || !answer || !work.ran.result.workList) return answer
-    const head = workHead(workFacts(work.plan, work.ran.result, { teamName: work.ran.result.teamName, today }))
-    return /^.*(?:건을 찾았습니다.|찾지 못했습니다.)$/mu.test(answer) ? answer.replace(/^.*(?:건을 찾았습니다.|찾지 못했습니다.)$/mu, head) : `${head}
-${answer}`
+    const facts = workFacts(work.plan, work.ran.result, { teamName: work.ran.result.teamName, today, viewAll: canViewAll(user) })
+    const head = [workHead(facts), ...(facts.result.total ? recordScopeFacts({ overdue: facts.conditions.overdue }) : [])].join('\n')
+    const lead = /^.*(?:건을 찾았습니다\.|찾지 못했습니다\.)$/mu
+    return lead.test(answer) ? answer.replace(lead, head) : `${head}\n${answer}`
   }
   const withApplied = (answer, applied = []) => applied.length && answer ? `${answer}\n${applied.map(note => `※ ${note}`).join('\n')}` : answer
 
@@ -140,7 +142,7 @@ ${answer}`
   const again = chip ? { requests: chip, ms: 0 } : await llmPlanV2(model, question, { companies, people, context: shown, companyAliases, personAliases, second: true })
   if (!chip) { calls++; llmMs += again.ms }
   const DIFFERENT = '질문을 다르게 이해할 수도 있어요. 조건이 맞는지 확인해 주세요.'
-  if (arch && !chip) warnings.push(...periodEvidenceDoubts(requests, question), ...omissionDoubts(question, requests))
+  if (arch && !chip) warnings.push(...periodEvidenceDoubts(requests, question, today), ...omissionDoubts(question, requests))
   // v3(A4, 의미 검증): 두 해석을 같은 확정 함수로 바꾼 뒤 비교한다(표기만 다른 같은 조건은 같고, 같은 토큰의 다른 날짜는 다르다).
   const stable = value => Array.isArray(value) ? value.map(stable).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
     : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])])) : value
@@ -166,8 +168,9 @@ ${answer}`
       const result = await runWorkGroup(db, user, call, today)
       // v3(정책 4, 사용자 확정 2026-12-07): 집계 답은 무엇을 어떤 조건으로 셌는지를 확정 계획에서 밝힌다(판단·평가 없이 센 사실만).
       if (arch && call.plan && typeof result.answer === 'string') {
-        if (!result.kind || result.kind !== 'help') warnings.push(...directionDoubts(question, [call.plan]))
-        return { result: { ...result, answer: `${conditionText(workFacts(call.plan, { sources: [] }).conditions, today)} 업무를 ${GROUP_WORD[r.group_by]}별로 센 건수입니다.\n${result.answer}` } }
+        if (!result.kind || result.kind !== 'help') warnings.push(...directionDoubts(question, [call.plan], { companies }))
+        const head = `${conditionText(workFacts(call.plan, { sources: [] }, { viewAll: canViewAll(user) }).conditions, today)} 업무를 ${GROUP_WORD[r.group_by]}별로 센 건수입니다.`
+        return { result: { ...result, answer: [head, result.answer, ...recordScopeFacts({ byPerson: r.group_by === 'person', overdue: call.plan.filters.overdue })].join('\n') } }
       }
       return { result }
     }
@@ -176,7 +179,7 @@ ${answer}`
       // 버튼 질문은 문장이 조건을 담지 않으므로(‘기간 제한을 빼고’) 원문 근거 대조를 하지 않는다.
       // v3(A4): 질문 원문을 다시 읽는 대조(planDoubts)는 쓰지 않는다. 의미 검증 = 근거 확인(이름·검색어·기간) + 확정 값 기준 두 번째 해석 비교.
       if (!chip && !arch) warnings.push(...planDoubts(question, plan, { today, companies, people, inherited: inheritedAt(i) }))
-      if (!chip && arch) warnings.push(...directionDoubts(question, [plan]))
+      if (!chip && arch) warnings.push(...directionDoubts(question, [plan], { companies }))
       const ran = await runWorkList(db, user, plan, { question, today, exact: arch })
       if (ran.denied || ran.result.clarification) return { stop: ran.result, why: ran.denied ? 'denied' : 'clarify' }
       // 실행기가 목록이 아닌 답(팀 열람 권한 거부 등)을 정했으면 그 답을 그대로 보인다(v3: 권한·정책 응답을 ‘확인 실패’로 바꾸지 않는다).
@@ -232,7 +235,7 @@ ${answer}`
       const call = requests.every(r => r.action === 'work') ? workCompareCall(requests, workCtx) : null
       if (call) {
         for (const plan of call.plans) validateQueryPlan(plan)
-        if (arch) warnings.push(...directionDoubts(question, call.plans))
+        if (arch) warnings.push(...directionDoubts(question, call.plans, { companies }))
         if (!arch) call.plans.forEach((plan, i) => warnings.push(...planDoubts(question, plan, { today, companies, people, siblings: call.plans.filter((_, j) => j !== i), inherited: inheritedAt(i) })))
         const ran = await runWorkCompare(db, user, call, { question, today, exact: arch })
         // v3(arch): 한쪽이 거절·되묻기면 성공으로 기록하지 않는다(Codex A2 검토)
@@ -240,8 +243,8 @@ ${answer}`
         if (ran.mismatch) { decision = 'unconfirmed'; return finish(unconfirmedResult()) }
         // v3(정책 4): 비교 답은 무엇을 어떤 공통 조건으로 셌는지 확정 계획에서 밝힌다(대상별 조건은 각 이름으로 표시)
         if (arch && typeof ran.answer === 'string') {
-          const common = { ...workFacts(call.plans[0], { sources: [] }).conditions, person: null, companies: [], keyword: '', team: call.plans[0].filters.team === '우리팀' ? '우리 팀' : null }
-          ran.answer = `${call.labels.join(' · ')}의 ${conditionText(common, today)} 업무를 ${call.measure === 'due' ? '마감일로' : '건수로'} 비교했습니다.\n${ran.answer}`
+          const byPerson = call.plans.some(plan => plan.filters.person)
+          ran.answer = [compareText(call.labels, call.plans, { today, viewAll: canViewAll(user), measure: call.measure }), ran.answer, ...recordScopeFacts({ byPerson })].join('\n')
         }
         warned(); return reply(ran)
       }

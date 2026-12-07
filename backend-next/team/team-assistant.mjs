@@ -331,7 +331,7 @@ async function normalizeMentionedTeam(db, question) {
 const assigneeMatch = "(@name IS NULL OR v.assigneeName=@name OR v.assigneeName LIKE @name+N' (%')"
 
 // 업무 조회 조건을 SQL로 바꾼다. 목록·집계·완료율이 같은 조건을 쓴다.
-function workFilter(user, filters, today, { ignoreStatus = false, dateFieldOverride = null, entities = {}, periodBounds = null } = {}) {
+function workFilter(user, filters, today, { ignoreStatus = false, dateFieldOverride = null, entities = {}, periodBounds = null, exact = false } = {}) {
   const { name, team: teamName, keyword, exclude, status } = filters
   const company = teamName === companyWorkScope
   const { period } = filters
@@ -350,11 +350,12 @@ function workFilter(user, filters, today, { ignoreStatus = false, dateFieldOverr
   const dateSql = dateField === 'overlap'
     ? [to && 'v.starts<=@to', from && 'v.[date]>=@from'].filter(Boolean).join(' AND ')
     : from && to ? `${column} BETWEEN @from AND @to` : from ? `${column}>=@from` : `${column}<=@to`
-  const keywords = keyword ? keyword.split(' ').slice(0, 2) : []
+  // 확정 경로(v3): 확정 계획의 검색어 그대로 하나의 본문 검색어로 쓴다(답의 ‘포함’ 표시와 같은 조건, Codex A5 검토)
+  const keywords = keyword ? (exact ? [keyword] : keyword.split(' ').slice(0, 2)) : []
   const containsKeywords = keywords.map((_, i) => `(CHARINDEX(@kw${i},v.title)>0 OR CHARINDEX(@kw${i},v.excerpt)>0)`).join(' AND ')
   // 열람 가능한 업무에 등록된 정확한 업체명이면 업체 필드로 보고, 메모에 그 이름이 언급된 다른 업체는 제외한다.
   const explicitCompanies = filters.companies?.length || filters.excludeCompanies?.length
-  const matchKeyword = explicitCompanies ? (keyword ? `AND ${containsKeywords}` : '')
+  const matchKeyword = exact || explicitCompanies ? (keyword ? `AND ${containsKeywords}` : '')
     : entities.company ? "AND REPLACE(v.company,N' ',N'')=@companyKey" : keyword ? `AND (REPLACE(v.company,N' ',N'')=@companyKey OR (
     NOT EXISTS (SELECT 1 FROM team_work c WHERE REPLACE(c.company,N' ',N'')=@companyKey
       AND (c.personal_owner_id=@owner OR (c.personal_owner_id IS NULL AND ((@allTeams=1 AND c.team_id IS NOT NULL) OR c.team_id=@team))))
@@ -462,7 +463,7 @@ async function assignedWork(db, user, filters, { urgent = false, assignees = fal
   const { periodBounds, ...context } = prepared.filters
   filters = context
   const { name, keyword, status } = filters
-  const { sql, params, range, criteria: rawCriteria, period, dateField } = workFilter(user, filters, today, { entities, periodBounds })
+  const { sql, params, range, criteria: rawCriteria, period, dateField } = workFilter(user, filters, today, { entities, periodBounds, exact })
   const teamName = entities.team?.name ?? await teamLabel(db, user, filters.team)
   const criteria = rawCriteria.map(item => item === filters.team ? teamName : item)
   const rows = await query(db, `SELECT v.route,v.title,v.context,v.[date],v.excerpt,v.assigneeName

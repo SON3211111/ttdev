@@ -2,7 +2,7 @@
 // v1(assistant-llm-path.mjs)은 그대로 운영하고, v2는 재학습 뒤 켠다. 이 파일은 스키마·프롬프트와 action별 어댑터(요청 → 기존 도구 호출)만 둔다.
 // 원칙: 평평한 스키마, 모든 항목 필수, 근거 말(*_text)을 먼저 옮겨 적고 값을 고른다. 날짜·이름 확인·권한·SQL은 서버.
 // 어댑터는 질문 원문을 다시 해석하지 않는다(기간 말 해석은 v1과 같은 periodOf만 쓴다).
-import { PERIODS, companiesInQuestion, periodOf, workPlanFromRequest } from './assistant-llm-path.mjs'
+import { LlmRequestError, PERIODS, companiesInQuestion, periodOf, workPlanFromRequest } from './assistant-llm-path.mjs'
 import { canonicalPeriod, canonicalWork } from './assistant-canonical.mjs'
 // 기간: v3 구조 스위치(ctx.arch)면 확정 실행 계획의 날짜 정책(질문 원문을 다시 읽지 않음), 아니면 기존 periodOf
 const periodFor = (r, { today, context, question, arch }) => arch ? canonicalPeriod(r, { today, context }).range : periodOf(r, { today, context, question })
@@ -135,6 +135,8 @@ export function workGroupCall(request, ctx) {
   if (arch) {
     const { plan } = canonicalWork({ ...r, output: 'list' }, ctx)
     const f = plan.filters
+    if (r.scope === 'self' && f.person && ctx.viewerName && f.person !== ctx.viewerName && !String(ctx.viewerName).startsWith(f.person))
+      throw new LlmRequestError('person', `내 업무와 ‘${f.person}’ 담당 업무를 함께 받았습니다. 누구의 업무를 셀지 말씀해 주세요.`)
     const archScope = r.scope === 'self' ? 'self' : f.team && f.team !== '우리팀' ? 'team' : plan.scope === 'company' ? 'company' : 'my_team'
     return { feature: 'stats', plan, params: { scope: archScope, ...(archScope === 'team' ? { team: f.team } : {}), groupBy: r.group_by, status: f.status,
       ...(f.period ? { period: `${f.period.start ?? ''}~${f.period.end ?? ''}`, dateField: f.period.field } : {}), ...(f.overdue ? { overdue: 'yes' } : {}),

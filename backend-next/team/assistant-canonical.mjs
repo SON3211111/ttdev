@@ -105,13 +105,16 @@ export function canonicalRecordEntry(request, ctx) {
 // 기간 근거(의미 검증, Codex A1 검토): LLM이 옮겨 적은 기간 말(period_text)이 질문에 없으면 날짜를 지어냈을 수 있다.
 // 날짜 계산은 그대로 하되(되묻지 않음) 경고로 밝힌다. 이전 기간 잇기(previous)는 기록된 날짜를 쓰므로 보지 않는다.
 const PERIOD_WORD = { today: '오늘', tomorrow: '내일', this_week: '이번 주', last_week: '지난주', next_week: '다음 주', this_month: '이번 달', last_month: '지난달', next_days: '앞으로 며칠' }
-export function periodEvidenceDoubts(requests, question) {
+export function periodEvidenceDoubts(requests, question, today = null) {
   const said = companyKey(question)
   const out = []
   for (const r of requests) {
     const text = String(r.period_text ?? '').trim()
     if (r.period === 'previous') continue
-    if (text && !said.includes(companyKey(text))) out.push(`기간 ${q(text, '은/는')} 질문에 나온 말이 아니에요. 기간이 맞는지 확인해 주세요.`)
+    // 옮겨 적은 말이 있어도 기간으로 계산되지 않으면(예: ‘업무’) 토큰의 근거가 아니다
+    if (text && said.includes(companyKey(text)) && today && r.period && r.period !== 'none' && !parsePeriodText(text, today, text, { nearest: true }))
+      out.push(`기간 근거로 적은 ${q(text, '은/는')} 기간을 나타내는 말이 아니에요. 기간이 맞는지 확인해 주세요.`)
+    else if (text && !said.includes(companyKey(text))) out.push(`기간 ${q(text, '은/는')} 질문에 나온 말이 아니에요. 기간이 맞는지 확인해 주세요.`)
     // 기간 토큰은 늘 근거 말과 함께 낸다(학습 계약). 근거 말 없는 토큰은 기간을 지어냈을 수 있다.
     else if (!text && r.period && r.period !== 'none') out.push(`기간(${PERIOD_WORD[r.period] ?? r.period})을 질문의 어느 말에서 정했는지 확인하지 못했어요. 기간이 맞는지 확인해 주세요.`)
   }
