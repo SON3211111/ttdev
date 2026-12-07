@@ -52,6 +52,11 @@ const EXCLUDE_SAID = /제외|빼고|뺀|말고|아닌|빼면/u
 const OVERDUE_SAID = /기한[^.]{0,6}(?:지난|초과|넘)|지연|마감[^.]{0,4}(?:지난|넘)/u
 // 순서 말: 보인 업무는 마감 순이다. 반대 방향 최상급(이른 순인데 ‘가장 최근·늦은’)은 사실과 다르다
 const AGAINST_ORDER = { due_asc: /가장\s*(?:최근|늦|나중)/u, due_desc: /가장\s*(?:이른|빠른|급한|오래)/u }
+const SUPERLATIVE_ITEM = /(?:가장|제일)\s*(?:가까운|이른|빠른|급한|긴급한|먼저|늦은|나중|최근|오래된|지연된)[^.‘'"]{0,20}[‘'"]([^’'"]+)[’'"]/gu
+const COMPLETED_DATE = /완료\s*(?:일|날짜|일자|된\s*날)\s*(?:은|는|이|:)?\s*\d|\d+\s*일\s*에\s*완료(?:되|됐|했|처리)|\d{4}-\d{2}-\d{2}\s*에\s*완료/u
+const OTHER_ORDER = /(?:가장|제일)\s*(?:먼저|이르게|빨리|늦게|나중에?|최근에?)\s*(?:완료|끝|마친|시작|착수)/u
+// 상태 말 + (조사·꾸밈 몇 글자) + 건수. 괄호·구분점·숫자에서 끊는다(‘미완료(진행 중·대기) 업무는 8건’의 ‘대기’는 잡지 않음)
+const STATE_COUNT = /(미\s*완료|진행\s*중|대기|(?<!미\s?)완료)[^.,()·\d‘’'"]{0,10}?(\d+)\s*(?:건|개)/gu
 // 판단·평가 말(정책 4: 기록으로 판단하지 않는다)
 const JUDGE = /우수|부진|게으|성실|무능|열심히|잘\s*하고|못\s*하고|뛰어나|부족한\s*(?:직원|사람|팀)|책임이|문제가\s*있는\s*(?:직원|사람|팀)/u
 
@@ -124,6 +129,36 @@ export function writtenProblems(text, facts, { companies = [], people = [], view
   const itemWords = shown.flatMap(i => [squash(i.title), ...(i.due ? [md(i.due)] : [])])
   if (!range && (answer.match(PERIOD_WORD) ?? []).some(word => !itemWords.some(t => t.includes(squash(word))))) problems.push('조회하지 않은 기간을 말함')
   if (AGAINST_ORDER[r.order]?.test(answer)) problems.push(`업무 순서(${r.order === 'due_desc' ? '마감 늦은 순' : '마감 이른 순'})와 다른 말을 씀`)
+  // 순서는 마감일 기준만 사실이다: 완료·시작 순서(‘가장 먼저 완료된’)는 사실 객체에 없다
+  if (OTHER_ORDER.test(answer)) problems.push('마감일이 아닌 날짜(완료·시작)의 순서를 말함')
+  // 상태 말 바로 뒤의 건수는 그 상태의 건수여야 한다(‘완료 기록은 5건’인데 완료가 2건이면 왜곡)
+  const stateCount = { open: b.progress + b.waiting, progress: b.progress, waiting: b.waiting, done: b.done }
+  for (const m of answer.matchAll(STATE_COUNT)) {
+    const state = /미\s*완료/u.test(m[1]) ? 'open' : /진행/u.test(m[1]) ? 'progress' : /대기/u.test(m[1]) ? 'waiting' : 'done'
+    if (Number(m[2]) !== stateCount[state]) problems.push(`상태별 건수가 사실과 다름(${m[0].trim()}, 사실 ${stateCount[state]}건)`)
+  }
+  const core = title => String(title ?? '').replace(/^\[[^\]]*\]\s*/u, '').trim()
+  // 최상급(가장 가까운·이른·늦은…) 뒤에 처음 인용한 업무는 순서상 맨 앞 업무(같은 마감일 포함)여야 한다
+  const first = shown[0]?.due
+  for (const m of answer.matchAll(SUPERLATIVE_ITEM)) {
+    const named = shown.filter(i => core(i.title) && core(m[1]).includes(core(i.title)))
+    if (named.length && first && !named.some(i => i.due === first)) problems.push(`‘${core(m[1])}’을(를) 순서상 맨 앞 업무처럼 말함(맨 앞 마감 ${first})`)
+  }
+  // 완료일은 사실 객체에 없다(조회 기간이 완료일 기준일 때만 그 기간을 완료일로 말할 수 있다)
+  if (facts.conditions.dateField !== 'completed' && COMPLETED_DATE.test(answer)) problems.push('사실에 없는 완료일을 말함')
+  if (/(?<![가-힣A-Za-z])N\s*건/u.test(answer)) problems.push('자리 표시 글자(N건)를 씀')
+  // 인용한 업무 바로 뒤에 붙인 상태 말은 그 업무의 실제 상태여야 한다
+  for (const item of shown) {
+    const name = core(item.title)
+    if (!name) continue
+    for (const m of answer.matchAll(new RegExp(name.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&'), 'gu'))) {
+      const after = answer.slice(m.index + m[0].length).split(/[.。]|[‘'“"](?=\S)/u)[0]
+      const said = after.match(/진행\s*중|대기|(?<!미\s?)완료/u)?.[0]
+      if (!said) continue
+      const claim = /진행/u.test(said) ? '진행 중' : /대기/u.test(said) ? '대기' : '완료'
+      if (!shown.some(other => core(other.title) === name && other.status === claim)) problems.push(`업무 ‘${name}’의 상태를 ${claim}(으)로 말함(사실 ${item.status})`)
+    }
+  }
   // 6) 언어·판단
   if (/[一-鿿]/u.test(answer)) problems.push('한자·중국어 섞임')
   const latin = (answer.match(/[A-Za-z]{3,}/gu) ?? []).filter(word => ![...shown.flatMap(i => [i.title, i.company]), ...facts.conditions.companies, ...facts.conditions.excludeCompanies, facts.conditions.keyword].some(t => String(t ?? '').includes(word)))

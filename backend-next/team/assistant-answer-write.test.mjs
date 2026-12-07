@@ -67,10 +67,12 @@ test('끝 쪽 달을 줄인 범위(12월 1일부터 10일까지)는 날짜로 �
 test('사용자 결정: 뜻이 바뀌지 않는 기본값(우리 팀·모든 상태·내 업무의 본인 이름)은 생략해도 통과', () => {
   const all = facts({ status: 'all' })
   assert.deepEqual(writtenProblems('11월 30일~12월 6일 마감 업무는 2건이에요.', all, names), [])
-  const mine = facts({ person: '한지민 (평가검증팀)', status: 'progress', period: null })
+  // 조회 결과는 조건과 맞아야 한다(진행 중 조건이면 결과도 진행 중)
+  const progressOnly = { sources: [source('견적서 검토', 'KT', '한지민', '2026-12-05', '진행 중'), source('계약 갱신', '네이버', '한지민', '2026-12-06', '진행 중')] }
+  const mine = facts({ person: '한지민 (평가검증팀)', status: 'progress', period: null }, progressOnly)
   assert.deepEqual(writtenProblems('진행 중인 업무는 2건입니다.', mine, names), [])
   // 다른 사람 담당·특정 상태·다른 팀은 꼭 밝힌다
-  assert.ok(writtenProblems('진행 중인 업무는 2건입니다.', facts({ person: '강도윤', status: 'progress', period: null }), names).some(p => p.includes('강도윤')))
+  assert.ok(writtenProblems('진행 중인 업무는 2건입니다.', facts({ person: '강도윤', status: 'progress', period: null }, progressOnly), names).some(p => p.includes('강도윤')))
   assert.ok(writtenProblems('11월 30일~12월 6일 마감 업무는 2건이에요.', facts({ status: 'waiting' }), names).some(p => p.includes('대기')))
   assert.ok(writtenProblems('11월 30일~12월 6일 마감 모든 상태 업무는 2건이에요.', workFacts(plan({ team: '영업팀', status: 'all' }), result, { today }), names).some(p => p.includes('영업팀')))
 })
@@ -84,4 +86,26 @@ test('기한 초과에 딸린 미완료는 생략 가능, 기한 초과 자체�
 test('날짜 기준 말은 같은 뜻 표현(완료한·끝낸)도 인정', () => {
   const done = facts({ status: 'done', period: { start: '2026-11-01', end: '2026-11-30', field: 'completed' } })
   assert.deepEqual(writtenProblems('11월 1일~11월 30일에 끝낸 업무는 2건이에요.', done, names), [])
+})
+
+test('상태별 건수 왜곡: 상태 말 뒤 건수가 그 상태 건수와 다르면 탈락', () => {
+  const all = facts({ status: 'all', period: null })
+  assert.ok(writtenProblems('‘현장 지원’ 업무 중 완료 기록은 2건이에요.', all, names).some(p => p.includes('상태별 건수')))
+  assert.deepEqual(writtenProblems('업무는 2건이에요(진행 중 1건, 대기 1건, 완료 0건).', all, names), [])
+  assert.deepEqual(writtenProblems('미완료(진행 중·대기) 업무는 2건이에요.', facts({ period: null }), names), [])
+})
+
+test('인용한 업무의 상태 왜곡, 마감 아닌 순서 말은 탈락', () => {
+  const all = facts({ status: 'all', period: null })
+  assert.ok(writtenProblems('업무는 2건이에요. ‘계약 갱신’은 아직 진행 중입니다.', all, names).some(p => p.includes('계약 갱신')))
+  assert.deepEqual(writtenProblems('업무는 2건이에요. ‘계약 갱신’은 대기 중입니다.', all, names), [])
+  assert.ok(writtenProblems('업무는 2건이에요. 가장 먼저 완료된 업무는 ‘견적서 검토’입니다.', all, names).some(p => p.includes('완료·시작')))
+})
+
+test('최상급 뒤 업무는 순서상 맨 앞이어야, 완료일·자리 표시 글자는 사실에 없음', () => {
+  const all = facts({ status: 'all', period: null })
+  assert.deepEqual(writtenProblems('업무는 2건이에요. 가장 가까운 마감은 ‘[평가] 견적서 검토’입니다.', all, names), [])
+  assert.ok(writtenProblems('업무는 2건이에요. 가장 가까운 마감은 ‘계약 갱신’입니다.', all, names).some(p => p.includes('맨 앞')))
+  assert.ok(writtenProblems('업무는 2건이에요. ‘견적서 검토’의 완료일은 2026-12-05입니다.', all, names).some(p => p.includes('완료일')))
+  assert.ok(writtenProblems('업무는 2건(N건)이에요.', all, names).some(p => p.includes('자리 표시')))
 })
