@@ -1,0 +1,1776 @@
+[
+ {
+  "id": "H1-001",
+  "turns": [
+   {
+    "q": "내 마감 지난 거 뭐 있어",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "status": "open",
+       "overdue": true
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-002",
+  "turns": [
+   {
+    "q": "팀 전체 기준으로 기한 초과된 업무가 몇 건인지 궁금합니다.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "open",
+       "overdue": true,
+       "output": "count"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-003",
+  "turns": [
+   {
+    "q": "오늘 마감 업무 ㅇㄷ",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "period_range": [
+        "2026-12-04",
+        "2026-12-04"
+       ],
+       "date_field": "due"
+      }
+     ]
+    ],
+    "note": "마감 업무+상태 말 없음=전체 상태"
+   }
+  ]
+ },
+ {
+  "id": "H1-004",
+  "turns": [
+   {
+    "q": "대기건",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "waiting",
+       "output": "count"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "status": "waiting"
+      }
+     ]
+    ],
+    "note": "“대기건”: 목록·건수 둘 다 가능"
+   }
+  ]
+ },
+ {
+  "id": "H1-005",
+  "turns": [
+   {
+    "q": "가온테크 쪽은 아직 남은 업무가 있나요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "가온테크"
+       ],
+       "status": "open",
+       "output": "count"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "가온테크"
+       ],
+       "status": "open"
+      }
+     ]
+    ],
+    "note": "남은=open; “있나요?”는 count, 목록도 허용"
+   }
+  ]
+ },
+ {
+  "id": "H1-006",
+  "turns": [
+   {
+    "q": "셀트리온 업무를 담당자별로 묶어서 보여 주세요",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "셀트리온"
+       ],
+       "output": "group_count",
+       "group_by": "person"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-007",
+  "turns": [
+   {
+    "q": "11/27 완료 건",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "done",
+       "period_range": [
+        "2026-11-27",
+        "2026-11-27"
+       ],
+       "date_field": "completed"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "status": "done",
+       "period_range": [
+        "2026-11-27",
+        "2026-11-27"
+       ],
+       "date_field": "completed",
+       "output": "count"
+      }
+     ]
+    ],
+    "note": "완료일 기준"
+   }
+  ]
+ },
+ {
+  "id": "H1-008",
+  "turns": [
+   {
+    "q": "지난주 목요일 마감이었던 일 뭐였지",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "period_range": [
+        "2026-11-26",
+        "2026-11-26"
+       ],
+       "date_field": "due"
+      }
+     ]
+    ],
+    "note": "지난주 목요일=11-26, 상태 무관"
+   }
+  ]
+ },
+ {
+  "id": "H1-009",
+  "turns": [
+   {
+    "q": "12월 안에 마감인데 아직 완료 처리 안 된 업무가 몇 개나 되나요? 이미 기한 지난 것도 12월 마감이면 포함해서요.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "open",
+       "period_range": [
+        "2026-12-01",
+        "2026-12-31"
+       ],
+       "date_field": "due",
+       "output": "count"
+      }
+     ]
+    ],
+    "note": "12월=this_month와 같은 범위; 기한 지난 것 포함이라 overdue 아님"
+   }
+  ]
+ },
+ {
+  "id": "H1-010",
+  "turns": [
+   {
+    "q": "현장 지원 관련 일 중에 진행 중인 것만 뽑아줘",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "keyword": "현장 지원",
+       "status": "progress"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "대기도 같이 넣어서",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "keyword": "현장 지원",
+       "status": "open"
+      }
+     ]
+    ],
+    "note": "진행+대기=open"
+   }
+  ]
+ },
+ {
+  "id": "H1-011",
+  "turns": [
+   {
+    "q": "오세훈 프로님 업무 중에 대기 상태 말고 다른 건 뭐가 있어요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "오세훈",
+       "status": "progress"
+      },
+      {
+       "action": "work",
+       "person": "오세훈",
+       "status": "done"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "person": "오세훈",
+       "status": "done"
+      },
+      {
+       "action": "work",
+       "person": "오세훈",
+       "status": "progress"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "person": "오세훈"
+      }
+     ]
+    ],
+    "note": "“대기 말고”=진행+완료: status 한 칸으로 표현 불가 → 상태별 요청 둘, 또는 전체 목록"
+   }
+  ]
+ },
+ {
+  "id": "H1-012",
+  "turns": [
+   {
+    "q": "다음 주 월요일 오전에 팀장님께 KT 쪽 현황을 따로 보고드려야 하는데, 지난번에 전체 목록을 그대로 드렸더니 끝난 건까지 섞여 있어서 보기 어렵다고 하셨거든요. 그래서 이번에는 완료된 건은 빼고, 아직 진행 중이거나 대기 중인 KT 업무만 마감일 빠른 순으로 정리해 주실 수 있을까요? 담당자 이름도 옆에 같이 적어 주시면 정말 좋겠습니다. 이미 기한 지난 건은 따로 표시해 주시면 더 좋고요.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "KT"
+       ],
+       "status": "open",
+       "sort": "due_asc"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-013",
+  "turns": [
+   {
+    "q": "이번 주에 완료된 거 몇 건임?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "done",
+       "period": "this_week",
+       "date_field": "completed",
+       "output": "count"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-014",
+  "turns": [
+   {
+    "q": "대한항공 대기 몇 건이고 그중에 제일 빨리 마감되는 건 뭐야",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "대한항공"
+       ],
+       "status": "waiting",
+       "output": "count"
+      },
+      {
+       "action": "work",
+       "include_companies": [
+        "대한항공"
+       ],
+       "status": "waiting",
+       "sort": "due_asc"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "대한항공"
+       ],
+       "status": "waiting",
+       "sort": "due_asc"
+      }
+     ]
+    ],
+    "note": "건수+가장 빠른 마감: 요청 둘 또는 마감순 목록 하나"
+   }
+  ]
+ },
+ {
+  "id": "H1-015",
+  "turns": [
+   {
+    "q": "한빛상사 진핸중 업무 보여죠",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "한빛상사"
+       ],
+       "status": "progress"
+      }
+     ]
+    ],
+    "note": "오타 진핸중=진행 중"
+   }
+  ]
+ },
+ {
+  "id": "H1-016",
+  "turns": [
+   {
+    "q": "업체별로 미완료 업무가 몇 건씩 남았는지 알려주세요",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "open",
+       "output": "group_count",
+       "group_by": "company"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "0건인 데는 빼고 많은 순으로 다시",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "open",
+       "output": "group_count",
+       "group_by": "company"
+      }
+     ]
+    ],
+    "note": "묶음 건수는 늘 많은 순, 0건 업체는 묶음에 안 나옴 → 같은 요청"
+   }
+  ]
+ },
+ {
+  "id": "H1-017",
+  "turns": [
+   {
+    "q": "서유나 프로 일 중에 마감 아직 안 지난 거",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "서유나",
+       "period_range": [
+        "2026-12-04",
+        null
+       ],
+       "date_field": "due"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "person": "서유나",
+       "status": "open",
+       "period_range": [
+        "2026-12-04",
+        null
+       ],
+       "date_field": "due"
+      }
+     ]
+    ],
+    "note": "마감일>=오늘; 상태 무관이 기본, 미완료로 읽어도 허용"
+   }
+  ]
+ },
+ {
+  "id": "H1-018",
+  "turns": [
+   {
+    "q": "다음 달에 마감되는 업무 있으면 알려주세요.",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "period_range": [
+        "2027-01-01",
+        "2027-01-31"
+       ],
+       "date_field": "due"
+      }
+     ]
+    ],
+    "note": "다음 달=2027-01, 상태 무관"
+   }
+  ]
+ },
+ {
+  "id": "H1-019",
+  "turns": [
+   {
+    "q": "대시보드 개선 건 끝난 거 빼고 다 보여줘",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "keyword": "대시보드 개선",
+       "status": "open"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-020",
+  "turns": [
+   {
+    "q": "12월 둘째 주에 마감 잡혀 있는 업무 전부 보여주세요",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "period": "next_week",
+       "date_field": "due"
+      }
+     ]
+    ],
+    "note": "12월 둘째 주=12-07~12-13=next_week, 상태 무관이라 due"
+   },
+   {
+    "q": "그중 제 거는요",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "period": "previous",
+       "date_field": "due"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-021",
+  "turns": [
+   {
+    "q": "강도윤 팀장님이 맡으신 업무 상태별로 나눠서 보여주실래요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "강도윤",
+       "output": "group_count",
+       "group_by": "status"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "배수아님 것도 똑같이요",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "배수아",
+       "output": "group_count",
+       "group_by": "status"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-022",
+  "turns": [
+   {
+    "q": "KT랑 네이버는 빼고 기한 넘긴 업무만",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "exclude_companies": [
+        "KT",
+        "네이버"
+       ],
+       "status": "open",
+       "overdue": true
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-023",
+  "turns": [
+   {
+    "q": "요즘 내가 끝낸 일 뭐 있지",
+    "accept": [
+     [
+      {
+       "action": "ask"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "status": "done",
+       "period_range": [
+        "2026-11-20",
+        "2026-12-04"
+       ],
+       "date_field": "completed"
+      }
+     ]
+    ],
+    "note": "“요즘”: 되묻기 또는 최근 2주 기본값(완료일 기준)"
+   }
+  ]
+ },
+ {
+  "id": "H1-024",
+  "turns": [
+   {
+    "q": "토스 관련 업무 진행 상황 알려줘",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "keyword": "토스"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "keyword": "토스",
+       "status": "progress"
+      }
+     ]
+    ],
+    "note": "토스는 등록 업체 아님 → keyword(서버가 찾지 못함으로 답함). “진행 상황”은 현황 요청으로 상태 무관, 진행 중으로 읽어도 허용"
+   }
+  ]
+ },
+ {
+  "id": "H1-025",
+  "turns": [
+   {
+    "q": "지난주 회의록 몇 개 올라왔어?",
+    "accept": [
+     [
+      {
+       "action": "meeting",
+       "period": "last_week",
+       "output": "count"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-026",
+  "turns": [
+   {
+    "q": "결재 대기 중인 회의록 있나요?",
+    "accept": [
+     [
+      {
+       "action": "meeting",
+       "approval": "PENDING",
+       "output": "count"
+      }
+     ],
+     [
+      {
+       "action": "meeting",
+       "approval": "PENDING"
+      }
+     ]
+    ],
+    "note": "“있나요?” count, 목록 허용"
+   }
+  ]
+ },
+ {
+  "id": "H1-027",
+  "turns": [
+   {
+    "q": "11월 24일 회의에서 뭘 결정했는지 알려주세요",
+    "accept": [
+     [
+      {
+       "action": "meeting",
+       "period_range": [
+        "2026-11-24",
+        "2026-11-24"
+       ],
+       "output": "detail"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-028",
+  "turns": [
+   {
+    "q": "주간회의록만",
+    "accept": [
+     [
+      {
+       "action": "meeting",
+       "meeting_kind": "weekly"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-029",
+  "turns": [
+   {
+    "q": "한빛상사 얘기 나온 회의록 찾아줘",
+    "accept": [
+     [
+      {
+       "action": "meeting",
+       "keyword": "한빛상사"
+      }
+     ]
+    ],
+    "note": "회의 질문의 업체명=keyword"
+   }
+  ]
+ },
+ {
+  "id": "H1-030",
+  "turns": [
+   {
+    "q": "제가 올린 회의록 중에 아직 승인 안 난 게 있을까요?",
+    "accept": [
+     [
+      {
+       "action": "meeting",
+       "scope": "self",
+       "approval": "PENDING"
+      },
+      {
+       "action": "meeting",
+       "scope": "self",
+       "approval": "DRAFT"
+      }
+     ],
+     [
+      {
+       "action": "meeting",
+       "scope": "self",
+       "approval": "DRAFT"
+      },
+      {
+       "action": "meeting",
+       "scope": "self",
+       "approval": "PENDING"
+      }
+     ],
+     [
+      {
+       "action": "meeting",
+       "scope": "self"
+      }
+     ],
+     [
+      {
+       "action": "meeting",
+       "scope": "self",
+       "approval": "PENDING"
+      }
+     ]
+    ],
+    "note": "승인 안 난=결재 대기+초안: approval 한 칸으로 표현 불가 → 요청 둘, 또는 내 회의록 전체(결재 상태 표시)"
+   }
+  ]
+ },
+ {
+  "id": "H1-031",
+  "turns": [
+   {
+    "q": "내가 결재해야 되는 회의록 남은 거 있나",
+    "accept": [
+     [
+      {
+       "action": "meeting",
+       "approval": "MINE",
+       "output": "count"
+      }
+     ],
+     [
+      {
+       "action": "meeting",
+       "approval": "MINE"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-032",
+  "turns": [
+   {
+    "q": "이번 주 일일회의록 올라온 거 보여주세요",
+    "accept": [
+     [
+      {
+       "action": "meeting",
+       "period": "this_week",
+       "meeting_kind": "daily"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-033",
+  "turns": [
+   {
+    "q": "이번 주 주간보고 안 낸 사람 누구야",
+    "accept": [
+     [
+      {
+       "action": "report",
+       "report_target": "missing",
+       "period": "this_week"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-034",
+  "turns": [
+   {
+    "q": "지난주 주간보고 제출 현황 좀 정리해 주세요.",
+    "accept": [
+     [
+      {
+       "action": "report",
+       "report_target": "submitted",
+       "period": "last_week"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-035",
+  "turns": [
+   {
+    "q": "오세훈 프로님 이번 주 주간보고에 뭐라고 쓰셨어요?",
+    "accept": [
+     [
+      {
+       "action": "report",
+       "report_target": "content",
+       "person": "오세훈",
+       "period": "this_week"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-036",
+  "turns": [
+   {
+    "q": "우리팀 주간보고 다 냄??",
+    "accept": [
+     [
+      {
+       "action": "report",
+       "report_target": "submitted"
+      }
+     ],
+     [
+      {
+       "action": "report",
+       "report_target": "submitted",
+       "period": "this_week"
+      }
+     ],
+     [
+      {
+       "action": "report",
+       "report_target": "missing"
+      }
+     ],
+     [
+      {
+       "action": "report",
+       "report_target": "missing",
+       "period": "this_week"
+      }
+     ]
+    ],
+    "note": "기간 말 없음(현재 주 기본) 또는 이번 주; 제출 현황/미제출자 둘 다 답이 됨"
+   }
+  ]
+ },
+ {
+  "id": "H1-037",
+  "turns": [
+   {
+    "q": "내 주간보고 냈나",
+    "accept": [
+     [
+      {
+       "action": "report",
+       "scope": "self",
+       "report_target": "submitted"
+      }
+     ],
+     [
+      {
+       "action": "report",
+       "scope": "self",
+       "report_target": "submitted",
+       "period": "this_week"
+      }
+     ],
+     [
+      {
+       "action": "report",
+       "person": "한지민",
+       "report_target": "submitted"
+      }
+     ],
+     [
+      {
+       "action": "report",
+       "person": "한지민",
+       "report_target": "submitted",
+       "period": "this_week"
+      }
+     ]
+    ],
+    "note": "본인 제출 여부; 기간 말 없음 또는 이번 주"
+   }
+  ]
+ },
+ {
+  "id": "H1-038",
+  "turns": [
+   {
+    "q": "우리 팀 몇 명이야",
+    "accept": [
+     [
+      {
+       "action": "org",
+       "org_target": "members",
+       "output": "count"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-039",
+  "turns": [
+   {
+    "q": "평가검증팀 팀장님이 누구시죠?",
+    "accept": [
+     [
+      {
+       "action": "org",
+       "org_target": "members"
+      }
+     ],
+     [
+      {
+       "action": "org",
+       "org_target": "members",
+       "team": "평가검증팀"
+      }
+     ]
+    ],
+    "note": "명단 답에 직책이 나옴. 평가검증팀은 우리 팀이라 team \"\" 원칙, 이름 그대로도 허용"
+   }
+  ]
+ },
+ {
+  "id": "H1-040",
+  "turns": [
+   {
+    "q": "배수아님은 어느 팀 소속이에요?",
+    "accept": [
+     [
+      {
+       "action": "org",
+       "org_target": "members",
+       "person": "배수아"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-041",
+  "turns": [
+   {
+    "q": "팀원 명단이랑 직급 같이 보여줘",
+    "accept": [
+     [
+      {
+       "action": "org",
+       "org_target": "members"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-042",
+  "turns": [
+   {
+    "q": "김태리 프로 어느 팀이야?",
+    "accept": [
+     [
+      {
+       "action": "ask"
+      }
+     ],
+     [
+      {
+       "action": "org",
+       "org_target": "members",
+       "keyword": "김태리"
+      }
+     ]
+    ],
+    "note": "김태리는 등록 직원 아님 → person 칸에 못 넣음. 누구인지 되묻기, 또는 찾을 수 없다고 답할 org 조회(keyword)"
+   }
+  ]
+ },
+ {
+  "id": "H1-043",
+  "turns": [
+   {
+    "q": "대한항공 진행 중인 거",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "대한항공"
+       ],
+       "status": "progress"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "대기는?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "대한항공"
+       ],
+       "status": "waiting"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "그중 다음 주 마감만",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "대한항공"
+       ],
+       "status": "waiting",
+       "period": "next_week",
+       "date_field": "due"
+      }
+     ]
+    ],
+    "note": "다음 주 마감=next_week, 대기(미완료) + 마감 말 → due"
+   }
+  ]
+ },
+ {
+  "id": "H1-044",
+  "turns": [
+   {
+    "q": "내 기한 지난 업무",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "status": "open",
+       "overdue": true
+      }
+     ]
+    ]
+   },
+   {
+    "q": "팀 전체로",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "open",
+       "overdue": true
+      }
+     ]
+    ]
+   },
+   {
+    "q": "업체별로 묶어서",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "open",
+       "overdue": true,
+       "output": "group_count",
+       "group_by": "company"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-045",
+  "turns": [
+   {
+    "q": "셀트리온 업무 몇 건이에요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "셀트리온"
+       ],
+       "output": "count"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "네이버는요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "네이버"
+       ],
+       "output": "count"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "둘 중에 아직 안 끝난 게 더 많은 데는요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "셀트리온"
+       ],
+       "status": "open",
+       "output": "count"
+      },
+      {
+       "action": "work",
+       "include_companies": [
+        "네이버"
+       ],
+       "status": "open",
+       "output": "count"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "셀트리온"
+       ],
+       "status": "open"
+      },
+      {
+       "action": "work",
+       "include_companies": [
+        "네이버"
+       ],
+       "status": "open"
+      }
+     ]
+    ],
+    "note": "두 업체 비교 → 업체마다 요청 하나"
+   }
+  ]
+ },
+ {
+  "id": "H1-046",
+  "turns": [
+   {
+    "q": "지난주 회의록 보여줘",
+    "accept": [
+     [
+      {
+       "action": "meeting",
+       "period": "last_week"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "그중 결재 대기",
+    "accept": [
+     [
+      {
+       "action": "meeting",
+       "period": "previous",
+       "approval": "PENDING"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "그거 내용",
+    "accept": [
+     [
+      {
+       "action": "meeting",
+       "period": "previous",
+       "approval": "PENDING",
+       "output": "detail"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-047",
+  "turns": [
+   {
+    "q": "오세훈 프로님 업무 알려주세요",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "오세훈"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "서유나 프로님은요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "서유나"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "두 분 중에 미완료가 더 많은 사람은 누구예요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "오세훈",
+       "status": "open",
+       "output": "count"
+      },
+      {
+       "action": "work",
+       "person": "서유나",
+       "status": "open",
+       "output": "count"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "person": "오세훈",
+       "status": "open"
+      },
+      {
+       "action": "work",
+       "person": "서유나",
+       "status": "open"
+      }
+     ]
+    ],
+    "note": "두 사람 비교 → 사람마다 요청 하나"
+   }
+  ]
+ },
+ {
+  "id": "H1-048",
+  "turns": [
+   {
+    "q": "이번 주 마감 업무",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "period": "this_week",
+       "date_field": "due"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "완료된 것만",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "period": "previous",
+       "status": "done",
+       "date_field": "due"
+      }
+     ]
+    ],
+    "note": "마감 기준 유지, 상태만 완료"
+   },
+   {
+    "q": "다시 전체로 하고 담당자별로",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "period": "previous",
+       "date_field": "due",
+       "output": "group_count",
+       "group_by": "person"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-049",
+  "turns": [
+   {
+    "q": "한빛상사 업무 담당자별로 보여주세요",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "한빛상사"
+       ],
+       "output": "group_count",
+       "group_by": "person"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "그중에 제 것만 상태별로요",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "include_companies": [
+        "한빛상사"
+       ],
+       "output": "group_count",
+       "group_by": "status"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-050",
+  "turns": [
+   {
+    "q": "11월에 완료된 업무 몇 개야",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "done",
+       "period_range": [
+        "2026-11-01",
+        "2026-11-30"
+       ],
+       "date_field": "completed",
+       "output": "count"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "그중 가온테크",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "done",
+       "period_range": [
+        "2026-11-01",
+        "2026-11-30"
+       ],
+       "date_field": "completed",
+       "output": "count",
+       "include_companies": [
+        "가온테크"
+       ]
+      }
+     ]
+    ],
+    "note": "11월은 토큰이 아니라 범위로 이어 씀"
+   }
+  ]
+ },
+ {
+  "id": "H1-051",
+  "turns": [
+   {
+    "q": "KT 기능 검증 건 누가 맡고 있어?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "KT"
+       ],
+       "keyword": "기능 검증"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "대시보드 개선은?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "KT"
+       ],
+       "keyword": "대시보드 개선"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-052",
+  "turns": [
+   {
+    "q": "다음 주 마감 업무 알려주세요",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "period": "next_week",
+       "date_field": "due"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "아 다다음 주요",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "period_range": [
+        "2026-12-14",
+        "2026-12-20"
+       ],
+       "date_field": "due"
+      }
+     ]
+    ],
+    "note": "다다음 주=12-14~12-20"
+   }
+  ]
+ },
+ {
+  "id": "H1-053",
+  "turns": [
+   {
+    "q": "그 회의 결과 알려줘",
+    "accept": [
+     [
+      {
+       "action": "ask"
+      }
+     ]
+    ],
+    "note": "지시 대상 없음"
+   },
+   {
+    "q": "지난주 금요일 거",
+    "accept": [
+     [
+      {
+       "action": "meeting",
+       "period_range": [
+        "2026-11-27",
+        "2026-11-27"
+       ],
+       "output": "detail"
+      }
+     ]
+    ],
+    "note": "ask 턴은 기록 안 남김 → 전체 요청. 지난주 금요일=11-27"
+   }
+  ]
+ },
+ {
+  "id": "H1-054",
+  "turns": [
+   {
+    "q": "김지우님 업무 좀 보여주세요",
+    "accept": [
+     [
+      {
+       "action": "ask"
+      }
+     ]
+    ],
+    "note": "김지우 동명이인 둘 → 되묻기"
+   },
+   {
+    "q": "아 기술영업팀 김지우님이요",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "김지우 (기술영업팀(서울지사))"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "person": "김지우 (기술영업팀(서울지사))",
+       "team": "기술영업팀(서울지사)"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1-055",
+  "turns": [
+   {
+    "q": "곧 마감되는 거 있어?",
+    "accept": [
+     [
+      {
+       "action": "ask"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "period_range": [
+        "2026-12-04",
+        "2026-12-11"
+       ],
+       "date_field": "due"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "status": "open",
+       "period_range": [
+        "2026-12-04",
+        "2026-12-11"
+       ],
+       "date_field": "due"
+      }
+     ]
+    ],
+    "note": "“곧”: 되묻기 또는 7일 기본값(상태 무관/미완료)"
+   },
+   {
+    "q": "일주일 안으로",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "period_range": [
+        "2026-12-04",
+        "2026-12-11"
+       ],
+       "date_field": "due"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "status": "open",
+       "period_range": [
+        "2026-12-04",
+        "2026-12-11"
+       ],
+       "date_field": "due"
+      }
+     ]
+    ],
+    "note": "오늘~7일 뒤(next_days 7과 같은 범위). 상태 무관 기본, 미완료도 허용"
+   }
+  ]
+ },
+ {
+  "id": "H1-056",
+  "turns": [
+   {
+    "q": "대한항공 기능 검증 마감을 1월 20일로 바꿔 주세요",
+    "accept": [
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ],
+    "note": "업무 수정"
+   }
+  ]
+ },
+ {
+  "id": "H1-057",
+  "turns": [
+   {
+    "q": "이 속도면 이번 달 안에 남은 거 다 끝낼 수 있을까?",
+    "accept": [
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ],
+    "note": "예측"
+   }
+  ]
+ },
+ {
+  "id": "H1-058",
+  "turns": [
+   {
+    "q": "오세훈 프로 일 잘하는 편이야?",
+    "accept": [
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ],
+    "note": "사람 평가"
+   }
+  ]
+ },
+ {
+  "id": "H1-059",
+  "turns": [
+   {
+    "q": "오늘 점심 뭐 먹지 ㅋㅋ 추천 좀",
+    "accept": [
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ],
+    "note": "잡담"
+   }
+  ]
+ },
+ {
+  "id": "H1-060",
+  "turns": [
+   {
+    "q": "대한항공 대기 업무 몇 건인지랑, 그 착수 순서 정한 회의록이 승인됐는지 같이 알려줘",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "대한항공"
+       ],
+       "status": "waiting",
+       "output": "count"
+      },
+      {
+       "action": "meeting",
+       "keyword": "대한항공"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "대한항공"
+       ],
+       "status": "waiting",
+       "output": "count"
+      },
+      {
+       "action": "meeting",
+       "keyword": "대한항공",
+       "output": "detail"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "대한항공"
+       ],
+       "status": "waiting",
+       "output": "count"
+      },
+      {
+       "action": "meeting",
+       "keyword": "착수 순서"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "대한항공"
+       ],
+       "status": "waiting",
+       "output": "count"
+      },
+      {
+       "action": "meeting",
+       "keyword": "대한항공 대기 업무의 착수 순서"
+      }
+     ]
+    ],
+    "note": "업무 건수+회의록 결재 상태 → 요청 둘. 회의 쪽 업체명은 keyword; 목록(결재 상태 표시)·내용 둘 다 허용"
+   },
+   {
+    "q": "승인 안 된 건 누가 썼어?",
+    "accept": [
+     [
+      {
+       "action": "meeting",
+       "keyword": "대한항공",
+       "approval": "PENDING",
+       "output": "detail"
+      }
+     ],
+     [
+      {
+       "action": "meeting",
+       "keyword": "착수 순서",
+       "approval": "PENDING",
+       "output": "detail"
+      }
+     ],
+     [
+      {
+       "action": "meeting",
+       "keyword": "대한항공",
+       "approval": "PENDING"
+      }
+     ]
+    ],
+    "note": "회의록 하나로 좁힘. 작성자 질문=detail(§12). 결재 대기만"
+   }
+  ]
+ }
+]

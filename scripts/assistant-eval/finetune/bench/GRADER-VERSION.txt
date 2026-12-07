@@ -1,0 +1,10 @@
+# 서버 실행·답변 단계 채점기 고정(2026-12-07). 개선 전후 같은 해시로만 비교한다. 바꾸면 기준선부터 다시 잰다.
+# 고정 조건: ASSISTANT_TODAY=2026-12-04, DB ttech_eval(ttech_demo_before_dec_20261207.bak 복원), 계정 eval.member1, 정답 = rounds/<세트>/gold.json 첫 대안
+188bfcb1d9dc041c320825e7d3871c772a2050db1c7738f08f82fa38b7a03533 *gold-exec.mjs
+addc1d14828e584558e70f384b9d08826b2d66df84e7b479890ea4555452b373 *grade-exec.mjs
+45f79790c1368e3e11c3f26f8ced09159c97f112eafa46858339995245b0c660 *gold-exec-run.sh
+5d2d5dd3300ce53d80d5ec097d162a5b77435f2206ef0555e5c313b10ca8005a *rounds/persona/gold.json
+04a0d553ef7c23e14186028b48b64f22abe3d861619f9cd1653f287dab1e0205 *rounds/R1/gold.json
+920df4acd16fe0852a0625c7032d81b5c50e1c9e97a167566429de4d405f6002 *rounds/R2/gold.json
+509bfba5ac69f627b531f6f4fc14116dcd9b680124a3aabfacaefa306f33fa42 *rounds/R3/gold.json
+37ca2cbd08e2c95fb59d10dc6f73232db3169a535ef0cd379d5bd3ccaee6700a *rounds/H1/gold.json
