@@ -13,6 +13,8 @@ import { companyKey } from './assistant-work-definitions.mjs'
 export const archEnabled = request => ['development', 'test'].includes(process.env.NODE_ENV)
   && (process.env.ASSISTANT_V2_ARCH === '1' || request?.headers?.get?.('x-assistant-v2-arch') === '1')
 
+// 등록 이름 목록(knownPeople)은 계정 이름 뒤의 ‘ (팀 이름)’을 떼고 쓴다. 본인 이름도 같은 표기로 맞춘다.
+const registeredName = name => String(name).replace(/\s+\([^)]*\)$/u, '').trim()
 const q = (word, pair) => `‘${word}’${josa(word, pair)}`
 
 // 기간: 근거 말(period_text)을 날짜 정책으로 계산 → 없으면 토큰. previous는 이전 실행 계획의 날짜.
@@ -31,7 +33,7 @@ export function canonicalWork(request, { question, today, viewerName, companies,
   const applied = []
   // 근거 집합: 질문에 나온 등록 이름 + 이전 실행 계획의 이름 + 본인
   const companyEvidence = [...companiesInQuestion(question, companies, companyAliases), ...(context?.companies ?? []), ...(context?.excludeCompanies ?? [])]
-  const personEvidence = [...companiesInQuestion(question, people, personAliases), ...(context?.name ? [context.name] : []), ...(viewerName ? [viewerName] : [])]
+  const personEvidence = [...companiesInQuestion(question, people, personAliases), ...(context?.name ? [context.name] : []), ...(viewerName ? [viewerName, registeredName(viewerName)] : [])]
   const toCanonical = (value, aliases, names) => { const key = companyKey(value); return names.find(name => companyKey(name) === key || (aliases?.[name] ?? []).some(alias => companyKey(alias) === key)) ?? null }
   // 업체 칸의 등록 직원 이름 → 담당자 칸(개체 해석)
   const isPersonName = name => toCanonical(name, personAliases, people) && !toCanonical(name, companyAliases, companies)
@@ -77,4 +79,15 @@ export function canonicalWork(request, { question, today, viewerName, companies,
     range: range ? { start: range.start ?? null, end: range.end ?? null } : null, date_field: dateField, output: request.output, sort: request.sort ?? 'none',
     include_companies: include, exclude_companies: exclude, keyword }
   return { plan, canonical, applied }
+}
+
+// 대화 상태 기록(A2): 실행한 요청을 확정 값(등록 이름·정규화한 상태·완료일 기준·계산한 날짜)으로 바꿔 남긴다.
+// 다음 턴의 ‘previous’·근거 확인은 LLM이 낸 원래 요청이 아니라 실제로 실행한 이 값을 잇는다.
+export function canonicalRecordEntry(request, ctx) {
+  if (request.action === 'work' && request.output !== 'group_count') {
+    const { canonical } = canonicalWork(request, ctx)
+    return { request: { ...request, person: canonical.person, include_companies: canonical.include_companies, exclude_companies: canonical.exclude_companies,
+      status: canonical.status, keyword: canonical.keyword, date_field: canonical.date_field }, range: canonical.range }
+  }
+  return { request, range: canonicalPeriod(request, { today: ctx.today, context: ctx.context }).range }
 }

@@ -9,6 +9,7 @@ import { ACTIONS_V2, BASE_V2, meetingToolCall, nextTurnRecordV2, orgCall, planMe
 import { runMeetingContent, runMyApprovals, runOrg, runReport, runWorkCompare, runWorkGroup, runWorkList } from './assistant-llm-v2-exec.mjs'
 import { LlmRequestError, actionRequest, answerProblems, followsUp, forecastRequest, llmWriteAnswer, ollamaChat, planDoubts } from './assistant-llm-path.mjs'
 import { companyAliasesFor, personAliasesFor } from './assistant-aliases.mjs'
+import { canonicalRecordEntry } from './assistant-canonical.mjs'
 import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
 import { MeetingToolError } from './assistant-meeting-tools.mjs'
 
@@ -69,22 +70,30 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   const { knownCompanies, knownPeople, clarificationReply, workPage, planView, unconfirmedResult, workAnswerFacts, phrase, arch = false } = helpers
   const companies = await knownCompanies(db), people = await knownPeople(db)
   const companyAliases = companyAliasesFor(companies), personAliases = personAliasesFor(people)
-  const previous = readTurnRecordV2(input.turnV2)
+  const stored = readTurnRecordV2(input.turnV2)
+  // 이전 실행 계획(빈 기록은 없는 것으로). v3(A2): 확인 질문 대기(pending) 다음 말은 그 질문에 대한 답이므로 이전 조건을 LLM에 보인다.
+  const previous = stored?.requests.length ? stored : null
   const chip = chipRequests(question, previous)
-  const record = previous && (chip || followsUp(question)) ? previous : null
+  const record = previous && (chip || followsUp(question) || (arch && stored.state === 'pending')) ? previous : null
+  // 서버 문맥(‘previous’ 날짜·이름 근거): v3는 LLM에 보였는지와 상관없이 대화 상태의 이전 실행 계획을 쓴다.
+  const serverRecord = arch ? previous : record
   const shown = shownContextV2(record)
   const planned = chip ? { requests: chip, ms: 0, formatError: false } : await llmPlanV2(model, question, { companies, people, context: shown, companyAliases, personAliases })
   let calls = chip ? 0 : 1, llmMs = planned.ms, decision = 'answered'
   const formatErrors = planned.formatError ? 1 : 0
   const requests = planned.requests
-  const ctxFor = i => serverContextV2(record, i)
+  const ctxFor = i => serverContextV2(serverRecord, i)
   const workCtx = i => ({ question, today, viewerName: user.name, companies, context: ctxFor(i), people, companyAliases, personAliases, arch })
   // 근거 대조용 이전 조건(요청 i는 이전 요청 i를 잇는다)
-  const inheritedAt = i => { if (!record) return null; const { period_range: _range, ...r } = record.requests[Math.min(i, record.requests.length - 1)]; return r }
+  const inheritedAt = i => { if (!serverRecord) return null; const { period_range: _range, ...r } = serverRecord.requests[Math.min(i, serverRecord.requests.length - 1)]; return r }
   const warnings = []
+  // v3(A2): 기록할 확정 값(실행한 요청 i → 등록 이름·상태·날짜)
+  const recordEntry = (r, i) => canonicalRecordEntry(r, workCtx(i))
   // 응답 마무리: 다음 턴 기록·경고·진단 헤더·실패 기록
   const finish = async (payload, { ran = requests, response = null } = {}) => {
-    const turnV2 = ['answered', 'answered-with-warning'].includes(decision) ? nextTurnRecordV2(previous, ran, { today, contexts: ran.map((_, i) => ctxFor(i)), question }) : previous
+    const answered = ['answered', 'answered-with-warning'].includes(decision)
+    const turnV2 = arch ? nextTurnRecordV2(stored, answered ? ran : [], { today, canonical: recordEntry }, answered ? 'executed' : decision === 'clarify' ? 'pending' : 'failed')
+      : answered ? nextTurnRecordV2(previous, ran, { today, contexts: ran.map((_, i) => ctxFor(i)), question }) : previous
     const out = response ?? Response.json({ ...payload, ...(warnings.length ? { warnings: [...new Set([...(payload.warnings ?? []), ...warnings])] } : {}), turnV2 })
     out.headers.set('X-Assistant-Engine', `llm-v2;${model}`)
     out.headers.set('X-Assistant-LLM-Calls', String(calls))
@@ -212,7 +221,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
     warned()
     if (p.work) {
       const { plan, ran } = p.work
-      const turnV2 = nextTurnRecordV2(previous, requests, { today, contexts: [ctxFor(0)], question })
+      const turnV2 = arch ? nextTurnRecordV2(stored, requests, { today, canonical: recordEntry }, 'executed') : nextTurnRecordV2(previous, requests, { today, contexts: [ctxFor(0)], question })
       const written = phrase && workAnswerFacts ? await phraseAnswer(model, question, ran.result.answer, workAnswerFacts(plan, ran.result, user), companies) : null
       if (written) { calls++; llmMs += written.ms }
       const page = workPage({ ...ran.result, answer: written?.answer ?? ran.result.answer, ...(written ? { answerBy: written.by, ...(written.problems ? { answerProblems: written.problems, llmAnswer: written.text } : {}) } : {}), plan, conditions: planView(plan), verification: ran.verification,

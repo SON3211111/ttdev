@@ -196,14 +196,21 @@ export function workCompareCall(requests, ctx) {
 // LLM에는 shownContextV2(요청 하나면 객체, 비교처럼 여러 개면 배열)를 보여 주고, 어댑터에는 serverContextV2(v1 context 모양)를 넘긴다.
 const carried = fields.filter(key => !key.endsWith('_text') && key !== 'clarify')
 const rangeOf = range => range ? `${range.start ?? ''}~${range.end ?? ''}` : ''
-export function turnRecordV2(requests, { today, contexts = [], question = '' }) {
+// canonical(v3 A2, 스위치 켰을 때만): (요청, i) => { request, range } — 실행한 확정 값으로 기록하고 state: 'executed'를 단다.
+export function turnRecordV2(requests, { today, contexts = [], question = '', canonical = null }) {
   const kept = requests.map(r => ({ ...BASE_V2, ...r })).filter(r => !['ask', 'unsupported'].includes(r.action)).slice(0, 3)
   if (!kept.length) return null
-  return { v: 2, requests: kept.map((r, i) => {
+  const entries = kept.map((r, i) => {
+    if (canonical) {
+      let entry = { request: r, range: null }
+      try { entry = canonical(r, i) } catch { /* 실행된 요청이라 보통 없다. 실패하면 날짜 없이 원래 요청 */ }
+      return { ...Object.fromEntries(carried.map(key => [key, entry.request[key]])), period_range: rangeOf(entry.range) }
+    }
     let range = null
     try { range = periodOf(r, { today, context: contexts[i] ?? contexts[0] ?? null, question }) } catch { range = null }
     return { ...Object.fromEntries(carried.map(key => [key, r[key]])), period_range: rangeOf(range) }
-  }) }
+  })
+  return canonical ? { v: 2, state: 'executed', requests: entries } : { v: 2, requests: entries }
 }
 
 // 형식과 실제 달력 날짜(13월·99일 같은 값은 버림)를 함께 확인한다
@@ -230,22 +237,28 @@ function readCarried(raw) {
   if (range && range.split('~').filter(Boolean).some(day => !isDay(day))) return null
   return { ...out, period_range: range }
 }
+// state(v3 A2): executed(실행 성공) · pending(확인 질문 대기) · failed(실행 실패·거절). 없으면 예전 기록(= executed).
+// pending·failed는 마지막으로 실행한 계획(requests, 없으면 빈 배열)을 그대로 들고 간다.
+const TURN_STATES = ['executed', 'pending', 'failed']
 export function readTurnRecordV2(raw) {
-  if (!raw || typeof raw !== 'object' || raw.v !== 2 || !Array.isArray(raw.requests) || !raw.requests.length || raw.requests.length > 3) return null
+  if (!raw || typeof raw !== 'object' || raw.v !== 2 || !Array.isArray(raw.requests) || raw.requests.length > 3) return null
+  if (raw.state !== undefined && !TURN_STATES.includes(raw.state)) return null
+  if (!raw.requests.length && !['pending', 'failed'].includes(raw.state)) return null
   const requests = raw.requests.map(readCarried)
-  return requests.every(Boolean) ? { v: 2, requests } : null
+  if (!requests.every(Boolean)) return null
+  return raw.state ? { v: 2, state: raw.state, requests } : { v: 2, requests }
 }
 
 // LLM에 보여 줄 이전 조건: 기간은 토큰 그대로(이어받으려면 previous를 쓴다). 실제 날짜는 서버만 안다.
 export function shownContextV2(record) {
-  if (!record) return null
+  if (!record?.requests.length) return null
   const shown = record.requests.map(({ period_range: _range, ...request }) => request)
   return shown.length === 1 ? shown[0] : shown
 }
 
 // 어댑터(v1 workPlanFromRequest·periodOf)용 이전 조건. 요청 i는 이전 요청 i(없으면 마지막)를 이어받는다.
 export function serverContextV2(record, index = 0) {
-  if (!record) return null
+  if (!record?.requests.length) return null
   const r = record.requests[Math.min(index, record.requests.length - 1)]
   return { team: r.team || (r.scope === 'company' ? '회사 전체' : '우리팀'), name: r.person || null, status: r.status, overdue: r.overdue,
     companies: r.include_companies, excludeCompanies: r.exclude_companies, keyword: r.keyword || null, period: r.period_range || null, dateField: r.date_field, action: r.action }
@@ -253,6 +266,9 @@ export function serverContextV2(record, index = 0) {
 
 // 다음 턴에 넘길 기록(사용자 결정 2026-12-04): 이번 턴이 확인 질문(ask)·지원 밖(unsupported)·실행 실패라 기록이 없으면 이전 기록을 그대로 넘긴다.
 // 예: “KT 업무” → “날씨 어때?” → “그 중에 진행 중인 거”는 KT 조건을 이어받는다. previous는 readTurnRecordV2로 읽은 값.
-export function nextTurnRecordV2(previous, requests, ctx) {
-  return (requests?.length ? turnRecordV2(requests, ctx) : null) ?? previous ?? null
+// state(v3 A2, 스위치 켰을 때만): executed면 이번 실행 계획, pending·failed면 이전 실행 계획을 그 상태로 넘긴다.
+export function nextTurnRecordV2(previous, requests, ctx, state = null) {
+  if (!state) return (requests?.length ? turnRecordV2(requests, ctx) : null) ?? previous ?? null
+  if (state === 'executed') { const made = requests?.length ? turnRecordV2(requests, ctx) : null; if (made) return made }
+  return { v: 2, state: state === 'executed' ? (previous?.state ?? 'executed') : state, requests: previous?.requests ?? [] }
 }
