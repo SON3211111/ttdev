@@ -200,17 +200,19 @@ const rangeOf = range => range ? `${range.start ?? ''}~${range.end ?? ''}` : ''
 export function turnRecordV2(requests, { today, contexts = [], question = '', canonical = null }) {
   const kept = requests.map(r => ({ ...BASE_V2, ...r })).filter(r => !['ask', 'unsupported'].includes(r.action)).slice(0, 3)
   if (!kept.length) return null
+  // 확정 값을 만들지 못하면(보통 없음) 원래 요청을 성공 기록으로 남기지 않고 null(→ 이전 실행 계획 유지)
+  if (canonical) {
+    try {
+      return { v: 2, state: 'executed', requests: kept.map((r, i) => { const entry = canonical(r, i)
+        return { ...Object.fromEntries(carried.map(key => [key, entry.request[key]])), period_range: rangeOf(entry.range) } }) }
+    } catch { return null }
+  }
   const entries = kept.map((r, i) => {
-    if (canonical) {
-      let entry = { request: r, range: null }
-      try { entry = canonical(r, i) } catch { /* 실행된 요청이라 보통 없다. 실패하면 날짜 없이 원래 요청 */ }
-      return { ...Object.fromEntries(carried.map(key => [key, entry.request[key]])), period_range: rangeOf(entry.range) }
-    }
     let range = null
     try { range = periodOf(r, { today, context: contexts[i] ?? contexts[0] ?? null, question }) } catch { range = null }
     return { ...Object.fromEntries(carried.map(key => [key, r[key]])), period_range: rangeOf(range) }
   })
-  return canonical ? { v: 2, state: 'executed', requests: entries } : { v: 2, requests: entries }
+  return { v: 2, requests: entries }
 }
 
 // 형식과 실제 달력 날짜(13월·99일 같은 값은 버림)를 함께 확인한다
@@ -240,8 +242,10 @@ function readCarried(raw) {
 // state(v3 A2): executed(실행 성공) · pending(확인 질문 대기) · failed(실행 실패·거절). 없으면 예전 기록(= executed).
 // pending·failed는 마지막으로 실행한 계획(requests, 없으면 빈 배열)을 그대로 들고 간다.
 const TURN_STATES = ['executed', 'pending', 'failed']
-export function readTurnRecordV2(raw) {
+// 스위치를 끄면(arch false) 예전 계약 그대로: state는 무시하고, 빈 기록은 버린다(Codex A2 검토).
+export function readTurnRecordV2(raw, { arch = false } = {}) {
   if (!raw || typeof raw !== 'object' || raw.v !== 2 || !Array.isArray(raw.requests) || raw.requests.length > 3) return null
+  if (!arch) { if (!raw.requests.length) return null; const requests = raw.requests.map(readCarried); return requests.every(Boolean) ? { v: 2, requests } : null }
   if (raw.state !== undefined && !TURN_STATES.includes(raw.state)) return null
   if (!raw.requests.length && !['pending', 'failed'].includes(raw.state)) return null
   const requests = raw.requests.map(readCarried)
@@ -250,9 +254,10 @@ export function readTurnRecordV2(raw) {
 }
 
 // LLM에 보여 줄 이전 조건: 기간은 토큰 그대로(이어받으려면 previous를 쓴다). 실제 날짜는 서버만 안다.
-export function shownContextV2(record) {
+// v3(arch): 토큰으로 나타낼 수 없는 기간(근거 말로 계산한 날짜, 이어받은 날짜)은 실제 날짜(period_range)를 함께 보인다(Codex A2 검토).
+export function shownContextV2(record, { arch = false } = {}) {
   if (!record?.requests.length) return null
-  const shown = record.requests.map(({ period_range: _range, ...request }) => request)
+  const shown = record.requests.map(({ period_range: range, ...request }) => arch && range && ['none', 'previous'].includes(request.period) ? { ...request, period_range: range } : request)
   return shown.length === 1 ? shown[0] : shown
 }
 
@@ -270,5 +275,7 @@ export function serverContextV2(record, index = 0) {
 export function nextTurnRecordV2(previous, requests, ctx, state = null) {
   if (!state) return (requests?.length ? turnRecordV2(requests, ctx) : null) ?? previous ?? null
   if (state === 'executed') { const made = requests?.length ? turnRecordV2(requests, ctx) : null; if (made) return made }
-  return { v: 2, state: state === 'executed' ? (previous?.state ?? 'executed') : state, requests: previous?.requests ?? [] }
+  // 이번 실행을 기록하지 못했으면 이전 계획을 들고 가되, 계획이 하나도 없으면 실패로 둔다(빈 성공 기록 없음)
+  const kept = previous?.requests ?? []
+  return { v: 2, state: state === 'executed' ? (kept.length ? previous?.state ?? 'executed' : 'failed') : state, requests: kept }
 }

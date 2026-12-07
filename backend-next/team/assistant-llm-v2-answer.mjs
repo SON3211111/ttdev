@@ -9,7 +9,7 @@ import { ACTIONS_V2, BASE_V2, meetingToolCall, nextTurnRecordV2, orgCall, planMe
 import { runMeetingContent, runMyApprovals, runOrg, runReport, runWorkCompare, runWorkGroup, runWorkList } from './assistant-llm-v2-exec.mjs'
 import { LlmRequestError, actionRequest, answerProblems, followsUp, forecastRequest, llmWriteAnswer, ollamaChat, planDoubts } from './assistant-llm-path.mjs'
 import { companyAliasesFor, personAliasesFor } from './assistant-aliases.mjs'
-import { canonicalRecordEntry } from './assistant-canonical.mjs'
+import { canonicalRecordEntry, canonicalWork, periodEvidenceDoubts } from './assistant-canonical.mjs'
 import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
 import { MeetingToolError } from './assistant-meeting-tools.mjs'
 
@@ -28,11 +28,13 @@ const chipEdits = new Map([
   ['그중 기한이 지난 업무 알려줘', r => ({ ...r, overdue: true, status: ['all', 'done'].includes(r.status) ? 'open' : r.status })],
   ['그중 담당자별로 업무를 정리해 줘', r => ({ ...r, output: 'group_count', group_by: 'person' })],
 ])
-export function chipRequests(question, previous) {
+// v3(arch): 기간을 바꾸지 않는 버튼은 실행한 날짜를 그대로 잇는다(토큰이 none이어도 날짜가 있으면 previous). 기간을 빼는 버튼만 비운다.
+export function chipRequests(question, previous, { arch = false } = {}) {
   const edit = chipEdits.get(question.trim())
   if (!edit || previous?.requests?.length !== 1 || previous.requests[0].action !== 'work') return null
-  const { period_range: _range, ...request } = previous.requests[0]
-  return [edit({ ...BASE_V2, ...request })]
+  const { period_range: range, ...request } = previous.requests[0]
+  const kept = arch && range ? { ...request, period: 'previous', period_text: '', days: 0 } : request
+  return [edit({ ...BASE_V2, ...kept })]
 }
 const sameRoutes = (a, b) => JSON.stringify((a ?? []).map(s => s.route).sort()) === JSON.stringify((b ?? []).map(s => s.route).sort())
 const meaning = requests => JSON.stringify(requests.map(r => Object.fromEntries(Object.entries({ ...BASE_V2, ...r }).filter(([key]) => !key.endsWith('_text') && key !== 'clarify'))))
@@ -70,14 +72,15 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   const { knownCompanies, knownPeople, clarificationReply, workPage, planView, unconfirmedResult, workAnswerFacts, phrase, arch = false } = helpers
   const companies = await knownCompanies(db), people = await knownPeople(db)
   const companyAliases = companyAliasesFor(companies), personAliases = personAliasesFor(people)
-  const stored = readTurnRecordV2(input.turnV2)
+  const stored = readTurnRecordV2(input.turnV2, { arch })
   // 이전 실행 계획(빈 기록은 없는 것으로). v3(A2): 확인 질문 대기(pending) 다음 말은 그 질문에 대한 답이므로 이전 조건을 LLM에 보인다.
   const previous = stored?.requests.length ? stored : null
-  const chip = chipRequests(question, previous)
-  const record = previous && (chip || followsUp(question) || (arch && stored.state === 'pending')) ? previous : null
-  // 서버 문맥(‘previous’ 날짜·이름 근거): v3는 LLM에 보였는지와 상관없이 대화 상태의 이전 실행 계획을 쓴다.
-  const serverRecord = arch ? previous : record
-  const shown = shownContextV2(record)
+  const chip = chipRequests(question, previous, { arch })
+  // v3(arch): 이어지는 질문인지는 서버 정규식(followsUp)이 아니라 LLM이 정한다. 이전 실행 계획이 있으면 늘 보이고,
+  // 서버 문맥(‘previous’ 날짜·이름 근거)도 LLM에 보인 것과 같은 계획만 쓴다(Codex A2 검토: 보이지 않은 기간 사용 금지).
+  const record = previous && (arch || chip || followsUp(question)) ? previous : null
+  const serverRecord = record
+  const shown = shownContextV2(record, { arch })
   const planned = chip ? { requests: chip, ms: 0, formatError: false } : await llmPlanV2(model, question, { companies, people, context: shown, companyAliases, personAliases })
   let calls = chip ? 0 : 1, llmMs = planned.ms, decision = 'answered'
   const formatErrors = planned.formatError ? 1 : 0
@@ -110,6 +113,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   const ask = text => { decision = 'clarify'; return finish(clarificationReply(question, 'subject', text)) }
   const help = (text, why = 'unsupported') => { decision = why; return finish({ kind: 'help', unavailable: false, sources: [], answer: text }) }
   const reply = result => finish({ sources: [], unavailable: false, ...result })
+  const withApplied = (answer, applied = []) => applied.length && answer ? `${answer}\n${applied.map(note => `※ ${note}`).join('\n')}` : answer
 
   if (!requests.length) return ask('질문을 조회 조건으로 바꾸지 못했습니다. 무엇을(업무·회의록·업무보고·조직) 어떤 조건으로 볼지 다시 말씀해 주세요.')
   const first = requests[0]
@@ -125,6 +129,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   const again = chip ? { requests: chip, ms: 0 } : await llmPlanV2(model, question, { companies, people, context: shown, companyAliases, personAliases, second: true })
   if (!chip) { calls++; llmMs += again.ms }
   const DIFFERENT = '질문을 다르게 이해할 수도 있어요. 조건이 맞는지 확인해 주세요.'
+  if (arch && !chip) warnings.push(...periodEvidenceDoubts(requests, question))
   const readingsDiffer = !again.requests.length || meaning(again.requests) !== meaning(requests)
   if (readingsDiffer) warnings.push(DIFFERENT)
   const warned = () => { if (warnings.length) decision = 'answered-with-warning' }
@@ -152,7 +157,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
           if (other.result?.workList && sameRoutes(other.result.sources, ran.result.sources) && warnings.includes(DIFFERENT)) warnings.splice(warnings.indexOf(DIFFERENT), 1)
         } catch { /* 두 번째 해석이 실행되지 않으면 경고를 그대로 둔다 */ }
       }
-      return { work: { plan: ran.plan ?? plan, ran } }
+      return { work: { plan: ran.plan ?? plan, ran, applied: arch ? canonicalWork(r, workCtx(i)).applied : [] } }
     }
     if (r.action === 'meeting') {
       const call = meetingToolCall(r, { today, context: ctxFor(i), question, arch })
@@ -197,7 +202,8 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
         for (const plan of call.plans) validateQueryPlan(plan)
         call.plans.forEach((plan, i) => warnings.push(...planDoubts(question, plan, { today, companies, people, siblings: call.plans.filter((_, j) => j !== i), inherited: inheritedAt(i) })))
         const ran = await runWorkCompare(db, user, call, { question, today, exact: arch })
-        if (ran.stopped) return reply(ran.result)
+        // v3(arch): 한쪽이 거절·되묻기면 성공으로 기록하지 않는다(Codex A2 검토)
+        if (ran.stopped) { if (arch) decision = ran.result.clarification ? 'clarify' : 'denied'; return reply(ran.result) }
         if (ran.mismatch) { decision = 'unconfirmed'; return finish(unconfirmedResult()) }
         warned(); return reply(ran)
       }
@@ -209,7 +215,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
         parts.push(p)
       }
       warned()
-      const answers = parts.map(p => p.work ? p.work.ran.result.answer : p.result.answer).filter(Boolean)
+      const answers = parts.map(p => p.work ? withApplied(p.work.ran.result.answer, p.work.applied) : p.result.answer).filter(Boolean)
       const sources = parts.flatMap(p => p.work ? p.work.ran.result.sources ?? [] : p.result.sources ?? [])
       const unverified = parts.some(p => p.work && p.work.ran.verification?.status !== 'verified')
       return reply({ kind: 'assignment', answer: answers.join('\n\n'), sources, criteria: [...new Set(parts.flatMap(p => (p.work ? p.work.ran.result.criteria : p.result.criteria) ?? []))],
@@ -220,11 +226,11 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
     if (stop) return stop
     warned()
     if (p.work) {
-      const { plan, ran } = p.work
+      const { plan, ran, applied } = p.work
       const turnV2 = arch ? nextTurnRecordV2(stored, requests, { today, canonical: recordEntry }, 'executed') : nextTurnRecordV2(previous, requests, { today, contexts: [ctxFor(0)], question })
       const written = phrase && workAnswerFacts ? await phraseAnswer(model, question, ran.result.answer, workAnswerFacts(plan, ran.result, user), companies) : null
       if (written) { calls++; llmMs += written.ms }
-      const page = workPage({ ...ran.result, answer: written?.answer ?? ran.result.answer, ...(written ? { answerBy: written.by, ...(written.problems ? { answerProblems: written.problems, llmAnswer: written.text } : {}) } : {}), plan, conditions: planView(plan), verification: ran.verification,
+      const page = workPage({ ...ran.result, answer: withApplied(written?.answer ?? ran.result.answer, applied), ...(written ? { answerBy: written.by, ...(written.problems ? { answerProblems: written.problems, llmAnswer: written.text } : {}) } : {}), plan, conditions: planView(plan), verification: ran.verification,
         warnings: [...new Set([...(ran.result.warnings ?? []), ...warnings])], turnV2 }, null, plan.intent === 'count', { all: true })
       return finish(null, { response: page })
     }

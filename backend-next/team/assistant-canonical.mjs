@@ -37,9 +37,17 @@ export function canonicalWork(request, { question, today, viewerName, companies,
   const toCanonical = (value, aliases, names) => { const key = companyKey(value); return names.find(name => companyKey(name) === key || (aliases?.[name] ?? []).some(alias => companyKey(alias) === key)) ?? null }
   // 업체 칸의 등록 직원 이름 → 담당자 칸(개체 해석)
   const isPersonName = name => toCanonical(name, personAliases, people) && !toCanonical(name, companyAliases, companies)
+  // 조건을 하나라도 버려야 하는 충돌(직원 여러 명, 담당자와 다른 직원, 같은 업체의 포함·제외)은 고르지 않고 되묻는다(Codex A1 검토).
   const stray = (request.include_companies ?? []).filter(isPersonName)
+  const strayPeople = [...new Set(stray.map(name => toCanonical(name, personAliases, people)))]
+  if (strayPeople.length > 1) throw new LlmRequestError('person', `업체 칸에 직원 이름(${strayPeople.map(name => `‘${name}’`).join(', ')})이 여러 명 들어 있습니다. 누구의 업무를 볼지 말씀해 주세요.`)
+  const personGiven = String(request.person ?? '').trim()
+  if (strayPeople.length && personGiven) {
+    const given = toCanonical(personGiven, personAliases, people) ?? people.find(name => samePerson(personGiven, name)) ?? personGiven
+    if (given !== strayPeople[0]) throw new LlmRequestError('person', `담당자 ${q(given, '와/과')} ${q(strayPeople[0], '을/를')} 함께 받았습니다. 누구의 업무를 볼지 말씀해 주세요.`)
+  }
   if (stray.length) applied.push(`‘${stray[0]}’을(를) 업체가 아니라 담당자로 봤어요.`)
-  const personAsked = String(request.person ?? '').trim() || stray[0] || ''
+  const personAsked = personGiven || stray[0] || ''
   let person = null
   if (personAsked) {
     person = toCanonical(personAsked, personAliases, people) ?? people.find(name => samePerson(personAsked, name)) ?? null
@@ -57,7 +65,9 @@ export function canonicalWork(request, { question, today, viewerName, companies,
     return out
   }
   const include = companyNames((request.include_companies ?? []).filter(name => !isPersonName(name)), 'companies')
-  const exclude = companyNames(request.exclude_companies, 'excludeCompanies').filter(name => !include.includes(name))
+  const exclude = companyNames(request.exclude_companies, 'excludeCompanies')
+  const both = include.filter(name => exclude.includes(name))
+  if (both.length) throw new LlmRequestError('companies', `${q(both[0], '을/를')} 포함과 제외에 함께 받았습니다. 그 업체를 볼지 뺄지 말씀해 주세요.`)
   // 검색어: LLM이 정한 그대로(업체 이름과 같아도 본문 검색). 질문·이전 계획에 없는 말이면 되묻는다.
   const keyword = String(request.keyword ?? '').trim().slice(0, 40)
   if (keyword && !companyKey(question).includes(companyKey(keyword)) && keyword !== context?.keyword) throw new LlmRequestError('keyword', `검색어 ${q(keyword, '이/가')} 질문에 없습니다.`)
@@ -90,4 +100,12 @@ export function canonicalRecordEntry(request, ctx) {
       status: canonical.status, keyword: canonical.keyword, date_field: canonical.date_field }, range: canonical.range }
   }
   return { request, range: canonicalPeriod(request, { today: ctx.today, context: ctx.context }).range }
+}
+
+// 기간 근거(의미 검증, Codex A1 검토): LLM이 옮겨 적은 기간 말(period_text)이 질문에 없으면 날짜를 지어냈을 수 있다.
+// 날짜 계산은 그대로 하되(되묻지 않음) 경고로 밝힌다. 이전 기간 잇기(previous)는 기록된 날짜를 쓰므로 보지 않는다.
+export function periodEvidenceDoubts(requests, question) {
+  const said = companyKey(question)
+  const missing = requests.map(r => String(r.period_text ?? '').trim()).filter((text, i) => text && requests[i].period !== 'previous' && !said.includes(companyKey(text)))
+  return missing.length ? [`기간 ${q(missing[0], '은/는')} 질문에 나온 말이 아니에요. 기간이 맞는지 확인해 주세요.`] : []
 }
