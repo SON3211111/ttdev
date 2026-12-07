@@ -25,7 +25,10 @@ services:
       # 학습된 NLU: legacy(기존) | shadow(분석만 기록) | trained(신규 경로). 롤백은 legacy로 바꾸고 backend만 재생성.
       NLU_ENGINE: trained
       ASSISTANT_LLM_V2: "true" # v2 스키마 경로(assistant-llm-v2-answer.mjs), 개발 서버 전용
-      ASSISTANT_BASIC_LLM_MODEL: ttech-planner-v2-e1 # LLM 전용 기본 조회(assistant-llm-path.mjs v2). 비우면 기존 경로
+      ASSISTANT_BASIC_LLM_MODEL: ttech-planner-v2-e2 # LLM 전용 기본 조회(assistant-llm-path.mjs v2). 비우면 기존 경로. 2026-12-08 시험: e1 → e2
+      # 2026-12-08 시험(새 구조 A2~A6): LLM 이해 + 서버 실행·검산 + LLM 답 쓰기(사실 검사). 되돌리려면 아래 두 줄을 지우고 모델을 e1로, backend만 재생성
+      ASSISTANT_V2_ARCH: "1"
+      ASSISTANT_V2_PHRASE: "true"
       NLU_TRACE_LOG: "true"            # 개발 전용 진단·피드백 로그(backend-next/nlu/feedback, git 제외)
       NLU_EMBED_TIMEOUT_MS: "${TTECH_DEMO_NLU_EMBED_TIMEOUT_MS:-8000}" # CPU의 BGE 초기 로드 시간 포함
       # LLM 역할(개발·데모 전용). judge: 복구 신호가 있을 때만 기능 재판단, exclude: 포함·제외 방향 재확인,

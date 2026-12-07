@@ -6,6 +6,13 @@
 - 모호하면 되묻고, 사용자의 답을 되물은 조건에 반영해 다시 조회한다(2026-12-07 수정: 되물은 질문의 조건을 대화 상태에 남김).
 
 ## 실행
+### 브라우저(기본, 2026-12-07 설정 완료)
+- 화면 http://localhost:15174 → 업무 비서. 데이터는 시연 DB `ttech_demo`(실제 오늘 날짜 기준).
+- dev-backend 설정(`docker-compose.override.yml`): 모델 `ttech-planner-v2-e2`, `ASSISTANT_V2_ARCH=1`, `ASSISTANT_V2_PHRASE=true`. 화면 대기 시간은 300초(`VITE_ASSISTANT_TIMEOUT_MS`).
+- 확인(2026-12-07, HTTP): “이번 주 마감인 우리 팀 업무 보여줘” → e2 답 채택, 80초. 이어서 “그중 진행 중인 것만” → 기간(이번 주)을 잃고 전체 진행 중 25건(모델 한계: 후속 턴).
+- **되돌리기(시연 전 필수)**: override에서 `ASSISTANT_V2_ARCH`·`ASSISTANT_V2_PHRASE` 두 줄을 지우고 모델을 `ttech-planner-v2-e1`로 → `docker compose up -d backend`. 시연은 태그 `demo-20261208` 점검표대로.
+
+### 대화 도구(평가 DB, 설정 변경 없음)
 대화 도구(화면·dev-backend 설정을 바꾸지 않는다. 개발 컨테이너에서 질문 하나씩 실행):
 
 ```bash
@@ -16,7 +23,6 @@ bash chat.sh "그중 진행 중인 것만"                          # 이어서
 
 - 데이터: 평가 스냅샷 DB `ttech_eval`, 기준일 2026-12-04, 계정 `eval.member1@example.test`(평가검증팀 소속; 다른 팀 직원은 열람 범위 밖).
 - 출력: 턴 번호 · 결정(answered/clarify) · 답 작성자(llm = e2 문장, template = 서버 문장) · 걸린 시간, 질문, 답, 경고, (e2 문장이 탈락했으면) 탈락 이유, 목록 앞 5개.
-- 화면(dev-backend)에서 시험하려면 dev-backend에 `ASSISTANT_V2_ARCH=1`, `ASSISTANT_V2_PHRASE=true`, 모델 e2를 켜고 재시작해야 한다. 시연본(`demo-20261208`)과 겹치므로 따로 결정한다.
 
 ## 시험해 볼 질문 유형
 | 유형 | 기대 | 비고 |
