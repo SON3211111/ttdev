@@ -11,7 +11,8 @@ import { runMeetingContent, runMyApprovals, runOrg, runReport, runWorkCompare, r
 import { LlmRequestError, actionRequest, answerProblems, followsUp, forecastRequest, llmWriteAnswer, ollamaChat, planDoubts } from './assistant-llm-path.mjs'
 import { companyAliasesFor, personAliasesFor } from './assistant-aliases.mjs'
 import { canonicalPeriod, canonicalRecordEntry, canonicalWork, periodEvidenceDoubts } from './assistant-canonical.mjs'
-import { workFacts, workHead } from './assistant-facts.mjs'
+import { conditionText, workFacts, workHead } from './assistant-facts.mjs'
+import { directionDoubts, omissionDoubts } from './assistant-signals.mjs'
 import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
 import { MeetingToolError } from './assistant-meeting-tools.mjs'
 
@@ -22,6 +23,7 @@ export const llmV2Enabled = (request = null) => ['development', 'test'].includes
 const SCOPE_TEXT = '업무·회의록·업무보고·조직 정보 조회'
 const meetingKindLabel = { daily: '일일회의', weekly: '주간회의' }
 const approvalLabel = { APPROVED: '승인', PENDING: '결재 대기', DRAFT: '초안' }
+const GROUP_WORD = { person: '담당자', company: '업체', status: '상태', team: '팀' }
 
 // 두 해석이 같은지: 근거 말(*_text)·clarify는 비교하지 않는다
 // 화면이 제안한 후속 질문 버튼(WorkAssistant.tsx followupQuestions): 직전 요청 하나를 정해진 대로 바꾼다. LLM을 부르지 않는다(2026-12-07 시연 점검: ‘기간 제한을 빼고’에 틀린 경고).
@@ -138,14 +140,19 @@ ${answer}`
   const again = chip ? { requests: chip, ms: 0 } : await llmPlanV2(model, question, { companies, people, context: shown, companyAliases, personAliases, second: true })
   if (!chip) { calls++; llmMs += again.ms }
   const DIFFERENT = '질문을 다르게 이해할 수도 있어요. 조건이 맞는지 확인해 주세요.'
-  if (arch && !chip) warnings.push(...periodEvidenceDoubts(requests, question))
+  if (arch && !chip) warnings.push(...periodEvidenceDoubts(requests, question), ...omissionDoubts(question, requests))
   // v3(A4, 의미 검증): 두 해석을 같은 확정 함수로 바꾼 뒤 비교한다(표기만 다른 같은 조건은 같고, 같은 토큰의 다른 날짜는 다르다).
+  const stable = value => Array.isArray(value) ? value.map(stable).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
+    : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])])) : value
   const settled = list => list.map((r, i) => {
     try {
-      if (r.action === 'work' && r.output !== 'group_count') return canonicalWork(r, workCtx(i)).canonical
-      const { range } = canonicalPeriod(r, { today, context: ctxFor(i) })
-      return { ...Object.fromEntries(Object.entries({ ...BASE_V2, ...r }).filter(([key]) => !key.endsWith('_text') && !['clarify', 'period', 'days'].includes(key))), range }
-    } catch (error) { return { unsettled: String(error?.message ?? error) } }
+      if (r.action === 'work' && r.output === 'group_count') { const call = workGroupCall(r, workCtx(i)); return stable(call.unsupported ? { unsupported: true } : call.params) }
+      if (r.action === 'work') { const { plan } = canonicalWork(r, workCtx(i)); return stable({ ...plan.filters, scope: plan.scope, intent: plan.intent, sort: plan.sort }) }
+      if (r.action === 'meeting') { const call = meetingToolCall(r, { today, context: ctxFor(i), question, arch }); return stable(call.unsupported ? { unsupported: true } : call) }
+      if (r.action === 'report') { const call = reportCall(r, { today, context: ctxFor(i), question, arch }); return stable(call.unsupported ? { unsupported: true } : call) }
+      if (r.action === 'org') return stable(orgCall(r, question))
+      return stable({ action: r.action })
+    } catch (error) { return { unsettled: r.action, field: error?.field ?? error?.name ?? 'error' } }
   })
   const readingsDiffer = !again.requests.length || (arch ? JSON.stringify(settled(again.requests)) !== JSON.stringify(settled(requests)) : meaning(again.requests) !== meaning(requests))
   if (readingsDiffer) warnings.push(DIFFERENT)
@@ -154,22 +161,29 @@ ${answer}`
   // 요청 하나 실행 → { ask } | { help } | { stop, why } | { unconfirmed } | { work: { plan, ran } } | { result }
   const part = async (r, i) => {
     if (r.action === 'work' && r.output === 'group_count') {
-      const call = workGroupCall(r, { today, context: ctxFor(i), question, arch })
+      const call = workGroupCall(r, workCtx(i))
       if (call.unsupported) return { ask: call.unsupported }
-      return { result: await runWorkGroup(db, user, call, today) }
+      const result = await runWorkGroup(db, user, call, today)
+      // v3(정책 4, 사용자 확정 2026-12-07): 집계 답은 무엇을 어떤 조건으로 셌는지를 확정 계획에서 밝힌다(판단·평가 없이 센 사실만).
+      if (arch && call.plan && typeof result.answer === 'string') {
+        if (!result.kind || result.kind !== 'help') warnings.push(...directionDoubts(question, [call.plan]))
+        return { result: { ...result, answer: `${conditionText(workFacts(call.plan, { sources: [] }).conditions, today)} 업무를 ${GROUP_WORD[r.group_by]}별로 센 건수입니다.\n${result.answer}` } }
+      }
+      return { result }
     }
     if (r.action === 'work') {
       const plan = validateQueryPlan(workListCall(r, workCtx(i)))
       // 버튼 질문은 문장이 조건을 담지 않으므로(‘기간 제한을 빼고’) 원문 근거 대조를 하지 않는다.
       // v3(A4): 질문 원문을 다시 읽는 대조(planDoubts)는 쓰지 않는다. 의미 검증 = 근거 확인(이름·검색어·기간) + 확정 값 기준 두 번째 해석 비교.
       if (!chip && !arch) warnings.push(...planDoubts(question, plan, { today, companies, people, inherited: inheritedAt(i) }))
+      if (!chip && arch) warnings.push(...directionDoubts(question, [plan]))
       const ran = await runWorkList(db, user, plan, { question, today, exact: arch })
       if (ran.denied || ran.result.clarification) return { stop: ran.result, why: ran.denied ? 'denied' : 'clarify' }
       // 실행기가 목록이 아닌 답(팀 열람 권한 거부 등)을 정했으면 그 답을 그대로 보인다(v3: 권한·정책 응답을 ‘확인 실패’로 바꾸지 않는다).
       if (arch && !ran.result.workList && ran.result.answer && !ran.result.sources?.length) return { stop: ran.result, why: 'denied' }
       if (!ran.result.workList || ran.verification?.status === 'mismatch') return { unconfirmed: true }
       // 두 번째 해석도 업무 조회 하나면 실제로 조회해 보고, 같은 업무가 나오면 ‘다르게 이해’ 경고를 뺀다(뜻 차이가 결과에 영향 없음).
-      if (readingsDiffer && requests.length === 1 && again.requests.length === 1 && again.requests[0].action === 'work' && again.requests[0].output !== 'group_count') {
+      if (!arch && readingsDiffer && requests.length === 1 && again.requests.length === 1 && again.requests[0].action === 'work' && again.requests[0].output !== 'group_count') {
         try {
           const other = await runWorkList(db, user, validateQueryPlan(workListCall(again.requests[0], workCtx(0))), { question, today, exact: arch })
           if (other.result?.workList && sameRoutes(other.result.sources, ran.result.sources) && warnings.includes(DIFFERENT)) warnings.splice(warnings.indexOf(DIFFERENT), 1)
@@ -218,11 +232,17 @@ ${answer}`
       const call = requests.every(r => r.action === 'work') ? workCompareCall(requests, workCtx) : null
       if (call) {
         for (const plan of call.plans) validateQueryPlan(plan)
+        if (arch) warnings.push(...directionDoubts(question, call.plans))
         if (!arch) call.plans.forEach((plan, i) => warnings.push(...planDoubts(question, plan, { today, companies, people, siblings: call.plans.filter((_, j) => j !== i), inherited: inheritedAt(i) })))
         const ran = await runWorkCompare(db, user, call, { question, today, exact: arch })
         // v3(arch): 한쪽이 거절·되묻기면 성공으로 기록하지 않는다(Codex A2 검토)
         if (ran.stopped) { if (arch) decision = ran.result.clarification ? 'clarify' : 'denied'; return reply(ran.result) }
         if (ran.mismatch) { decision = 'unconfirmed'; return finish(unconfirmedResult()) }
+        // v3(정책 4): 비교 답은 무엇을 어떤 공통 조건으로 셌는지 확정 계획에서 밝힌다(대상별 조건은 각 이름으로 표시)
+        if (arch && typeof ran.answer === 'string') {
+          const common = { ...workFacts(call.plans[0], { sources: [] }).conditions, person: null, companies: [], keyword: '', team: call.plans[0].filters.team === '우리팀' ? '우리 팀' : null }
+          ran.answer = `${call.labels.join(' · ')}의 ${conditionText(common, today)} 업무를 ${call.measure === 'due' ? '마감일로' : '건수로'} 비교했습니다.\n${ran.answer}`
+        }
         warned(); return reply(ran)
       }
       const parts = []

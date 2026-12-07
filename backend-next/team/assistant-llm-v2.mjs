@@ -125,12 +125,22 @@ export function orgCall(request, question = '') {
 
 // ── work 집계 어댑터: output=group_count → 기존 통계(/api/assistant/run feature=stats와 같은 입력, team-assistant.mjs assistantStats) ──
 // 권한·팀 확인·열람 조건은 통계 쪽(prepareWork·workFilter)이 맡는다. 목록·건수(group_count 아님)는 v1 workPlanFromRequest 경로를 그대로 쓴다.
-export function workGroupCall(request, { today, context = null, question = '', arch = false }) {
+export function workGroupCall(request, ctx) {
+  const { today, context = null, question = '', arch = false } = ctx
   const r = { ...BASE_V2, ...request }
   if (r.action !== 'work' || r.output !== 'group_count') throw new TypeError('work 집계 요청이 아닙니다.')
   if (r.group_by === 'none') return { unsupported: '무엇별로 나눌지(담당자·업체·상태·팀)가 없습니다.' }
   const team = r.team.trim()
   const scope = r.scope === 'self' ? 'self' : team ? 'team' : r.scope === 'company' ? 'company' : 'my_team'
+  if (arch) {
+    const { plan } = canonicalWork({ ...r, output: 'list' }, ctx)
+    const f = plan.filters
+    const archScope = r.scope === 'self' ? 'self' : f.team && f.team !== '우리팀' ? 'team' : plan.scope === 'company' ? 'company' : 'my_team'
+    return { feature: 'stats', plan, params: { scope: archScope, ...(archScope === 'team' ? { team: f.team } : {}), groupBy: r.group_by, status: f.status,
+      ...(f.period ? { period: `${f.period.start ?? ''}~${f.period.end ?? ''}`, dateField: f.period.field } : {}), ...(f.overdue ? { overdue: 'yes' } : {}),
+      ...(f.companies?.length ? { company: f.companies.join('\n') } : {}), ...(f.excludeCompanies?.length ? { excludeCompany: f.excludeCompanies.join('\n') } : {}),
+      ...(f.person && archScope !== 'self' ? { person: f.person } : {}), ...(f.keyword ? { keyword: f.keyword } : {}) } }
+  }
   const range = periodFor(r, { today, context, question, arch })
   const params = { scope, ...(scope === 'team' ? { team } : {}), groupBy: r.group_by, status: r.overdue && ['all', 'done'].includes(r.status) ? 'open' : r.status,
     ...(range ? { period: `${range.start ?? ''}~${range.end ?? ''}`, dateField: r.date_field } : {}),

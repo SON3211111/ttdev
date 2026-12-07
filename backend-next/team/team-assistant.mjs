@@ -2953,7 +2953,7 @@ async function assistantRoute(db, request, user) {
   const today = seoulToday()
   // v3(A3, ASSISTANT_V2_ARCH): v2 경로로 갈 질문은 질문 문장을 정규식으로 다시 읽어 의미를 정하는 사전 차단(기간 지연 원인·사람 줄 세우기)을 거치지 않는다.
   // LLM 해석 → 실행 계획 기준 정책으로 처리한다. 정책 차단(퇴사·역량 평가, 예측·등록 요청, 읽을 수 없는 입력, 사용법 안내)은 그대로 둔다.
-  const v3Route = archEnabled(request) && !cursor && !input.agent?.state && llmV2Enabled(request) && Boolean(llmEngineOf(request, { basicModel: process.env.ASSISTANT_BASIC_LLM_MODEL }))
+  const v3Route = archEnabled(request) && !cursor && !input.agent?.state && input.plan == null && !previousResultReference(question) && llmV2Enabled(request) && Boolean(llmEngineOf(request, { basicModel: process.env.ASSISTANT_BASIC_LLM_MODEL }))
   const historicalLimit = !v3Route && historicalDelayLimit(question, today)
   if (historicalLimit) return Response.json(historicalLimit)
   const noQuestion = /^[\p{Script=Hangul}\p{P}\p{S}\s]+$/u.test(question) && !/[가-힣]/u.test(question)

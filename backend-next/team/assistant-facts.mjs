@@ -23,7 +23,7 @@ export function workFacts(plan, result, { teamName = null, applied = [], warning
   const parsed = sources.map(s => ({ s, m: excerptOf.exec(s.excerpt ?? '')?.groups ?? {} }))
   for (const { m } of parsed) { const k = STATUS_KEY[m.status]; if (k) byStatus[k]++ }
   return {
-    conditions: { scope: plan.scope, team: f.team ? teamName ?? f.team : null, person: f.person ?? null, status: f.status ?? 'all', overdue: Boolean(f.overdue),
+    conditions: { scope: plan.scope, team: f.team ? teamName ?? (f.team === '우리팀' ? '우리 팀' : f.team) : null, person: f.person ?? null, status: f.status ?? 'all', overdue: Boolean(f.overdue),
       range: f.period ? { start: f.period.start ?? null, end: f.period.end ?? null } : null, dateField: f.period?.field ?? null,
       companies: f.companies ?? [], excludeCompanies: f.excludeCompanies ?? [], keyword: f.keyword ?? '', output: plan.intent },
     result: { total: sources.length, byStatus, items: parsed.slice(0, 12).map(({ s, m }) => ({ title: s.title, team: s.context, company: m.company ?? null, assignee: m.owner ?? null, due: m.due ?? null, status: m.status ?? null })) },
