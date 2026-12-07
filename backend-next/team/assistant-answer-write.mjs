@@ -148,6 +148,10 @@ export function writtenProblems(text, facts, { companies = [], people = [], view
   for (const m of answer.matchAll(SUPERLATIVE_ITEM)) {
     const named = shown.filter(i => core(i.title) && core(m[1]).includes(core(i.title)))
     if (named.length && first && !named.some(i => i.due === first)) problems.push(`‘${core(m[1])}’을(를) 순서상 맨 앞 업무처럼 말함(맨 앞 마감 ${first})`)
+    // 최상급 문장에 붙인 첫 날짜는 순서상 맨 앞 업무의 마감이어야 한다(같은 이름 업무가 여럿이면 이름만으로는 구별되지 않는다. 시연 데이터 2026-12-07)
+    const clause = answer.slice(m.index).split(/[.。]/u)[0]
+    const date = clause.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일|\d{4}-(\d{1,2})-(\d{1,2})/u)
+    if (date && first && `${Number(date[1] ?? date[3])}월${Number(date[2] ?? date[4])}일` !== md(first)) problems.push(`최상급 문장의 날짜(${date[0]})가 순서상 맨 앞 업무의 마감(${first})과 다름`)
   }
   // 완료일은 사실 객체에 없다(조회 기간이 완료일 기준일 때만 그 기간을 완료일로 말할 수 있다)
   if (facts.conditions.dateField !== 'completed' && COMPLETED_DATE.test(answer)) problems.push('사실에 없는 완료일을 말함')

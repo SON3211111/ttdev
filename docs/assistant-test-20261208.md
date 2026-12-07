@@ -10,7 +10,8 @@
 - 화면 http://localhost:15174 → 업무 비서. 데이터는 시연 DB `ttech_demo`(실제 오늘 날짜 기준).
 - dev-backend 설정(`docker-compose.override.yml`): 모델 `ttech-planner-v2-e2`, `ASSISTANT_V2_ARCH=1`, `ASSISTANT_V2_PHRASE=true`. 화면 대기 시간은 300초(`VITE_ASSISTANT_TIMEOUT_MS`).
 - 확인(2026-12-07, HTTP): “이번 주 마감인 우리 팀 업무 보여줘” → e2 답 채택, 80초. 이어서 “그중 진행 중인 것만” → 기간(이번 주)을 잃고 전체 진행 중 25건(모델 한계: 후속 턴).
-- **되돌리기(시연 전 필수)**: override에서 `ASSISTANT_V2_ARCH`·`ASSISTANT_V2_PHRASE` 두 줄을 지우고 모델을 `ttech-planner-v2-e1`로 → `docker compose up -d backend`. 시연은 태그 `demo-20261208` 점검표대로.
+- 주의: dev-backend 컨테이너 환경에 `ASSISTANT_V2_ARCH=1`이 들어 있어, 컨테이너 안에서 도는 채점기(gold-exec 등)의 ‘스위치 끔’ 측정은 `-e ASSISTANT_V2_ARCH=`로 지워야 예전과 비교된다.
+- 되돌리기(필요할 때): override에서 `ASSISTANT_V2_ARCH`·`ASSISTANT_V2_PHRASE` 두 줄을 지우고 모델을 `ttech-planner-v2-e1`로 → `docker compose up -d backend`. 시연은 태그 `demo-20261208` 점검표대로.
 
 ### 대화 도구(평가 DB, 설정 변경 없음)
 대화 도구(화면·dev-backend 설정을 바꾸지 않는다. 개발 컨테이너에서 질문 하나씩 실행):

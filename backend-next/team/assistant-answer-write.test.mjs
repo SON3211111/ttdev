@@ -129,3 +129,10 @@ test('숫자 형식 날짜(2026-12-06)도 업무와 묶어 확인, ‘작성한�
   const titled = { sources: [source('제안서 작성', 'KT', '강도윤', '2026-12-05', '진행 중'), source('계약 갱신', '네이버', '한지민', '2026-12-06', '대기')] }
   assert.ok(writtenProblems('11월 30일~12월 6일 마감 업무는 2건이에요. ‘제안서 작성’(마감 12월 5일)이 있어요.', facts({ status: 'all' }, titled), names).every(p => !p.includes('역할')))
 })
+
+test('최상급 문장의 첫 날짜는 순서상 맨 앞 업무의 마감(같은 이름 업무가 여럿이어도)', () => {
+  const dup = { sources: [source('견적서 검토', 'KT', '강도윤', '2026-12-01', '진행 중'), source('견적서 검토', 'KT', '강도윤', '2026-12-06', '진행 중')] }
+  const f = facts({ status: 'progress' }, dup)
+  assert.ok(writtenProblems('11월 30일~12월 6일 마감 진행 중인 업무는 2건이에요. 가장 가까운 마감은 ‘견적서 검토’(마감 12월 6일)입니다.', f, names).some(p => p.includes('최상급 문장의 날짜')))
+  assert.ok(writtenProblems('11월 30일~12월 6일 마감 진행 중인 업무는 2건이에요. 가장 가까운 마감은 ‘견적서 검토’(마감 12월 1일)입니다.', f, names).every(p => !p.includes('최상급')))
+})
