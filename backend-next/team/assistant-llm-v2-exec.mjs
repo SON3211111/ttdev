@@ -223,15 +223,15 @@ export async function runMyApprovals(db, user, c) {
 
 // ── 업무 목록·건수(workListCall)와 비교(workCompareCall) ──
 // 실행·검증은 기존 업무 경로(team-assistant.mjs assistantWorkRun = executeWorkPlan + verifyOutcome). 검증이 어긋나면 답하지 않는다.
-export async function runWorkList(db, user, plan, { question = '', today } = {}) {
+export async function runWorkList(db, user, plan, { question = '', today, exact = false } = {}) {
   const { assistantWorkRun } = await import('./team-assistant.mjs')
-  return assistantWorkRun(db, user, plan, { question, today })
+  return assistantWorkRun(db, user, plan, { question, today, exact })
 }
 
-export async function runWorkCompare(db, user, call, { question = '', today } = {}) {
+export async function runWorkCompare(db, user, call, { question = '', today, exact = false } = {}) {
   const { assistantWorkRun } = await import('./team-assistant.mjs')
   const runs = []
-  for (const plan of call.plans) runs.push(await assistantWorkRun(db, user, plan, { question, today }))
+  for (const plan of call.plans) runs.push(await assistantWorkRun(db, user, plan, { question, today, exact }))
   // 한쪽이라도 권한 거절·확인 질문이면 그 답을 그대로 돌려준다(다른 쪽만으로 비교하지 않는다).
   const stop = runs.find(run => run.denied || run.result.clarification || !run.result.workList)
   if (stop) return { stopped: true, result: stop.result }

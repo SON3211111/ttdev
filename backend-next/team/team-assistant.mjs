@@ -19,6 +19,7 @@ import { applyEvalFaults, evalFaults } from './assistant-eval-faults.mjs'
 import { LlmRequestError, actionRequest, answerProblems, conditionsFromContext, followsUp, forecastRequest, legacyOnlyRequest, llmEngineOf, llmPlanRequests, llmWriteAnswer, meetingPlanFromRequest, planDoubts, samePlan, statusNotes, workPlanFromRequest } from './assistant-llm-path.mjs'
 import { companyKey as companyNameKey } from './assistant-work-definitions.mjs'
 import { llmV2Answer, llmV2Enabled } from './assistant-llm-v2-answer.mjs'
+import { archEnabled } from './assistant-canonical.mjs'
 import { requirementCoverage, requirementSpec } from './assistant-requirements.mjs'
 import { collectPart, collectResults, collectedParts, endConversation, previousResult, recordTurn, validConversation } from './assistant-result-store.mjs'
 import { analyzeWorkRequests, checkCandidate, verifyWorkRequests } from './assistant-request-analysis.mjs'
@@ -392,19 +393,20 @@ async function recognizedWorkKeyword(db, user, filters, today, entities) {
   return Boolean(match)
 }
 
-async function prepareWork(db, user, filters, question, companyOnlyOverride = null) {
+// exact(v3 확정 실행 계획): 계획을 그대로 실행한다. 팀 열람 권한·담당자 확인은 그대로 하고, 질문 원문으로 업체 여부·‘내’·검색어의 뜻을 다시 정하지 않는다.
+async function prepareWork(db, user, filters, question, companyOnlyOverride = null, { exact = false } = {}) {
   const scoped = filters.team && !['우리팀', companyWorkScope].includes(filters.team)
     ? await resolveTeam(db, user, filters.team) : {}
   if (scoped.denied) return { reply: { kind: 'assignment', sources: [], unavailable: false,
     answer: '열람 권한이 없는 팀입니다. 소속 팀과 본인 개인 업무만 볼 수 있습니다.' } }
   if (scoped.issue) return { reply: clarificationReply(question, 'team', scoped.issue === 'ambiguous'
     ? '여러 부서가 일치합니다. 번호를 포함한 부서 이름을 알려주세요.' : '열람 범위에서 그 이름과 일치하는 부서를 확인하지 못했습니다. 부서 이름을 확인해 주세요.') }
-  const companyOnly = companyOnlyOverride ?? (/업체|고객사|거래처/u.test(question) && !!filters.keyword && !filters.name)
+  const companyOnly = exact ? false : companyOnlyOverride ?? (/업체|고객사|거래처/u.test(question) && !!filters.keyword && !filters.name)
   const selectedTeam = filters.team === '우리팀' ? user.teamId : scoped.team?.id
   const teamIds = selectedTeam ? [selectedTeam] : scoped.teamIds
-  const self = filters.name && extractConditions(question, { viewerName: user.name }).self
+  const self = exact ? filters.name === user.name : filters.name && extractConditions(question, { viewerName: user.name }).self
   const subject = self ? { person: { id: user.id } }
-    : await resolveWorkSubject(db, user, { ...filters, teamIds, ...((filters.companies?.length || filters.excludeCompanies?.length) && { keyword: null }) }, { companyOnly })
+    : await resolveWorkSubject(db, user, { ...filters, teamIds, ...((exact || filters.companies?.length || filters.excludeCompanies?.length) && { keyword: null }) }, { companyOnly })
   if (subject.issue) {
     const message = {
       'ambiguous-person': '같은 이름의 담당자가 여러 명입니다. 어느 팀 소속인지 알려주세요.',
@@ -453,8 +455,8 @@ async function otherTeamOnly(db, user, teamName) {
 
 const topic = word => { const code = word.charCodeAt(word.length - 1) - 0xAC00; return code >= 0 && code <= 11171 && code % 28 ? '은' : '는' }
 
-async function assignedWork(db, user, filters, { urgent = false, assignees = false, question = null, today = seoulToday(), countOnly = false, companyOnly = null, freeText = false, resolved = null } = {}) {
-  const prepared = resolved ?? (question ? await prepareWork(db, user, filters, question, companyOnly) : { filters, entities: {} })
+async function assignedWork(db, user, filters, { urgent = false, assignees = false, question = null, today = seoulToday(), countOnly = false, companyOnly = null, freeText = false, resolved = null, exact = false } = {}) {
+  const prepared = resolved ?? (question || exact ? await prepareWork(db, user, filters, question ?? '', companyOnly, { exact }) : { filters, entities: {} })
   if (prepared.reply) return prepared.reply
   const { entities } = prepared
   const { periodBounds, ...context } = prepared.filters
@@ -1244,13 +1246,13 @@ function agentAsk(ask, ctx, question, asked = 0) {
     agent: { status: 'CLARIFY', state } }
 }
 // 검증된 업무 Query Plan을 그대로 실행한다(질문 재해석 없음). 권한 판단·열람 조건은 기존 실행기와 같다.
-async function executeWorkPlan(db, user, rawPlan, question, today) {
+async function executeWorkPlan(db, user, rawPlan, question, today, { exact = false } = {}) {
   const plan = validateQueryPlan(rawPlan)
   if (plan.domain !== 'work') throw new QueryPlanError('domain', 'work plan required')
   const access = accessDecision(user, { scope: plan.scope === 'company' ? 'company' : null })
   if (access.decision === 'deny') return { plan, result: { kind: 'assignment', answer: access.answer, sources: [], unavailable: false }, denied: true }
   const filters = filtersFromWorkPlan(plan)
-  const result = await assignedWork(db, user, filters, { urgent: plan.intent === 'priority', question, today, countOnly: plan.intent === 'count', companyOnly: false, freeText: Boolean(filters.keyword) })
+  const result = await assignedWork(db, user, filters, { urgent: plan.intent === 'priority', question, today, countOnly: plan.intent === 'count', companyOnly: false, freeText: Boolean(filters.keyword), exact })
   return { plan, result: plan.sort?.field === 'due' && plan.intent === 'list' ? sortedByDue(result, plan.sort.direction, today) : result, filters }
 }
 
@@ -1267,8 +1269,8 @@ function sortedByDue(result, direction, today) {
 }
 
 // 스키마 v2 실행(assistant-llm-v2-exec.mjs)용: 검증된 작업 계획을 실행하고 같은 검증을 붙인다.
-export async function assistantWorkRun(db, user, plan, { question = '', today = seoulToday() } = {}) {
-  const ran = await executeWorkPlan(db, user, plan, question, today)
+export async function assistantWorkRun(db, user, plan, { question = '', today = seoulToday(), exact = false } = {}) {
+  const ran = await executeWorkPlan(db, user, plan, question, today, { exact })
   const verification = ran.result.workList ? await verifyOutcome(db, user, { tool: 'work', plan: ran.plan, result: ran.result, today }) : null
   return { ...ran, verification }
 }
@@ -2969,7 +2971,7 @@ async function assistantRoute(db, request, user) {
   // 스키마 v2 경로(ASSISTANT_LLM_V2=true, 기본 꺼짐): 업무·회의록·업무보고·조직을 모두 v2 요청으로 처리한다(기존 경로로 넘기지 않음).
   if (llmModel && !cursor && llmV2Enabled(request) && !input.agent?.state) {
     return llmV2Answer(db, user, input, question, today, llmModel,
-      { knownCompanies, knownPeople, clarificationReply, workPage, planView, unconfirmedResult, executeMeetingTool: executeMeetingCount, workAnswerFacts,
+      { knownCompanies, knownPeople, clarificationReply, workPage, planView, unconfirmedResult, executeMeetingTool: executeMeetingCount, workAnswerFacts, arch: archEnabled(request),
         // 답 문장 다듬기(2026-12-07 측정용, 기본 꺼짐): 서버 답의 숫자·목록은 그대로, LLM은 말만 다듬는다. 대조에 걸리면 서버 답.
         phrase: process.env.ASSISTANT_V2_PHRASE === 'true' || request.headers.get('x-assistant-phrase') === '1' })
   }

@@ -236,7 +236,14 @@ const pastDateCue = /이었던|였던|이었다|였어|했던|났던|됐던|마�
 const futureDateCue = /마감(?:일)?\s*(?:인|이\s*될|해야|할|될)|해야\s*할|기한이?\s*돌아올|예정/u
 const monthOnly = /(?:(?<year>\d{4})\s*년\s*)?(?<!\d)(?<month>\d{1,2})\s*월(?!\s*(?:\d{1,2}\s*일|달|개월))/gu
 
-function calendarDetails(source, today, anchor = source) {
+// 연도 없는 날짜의 연도(v3 날짜 정책, 2026-12-07): 기준일에서 가장 가까운 그 날짜(±6개월). 시제 추측을 쓰지 않는다.
+function nearestYear(month, day, today) {
+  const base = Number(today.slice(0, 4))
+  const at = y => Date.UTC(y, month - 1, day)
+  const now = Date.UTC(base, Number(today.slice(5, 7)) - 1, Number(today.slice(8, 10)))
+  return [base - 1, base, base + 1].reduce((best, y) => Math.abs(at(y) - now) < Math.abs(at(best) - now) ? y : best, base)
+}
+function calendarDetails(source, today, anchor = source, opts = {}) {
   const week = source.match(explicitWeek)?.[0].replace(/\s/gu, '')
   const weekKey = weekKeys[week?.slice(0, -1)] ?? 'thisWeek'
   const monday = calendarRange(weekKey, today).start
@@ -269,9 +276,9 @@ function calendarDetails(source, today, anchor = source) {
     }
     const iso = g.iso?.split('-')
     const base = days.at(-1) ?? today
-    const year = Number(iso?.[0] ?? g.year ?? base.slice(0, 4))
     const month = Number(iso?.[1] ?? g.month ?? g.slashMonth ?? base.slice(5, 7))
     const day = Number(iso?.[2] ?? g.day ?? g.slashDay)
+    const year = Number(iso?.[0] ?? g.year ?? (opts.nearest && (g.month || g.slashMonth) && !days.length ? nearestYear(month, day, today) : base.slice(0, 4)))
     const date = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
     const parsed = new Date(`${date}T00:00:00Z`)
     if (!Number.isFinite(parsed.valueOf()) || parsed.toISOString().slice(0, 10) !== date) return null
@@ -290,7 +297,7 @@ function calendarDetails(source, today, anchor = source) {
   return { start: days[0], end: days[0] }
 }
 
-function calendarMonth(source, today, anchor) {
+function calendarMonth(source, today, anchor, opts = {}) {
   const matches = [...source.matchAll(monthOnly)]
   if (matches.length !== 1) return null
   const [match] = matches
@@ -299,7 +306,8 @@ function calendarMonth(source, today, anchor) {
   if (month < 1 || month > 12) return null
   let year = Number(match.groups.year ?? today.slice(0, 4))
   const tail = source.slice(match.index + match[0].length)
-  if (!match.groups.year) {
+  if (!match.groups.year && opts.nearest) year = nearestYear(month, 15, today)
+  else if (!match.groups.year) {
     const past = pastDateCue.test(tail.split(/[,.;?!]/u)[0])
     if (past && month > currentMonth) year--
     if (!past && month < currentMonth) year++
@@ -312,15 +320,15 @@ function calendarMonth(source, today, anchor) {
 }
 
 // 날짜 계산에는 원문의 시제와 경계말을 사용하되, 모델이 옮긴 기간 표현을 기준점으로 삼는다.
-export function parsePeriodText(text, today, question = text) {
+export function parsePeriodText(text, today, question = text, opts = {}) {
   const source = String(text ?? '').trim()
   if (!source || !today) return null
   const original = periodQuoted(source, question) ? withoutExclusions(String(question).trim()) : source
   const window = requiredWindow(source, today)
   if (window) return { start: window.start, end: window.end }
-  const calendar = calendarDetails(original, today, source) ?? calendarDetails(source, today)
+  const calendar = calendarDetails(original, today, source, opts) ?? calendarDetails(source, today, source, opts)
   if (calendar) return calendar
-  const month = calendarMonth(original, today, source) ?? calendarMonth(source, today, source)
+  const month = calendarMonth(original, today, source, opts) ?? calendarMonth(source, today, source, opts)
   if (month) return month
   const relativeDay = [...original.matchAll(/(오늘|내일|모레|어제|그저께|그제)(\s*(?:이후|부터|이전|전까지|까지))?/gu)]
     .find(match => quoted(match[0], source) || quoted(source, match[0]))

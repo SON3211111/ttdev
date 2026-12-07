@@ -1,0 +1,80 @@
+// 확정 실행 계획(Canonical Plan, v3 구조 A1, 2026-12-07). 설계: docs/AI_ASSISTANT_ARCHITECTURE_V3.md
+// LLM 요청(BASE_V2) → 확정 실행 계획. 조회·검증·문맥·답변이 모두 이 값을 기준으로 쓴다.
+// 서버가 하는 일(의미를 바꾸지 않는 결정적 변환만):
+//   - 이름 표준화: 별칭 → 등록 이름, 업체 칸에 들어간 등록 직원 이름 → 담당자 칸(개체 해석)
+//   - 근거 확인: LLM이 댄 이름·검색어가 질문(또는 이전 실행 계획)에 있는가. 없으면 버리지 않고 되묻는다(지어낸 값 차단)
+//   - 날짜 계산: period_text·토큰 → 날짜(연도 없는 날짜는 기준일에서 가장 가까운 날짜). 계산 못 하면 되묻는다
+//   - 스키마 의미: 기한 초과는 미완료(overdue + all/done → open), 완료 업무의 기본 날짜 기준은 완료일
+// 하지 않는 일: 질문 원문을 다시 읽어 범위·상태·기간·날짜 기준·검색어를 정하거나 바꾸는 것. 그런 차이는 LLM 오류로 드러나야 한다.
+// 바꾼 것은 applied에 남기고(답에 밝힌다), 권한·팀 열람 검사는 실행기(prepareWork·accessDecision)가 그대로 한다.
+import { LlmRequestError, companiesInQuestion, josa, parsePeriodText, periodOf, samePerson } from './assistant-llm-path.mjs'
+import { companyKey } from './assistant-work-definitions.mjs'
+
+export const archEnabled = request => ['development', 'test'].includes(process.env.NODE_ENV)
+  && (process.env.ASSISTANT_V2_ARCH === '1' || request?.headers?.get?.('x-assistant-v2-arch') === '1')
+
+const q = (word, pair) => `‘${word}’${josa(word, pair)}`
+
+// 기간: 근거 말(period_text)을 날짜 정책으로 계산 → 없으면 토큰. previous는 이전 실행 계획의 날짜.
+export function canonicalPeriod(request, { today, context }) {
+  const text = String(request.period_text ?? '').trim()
+  if (request.period !== 'previous' && text) {
+    const parsed = parsePeriodText(text, today, text, { nearest: true })
+    if (parsed) return { range: parsed, from: 'text' }
+    if (!request.period || request.period === 'none') throw new LlmRequestError('period', `${q(text, '을/를')} 날짜로 계산하지 못했습니다.`)
+  }
+  const range = periodOf({ ...request, period_text: '' }, { today, context, question: '' })
+  return { range, from: range ? 'token' : null }
+}
+
+export function canonicalWork(request, { question, today, viewerName, companies, context, people = [], companyAliases = null, personAliases = null }) {
+  const applied = []
+  // 근거 집합: 질문에 나온 등록 이름 + 이전 실행 계획의 이름 + 본인
+  const companyEvidence = [...companiesInQuestion(question, companies, companyAliases), ...(context?.companies ?? []), ...(context?.excludeCompanies ?? [])]
+  const personEvidence = [...companiesInQuestion(question, people, personAliases), ...(context?.name ? [context.name] : []), ...(viewerName ? [viewerName] : [])]
+  const toCanonical = (value, aliases, names) => { const key = companyKey(value); return names.find(name => companyKey(name) === key || (aliases?.[name] ?? []).some(alias => companyKey(alias) === key)) ?? null }
+  // 업체 칸의 등록 직원 이름 → 담당자 칸(개체 해석)
+  const isPersonName = name => toCanonical(name, personAliases, people) && !toCanonical(name, companyAliases, companies)
+  const stray = (request.include_companies ?? []).filter(isPersonName)
+  if (stray.length) applied.push(`‘${stray[0]}’을(를) 업체가 아니라 담당자로 봤어요.`)
+  const personAsked = String(request.person ?? '').trim() || stray[0] || ''
+  let person = null
+  if (personAsked) {
+    person = toCanonical(personAsked, personAliases, people) ?? people.find(name => samePerson(personAsked, name)) ?? null
+    if (!person) throw new LlmRequestError('person', `${q(personAsked, '이라는/라는')} 직원을 찾지 못했습니다. 이름을 확인해 주세요.`)
+    if (!personEvidence.some(name => name === person)) throw new LlmRequestError('person', `${q(person, '은/는')} 질문에 나온 직원이 아닙니다.`)
+  }
+  const companyNames = (names, field) => {
+    const out = []
+    for (const name of names ?? []) {
+      const known = toCanonical(name, companyAliases, companies)
+      if (!known) throw new LlmRequestError(field, `${q(name, '은/는')} 등록 업체가 아닙니다.`)
+      if (!companyEvidence.includes(known)) throw new LlmRequestError(field, `${q(known, '은/는')} 질문에 나온 업체가 아닙니다.`)
+      if (!out.includes(known)) out.push(known)
+    }
+    return out
+  }
+  const include = companyNames((request.include_companies ?? []).filter(name => !isPersonName(name)), 'companies')
+  const exclude = companyNames(request.exclude_companies, 'excludeCompanies').filter(name => !include.includes(name))
+  // 검색어: LLM이 정한 그대로(업체 이름과 같아도 본문 검색). 질문·이전 계획에 없는 말이면 되묻는다.
+  const keyword = String(request.keyword ?? '').trim().slice(0, 40)
+  if (keyword && !companyKey(question).includes(companyKey(keyword)) && keyword !== context?.keyword) throw new LlmRequestError('keyword', `검색어 ${q(keyword, '이/가')} 질문에 없습니다.`)
+  const { range } = canonicalPeriod(request, { today, context })
+  let status = request.status ?? 'all'
+  if (request.overdue && ['all', 'done'].includes(status)) { status = 'open'; applied.push('기한이 지난 업무는 미완료 업무만 셌어요.') }
+  const dateField = status === 'done' && (request.date_field ?? 'overlap') === 'overlap' ? 'completed' : request.date_field ?? 'overlap'
+  const team = String(request.team ?? '').trim()
+  const scope = team ? 'team' : request.scope === 'company' ? 'company' : request.scope === 'my_team' ? 'team' : 'authorized'
+  const personFilter = person ?? (request.scope === 'self' ? viewerName : null)
+  const direction = { due_asc: 'asc', due_desc: 'desc' }[request.sort]
+  const intent = request.output === 'count' ? 'count' : 'list'
+  const plan = { version: 1, domain: 'work', intent, scope,
+    filters: { team: team || (scope === 'team' ? '우리팀' : null), person: personFilter, keyword: keyword || null,
+      ...(include.length && { companies: include }), ...(exclude.length && { excludeCompanies: exclude }),
+      excludeKeywords: [], status, overdue: Boolean(request.overdue), period: range ? { ...range, field: dateField } : null },
+    groupBy: null, sort: direction && intent === 'list' ? { field: 'due', direction } : null }
+  const canonical = { action: 'work', scope: request.scope, team, person: person ?? '', status, overdue: Boolean(request.overdue),
+    range: range ? { start: range.start ?? null, end: range.end ?? null } : null, date_field: dateField, output: request.output, sort: request.sort ?? 'none',
+    include_companies: include, exclude_companies: exclude, keyword }
+  return { plan, canonical, applied }
+}

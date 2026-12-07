@@ -3,6 +3,9 @@
 // 원칙: 평평한 스키마, 모든 항목 필수, 근거 말(*_text)을 먼저 옮겨 적고 값을 고른다. 날짜·이름 확인·권한·SQL은 서버.
 // 어댑터는 질문 원문을 다시 해석하지 않는다(기간 말 해석은 v1과 같은 periodOf만 쓴다).
 import { PERIODS, companiesInQuestion, periodOf, workPlanFromRequest } from './assistant-llm-path.mjs'
+import { canonicalPeriod, canonicalWork } from './assistant-canonical.mjs'
+// 기간: v3 구조 스위치(ctx.arch)면 확정 실행 계획의 날짜 정책(질문 원문을 다시 읽지 않음), 아니면 기존 periodOf
+const periodFor = (r, { today, context, question, arch }) => arch ? canonicalPeriod(r, { today, context }).range : periodOf(r, { today, context, question })
 
 export const ACTIONS_V2 = ['work', 'meeting', 'report', 'org', 'ask', 'unsupported']
 const fields = ['action', 'scope', 'team', 'person', 'status_text', 'status', 'overdue', 'period_text', 'period', 'days', 'date_field', 'output', 'group_by', 'sort',
@@ -76,11 +79,11 @@ export function planMessagesV2(question, { companies, context, people = [], comp
 // ── meeting 어댑터: 요청 → assistant-meeting-tools.mjs 도구 호출 ──
 // 목록·건수(검색어 없음) → 도구 { name, plan }. 내용(detail)·검색어 → { content }(runMeetingContent). 내가 결재할 것(MINE) → { mine }(runMyApprovals).
 // 묶음 건수는 아직 { unsupported }.
-export function meetingToolCall(request, { today, context = null, question = '' }) {
+export function meetingToolCall(request, { today, context = null, question = '', arch = false }) {
   const r = { ...BASE_V2, ...request }
   if (r.action !== 'meeting') throw new TypeError('meeting 요청이 아닙니다.')
   if (r.output === 'group_count') return { unsupported: '회의록 묶음 건수는 아직 지원하지 않는다.' }
-  const range = periodOf(r, { today, context, question })
+  const range = periodFor(r, { today, context, question, arch })
   const period = range ? { ...(range.start && { start: range.start }), ...(range.end && { end: range.end }) } : null
   const meetingKind = r.meeting_kind === 'any' ? null : r.meeting_kind
   const team = r.team.trim()
@@ -122,13 +125,13 @@ export function orgCall(request, question = '') {
 
 // ── work 집계 어댑터: output=group_count → 기존 통계(/api/assistant/run feature=stats와 같은 입력, team-assistant.mjs assistantStats) ──
 // 권한·팀 확인·열람 조건은 통계 쪽(prepareWork·workFilter)이 맡는다. 목록·건수(group_count 아님)는 v1 workPlanFromRequest 경로를 그대로 쓴다.
-export function workGroupCall(request, { today, context = null, question = '' }) {
+export function workGroupCall(request, { today, context = null, question = '', arch = false }) {
   const r = { ...BASE_V2, ...request }
   if (r.action !== 'work' || r.output !== 'group_count') throw new TypeError('work 집계 요청이 아닙니다.')
   if (r.group_by === 'none') return { unsupported: '무엇별로 나눌지(담당자·업체·상태·팀)가 없습니다.' }
   const team = r.team.trim()
   const scope = r.scope === 'self' ? 'self' : team ? 'team' : r.scope === 'company' ? 'company' : 'my_team'
-  const range = periodOf(r, { today, context, question })
+  const range = periodFor(r, { today, context, question, arch })
   const params = { scope, ...(scope === 'team' ? { team } : {}), groupBy: r.group_by, status: r.overdue && ['all', 'done'].includes(r.status) ? 'open' : r.status,
     ...(range ? { period: `${range.start ?? ''}~${range.end ?? ''}`, dateField: r.date_field } : {}),
     ...(r.overdue ? { overdue: 'yes' } : {}),
@@ -143,11 +146,11 @@ export function workGroupCall(request, { today, context = null, question = '' })
 // status(submitted·missing): 전 직원 조회(§10). 팀 없음 = 우리 팀, scope company = 전 부서.
 // content: 기존 화면 권한(본인 개인 보고, 팀장·관리자는 팀원 제출본, 팀 보고는 게시본). person=self는 본인 보고.
 const mondayOf = day => { const d = new Date(`${day}T00:00:00Z`); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10) }
-export function reportCall(request, { today, context = null, question = '' }) {
+export function reportCall(request, { today, context = null, question = '', arch = false }) {
   const r = { ...BASE_V2, ...request }
   if (r.action !== 'report') throw new TypeError('report 요청이 아닙니다.')
   const target = r.report_target === 'none' ? r.output === 'detail' ? 'content' : 'submitted' : r.report_target
-  const range = periodOf(r, { today, context, question })
+  const range = periodFor(r, { today, context, question, arch })
   if (range && (!range.start || !range.end || mondayOf(range.start) !== mondayOf(range.end))) {
     return { unsupported: '업무보고는 한 주씩 조회할 수 있어요. 어느 주인지 정해 주세요.' }
   }
@@ -163,6 +166,7 @@ export function reportCall(request, { today, context = null, question = '' }) {
 export function workListCall(request, ctx) {
   const r = { ...BASE_V2, ...request }
   if (r.action !== 'work' || r.output === 'group_count') throw new TypeError('work 목록·건수 요청이 아닙니다.')
+  if (ctx.arch) return canonicalWork(r, ctx).plan
   const plan = workPlanFromRequest({ ...r, output: r.output === 'count' ? 'count' : 'list' }, ctx)
   const direction = { due_asc: 'asc', due_desc: 'desc' }[r.sort]
   return direction && plan.intent === 'list' ? { ...plan, sort: { field: 'due', direction } } : plan

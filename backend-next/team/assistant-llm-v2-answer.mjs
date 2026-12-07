@@ -66,7 +66,7 @@ async function phraseAnswer(model, question, base, facts, companies) {
 }
 export async function llmV2Answer(db, user, input, question, today, model, helpers) {
   const started = performance.now()
-  const { knownCompanies, knownPeople, clarificationReply, workPage, planView, unconfirmedResult, workAnswerFacts, phrase } = helpers
+  const { knownCompanies, knownPeople, clarificationReply, workPage, planView, unconfirmedResult, workAnswerFacts, phrase, arch = false } = helpers
   const companies = await knownCompanies(db), people = await knownPeople(db)
   const companyAliases = companyAliasesFor(companies), personAliases = personAliasesFor(people)
   const previous = readTurnRecordV2(input.turnV2)
@@ -78,7 +78,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   const formatErrors = planned.formatError ? 1 : 0
   const requests = planned.requests
   const ctxFor = i => serverContextV2(record, i)
-  const workCtx = i => ({ question, today, viewerName: user.name, companies, context: ctxFor(i), people, companyAliases, personAliases })
+  const workCtx = i => ({ question, today, viewerName: user.name, companies, context: ctxFor(i), people, companyAliases, personAliases, arch })
   // 근거 대조용 이전 조건(요청 i는 이전 요청 i를 잇는다)
   const inheritedAt = i => { if (!record) return null; const { period_range: _range, ...r } = record.requests[Math.min(i, record.requests.length - 1)]; return r }
   const warnings = []
@@ -123,7 +123,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   // 요청 하나 실행 → { ask } | { help } | { stop, why } | { unconfirmed } | { work: { plan, ran } } | { result }
   const part = async (r, i) => {
     if (r.action === 'work' && r.output === 'group_count') {
-      const call = workGroupCall(r, { today, context: ctxFor(i), question })
+      const call = workGroupCall(r, { today, context: ctxFor(i), question, arch })
       if (call.unsupported) return { ask: call.unsupported }
       return { result: await runWorkGroup(db, user, call, today) }
     }
@@ -131,20 +131,22 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
       const plan = validateQueryPlan(workListCall(r, workCtx(i)))
       // 버튼 질문은 문장이 조건을 담지 않으므로(‘기간 제한을 빼고’) 원문 근거 대조를 하지 않는다.
       if (!chip) warnings.push(...planDoubts(question, plan, { today, companies, people, inherited: inheritedAt(i) }))
-      const ran = await runWorkList(db, user, plan, { question, today })
+      const ran = await runWorkList(db, user, plan, { question, today, exact: arch })
       if (ran.denied || ran.result.clarification) return { stop: ran.result, why: ran.denied ? 'denied' : 'clarify' }
+      // 실행기가 목록이 아닌 답(팀 열람 권한 거부 등)을 정했으면 그 답을 그대로 보인다(v3: 권한·정책 응답을 ‘확인 실패’로 바꾸지 않는다).
+      if (arch && !ran.result.workList && ran.result.answer && !ran.result.sources?.length) return { stop: ran.result, why: 'denied' }
       if (!ran.result.workList || ran.verification?.status === 'mismatch') return { unconfirmed: true }
       // 두 번째 해석도 업무 조회 하나면 실제로 조회해 보고, 같은 업무가 나오면 ‘다르게 이해’ 경고를 뺀다(뜻 차이가 결과에 영향 없음).
       if (readingsDiffer && requests.length === 1 && again.requests.length === 1 && again.requests[0].action === 'work' && again.requests[0].output !== 'group_count') {
         try {
-          const other = await runWorkList(db, user, validateQueryPlan(workListCall(again.requests[0], workCtx(0))), { question, today })
+          const other = await runWorkList(db, user, validateQueryPlan(workListCall(again.requests[0], workCtx(0))), { question, today, exact: arch })
           if (other.result?.workList && sameRoutes(other.result.sources, ran.result.sources) && warnings.includes(DIFFERENT)) warnings.splice(warnings.indexOf(DIFFERENT), 1)
         } catch { /* 두 번째 해석이 실행되지 않으면 경고를 그대로 둔다 */ }
       }
       return { work: { plan: ran.plan ?? plan, ran } }
     }
     if (r.action === 'meeting') {
-      const call = meetingToolCall(r, { today, context: ctxFor(i), question })
+      const call = meetingToolCall(r, { today, context: ctxFor(i), question, arch })
       if (call.unsupported) return { help: `${call.unsupported.replace(/한다\.$/u, '해요.')} 회의록 목록·건수·내용은 조회할 수 있습니다.` }
       if (call.mine) return { result: await runMyApprovals(db, user, call.mine) }
       if (call.content) return { result: await runMeetingContent(db, user, call.content, today) }
@@ -162,7 +164,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
         sources: result.items.map(item => ({ route: item.route, title: item.title, context: item.teamName, date: item.meetingDate, excerpt: '', approvalStatus: item.approvalStatus })) } }
     }
     if (r.action === 'report') {
-      const call = reportCall(r, { today, context: ctxFor(i), question })
+      const call = reportCall(r, { today, context: ctxFor(i), question, arch })
       if (call.unsupported) return { ask: call.unsupported }
       return { result: await runReport(db, user, call, today) }
     }
@@ -185,7 +187,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
       if (call) {
         for (const plan of call.plans) validateQueryPlan(plan)
         call.plans.forEach((plan, i) => warnings.push(...planDoubts(question, plan, { today, companies, people, siblings: call.plans.filter((_, j) => j !== i), inherited: inheritedAt(i) })))
-        const ran = await runWorkCompare(db, user, call, { question, today })
+        const ran = await runWorkCompare(db, user, call, { question, today, exact: arch })
         if (ran.stopped) return reply(ran.result)
         if (ran.mismatch) { decision = 'unconfirmed'; return finish(unconfirmedResult()) }
         warned(); return reply(ran)
