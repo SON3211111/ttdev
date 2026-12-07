@@ -2870,7 +2870,7 @@ export async function assistant(db, request, user) {
   const asked = raw.then(data => typeof data?.question === 'string' ? data.question : '')
   // 이번 턴에 만든 업무 결과(하위 요청별)를 모아 두었다가 응답 뒤에 대화 기록으로 보관한다(결과 집합 서버 보관, 로드맵 3단계).
   const { response, parts } = await collectResults(async () => ({ response: await assistantRoute(db, request, user), parts: collectedParts() }))
-  const final = await enforceContract(await withCoverage(response, await asked), issues => console.warn('assistant contract', JSON.stringify(issues)))
+  const final = await enforceContract(await withCoverage(response, await asked, { arch: archEnabled(request) }), issues => console.warn('assistant contract', JSON.stringify(issues)))
   const data = await raw
   if (final.status === 200 && validConversation(data?.conversation) && data.workCursor == null) {
     let payload = null
@@ -2885,7 +2885,7 @@ export async function assistant(db, request, user) {
   return final
 }
 
-async function withCoverage(response, question) {
+async function withCoverage(response, question, { arch = false } = {}) {
   if (response.status !== 200 || !(response.headers.get('content-type') ?? '').includes('application/json')) return response
   let payload
   try { payload = await response.clone().json() } catch { return response }
@@ -2894,7 +2894,9 @@ async function withCoverage(response, question) {
   const ignore = scoped.requestSpec?.relation === 'sequential' ? ['byPerson', 'assignee'] : []
   // 조건부·실행+조회 명세는 실제로 실행한 부분(조건 + 고른 분기, 조회 부분)만 원문 대조 대상이다(고르지 않은 분기의 상태는 빠진 조건이 아니다).
   const checked = scoped.requestSpec?.checkedQuestion ?? question
-  let covered = checked ? applyCoverage(checked, polarityGuard(checked, scoped), { ignore }) : scoped
+  // v3(A3): v2 응답은 확정 실행 계획으로 실행·검산했으므로, 질문 원문의 부정 표현을 다시 읽어 답을 거절로 바꾸는 극성 검사를 하지 않는다(계획 기준 검증은 A4).
+  const v2Answer = arch && (response.headers.get('X-Assistant-Engine') ?? '').startsWith('llm-v2')
+  let covered = checked ? applyCoverage(checked, v2Answer ? scoped : polarityGuard(checked, scoped), { ignore }) : scoped
   // 구절 대응 검사(기본 경로, 대상 종류만): 질문의 어떤 구절(예: ‘지난주 회의록 건수’)의 대상을 실행한 기능이 하나도 없으면 확답하지 않는다.
   // 하위 요청 명세 경로는 실행기에서 기간·상태까지 대조했으므로 여기서 다시 보지 않는다.
   const kinds = question && !covered.requestSpec && kindsOfTool(coverageTool(covered))
@@ -2948,11 +2950,14 @@ async function assistantRoute(db, request, user) {
     || cursor.offset % workPageSize !== 0 || typeof cursor.snapshot !== 'string' || !/^[a-f0-9]{64}$/u.test(cursor.snapshot))) validate('workCursor')
   let question = text(input.question, 'question', 500, true)
   const today = seoulToday()
-  const historicalLimit = historicalDelayLimit(question, today)
+  // v3(A3, ASSISTANT_V2_ARCH): v2 경로로 갈 질문은 질문 문장을 정규식으로 다시 읽어 의미를 정하는 사전 차단(기간 지연 원인·사람 줄 세우기)을 거치지 않는다.
+  // LLM 해석 → 실행 계획 기준 정책으로 처리한다. 정책 차단(퇴사·역량 평가, 예측·등록 요청, 읽을 수 없는 입력, 사용법 안내)은 그대로 둔다.
+  const v3Route = archEnabled(request) && !cursor && !input.agent?.state && llmV2Enabled(request) && Boolean(llmEngineOf(request, { basicModel: process.env.ASSISTANT_BASIC_LLM_MODEL }))
+  const historicalLimit = !v3Route && historicalDelayLimit(question, today)
   if (historicalLimit) return Response.json(historicalLimit)
   const noQuestion = /^[\p{Script=Hangul}\p{P}\p{S}\s]+$/u.test(question) && !/[가-힣]/u.test(question)
   const unsupported = unsupportedWorkInference(question)
-  const ranking = !unsupported && personRanking(question)
+  const ranking = !unsupported && !v3Route && personRanking(question)
   if (ranking?.kind === 'evaluative') return Response.json({ kind: 'help', sources: [], unavailable: false, answer: evaluativeAnswer(ranking.phrase) })
   if (noQuestion || unsupported) return Response.json({ kind: 'help', sources: [], unavailable: false,
     answer: noQuestion ? '질문을 읽기 어려워요. 확인하고 싶은 업무나 회의를 다시 말씀해 주세요.'
