@@ -4,6 +4,7 @@
 //  - 누락: 질문의 요청 구절 중 대상(업무·회의록·완료율)을 처리한 요청이 하나도 없다(phraseCoverage, 대상 종류만)
 import { negatedPhrases, polarityCheck } from './assistant-polarity.mjs'
 import { periodKeys, phraseCoverage, phraseUnits } from './assistant-phrase-coverage.mjs'
+import { calendarRange } from './assistant-work-definitions.mjs'
 const key = text => String(text ?? '').replace(/\s+/gu, '').toLowerCase()
 
 const ENTITY = new Set(['company', 'keyword', 'person', 'team'])
@@ -31,7 +32,8 @@ export function directionDoubts(question, plans, { companies = [] } = {}) {
   return [...new Set(out)]
 }
 
-export function omissionDoubts(question, requests) {
+// inherited(i): 요청 i가 이어받는 이전 실행 기간('시작~끝', period=previous일 때 비교용), today: 기준일
+export function omissionDoubts(question, requests, { inherited = () => null, today = null } = {}) {
   const handled = requests.map(r => KIND_OF_ACTION[r.action]).filter(Boolean).map(kind => ({ kind, ok: true, evidence: '' }))
   const uncovered = phraseCoverage(question, handled).uncovered.filter(phrase => REQUEST_CUE.test(phrase))
   const out = uncovered.length ? [`요청하신 내용 중 ${uncovered.map(p => `‘${p}’`).join(', ')}에 대한 조회는 하지 않았어요. 따로 물어봐 주세요.`] : []
@@ -41,17 +43,26 @@ export function omissionDoubts(question, requests) {
   for (const kind of ['work', 'meeting']) {
     const asked = [...new Map(units.filter(u => u.kind === kind).map(u => [JSON.stringify([u.periods, u.states]), u])).values()]
     if (asked.length < 2) continue
-    const made = requests.filter(r => KIND_OF_ACTION[r.action] === kind)
-    const missing = asked.filter(unit => !made.some(r => unitFits(unit, r, kind)))
+    // 구절마다 서로 다른 요청이 맞아야 한다(요청 하나가 두 구절을 채운 것으로 치지 않는다, Codex A6 검토). 작은 이분 대응.
+    const made = requests.map((r, i) => ({ r, i })).filter(({ r }) => KIND_OF_ACTION[r.action] === kind)
+    const fits = asked.map(unit => made.filter(({ r, i }) => unitFits(unit, r, kind, inherited(i), today)).map(({ i }) => i))
+    const taken = new Map()
+    const assign = (u, seen) => fits[u].some(i => { if (seen.has(i)) return false; seen.add(i); if (!taken.has(i) || assign(taken.get(i), seen)) { taken.set(i, u); return true } return false })
+    const missing = asked.filter((_, u) => !assign(u, new Set()))
     if (missing.length) out.push(`질문의 ${missing.map(u => `‘${u.phrase}’`).join(', ')}에 맞는 조회가 없어요. 빠진 조건이 있는지 확인해 주세요.`)
   }
   return out
 }
 
-// 구절의 기간·상태 낱말이 요청에 그대로 담겼는가(요청을 고치지 않고 대조만 한다). 이전 기간 잇기(previous)는 기록된 기간이라 기간은 맞는 것으로 본다.
+// 구절의 기간·상태 낱말이 요청에 그대로 담겼는가(요청을 고치지 않고 대조만 한다). 이전 기간 잇기(previous)는 이어받은 실제 기간으로 비교한다(모르면 맞는 것으로).
 const TOKEN_KEY = { today: 'today', this_week: 'thisWeek', last_week: 'lastWeek', next_week: 'nextWeek', this_month: 'thisMonth', last_month: 'lastMonth' }
 const STATE_FITS = { open: r => r.status === 'open' || r.overdue, progress: r => r.status === 'progress', waiting: r => r.status === 'waiting', done: r => r.status === 'done', overdue: r => Boolean(r.overdue) }
-function unitFits(unit, r, kind) {
+function unitFits(unit, r, kind, inheritedRange = null, today = null) {
+  // 이전 기간 잇기: 이어받은 실제 기간이 구절의 기간과 같은지 본다(모르면 맞는 것으로)
+  if (unit.periods.length && r.period === 'previous' && inheritedRange && today) {
+    const [start, end] = String(inheritedRange).split('~')
+    if (!unit.periods.some(key => { const range = calendarRange(key, today); return range && range.start === start && range.end === end })) return false
+  }
   if (unit.periods.length && r.period !== 'previous') {
     const said = new Set([TOKEN_KEY[r.period], ...periodKeys(r.period_text)].filter(Boolean))
     if (!unit.periods.some(p => said.has(p))) return false

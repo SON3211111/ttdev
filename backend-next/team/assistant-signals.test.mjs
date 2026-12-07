@@ -59,3 +59,13 @@ test('기간 근거: 옮겨 적은 말이 기간 표현이 아니면 경고', ()
   assert.equal(periodEvidenceDoubts([{ ...BASE_V2, period: 'last_month', period_text: '업무' }], '우리 팀 업무 몇 건?', '2026-12-04').length, 1)
   assert.equal(periodEvidenceDoubts([{ ...BASE_V2, period: 'last_month', period_text: '지난달' }], '지난달 업무 몇 건?', '2026-12-04').length, 0)
 })
+
+test('누락 신호(Codex A6 검토): 요청 하나가 두 구절을 채운 것으로 치지 않고, 이어받은 기간은 실제 날짜로 비교', () => {
+  const q = '지난주 진행 업무 몇 건이고, 이번 주 진행 업무 몇 건인가요?'
+  const prev = { ...BASE_V2, action: 'work', period: 'previous', status: 'progress' }
+  assert.equal(omissionDoubts(q, [prev]).length, 1)
+  const lastWeek = '2026-11-23~2026-11-29', thisWeek = '2026-11-30~2026-12-06'
+  const last = { ...BASE_V2, action: 'work', period: 'last_week', period_text: '지난주', status: 'progress' }
+  assert.equal(omissionDoubts(q, [last, prev], { inherited: () => lastWeek, today: '2026-12-04' }).length, 1)
+  assert.equal(omissionDoubts(q, [last, prev], { inherited: () => thisWeek, today: '2026-12-04' }).length, 0)
+})

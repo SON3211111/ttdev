@@ -13,7 +13,7 @@ import { companyAliasesFor, personAliasesFor } from './assistant-aliases.mjs'
 import { canonicalPeriod, canonicalRecordEntry, canonicalWork, periodEvidenceDoubts } from './assistant-canonical.mjs'
 import { compareText, conditionText, recordScopeFacts, workFacts, workHead } from './assistant-facts.mjs'
 import { canViewAll } from './team-auth.mjs'
-import { writeFactAnswer } from './assistant-answer-write.mjs'
+import { writeSlotAnswer } from './assistant-answer-slots.mjs'
 import { directionDoubts, omissionDoubts } from './assistant-signals.mjs'
 import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
 import { MeetingToolError } from './assistant-meeting-tools.mjs'
@@ -131,7 +131,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   const factWritten = work => {
     const facts = workFacts(work.plan, work.ran.result, { teamName: work.ran.result.teamName, today, viewAll: canViewAll(user) })
     const notes = facts.result.total ? recordScopeFacts({ overdue: facts.conditions.overdue }) : []
-    return writeFactAnswer(writer, question, facts, factHead(work, work.ran.result.answer), { companies, people, viewer: String(user.name ?? '').replace(/\s+\([^)]*\)$/u, '') }, notes)
+    return writeSlotAnswer(writer, question, facts, factHead(work, work.ran.result.answer), { companies, people }, notes)
   }
   const withApplied = (answer, applied = []) => applied.length && answer ? `${answer}\n${applied.map(note => `※ ${note}`).join('\n')}` : answer
 
@@ -149,7 +149,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   const again = chip ? { requests: chip, ms: 0 } : await llmPlanV2(model, question, { companies, people, context: shown, companyAliases, personAliases, second: true })
   if (!chip) { calls++; llmMs += again.ms }
   const DIFFERENT = '질문을 다르게 이해할 수도 있어요. 조건이 맞는지 확인해 주세요.'
-  if (arch && !chip) warnings.push(...periodEvidenceDoubts(requests, question, today), ...omissionDoubts(question, requests))
+  if (arch && !chip) warnings.push(...periodEvidenceDoubts(requests, question, today), ...omissionDoubts(question, requests, { inherited: i => ctxFor(i)?.period ?? null, today }))
   // v3(A4, 의미 검증): 두 해석을 같은 확정 함수로 바꾼 뒤 비교한다(표기만 다른 같은 조건은 같고, 같은 토큰의 다른 날짜는 다르다).
   const stable = value => Array.isArray(value) ? value.map(stable).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
     : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])])) : value
