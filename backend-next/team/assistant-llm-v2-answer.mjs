@@ -11,6 +11,7 @@ import { runMeetingContent, runMyApprovals, runOrg, runReport, runWorkCompare, r
 import { LlmRequestError, actionRequest, answerProblems, followsUp, forecastRequest, llmWriteAnswer, ollamaChat, planDoubts } from './assistant-llm-path.mjs'
 import { companyAliasesFor, personAliasesFor } from './assistant-aliases.mjs'
 import { canonicalPeriod, canonicalRecordEntry, canonicalWork, periodEvidenceDoubts } from './assistant-canonical.mjs'
+import { workFacts, workHead } from './assistant-facts.mjs'
 import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
 import { MeetingToolError } from './assistant-meeting-tools.mjs'
 
@@ -114,6 +115,13 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   const ask = text => { decision = 'clarify'; return finish(clarificationReply(question, 'subject', text)) }
   const help = (text, why = 'unsupported') => { decision = why; return finish({ kind: 'help', unavailable: false, sources: [], answer: text }) }
   const reply = result => finish({ sources: [], unavailable: false, ...result })
+  // v3(A5): 업무 목록·건수 답의 첫 줄(적용 조건 + 건수)은 확정 사실(Fact Object)의 조건 표시 하나로 만든다. 나머지 줄(상태별·가장 이른 마감)은 그대로.
+  const factHead = (work, answer) => {
+    if (!arch || !answer || !work.ran.result.workList) return answer
+    const head = workHead(workFacts(work.plan, work.ran.result, { teamName: work.ran.result.teamName, today }))
+    return /^.*(?:건을 찾았습니다.|찾지 못했습니다.)$/mu.test(answer) ? answer.replace(/^.*(?:건을 찾았습니다.|찾지 못했습니다.)$/mu, head) : `${head}
+${answer}`
+  }
   const withApplied = (answer, applied = []) => applied.length && answer ? `${answer}\n${applied.map(note => `※ ${note}`).join('\n')}` : answer
 
   if (!requests.length) return ask('질문을 조회 조건으로 바꾸지 못했습니다. 무엇을(업무·회의록·업무보고·조직) 어떤 조건으로 볼지 다시 말씀해 주세요.')
@@ -225,7 +233,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
         parts.push(p)
       }
       warned()
-      const answers = parts.map(p => p.work ? withApplied(p.work.ran.result.answer, p.work.applied) : p.result.answer).filter(Boolean)
+      const answers = parts.map(p => p.work ? withApplied(factHead(p.work, p.work.ran.result.answer), p.work.applied) : p.result.answer).filter(Boolean)
       const sources = parts.flatMap(p => p.work ? p.work.ran.result.sources ?? [] : p.result.sources ?? [])
       const unverified = parts.some(p => p.work && p.work.ran.verification?.status !== 'verified')
       return reply({ kind: 'assignment', answer: answers.join('\n\n'), sources, criteria: [...new Set(parts.flatMap(p => (p.work ? p.work.ran.result.criteria : p.result.criteria) ?? []))],
@@ -240,7 +248,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
       const turnV2 = arch ? nextTurnRecordV2(stored, requests, { today, canonical: recordEntry }, 'executed') : nextTurnRecordV2(previous, requests, { today, contexts: [ctxFor(0)], question })
       const written = phrase && workAnswerFacts ? await phraseAnswer(model, question, ran.result.answer, workAnswerFacts(plan, ran.result, user), companies) : null
       if (written) { calls++; llmMs += written.ms }
-      const page = workPage({ ...ran.result, answer: withApplied(written?.answer ?? ran.result.answer, applied), ...(written ? { answerBy: written.by, ...(written.problems ? { answerProblems: written.problems, llmAnswer: written.text } : {}) } : {}), plan, conditions: planView(plan), verification: ran.verification,
+      const page = workPage({ ...ran.result, answer: withApplied(written?.answer ?? factHead(p.work, ran.result.answer), applied), ...(written ? { answerBy: written.by, ...(written.problems ? { answerProblems: written.problems, llmAnswer: written.text } : {}) } : {}), plan, conditions: planView(plan), verification: ran.verification,
         warnings: [...new Set([...(ran.result.warnings ?? []), ...warnings])], turnV2 }, null, plan.intent === 'count', { all: true })
       return finish(null, { response: page })
     }

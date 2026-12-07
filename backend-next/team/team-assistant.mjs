@@ -478,11 +478,11 @@ async function assignedWork(db, user, filters, { urgent = false, assignees = fal
     const denied = await otherTeamOnly(db, user, filters.team)
     if (question && !denied && keyword && !await recognizedWorkKeyword(db, user, filters, today, entities)) {
       // 자유 검색어(학습 NLU 경로): 읽기 전용 검색이므로 확인 질문 대신 "찾지 못함"으로 답한다.
-      if (freeText) return { kind: 'assignment', sources, criteria, context: filters, unavailable: false, workList: true,
+      if (freeText) return { kind: 'assignment', sources, criteria, context: filters, ...(exact && { teamName }), unavailable: false, workList: true,
         answer: `‘${keyword}’와 일치하는 업무를 열람 범위의 업체·제목·메모에서 찾지 못했습니다(0건).` }
       return unclearWork(question, keyword, criteria)
     }
-    return { kind: 'assignment', sources, criteria, context: filters, unavailable: false, workList: !denied,
+    return { kind: 'assignment', sources, criteria, context: filters, ...(exact && { teamName }), unavailable: false, workList: !denied,
       answer: denied ? `${teamName}${topic(teamName)} 열람 권한이 없는 팀입니다. 소속 팀과 본인 개인 업무만 볼 수 있습니다.` : '선택한 조건에 맞는 업무를 열람 범위에서 찾지 못했습니다.' }
   }
   const resolvedName = entities.person?.name ?? name
@@ -494,7 +494,7 @@ async function assignedWork(db, user, filters, { urgent = false, assignees = fal
   const stateCounts = [statuses.progress, statuses.waiting, statuses.done]
     .map(state => [state, sources.filter(source => workExcerpt.exec(source.excerpt ?? '')?.groups?.status === state).length]).filter(([, n]) => n)
   const stateLine = stateCounts.length > 1 ? [`· 상태별: ${stateCounts.map(([state, n]) => `${state} ${n}건`).join(' · ')}`] : []
-  if (countOnly) return { kind: 'assignment', sources, criteria, context: filters, unavailable: false, answer: [head, ...stateLine].join('\n'), workList: true }
+  if (countOnly) return { kind: 'assignment', sources, criteria, context: filters, ...(exact && { teamName }), unavailable: false, answer: [head, ...stateLine].join('\n'), workList: true }
   if (assignees) {
     const groups = Object.groupBy(rows, row => `${row.context} · ${row.assigneeName || '담당자 미지정'}`)
     if (assignees === 'leaders') {
@@ -508,7 +508,7 @@ async function assignedWork(db, user, filters, { urgent = false, assignees = fal
         sources: leaders.flatMap(([, items]) => items.map(({ assigneeName, ...source }) => source)) }
     }
     const lines = Object.entries(groups).map(([owner, items]) => `· ${owner} (${items.length}건): ${items.slice(0, 3).map(item => item.title).join(', ')}`)
-    return { kind: 'assignment', sources, criteria, context: filters, unavailable: false, answer: [head, ...lines].join('\n'), workList: true }
+    return { kind: 'assignment', sources, criteria, context: filters, ...(exact && { teamName }), unavailable: false, answer: [head, ...lines].join('\n'), workList: true }
   }
   const pending = sources.filter(source => {
     const state = source.excerpt.match(workExcerpt)?.groups.status
@@ -526,7 +526,7 @@ async function assignedWork(db, user, filters, { urgent = false, assignees = fal
       const teams = Object.entries(Object.groupBy(sources, item => item.context)).map(([team, items]) => `${team} ${items.length}건`)
       return teams.length > 1 ? [`· 팀별: ${teams.join(' · ')}`] : []
     })(), ...stateLine, ...(earliest ? [`· 가장 이른 마감: ${earliest.title} (${earliest.date}, ${dueText(earliest.date, today)})`] : [])]
-  return { kind: 'assignment', sources, criteria, context: filters, unavailable: false, answer: [head, ...lines].join('\n'), workList: true }
+  return { kind: 'assignment', sources, criteria, context: filters, ...(exact && { teamName }), unavailable: false, answer: [head, ...lines].join('\n'), workList: true }
 }
 
 // ── 복수 의도 분해와 비교 ──
