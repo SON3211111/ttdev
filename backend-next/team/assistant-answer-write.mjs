@@ -2,7 +2,9 @@
 // 확정 사실(Fact Object) → LLM이 답 문장을 쓴다 → 서버가 문장을 사실과 대조한다 → 어긋나면 서버 템플릿 답으로 바꾼다.
 // 역할: LLM은 말(문장), 서버는 사실(조건·건수·이름·날짜)과 검증. 질문 원문은 LLM이 말투를 맞추는 참고로만 주고, 검증은 사실만 기준으로 한다.
 // 검증(특정 문장·질문용 규칙 없음, 사실 객체의 칸마다 같은 규칙):
-//   - 빠짐: 적용한 조건(conditionParts) 하나하나와 전체 건수를 밝혔는가
+//   - 빠짐: 전체 건수와, 꼭 밝힐 조건(mustSay)을 밝혔는가. 사용자 결정(2026-12-07): 모든 조건을 매번 읊을 필요는 없다.
+//       꼭: 날짜·업체·제외·담당자·검색어·기한 초과·특정 상태, 기대와 다른 조회 범위(다른 팀·회사 전체·열람 가능한 팀만)
+//       생략 가능: 뜻이 바뀌지 않는 기본값(우리 팀, 모든 상태, 기한 초과에 딸린 미완료, ‘내 업무’의 본인 이름)
 //   - 지어냄: 사실에 없는 숫자·등록 업체·등록 직원·기간 말, 한자·외국어, 판단·평가 말
 // 자료 범위 사실(정책 4: 기록에 없는 것은 알 수 없다)은 LLM에 맡기지 않고 서버가 문장 뒤에 그대로 붙인다.
 import { ollamaChat, parsePeriodText } from './assistant-llm-path.mjs'
@@ -42,8 +44,10 @@ const PERIOD_WORD = /오늘|내일|어제|(?:이번|지난|다음|저번)\s*(?:�
 const STATUS_SAID = {
   all: /모든\s*상태|완료[^.]{0,8}포함|상태[^.]{0,4}(?:무관|관계없이|상관없이)|전체\s*상태/u,
   open: /미\s*완료|끝나지\s*않은|안\s*끝난|남은|진행\s*중[^.]{0,4}대기/u,
-  progress: /진행/u, waiting: /대기/u, done: /(?<!미\s?)완료/u,
+  progress: /진행/u, waiting: /대기|시작\s*전|착수\s*전/u, done: /(?<!미\s?)완료|끝낸|끝난|마친/u,
 }
+// 날짜 기준 말(마감·완료·시작)의 같은 뜻 표현
+const FIELD_SAID = { 마감: /마감|기한|까지/u, 완료: /완료|끝낸|끝난|마친|처리한/u, 시작: /시작|착수/u }
 const EXCLUDE_SAID = /제외|빼고|뺀|말고|아닌|빼면/u
 const OVERDUE_SAID = /기한[^.]{0,6}(?:지난|초과|넘)|지연|마감[^.]{0,4}(?:지난|넘)/u
 // 순서 말: 보인 업무는 마감 순이다. 반대 방향 최상급(이른 순인데 ‘가장 최근·늦은’)은 사실과 다르다
@@ -51,6 +55,14 @@ const AGAINST_ORDER = { due_asc: /가장\s*(?:최근|늦|나중)/u, due_desc: /�
 // 판단·평가 말(정책 4: 기록으로 판단하지 않는다)
 const JUDGE = /우수|부진|게으|성실|무능|열심히|잘\s*하고|못\s*하고|뛰어나|부족한\s*(?:직원|사람|팀)|책임이|문제가\s*있는\s*(?:직원|사람|팀)/u
 
+// 꼭 밝힐 조건인가(조건의 종류와 기본값 여부로만 정한다. 질문 표현은 보지 않는다)
+const registered = name => String(name ?? '').replace(/\s+\([^)]*\)$/u, '').trim()
+export function mustSay(part, c, viewer = null) {
+  if (part.type === 'team') return !c.defaultTeam
+  if (part.type === 'person') return !(viewer && registered(part.value) === registered(viewer))
+  if (part.type === 'status') return !(part.value === 'all' || (part.value === 'open' && c.overdue))
+  return true
+}
 // facts: workFacts 결과. names: { companies: 등록 업체, people: 등록 직원(‘ (팀)’ 뗀 이름), viewer: 본인 이름 }
 export function writtenProblems(text, facts, { companies = [], people = [], viewer = null } = {}) {
   const answer = String(text ?? '').trim()
@@ -80,7 +92,7 @@ export function writtenProblems(text, facts, { companies = [], people = [], view
     }
     return false
   }
-  for (const part of parts) {
+  for (const part of parts.filter(p => mustSay(p, facts.conditions, viewer))) {
     const ok = {
       team: () => said.includes(squash(part.value)),
       company: () => /회사\s*전체|전사/u.test(answer) && (part.value || /열람|볼\s*수\s*있는/u.test(answer)),
@@ -88,7 +100,7 @@ export function writtenProblems(text, facts, { companies = [], people = [], view
       companies: () => part.value.every(name => said.includes(squash(name))),
       excludeCompanies: () => part.value.every(name => said.includes(squash(name))) && EXCLUDE_SAID.test(answer),
       keyword: () => said.includes(squash(part.value)),
-      range: () => rangeSaid(part.value) && (!part.field || answer.includes(part.field)),
+      range: () => rangeSaid(part.value) && (!part.field || FIELD_SAID[part.field].test(answer)),
       overdue: () => OVERDUE_SAID.test(answer),
       status: () => !STATUS_SAID[part.value] || STATUS_SAID[part.value].test(answer),
     }[part.type]

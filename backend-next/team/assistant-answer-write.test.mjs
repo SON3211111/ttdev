@@ -63,3 +63,25 @@ test('끝 쪽 달을 줄인 범위(12월 1일부터 10일까지)는 날짜로 �
   assert.deepEqual(writtenProblems('우리 팀의 12월 1일부터 10일까지 마감 미완료 업무는 2건이에요.', f, names), [])
   assert.ok(writtenProblems('우리 팀의 12월 1일부터 11일까지 마감 미완료 업무는 2건이에요.', f, names).some(p => p.includes('12월 1일~12월 10일')))
 })
+
+test('사용자 결정: 뜻이 바뀌지 않는 기본값(우리 팀·모든 상태·내 업무의 본인 이름)은 생략해도 통과', () => {
+  const all = facts({ status: 'all' })
+  assert.deepEqual(writtenProblems('11월 30일~12월 6일 마감 업무는 2건이에요.', all, names), [])
+  const mine = facts({ person: '한지민 (평가검증팀)', status: 'progress', period: null })
+  assert.deepEqual(writtenProblems('진행 중인 업무는 2건입니다.', mine, names), [])
+  // 다른 사람 담당·특정 상태·다른 팀은 꼭 밝힌다
+  assert.ok(writtenProblems('진행 중인 업무는 2건입니다.', facts({ person: '강도윤', status: 'progress', period: null }), names).some(p => p.includes('강도윤')))
+  assert.ok(writtenProblems('11월 30일~12월 6일 마감 업무는 2건이에요.', facts({ status: 'waiting' }), names).some(p => p.includes('대기')))
+  assert.ok(writtenProblems('11월 30일~12월 6일 마감 모든 상태 업무는 2건이에요.', workFacts(plan({ team: '영업팀', status: 'all' }), result, { today }), names).some(p => p.includes('영업팀')))
+})
+
+test('기한 초과에 딸린 미완료는 생략 가능, 기한 초과 자체는 꼭', () => {
+  const late = facts({ overdue: true, period: null })
+  assert.deepEqual(writtenProblems('기한이 지난 업무는 2건이에요.', late, names), [])
+  assert.ok(writtenProblems('남은 업무는 2건이에요.', late, names).some(p => p.includes('기한 초과')))
+})
+
+test('날짜 기준 말은 같은 뜻 표현(완료한·끝낸)도 인정', () => {
+  const done = facts({ status: 'done', period: { start: '2026-11-01', end: '2026-11-30', field: 'completed' } })
+  assert.deepEqual(writtenProblems('11월 1일~11월 30일에 끝낸 업무는 2건이에요.', done, names), [])
+})

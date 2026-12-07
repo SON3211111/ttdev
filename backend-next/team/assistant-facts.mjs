@@ -27,7 +27,7 @@ export function workFacts(plan, result, { teamName = null, applied = [], warning
   const sign = order === 'due_desc' ? -1 : 1
   const ordered = parsed.map((row, i) => ({ ...row, i })).sort((a, b) => sign * String(a.m.due ?? '9999').localeCompare(String(b.m.due ?? '9999')) || a.i - b.i)
   return {
-    conditions: { scope: plan.scope, viewAll, team: f.team ? teamName ?? (f.team === '우리팀' ? '우리 팀' : f.team) : null, person: f.person ?? null, status: f.status ?? 'all', overdue: Boolean(f.overdue),
+    conditions: { scope: plan.scope, viewAll, defaultTeam: f.team === '우리팀', team: f.team ? teamName ?? (f.team === '우리팀' ? '우리 팀' : f.team) : null, person: f.person ?? null, status: f.status ?? 'all', overdue: Boolean(f.overdue),
       range: f.period ? { start: f.period.start ?? null, end: f.period.end ?? null } : null, dateField: f.period?.field ?? null,
       companies: f.companies ?? [], excludeCompanies: f.excludeCompanies ?? [], keyword: f.keyword ?? '', output: plan.intent },
     result: { total: sources.length, byStatus, order, items: ordered.slice(0, 12).map(({ s, m }) => ({ title: s.title, team: s.context, company: m.company ?? null, assignee: m.owner ?? null, due: m.due ?? null, status: m.status ?? null })) },
