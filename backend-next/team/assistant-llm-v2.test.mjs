@@ -236,3 +236,13 @@ test('부서별 인원은 우리 팀 인원수가 아니라 부서 목록(부서
   assert.equal(org({ org_target: 'members', output: 'count' }, '우리 팀 몇 명이야').op, 'headcount')
   assert.equal(org({ org_target: 'members', output: 'count', team: '솔루션개발 2팀' }, '솔루션개발 2팀 팀별 인원').op, 'headcount')
 })
+
+test('확인 질문(pending) 기록은 되물은 질문의 조건을 들고 간다(답을 받아 다시 조회하도록), ask뿐이면 이전 계획', async () => {
+  const { nextTurnRecordV2 } = await import('./assistant-llm-v2.mjs')
+  const made = nextTurnRecordV2(null, [{ action: 'work', person: '김지우', output: 'list' }], { today: '2026-12-04' }, 'pending')
+  assert.equal(made.state, 'pending'); assert.equal(made.requests[0].action, 'work'); assert.equal(made.requests[0].person, '김지우')
+  const prev = { v: 2, state: 'executed', requests: [{ ...made.requests[0], person: '' }] }
+  assert.deepEqual(nextTurnRecordV2(prev, [{ action: 'ask' }], { today: '2026-12-04' }, 'pending'), { v: 2, state: 'pending', requests: prev.requests })
+  // 실패(failed)는 그대로 이전 계획
+  assert.deepEqual(nextTurnRecordV2(prev, [], { today: '2026-12-04' }, 'failed'), { v: 2, state: 'failed', requests: prev.requests })
+})

@@ -49,6 +49,9 @@ const STATUS_SAID = {
 // 날짜 기준 말(마감·완료·시작)의 같은 뜻 표현
 const FIELD_SAID = { 마감: /마감|기한|까지/u, 완료: /완료|끝낸|끝난|마친|처리한/u, 시작: /시작|착수/u }
 const EXCLUDE_SAID = /제외|빼고|뺀|말고|아닌|빼면/u
+const ZERO_SAID = /찾지\s*못|(?:업무|건|것|일|항목)(?:은|는|이|가)?\s*(?:하나도\s*|전혀\s*)?없(?:어|습|네|음|는)/u
+const OTHER_ROLE = /작성(?:자|한|했|하신|하셨)|요청(?:자|한|했|하신)|등록(?:자|한|했|하신)|검토자/u
+const escapeRe = text => String(text).replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
 const OVERDUE_SAID = /기한[^.]{0,6}(?:지난|초과|넘)|지연|마감[^.]{0,4}(?:지난|넘)/u
 // 순서 말: 보인 업무는 마감 순이다. 반대 방향 최상급(이른 순인데 ‘가장 최근·늦은’)은 사실과 다르다
 const AGAINST_ORDER = { due_asc: /가장\s*(?:최근|늦|나중)/u, due_desc: /가장\s*(?:이른|빠른|급한|오래)/u }
@@ -64,7 +67,7 @@ const JUDGE = /우수|부진|게으|성실|무능|열심히|잘\s*하고|못\s*�
 const registered = name => String(name ?? '').replace(/\s+\([^)]*\)$/u, '').trim()
 export function mustSay(part, c, viewer = null) {
   if (part.type === 'team') return !c.defaultTeam
-  if (part.type === 'person') return !(viewer && registered(part.value) === registered(viewer))
+  // 담당자는 본인이어도 사용자가 정한 범위라 밝힌다(Codex A6 감사 후 사용자 정정 2026-12-07). viewer는 호환용으로 받기만 한다.
   if (part.type === 'status') return !(part.value === 'all' || (part.value === 'open' && c.overdue))
   return true
 }
@@ -80,6 +83,8 @@ export function writtenProblems(text, facts, { companies = [], people = [], view
   const parts = conditionParts(facts.conditions, today)
   // 1) 전체 건수
   if (r.total > 0 ? !new RegExp(`(?<!\\d)${r.total}\\s*(?:건|개)`, 'u').test(answer) : !/(?<!\d)0\s*건|없|찾지\s*못/u.test(answer)) problems.push(`전체 건수(${r.total}건)를 밝히지 않음`)
+  // 결과가 있는데 ‘없다·찾지 못했다’고 말하면 왜곡이다(Kaggle A6.1: “기한이 지난 업무는 찾지 못했어요(8건)”)
+  if (r.total > 0 && ZERO_SAID.test(answer)) problems.push(`결과가 ${r.total}건인데 없다고 말함`)
   // 2) 조건 하나하나
   const rangeSaid = range => {
     const days = [range.start, range.end].filter(Boolean)
@@ -101,7 +106,7 @@ export function writtenProblems(text, facts, { companies = [], people = [], view
     const ok = {
       team: () => said.includes(squash(part.value)),
       company: () => /회사\s*전체|전사/u.test(answer) && (part.value || /열람|볼\s*수\s*있는/u.test(answer)),
-      person: () => said.includes(squash(part.value)),
+      person: () => said.includes(squash(registered(part.value))),
       companies: () => part.value.every(name => said.includes(squash(name))),
       excludeCompanies: () => part.value.every(name => said.includes(squash(name))) && EXCLUDE_SAID.test(answer),
       keyword: () => said.includes(squash(part.value)),
@@ -159,6 +164,29 @@ export function writtenProblems(text, facts, { companies = [], people = [], view
       if (!shown.some(other => core(other.title) === name && other.status === claim)) problems.push(`업무 ‘${name}’의 상태를 ${claim}(으)로 말함(사실 ${item.status})`)
     }
   }
+  // 포함·제외 업체는 이름마다 바로 뒤 말로 연산을 확인한다(“A 제외, B 관련”을 뒤집으면 왜곡. Codex A6 차단 1)
+  const excluded = new Set(facts.conditions.excludeCompanies.map(squash))
+  for (const name of [...facts.conditions.companies, ...facts.conditions.excludeCompanies]) {
+    const mentions = [...answer.matchAll(new RegExp(escapeRe(name), 'gu'))].map(m => answer.slice(m.index + m[0].length).split(/[.。,，]|그리고|이고|이며/u)[0].slice(0, 12))
+    if (!mentions.length) continue
+    const withExclude = mentions.filter(after => EXCLUDE_SAID.test(after)).length
+    if (excluded.has(squash(name)) ? withExclude === 0 : withExclude > 0) problems.push(`업체 ‘${name}’의 포함·제외를 뒤바꿔 말함`)
+  }
+  // 인용한 업무 바로 뒤의 날짜는 그 업무의 마감일이어야 한다(다른 업무의 날짜를 붙이면 왜곡. Codex A6 차단 2)
+  for (const item of shown) {
+    const name = core(item.title)
+    if (!name) continue
+    for (const m of answer.matchAll(new RegExp(escapeRe(name), 'gu'))) {
+      const after = answer.slice(m.index + m[0].length).split(/[.。]|[‘'“"](?=\S)/u)[0]
+      const date = after.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일|\d{4}-(\d{1,2})-(\d{1,2})/u)
+      if (!date) continue
+      const claim = `${Number(date[1] ?? date[3])}월${Number(date[2] ?? date[4])}일`
+      if (!shown.some(other => core(other.title) === name && other.due && md(other.due) === claim)) problems.push(`업무 ‘${name}’에 사실과 다른 날짜(${date[0]})를 붙임`)
+    }
+  }
+  // 역할은 담당자만 사실이다(작성자·요청자·등록자는 사실 객체에 없다. Codex A6 차단 2)
+  // 업무 이름 속 말(‘제안서 작성’)은 역할 주장이 아니다
+  if (OTHER_ROLE.test(shown.reduce((text, i) => i.title ? text.split(core(i.title)).join(' ') : text, answer))) problems.push('사실에 없는 역할(작성·요청·등록·검토)을 말함')
   // 6) 언어·판단
   if (/[一-鿿]/u.test(answer)) problems.push('한자·중국어 섞임')
   const latin = (answer.match(/[A-Za-z]{3,}/gu) ?? []).filter(word => ![...shown.flatMap(i => [i.title, i.company]), ...facts.conditions.companies, ...facts.conditions.excludeCompanies, facts.conditions.keyword].some(t => String(t ?? '').includes(word)))

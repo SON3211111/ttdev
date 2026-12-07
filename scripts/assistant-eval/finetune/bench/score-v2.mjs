@@ -19,16 +19,27 @@ const SECOND = args.includes('--second')
 // --ids A,B,...: 이 문항(대화 id)만 채점(유형별 표본 채점용, 2026-12-07)
 const IDS = args.includes('--ids') ? new Set(args[args.indexOf('--ids') + 1].split(',')) : null
 const LIMIT = args.includes('--limit') ? Number(args[args.indexOf('--limit') + 1]) : Infinity
+// --examples K: 예시 찾아주기 실험(bench/fewshot.mjs). 비슷한 학습 예시 K개를 프롬프트에 넣는다. 없으면 기존과 같은 프롬프트.
+const EXAMPLES = args.includes('--examples') ? Number(args[args.indexOf('--examples') + 1]) : 0
+const fewshot = EXAMPLES ? await import('./fewshot.mjs') : null
+const pool = fewshot ? await fewshot.loadPool() : null
+if (pool) console.error(`예시 후보 ${pool.rows.length}개(평가 질문과 같은 문장 ${pool.excludedEval}개 뺌)`)
 const here = new URL('./', import.meta.url)
 const { companies, people } = JSON.parse(readFileSync(new URL('rounds/names-db.json', here), 'utf8'))
 const companyAliases = companyAliasesFor(companies), personAliases = personAliasesFor(people)
 const read = (set, file) => readFileSync(new URL(`rounds/${set}/${file}`, here), 'utf8')
 
 async function plan(question, shown, second = false) {
-  const out = await ollamaChat(model, planMessagesV2(question, { companies, context: shown, people, companyAliases, personAliases }), planSchemaV2({ hasContext: Boolean(shown) }),
+  let messages = planMessagesV2(question, { companies, context: shown, people, companyAliases, personAliases }), examples = null
+  if (pool) {
+    const found = await fewshot.retrieve(pool, question, { hasContext: Boolean(shown), k: EXAMPLES })
+    messages = fewshot.withExamples(messages, found.picked)
+    examples = { top: Number(found.top.toFixed(3)), nearDropped: found.nearDropped, used: found.picked.map(p => ({ q: p.r.question, sim: Number(p.sim.toFixed(3)) })) }
+  }
+  const out = await ollamaChat(model, messages, planSchemaV2({ hasContext: Boolean(shown) }),
     second ? { temperature: 0.7, seed: 7 } : undefined)
   const requests = Array.isArray(out.value?.requests) ? out.value.requests.filter(r => r && typeof r === 'object' && r.action) : []
-  return { requests, ms: out.ms, formatError: Boolean(out.formatError) || !requests.length }
+  return { requests, ms: out.ms, formatError: Boolean(out.formatError) || !requests.length, ...(examples ? { examples } : {}) }
 }
 
 const rows = [], summary = {}
@@ -60,7 +71,7 @@ for (const set of sets) {
       if (got.formatError) s.formatErrors++
       if (warned) s.warned++
       if (!ok && !warned) s.wrongUnwarned++
-      rows.push({ set, id: conv.id, turn: i + 1, q, ok, warned, formatError: got.formatError, ms: got.ms, model: got.requests, gold: turn.accept[0],
+      rows.push({ set, id: conv.id, turn: i + 1, q, ok, warned, formatError: got.formatError, ms: got.ms, model: got.requests, gold: turn.accept[0], ...(got.examples ? { examples: got.examples } : {}),
         ...(ok ? {} : { diff: alts[0].length === mine.length ? alts[0].flatMap((r, j) => diff(r, mine[j]).map(k => `${k}: 정답=${JSON.stringify(r[k])} 모델=${JSON.stringify(mine[j][k])}`)) : [`요청 수: 정답 ${alts[0].length} 모델 ${mine.length}`] }) })
       console.log(`${ok ? 'O' : 'X'}${warned ? '!' : ' '} ${set} ${conv.id}#${i + 1} ${q}${ok ? '' : `\n     ${rows.at(-1).diff.join(' | ')}`}`)
       // 다음 턴 이전 조건 = 정답 첫 대안(서버 기록 모양)
@@ -81,5 +92,5 @@ for (const [set, s] of Object.entries(summary)) {
 }
 mkdirSync(new URL('results/', here), { recursive: true })
 const out = new URL(`results/score-v2-${model.replace(/[:/]/gu, '_')}-${new Date().toISOString().slice(0, 16).replace(/[-:T]/gu, '')}.json`, here)
-writeFileSync(out, JSON.stringify({ model, sets, second: SECOND, today: TODAY, summary: Object.fromEntries(Object.entries(summary).map(([k, v]) => [k, { ...v, ms: undefined, medianMs: median(v.ms) }])), rows }, null, 1))
+writeFileSync(out, JSON.stringify({ model, sets, second: SECOND, today: TODAY, ...(EXAMPLES ? { examples: EXAMPLES, near: fewshot.NEAR } : {}), summary: Object.fromEntries(Object.entries(summary).map(([k, v]) => [k, { ...v, ms: undefined, medianMs: median(v.ms) }])), rows }, null, 1))
 console.log('saved', out.pathname)

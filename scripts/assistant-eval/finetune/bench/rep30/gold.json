@@ -1,0 +1,854 @@
+[
+ {
+  "id": "persona/P2-08",
+  "turns": [
+   {
+    "q": "저희 부서가 총 몇 명이고 회사에 다른 부서는 어떤 곳들이 있는지 알 수 있을까요?",
+    "accept": [
+     [
+      {
+       "action": "org",
+       "org_target": "members",
+       "output": "count"
+      },
+      {
+       "action": "org",
+       "org_target": "teams"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "persona/P3-02",
+  "turns": [
+   {
+    "q": "마감 지났는데 아직 안 끝난 거 우리팀 전부",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "open",
+       "overdue": true
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "overdue": true,
+       "status": "open"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "overdue": true
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "persona/P5-04",
+  "turns": [
+   {
+    "q": "결재 대기 문서 보여줘",
+    "accept": [
+     [
+      {
+       "action": "meeting",
+       "approval": "PENDING"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "그중 이번 달 것만",
+    "accept": [
+     [
+      {
+       "action": "meeting",
+       "approval": "PENDING",
+       "period": "this_month"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "persona/P2-02",
+  "turns": [
+   {
+    "q": "저희 팀에는 어떤 분들이 계신지 알고 싶습니다. 소개해 주실 수 있을까요?",
+    "accept": [
+     [
+      {
+       "action": "org",
+       "org_target": "members"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "persona/P6-03",
+  "turns": [
+   {
+    "q": "네이버 제안서 작성 업무 하나 등록해줘",
+    "accept": [
+     [
+      {
+       "action": "unsupported"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "persona/P2-06",
+  "turns": [
+   {
+    "q": "죄송하지만 회의록은 어디서 확인하면 될까요? 제가 참석했던 회의가 있는지도 보고 싶습니다.",
+    "accept": [
+     [
+      {
+       "action": "meeting"
+      }
+     ]
+    ],
+    "note": "표현 불가: 회의록 목록은 조회할 수 있지만 참석자나 본인 참석 여부를 지정하는 항목은 없다."
+   }
+  ]
+ },
+ {
+  "id": "persona/P4-08",
+  "turns": [
+   {
+    "q": "고객사별로 11월 이후 완료한 건수 비교해줘",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "period_range": [
+        "2026-11-01",
+        null
+       ],
+       "date_field": "completed",
+       "status": "done",
+       "output": "group_count",
+       "group_by": "company"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "status": "done",
+       "date_field": "completed",
+       "period_range": [
+        "2026-11-01",
+        "2026-12-04"
+       ],
+       "output": "group_count",
+       "group_by": "company"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "status": "done",
+       "date_field": "completed",
+       "period_range": [
+        "2026-11-01",
+        "2026-12-31"
+       ],
+       "output": "group_count",
+       "group_by": "company"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "persona/P6-06",
+  "turns": [
+   {
+    "q": "김민수 담당 업무 보여줘",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "김민수"
+      }
+     ],
+     [
+      {
+       "action": "ask"
+      }
+     ]
+    ],
+    "decided": true
+   }
+  ]
+ },
+ {
+  "id": "R1/R1-007",
+  "turns": [
+   {
+    "q": "한빛상사 쪽에 현장 지원 걸린 업무 두고 얘기했는데 지금 조회되는 제목이랑 담당 좀 알려줘",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "한빛상사"
+       ],
+       "keyword": "현장 지원"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R1/R1-061",
+  "turns": [
+   {
+    "q": "솔루션개발 2팀 11월 16일 주 개인 보고 낸 인원 알려줘",
+    "accept": [
+     [
+      {
+       "action": "report",
+       "report_target": "submitted",
+       "period_range": [
+        "2026-11-16",
+        "2026-11-22"
+       ],
+       "team": "솔루션개발 2팀",
+       "output": "count"
+      }
+     ],
+     [
+      {
+       "action": "report",
+       "report_target": "submitted",
+       "output": "count",
+       "team": "솔루션개발 2팀",
+       "period_range": [
+        "2026-11-16",
+        "2026-11-22"
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "q": "그럼 미제출자는 이름으로",
+    "accept": [
+     [
+      {
+       "action": "report",
+       "report_target": "missing",
+       "period": "previous",
+       "team": "솔루션개발 2팀"
+      }
+     ],
+     [
+      {
+       "action": "report",
+       "report_target": "missing",
+       "team": "솔루션개발 2팀",
+       "period_range": [
+        "2026-11-16",
+        "2026-11-22"
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "q": "한 주 전에도 그 팀에서 안 낸 사람 있었어?",
+    "accept": [
+     [
+      {
+       "action": "report",
+       "report_target": "missing",
+       "period_range": [
+        "2026-11-09",
+        "2026-11-15"
+       ],
+       "team": "솔루션개발 2팀"
+      }
+     ],
+     [
+      {
+       "action": "report",
+       "report_target": "missing",
+       "period_range": [
+        "2026-11-09",
+        "2026-11-15"
+       ],
+       "team": "솔루션개발 2팀",
+       "output": "count"
+      }
+     ],
+     [
+      {
+       "action": "report",
+       "report_target": "missing",
+       "team": "솔루션개발 2팀",
+       "period_range": [
+        "2026-11-09",
+        "2026-11-15"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R1/R1-017",
+  "turns": [
+   {
+    "q": "12월 마감인 우리 팀 일, 거래처마다 몇 건씩 잡혀 있어요?",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "period_range": [
+        "2026-12-01",
+        "2026-12-31"
+       ],
+       "date_field": "due",
+       "output": "group_count",
+       "group_by": "company"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "output": "group_count",
+       "group_by": "company",
+       "period": "this_month",
+       "date_field": "due"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R1/R1-043",
+  "turns": [
+   {
+    "q": "10월 12일 주간보고 기술영업 1팀에서 아직 안 낸 분 명단만 주세요",
+    "accept": [
+     [
+      {
+       "action": "report",
+       "report_target": "missing",
+       "period_range": [
+        "2026-10-12",
+        "2026-10-18"
+       ],
+       "team": "기술영업 1팀"
+      }
+     ],
+     [
+      {
+       "action": "report",
+       "report_target": "missing",
+       "team": "기술영업 1팀",
+       "period_range": [
+        "2026-10-12",
+        "2026-10-18"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R1/R1-006",
+  "turns": [
+   {
+    "q": "오세훈 씨한테 배정된 셀트리온 대시보드 개선 건 지금 상태가 뭐예요",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "오세훈",
+       "include_companies": [
+        "셀트리온"
+       ],
+       "keyword": "대시보드 개선"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R2/R2-015",
+  "turns": [
+   {
+    "q": "12/8에 마감이라고 들은 셀트리온 기능 검증, 카드에 적힌 담당자는 누구죠",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "셀트리온"
+       ],
+       "keyword": "기능 검증",
+       "period_range": [
+        "2026-12-08",
+        "2026-12-08"
+       ],
+       "date_field": "due"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R2/R2-053",
+  "turns": [
+   {
+    "q": "기업부설연구소 이민준 님은 직급이 어떻게 돼요. 동명이인 말고 연구소요",
+    "accept": [
+     [
+      {
+       "action": "org",
+       "org_target": "members",
+       "team": "기업부설연구소",
+       "person": "이민준"
+      }
+     ],
+     [
+      {
+       "action": "org",
+       "org_target": "members",
+       "person": "이민준",
+       "team": "기업부설연구소"
+      }
+     ],
+     [
+      {
+       "action": "org",
+       "org_target": "members",
+       "person": "이민준"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R2/R2-064",
+  "turns": [
+   {
+    "q": "우리 팀 27일 일일회의 결재 어떻게 됐어",
+    "accept": [
+     [
+      {
+       "action": "meeting",
+       "period_range": [
+        "2026-11-27",
+        "2026-11-27"
+       ],
+       "meeting_kind": "daily",
+       "output": "detail"
+      }
+     ]
+    ]
+   },
+   {
+    "q": "그 전날 건이랑 결재 상태 비교해줘",
+    "accept": [
+     [
+      {
+       "action": "meeting",
+       "period": "previous",
+       "meeting_kind": "daily",
+       "output": "detail"
+      },
+      {
+       "action": "meeting",
+       "period_range": [
+        "2026-11-26",
+        "2026-11-26"
+       ],
+       "meeting_kind": "daily",
+       "output": "detail"
+      }
+     ],
+     [
+      {
+       "action": "meeting",
+       "period_range": [
+        "2026-11-26",
+        "2026-11-26"
+       ],
+       "meeting_kind": "daily",
+       "output": "detail"
+      },
+      {
+       "action": "meeting",
+       "period": "previous",
+       "meeting_kind": "daily",
+       "output": "detail"
+      }
+     ],
+     [
+      {
+       "action": "meeting",
+       "period_range": [
+        "2026-11-27",
+        "2026-11-27"
+       ],
+       "meeting_kind": "daily",
+       "output": "detail"
+      },
+      {
+       "action": "meeting",
+       "period_range": [
+        "2026-11-26",
+        "2026-11-26"
+       ],
+       "meeting_kind": "daily",
+       "output": "detail"
+      }
+     ],
+     [
+      {
+       "action": "meeting",
+       "period_range": [
+        "2026-11-26",
+        "2026-11-26"
+       ],
+       "meeting_kind": "daily",
+       "output": "detail"
+      },
+      {
+       "action": "meeting",
+       "period_range": [
+        "2026-11-27",
+        "2026-11-27"
+       ],
+       "meeting_kind": "daily",
+       "output": "detail"
+      }
+     ],
+     [
+      {
+       "action": "meeting",
+       "period_range": [
+        "2026-11-26",
+        "2026-11-26"
+       ],
+       "meeting_kind": "daily",
+       "output": "detail"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R2/R2-030",
+  "turns": [
+   {
+    "q": "한빛상사 후속 얘기 나온 회의 있으면 보여주세요. 11월에 승인된 일일 기록 쪽에서",
+    "accept": [
+     [
+      {
+       "action": "meeting",
+       "period_range": [
+        "2026-11-01",
+        "2026-11-30"
+       ],
+       "meeting_kind": "daily",
+       "approval": "APPROVED",
+       "keyword": "한빛상사"
+      }
+     ],
+     [
+      {
+       "action": "meeting",
+       "meeting_kind": "daily",
+       "approval": "APPROVED",
+       "keyword": "한빛상사",
+       "period_range": [
+        "2026-11-01",
+        "2026-11-30"
+       ]
+      }
+     ],
+     [
+      {
+       "action": "meeting",
+       "meeting_kind": "daily",
+       "approval": "APPROVED",
+       "keyword": "한빛상사",
+       "period": "last_month"
+      }
+     ],
+     [
+      {
+       "action": "meeting",
+       "meeting_kind": "daily",
+       "approval": "APPROVED",
+       "keyword": "한빛상사",
+       "output": "detail",
+       "period_range": [
+        "2026-11-01",
+        "2026-11-30"
+       ]
+      }
+     ],
+     [
+      {
+       "action": "meeting",
+       "meeting_kind": "daily",
+       "approval": "APPROVED",
+       "keyword": "한빛상사",
+       "output": "detail",
+       "period": "last_month"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R2/R2-058",
+  "turns": [
+   {
+    "q": "윤서진 님 직책이랑 조직에 소속 팀이 잡혀 있는지도 확인해 주세요",
+    "accept": [
+     [
+      {
+       "action": "org",
+       "org_target": "members",
+       "person": "윤서진"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R2/R2-082",
+  "turns": [
+   {
+    "q": "Need the approval status for my team's daily minutes dated Nov 27. 결재자가 볼 문서인지 상태만",
+    "accept": [
+     [
+      {
+       "action": "meeting",
+       "period_range": [
+        "2026-11-27",
+        "2026-11-27"
+       ],
+       "meeting_kind": "daily",
+       "output": "detail"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R3/R3-031",
+  "turns": [
+   {
+    "q": "주간회의 기록에서 한빛상사 담당자 다시 확인하기로 한 문서 날짜랑 결재 상태가 뭐예요?",
+    "accept": [
+     [
+      {
+       "action": "meeting",
+       "meeting_kind": "weekly",
+       "keyword": "한빛상사",
+       "output": "detail"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R3/R3-049",
+  "turns": [
+   {
+    "q": "10/19 주 서울지사 영업팀 사람들 중 아직 보고서 안 낸 쪽 이름 부탁해요. 주간 개인 업무보고 얘기예요",
+    "accept": [
+     [
+      {
+       "action": "report",
+       "report_target": "missing",
+       "period_range": [
+        "2026-10-19",
+        "2026-10-25"
+       ],
+       "team": "기술영업팀(서울지사)"
+      }
+     ],
+     [
+      {
+       "action": "report",
+       "report_target": "missing",
+       "team": "기술영업팀(서울지사)",
+       "period_range": [
+        "2026-10-19",
+        "2026-10-25"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R3/R3-022",
+  "turns": [
+   {
+    "q": "아직 안 끝난 일이 없는 거래처도 0으로 넣어서 거래처별 미완료 수 보고 싶어",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "status": "open",
+       "output": "group_count",
+       "group_by": "company"
+      }
+     ]
+    ],
+    "note": "표현 불가: 업체별 미완료 건수는 집계할 수 있지만 건수가 0인 업체까지 포함하는 옵션이 없다."
+   }
+  ]
+ },
+ {
+  "id": "R3/R3-035",
+  "turns": [
+   {
+    "q": "11월 26일 일일회의록 결재한 사람과 올린 사람 둘 다 적어",
+    "accept": [
+     [
+      {
+       "action": "meeting",
+       "period_range": [
+        "2026-11-26",
+        "2026-11-26"
+       ],
+       "meeting_kind": "daily",
+       "output": "detail"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R3/R3-002",
+  "turns": [
+   {
+    "q": "셀트리온 쪽 제 일 가운데 11월 20일 이후 마감이면서 끝낸 걸 인계장에 옮기려고요. 제목이랑 마감 날짜 부탁해요",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "include_companies": [
+        "셀트리온"
+       ],
+       "scope": "self",
+       "period_range": [
+        "2026-11-20",
+        null
+       ],
+       "date_field": "due",
+       "status": "done"
+      }
+     ],
+     [
+      {
+       "action": "work",
+       "scope": "self",
+       "include_companies": [
+        "셀트리온"
+       ],
+       "status": "done",
+       "period_range": [
+        "2026-11-20",
+        null
+       ],
+       "date_field": "due"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R3/R3-008",
+  "turns": [
+   {
+    "q": "오세훈 님 일 중 대한항공 대시보드 개선이 아직 손 안 댄 상태인지랑 마감일 좀",
+    "accept": [
+     [
+      {
+       "action": "work",
+       "person": "오세훈",
+       "include_companies": [
+        "대한항공"
+       ],
+       "keyword": "대시보드 개선"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R3/R3-041",
+  "turns": [
+   {
+    "q": "11/2 시작한 주 솔루션개발 2팀 개인 업무보고에서 제출 안 된 사람이 몇 분이었나요?",
+    "accept": [
+     [
+      {
+       "action": "report",
+       "report_target": "missing",
+       "period_range": [
+        "2026-11-02",
+        "2026-11-08"
+       ],
+       "team": "솔루션개발 2팀",
+       "output": "count"
+      }
+     ],
+     [
+      {
+       "action": "report",
+       "report_target": "missing",
+       "team": "솔루션개발 2팀",
+       "period_range": [
+        "2026-11-02",
+        "2026-11-08"
+       ],
+       "output": "count"
+      }
+     ]
+    ]
+   }
+  ]
+ }
+]

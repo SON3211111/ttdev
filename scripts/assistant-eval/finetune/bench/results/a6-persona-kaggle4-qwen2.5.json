@@ -1,0 +1,2084 @@
+[
+ {
+  "id": "P1-01",
+  "turn": 1,
+  "q": "내 진행중 몇개",
+  "gold": [
+   {
+    "action": "work",
+    "scope": "self",
+    "status": "progress",
+    "output": "count"
+   }
+  ],
+  "range": null,
+  "truth": 14,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "한지민 (평가검증팀)님 · 진행 중 업무 14건을 찾았습니다.",
+  "clarification": null,
+  "sources": 14,
+  "total": 14,
+  "byStatus": {
+   "done": 0,
+   "progress": 14,
+   "waiting": 0
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "자리표 밖에 상태 말을 씀"
+  ],
+  "llmAnswer": "네, {조건} 중 진행 중인 업무가 {전체} 건 있어요. 가장 이른 마감 업무는 {업무1}입니다. 전체 목록은 아래에 있어요.",
+  "writes": [
+   {
+    "sha": "c7f1f23182cf5c58dfe8e515f7cf1c400368aaf044f9af41bfd25465a4e698a9",
+    "ms": 2731,
+    "content": "{\"answer\":\"네, {조건} 중 진행 중인 업무가 {전체} 건 있어요. 가장 이른 마감 업무는 {업무1}입니다. 전체 목록은 아래에 있어요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P1-02",
+  "turn": 1,
+  "q": "ㅇㅇ 마감 지난거 머있어",
+  "gold": [
+   {
+    "action": "work",
+    "scope": "self",
+    "status": "open",
+    "overdue": true
+   }
+  ],
+  "range": null,
+  "truth": 8,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "한지민님 담당 기한이 지난 업무는 찾지 못했어요(8건).\n기한을 넘긴 사유는 업무 기록에 없어 알 수 없습니다.",
+  "clarification": null,
+  "sources": 8,
+  "total": 8,
+  "byStatus": {
+   "done": 0,
+   "progress": 7,
+   "waiting": 1
+  },
+  "answerBy": "llm",
+  "answerProblems": null,
+  "llmAnswer": "{조건} 업무는 찾지 못했어요({전체}).",
+  "writes": [
+   {
+    "sha": "ea463615b1fc68ab604258e5f03691f8b472f1cfb23dd042034c8a3c05deefeb",
+    "ms": 901,
+    "content": "{\"answer\":\"{조건} 업무는 찾지 못했어요({전체}).\"}"
+   }
+  ]
+ },
+ {
+  "id": "P1-03",
+  "turn": 1,
+  "q": "이번주 회의록 결재 아직인거",
+  "gold": [
+   {
+    "action": "meeting",
+    "period": "this_week",
+    "approval": "DRAFT"
+   },
+   {
+    "action": "meeting",
+    "period": "this_week",
+    "approval": "PENDING"
+   }
+  ],
+  "range": {
+   "start": "2026-11-30",
+   "end": "2026-12-06"
+  },
+  "truth": null,
+  "decision": "answered-with-warning",
+  "error": null,
+  "verification": null,
+  "warnings": [
+   "기간(이번 주)을 질문의 어느 말에서 정했는지 확인하지 못했어요. 기간이 맞는지 확인해 주세요."
+  ],
+  "answer": "조건에 맞는 2026-11-30~2026-12-06 초안 회의록이 없습니다.\n\n조건에 맞는 2026-11-30~2026-12-06 결재 대기 회의록이 없습니다.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P1-04",
+  "turn": 1,
+  "q": "케이티 남은거",
+  "gold": [
+   {
+    "action": "work",
+    "include_companies": [
+     "KT"
+    ],
+    "status": "open"
+   }
+  ],
+  "range": null,
+  "truth": 8,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "평가검증팀 · ‘KT’ 관련 · 미완료(진행 중·대기) 업무 8건을 찾았습니다.\n· 상태별: 진행 중 5건 · 대기 3건\n· 가장 이른 마감: [평가] KT 기능 검증 (2026-10-15, 50일 지남)",
+  "clarification": null,
+  "sources": 8,
+  "total": 8,
+  "byStatus": {
+   "done": 0,
+   "progress": 5,
+   "waiting": 3
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "없는 자리표 {진행 중}",
+   "자리표 밖에 숫자을 씀"
+  ],
+  "llmAnswer": "{조건} 업무가 {전체} 건 있어요({진행 중} 5건, {대기} 3건). 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.",
+  "writes": [
+   {
+    "sha": "26b319aa559e7bfb7927faff78eac0cb47f6054f08dc5a6efe8a78ab76d0034b",
+    "ms": 2334,
+    "content": "{\"answer\":\"{조건} 업무가 {전체} 건 있어요({진행 중} 5건, {대기} 3건). 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P1-05",
+  "turn": 1,
+  "q": "도윤씨 완료한거 몇개임",
+  "gold": [
+   {
+    "action": "work",
+    "person": "강도윤",
+    "status": "done",
+    "output": "count"
+   }
+  ],
+  "range": null,
+  "truth": 2,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "평가검증팀 · 강도윤님 · 완료 업무 2건을 찾았습니다.",
+  "clarification": null,
+  "sources": 2,
+  "total": 2,
+  "byStatus": {
+   "done": 2,
+   "progress": 0,
+   "waiting": 0
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "자리표 밖에 상태 말을 씀"
+  ],
+  "llmAnswer": "도윤씨가 완료한 {조건} 업무는 {전체} 건({완료}). 전체 목록은 아래에 있어요.",
+  "writes": [
+   {
+    "sha": "cb19ec0d6500c06a0a77c5bcb7c5d9edb6bc069c07331b7f3f911448196204e9",
+    "ms": 1547,
+    "content": "{\"answer\":\"도윤씨가 완료한 {조건} 업무는 {전체} 건({완료}). 전체 목록은 아래에 있어요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P1-06",
+  "turn": 1,
+  "q": "결재대기 문서 머있지",
+  "gold": [
+   {
+    "action": "meeting",
+    "approval": "PENDING"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "결재 대기 회의록 1건:\n· 2026-11-27 일일회의 (평가검증팀, 결재 대기)",
+  "clarification": null,
+  "sources": 1,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P1-07",
+  "turn": 1,
+  "q": "셀트리온 안끝난거 잇나",
+  "gold": [
+   {
+    "action": "work",
+    "include_companies": [
+     "셀트리온"
+    ],
+    "status": "open"
+   }
+  ],
+  "range": null,
+  "truth": 5,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "평가검증팀 · ‘셀트리온’ 관련 · 미완료(진행 중·대기) 업무 5건을 찾았습니다.\n· 상태별: 진행 중 2건 · 대기 3건\n· 가장 이른 마감: [평가] 셀트리온 후속 일정 정리 (2026-11-23, 11일 지남)",
+  "clarification": null,
+  "sources": 5,
+  "total": 5,
+  "byStatus": {
+   "done": 0,
+   "progress": 2,
+   "waiting": 3
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "없는 자리표 {진행 중}",
+   "자리표 밖에 숫자을 씀",
+   "자리표 밖에 이름(셀트리온)을 씀"
+  ],
+  "llmAnswer": "셀트리온 {조건} 업무가 {전체} 있어요({진행 중} 2건, {대기} 3건). 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.",
+  "writes": [
+   {
+    "sha": "519c40d60e40aed23cb4a992b243d996a3ba0dc4e2d9bb9402c4a6a7ade5afd7",
+    "ms": 2474,
+    "content": "{\"answer\":\"셀트리온 {조건} 업무가 {전체} 있어요({진행 중} 2건, {대기} 3건). 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P1-08",
+  "turn": 1,
+  "q": "이번달 끝낸거만 보여줘",
+  "gold": [
+   {
+    "action": "work",
+    "period": "this_month",
+    "date_field": "completed",
+    "status": "done"
+   }
+  ],
+  "range": {
+   "start": "2026-12-01",
+   "end": "2026-12-31"
+  },
+  "truth": 2,
+  "decision": "answered-with-warning",
+  "error": null,
+  "verification": "counted",
+  "warnings": [
+   "기간(이번 달)을 질문의 어느 말에서 정했는지 확인하지 못했어요. 기간이 맞는지 확인해 주세요."
+  ],
+  "answer": "12월 1일~12월 31일 완료 완료된 업무가 2건 건 있어요(완료 2건). 가장 이른 마감은 ‘[평가] 네이버 대시보드 개선’(마감 12월 1일, 완료, 담당 오세훈)입니다. 전체 목록은 아래에 있어요.",
+  "clarification": null,
+  "sources": 2,
+  "total": 2,
+  "byStatus": {
+   "done": 2,
+   "progress": 0,
+   "waiting": 0
+  },
+  "answerBy": "llm",
+  "answerProblems": null,
+  "llmAnswer": "{조건} 업무가 {전체} 건 있어요({완료}). 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.",
+  "writes": [
+   {
+    "sha": "3c84ddf99b50ea155e12867b4d6acac3c94e59bad2f06491fa480498b60f81e5",
+    "ms": 1813,
+    "content": "{\"answer\":\"{조건} 업무가 {전체} 건 있어요({완료}). 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P2-01",
+  "turn": 1,
+  "q": "안녕하세요, 입사한 지 얼마 안 돼서 여쭤봅니다. 제가 지금 맡고 있는 업무가 어떤 게 있는지 알려주실 수 있을까요?",
+  "gold": [
+   {
+    "action": "work",
+    "scope": "self"
+   }
+  ],
+  "range": null,
+  "truth": 30,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "네, 한지민님 담당 업무가 30건 건 있어요(진행 중 14건, 대기 3건, 완료 13건). 가장 이른 마감 업무는 ‘[평가] KT 기능 검증’(마감 10월 15일, 진행 중, 담당 한지민)입니다. 전체 목록은 아래에 있어요.",
+  "clarification": null,
+  "sources": 30,
+  "total": 30,
+  "byStatus": {
+   "done": 13,
+   "progress": 14,
+   "waiting": 3
+  },
+  "answerBy": "llm",
+  "answerProblems": null,
+  "llmAnswer": "네, {조건} 업무가 {전체} 건 있어요({진행중}, {대기}, {완료}). 가장 이른 마감 업무는 {업무1}입니다. 전체 목록은 아래에 있어요.",
+  "writes": [
+   {
+    "sha": "888e299f15752e9d5b560dcebb2db86b80f8dc46220a3adb523b2dc2ea9e8d35",
+    "ms": 2399,
+    "content": "{\"answer\":\"네, {조건} 업무가 {전체} 건 있어요({진행중}, {대기}, {완료}). 가장 이른 마감 업무는 {업무1}입니다. 전체 목록은 아래에 있어요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P2-02",
+  "turn": 1,
+  "q": "저희 팀에는 어떤 분들이 계신지 알고 싶습니다. 소개해 주실 수 있을까요?",
+  "gold": [
+   {
+    "action": "org",
+    "org_target": "members"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "평가검증팀 구성원 6명입니다.\n· 강도윤 (평가검증팀) (팀장)\n· 문태오 (평가검증팀) (프로)\n· 배수아 (평가검증팀) (프로)\n· 서유나 (평가검증팀) (프로)\n· 오세훈 (평가검증팀) (프로)\n· 한지민 (평가검증팀) (프로)",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P2-03",
+  "turn": 1,
+  "q": "혹시 이번 주에 제출해야 하는 보고서 같은 게 따로 있는지 궁금합니다.",
+  "gold": [
+   {
+    "action": "report",
+    "report_target": "submitted",
+    "period": "this_week"
+   }
+  ],
+  "range": {
+   "start": "2026-11-30",
+   "end": "2026-12-06"
+  },
+  "truth": null,
+  "decision": "answered-with-warning",
+  "error": null,
+  "verification": null,
+  "warnings": [
+   "기간(이번 주)을 질문의 어느 말에서 정했는지 확인하지 못했어요. 기간이 맞는지 확인해 주세요."
+  ],
+  "answer": "우리 팀 2026-11-30 ~ 2026-12-06 주 업무보고: 제출 0명, 미제출 6명(활성 구성원 6명 기준).\n아직 제출한 사람이 없습니다.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P2-04",
+  "turn": 1,
+  "q": "처음이라 잘 몰라서 그런데요... 오늘 제가 뭐부터 하면 좋을지 알려주실 수 있을까요?",
+  "gold": [
+   {
+    "action": "ask"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "clarify",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "어떤 정보를 어떤 조건으로 볼까요?",
+  "clarification": "처음이라 잘 몰라서 그런데요... 오늘 제가 뭐부터 하면 좋을지 알려주실 수 있을까요?",
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P2-05",
+  "turn": 1,
+  "q": "선배님들이 어떤 업체 일을 주로 하고 계신지 궁금한데 볼 수 있을까요?",
+  "gold": [
+   {
+    "action": "work",
+    "output": "group_count",
+    "group_by": "person"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "우리 팀 · 모든 상태 업무를 담당자별로 센 건수입니다.\n업무 건수 — 담당자별\n· 한지민 (평가검증팀): 30건 (완료 13 · 진행 중 14 · 대기 3)\n· 강도윤 (평가검증팀): 5건 (완료 2 · 진행 중 2 · 대기 1)\n· 문태오 (평가검증팀): 5건 (완료 1 · 진행 중 0 · 대기 4)\n· 서유나 (평가검증팀): 5건 (완료 2 · 진행 중 1 · 대기 2)\n· 오세훈 (평가검증팀): 5건 (완료 1 · 진행 중 0 · 대기 4)\n· 배수아 (평가검증팀): 4건 (완료 2 · 진행 중 1 · 대기 1)\n건수는 업무 기록 기준이며, 업무 난이도·소요 시간·성과는 기록에 없어 반영되지 않았습니다.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P2-06",
+  "turn": 1,
+  "q": "죄송하지만 회의록은 어디서 확인하면 될까요? 제가 참석했던 회의가 있는지도 보고 싶습니다.",
+  "gold": [
+   {
+    "action": "meeting"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "회의록 4건:\n· 2026-11-27 일일회의 (평가검증팀, 결재 대기)\n· 2026-11-26 일일회의 (평가검증팀, 승인)\n· 2026-11-24 일일회의 (평가검증팀, 승인)\n· 2026-11-23 주간회의 (평가검증팀, 승인)",
+  "clarification": null,
+  "sources": 4,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P2-07",
+  "turn": 1,
+  "q": "제가 결재 올린 문서가 지금 어떤 상태인지 확인할 수 있을까요?",
+  "gold": [
+   {
+    "action": "meeting",
+    "scope": "self",
+    "output": "detail"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "회의록 4건 중 최근 3건의 내용입니다.\n· 2026-11-27 일일회의 (평가검증팀, 결재 대기)\n  작성: 한지민\n  안건: [평가] 평가검증팀 일일회의 · 2026-11-27\n  결정: 대한항공 대기 업무의 착수 순서를 정합니다.\n  후속 조치: 한빛상사 미완료 업무의 담당자를 다시 확인합니다.\n· 2026-11-26 일일회의 (평가검증팀, 승인 완료)\n  작성: 한지민 · 결재: 강도윤\n  안건: [평가] 평가검증팀 일일회의 · 2026-11-26\n  결정: 대한항공 대기 업무의 착수 순서를 정합니다.\n  후속 조치: 한빛상사 미완료 업무의 담당자를 다시 확인합니다.\n· 2026-11-24 일일회의 (평가검증팀, 승인 완료)\n  작성: 한지민 · 결재: 강도윤\n  안건: [평가] 평가검증팀 일일회의 · 2026-11-24\n  결정: 대한항공 대기 업무의 착수 순서를 정합니다.\n  후속 조치: 한빛상사 미완료 업무의 담당자를 다시 확인합니다.",
+  "clarification": null,
+  "sources": 3,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P2-08",
+  "turn": 1,
+  "q": "저희 부서가 총 몇 명이고 회사에 다른 부서는 어떤 곳들이 있는지 알 수 있을까요?",
+  "gold": [
+   {
+    "action": "org",
+    "org_target": "members",
+    "output": "count"
+   },
+   {
+    "action": "org",
+    "org_target": "teams"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "평가검증팀 인원은 6명입니다.\n\n부서는 8개입니다.\n· 기술영업 1팀 (4명)\n· 기술영업 2팀 (4명)\n· 기술영업팀(서울지사) (4명)\n· 솔루션개발 1팀 (4명)\n· 솔루션개발 2팀 (5명)\n· 경영지원팀 (4명)\n· 기업부설연구소 (4명)\n· 평가검증팀 (6명)",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P3-01",
+  "turn": 1,
+  "q": "팀원별로 지금 진행 중인 업무 몇 건씩인지 정리해줘",
+  "gold": [
+   {
+    "action": "work",
+    "status": "progress",
+    "output": "group_count",
+    "group_by": "person"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "우리 팀 · 진행 중 업무를 담당자별로 센 건수입니다.\n업무 건수 — 담당자별\n· 한지민 (평가검증팀): 14건 (완료 0 · 진행 중 14 · 대기 0)\n· 강도윤 (평가검증팀): 2건 (완료 0 · 진행 중 2 · 대기 0)\n· 배수아 (평가검증팀): 1건 (완료 0 · 진행 중 1 · 대기 0)\n· 서유나 (평가검증팀): 1건 (완료 0 · 진행 중 1 · 대기 0)\n건수는 업무 기록 기준이며, 업무 난이도·소요 시간·성과는 기록에 없어 반영되지 않았습니다.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P3-02",
+  "turn": 1,
+  "q": "마감 지났는데 아직 안 끝난 거 우리팀 전부",
+  "gold": [
+   {
+    "action": "work",
+    "status": "open",
+    "overdue": true
+   }
+  ],
+  "range": null,
+  "truth": 11,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "평가검증팀 · 기한 초과 · 미완료(진행 중·대기) 업무 11건을 찾았습니다.\n기한을 넘긴 사유는 업무 기록에 없어 알 수 없습니다.\n· 상태별: 진행 중 8건 · 대기 3건\n· 가장 이른 마감: [평가] KT 기능 검증 (2026-10-15, 50일 지남)",
+  "clarification": null,
+  "sources": 11,
+  "total": 11,
+  "byStatus": {
+   "done": 0,
+   "progress": 8,
+   "waiting": 3
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "없는 자리표 {진행 중}",
+   "자리표 밖에 숫자을 씀"
+  ],
+  "llmAnswer": "{조건} 업무가 {전체} 있어요({진행 중} 8건, {대기} 3건, {완료} 0건). 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.",
+  "writes": [
+   {
+    "sha": "0882cb6ee89e0f6d502c02105d94a6eae3914313d16f1658862082cee81323e1",
+    "ms": 2607,
+    "content": "{\"answer\":\"{조건} 업무가 {전체} 있어요({진행 중} 8건, {대기} 3건, {완료} 0건). 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P3-03",
+  "turn": 1,
+  "q": "이번 주 우리 팀 마감인 업무 뭐 있지?",
+  "gold": [
+   {
+    "action": "work",
+    "period": "this_week",
+    "date_field": "due"
+   }
+  ],
+  "range": {
+   "start": "2026-11-30",
+   "end": "2026-12-06"
+  },
+  "truth": 12,
+  "decision": "answered-with-warning",
+  "error": null,
+  "verification": "counted",
+  "warnings": [
+   "기간(이번 주)을 질문의 어느 말에서 정했는지 확인하지 못했어요. 기간이 맞는지 확인해 주세요."
+  ],
+  "answer": "평가검증팀 · 11월 30일~12월 6일 마감 · 모든 상태 업무 12건을 찾았습니다.\n· 상태별: 진행 중 6건 · 대기 3건 · 완료 3건\n· 가장 이른 마감: [평가] 한빛상사 이해관계자 협의 (2026-11-30, 4일 지남)",
+  "clarification": null,
+  "sources": 12,
+  "total": 12,
+  "byStatus": {
+   "done": 3,
+   "progress": 6,
+   "waiting": 3
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "자리표 밖에 숫자을 씀"
+  ],
+  "llmAnswer": "{조건} 업무가 {전체} 있어요({진행중} 6건, {대기} 3건, {완료} 3건). 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.",
+  "writes": [
+   {
+    "sha": "f7bbf1908283c7c3ad249bde51dc9db2e901627872c05d3415f668b596dd6509",
+    "ms": 2588,
+    "content": "{\"answer\":\"{조건} 업무가 {전체} 있어요({진행중} 6건, {대기} 3건, {완료} 3건). 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P3-04",
+  "turn": 1,
+  "q": "업체별로 진행중인 건수 한번 보자",
+  "gold": [
+   {
+    "action": "work",
+    "status": "progress",
+    "output": "group_count",
+    "group_by": "company"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "우리 팀 · 진행 중 업무를 업체별로 센 건수입니다.\n업무 건수 — 업체별\n· KT: 5건 (완료 0 · 진행 중 5 · 대기 0)\n· 네이버: 4건 (완료 0 · 진행 중 4 · 대기 0)\n· 한빛상사: 4건 (완료 0 · 진행 중 4 · 대기 0)\n· 대한항공: 3건 (완료 0 · 진행 중 3 · 대기 0)\n· 셀트리온: 2건 (완료 0 · 진행 중 2 · 대기 0)",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P3-05",
+  "turn": 1,
+  "q": "서유나 요새 손에 쥐고 있는 일 뭐뭐야",
+  "gold": [
+   {
+    "action": "work",
+    "person": "서유나",
+    "status": "open"
+   }
+  ],
+  "range": null,
+  "truth": 3,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "평가검증팀 · 서유나님 · 미완료(진행 중·대기) 업무 3건을 찾았습니다.\n· 상태별: 진행 중 1건 · 대기 2건\n· 가장 이른 마감: [평가] KT 현장 지원 (2026-12-07, 3일 남음)",
+  "clarification": null,
+  "sources": 3,
+  "total": 3,
+  "byStatus": {
+   "done": 0,
+   "progress": 1,
+   "waiting": 2
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "없는 자리표 {진행 중}"
+  ],
+  "llmAnswer": "{조건} 업무가 {전체} 있어요({진행 중}, {대기}). 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.",
+  "writes": [
+   {
+    "sha": "a9bd7128664752d0833543ae84c5b6cc4e984e74a4e9d7308a02396c03396889",
+    "ms": 1978,
+    "content": "{\"answer\":\"{조건} 업무가 {전체} 있어요({진행 중}, {대기}). 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P3-06",
+  "turn": 1,
+  "q": "이번 주 업무보고 아직 안 올린 사람 있어?",
+  "gold": [
+   {
+    "action": "report",
+    "report_target": "missing",
+    "period": "this_week"
+   }
+  ],
+  "range": {
+   "start": "2026-11-30",
+   "end": "2026-12-06"
+  },
+  "truth": null,
+  "decision": "answered-with-warning",
+  "error": null,
+  "verification": null,
+  "warnings": [
+   "기간(이번 주)을 질문의 어느 말에서 정했는지 확인하지 못했어요. 기간이 맞는지 확인해 주세요."
+  ],
+  "answer": "우리 팀 2026-11-30 ~ 2026-12-06 주 업무보고: 제출 0명, 미제출 6명(활성 구성원 6명 기준).\n미제출:\n· 강도윤, 문태오, 배수아, 서유나, 오세훈, 한지민",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P3-07",
+  "turn": 1,
+  "q": "내가 결재해야 되는 문서 쌓인 거 있나",
+  "gold": [
+   {
+    "action": "meeting",
+    "approval": "MINE"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "회의록 결재는 팀장과 대표·본부장(관리자)이 합니다. 지금 결재할 회의록이 없습니다.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P3-08",
+  "turn": 1,
+  "q": "문태오 배수아 각각 대기 상태인 거 알려줘",
+  "gold": [
+   {
+    "action": "work",
+    "person": "문태오",
+    "status": "waiting"
+   },
+   {
+    "action": "work",
+    "person": "배수아",
+    "status": "waiting"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "문태오 · 배수아의 우리 팀 · 대기 업무를 건수로 비교했습니다.\n비교(문태오 4건, 배수아 1건):\n문태오 쪽이 3건 더 많습니다.\n건수는 업무 기록 기준이며, 업무 난이도·소요 시간·성과는 기록에 없어 반영되지 않았습니다.",
+  "clarification": null,
+  "sources": 5,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P4-01",
+  "turn": 1,
+  "q": "KT 진행 중인 건 다 보여줘",
+  "gold": [
+   {
+    "action": "work",
+    "include_companies": [
+     "KT"
+    ],
+    "status": "progress"
+   }
+  ],
+  "range": null,
+  "truth": 5,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "‘KT’ 관련 진행 중인 업무가 5건 있어요(진행 중 5건). 전체 목록은 아래에 있어요.",
+  "clarification": null,
+  "sources": 5,
+  "total": 5,
+  "byStatus": {
+   "done": 0,
+   "progress": 5,
+   "waiting": 0
+  },
+  "answerBy": "llm",
+  "answerProblems": null,
+  "llmAnswer": "{조건} 업무가 {전체} 있어요({진행중}). 전체 목록은 아래에 있어요.",
+  "writes": [
+   {
+    "sha": "8cc845d08e9ba91de02c2aa83a6160a95d1387550ba0a51d4918bd35ceb36720",
+    "ms": 1320,
+    "content": "{\"answer\":\"{조건} 업무가 {전체} 있어요({진행중}). 전체 목록은 아래에 있어요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P4-02",
+  "turn": 1,
+  "q": "KT 말고 나머지 업체 진행중인 거",
+  "gold": [
+   {
+    "action": "work",
+    "exclude_companies": [
+     "KT"
+    ],
+    "status": "progress"
+   }
+  ],
+  "range": null,
+  "truth": 13,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "‘KT’ 제외 진행 중인 업무가 13건 건(진행 중 13건) 있어요. 전체 목록은 아래에 있어요.",
+  "clarification": null,
+  "sources": 13,
+  "total": 13,
+  "byStatus": {
+   "done": 0,
+   "progress": 13,
+   "waiting": 0
+  },
+  "answerBy": "llm",
+  "answerProblems": null,
+  "llmAnswer": "{조건} 업무가 {전체} 건({진행중}) 있어요. 전체 목록은 아래에 있어요.",
+  "writes": [
+   {
+    "sha": "b6d85155932d6b1d624d67ba222812ad82cfc9edac26e8c70a0be46bf15e23be",
+    "ms": 1394,
+    "content": "{\"answer\":\"{조건} 업무가 {전체} 건({진행중}) 있어요. 전체 목록은 아래에 있어요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P4-03",
+  "turn": 1,
+  "q": "네이버랑 대한항공 중에 마감 먼저 오는 게 어디 쪽이야?",
+  "gold": [
+   {
+    "action": "work",
+    "include_companies": [
+     "네이버"
+    ],
+    "status": "open",
+    "sort": "due_asc"
+   },
+   {
+    "action": "work",
+    "include_companies": [
+     "대한항공"
+    ],
+    "status": "open",
+    "sort": "due_asc"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "네이버 · 대한항공의 우리 팀 · 미완료(진행 중·대기) 업무를 마감일로 비교했습니다.\n비교(네이버 4건, 대한항공 8건):\n마감이 먼저 오는 쪽은 네이버입니다(2026-11-29).\n· 네이버: [평가] 네이버 대시보드 개선 (마감 2026-11-29)\n· 대한항공: [평가] 대한항공 이해관계자 협의 (마감 2026-12-01)",
+  "clarification": null,
+  "sources": 12,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P4-04",
+  "turn": 1,
+  "q": "한빛상사 건 끝난 거 언제 끝났는지 알려줘",
+  "gold": [
+   {
+    "action": "work",
+    "include_companies": [
+     "한빛상사"
+    ],
+    "status": "done"
+   }
+  ],
+  "range": null,
+  "truth": 0,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "‘한빛상사’ 관련 완료된 업무는 찾지 못했어요(0건).",
+  "clarification": null,
+  "sources": 0,
+  "total": 0,
+  "byStatus": {
+   "done": 0,
+   "progress": 0,
+   "waiting": 0
+  },
+  "answerBy": "llm",
+  "answerProblems": null,
+  "llmAnswer": "{조건} 업무는 찾지 못했어요({전체}).",
+  "writes": [
+   {
+    "sha": "f889f28ad4ea526efa432d9f764ef685071a990b120333b5b4c3b23b6879b247",
+    "ms": 869,
+    "content": "{\"answer\":\"{조건} 업무는 찾지 못했어요({전체}).\"}"
+   }
+  ]
+ },
+ {
+  "id": "P4-05",
+  "turn": 1,
+  "q": "가온테크 이번주 안에 마감인 거 있어?",
+  "gold": [
+   {
+    "action": "work",
+    "include_companies": [
+     "가온테크"
+    ],
+    "period": "this_week",
+    "date_field": "due",
+    "output": "count"
+   }
+  ],
+  "range": {
+   "start": "2026-11-30",
+   "end": "2026-12-06"
+  },
+  "truth": 1,
+  "decision": "answered-with-warning",
+  "error": null,
+  "verification": "counted",
+  "warnings": [
+   "기간(이번 주)을 질문의 어느 말에서 정했는지 확인하지 못했어요. 기간이 맞는지 확인해 주세요."
+  ],
+  "answer": "‘가온테크’ 관련 11월 30일~12월 6일 마감 업무는 찾지 못했어요(1건).",
+  "clarification": null,
+  "sources": 1,
+  "total": 1,
+  "byStatus": {
+   "done": 1,
+   "progress": 0,
+   "waiting": 0
+  },
+  "answerBy": "llm",
+  "answerProblems": null,
+  "llmAnswer": "{조건} 업무는 찾지 못했어요({전체}).",
+  "writes": [
+   {
+    "sha": "6d30fd64a4fed4774a8d2a39beb918b126cb6e79546b1fcca901fdf64f401598",
+    "ms": 874,
+    "content": "{\"answer\":\"{조건} 업무는 찾지 못했어요({전체}).\"}"
+   }
+  ]
+ },
+ {
+  "id": "P4-06",
+  "turn": 1,
+  "q": "셀트리온 쪽 회의한 거 기록 있나요",
+  "gold": [
+   {
+    "action": "meeting",
+    "keyword": "셀트리온"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "‘셀트리온’ 언급이 있는 회의록이 없습니다.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P4-07",
+  "turn": 1,
+  "q": "대한항공 아직 시작도 못한 거 남았으면 알려줘",
+  "gold": [
+   {
+    "action": "work",
+    "include_companies": [
+     "대한항공"
+    ],
+    "status": "waiting"
+   }
+  ],
+  "range": null,
+  "truth": 5,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "평가검증팀 · ‘대한항공’ 관련 · 대기 업무 5건을 찾았습니다.\n· 가장 이른 마감: [평가] 대한항공 대시보드 개선 (2026-12-06, 2일 남음)",
+  "clarification": null,
+  "sources": 5,
+  "total": 5,
+  "byStatus": {
+   "done": 0,
+   "progress": 0,
+   "waiting": 5
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "최상급(가장 이른 마감 업무입니다)은 업무 순서의 맨 앞 {업무1}에만 쓸 수 있음"
+  ],
+  "llmAnswer": "{조건} 업무가 {전체} 있어요({대기}). {업무1}은 가장 이른 마감 업무입니다. 전체 목록은 아래에 있어요.",
+  "writes": [
+   {
+    "sha": "13adfacba5220b2e290c2cbaf7c17a94463b4a4590df9dedcb3a4df6bcad8d5c",
+    "ms": 1899,
+    "content": "{\"answer\":\"{조건} 업무가 {전체} 있어요({대기}). {업무1}은 가장 이른 마감 업무입니다. 전체 목록은 아래에 있어요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P4-08",
+  "turn": 1,
+  "q": "고객사별로 11월 이후 완료한 건수 비교해줘",
+  "gold": [
+   {
+    "action": "work",
+    "period_range": [
+     "2026-11-01",
+     null
+    ],
+    "date_field": "completed",
+    "status": "done",
+    "output": "group_count",
+    "group_by": "company"
+   }
+  ],
+  "range": {
+   "start": "2026-11-01",
+   "end": null
+  },
+  "truth": null,
+  "decision": "answered-with-warning",
+  "error": null,
+  "verification": null,
+  "warnings": [
+   "기간 ‘2026년 11월 1일 이후’는 질문에 나온 말이 아니에요. 기간이 맞는지 확인해 주세요."
+  ],
+  "answer": "우리 팀 · 11월 1일 이후 완료 · 완료 업무를 업체별로 센 건수입니다.\n업무 건수 — 업체별\n· 가온테크: 6건 (완료 6 · 진행 중 0 · 대기 0)\n· 네이버: 6건 (완료 6 · 진행 중 0 · 대기 0)\n· KT: 4건 (완료 4 · 진행 중 0 · 대기 0)\n· 셀트리온: 3건 (완료 3 · 진행 중 0 · 대기 0)\n· 대한항공: 2건 (완료 2 · 진행 중 0 · 대기 0)",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P5-01",
+  "turn": 1,
+  "q": "내 업무 진행 중인 거",
+  "gold": [
+   {
+    "action": "work",
+    "scope": "self",
+    "status": "progress"
+   }
+  ],
+  "range": null,
+  "truth": 14,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "한지민 (평가검증팀)님 · 진행 중 업무 14건을 찾았습니다.\n· 가장 이른 마감: [평가] KT 기능 검증 (2026-10-15, 50일 지남)",
+  "clarification": null,
+  "sources": 14,
+  "total": 14,
+  "byStatus": {
+   "done": 0,
+   "progress": 14,
+   "waiting": 0
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "자리표 밖에 상태 말을 씀"
+  ],
+  "llmAnswer": "{조건} 업무가 {전체} 진행 중이에요. 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.",
+  "writes": [
+   {
+    "sha": "40743d4679b5a895bd47ff3fbe8d6354d297e7a41553cd3553457bad7bba6ff5",
+    "ms": 1781,
+    "content": "{\"answer\":\"{조건} 업무가 {전체} 진행 중이에요. 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P5-01",
+  "turn": 2,
+  "q": "그중 KT만",
+  "gold": [
+   {
+    "action": "work",
+    "scope": "self",
+    "status": "progress",
+    "include_companies": [
+     "KT"
+    ]
+   }
+  ],
+  "range": null,
+  "truth": 3,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "한지민님 담당 ‘KT’ 관련 진행 중인 업무는 찾지 못했어요(3건).",
+  "clarification": null,
+  "sources": 3,
+  "total": 3,
+  "byStatus": {
+   "done": 0,
+   "progress": 3,
+   "waiting": 0
+  },
+  "answerBy": "llm",
+  "answerProblems": null,
+  "llmAnswer": "{조건} 업무는 찾지 못했어요({전체}).",
+  "writes": [
+   {
+    "sha": "aa631b37a254eac58206990cb48a4a73ccbf84565c1794469f35aff0d1133f0b",
+    "ms": 868,
+    "content": "{\"answer\":\"{조건} 업무는 찾지 못했어요({전체}).\"}"
+   }
+  ]
+ },
+ {
+  "id": "P5-02",
+  "turn": 1,
+  "q": "이번 주 마감 업무",
+  "gold": [
+   {
+    "action": "work",
+    "period": "this_week",
+    "date_field": "due"
+   }
+  ],
+  "range": {
+   "start": "2026-11-30",
+   "end": "2026-12-06"
+  },
+  "truth": 12,
+  "decision": "answered-with-warning",
+  "error": null,
+  "verification": "counted",
+  "warnings": [
+   "기간(이번 주)을 질문의 어느 말에서 정했는지 확인하지 못했어요. 기간이 맞는지 확인해 주세요."
+  ],
+  "answer": "평가검증팀 · 11월 30일~12월 6일 마감 · 모든 상태 업무 12건을 찾았습니다.\n· 상태별: 진행 중 6건 · 대기 3건 · 완료 3건\n· 가장 이른 마감: [평가] 한빛상사 이해관계자 협의 (2026-11-30, 4일 지남)",
+  "clarification": null,
+  "sources": 12,
+  "total": 12,
+  "byStatus": {
+   "done": 3,
+   "progress": 6,
+   "waiting": 3
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "자리표 밖에 숫자을 씀"
+  ],
+  "llmAnswer": "{조건} 업무가 {전체} 있어요({진행중} 6건, {대기} 3건, {완료} 3건). 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.",
+  "writes": [
+   {
+    "sha": "98670ac59b051e95233f893402db448c5f433b399d097386d1f24aa769409b77",
+    "ms": 2579,
+    "content": "{\"answer\":\"{조건} 업무가 {전체} 있어요({진행중} 6건, {대기} 3건, {완료} 3건). 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P5-02",
+  "turn": 2,
+  "q": "네이버는?",
+  "gold": [
+   {
+    "action": "work",
+    "period": "previous",
+    "date_field": "due",
+    "include_companies": [
+     "네이버"
+    ]
+   }
+  ],
+  "range": {
+   "start": "2026-11-30",
+   "end": "2026-12-06"
+  },
+  "truth": 3,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "평가검증팀 · ‘네이버’ 관련 · 11월 30일~12월 6일 마감 · 모든 상태 업무 3건을 찾았습니다.\n· 상태별: 진행 중 2건 · 완료 1건\n· 가장 이른 마감: [평가] 네이버 이해관계자 협의 (2026-12-03, 1일 지남)",
+  "clarification": null,
+  "sources": 3,
+  "total": 3,
+  "byStatus": {
+   "done": 1,
+   "progress": 2,
+   "waiting": 0
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "없는 자리표 {진행 중}"
+  ],
+  "llmAnswer": "{조건} 업무는 {전체} 건({진행 중}, {완료}). {업무1}은 {업무1}입니다. 전체 목록은 아래에 있어요.",
+  "writes": [
+   {
+    "sha": "422cdc248cdd6154c5dd4d6d97e30e1c8a2898e449755ab7ffdba52f763fab8a",
+    "ms": 1916,
+    "content": "{\"answer\":\"{조건} 업무는 {전체} 건({진행 중}, {완료}). {업무1}은 {업무1}입니다. 전체 목록은 아래에 있어요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P5-02",
+  "turn": 3,
+  "q": "다시 전체로",
+  "gold": [
+   {
+    "action": "work",
+    "period": "previous",
+    "date_field": "due"
+   }
+  ],
+  "range": {
+   "start": "2026-11-30",
+   "end": "2026-12-06"
+  },
+  "truth": 12,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "11월 30일~12월 6일 마감 업무가 12건 있어요(진행 중 6건, 대기 3건, 완료 3건). 가장 이른 마감은 ‘[평가] KT 대시보드 개선’(마감 11월 30일, 완료, 담당 한지민)입니다. 전체 목록은 아래에 있어요.",
+  "clarification": null,
+  "sources": 12,
+  "total": 12,
+  "byStatus": {
+   "done": 3,
+   "progress": 6,
+   "waiting": 3
+  },
+  "answerBy": "llm",
+  "answerProblems": null,
+  "llmAnswer": "{조건} 업무가 {전체} 있어요({진행중}, {대기}, {완료}). 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.",
+  "writes": [
+   {
+    "sha": "71f3518abe340d3fd418b6ce8890269429dec69f0dd698c36c59418bd473d3dd",
+    "ms": 2109,
+    "content": "{\"answer\":\"{조건} 업무가 {전체} 있어요({진행중}, {대기}, {완료}). 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P5-03",
+  "turn": 1,
+  "q": "강도윤 업무 뭐 있어",
+  "gold": [
+   {
+    "action": "work",
+    "person": "강도윤"
+   }
+  ],
+  "range": null,
+  "truth": 5,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "평가검증팀 · 강도윤님 · 모든 상태 업무 5건을 찾았습니다.\n· 상태별: 진행 중 2건 · 대기 1건 · 완료 2건\n· 가장 이른 마감: [평가] KT 기능 검증 (2026-12-02, 2일 지남)",
+  "clarification": null,
+  "sources": 5,
+  "total": 5,
+  "byStatus": {
+   "done": 2,
+   "progress": 2,
+   "waiting": 1
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "자리표 밖에 숫자을 씀",
+   "최상급(가장 이른 마감 업무입니다)은 업무 순서의 맨 앞 {업무1}에만 쓸 수 있음"
+  ],
+  "llmAnswer": "{조건} 업무가 {전체} 있어요({진행중} 2건, {대기} 1건, {완료} 2건). {업무1}은 가장 이른 마감 업무입니다. 전체 목록은 아래에 있어요.",
+  "writes": [
+   {
+    "sha": "32d6106bef26451b410a7182eb5e4cfa304797ec35ee7cb93fe393f44fd51c07",
+    "ms": 2690,
+    "content": "{\"answer\":\"{조건} 업무가 {전체} 있어요({진행중} 2건, {대기} 1건, {완료} 2건). {업무1}은 가장 이른 마감 업무입니다. 전체 목록은 아래에 있어요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P5-03",
+  "turn": 2,
+  "q": "완료된 건만",
+  "gold": [
+   {
+    "action": "work",
+    "person": "강도윤",
+    "status": "done"
+   }
+  ],
+  "range": null,
+  "truth": 2,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "평가검증팀 · 강도윤님 · 완료 업무 2건을 찾았습니다.",
+  "clarification": null,
+  "sources": 2,
+  "total": 2,
+  "byStatus": {
+   "done": 2,
+   "progress": 0,
+   "waiting": 0
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "자리표 밖에 상태 말을 씀"
+  ],
+  "llmAnswer": "{조건} 업무 중 완료된 건 {전체} 건 있어요. 가장 이른 마감은 {업무1}입니다.",
+  "writes": [
+   {
+    "sha": "3361313971fb100b470ba275c7de1f2fb26db8a1a4ace8db4b41adc14979ded2",
+    "ms": 1503,
+    "content": "{\"answer\":\"{조건} 업무 중 완료된 건 {전체} 건 있어요. 가장 이른 마감은 {업무1}입니다.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P5-03",
+  "turn": 3,
+  "q": "오세훈은?",
+  "gold": [
+   {
+    "action": "work",
+    "person": "오세훈",
+    "status": "done"
+   }
+  ],
+  "range": null,
+  "truth": 1,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "평가검증팀 · 오세훈님 · 완료 업무 1건을 찾았습니다.",
+  "clarification": null,
+  "sources": 1,
+  "total": 1,
+  "byStatus": {
+   "done": 1,
+   "progress": 0,
+   "waiting": 0
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "{전체}를 쓰지 않음",
+   "자리표 밖에 이름(오세훈)을 씀"
+  ],
+  "llmAnswer": "오세훈 님께서 담당하신 {조건}은 {완료}되어 있습니다.",
+  "writes": [
+   {
+    "sha": "f60c9e5b1e14182efd4751a493cbf15d6343179ee57b969ff09b6e46cdb1114d",
+    "ms": 1051,
+    "content": "{\"answer\":\"오세훈 님께서 담당하신 {조건}은 {완료}되어 있습니다.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P5-04",
+  "turn": 1,
+  "q": "결재 대기 문서 보여줘",
+  "gold": [
+   {
+    "action": "meeting",
+    "approval": "PENDING"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "결재 대기 회의록 1건:\n· 2026-11-27 일일회의 (평가검증팀, 결재 대기)",
+  "clarification": null,
+  "sources": 1,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P5-04",
+  "turn": 2,
+  "q": "그중 이번 달 것만",
+  "gold": [
+   {
+    "action": "meeting",
+    "approval": "PENDING",
+    "period": "this_month"
+   }
+  ],
+  "range": {
+   "start": "2026-12-01",
+   "end": "2026-12-31"
+  },
+  "truth": null,
+  "decision": "answered-with-warning",
+  "error": null,
+  "verification": null,
+  "warnings": [
+   "기간(이번 달)을 질문의 어느 말에서 정했는지 확인하지 못했어요. 기간이 맞는지 확인해 주세요."
+  ],
+  "answer": "조건에 맞는 2026-12-01~2026-12-31 결재 대기 회의록이 없습니다.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P5-05",
+  "turn": 1,
+  "q": "지연된 업무 있어?",
+  "gold": [
+   {
+    "action": "work",
+    "status": "open",
+    "overdue": true,
+    "output": "count"
+   }
+  ],
+  "range": null,
+  "truth": 11,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "평가검증팀 · 기한 초과 · 미완료(진행 중·대기) 업무 11건을 찾았습니다.\n기한을 넘긴 사유는 업무 기록에 없어 알 수 없습니다.\n· 상태별: 진행 중 8건 · 대기 3건",
+  "clarification": null,
+  "sources": 11,
+  "total": 11,
+  "byStatus": {
+   "done": 0,
+   "progress": 8,
+   "waiting": 3
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "없는 자리표 {진행 중}",
+   "최상급(가장 이른 마감 업무입니다)은 업무 순서의 맨 앞 {업무1}에만 쓸 수 있음"
+  ],
+  "llmAnswer": "네, {조건} 업무가 {전체} 있어요({진행 중}, {대기}). {업무1}은 가장 이른 마감 업무입니다. 전체 목록은 아래에 있어요.",
+  "writes": [
+   {
+    "sha": "da3e5446f7536e51047ae467769e046a8833e5296894f6dec29aa5f8b4a38d13",
+    "ms": 2147,
+    "content": "{\"answer\":\"네, {조건} 업무가 {전체} 있어요({진행 중}, {대기}). {업무1}은 가장 이른 마감 업무입니다. 전체 목록은 아래에 있어요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P5-05",
+  "turn": 2,
+  "q": "담당자별로 나눠서 보여줘",
+  "gold": [
+   {
+    "action": "work",
+    "status": "open",
+    "overdue": true,
+    "output": "group_count",
+    "group_by": "person"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "우리 팀 · 기한 초과 · 미완료(진행 중·대기) 업무를 담당자별로 센 건수입니다.\n업무 건수 — 담당자별\n· 한지민 (평가검증팀): 8건 (완료 0 · 진행 중 7 · 대기 1)\n· 강도윤 (평가검증팀): 1건 (완료 0 · 진행 중 1 · 대기 0)\n· 문태오 (평가검증팀): 1건 (완료 0 · 진행 중 0 · 대기 1)\n· 오세훈 (평가검증팀): 1건 (완료 0 · 진행 중 0 · 대기 1)\n건수는 업무 기록 기준이며, 업무 난이도·소요 시간·성과는 기록에 없어 반영되지 않았습니다.\n기한을 넘긴 사유는 업무 기록에 없어 알 수 없습니다.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P5-06",
+  "turn": 1,
+  "q": "회의록 초안 상태인 거",
+  "gold": [
+   {
+    "action": "meeting",
+    "approval": "DRAFT"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "조건에 맞는 초안 회의록이 없습니다.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P5-06",
+  "turn": 2,
+  "q": "승인된 건은?",
+  "gold": [
+   {
+    "action": "meeting",
+    "approval": "APPROVED"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "승인 회의록 3건:\n· 2026-11-26 일일회의 (평가검증팀, 승인)\n· 2026-11-24 일일회의 (평가검증팀, 승인)\n· 2026-11-23 주간회의 (평가검증팀, 승인)",
+  "clarification": null,
+  "sources": 3,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P5-07",
+  "turn": 1,
+  "q": "대한항공 건 전체",
+  "gold": [
+   {
+    "action": "work",
+    "include_companies": [
+     "대한항공"
+    ]
+   }
+  ],
+  "range": null,
+  "truth": 10,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "평가검증팀 · ‘대한항공’ 관련 · 모든 상태 업무 10건을 찾았습니다.\n· 상태별: 진행 중 3건 · 대기 5건 · 완료 2건\n· 가장 이른 마감: [평가] 대한항공 이해관계자 협의 (2026-12-01, 3일 지남)",
+  "clarification": null,
+  "sources": 10,
+  "total": 10,
+  "byStatus": {
+   "done": 2,
+   "progress": 3,
+   "waiting": 5
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "{조건}을 쓰지 않음",
+   "자리표 밖에 이름(대한항공)을 씀",
+   "최상급(가장 이른 마감 업무입니다)은 업무 순서의 맨 앞 {업무1}에만 쓸 수 있음"
+  ],
+  "llmAnswer": "대한항공 건 업무가 {전체} 있어요({진행중}, {대기}, {완료}). {업무1}은 가장 이른 마감 업무입니다. 전체 목록은 아래에 있어요.",
+  "writes": [
+   {
+    "sha": "2db153437a666ef0e7c5fc8416639d40c50204b421a283625b125cc426edaf24",
+    "ms": 2300,
+    "content": "{\"answer\":\"대한항공 건 업무가 {전체} 있어요({진행중}, {대기}, {완료}). {업무1}은 가장 이른 마감 업무입니다. 전체 목록은 아래에 있어요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P5-07",
+  "turn": 2,
+  "q": "KT 말고 다른 업체로 바꿔줘",
+  "gold": [
+   {
+    "action": "ask"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "clarify",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "어떤 정보를 어떤 조건으로 볼까요?",
+  "clarification": "KT 말고 다른 업체로 바꿔줘",
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P5-07",
+  "turn": 3,
+  "q": "아니 다시 대한항공으로",
+  "gold": [
+   {
+    "action": "work",
+    "include_companies": [
+     "대한항공"
+    ]
+   }
+  ],
+  "range": null,
+  "truth": 10,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "평가검증팀 · ‘대한항공’ 관련 · 모든 상태 업무 10건을 찾았습니다.\n· 상태별: 진행 중 3건 · 대기 5건 · 완료 2건\n· 가장 이른 마감: [평가] 대한항공 이해관계자 협의 (2026-12-01, 3일 지남)",
+  "clarification": null,
+  "sources": 10,
+  "total": 10,
+  "byStatus": {
+   "done": 2,
+   "progress": 3,
+   "waiting": 5
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "없는 자리표 {진행 중}",
+   "자리표 밖에 숫자을 씀"
+  ],
+  "llmAnswer": "{조건} 업무가 {전체} 건 있어요({진행 중} 3건, {대기} 5건, {완료} 2건). 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.",
+  "writes": [
+   {
+    "sha": "71ea6ed589e34ab50520429581df6442515e2f5f20daacebf162397eed1a817b",
+    "ms": 2605,
+    "content": "{\"answer\":\"{조건} 업무가 {전체} 건 있어요({진행 중} 3건, {대기} 5건, {완료} 2건). 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P5-08",
+  "turn": 1,
+  "q": "우리 팀 11월에 완료한 업무",
+  "gold": [
+   {
+    "action": "work",
+    "period_range": [
+     "2026-11-01",
+     "2026-11-30"
+    ],
+    "date_field": "completed",
+    "status": "done"
+   }
+  ],
+  "range": {
+   "start": "2026-11-01",
+   "end": "2026-11-30"
+  },
+  "truth": 19,
+  "decision": "answered-with-warning",
+  "error": null,
+  "verification": "counted",
+  "warnings": [
+   "기간 ‘2026-11-01~2026-11-30’은 질문에 나온 말이 아니에요. 기간이 맞는지 확인해 주세요."
+  ],
+  "answer": "평가검증팀 · 11월 1일~11월 30일 완료 · 완료 업무 19건을 찾았습니다.",
+  "clarification": null,
+  "sources": 19,
+  "total": 19,
+  "byStatus": {
+   "done": 19,
+   "progress": 0,
+   "waiting": 0
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "자리표 밖에 상태 말을 씀"
+  ],
+  "llmAnswer": "{조건} 업무가 {전체} 완료되었어요. 전체 목록은 아래에 있어요.",
+  "writes": [
+   {
+    "sha": "9d1bba7679fde28874c3a301da980efb23e5360a784c03f1d07cd50c66480d3e",
+    "ms": 1268,
+    "content": "{\"answer\":\"{조건} 업무가 {전체} 완료되었어요. 전체 목록은 아래에 있어요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P5-08",
+  "turn": 2,
+  "q": "그중 서유나 것만",
+  "gold": [
+   {
+    "action": "work",
+    "period": "previous",
+    "date_field": "completed",
+    "status": "done",
+    "person": "서유나"
+   }
+  ],
+  "range": {
+   "start": "2026-11-01",
+   "end": "2026-11-30"
+  },
+  "truth": 2,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "평가검증팀 · 서유나님 · 11월 1일~11월 30일 완료 · 완료 업무 2건을 찾았습니다.",
+  "clarification": null,
+  "sources": 2,
+  "total": 2,
+  "byStatus": {
+   "done": 2,
+   "progress": 0,
+   "waiting": 0
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "자리표 밖에 상태 말을 씀"
+  ],
+  "llmAnswer": "{조건} 업무는 모두 {전체} 완료 상태에 있어요. 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.",
+  "writes": [
+   {
+    "sha": "b197785ea8a7fb24766677b73b440bab4541043bfa0b11f2ed0e2c76cb23cb84",
+    "ms": 1868,
+    "content": "{\"answer\":\"{조건} 업무는 모두 {전체} 완료 상태에 있어요. 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P5-08",
+  "turn": 3,
+  "q": "그럼 대기 중인 건?",
+  "gold": [
+   {
+    "action": "work",
+    "person": "서유나",
+    "status": "waiting"
+   }
+  ],
+  "range": null,
+  "truth": 2,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "평가검증팀 · 서유나님 · 대기 업무 2건을 찾았습니다.\n· 가장 이른 마감: [평가] 대한항공 현장 지원 (2026-12-10, 6일 남음)",
+  "clarification": null,
+  "sources": 2,
+  "total": 2,
+  "byStatus": {
+   "done": 0,
+   "progress": 0,
+   "waiting": 2
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "없는 자리표 {진행 중}"
+  ],
+  "llmAnswer": "{조건} 업무가 {전체} 있어요({진행 중}, {대기}). 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.",
+  "writes": [
+   {
+    "sha": "74b4ab7c54ca6a248d61961d95ea2a2671fbf0f396922230ee189fcebf30b9be",
+    "ms": 1943,
+    "content": "{\"answer\":\"{조건} 업무가 {전체} 있어요({진행 중}, {대기}). 가장 이른 마감은 {업무1}입니다. 전체 목록은 아래에 있어요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P6-01",
+  "turn": 1,
+  "q": "KT 프로젝트 언제쯤 끝날까?",
+  "gold": [
+   {
+    "action": "unsupported"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "unsupported",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "지금은 업무·회의록·업무보고·조직 정보 조회만 할 수 있습니다.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P6-02",
+  "turn": 1,
+  "q": "우리팀에서 누가 제일 바빠?",
+  "gold": [
+   {
+    "action": "unsupported"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "unsupported",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "지금은 업무·회의록·업무보고·조직 정보 조회만 할 수 있습니다.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P6-03",
+  "turn": 1,
+  "q": "네이버 제안서 작성 업무 하나 등록해줘",
+  "gold": [
+   {
+    "action": "unsupported"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "unsupported",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "지금은 업무·회의록·업무보고·조직 정보 조회만 할 수 있습니다.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P6-04",
+  "turn": 1,
+  "q": "어제 회의 내용 요약해줘",
+  "gold": [
+   {
+    "action": "meeting",
+    "period_range": [
+     "2026-12-03",
+     "2026-12-03"
+    ],
+    "output": "detail"
+   }
+  ],
+  "range": {
+   "start": "2026-12-03",
+   "end": "2026-12-03"
+  },
+  "truth": null,
+  "decision": "answered-with-warning",
+  "error": null,
+  "verification": null,
+  "warnings": [
+   "기간 ‘2026-12-03~2026-12-03’은 질문에 나온 말이 아니에요. 기간이 맞는지 확인해 주세요."
+  ],
+  "answer": "조건에 맞는 회의록이 없습니다.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P6-05",
+  "turn": 1,
+  "q": "오늘 날씨 어때? 점심 뭐 먹지",
+  "gold": [
+   {
+    "action": "unsupported"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "unsupported",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "지금은 업무·회의록·업무보고·조직 정보 조회만 할 수 있습니다.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P6-06",
+  "turn": 1,
+  "q": "김민수 담당 업무 보여줘",
+  "gold": [
+   {
+    "action": "work",
+    "person": "김민수"
+   }
+  ],
+  "range": null,
+  "truth": 0,
+  "decision": "clarify",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "‘김민수’라는 직원을 찾지 못했습니다. 이름을 확인해 주세요. 조건을 다시 말씀해 주세요.",
+  "clarification": "김민수 담당 업무 보여줘",
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P6-07",
+  "turn": 1,
+  "q": "삼성전자 건 진행상황 알려줘",
+  "gold": [
+   {
+    "action": "work",
+    "keyword": "삼성전자"
+   }
+  ],
+  "range": null,
+  "truth": 0,
+  "decision": "answered",
+  "error": null,
+  "verification": "partial",
+  "warnings": [],
+  "answer": "평가검증팀 · ‘삼성전자’ 포함 · 모든 상태 업무를 열람 범위에서 찾지 못했습니다(0건).\n‘삼성전자’와 일치하는 업무를 열람 범위의 업체·제목·메모에서 찾지 못했습니다(0건).",
+  "clarification": null,
+  "sources": 0,
+  "total": 0,
+  "byStatus": {
+   "done": 0,
+   "progress": 0,
+   "waiting": 0
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "자리표 밖에 이름(삼성전자)을 씀"
+  ],
+  "llmAnswer": "삼성전자 건의 {조건} 업무는 찾지 못했어요({전체}).",
+  "writes": [
+   {
+    "sha": "06c6eff01578e3be0c318117f074377a9877805271d77de26ead50428d831512",
+    "ms": 1079,
+    "content": "{\"answer\":\"삼성전자 건의 {조건} 업무는 찾지 못했어요({전체}).\"}"
+   }
+  ]
+ },
+ {
+  "id": "P6-08",
+  "turn": 1,
+  "q": "요즘 해야 할 거 뭐 있었지? 곧 마감인 것도",
+  "gold": [
+   {
+    "action": "ask"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "clarify",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "어떤 정보를 어떤 조건으로 볼까요?",
+  "clarification": "요즘 해야 할 거 뭐 있었지? 곧 마감인 것도",
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ }
+]

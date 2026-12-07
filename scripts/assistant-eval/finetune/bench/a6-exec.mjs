@@ -72,14 +72,22 @@ const canonical = v => Array.isArray(v) ? `[${v.map(canonical).join(',')}]` : v 
 const requestSha = b => createHash('sha256').update(canonical({ model: b.model, messages: b.messages, format: b.format ?? null, options: b.options ?? null })).digest('hex')
 const MODE = process.env.WRITE_MODE ?? 'record'
 const replayed = MODE === 'replay' ? JSON.parse(readFileSync(process.env.WRITE_OUTPUTS, 'utf8')) : null
-let writes = [], misses = 0
+let writes = [], plans = [], misses = 0
+const PLAN_MODE = process.env.PLAN_MODE ?? 'gold'
 const stub = createServer((req, res) => {
   let body = ''
   req.on('data', c => { body += c })
   req.on('end', async () => {
     res.setHeader('Content-Type', 'application/json')
     const b = JSON.parse(body)
-    if (!b.format?.properties?.answer) return res.end(JSON.stringify({ message: { content: JSON.stringify({ requests: current }) } }))
+    // PLAN_MODE=live: 질문 이해도 실제 Ollama로(정답을 넣지 않는다. 처음부터 끝까지 실제 동작 확인용)
+    if (!b.format?.properties?.answer && PLAN_MODE !== 'live') return res.end(JSON.stringify({ message: { content: JSON.stringify({ requests: current }) } }))
+    if (!b.format?.properties?.answer) {
+      const t = performance.now(); const r = await fetch(`${process.env.OLLAMA_REAL ?? 'http://ollama:11434'}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })
+      const content = (await r.json()).message?.content ?? ''
+      plans.push({ ms: Math.round(performance.now() - t), second: b.options?.temperature > 0, content })
+      return res.end(JSON.stringify({ message: { content } }))
+    }
     const sha = requestSha(b)
     let content = JSON.stringify({ answer: '' }), ms = 0
     if (MODE === 'replay') { const got = replayed[sha]; if (got) ({ content, ms } = got); else misses++ }
@@ -114,7 +122,7 @@ try {
       const request = new Request('http://x/api/team/assistant', { method: 'POST',
         headers: { 'Content-Type': 'application/json', cookie, 'x-assistant-eval-engine': `llm:${model}`, 'x-assistant-phrase': '1', 'x-assistant-v2-arch': '1' },
         body: JSON.stringify({ question: turn.q, ...(turnV2 ? { turnV2 } : {}) }) })
-      writes = []
+      writes = []; plans = []
       let data = null, decision = null, error = null
       try {
         const res = await assistant(db, request, user)
@@ -126,7 +134,7 @@ try {
         verification: data?.verification?.status ?? null, warnings: data?.warnings ?? [], answer: data?.answer ?? null,
         clarification: data?.clarification?.question ?? data?.clarification ?? null,
         sources: data?.sources?.length ?? 0, total: data?.workSummary?.total ?? null, byStatus: data?.workSummary?.byStatus ?? null,
-        answerBy: data?.answerBy ?? null, answerProblems: data?.answerProblems ?? null, llmAnswer: data?.llmAnswer ?? null, writes })
+        answerBy: data?.answerBy ?? null, answerProblems: data?.answerProblems ?? null, llmAnswer: data?.llmAnswer ?? null, writes, ...(PLAN_MODE === 'live' ? { plans, plan: data?.turnV2?.requests ?? data?.plan ?? null } : {}) })
       console.error(`${conv.id}#${i + 1} ${decision ?? error}`)
     }
   }

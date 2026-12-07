@@ -13,7 +13,8 @@ import { companyAliasesFor, personAliasesFor } from './assistant-aliases.mjs'
 import { canonicalPeriod, canonicalRecordEntry, canonicalWork, periodEvidenceDoubts } from './assistant-canonical.mjs'
 import { compareText, conditionText, recordScopeFacts, workFacts, workHead } from './assistant-facts.mjs'
 import { canViewAll } from './team-auth.mjs'
-import { writeSlotAnswer } from './assistant-answer-slots.mjs'
+// A6.1 자리표 방식(assistant-answer-slots.mjs)은 채택률 급락(e2 24/103)으로 중단(사용자 결정 2026-12-07). A6 자유 문장 유지.
+import { writeFactAnswer } from './assistant-answer-write.mjs'
 import { directionDoubts, omissionDoubts } from './assistant-signals.mjs'
 import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
 import { MeetingToolError } from './assistant-meeting-tools.mjs'
@@ -101,7 +102,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   // 응답 마무리: 다음 턴 기록·경고·진단 헤더·실패 기록
   const finish = async (payload, { ran = requests, response = null } = {}) => {
     const answered = ['answered', 'answered-with-warning'].includes(decision)
-    const turnV2 = arch ? nextTurnRecordV2(stored, answered ? ran : [], { today, canonical: recordEntry }, answered ? 'executed' : decision === 'clarify' ? 'pending' : 'failed')
+    const turnV2 = arch ? nextTurnRecordV2(stored, answered ? ran : decision === 'clarify' ? requests : [], { today, canonical: recordEntry }, answered ? 'executed' : decision === 'clarify' ? 'pending' : 'failed')
       : answered ? nextTurnRecordV2(previous, ran, { today, contexts: ran.map((_, i) => ctxFor(i)), question }) : previous
     const out = response ?? Response.json({ ...payload, ...(warnings.length ? { warnings: [...new Set([...(payload.warnings ?? []), ...warnings])] } : {}), turnV2 })
     out.headers.set('X-Assistant-Engine', `llm-v2;${model}`)
@@ -131,7 +132,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   const factWritten = work => {
     const facts = workFacts(work.plan, work.ran.result, { teamName: work.ran.result.teamName, today, viewAll: canViewAll(user) })
     const notes = facts.result.total ? recordScopeFacts({ overdue: facts.conditions.overdue }) : []
-    return writeSlotAnswer(writer, question, facts, factHead(work, work.ran.result.answer), { companies, people }, notes)
+    return writeFactAnswer(writer, question, facts, factHead(work, work.ran.result.answer), { companies, people, viewer: String(user.name ?? '').replace(/\s+\([^)]*\)$/u, '') }, notes)
   }
   const withApplied = (answer, applied = []) => applied.length && answer ? `${answer}\n${applied.map(note => `※ ${note}`).join('\n')}` : answer
 

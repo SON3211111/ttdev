@@ -64,13 +64,14 @@ test('끝 쪽 달을 줄인 범위(12월 1일부터 10일까지)는 날짜로 �
   assert.ok(writtenProblems('우리 팀의 12월 1일부터 11일까지 마감 미완료 업무는 2건이에요.', f, names).some(p => p.includes('12월 1일~12월 10일')))
 })
 
-test('사용자 결정: 뜻이 바뀌지 않는 기본값(우리 팀·모든 상태·내 업무의 본인 이름)은 생략해도 통과', () => {
+test('사용자 결정: 뜻이 바뀌지 않는 기본값(우리 팀·모든 상태)은 생략해도 통과, 본인 담당은 밝힌다(Codex 감사 후 정정)', () => {
   const all = facts({ status: 'all' })
   assert.deepEqual(writtenProblems('11월 30일~12월 6일 마감 업무는 2건이에요.', all, names), [])
   // 조회 결과는 조건과 맞아야 한다(진행 중 조건이면 결과도 진행 중)
   const progressOnly = { sources: [source('견적서 검토', 'KT', '한지민', '2026-12-05', '진행 중'), source('계약 갱신', '네이버', '한지민', '2026-12-06', '진행 중')] }
   const mine = facts({ person: '한지민 (평가검증팀)', status: 'progress', period: null }, progressOnly)
-  assert.deepEqual(writtenProblems('진행 중인 업무는 2건입니다.', mine, names), [])
+  assert.ok(writtenProblems('진행 중인 업무는 2건입니다.', mine, names).some(p => p.includes('한지민')))
+  assert.deepEqual(writtenProblems('한지민님 담당 진행 중인 업무는 2건입니다.', mine, names), [])
   // 다른 사람 담당·특정 상태·다른 팀은 꼭 밝힌다
   assert.ok(writtenProblems('진행 중인 업무는 2건입니다.', facts({ person: '강도윤', status: 'progress', period: null }, progressOnly), names).some(p => p.includes('강도윤')))
   assert.ok(writtenProblems('11월 30일~12월 6일 마감 업무는 2건이에요.', facts({ status: 'waiting' }), names).some(p => p.includes('대기')))
@@ -108,4 +109,23 @@ test('최상급 뒤 업무는 순서상 맨 앞이어야, 완료일·자리 표�
   assert.ok(writtenProblems('업무는 2건이에요. 가장 가까운 마감은 ‘계약 갱신’입니다.', all, names).some(p => p.includes('맨 앞')))
   assert.ok(writtenProblems('업무는 2건이에요. ‘견적서 검토’의 완료일은 2026-12-05입니다.', all, names).some(p => p.includes('완료일')))
   assert.ok(writtenProblems('업무는 2건(N건)이에요.', all, names).some(p => p.includes('자리 표시')))
+})
+
+test('명백한 사실 왜곡(2026-12-07): 결과가 있는데 없다고 함·포함/제외 뒤바꿈·다른 업무 날짜·없는 역할', () => {
+  const all = facts({ status: 'all' })
+  assert.ok(writtenProblems('11월 30일~12월 6일 마감 업무는 찾지 못했어요(2건).', all, names).some(p => p.includes('없다고')))
+  assert.ok(writtenProblems('11월 30일~12월 6일 마감 업무는 2건이에요. ‘견적서 검토’(12월 6일 마감)가 있어요.', all, names).some(p => p.includes('다른 날짜')))
+  assert.ok(writtenProblems('11월 30일~12월 6일 마감 업무는 2건이에요. ‘견적서 검토’는 한지민님이 작성했어요.', all, names).some(p => p.includes('역할')))
+  const exc = facts({ status: 'all', companies: ['KT'], excludeCompanies: ['네이버'] })
+  assert.ok(writtenProblems('네이버 제외, KT 관련 11월 30일~12월 6일 마감 업무는 2건이에요.', exc, names).every(p => !p.includes('뒤바꿔')))
+  assert.ok(writtenProblems('KT 제외, 네이버 관련 11월 30일~12월 6일 마감 업무는 2건이에요.', exc, names).some(p => p.includes('뒤바꿔')))
+})
+
+test('숫자 형식 날짜(2026-12-06)도 업무와 묶어 확인, ‘작성한’ 역할도 탈락, 업무 이름 속 ‘작성’은 통과', () => {
+  const all = facts({ status: 'all' })
+  assert.ok(writtenProblems('11월 30일~12월 6일 마감 업무는 2건이에요. ‘견적서 검토’(마감 2026-12-06)가 있어요.', all, names).some(p => p.includes('다른 날짜')))
+  assert.ok(writtenProblems('11월 30일~12월 6일 마감 업무는 2건이에요. ‘견적서 검토’(마감 2026-12-05)가 있어요.', all, names).every(p => !p.includes('다른 날짜')))
+  assert.ok(writtenProblems('강도윤님이 작성한 11월 30일~12월 6일 마감 업무는 2건이에요.', all, names).some(p => p.includes('역할')))
+  const titled = { sources: [source('제안서 작성', 'KT', '강도윤', '2026-12-05', '진행 중'), source('계약 갱신', '네이버', '한지민', '2026-12-06', '대기')] }
+  assert.ok(writtenProblems('11월 30일~12월 6일 마감 업무는 2건이에요. ‘제안서 작성’(마감 12월 5일)이 있어요.', facts({ status: 'all' }, titled), names).every(p => !p.includes('역할')))
 })

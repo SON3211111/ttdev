@@ -287,6 +287,13 @@ export function serverContextV2(record, index = 0) {
 export function nextTurnRecordV2(previous, requests, ctx, state = null) {
   if (!state) return (requests?.length ? turnRecordV2(requests, ctx) : null) ?? previous ?? null
   if (state === 'executed') { const made = requests?.length ? turnRecordV2(requests, ctx) : null; if (made) return made }
+  // 확인 질문(pending, 2026-12-07): 되물은 질문의 조건(아직 실행 안 함)을 들고 가야 사용자의 답(“서울지사 김지우요”)을 그 조건에 반영해 다시 조회한다.
+  // 확정 값을 만들지 못하면(이름을 못 찾아 되물은 경우 등) 원래 요청 그대로 둔다. 되물을 조건이 없으면(ask) 이전 계획을 들고 간다.
+  if (state === 'pending' && requests?.length) {
+    let made = null
+    try { made = turnRecordV2(requests, ctx) ?? turnRecordV2(requests, { ...ctx, canonical: null }) } catch { made = null }
+    if (made) return { ...made, state: 'pending' }
+  }
   // 이번 실행을 기록하지 못했으면 이전 계획을 들고 가되, 계획이 하나도 없으면 실패로 둔다(빈 성공 기록 없음)
   const kept = previous?.requests ?? []
   return { v: 2, state: state === 'executed' ? (kept.length ? previous?.state ?? 'executed' : 'failed') : state, requests: kept }
