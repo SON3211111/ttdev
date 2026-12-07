@@ -1,0 +1,65 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { writtenProblems, writeInput } from './assistant-answer-write.mjs'
+import { workFacts } from './assistant-facts.mjs'
+
+const today = '2026-12-04'
+const plan = filters => ({ version: 1, domain: 'work', intent: 'list', scope: 'team', filters: { team: '우리팀', person: null, keyword: null, excludeKeywords: [], status: 'open', overdue: false, period: { start: '2026-11-30', end: '2026-12-06', field: 'due' }, ...filters } })
+const source = (title, company, owner, due, status) => ({ title, context: '평가검증팀', excerpt: `${company} · 담당자 ${owner} · 기간 2026-11-20 ~ ${due} · ${status}` })
+const result = { sources: [source('견적서 검토', 'KT', '강도윤', '2026-12-05', '진행 중'), source('계약 갱신', '네이버', '한지민', '2026-12-06', '대기')] }
+const names = { companies: ['KT', '네이버', '삼성전자'], people: ['강도윤', '한지민', '김서연'], viewer: '한지민' }
+const facts = (filters = {}, r = result) => workFacts(plan(filters), r, { today })
+
+test('사실대로 쓴 답(조건·건수 모두)은 통과', () => {
+  assert.deepEqual(writtenProblems('우리 팀의 11월 30일~12월 6일 마감 미완료 업무는 2건이에요(진행 중 1건, 대기 1건). 가장 가까운 건 ‘견적서 검토’(마감 12월 5일)입니다.', facts(), names), [])
+})
+
+test('상대 기간 말은 가리키는 날짜가 조회 기간과 같을 때만 날짜 대신 인정', () => {
+  assert.deepEqual(writtenProblems('우리 팀에서 이번 주 마감인 미완료 업무는 2건입니다.', facts(), names), [])
+  assert.ok(writtenProblems('우리 팀에서 다음 주 마감인 미완료 업무는 2건입니다.', facts(), names).some(p => p.includes('11월 30일')))
+})
+
+test('조건 빠짐: 상태·기간·제외 업체·담당자', () => {
+  assert.ok(writtenProblems('우리 팀 11월 30일~12월 6일 마감 업무는 2건입니다.', facts(), names).some(p => p.includes('미완료')))
+  assert.ok(writtenProblems('우리 팀 미완료 업무는 2건입니다.', facts(), names).some(p => p.includes('11월 30일')))
+  const ex = facts({ excludeCompanies: ['삼성전자'] })
+  assert.ok(writtenProblems('우리 팀의 11월 30일~12월 6일 마감 미완료 업무는 2건이에요.', ex, names).some(p => p.includes('제외')))
+  assert.deepEqual(writtenProblems('삼성전자를 제외한 우리 팀의 11월 30일~12월 6일 마감 미완료 업무는 2건이에요.', ex, names), [])
+  const person = facts({ person: '강도윤' })
+  assert.ok(writtenProblems('우리 팀의 11월 30일~12월 6일 마감 미완료 업무는 2건이에요.', person, names).some(p => p.includes('강도윤')))
+})
+
+test('지어냄: 숫자·업체·사람·기간 말·판단 말', () => {
+  assert.ok(writtenProblems('우리 팀의 11월 30일~12월 6일 마감 미완료 업무는 3건이에요.', facts(), names).some(p => p.includes('건수') || p.includes('숫자')))
+  assert.ok(writtenProblems('우리 팀의 11월 30일~12월 6일 마감 미완료 업무는 2건이고 삼성전자 건은 없어요.', facts(), names).some(p => p.includes('삼성전자')))
+  assert.ok(writtenProblems('우리 팀의 11월 30일~12월 6일 마감 미완료 업무는 2건이고 김서연님이 맡았어요.', facts(), names).some(p => p.includes('김서연')))
+  assert.ok(writtenProblems('우리 팀의 11월 30일~12월 6일 마감 미완료 업무는 2건이에요. 강도윤님이 성실하게 진행 중입니다.', facts(), names).some(p => p.includes('판단')))
+  const noRange = facts({ period: null, status: 'all' })
+  assert.ok(writtenProblems('우리 팀의 모든 상태 업무는 2건이고 오늘 마감은 없어요.', noRange, names).some(p => p.includes('기간')))
+  assert.ok(writtenProblems('우리 팀의 모든 상태 업무는 2건입니다. 總 2건.', noRange, names).some(p => p.includes('한자')))
+})
+
+test('0건 답은 찾지 못했다고 밝히면 통과, 건수 없이 넘어가면 탈락', () => {
+  const none = facts({}, { sources: [] })
+  assert.deepEqual(writtenProblems('우리 팀에 11월 30일~12월 6일 마감 미완료 업무는 없습니다(0건).', none, names), [])
+  assert.ok(writtenProblems('우리 팀 11월 30일~12월 6일 마감 미완료 업무를 확인했습니다.', none, names).some(p => p.includes('건수')))
+})
+
+test('LLM 입력은 조건 표시 한 줄과 결과(보인 업무 최대 5개)만', () => {
+  const input = writeInput('이번 주 남은 거?', facts())
+  assert.equal(input.조건, '우리 팀 · 11월 30일~12월 6일 마감 · 미완료(진행 중·대기)')
+  assert.equal(input.결과.전체, 2); assert.equal(input.결과.업무.length, 2)
+})
+
+test('업무 순서는 사실(마감 이른 순): 반대 방향 최상급은 탈락, 보인 업무의 마감일은 기간 말로 보지 않음', () => {
+  const noRange = facts({ period: null })
+  assert.equal(noRange.result.items[0].title, '견적서 검토')
+  assert.deepEqual(writtenProblems('우리 팀의 미완료 업무는 2건이에요. 가장 이른 마감은 ‘견적서 검토’(마감 12월 5일)입니다.', noRange, names), [])
+  assert.ok(writtenProblems('우리 팀의 미완료 업무는 2건이에요. 가장 최근 마감은 ‘견적서 검토’입니다.', noRange, names).some(p => p.includes('순서')))
+})
+
+test('끝 쪽 달을 줄인 범위(12월 1일부터 10일까지)는 날짜로 계산해 같으면 인정', () => {
+  const f = facts({ period: { start: '2026-12-01', end: '2026-12-10', field: 'due' } })
+  assert.deepEqual(writtenProblems('우리 팀의 12월 1일부터 10일까지 마감 미완료 업무는 2건이에요.', f, names), [])
+  assert.ok(writtenProblems('우리 팀의 12월 1일부터 11일까지 마감 미완료 업무는 2건이에요.', f, names).some(p => p.includes('12월 1일~12월 10일')))
+})

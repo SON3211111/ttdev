@@ -13,6 +13,7 @@ import { companyAliasesFor, personAliasesFor } from './assistant-aliases.mjs'
 import { canonicalPeriod, canonicalRecordEntry, canonicalWork, periodEvidenceDoubts } from './assistant-canonical.mjs'
 import { compareText, conditionText, recordScopeFacts, workFacts, workHead } from './assistant-facts.mjs'
 import { canViewAll } from './team-auth.mjs'
+import { writeFactAnswer } from './assistant-answer-write.mjs'
 import { directionDoubts, omissionDoubts } from './assistant-signals.mjs'
 import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
 import { MeetingToolError } from './assistant-meeting-tools.mjs'
@@ -125,6 +126,12 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
     const head = [workHead(facts), ...(facts.result.total ? recordScopeFacts({ overdue: facts.conditions.overdue }) : [])].join('\n')
     const lead = /^.*(?:건을 찾았습니다\.|찾지 못했습니다\.)$/mu
     return lead.test(answer) ? answer.replace(lead, head) : `${head}\n${answer}`
+  }
+  const writer = process.env.ASSISTANT_V2_WRITER || model
+  const factWritten = work => {
+    const facts = workFacts(work.plan, work.ran.result, { teamName: work.ran.result.teamName, today, viewAll: canViewAll(user) })
+    const notes = facts.result.total ? recordScopeFacts({ overdue: facts.conditions.overdue }) : []
+    return writeFactAnswer(writer, question, facts, factHead(work, work.ran.result.answer), { companies, people, viewer: String(user.name ?? '').replace(/\s+\([^)]*\)$/u, '') }, notes)
   }
   const withApplied = (answer, applied = []) => applied.length && answer ? `${answer}\n${applied.map(note => `※ ${note}`).join('\n')}` : answer
 
@@ -269,9 +276,11 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
     if (p.work) {
       const { plan, ran, applied } = p.work
       const turnV2 = arch ? nextTurnRecordV2(stored, requests, { today, canonical: recordEntry }, 'executed') : nextTurnRecordV2(previous, requests, { today, contexts: [ctxFor(0)], question })
-      const written = phrase && workAnswerFacts ? await phraseAnswer(model, question, ran.result.answer, workAnswerFacts(plan, ran.result, user), companies) : null
+      // v3(A6): 답 문장은 LLM이 확정 사실로 쓰고 서버가 대조한다. 어긋나면 사실 템플릿 답(factHead). 측정 스위치(phrase)로 켠다.
+      const written = arch && phrase && ran.result.workList ? await factWritten(p.work)
+        : phrase && workAnswerFacts ? await phraseAnswer(model, question, ran.result.answer, workAnswerFacts(plan, ran.result, user), companies) : null
       if (written) { calls++; llmMs += written.ms }
-      const page = workPage({ ...ran.result, answer: withApplied(written?.answer ?? factHead(p.work, ran.result.answer), applied), ...(written ? { answerBy: written.by, ...(written.problems ? { answerProblems: written.problems, llmAnswer: written.text } : {}) } : {}), plan, conditions: planView(plan), verification: ran.verification,
+      const page = workPage({ ...ran.result, answer: withApplied(written?.answer ?? factHead(p.work, ran.result.answer), applied), ...(written ? { answerBy: written.by, ...(written.problems ? { answerProblems: written.problems } : {}), ...(written.text != null ? { llmAnswer: written.text } : {}) } : {}), plan, conditions: planView(plan), verification: ran.verification,
         warnings: [...new Set([...(ran.result.warnings ?? []), ...warnings])], turnV2 }, null, plan.intent === 'count', { all: true })
       return finish(null, { response: page })
     }

@@ -22,31 +22,37 @@ export function workFacts(plan, result, { teamName = null, applied = [], warning
   const byStatus = { progress: 0, waiting: 0, done: 0 }
   const parsed = sources.map(s => ({ s, m: excerptOf.exec(s.excerpt ?? '')?.groups ?? {} }))
   for (const { m } of parsed) { const k = STATUS_KEY[m.status]; if (k) byStatus[k]++ }
+  // 업무 순서도 사실로 정한다: 마감일 순(계획이 늦은 순을 요청했으면 늦은 순). 같은 날은 원래 순서. 답 문장의 ‘가장 이른·늦은’ 말은 이 순서로 검증한다.
+  const order = plan.sort?.direction === 'desc' ? 'due_desc' : 'due_asc'
+  const sign = order === 'due_desc' ? -1 : 1
+  const ordered = parsed.map((row, i) => ({ ...row, i })).sort((a, b) => sign * String(a.m.due ?? '9999').localeCompare(String(b.m.due ?? '9999')) || a.i - b.i)
   return {
     conditions: { scope: plan.scope, viewAll, team: f.team ? teamName ?? (f.team === '우리팀' ? '우리 팀' : f.team) : null, person: f.person ?? null, status: f.status ?? 'all', overdue: Boolean(f.overdue),
       range: f.period ? { start: f.period.start ?? null, end: f.period.end ?? null } : null, dateField: f.period?.field ?? null,
       companies: f.companies ?? [], excludeCompanies: f.excludeCompanies ?? [], keyword: f.keyword ?? '', output: plan.intent },
-    result: { total: sources.length, byStatus, items: parsed.slice(0, 12).map(({ s, m }) => ({ title: s.title, team: s.context, company: m.company ?? null, assignee: m.owner ?? null, due: m.due ?? null, status: m.status ?? null })) },
+    result: { total: sources.length, byStatus, order, items: ordered.slice(0, 12).map(({ s, m }) => ({ title: s.title, team: s.context, company: m.company ?? null, assignee: m.owner ?? null, due: m.due ?? null, status: m.status ?? null })) },
     applied, warnings, today,
   }
 }
 
-// 적용한 조건을 빠짐없이 한 줄로: 범위·담당자·업체(제외 포함)·검색어·기간(실제 날짜와 기준)·상태·기한 초과
-export function conditionText(c, today = null) {
+// 적용한 조건을 빠짐없이: 범위·담당자·업체(제외 포함)·검색어·기간(실제 날짜와 기준)·상태·기한 초과.
+// 조건 하나하나(type·text)로 내보내 답 표시(conditionText)와 LLM 답 검증(A6)이 같은 목록을 쓴다.
+export function conditionParts(c, today = null) {
   const parts = []
   // 범위(팀·회사)와 담당자는 서로 다른 조건이라 둘 다 밝힌다(Codex A5 검토). 회사 범위는 실제 열람 범위대로.
-  if (c.team) parts.push(c.team)
-  else if (c.scope === 'company') parts.push(c.viewAll === false ? '회사 전체 중 열람 가능한 팀' : '회사 전체')
-  if (c.person) parts.push(`${c.person}님`)
-  if (c.companies?.length) parts.push(`‘${c.companies.join('·')}’ 관련`)
-  if (c.excludeCompanies?.length) parts.push(`‘${c.excludeCompanies.join('·')}’ 제외`)
-  if (c.keyword) parts.push(`‘${c.keyword}’ 포함`)
+  if (c.team) parts.push({ type: 'team', text: c.team, value: c.team })
+  else if (c.scope === 'company') parts.push({ type: 'company', text: c.viewAll === false ? '회사 전체 중 열람 가능한 팀' : '회사 전체', value: c.viewAll !== false })
+  if (c.person) parts.push({ type: 'person', text: `${c.person}님`, value: c.person })
+  if (c.companies?.length) parts.push({ type: 'companies', text: `‘${c.companies.join('·')}’ 관련`, value: c.companies })
+  if (c.excludeCompanies?.length) parts.push({ type: 'excludeCompanies', text: `‘${c.excludeCompanies.join('·')}’ 제외`, value: c.excludeCompanies })
+  if (c.keyword) parts.push({ type: 'keyword', text: `‘${c.keyword}’ 포함`, value: c.keyword })
   const when = rangeText(c.range, today)
-  if (when) parts.push(c.dateField && FIELD_TEXT[c.dateField] ? `${when} ${FIELD_TEXT[c.dateField]}` : `${when} 기간에 걸친`)
-  if (c.overdue) parts.push('기한 초과')
-  if (c.status) parts.push(STATUS_TEXT[c.status] ?? c.status)
-  return parts.join(' · ')
+  if (when) parts.push({ type: 'range', text: c.dateField && FIELD_TEXT[c.dateField] ? `${when} ${FIELD_TEXT[c.dateField]}` : `${when} 기간에 걸친`, value: c.range, field: FIELD_TEXT[c.dateField] ?? null })
+  if (c.overdue) parts.push({ type: 'overdue', text: '기한 초과', value: true })
+  if (c.status) parts.push({ type: 'status', text: STATUS_TEXT[c.status] ?? c.status, value: c.status })
+  return parts
 }
+export const conditionText = (c, today = null) => conditionParts(c, today).map(part => part.text).join(' · ')
 
 export function workHead(facts) {
   const text = conditionText(facts.conditions, facts.today)
