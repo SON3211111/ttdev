@@ -2896,10 +2896,11 @@ async function withCoverage(response, question, { arch = false } = {}) {
   const checked = scoped.requestSpec?.checkedQuestion ?? question
   // v3(A3): v2 응답은 확정 실행 계획으로 실행·검산했으므로, 질문 원문의 부정 표현을 다시 읽어 답을 거절로 바꾸는 극성 검사를 하지 않는다(계획 기준 검증은 A4).
   const v2Answer = arch && (response.headers.get('X-Assistant-Engine') ?? '').startsWith('llm-v2')
-  let covered = checked ? applyCoverage(checked, v2Answer ? scoped : polarityGuard(checked, scoped), { ignore }) : scoped
+  // v3(A4): v2 응답은 질문 원문을 다시 읽는 범위 대조(applyCoverage·구절 대응)도 하지 않는다. 빠진 요청은 두 번째 해석 비교가 경고한다.
+  let covered = v2Answer ? scoped : checked ? applyCoverage(checked, polarityGuard(checked, scoped), { ignore }) : scoped
   // 구절 대응 검사(기본 경로, 대상 종류만): 질문의 어떤 구절(예: ‘지난주 회의록 건수’)의 대상을 실행한 기능이 하나도 없으면 확답하지 않는다.
   // 하위 요청 명세 경로는 실행기에서 기간·상태까지 대조했으므로 여기서 다시 보지 않는다.
-  const kinds = question && !covered.requestSpec && kindsOfTool(coverageTool(covered))
+  const kinds = !v2Answer && question && !covered.requestSpec && kindsOfTool(coverageTool(covered))
   if (kinds && !['clarification', 'help', 'chat', 'org'].includes(covered.kind) && !covered.clarification && !covered.unavailable) {
     const { uncovered } = phraseCoverage(question, kinds.map(kind => ({ kind, ok: true, evidence: '' })))
     if (uncovered.length) {

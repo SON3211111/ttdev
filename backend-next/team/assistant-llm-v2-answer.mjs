@@ -1,6 +1,7 @@
 // 스키마 v2 경로(2026-12-04, 개발 서버 전용 플래그): 질문 → v2 요청(LLM) → 어댑터 → 기존 조회 코드 → 답.
 // 켜는 조건: 개발 서버에서 LLM 경로 모델이 정해져 있고(ASSISTANT_BASIC_LLM_MODEL 또는 평가 헤더) ASSISTANT_LLM_V2=true. 기본은 꺼짐.
 // 검증·경고(사용자 결정: 항상 유지): 서버 거절 규칙(예측·등록 요청), 원문 근거 대조(planDoubts), 두 번째 해석이 다르면 경고, 실행 뒤 독립 검산.
+// v3(A4, ASSISTANT_V2_ARCH 켰을 때): planDoubts 대신 근거 확인(이름·검색어·기간) + 확정 값 기준 두 번째 해석 비교. 독립 검산·거절 규칙은 그대로.
 // 후속 질문: 화면이 직전 응답의 turnV2를 돌려보낸다. 기록은 readTurnRecordV2로 스키마 값만 받아들이고, 후속 질문(followsUp)일 때만 LLM에 보인다.
 // 실패 기록(시범 운영 학습용): ASSISTANT_V2_LOG에 파일 경로가 있으면 되묻기·지원 안 함·경고·확인 실패 턴을 JSONL로 남긴다(사용자 이름·ID는 남기지 않음).
 import { appendFile } from 'node:fs/promises'
@@ -9,7 +10,7 @@ import { ACTIONS_V2, BASE_V2, meetingToolCall, nextTurnRecordV2, orgCall, planMe
 import { runMeetingContent, runMyApprovals, runOrg, runReport, runWorkCompare, runWorkGroup, runWorkList } from './assistant-llm-v2-exec.mjs'
 import { LlmRequestError, actionRequest, answerProblems, followsUp, forecastRequest, llmWriteAnswer, ollamaChat, planDoubts } from './assistant-llm-path.mjs'
 import { companyAliasesFor, personAliasesFor } from './assistant-aliases.mjs'
-import { canonicalRecordEntry, canonicalWork, periodEvidenceDoubts } from './assistant-canonical.mjs'
+import { canonicalPeriod, canonicalRecordEntry, canonicalWork, periodEvidenceDoubts } from './assistant-canonical.mjs'
 import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
 import { MeetingToolError } from './assistant-meeting-tools.mjs'
 
@@ -130,7 +131,15 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   if (!chip) { calls++; llmMs += again.ms }
   const DIFFERENT = '질문을 다르게 이해할 수도 있어요. 조건이 맞는지 확인해 주세요.'
   if (arch && !chip) warnings.push(...periodEvidenceDoubts(requests, question))
-  const readingsDiffer = !again.requests.length || meaning(again.requests) !== meaning(requests)
+  // v3(A4, 의미 검증): 두 해석을 같은 확정 함수로 바꾼 뒤 비교한다(표기만 다른 같은 조건은 같고, 같은 토큰의 다른 날짜는 다르다).
+  const settled = list => list.map((r, i) => {
+    try {
+      if (r.action === 'work' && r.output !== 'group_count') return canonicalWork(r, workCtx(i)).canonical
+      const { range } = canonicalPeriod(r, { today, context: ctxFor(i) })
+      return { ...Object.fromEntries(Object.entries({ ...BASE_V2, ...r }).filter(([key]) => !key.endsWith('_text') && !['clarify', 'period', 'days'].includes(key))), range }
+    } catch (error) { return { unsettled: String(error?.message ?? error) } }
+  })
+  const readingsDiffer = !again.requests.length || (arch ? JSON.stringify(settled(again.requests)) !== JSON.stringify(settled(requests)) : meaning(again.requests) !== meaning(requests))
   if (readingsDiffer) warnings.push(DIFFERENT)
   const warned = () => { if (warnings.length) decision = 'answered-with-warning' }
 
@@ -144,7 +153,8 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
     if (r.action === 'work') {
       const plan = validateQueryPlan(workListCall(r, workCtx(i)))
       // 버튼 질문은 문장이 조건을 담지 않으므로(‘기간 제한을 빼고’) 원문 근거 대조를 하지 않는다.
-      if (!chip) warnings.push(...planDoubts(question, plan, { today, companies, people, inherited: inheritedAt(i) }))
+      // v3(A4): 질문 원문을 다시 읽는 대조(planDoubts)는 쓰지 않는다. 의미 검증 = 근거 확인(이름·검색어·기간) + 확정 값 기준 두 번째 해석 비교.
+      if (!chip && !arch) warnings.push(...planDoubts(question, plan, { today, companies, people, inherited: inheritedAt(i) }))
       const ran = await runWorkList(db, user, plan, { question, today, exact: arch })
       if (ran.denied || ran.result.clarification) return { stop: ran.result, why: ran.denied ? 'denied' : 'clarify' }
       // 실행기가 목록이 아닌 답(팀 열람 권한 거부 등)을 정했으면 그 답을 그대로 보인다(v3: 권한·정책 응답을 ‘확인 실패’로 바꾸지 않는다).
@@ -200,7 +210,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
       const call = requests.every(r => r.action === 'work') ? workCompareCall(requests, workCtx) : null
       if (call) {
         for (const plan of call.plans) validateQueryPlan(plan)
-        call.plans.forEach((plan, i) => warnings.push(...planDoubts(question, plan, { today, companies, people, siblings: call.plans.filter((_, j) => j !== i), inherited: inheritedAt(i) })))
+        if (!arch) call.plans.forEach((plan, i) => warnings.push(...planDoubts(question, plan, { today, companies, people, siblings: call.plans.filter((_, j) => j !== i), inherited: inheritedAt(i) })))
         const ran = await runWorkCompare(db, user, call, { question, today, exact: arch })
         // v3(arch): 한쪽이 거절·되묻기면 성공으로 기록하지 않는다(Codex A2 검토)
         if (ran.stopped) { if (arch) decision = ran.result.clarification ? 'clarify' : 'denied'; return reply(ran.result) }
