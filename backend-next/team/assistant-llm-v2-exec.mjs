@@ -152,6 +152,8 @@ function applyMeetingPeriod(where, params, period) {
   if (period.end) { where.push('m.meeting_date<=@to'); params.to = period.end }
 }
 
+// 목록·건수는 전부 보낸다(화면이 10건씩 펼친다). 안전 상한만 둔다.
+const meetingListLimit = 500
 async function meetingRows(db, where, params, order, limit) {
   const from = `FROM team_meetings m JOIN teams t ON t.id=m.team_id WHERE ${where.join(' AND ')}`
   const [{ total }] = await query(db, `SELECT COUNT(*) AS total ${from}`, params)
@@ -180,7 +182,7 @@ export async function runMeetingContent(db, user, c, today) {
   if (c.period) applyMeetingPeriod(where, params, c.period)
   else if (!c.keyword) { where.push('m.meeting_date<=@today'); params.today = today }
   if (c.keyword) { where.push('(CHARINDEX(@keyword,m.agenda)>0 OR CHARINDEX(@keyword,m.decisions)>0 OR CHARINDEX(@keyword,m.followups)>0)'); params.keyword = c.keyword }
-  const { total, rows } = await meetingRows(db, where, params, c.order, c.output === 'detail' ? 3 : 30)
+  const { total, rows } = await meetingRows(db, where, params, c.order, c.output === 'detail' ? 3 : meetingListLimit)
   const kindText = meetingKindLabel[c.meetingKind] ?? '회의록'
   const criteria = [label, periodText(c.period) ?? (c.keyword ? null : '오늘까지 최근'), c.keyword && `안건·결정·후속 조치에 ‘${c.keyword}’ 포함`, c.approval && approvalText[c.approval], kindText].filter(Boolean)
   const extra = { criteria, facts: { total }, sources: rows.map(meetingSource) }
@@ -195,7 +197,9 @@ export async function runMeetingContent(db, user, c, today) {
     return reply([head, ...lines].join('\n'), extra)
   }
   const head = total > rows.length ? `${kindText} ${total}건 중 ${rows.length}건입니다.` : `${kindText} ${total}건입니다.`
-  return reply([head, ...rows.map(row => `· ${row.day} ${meetingKindLabel[row.kind]} (${row.teamName}, ${approvalText[row.approvalStatus] ?? row.approvalStatus})`)].join('\n'), extra)
+  // 답 본문은 앞 10건만 적고, 전체는 아래 목록(10건씩 더 보기)에서 본다.
+  const lines = rows.slice(0, 10).map(row => `· ${row.day} ${meetingKindLabel[row.kind]} (${row.teamName}, ${approvalText[row.approvalStatus] ?? row.approvalStatus})`)
+  return reply([head, ...lines, ...(rows.length > 10 ? [`나머지 ${rows.length - 10}건은 아래 목록에서 볼 수 있습니다.`] : [])].join('\n'), extra)
 }
 
 // ── 내가 결재할 회의록(meetingToolCall → { mine }) ──
@@ -208,12 +212,13 @@ export async function runMyApprovals(db, user, c) {
   if (!everyTeam) { where.push('m.team_id=@managed'); params.managed = user.managedTeamId }
   if (c.meetingKind) { where.push('m.kind=@kind'); params.kind = c.meetingKind }
   if (c.period) applyMeetingPeriod(where, params, c.period)
-  const { total, rows } = await meetingRows(db, where, params, 'asc', 30)
+  const { total, rows } = await meetingRows(db, where, params, 'asc', meetingListLimit)
   const criteria = [everyTeam ? '결재할 수 있는 전 부서' : '내가 팀장인 팀', '결재 대기', periodText(c.period), meetingKindLabel[c.meetingKind]].filter(Boolean)
   const extra = { criteria, facts: { total }, sources: rows.map(meetingSource) }
   if (!total) return reply('결재할 회의록이 없습니다.', extra)
   if (c.output === 'count') return reply(`결재할 회의록이 ${total}건 있습니다.`, extra)
-  return reply([`결재할 회의록이 ${total}건 있습니다(오래된 순).`, ...rows.map(row => `· ${row.day} ${meetingKindLabel[row.kind]} (${row.teamName})`)].join('\n'), extra)
+  return reply([`결재할 회의록이 ${total}건 있습니다(오래된 순).`, ...rows.slice(0, 10).map(row => `· ${row.day} ${meetingKindLabel[row.kind]} (${row.teamName})`),
+    ...(rows.length > 10 ? [`나머지 ${rows.length - 10}건은 아래 목록에서 볼 수 있습니다.`] : [])].join('\n'), extra)
 }
 
 // ── 업무 목록·건수(workListCall)와 비교(workCompareCall) ──
@@ -252,7 +257,7 @@ export async function runWorkCompare(db, user, call, { question = '', today } = 
     }
   }
   return { kind: 'assignment', unavailable: false, answer: [`비교(${counts}):`, verdict].join('\n'),
-    sources: sides.flatMap(side => side.sources.slice(0, 5)), criteria: [...new Set(runs.flatMap(run => run.result.criteria ?? []))],
+    sources: sides.flatMap(side => side.sources), criteria: [...new Set(runs.flatMap(run => run.result.criteria ?? []))],
     verification: { status: runs.every(run => run.verification?.status === 'verified') ? 'verified' : 'counted', checks: runs.flatMap(run => run.verification?.checks ?? []) },
     facts: { counts: sides.map(side => side.sources.length) }, parts: runs.map((run, i) => ({ label: call.labels[i], plan: run.plan, total: sides[i].sources.length })) }
 }

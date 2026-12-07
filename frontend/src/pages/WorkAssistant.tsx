@@ -7,6 +7,7 @@ import { answerTitles, approvalLabels, normalizeAnswer, type Answer, type Choice
 import { AssistantErrorBoundary } from '../components/AssistantErrorBoundary'
 import { FeatureRunner, type FeatureDraft, type FeatureId, type RunParams } from './FeatureRunner'
 // 어시스턴트 답 대기 시간. 기본 45초. 개발 서버의 LLM 시험(CPU에서 질문당 1~3분)에서는 VITE_ASSISTANT_TIMEOUT_MS로 늘린다.
+const listStep = 10
 const assistantTimeoutMs = Number(import.meta.env.VITE_ASSISTANT_TIMEOUT_MS) || 45000
 
 const examples = [
@@ -105,6 +106,8 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
   const [pending, setPending] = useState(false)
   const [elapsed, setElapsed] = useState(0)
   const [loadingMore, setLoadingMore] = useState(false)
+  // 받아 둔 목록을 화면에서 10건씩 펼친다(서버를 다시 부르지 않음). 새 답이 오면 처음 10건으로 돌아간다.
+  const [shown, setShown] = useState(listStep)
   const [context, setContext] = useState<WorkContext>()
   const [feedback, setFeedback] = useState<'up' | 'down' | 'sent' | null>(null)
   // 열려 있는 조건 편집기(조건 칩 키 또는 'add:필드')와 입력 중인 값
@@ -201,6 +204,7 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
       }, assistantTimeoutMs))
       if (url === '/api/team/assistant') replay.current = payload
       setResult(answer)
+      setShown(listStep)
       if (answer.run?.executed !== false && !answer.clarification) {
         setInlineOpen(false)
         setEditing(null)
@@ -242,6 +246,7 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
         method: 'POST', body: JSON.stringify({ ...payload, workCursor }), signal: controller.signal,
       }, assistantTimeoutMs))
       setResult(previous => previous && { ...previous, sources: [...previous.sources, ...page.sources], workSummary: page.workSummary })
+      setShown(n => n + page.sources.length)
     } catch (error) {
       if (!controller.signal.aborted) setError(error instanceof Error ? error.message : '업무 원문을 더 불러오지 못했습니다.')
     } finally {
@@ -481,9 +486,9 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
           </details>}
           </details> : null}
 
-          {result.sources.length > 0 ? <details className="sw-assistant-sources" open={result.presentation === 'list' || undefined}>
-            <summary>{result.presentation === 'list' || result.workSummary ? '업무 목록' : '관련 원문'} <span>{result.sources.length}{result.workSummary && ` / ${result.workSummary.total}건`}</span></summary>
-            <ul>{result.sources.map(source => <li key={source.route}>
+          {result.sources.length > 0 ? <details className="sw-assistant-sources" open={result.presentation === 'list' || result.presentation === 'count' || undefined}>
+            <summary>{result.presentation === 'list' || result.workSummary ? '업무 목록' : '관련 원문'} <span>{Math.min(shown, result.sources.length)}{` / ${result.workSummary?.total ?? result.sources.length}건`}</span></summary>
+            <ul>{result.sources.slice(0, shown).map(source => <li key={source.route}>
               <a href={'#' + source.route} onClick={closeForLink}>
                 <FileText size={16} aria-hidden="true" />
                 <div className="sw-assistant-source-content">
@@ -495,7 +500,9 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
                 <ArrowRight size={14} aria-hidden="true" />
               </a>
             </li>)}</ul>
-            {result.workSummary?.nextCursor && <button type="button" className="sw-secondary" disabled={loadingMore} onClick={() => void loadMore()}>
+            {shown < result.sources.length ? <button type="button" className="sw-secondary" onClick={() => setShown(n => n + listStep)}>
+              더 보기 ({Math.min(listStep, result.sources.length - shown)}건)
+            </button> : result.workSummary?.nextCursor && <button type="button" className="sw-secondary" disabled={loadingMore} onClick={() => void loadMore()}>
               {loadingMore ? '불러오는 중…' : '더 보기'}
             </button>}
           </details> : !result.answer && <p className="sw-assistant-notice" role="status">

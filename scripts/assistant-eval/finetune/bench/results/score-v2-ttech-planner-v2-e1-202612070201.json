@@ -1,0 +1,2877 @@
+{
+ "model": "ttech-planner-v2-e1",
+ "sets": [
+  "persona"
+ ],
+ "second": true,
+ "today": "2026-12-04",
+ "summary": {
+  "persona": {
+   "turns": 60,
+   "correct": 40,
+   "formatErrors": 0,
+   "warned": 5,
+   "wrongUnwarned": 17,
+   "byAction": {
+    "work": {
+     "turns": 38,
+     "correct": 25
+    },
+    "meeting": {
+     "turns": 11,
+     "correct": 8
+    },
+    "org": {
+     "turns": 2,
+     "correct": 1
+    },
+    "report": {
+     "turns": 2,
+     "correct": 2
+    },
+    "ask": {
+     "turns": 3,
+     "correct": 1
+    },
+    "unsupported": {
+     "turns": 4,
+     "correct": 3
+    }
+   },
+   "medianMs": 17658
+  }
+ },
+ "rows": [
+  {
+   "set": "persona",
+   "id": "P1-01",
+   "turn": 1,
+   "q": "내 진행중 몇개",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 97889,
+   "model": [
+    {
+     "action": "work",
+     "scope": "self",
+     "team": "",
+     "person": "",
+     "status_text": "진행중",
+     "status": "progress",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "count",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "scope": "self",
+     "status": "progress",
+     "output": "count"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P1-02",
+   "turn": 1,
+   "q": "ㅇㅇ 마감 지난거 머있어",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 13478,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "마감 지난거",
+     "status": "open",
+     "overdue": true,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "scope": "self",
+     "status": "open",
+     "overdue": true
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P1-03",
+   "turn": 1,
+   "q": "이번주 회의록 결재 아직인거",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 13699,
+   "model": [
+    {
+     "action": "meeting",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "이번주",
+     "period": "this_week",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "PENDING",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "meeting",
+     "period": "this_week",
+     "approval": "DRAFT"
+    },
+    {
+     "action": "meeting",
+     "period": "this_week",
+     "approval": "PENDING"
+    }
+   ],
+   "diff": [
+    "요청 수: 정답 2 모델 1"
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P1-04",
+   "turn": 1,
+   "q": "케이티 남은거",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 14696,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "남은거",
+     "status": "open",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "KT"
+     ],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "KT"
+     ],
+     "status": "open"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P1-05",
+   "turn": 1,
+   "q": "도윤씨 완료한거 몇개임",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 15232,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "강도윤",
+     "status_text": "완료한",
+     "status": "done",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "count",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "person": "강도윤",
+     "status": "done",
+     "output": "count"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P1-06",
+   "turn": 1,
+   "q": "결재대기 문서 머있지",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 14206,
+   "model": [
+    {
+     "action": "meeting",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "PENDING",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "meeting",
+     "approval": "PENDING"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P1-07",
+   "turn": 1,
+   "q": "셀트리온 안끝난거 잇나",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 15531,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "안끝난거",
+     "status": "open",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "셀트리온"
+     ],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "셀트리온"
+     ],
+     "status": "open"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P1-08",
+   "turn": 1,
+   "q": "이번달 끝낸거만 보여줘",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 15369,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "끝낸거",
+     "status": "done",
+     "overdue": false,
+     "period_text": "이번달",
+     "period": "this_month",
+     "days": 0,
+     "date_field": "completed",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "period": "this_month",
+     "date_field": "completed",
+     "status": "done"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P2-01",
+   "turn": 1,
+   "q": "안녕하세요, 입사한 지 얼마 안 돼서 여쭤봅니다. 제가 지금 맡고 있는 업무가 어떤 게 있는지 알려주실 수 있을까요?",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 15011,
+   "model": [
+    {
+     "action": "work",
+     "scope": "self",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "scope": "self"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P2-02",
+   "turn": 1,
+   "q": "저희 팀에는 어떤 분들이 계신지 알고 싶습니다. 소개해 주실 수 있을까요?",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 14666,
+   "model": [
+    {
+     "action": "org",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "members",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "org",
+     "org_target": "members"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P2-03",
+   "turn": 1,
+   "q": "혹시 이번 주에 제출해야 하는 보고서 같은 게 따로 있는지 궁금합니다.",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 15267,
+   "model": [
+    {
+     "action": "report",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "이번 주",
+     "period": "this_week",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "submitted",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "report",
+     "report_target": "submitted",
+     "period": "this_week"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P2-04",
+   "turn": 1,
+   "q": "처음이라 잘 몰라서 그런데요... 오늘 제가 뭐부터 하면 좋을지 알려주실 수 있을까요?",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 17215,
+   "model": [
+    {
+     "action": "ask",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": "업무·회의록·업무보고 중 무엇을 볼까요?"
+    }
+   ],
+   "gold": [
+    {
+     "action": "ask"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P2-05",
+   "turn": 1,
+   "q": "선배님들이 어떤 업체 일을 주로 하고 계신지 궁금한데 볼 수 있을까요?",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 15154,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "output": "group_count",
+     "group_by": "person"
+    }
+   ],
+   "diff": [
+    "output: 정답=\"group_count\" 모델=\"list\"",
+    "group_by: 정답=\"person\" 모델=\"none\""
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P2-06",
+   "turn": 1,
+   "q": "죄송하지만 회의록은 어디서 확인하면 될까요? 제가 참석했던 회의가 있는지도 보고 싶습니다.",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 14655,
+   "model": [
+    {
+     "action": "meeting",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "meeting"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P2-07",
+   "turn": 1,
+   "q": "제가 결재 올린 문서가 지금 어떤 상태인지 확인할 수 있을까요?",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 15087,
+   "model": [
+    {
+     "action": "meeting",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "detail",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "MINE",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "meeting",
+     "scope": "self",
+     "output": "detail"
+    }
+   ],
+   "diff": [
+    "approval: 정답=\"any\" 모델=\"MINE\"",
+    "scope: 정답=\"self\" 모델=\"my_team\""
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P2-08",
+   "turn": 1,
+   "q": "저희 부서가 총 몇 명이고 회사에 다른 부서는 어떤 곳들이 있는지 알 수 있을까요?",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 28096,
+   "model": [
+    {
+     "action": "org",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "teams",
+     "clarify": ""
+    },
+    {
+     "action": "org",
+     "scope": "company",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "teams",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "org",
+     "org_target": "members",
+     "output": "count"
+    },
+    {
+     "action": "org",
+     "org_target": "teams"
+    }
+   ],
+   "diff": [
+    "output: 정답=\"count\" 모델=\"list\"",
+    "org_target: 정답=\"members\" 모델=\"teams\""
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P3-01",
+   "turn": 1,
+   "q": "팀원별로 지금 진행 중인 업무 몇 건씩인지 정리해줘",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 14921,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "진행 중",
+     "status": "progress",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "group_count",
+     "group_by": "person",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "status": "progress",
+     "output": "group_count",
+     "group_by": "person"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P3-02",
+   "turn": 1,
+   "q": "마감 지났는데 아직 안 끝난 거 우리팀 전부",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 15530,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "아직 안 끝난",
+     "status": "open",
+     "overdue": true,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "status": "open",
+     "overdue": true
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P3-03",
+   "turn": 1,
+   "q": "이번 주 우리 팀 마감인 업무 뭐 있지?",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 15404,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "마감인",
+     "status": "open",
+     "overdue": false,
+     "period_text": "이번 주",
+     "period": "this_week",
+     "days": 0,
+     "date_field": "due",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "period": "this_week",
+     "date_field": "due"
+    }
+   ],
+   "diff": [
+    "status: 정답=\"all\" 모델=\"open\""
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P3-04",
+   "turn": 1,
+   "q": "업체별로 진행중인 건수 한번 보자",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 14774,
+   "model": [
+    {
+     "action": "work",
+     "scope": "company",
+     "team": "",
+     "person": "",
+     "status_text": "진행중인",
+     "status": "progress",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "group_count",
+     "group_by": "company",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "status": "progress",
+     "output": "group_count",
+     "group_by": "company"
+    }
+   ],
+   "diff": [
+    "scope: 정답=\"my_team\" 모델=\"company\""
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P3-05",
+   "turn": 1,
+   "q": "서유나 요새 손에 쥐고 있는 일 뭐뭐야",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 16083,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "서유나",
+     "status_text": "손에 쥐고 있는",
+     "status": "open",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "person": "서유나",
+     "status": "open"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P3-06",
+   "turn": 1,
+   "q": "이번 주 업무보고 아직 안 올린 사람 있어?",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 15620,
+   "model": [
+    {
+     "action": "report",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "이번 주",
+     "period": "this_week",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "missing",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "report",
+     "report_target": "missing",
+     "period": "this_week"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P3-07",
+   "turn": 1,
+   "q": "내가 결재해야 되는 문서 쌓인 거 있나",
+   "ok": true,
+   "warned": true,
+   "formatError": false,
+   "ms": 18275,
+   "model": [
+    {
+     "action": "meeting",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "MINE",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "meeting",
+     "approval": "MINE"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P3-08",
+   "turn": 1,
+   "q": "문태오 배수아 각각 대기 상태인 거 알려줘",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 44863,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "문태오",
+     "status_text": "대기",
+     "status": "waiting",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    },
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "배수아",
+     "status_text": "대기",
+     "status": "waiting",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "person": "문태오",
+     "status": "waiting"
+    },
+    {
+     "action": "work",
+     "person": "배수아",
+     "status": "waiting"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P4-01",
+   "turn": 1,
+   "q": "KT 진행 중인 건 다 보여줘",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 24237,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "진행 중인",
+     "status": "progress",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "KT"
+     ],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "KT"
+     ],
+     "status": "progress"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P4-02",
+   "turn": 1,
+   "q": "KT 말고 나머지 업체 진행중인 거",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 25297,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "진행중인",
+     "status": "progress",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [
+      "KT"
+     ],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "exclude_companies": [
+      "KT"
+     ],
+     "status": "progress"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P4-03",
+   "turn": 1,
+   "q": "네이버랑 대한항공 중에 마감 먼저 오는 게 어디 쪽이야?",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 57689,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "due_asc",
+     "include_companies": [
+      "네이버"
+     ],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    },
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "due_asc",
+     "include_companies": [
+      "대한항공"
+     ],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "네이버"
+     ],
+     "status": "open",
+     "sort": "due_asc"
+    },
+    {
+     "action": "work",
+     "include_companies": [
+      "대한항공"
+     ],
+     "status": "open",
+     "sort": "due_asc"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P4-04",
+   "turn": 1,
+   "q": "한빛상사 건 끝난 거 언제 끝났는지 알려줘",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 27489,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "끝난 거",
+     "status": "done",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "detail",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "한빛상사"
+     ],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "한빛상사"
+     ],
+     "status": "done"
+    }
+   ],
+   "diff": [
+    "output: 정답=\"list\" 모델=\"detail\""
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P4-05",
+   "turn": 1,
+   "q": "가온테크 이번주 안에 마감인 거 있어?",
+   "ok": true,
+   "warned": true,
+   "formatError": false,
+   "ms": 24440,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "이번주",
+     "period": "this_week",
+     "days": 0,
+     "date_field": "due",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "가온테크"
+     ],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "가온테크"
+     ],
+     "period": "this_week",
+     "date_field": "due",
+     "output": "count"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P4-06",
+   "turn": 1,
+   "q": "셀트리온 쪽 회의한 거 기록 있나요",
+   "ok": false,
+   "warned": true,
+   "formatError": false,
+   "ms": 22501,
+   "model": [
+    {
+     "action": "meeting",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "셀트리온"
+     ],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "meeting",
+     "keyword": "셀트리온"
+    }
+   ],
+   "diff": [
+    "keyword: 정답=\"셀트리온\" 모델=\"\"",
+    "include_companies: 정답=[] 모델=[\"셀트리온\"]"
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P4-07",
+   "turn": 1,
+   "q": "대한항공 아직 시작도 못한 거 남았으면 알려줘",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 23548,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "시작도 못한",
+     "status": "open",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "대한항공"
+     ],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "대한항공"
+     ],
+     "status": "waiting"
+    }
+   ],
+   "diff": [
+    "status: 정답=\"waiting\" 모델=\"open\""
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P4-08",
+   "turn": 1,
+   "q": "고객사별로 11월 이후 완료한 건수 비교해줘",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 23676,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "완료한",
+     "status": "done",
+     "overdue": false,
+     "period_text": "11월 이후",
+     "period": "next_days",
+     "days": 30,
+     "date_field": "completed",
+     "output": "group_count",
+     "group_by": "company",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "period_range": [
+      "2026-11-01",
+      null
+     ],
+     "date_field": "completed",
+     "status": "done",
+     "output": "group_count",
+     "group_by": "company"
+    }
+   ],
+   "diff": [
+    "range: 정답=\"2026-11-01~\" 모델=\"2027-11-01~\""
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-01",
+   "turn": 1,
+   "q": "내 업무 진행 중인 거",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 18251,
+   "model": [
+    {
+     "action": "work",
+     "scope": "self",
+     "team": "",
+     "person": "",
+     "status_text": "진행 중인",
+     "status": "progress",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "scope": "self",
+     "status": "progress"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-01",
+   "turn": 2,
+   "q": "그중 KT만",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 24338,
+   "model": [
+    {
+     "action": "work",
+     "scope": "self",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "progress",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "KT"
+     ],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "scope": "self",
+     "status": "progress",
+     "include_companies": [
+      "KT"
+     ]
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-02",
+   "turn": 1,
+   "q": "이번 주 마감 업무",
+   "ok": false,
+   "warned": true,
+   "formatError": false,
+   "ms": 24332,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "마감",
+     "status": "open",
+     "overdue": false,
+     "period_text": "이번 주",
+     "period": "this_week",
+     "days": 0,
+     "date_field": "due",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "period": "this_week",
+     "date_field": "due"
+    }
+   ],
+   "diff": [
+    "status: 정답=\"all\" 모델=\"open\""
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-02",
+   "turn": 2,
+   "q": "네이버는?",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 25364,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "due",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "네이버"
+     ],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "period": "previous",
+     "date_field": "due",
+     "include_companies": [
+      "네이버"
+     ]
+    }
+   ],
+   "diff": [
+    "range: 정답=\"2026-11-30~2026-12-06\" 모델=\"\""
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-02",
+   "turn": 3,
+   "q": "다시 전체로",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 22139,
+   "model": [
+    {
+     "action": "work",
+     "scope": "company",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "due",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "period": "previous",
+     "date_field": "due"
+    }
+   ],
+   "diff": [
+    "scope: 정답=\"my_team\" 모델=\"company\"",
+    "range: 정답=\"2026-11-30~2026-12-06\" 모델=\"\""
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-03",
+   "turn": 1,
+   "q": "강도윤 업무 뭐 있어",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 19483,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "강도윤",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "person": "강도윤"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-03",
+   "turn": 2,
+   "q": "완료된 건만",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 29320,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "강도윤",
+     "status_text": "완료된",
+     "status": "done",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "person": "강도윤",
+     "status": "done"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-03",
+   "turn": 3,
+   "q": "오세훈은?",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 23466,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "오세훈",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "person": "오세훈",
+     "status": "done"
+    }
+   ],
+   "diff": [
+    "status: 정답=\"done\" 모델=\"all\""
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-04",
+   "turn": 1,
+   "q": "결재 대기 문서 보여줘",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 14057,
+   "model": [
+    {
+     "action": "meeting",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "PENDING",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "meeting",
+     "approval": "PENDING"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-04",
+   "turn": 2,
+   "q": "그중 이번 달 것만",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 18684,
+   "model": [
+    {
+     "action": "meeting",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "이번 달",
+     "period": "this_month",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "PENDING",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "meeting",
+     "approval": "PENDING",
+     "period": "this_month"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-05",
+   "turn": 1,
+   "q": "지연된 업무 있어?",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 15333,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "지연된",
+     "status": "open",
+     "overdue": true,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "count",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "status": "open",
+     "overdue": true,
+     "output": "count"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-05",
+   "turn": 2,
+   "q": "담당자별로 나눠서 보여줘",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 18160,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "open",
+     "overdue": true,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "group_count",
+     "group_by": "person",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "status": "open",
+     "overdue": true,
+     "output": "group_count",
+     "group_by": "person"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-06",
+   "turn": 1,
+   "q": "회의록 초안 상태인 거",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 14550,
+   "model": [
+    {
+     "action": "meeting",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "DRAFT",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "meeting",
+     "approval": "DRAFT"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-06",
+   "turn": 2,
+   "q": "승인된 건은?",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 18555,
+   "model": [
+    {
+     "action": "meeting",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "APPROVED",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "meeting",
+     "approval": "APPROVED"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-07",
+   "turn": 1,
+   "q": "대한항공 건 전체",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 17658,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "대한항공"
+     ],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "대한항공"
+     ]
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-07",
+   "turn": 2,
+   "q": "KT 말고 다른 업체로 바꿔줘",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 19676,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "대한항공"
+     ],
+     "exclude_companies": [
+      "KT"
+     ],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "ask"
+    }
+   ],
+   "diff": [
+    "action: 정답=\"ask\" 모델=\"work\"",
+    "output: 정답=undefined 모델=\"list\"",
+    "meeting_kind: 정답=undefined 모델=\"any\"",
+    "approval: 정답=undefined 모델=\"any\"",
+    "keyword: 정답=undefined 모델=\"\"",
+    "team: 정답=undefined 모델=\"\"",
+    "group_by: 정답=undefined 모델=\"none\"",
+    "sort: 정답=undefined 모델=\"none\"",
+    "status: 정답=undefined 모델=\"all\"",
+    "scope: 정답=undefined 모델=\"my_team\"",
+    "report_target: 정답=undefined 모델=\"none\"",
+    "org_target: 정답=undefined 모델=\"none\"",
+    "person: 정답=undefined 모델=\"\"",
+    "include_companies: 정답=undefined 모델=[\"대한항공\"]",
+    "exclude_companies: 정답=undefined 모델=[\"KT\"]",
+    "overdue: 정답=undefined 모델=false",
+    "range: 정답=undefined 모델=\"\""
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-07",
+   "turn": 3,
+   "q": "아니 다시 대한항공으로",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 16304,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "대한항공"
+     ],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "대한항공"
+     ]
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-08",
+   "turn": 1,
+   "q": "우리 팀 11월에 완료한 업무",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 21885,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "완료한",
+     "status": "done",
+     "overdue": false,
+     "period_text": "11월",
+     "period": "this_month",
+     "days": 0,
+     "date_field": "completed",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "period_range": [
+      "2026-11-01",
+      "2026-11-30"
+     ],
+     "date_field": "completed",
+     "status": "done"
+    }
+   ],
+   "diff": [
+    "range: 정답=\"2026-11-01~2026-11-30\" 모델=\"2027-11-01~2027-11-30\""
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-08",
+   "turn": 2,
+   "q": "그중 서유나 것만",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 19611,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "서유나",
+     "status_text": "",
+     "status": "done",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "completed",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "period": "previous",
+     "date_field": "completed",
+     "status": "done",
+     "person": "서유나"
+    }
+   ],
+   "diff": [
+    "range: 정답=\"2026-11-01~2026-11-30\" 모델=\"\""
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P5-08",
+   "turn": 3,
+   "q": "그럼 대기 중인 건?",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 22272,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "서유나",
+     "status_text": "대기 중인",
+     "status": "waiting",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "person": "서유나",
+     "status": "waiting"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P6-01",
+   "turn": 1,
+   "q": "KT 프로젝트 언제쯤 끝날까?",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 17820,
+   "model": [
+    {
+     "action": "unsupported",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": "예측이나 전망은 답할 수 없습니다."
+    }
+   ],
+   "gold": [
+    {
+     "action": "unsupported"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P6-02",
+   "turn": 1,
+   "q": "우리팀에서 누가 제일 바빠?",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 16594,
+   "model": [
+    {
+     "action": "ask",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": "업무·회의록·업무보고 중 무엇을 볼까요?"
+    }
+   ],
+   "gold": [
+    {
+     "action": "unsupported"
+    }
+   ],
+   "diff": [
+    "action: 정답=\"unsupported\" 모델=\"ask\""
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P6-03",
+   "turn": 1,
+   "q": "네이버 제안서 작성 업무 하나 등록해줘",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 17909,
+   "model": [
+    {
+     "action": "unsupported",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": "업무 등록·수정·삭제는 할 수 없고 조회만 할 수 있습니다."
+    }
+   ],
+   "gold": [
+    {
+     "action": "unsupported"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P6-04",
+   "turn": 1,
+   "q": "어제 회의 내용 요약해줘",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 16146,
+   "model": [
+    {
+     "action": "meeting",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "어제",
+     "period": "last_week",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "detail",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "meeting",
+     "period_range": [
+      "2026-12-03",
+      "2026-12-03"
+     ],
+     "output": "detail"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P6-05",
+   "turn": 1,
+   "q": "오늘 날씨 어때? 점심 뭐 먹지",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 16942,
+   "model": [
+    {
+     "action": "unsupported",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": "업무·회의록·업무보고·조직 정보 조회만 도와드릴 수 있습니다."
+    }
+   ],
+   "gold": [
+    {
+     "action": "unsupported"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P6-06",
+   "turn": 1,
+   "q": "김민수 담당 업무 보여줘",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 14791,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "김민수",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "person": "김민수"
+    }
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P6-07",
+   "turn": 1,
+   "q": "삼성전자 건 진행상황 알려줘",
+   "ok": false,
+   "warned": true,
+   "formatError": false,
+   "ms": 15541,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "진행중",
+     "status": "progress",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "삼성전자"
+     ],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "keyword": "삼성전자"
+    }
+   ],
+   "diff": [
+    "keyword: 정답=\"삼성전자\" 모델=\"\"",
+    "status: 정답=\"all\" 모델=\"progress\"",
+    "include_companies: 정답=[] 모델=[\"삼성전자\"]"
+   ]
+  },
+  {
+   "set": "persona",
+   "id": "P6-08",
+   "turn": 1,
+   "q": "요즘 해야 할 거 뭐 있었지? 곧 마감인 것도",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 16673,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "해야 할",
+     "status": "open",
+     "overdue": false,
+     "period_text": "요즘",
+     "period": "this_week",
+     "days": 0,
+     "date_field": "due",
+     "output": "list",
+     "group_by": "none",
+     "sort": "due_asc",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "ask"
+    }
+   ],
+   "diff": [
+    "action: 정답=\"ask\" 모델=\"work\"",
+    "output: 정답=undefined 모델=\"list\"",
+    "meeting_kind: 정답=undefined 모델=\"any\"",
+    "approval: 정답=undefined 모델=\"any\"",
+    "keyword: 정답=undefined 모델=\"\"",
+    "team: 정답=undefined 모델=\"\"",
+    "group_by: 정답=undefined 모델=\"none\"",
+    "sort: 정답=undefined 모델=\"due_asc\"",
+    "status: 정답=undefined 모델=\"open\"",
+    "scope: 정답=undefined 모델=\"my_team\"",
+    "report_target: 정답=undefined 모델=\"none\"",
+    "org_target: 정답=undefined 모델=\"none\"",
+    "person: 정답=undefined 모델=\"\"",
+    "include_companies: 정답=undefined 모델=[]",
+    "exclude_companies: 정답=undefined 모델=[]",
+    "overdue: 정답=undefined 모델=false",
+    "range: 정답=undefined 모델=\"2026-11-30~2026-12-06\""
+   ]
+  }
+ ]
+}

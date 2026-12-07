@@ -272,7 +272,7 @@ test('전체 집계와 정렬된 원문 페이지를 분리하고 건수 질문�
   assert.deepEqual(second.context, first.context)
   const count = (await ask(db, '이번 주 전체 업무 몇 건이야?')).data
   assert.equal(count.workSummary.total, 12)
-  assert.deepEqual(count.sources, [])
+  assert.deepEqual(count.sources, rows.slice(0, 10))
   assert.equal(count.workSummary.nextCursor, null)
   rows[0] = { ...rows[0], date: '2026-11-25', excerpt: rows[0].excerpt.replace('~ 2026-11-26', '~ 2026-11-25') }
   assert.equal((await ask(db, question, ceo, { workCursor: first.workSummary.nextCursor })).response.status, 409)

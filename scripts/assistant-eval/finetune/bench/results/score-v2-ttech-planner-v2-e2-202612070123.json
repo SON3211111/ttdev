@@ -1,0 +1,1142 @@
+{
+ "model": "ttech-planner-v2-e2",
+ "sets": [
+  "R3"
+ ],
+ "second": true,
+ "today": "2026-12-04",
+ "summary": {
+  "R3": {
+   "turns": 20,
+   "correct": 6,
+   "formatErrors": 0,
+   "warned": 7,
+   "wrongUnwarned": 8,
+   "byAction": {
+    "work": {
+     "turns": 20,
+     "correct": 6
+    }
+   },
+   "medianMs": 22530
+  }
+ },
+ "rows": [
+  {
+   "set": "R3",
+   "id": "R3-001",
+   "turn": 1,
+   "q": "수요일에 마감이었던 케이티 기능 검증 카드 있잖아. 완료로 넘어갔는지 한번 봐줘",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 84903,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "완료로 넘어갔는지",
+     "status": "all",
+     "overdue": false,
+     "period_text": "수요일",
+     "period": "tomorrow",
+     "days": 0,
+     "date_field": "due",
+     "output": "detail",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "KT"
+     ],
+     "exclude_companies": [],
+     "keyword": "기능 검증",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "KT"
+     ],
+     "keyword": "기능 검증",
+     "period_range": [
+      "2026-12-02",
+      "2026-12-02"
+     ],
+     "date_field": "due"
+    }
+   ],
+   "diff": [
+    "output: 정답=\"list\" 모델=\"detail\""
+   ]
+  },
+  {
+   "set": "R3",
+   "id": "R3-002",
+   "turn": 1,
+   "q": "셀트리온 쪽 제 일 가운데 11월 20일 이후 마감이면서 끝낸 걸 인계장에 옮기려고요. 제목이랑 마감 날짜 부탁해요",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 22530,
+   "model": [
+    {
+     "action": "work",
+     "scope": "self",
+     "team": "",
+     "person": "",
+     "status_text": "끝낸",
+     "status": "done",
+     "overdue": false,
+     "period_text": "11월 20일 이후",
+     "period": "next_days",
+     "days": 30,
+     "date_field": "due",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "셀트리온"
+     ],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "셀트리온"
+     ],
+     "scope": "self",
+     "period_range": [
+      "2026-11-20",
+      null
+     ],
+     "date_field": "due",
+     "status": "done"
+    }
+   ]
+  },
+  {
+   "set": "R3",
+   "id": "R3-003",
+   "turn": 1,
+   "q": "월요일 이후에 서유나님이 마감해야 할 현장 지원 업무, 13일까지로 잘라서 보고 싶어요",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 21886,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "서유나",
+     "status_text": "마감해야 할",
+     "status": "open",
+     "overdue": false,
+     "period_text": "월요일 이후",
+     "period": "next_days",
+     "days": 13,
+     "date_field": "due",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "현장 지원",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "person": "서유나",
+     "keyword": "현장 지원",
+     "period_range": [
+      "2026-12-07",
+      "2026-12-13"
+     ],
+     "date_field": "due",
+     "status": "open"
+    }
+   ]
+  },
+  {
+   "set": "R3",
+   "id": "R3-004",
+   "turn": 1,
+   "q": "한빛상사 기능 검증만 보면 마감이 다음 주 초인데 아직 착수 전인 카드가 몇 장이야? 월화수만 세 줘",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 19897,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "착수 전",
+     "status": "waiting",
+     "overdue": false,
+     "period_text": "다음 주 초",
+     "period": "next_week",
+     "days": 0,
+     "date_field": "due",
+     "output": "count",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "한빛상사"
+     ],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "한빛상사"
+     ],
+     "keyword": "기능 검증",
+     "period_range": [
+      "2026-12-07",
+      "2026-12-09"
+     ],
+     "date_field": "due",
+     "status": "waiting",
+     "output": "count"
+    }
+   ],
+   "diff": [
+    "keyword: 정답=\"기능 검증\" 모델=\"\""
+   ]
+  },
+  {
+   "set": "R3",
+   "id": "R3-005",
+   "turn": 1,
+   "q": "가온테크 후속 일정 정리 완료 카드, 11월 29일이 마감으로 적힌 거 찾아줘. 파일에 옮겨야 돼",
+   "ok": false,
+   "warned": true,
+   "formatError": false,
+   "ms": 20873,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "완료",
+     "status": "done",
+     "overdue": false,
+     "period_text": "11월 29일",
+     "period": "none",
+     "days": 0,
+     "date_field": "due",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "가온테크"
+     ],
+     "exclude_companies": [],
+     "keyword": "후속 일정",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "가온테크"
+     ],
+     "keyword": "후속 일정 정리",
+     "period_range": [
+      "2026-11-29",
+      "2026-11-29"
+     ],
+     "date_field": "due",
+     "status": "done"
+    }
+   ],
+   "diff": [
+    "keyword: 정답=\"후속 일정 정리\" 모델=\"후속 일정\""
+   ]
+  },
+  {
+   "set": "R3",
+   "id": "R3-006",
+   "turn": 1,
+   "q": "대한항공 협의 건 제목이 겹치는데, 문태오 님이 맡은 쪽은 언제까지인지 확인해 주세요",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 21734,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "문태오",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "대한항공"
+     ],
+     "exclude_companies": [],
+     "keyword": "협의",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "대한항공"
+     ],
+     "keyword": "협의",
+     "person": "문태오"
+    }
+   ]
+  },
+  {
+   "set": "R3",
+   "id": "R3-007",
+   "turn": 1,
+   "q": "지난주 마감이면서 끝낸 네이버 업무를 제가 넘겨받을 일감하고 구분하려고요. 완료 건 제목만 볼까요?",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 46504,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "끝낸",
+     "status": "done",
+     "overdue": false,
+     "period_text": "지난주",
+     "period": "last_week",
+     "days": 0,
+     "date_field": "completed",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "네이버"
+     ],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    },
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "끝낸",
+     "status": "done",
+     "overdue": false,
+     "period_text": "지난주",
+     "period": "last_week",
+     "days": 0,
+     "date_field": "completed",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "네이버"
+     ],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "네이버"
+     ],
+     "period": "last_week",
+     "date_field": "due",
+     "status": "done"
+    }
+   ],
+   "diff": [
+    "요청 수: 정답 1 모델 2"
+   ]
+  },
+  {
+   "set": "R3",
+   "id": "R3-008",
+   "turn": 1,
+   "q": "오세훈 님 일 중 대한항공 대시보드 개선이 아직 손 안 댄 상태인지랑 마감일 좀",
+   "ok": false,
+   "warned": true,
+   "formatError": false,
+   "ms": 27412,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "오세훈",
+     "status_text": "아직 손 안 댄",
+     "status": "open",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "대한항공"
+     ],
+     "exclude_companies": [],
+     "keyword": "대시보드 개선",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "person": "오세훈",
+     "include_companies": [
+      "대한항공"
+     ],
+     "keyword": "대시보드 개선"
+    }
+   ],
+   "diff": [
+    "status: 정답=\"all\" 모델=\"open\""
+   ]
+  },
+  {
+   "set": "R3",
+   "id": "R3-009",
+   "turn": 1,
+   "q": "11월 30일에 완료로 잡힌 케이티 대시보드 개선, 몇 건인지 숫자 하나면 돼요",
+   "ok": false,
+   "warned": true,
+   "formatError": false,
+   "ms": 31599,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "완료로 잡힌",
+     "status": "done",
+     "overdue": false,
+     "period_text": "11월 30일",
+     "period": "last_month",
+     "days": 30,
+     "date_field": "completed",
+     "output": "count",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "KT"
+     ],
+     "exclude_companies": [],
+     "keyword": "케이티 대시보드",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "KT"
+     ],
+     "keyword": "대시보드 개선",
+     "period_range": [
+      "2026-11-30",
+      "2026-11-30"
+     ],
+     "date_field": "completed",
+     "status": "done",
+     "output": "count"
+    }
+   ],
+   "diff": [
+    "keyword: 정답=\"대시보드 개선\" 모델=\"케이티 대시보드\""
+   ]
+  },
+  {
+   "set": "R3",
+   "id": "R3-010",
+   "turn": 1,
+   "q": "나한테 배정된 대한항공 대기 카드에서 1월로 넘어가는 거만 따로 챙겨줘",
+   "ok": true,
+   "warned": true,
+   "formatError": false,
+   "ms": 25132,
+   "model": [
+    {
+     "action": "work",
+     "scope": "self",
+     "team": "",
+     "person": "",
+     "status_text": "대기",
+     "status": "waiting",
+     "overdue": false,
+     "period_text": "1월",
+     "period": "this_month",
+     "days": 0,
+     "date_field": "due",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "대한항공"
+     ],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "대한항공"
+     ],
+     "scope": "self",
+     "period_range": [
+      "2027-01-01",
+      "2027-01-31"
+     ],
+     "date_field": "due",
+     "status": "waiting"
+    }
+   ]
+  },
+  {
+   "set": "R3",
+   "id": "R3-011",
+   "turn": 1,
+   "q": "셀트리온 후속 일정 정리 카드 중에 마감일이 11월인데 지금도 안 닫힌 거 남았어요?",
+   "ok": false,
+   "warned": true,
+   "formatError": false,
+   "ms": 27938,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "안 닫힌",
+     "status": "open",
+     "overdue": false,
+     "period_text": "지금",
+     "period": "today",
+     "days": 0,
+     "date_field": "due",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "셀트리온"
+     ],
+     "exclude_companies": [],
+     "keyword": "후속 일정 정리",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "셀트리온"
+     ],
+     "keyword": "후속 일정 정리",
+     "period_range": [
+      "2026-11-01",
+      "2026-11-30"
+     ],
+     "date_field": "due",
+     "status": "open"
+    }
+   ],
+   "diff": [
+    "range: 정답=\"2026-11-01~2026-11-30\" 모델=\"2026-12-04~2026-12-04\""
+   ]
+  },
+  {
+   "set": "R3",
+   "id": "R3-012",
+   "turn": 1,
+   "q": "배수아 명의로 된 업무 중에 마감일이 크리스마스 다음 날부터 월말까지인 거 제목만 뽑아",
+   "ok": false,
+   "warned": true,
+   "formatError": false,
+   "ms": 22120,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "배수아",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "크리스마스 다음 날부터 월말까지",
+     "period": "next_days",
+     "days": 30,
+     "date_field": "due",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "person": "배수아",
+     "period_range": [
+      "2026-12-26",
+      "2026-12-31"
+     ],
+     "date_field": "due"
+    }
+   ],
+   "diff": [
+    "range: 정답=\"2026-12-26~2026-12-31\" 모델=\"2026-12-04~2027-01-03\""
+   ]
+  },
+  {
+   "set": "R3",
+   "id": "R3-013",
+   "turn": 1,
+   "q": "한빛상사 현장 지원 중에 12일이 마감이고 현재 진행 중인 항목, 담당이 나 맞아?",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 22829,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "진행 중인",
+     "status": "progress",
+     "overdue": false,
+     "period_text": "12일 이내",
+     "period": "next_days",
+     "days": 12,
+     "date_field": "due",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "한빛상사"
+     ],
+     "exclude_companies": [],
+     "keyword": "현장 지원",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "한빛상사"
+     ],
+     "keyword": "현장 지원",
+     "period_range": [
+      "2026-12-12",
+      "2026-12-12"
+     ],
+     "date_field": "due",
+     "status": "progress"
+    }
+   ],
+   "diff": [
+    "range: 정답=\"2026-12-12~2026-12-12\" 모델=\"2026-12-04~2026-12-16\""
+   ]
+  },
+  {
+   "set": "R3",
+   "id": "R3-014",
+   "turn": 1,
+   "q": "도윤씨 맡은 건 중 앞으로 마감인 셀트리온 진행 카드 개수만. 오늘 마감은 빼고",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 23208,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "강도윤",
+     "status_text": "진행",
+     "status": "progress",
+     "overdue": false,
+     "period_text": "앞으로",
+     "period": "next_days",
+     "days": 0,
+     "date_field": "due",
+     "output": "count",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "셀트리온"
+     ],
+     "exclude_companies": [],
+     "keyword": "카드",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "person": "강도윤",
+     "include_companies": [
+      "셀트리온"
+     ],
+     "period_range": [
+      "2026-12-05",
+      null
+     ],
+     "date_field": "due",
+     "status": "progress",
+     "output": "count"
+    }
+   ],
+   "diff": [
+    "keyword: 정답=\"\" 모델=\"카드\"",
+    "range: 정답=\"2026-12-05~\" 모델=\"?next_days\""
+   ]
+  },
+  {
+   "set": "R3",
+   "id": "R3-015",
+   "turn": 1,
+   "q": "문태오꺼 가온테크 협의 업무 언제 완료였음",
+   "ok": false,
+   "warned": true,
+   "formatError": false,
+   "ms": 21627,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "문태오",
+     "status_text": "완료였음",
+     "status": "done",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "completed",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [
+      "가온테크"
+     ],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "person": "문태오",
+     "include_companies": [
+      "가온테크"
+     ],
+     "keyword": "협의",
+     "status": "done"
+    }
+   ],
+   "diff": [
+    "keyword: 정답=\"협의\" 모델=\"\""
+   ]
+  },
+  {
+   "set": "R3",
+   "id": "R3-016",
+   "turn": 1,
+   "q": "마감 지난 미완료 건이 담당자들한테 어떻게 분포돼 있어요? 이름별 건수 순서로 보고 싶어요",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 22060,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "마감 지난 미완료",
+     "status": "open",
+     "overdue": true,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "group_count",
+     "group_by": "person",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "status": "open",
+     "overdue": true,
+     "output": "group_count",
+     "group_by": "person"
+    }
+   ]
+  },
+  {
+   "set": "R3",
+   "id": "R3-017",
+   "turn": 1,
+   "q": "12월 현장 지원 마감 물량, 업체별로 세서 제일 많은 데부터 올려봐",
+   "ok": true,
+   "warned": false,
+   "formatError": false,
+   "ms": 20746,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "12월",
+     "period": "this_month",
+     "days": 0,
+     "date_field": "due",
+     "output": "group_count",
+     "group_by": "company",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "현장 지원",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "keyword": "현장 지원",
+     "period_range": [
+      "2026-12-01",
+      "2026-12-31"
+     ],
+     "date_field": "due",
+     "output": "group_count",
+     "group_by": "company"
+    }
+   ]
+  },
+  {
+   "set": "R3",
+   "id": "R3-018",
+   "turn": 1,
+   "q": "업체 하나가 두 팀에 있어서 헷갈려요. 제가 볼 수 있는 케이티 일을 평가검증팀, 솔루션개발 2팀 각각 몇 개로 보면 되죠?",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 22310,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "group_count",
+     "group_by": "team",
+     "sort": "none",
+     "include_companies": [
+      "KT"
+     ],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "KT"
+     ],
+     "output": "count"
+    },
+    {
+     "action": "work",
+     "include_companies": [
+      "KT"
+     ],
+     "team": "솔루션개발 2팀",
+     "output": "count"
+    }
+   ],
+   "diff": [
+    "요청 수: 정답 2 모델 1"
+   ]
+  },
+  {
+   "set": "R3",
+   "id": "R3-019",
+   "turn": 1,
+   "q": "11월 마감 케이티만 떼서 완료 진행 대기가 몇 장씩인지 알려주세요",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 21799,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "",
+     "status_text": "완료 진행 대기",
+     "status": "open",
+     "overdue": false,
+     "period_text": "11월",
+     "period": "this_month",
+     "days": 0,
+     "date_field": "due",
+     "output": "group_count",
+     "group_by": "status",
+     "sort": "none",
+     "include_companies": [
+      "KT"
+     ],
+     "exclude_companies": [],
+     "keyword": "",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "include_companies": [
+      "KT"
+     ],
+     "period_range": [
+      "2026-11-01",
+      "2026-11-30"
+     ],
+     "date_field": "due",
+     "output": "group_count",
+     "group_by": "status"
+    }
+   ],
+   "diff": [
+    "status: 정답=\"all\" 모델=\"open\"",
+    "range: 정답=\"2026-11-01~2026-11-30\" 모델=\"2027-11-01~2027-11-30\""
+   ]
+  },
+  {
+   "set": "R3",
+   "id": "R3-020",
+   "turn": 1,
+   "q": "오세훈이랑 서유나 중에 대시보드 개선으로 맡은 일은 누가 더 많아요? 완료도 다 포함해서",
+   "ok": false,
+   "warned": false,
+   "formatError": false,
+   "ms": 42111,
+   "model": [
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "오세훈",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "대시보드 개선",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    },
+    {
+     "action": "work",
+     "scope": "my_team",
+     "team": "",
+     "person": "서유나",
+     "status_text": "",
+     "status": "all",
+     "overdue": false,
+     "period_text": "",
+     "period": "none",
+     "days": 0,
+     "date_field": "overlap",
+     "output": "list",
+     "group_by": "none",
+     "sort": "none",
+     "include_companies": [],
+     "exclude_companies": [],
+     "keyword": "대시보드 개선",
+     "meeting_kind": "any",
+     "approval": "any",
+     "report_target": "none",
+     "org_target": "none",
+     "clarify": ""
+    }
+   ],
+   "gold": [
+    {
+     "action": "work",
+     "keyword": "대시보드 개선",
+     "output": "count",
+     "person": "오세훈"
+    },
+    {
+     "action": "work",
+     "keyword": "대시보드 개선",
+     "output": "count",
+     "person": "서유나"
+    }
+   ],
+   "diff": [
+    "output: 정답=\"count\" 모델=\"list\"",
+    "output: 정답=\"count\" 모델=\"list\""
+   ]
+  }
+ ]
+}

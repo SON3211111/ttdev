@@ -175,7 +175,8 @@ const workExcerpt = /^(?:(?<company>[^·\n]+?) · )?담당자 (?<owner>[^·\n]+?
 const workPageSize = 10
 const staleWorkPage = () => Response.json({ message: '업무 목록이 변경됐습니다. 질문을 다시 보내 주세요.' }, { status: 409 })
 
-function workPage(result, cursor, countOnly) {
+// all: 전체 결과를 한 번에 보낸다(v2 경로). 화면이 10건씩 펼치므로 더 보기에 서버를 다시 부르지 않는다(2026-12-07).
+function workPage(result, cursor, countOnly, { all = false } = {}) {
   // 전체 결과(페이지로 자르기 전)를 이번 턴의 결과 집합으로 모은다(더 보기 요청은 보관하지 않는다).
   if (!cursor) collectPart(result, result.plan)
   const { workList: _workList, sources, ...answer } = result
@@ -192,10 +193,11 @@ function workPage(result, cursor, countOnly) {
   const snapshot = hash.digest('hex')
   const offset = cursor?.offset ?? 0
   if (cursor && (countOnly || cursor.snapshot !== snapshot || offset >= sources.length)) return staleWorkPage()
-  const page = countOnly ? [] : sources.slice(offset, offset + workPageSize)
+  // 건수 질문도 건수 밑에 앞 10건을 보인다(2026-12-07 사용자 요청: ‘대기 6건’이면 그 6건을 바로 아래에). 더 보기는 목록 질문에서만.
+  const page = all ? sources : sources.slice(offset, offset + workPageSize)
   const next = offset + page.length
   return Response.json({ ...answer, ...(countOnly && { presentation: 'count' }), sources: page, workSummary: {
-    total: sources.length, byStatus, displayed: page.length, nextCursor: !countOnly && next < sources.length ? { offset: next, snapshot } : null,
+    total: sources.length, byStatus, displayed: page.length, nextCursor: !all && !countOnly && next < sources.length ? { offset: next, snapshot } : null,
     ...(countOnly && { referenceRoutes: sources.slice(0, 5).map(source => source.route) }),
   } }, { headers: personal ? { 'X-Assistant-Private-Work': '1' } : undefined })
 }
@@ -486,7 +488,11 @@ async function assignedWork(db, user, filters, { urgent = false, assignees = fal
   const subject = filters.companies?.length ? `‘${filters.companies.join('·')}’ 관련 ` : keyword ? `‘${keyword}’ 관련 ` : ''
   const stateText = status === 'overdue' && !range ? '현재 기한 초과' : `${filters.overdue && status !== 'overdue' ? '기한 초과 ' : filters.notOverdue ? '마감이 지나지 않은 ' : ''}${workStatusLabel(status)}`
   const head = `${resolvedName ? resolvedName + '님의 ' : ''}${teamName ? teamName + ' ' : ''}${subject}${range ? periodLabel(period) + ' ' : ''}${filters.personal === 'only' ? '개인 ' : ''}${stateText} 업무 ${sources.length}건을 찾았습니다.`
-  if (countOnly) return { kind: 'assignment', sources, criteria, context: filters, unavailable: false, answer: head, workList: true }
+  // 상태가 둘 이상 섞인 결과(미완료 = 진행 중+대기 등)는 상태별 건수를 둘째 줄에 보인다(2026-12-07 시연 점검: ‘미완료 22건’만으로는 대기 포함 여부를 알 수 없었다).
+  const stateCounts = [statuses.progress, statuses.waiting, statuses.done]
+    .map(state => [state, sources.filter(source => workExcerpt.exec(source.excerpt ?? '')?.groups?.status === state).length]).filter(([, n]) => n)
+  const stateLine = stateCounts.length > 1 ? [`· 상태별: ${stateCounts.map(([state, n]) => `${state} ${n}건`).join(' · ')}`] : []
+  if (countOnly) return { kind: 'assignment', sources, criteria, context: filters, unavailable: false, answer: [head, ...stateLine].join('\n'), workList: true }
   if (assignees) {
     const groups = Object.groupBy(rows, row => `${row.context} · ${row.assigneeName || '담당자 미지정'}`)
     if (assignees === 'leaders') {
@@ -517,7 +523,7 @@ async function assignedWork(db, user, filters, { urgent = false, assignees = fal
     : [...(() => {
       const teams = Object.entries(Object.groupBy(sources, item => item.context)).map(([team, items]) => `${team} ${items.length}건`)
       return teams.length > 1 ? [`· 팀별: ${teams.join(' · ')}`] : []
-    })(), ...(earliest ? [`· 가장 이른 마감: ${earliest.title} (${earliest.date}, ${dueText(earliest.date, today)})`] : [])]
+    })(), ...stateLine, ...(earliest ? [`· 가장 이른 마감: ${earliest.title} (${earliest.date}, ${dueText(earliest.date, today)})`] : [])]
   return { kind: 'assignment', sources, criteria, context: filters, unavailable: false, answer: [head, ...lines].join('\n'), workList: true }
 }
 
@@ -1644,6 +1650,16 @@ async function independentWorkCount(db, user, plan, today) {
   }
   const [row] = await query(db, `SELECT COUNT(*) AS n FROM team_work w WHERE ${where.join(' AND ')}`, params)
   return row?.n ?? null
+}
+// v2 답 문장 다듬기용 사실(llmBasicAnswer의 answerFor와 같은 모양)
+function workAnswerFacts(plan, result, user) {
+  const f = plan.filters
+  const items = [...result.sources].map(source => ({ source, m: workExcerpt.exec(source.excerpt ?? '')?.groups ?? {} }))
+    .sort((a, b) => String(a.m.due ?? '').localeCompare(String(b.m.due ?? ''))).slice(0, 5)
+    .map(({ source, m }) => ({ title: source.title, company: m.company ?? null, due: m.due ?? null, status: m.status ?? null }))
+  return { total: result.sources.length, counts: sourceStatusCounts(result.sources), items, period: f.period, status: f.status, overdue: f.overdue,
+    scope: f.person ? (f.person === user.name ? 'self' : 'person') : plan.scope, person: f.person ?? null,
+    companies: f.companies ?? [], excludeCompanies: f.excludeCompanies ?? [], viewerName: user.name, days: null }
 }
 function sourceStatusCounts(sources = []) {
   const counts = { done: 0, progress: 0, waiting: 0 }
@@ -2953,7 +2969,9 @@ async function assistantRoute(db, request, user) {
   // 스키마 v2 경로(ASSISTANT_LLM_V2=true, 기본 꺼짐): 업무·회의록·업무보고·조직을 모두 v2 요청으로 처리한다(기존 경로로 넘기지 않음).
   if (llmModel && !cursor && llmV2Enabled(request) && !input.agent?.state) {
     return llmV2Answer(db, user, input, question, today, llmModel,
-      { knownCompanies, knownPeople, clarificationReply, workPage, planView, unconfirmedResult, executeMeetingTool: executeMeetingCount })
+      { knownCompanies, knownPeople, clarificationReply, workPage, planView, unconfirmedResult, executeMeetingTool: executeMeetingCount, workAnswerFacts,
+        // 답 문장 다듬기(2026-12-07 측정용, 기본 꺼짐): 서버 답의 숫자·목록은 그대로, LLM은 말만 다듬는다. 대조에 걸리면 서버 답.
+        phrase: process.env.ASSISTANT_V2_PHRASE === 'true' || request.headers.get('x-assistant-phrase') === '1' })
   }
   if (llmModel && !cursor && !legacyOnlyRequest(question)) {
     // 확인 카드의 '네, 이대로 조회' 버튼: 카드에 보였던 조건을 그대로 실행한다. 버튼이 아닌 새 질문은 새로 해석한다.

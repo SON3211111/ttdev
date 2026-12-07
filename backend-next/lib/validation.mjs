@@ -42,6 +42,8 @@ export function date(value, field, optional = false) {
 }
 
 export function seoulToday() {
+  // 평가용 고정 날짜(개발·테스트 프로세스만, 2026-12-07): 정답 기준일과 DB 스냅샷을 맞춰 재현 가능한 측정을 한다. 운영 빌드는 무시한다.
+  if (process.env.ASSISTANT_TODAY && ['development', 'test'].includes(process.env.NODE_ENV) && /^\d{4}-\d{2}-\d{2}$/u.test(process.env.ASSISTANT_TODAY)) return process.env.ASSISTANT_TODAY
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date())
 }
 

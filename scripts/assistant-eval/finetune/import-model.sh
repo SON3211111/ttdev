@@ -13,8 +13,8 @@ TMP="$(mktemp -d)"
 sed "1s#.*#FROM /root/.ollama/import/${RUN}-q4_k_m.gguf#" /d/models/Modelfile > "$TMP/Modelfile"
 export MSYS_NO_PATHCONV=1
 docker exec dev-ollama mkdir -p /root/.ollama/import
-docker cp "$SRC" "dev-ollama:/root/.ollama/import/${RUN}-q4_k_m.gguf"
-docker cp "$TMP/Modelfile" "dev-ollama:/root/.ollama/import/Modelfile-${RUN}"
+docker cp "$(cygpath -m "$SRC")" "dev-ollama:/root/.ollama/import/${RUN}-q4_k_m.gguf"
+docker cp "$(cygpath -m "$TMP/Modelfile")" "dev-ollama:/root/.ollama/import/Modelfile-${RUN}"
 docker exec dev-ollama ollama create "$NAME" -f "/root/.ollama/import/Modelfile-${RUN}"
 docker exec dev-ollama rm -f "/root/.ollama/import/${RUN}-q4_k_m.gguf"
 rm -rf "$TMP"

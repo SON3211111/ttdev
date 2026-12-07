@@ -227,3 +227,12 @@ test('회의록 열린 기간은 경계를 유지하고, 업무보고의 열린 
   assert.ok(reportCall({ action: 'report', period_text }, context).unsupported)
 })
 
+
+test('부서별 인원은 우리 팀 인원수가 아니라 부서 목록(부서마다 인원)으로 답한다', async () => {
+  const { orgCall } = await import('./assistant-llm-v2.mjs')
+  const org = (r, q) => orgCall({ ...BASE_V2, action: 'org', ...r }, q)
+  assert.deepEqual(org({ org_target: 'members', output: 'count' }, '부서별 인원 알려줘'), { op: 'teams' })
+  assert.deepEqual(org({ org_target: 'members', output: 'count', scope: 'company' }, '각 팀 몇 명이야'), { op: 'teams' })
+  assert.equal(org({ org_target: 'members', output: 'count' }, '우리 팀 몇 명이야').op, 'headcount')
+  assert.equal(org({ org_target: 'members', output: 'count', team: '솔루션개발 2팀' }, '솔루션개발 2팀 팀별 인원').op, 'headcount')
+})

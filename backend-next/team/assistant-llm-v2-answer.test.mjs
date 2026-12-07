@@ -108,3 +108,30 @@ test('조작된 turnV2는 버리고 이전 조건 없이 처리한다', async ()
   assert.doesNotMatch(seen[0].messages.at(-1).content, /이전 조건/u)
   assert.equal(data.turnV2.requests[0].action, 'meeting')
 })
+
+test('화면이 제안한 후속 질문 버튼은 직전 업무 요청을 정해진 대로 바꾼다(LLM 없이)', async () => {
+  const { chipRequests } = await import('./assistant-llm-v2-answer.mjs')
+  const previous = { v: 2, requests: [req({ status_text: '미완료', status: 'open', period_text: '이번 주', period: 'this_week', date_field: 'due', output: 'count', period_range: { start: '2026-12-07', end: '2026-12-13' } })] }
+  const [noPeriod] = chipRequests('그중 기간 제한을 빼고 다시 찾아줘', previous)
+  assert.equal(noPeriod.period, 'none'); assert.equal(noPeriod.period_text, ''); assert.equal(noPeriod.status, 'open'); assert.equal(noPeriod.output, 'count')
+  assert.equal('period_range' in noPeriod, false)
+  const [overdue] = chipRequests('그중 기한이 지난 업무 알려줘', previous)
+  assert.equal(overdue.overdue, true); assert.equal(overdue.period, 'this_week')
+  const [byPerson] = chipRequests('그중 담당자별로 업무를 정리해 줘', previous)
+  assert.equal(byPerson.output, 'group_count'); assert.equal(byPerson.group_by, 'person')
+  // 직전 기록이 없거나, 업무가 아니거나, 여러 요청이면 버튼 처리를 하지 않는다(일반 해석으로).
+  assert.equal(chipRequests('그중 기간 제한을 빼고 다시 찾아줘', null), null)
+  assert.equal(chipRequests('그중 기간 제한을 빼고 다시 찾아줘', { v: 2, requests: [req({ action: 'meeting' })] }), null)
+  assert.equal(chipRequests('그중 기간 제한을 빼고 다시 찾아줘', { v: 2, requests: [req({}), req({ person: '강도윤' })] }), null)
+  assert.equal(chipRequests('그중 대기만', previous), null)
+})
+
+test('답 문장 다듬기 대조: 조회하지 않은 기간·업체·중국어는 탈락, 맞는 문장은 통과', async () => {
+  const { phraseProblems } = await import('./assistant-llm-v2-answer.mjs')
+  const facts = { total: 3, counts: { done: 0, progress: 2, waiting: 1 }, items: [{ title: '[테스트] 기아 견적', company: '기아', due: '2026-12-09', status: '진행 중' }],
+    period: null, status: 'open', overdue: false, scope: 'team', person: null, companies: [], excludeCompanies: [], viewerName: '김지우', days: null }
+  assert.deepEqual(phraseProblems('우리 팀 미완료 업무는 3건이에요(진행 중 2, 대기 1).', facts, ['기아', 'KT']), [])
+  assert.ok(phraseProblems('오늘 마감인 미완료 업무가 3건 있어요.', facts, ['기아', 'KT']).includes('조회하지 않은 기간을 말함'))
+  assert.ok(phraseProblems('KT 미완료 업무는 3건이에요.', facts, ['기아', 'KT']).some(p => p.includes('KT')))
+  assert.ok(phraseProblems('미완료 업务는 3건이에요.', facts, []).includes('한자·중국어 섞임'))
+})

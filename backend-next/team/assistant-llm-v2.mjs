@@ -106,9 +106,12 @@ export function meetingToolCall(request, { today, context = null, question = '' 
 // ── org 어댑터: 요청 → 조직 조회 대상(실행은 assistant-llm-v2-exec.mjs) ──
 // members: 명단(팀 없음 = 우리 팀, scope company = 전사 명단). 인원수는 members + output=count. teams: 부서 목록(항상 회사 전체, scope 무시).
 // 팀장·대표 같은 직책 질문은 v2 초안에 칸이 없다(조사서 org 절): 지금은 명단으로 답하고 직책을 함께 보인다.
-export function orgCall(request) {
+// 부서별 인원(‘부서별 인원’·‘팀별로 몇 명’): 학습 데이터에 없던 표현이라 모델이 우리 팀 인원수로 읽었다(2026-12-04 브라우저). 팀 이름·사람이 없으면 부서 목록(부서마다 인원)으로 답한다.
+const perTeamCue = /(?:부서|팀)\s*(?:별|마다)|각\s*(?:부서|팀)/u
+export function orgCall(request, question = '') {
   const r = { ...BASE_V2, ...request }
   if (r.action !== 'org') throw new TypeError('org 요청이 아닙니다.')
+  if (r.org_target === 'members' && !r.person.trim() && !r.team.trim() && perTeamCue.test(question)) return { op: 'teams' }
   // R1(2026-12-04): 부서 이름 일부로 거르기(‘기술영업으로 시작하는’·‘서울지사’) = teams + keyword. 사람 이름이 있으면 그 사람의 소속 조회(범위 무시).
   if (r.org_target === 'teams') return { op: 'teams', ...(r.keyword.trim() ? { keyword: r.keyword.trim() } : {}) }
   if (r.person.trim()) return { op: 'whois', person: r.person.trim() }

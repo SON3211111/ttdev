@@ -20,7 +20,9 @@ import { COMPANIES, PEOPLE } from './names-v2.mjs'
 const dir = new URL('./data/', import.meta.url)
 const today = '2026-12-04'
 const viewerName = '나사용자'
-const specs = JSON.parse(readFileSync(new URL('./specs.json', dir), 'utf8'))
+// e3 보강 spec(2026-12-07, make-specs-e3.mjs)은 뒤에 붙인다(기존 spec 순서·검증 몫은 그대로).
+const specs = [...JSON.parse(readFileSync(new URL('./specs.json', dir), 'utf8')),
+  ...(existsSync(new URL('./specs-e3.json', dir)) ? JSON.parse(readFileSync(new URL('./specs-e3.json', dir), 'utf8')) : [])]
 const byId = new Map(specs.map(s => [s.id, s]))
 const allCompanies = [...new Set([...COMPANIES, 'LG CNS', '포스코', '현대자동차', 'SK하이닉스'])]
 const allPeople = [...PEOPLE, viewerName]
@@ -83,10 +85,11 @@ const has = (question, text) => !text || question.includes(text)
 const ordered = r => Object.fromEntries(fieldOrder.map(k => [k, r[k]]))
 
 // spec이 뜻하는 업무 조건(서버 코드를 거치지 않고 spec 값으로 직접 계산) — v1 build-dataset과 같은 규칙 + 정렬
-function expectedWork(r, context) {
-  const range = periodOf({ ...r, period_text: '' }, { today, context, question: '' })
+// phrase: 날짜 표현 spec(e3, period=none + 기준 표현)이면 그 표현을 서버 해석기로 풀어 기대 기간으로 쓴다(작성자 표현도 같은 해석기로 풀려 같아야 한다).
+function expectedWork(r, context, phrase = '') {
+  const range = periodOf({ ...r, period_text: phrase }, { today, context, question: phrase })
   return { status: r.overdue && ['all', 'done'].includes(r.status) ? 'open' : r.status, overdue: Boolean(r.overdue),
-    period: range ? { start: range.start ?? null, end: range.end, field: r.date_field } : null,
+    period: range ? { start: range.start ?? null, end: range.end ?? null, field: r.date_field } : null,
     scope: r.scope === 'company' ? 'company' : r.scope === 'my_team' ? 'team' : 'authorized',
     person: r.scope === 'self' ? viewerName : r.person || null,
     companies: r.include_companies.length ? r.include_companies : undefined, excludeCompanies: r.exclude_companies, keyword: r.keyword || null,
@@ -104,22 +107,28 @@ function semanticProblem(spec, requests, question, record) {
   const action = requests[0].action
   if (['ask', 'unsupported'].includes(action)) return null
   if (requests.length > 1) {
+    // 업무가 아닌 요청이 섞이면(예: 인원 수 + 부서 목록) 서버처럼 요청마다 따로 실행하므로 요청마다 대조한다(2026-12-07)
+    if (!requests.every(r => r.action === 'work')) {
+      if (requests.length !== spec.requests.length || requests.some((r, i) => r.action !== spec.requests[i].action)) return '요청 종류 불일치'
+      for (const [i, r] of requests.entries()) { const p = semanticProblem({ ...spec, requests: [spec.requests[i]] }, [r], question, record); if (p) return `요청 ${i + 1} ${p}` }
+      return null
+    }
     const call = workCompareCall(requests, workCtx)
     if (!call) return '비교로 묶이지 않음'
     for (const [i, plan] of call.plans.entries()) {
       validateQueryPlan(plan)
-      const want = expectedWork({ ...spec.requests[i], output: 'list', sort: 'due_asc' }, ctxFor(i)), have = actualWork(plan)
+      const want = expectedWork({ ...spec.requests[i], output: 'list', sort: 'due_asc' }, ctxFor(i), spec.phrase ?? ''), have = actualWork(plan)
       if (JSON.stringify(have) !== JSON.stringify(want)) return `비교 ${i + 1} 불일치: 질문→${JSON.stringify(have)} / spec→${JSON.stringify(want)}`
     }
     return null
   }
-  const [r] = requests, s = { ...spec.requests[0], status_text: '', period_text: '' }
+  const [r] = requests, s = { ...spec.requests[0], status_text: '', period_text: spec.phrase ?? '' }
   const same = (a, b, label) => JSON.stringify(a) === JSON.stringify(b) ? null : `${label} 불일치: 질문→${JSON.stringify(a)} / spec→${JSON.stringify(b)}`
   const ctx = { today, context: ctxFor(0), question }
-  if (action === 'work' && r.output === 'group_count') return same(workGroupCall(r, ctx), workGroupCall(s, { today, context: ctxFor(0) }), '묶음')
+  if (action === 'work' && r.output === 'group_count') return same(workGroupCall(r, ctx), workGroupCall(s, { today, context: ctxFor(0), question: spec.phrase ?? '' }), '묶음')
   if (action === 'work') {
     const plan = validateQueryPlan(workListCall(r, workCtx(0)))
-    return same(actualWork(plan), expectedWork(spec.requests[0], ctxFor(0)), '업무')
+    return same(actualWork(plan), expectedWork(spec.requests[0], ctxFor(0), spec.phrase ?? ''), '업무')
   }
   if (action === 'meeting') return same(meetingToolCall(r, ctx), meetingToolCall(s, { today, context: ctxFor(0) }), '회의록')
   if (action === 'report') return same(reportCall(r, ctx), reportCall(s, { today, context: ctxFor(0) }), '업무보고')
@@ -140,6 +149,7 @@ for (const a of answers) {
   if (evalTexts.has(norm(question))) { reject('평가 세트와 같은 문장'); continue }
   const bad = ['status_text', 'period_text', 'keyword'].find(field => !has(question, a[field]))
   if (bad) { reject(`${bad}가 질문에 없음`); continue }
+  if (spec.phrase && !String(a.period_text ?? '').trim()) { reject('날짜 표현(period_text)을 적지 않음'); continue }
   // 이전 조건(후속): spec.context(요청 하나 또는 비교 배열) → 서버 기록·LLM에 보일 모양
   const contextList = spec.context ? (Array.isArray(spec.context) ? spec.context : [spec.context]) : null
   const record = contextList ? turnRecordV2(contextList, { today }) : null
@@ -159,7 +169,7 @@ for (const a of answers) {
   if (extra.length && !['ask', 'unsupported'].includes(spec.requests[0].action)) { reject(`지시 없는 이름: ${extra.join(',')}`); continue }
   const requests = spec.requests.map(r => ordered({ ...r,
     status_text: r.action === 'work' && r.status !== 'all' ? a.status_text ?? '' : '',
-    period_text: r.period !== 'none' && r.period !== 'previous' ? a.period_text ?? '' : '' }))
+    period_text: (r.period !== 'none' && r.period !== 'previous') || spec.phrase ? a.period_text ?? '' : '' }))
   let problem
   try { problem = semanticProblem(spec, requests, question, record) } catch (error) { problem = `계획 오류: ${error.message}` }
   if (problem) { reject(problem); continue }

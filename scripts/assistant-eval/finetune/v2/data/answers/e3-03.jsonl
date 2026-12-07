@@ -1,0 +1,124 @@
+{"id":"E009","question":"포스코DX 쪽에서 이번 달 계약 건 정리한 걸 다시 보내 달라고 연락이 왔어요. 우리 팀에서 12일 마감이었는데 이미 끝낸 계약 업무들 제목이랑 마감 날짜 좀 보여 주세요.","status_text":"끝낸","period_text":"12일","keyword":"계약"}
+{"id":"E009","question":"다음 주 회의에서 포스코DX 상황을 공유해야 해서요. 마감이 12일인데 완료 처리된 계약 업무를 제목하고 마감 날짜 같이 정리해 줘요.","status_text":"완료 처리된","period_text":"12일","keyword":"계약"}
+{"id":"E009","question":"고객사 미팅 전에 포스코DX 건을 한번 훑어보려고 하는데요, 12일 마감이면서 끝난 계약 관련 업무 제목이랑 마감 날짜 알려 주세요.","status_text":"끝난","period_text":"12일","keyword":"계약"}
+{"id":"E009","question":"팀장님이 포스코DX 건 정리를 부탁하셨어요. 그래서 그런데 마감이 12일로 잡혀 있던 것 중에 이미 닫힌 계약 업무들, 제목하고 마감 날짜만 뽑아 주세요.","status_text":"닫힌","period_text":"12일","keyword":"계약"}
+{"id":"E033","question":"죄송하지만 우리 팀 업무 중에서 12일이 마감인데 아직 착수 전인 업무가 몇 건인지 확인 부탁드립니다. 일정 다시 짜려고 합니다.","status_text":"착수 전","period_text":"12일","keyword":""}
+{"id":"E033","question":"일정 다시 짜려고 하는데요, 혹시 마감이 12일로 되어 있는 업무 가운데 아직 시작 안 한 게 몇 건이나 되는지 알려 주실 수 있을까요?","status_text":"시작 안 한","period_text":"12일","keyword":""}
+{"id":"E033","question":"번거로우시겠지만 12일 마감인 팀 업무 중 손 안 댄 업무 개수를 좀 세어 주시겠어요? 일정 다시 짜려고 여쭤봅니다.","status_text":"손 안 댄","period_text":"12일","keyword":""}
+{"id":"E033","question":"안녕하세요, 저희 팀에서 12일 마감으로 잡혀 있는데 아직 대기 상태인 업무가 총 몇 건인지 여쭤봐도 될까요? 일정 다시 짜려고 합니다.","status_text":"대기 상태","period_text":"12일","keyword":""}
+{"id":"E020","question":"이번 주 수요일에 회사 전체에서 끝낸 blue파트너스 업무가 뭐가 있었는지 궁금한데, 목록 좀 보여줄 수 있나요?","status_text":"끝낸","period_text":"이번 주 수요일에","keyword":""}
+{"id":"E020","question":"blue파트너스 건 중에 수요일에 완료 처리된 업무들, 전사 기준으로 좀 뽑아 줄 수 있을까요?","status_text":"완료 처리된","period_text":"수요일에","keyword":""}
+{"id":"E020","question":"혹시 전사에서 수요일에 완료한 blue파트너스 업무 목록 확인 가능할까요?","status_text":"완료한","period_text":"수요일에","keyword":""}
+{"id":"E020","question":"회사 전체 업무 중에서 blue파트너스 일로 이번 주 수요일에 닫힌 것들이 있는지 궁금해서요, 리스트 좀 봐줄 수 있나요?","status_text":"닫힌","period_text":"이번 주 수요일에","keyword":""}
+{"id":"E027","question":"죄송하지만 카카오 건 중에서 이번 주 수요일에 마감이었는데 아직 착수 전인 우리 팀 업무가 있으면 제목과 마감 날짜를 알려 주시겠어요?","status_text":"착수 전","period_text":"이번 주 수요일에","keyword":""}
+{"id":"E027","question":"수요일에 마감이 잡혀 있던 카카오 업무 가운데 아직 시작 안 한 것들의 제목이랑 마감 날짜를 정리해 주실 수 있을까요?","status_text":"시작 안 한","period_text":"수요일에","keyword":""}
+{"id":"E027","question":"바쁘신데 부탁드립니다. 저희 팀 카카오 관련 업무 중 마감이 이번 주 수요일에 있었는데 손 안 댄 업무, 제목하고 마감 날짜 함께 보여 주세요.","status_text":"손 안 댄","period_text":"이번 주 수요일에","keyword":""}
+{"id":"E027","question":"혹시 가능하시면 카카오 건으로 수요일에 마감이었던 대기 업무들의 제목과 마감 날짜를 확인해 주실 수 있을까요?","status_text":"대기","period_text":"수요일에","keyword":""}
+{"id":"E093","question":"SKT 쪽에서 이번 달 일정 점검 회의를 하자고 해서요. 임가람 씨가 지금 진행 중인 SKT 업무 중 이번 달 마감인 것들 목록으로 보여 주세요.","status_text":"진행 중인","period_text":"이번 달","keyword":""}
+{"id":"E093","question":"임가람 씨 업무를 제가 잠깐 봐 주기로 했어요. 그래서 마감이 이번 달인 SKT 건 중에 임가람 씨가 작업 중인 것만 쭉 뽑아 주세요.","status_text":"작업 중인","period_text":"이번 달","keyword":""}
+{"id":"E093","question":"다음 주에 SKT 담당자랑 통화가 잡혀 있습니다. 임가람 님이 하고 있는 SKT 업무 가운데 마감이 이번 달인 것 목록 부탁해요.","status_text":"하고 있는","period_text":"이번 달","keyword":""}
+{"id":"E093","question":"팀 주간회의 준비하다 보니 SKT 건이 걸려서요. 임가람 씨 진행 카드 중에 이번 달 마감인 SKT 업무 리스트 좀 보여 줘요.","status_text":"진행 카드","period_text":"이번 달","keyword":""}
+{"id":"E075","question":"태성정밀 계약 카드 있잖아, 마감 지난주 금요일이었던 거. 그거 완료로 넘어갔어?","status_text":"","period_text":"지난주 금요일","keyword":"계약"}
+{"id":"E075","question":"지난주 금요일 마감이던 태성정밀 계약 건 끝났는지 좀 봐줘.","status_text":"","period_text":"지난주 금요일","keyword":"계약"}
+{"id":"E075","question":"태성정밀 계약 일감, 마감이 지난주 금요일로 잡혀 있던 장 있지? 그거 닫혔나 확인 좀.","status_text":"","period_text":"지난주 금요일","keyword":"계약"}
+{"id":"E075","question":"마감 지난주 금요일짜리 태성정밀 계약 물량 처리 끝난 건지 상태 좀 봐 줄래?","status_text":"","period_text":"지난주 금요일","keyword":"계약"}
+{"id":"E070","question":"CJ제일제당 기능 검증 업무 완료됐는지 확인해 줘요. 다음 단계 넘어가도 되는지 보려고요.","status_text":"","period_text":"","keyword":"기능 검증"}
+{"id":"E070","question":"CJ제일제당 기능 검증 건 끝났는지 상태 좀 봐 주세요. 담당자한테 회신해야 해서요.","status_text":"","period_text":"","keyword":"기능 검증"}
+{"id":"E070","question":"CJ제일제당 쪽 기능 검증 업무, 완료로 넘어갔는지 알려 줘요. 정산 일정 잡으려고요.","status_text":"","period_text":"","keyword":"기능 검증"}
+{"id":"E070","question":"CJ제일제당 기능 검증 마무리됐는지 체크해 줄래요? 고객사에 결과 보고 들어가야 하거든요.","status_text":"","period_text":"","keyword":"기능 검증"}
+{"id":"E010","question":"황보석 씨 업무 중에 마감이 내일 이후인데 벌써 끝낸 것들 제목이랑 마감 날짜 보여줘요. 인계장에 옮기려고요.","status_text":"끝낸","period_text":"내일 이후","keyword":""}
+{"id":"E010","question":"마감이 내일부터인 황보석 님 업무 가운데 이미 완료된 건 제목하고 마감 날짜 정리해 주세요. 인계장에 옮기려고 해요.","status_text":"완료된","period_text":"내일부터","keyword":""}
+{"id":"E010","question":"황보석 업무 중 마감이 내일 이후로 잡혀 있는데 완료 처리까지 된 거, 제목과 마감 날짜 뽑아 줘요. 인계장에 옮기려고요.","status_text":"완료 처리","period_text":"내일 이후","keyword":""}
+{"id":"E010","question":"마감은 내일 이후인데 이미 닫힌 황보석 씨 업무들 제목이랑 마감 날짜 알려 줘요. 인계장에 옮기려고 그래요.","status_text":"닫힌","period_text":"내일 이후","keyword":""}
+{"id":"E082","question":"제가 작성한 업무보고에 뭐라고 써 놨는지 궁금한데, 좀 보여 줄 수 있나요?","status_text":"","period_text":"","keyword":""}
+{"id":"E082","question":"내가 올린 업무보고 내용이 어떻게 되어 있는지 확인 가능할까요?","status_text":"","period_text":"","keyword":""}
+{"id":"E082","question":"제 주간보고에 뭐라고 적었는지 기억이 안 나는데, 한번 봐줄 수 있을까요?","status_text":"","period_text":"","keyword":""}
+{"id":"E082","question":"혹시 제가 써 둔 업무보고 내용 좀 확인해 줄 수 있나 해서요.","status_text":"","period_text":"","keyword":""}
+{"id":"E097","question":"이번 분기 회고 자료를 만들고 있어서요. 우리 팀에서 지금 진행 중인 대시보드 개선 업무가 몇 건인지만 알려 주세요.","status_text":"진행 중인","period_text":"","keyword":"대시보드 개선"}
+{"id":"E097","question":"대시보드 개선 쪽 인력 배치를 다시 고민 중이에요. 그래서 현재 작업 중인 대시보드 개선 건 개수만 세어 줘요.","status_text":"작업 중인","period_text":"","keyword":"대시보드 개선"}
+{"id":"E097","question":"팀장님이 대시보드 개선 진척을 물어보셨거든요. 팀에서 하고 있는 대시보드 개선 업무 몇 개인지 알려 줄래요?","status_text":"하고 있는","period_text":"","keyword":"대시보드 개선"}
+{"id":"E097","question":"다음 스프린트 계획을 짜야 하는데 일이 얼마나 걸려 있는지 감이 안 와요. 진행 중인 대시보드 개선 업무만 해서 몇 건인지 알려 주세요.","status_text":"진행 중인","period_text":"","keyword":"대시보드 개선"}
+{"id":"E090","question":"윤서진 태성정밀 안끝난거 목록","status_text":"안끝난","period_text":"","keyword":""}
+{"id":"E090","question":"윤서진 태성정밀건 남은거 리스트ㄱ","status_text":"남은","period_text":"","keyword":""}
+{"id":"E090","question":"태성정밀 윤서진꺼 아직 안닫힌거 뽑아줘","status_text":"아직 안닫힌","period_text":"","keyword":""}
+{"id":"E090","question":"윤서진 미완료 태성정밀건 다보여줘","status_text":"미완료","period_text":"","keyword":""}
+{"id":"E039","question":"고객사 통화 전에 확인하려고 하는데요, 황보석 님 업무 중 한빛상사 건으로 지난주가 마감이었던 착수 전 업무들 제목을 알려 주실 수 있을까요?","status_text":"착수 전","period_text":"지난주","keyword":""}
+{"id":"E039","question":"황보석 씨 일을 넘겨받게 돼서 정리하고 있습니다. 한빛상사 관련해서 마감이 지난주였는데 아직 시작 안 한 업무가 있으면 목록으로 보여 주시겠어요? 고객사 통화 전에 확인하려고요.","status_text":"시작 안 한","period_text":"지난주","keyword":""}
+{"id":"E039","question":"번거롭게 해 드려 죄송하지만, 지난주 마감이었던 황보석 님의 한빛상사 업무 중 손 안 댄 것들의 제목만 정리 부탁드립니다. 고객사 통화 전에 확인하려고 합니다.","status_text":"손 안 댄","period_text":"지난주","keyword":""}
+{"id":"E039","question":"다른 일감이랑 헷갈리지 않게 따로 보려고 합니다. 황보석 씨가 맡은 한빛상사 건 가운데 마감이 지난주였고 아직 대기 상태인 업무 목록을 보여 주실 수 있을까요? 고객사 통화 전에 확인하려고요.","status_text":"대기 상태","period_text":"지난주","keyword":""}
+{"id":"E085","question":"제가 이번 주에 작성한 업무보고에서 다음 주 계획 부분 보여줘요. 보고서에 넣으려고요.","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"E085","question":"이번 주 제 주간보고 중에 다음 주 계획 적은 거 좀 꺼내 줘요. 보고서에 넣으려고 해서요.","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"E085","question":"내가 이번 주에 올린 업무보고의 다음 주 계획 항목 보여 주세요. 보고서에 넣으려고요.","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"E085","question":"이번 주 업무보고에 제가 써 둔 차주 계획 좀 알려 줘요. 보고서에 넣으려고 하거든요.","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"E062","question":"blue파트너스 11월 20일 이후 마감건 완료/진행/대기 몇개씩","status_text":"","period_text":"11월 20일 이후","keyword":""}
+{"id":"E062","question":"11/20 이후 마감 blue파트너스 상태별 건수","status_text":"","period_text":"11/20 이후","keyword":""}
+{"id":"E062","question":"우리팀 blue파트너스 마감 11월20일이후꺼 상태별로 몇건?","status_text":"","period_text":"11월20일이후","keyword":""}
+{"id":"E062","question":"blue파트너스건 11월 20일 이후 마감인거 완료 진행 대기 각각 몇건인지","status_text":"","period_text":"11월 20일 이후","keyword":""}
+{"id":"E016","question":"제가 맡은 NAVER 건 중에 12일 마감인데 아직 안 끝난 게 뭐가 있는지 궁금한데, 제목만 좀 봐줄 수 있나요?","status_text":"안 끝난","period_text":"12일","keyword":""}
+{"id":"E016","question":"12일이 마감인 내 NAVER 업무 중에 남은 거 제목만 확인 가능할까요?","status_text":"남은","period_text":"12일","keyword":""}
+{"id":"E016","question":"혹시 NAVER 쪽 제 업무 가운데 마감이 12일인데 아직 안 닫힌 것들 제목만 뽑아 줄 수 있을까요?","status_text":"아직 안 닫힌","period_text":"12일","keyword":""}
+{"id":"E016","question":"제 업무 중 NAVER 관련해서 12일 마감으로 잡혀 있고 미완료인 게 있는지 궁금해서요, 제목만 좀 봐줄래요?","status_text":"미완료","period_text":"12일","keyword":""}
+{"id":"E034","question":"죄송하지만 우리 팀 업무 중에서 마감이 지난주 금요일이었는데 아직 착수 전인 것들의 제목만 알려 주실 수 있을까요?","status_text":"착수 전","period_text":"지난주 금요일","keyword":""}
+{"id":"E034","question":"지난주 금요일 마감이었던 팀 업무 가운데 아직 시작 안 한 업무가 있다면 제목만 정리해 주시겠어요?","status_text":"시작 안 한","period_text":"지난주 금요일","keyword":""}
+{"id":"E034","question":"번거로우시겠지만 지난주 금요일로 마감이 잡혀 있던 업무 중 손 안 댄 것들 제목만 뽑아 주시면 감사하겠습니다.","status_text":"손 안 댄","period_text":"지난주 금요일","keyword":""}
+{"id":"E034","question":"혹시 저희 팀에 지난주 금요일이 마감인데 대기 상태인 업무가 있으면 제목만 보여 주실 수 있을까요?","status_text":"대기 상태","period_text":"지난주 금요일","keyword":""}
+{"id":"E040","question":"전사 카카오건 이번주 마감인데 착수전인거 몇건? 고객사 통화 전에 확인하려고","status_text":"착수전","period_text":"이번주","keyword":""}
+{"id":"E040","question":"고객사 통화 전에 확인하려고. 회사전체 카카오 이번 주 마감 시작안한거 몇개야","status_text":"시작안한","period_text":"이번 주","keyword":""}
+{"id":"E040","question":"카카오 이번주마감 손안댄거 전사로 몇건임? 고객사 통화 전에 확인하려고 함","status_text":"손안댄","period_text":"이번주","keyword":""}
+{"id":"E040","question":"넘겨받을거 정리중. 전사 카카오 대기건 이번 주 마감 몇개? 고객사 통화 전에 확인하려고","status_text":"대기","period_text":"이번 주","keyword":""}
+{"id":"E038","question":"내 가온테크 제안서 지난달 마감인데 진행중인거 목록. 인계장에 옮기려고","status_text":"진행중","period_text":"지난달","keyword":"제안서"}
+{"id":"E038","question":"인계장에 옮기려고. 내가 하고있는 가온테크 제안서건 지난달마감꺼 뽑아줘","status_text":"하고있는","period_text":"지난달","keyword":"제안서"}
+{"id":"E038","question":"가온테크 제안서 내꺼 지난달 마감 작업중인거 제목만. 인계장에 옮기려고","status_text":"작업중","period_text":"지난달","keyword":"제안서"}
+{"id":"E038","question":"다른거랑 헷갈려서 따로 봄. 내 가온테크 제안서 진행중 지난달 마감건 리스트 줘 인계장에 옮기려고","status_text":"진행중","period_text":"지난달","keyword":"제안서"}
+{"id":"E065","question":"번거로우시겠지만 우리 팀 SK텔레콤 업무 가운데 12월 10일까지 마감인 건들이 완료, 진행, 대기별로 각각 몇 건인지 알려 주실 수 있을까요?","status_text":"","period_text":"12월 10일까지","keyword":""}
+{"id":"E065","question":"SK텔레콤 관련해서 마감이 12월 10일까지인 업무를 상태별로 나눠서 건수를 정리해 주시겠어요?","status_text":"","period_text":"12월 10일까지","keyword":""}
+{"id":"E065","question":"죄송하지만 12/10까지 마감으로 잡힌 SK텔레콤 건이 상태별로 각각 몇 건씩인지 확인 부탁드립니다.","status_text":"","period_text":"12/10까지","keyword":""}
+{"id":"E065","question":"혹시 가능하시면 저희 팀 SK텔레콤 업무 중 12월 10일까지 마감되는 것들에 대해 상태별 건수를 좀 알려 주시겠습니까?","status_text":"","period_text":"12월 10일까지","keyword":""}
+{"id":"E080","question":"이번 주에 제가 쓴 업무보고에서 이슈 항목만 보여줘요. 정산 맞춰 보려고요.","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"E080","question":"내가 이번 주 올린 업무보고 이슈 부분 좀 꺼내 줘요. 정산 맞춰 보려고 해서요.","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"E080","question":"이번 주 제 주간보고에 적은 이슈 사항 알려 주세요. 정산 맞춰 보려고 그래요.","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"E080","question":"제가 이번 주 작성한 업무보고 중 이슈란 내용 보여 줄래요? 정산 맞춰 보려고요.","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"E001","question":"지난주 금요일에 끝낸 제안서 카드 몇 장이야?","status_text":"끝낸","period_text":"지난주 금요일","keyword":"제안서"}
+{"id":"E001","question":"우리 팀 제안서 일감 중에 지난주 금요일에 완료 처리한 거 몇 건 돼?","status_text":"완료 처리한","period_text":"지난주 금요일","keyword":"제안서"}
+{"id":"E001","question":"제안서 물량 지난주 금요일에 닫은 거 몇 장 나왔어?","status_text":"닫은","period_text":"지난주 금요일","keyword":"제안서"}
+{"id":"E001","question":"지난주 금요일날 끝난 제안서 건 개수 좀 세 줘.","status_text":"끝난","period_text":"지난주 금요일","keyword":"제안서"}
+{"id":"E030","question":"태양씨가 진행 중인 업무 중에 마감이 내일 이후인 것들 제목만 좀 봐줄 수 있나요? 팀장님께 말씀드리려고요.","status_text":"진행 중인","period_text":"내일 이후","keyword":""}
+{"id":"E030","question":"팀장님께 말씀드리려고 하는데, 태양씨가 지금 하고 있는 일 중 마감이 내일부터인 업무 제목 확인 가능할까요?","status_text":"하고 있는","period_text":"내일부터","keyword":""}
+{"id":"E030","question":"태양씨 작업 중인 업무 가운데 내일 이후로 마감 잡힌 것들 제목이 궁금한데요, 팀장님께 말씀드리려고 해서요.","status_text":"작업 중인","period_text":"내일 이후","keyword":""}
+{"id":"E030","question":"혹시 내일 이후 마감인 태양씨 진행 중 업무 제목만 뽑아 줄 수 있을까요? 팀장님께 말씀드리려고요.","status_text":"진행 중","period_text":"내일 이후","keyword":""}
+{"id":"E032","question":"전사 KT건 12일마감 안끝난거 뽑아줘","status_text":"안끝난","period_text":"12일","keyword":""}
+{"id":"E032","question":"회사전체 KT건 12일 마감인데 남은거 목록","status_text":"남은","period_text":"12일","keyword":""}
+{"id":"E032","question":"12일 마감 KT건 전사 미완료 리스트","status_text":"미완료","period_text":"12일","keyword":""}
+{"id":"E032","question":"전사 KT 마감12일 아직 안닫힌거 다 보여줘","status_text":"아직 안닫힌","period_text":"12일","keyword":""}
+{"id":"E078","question":"지난주에 제가 쓴 업무보고 있잖아요. 거기서 이슈 항목 좀 보여 주세요.","status_text":"","period_text":"지난주","keyword":""}
+{"id":"E078","question":"제 주간보고 중에 지난주 걸로요. 이슈 적은 부분만 알려 줘요.","status_text":"","period_text":"지난주","keyword":""}
+{"id":"E078","question":"내가 올린 업무보고 확인하고 싶어. 지난주 거 이슈 항목만.","status_text":"","period_text":"지난주","keyword":""}
+{"id":"E078","question":"지난주 업무보고 말이에요, 제가 작성한 거. 이슈란에 뭐라고 했는지 봐 주세요.","status_text":"","period_text":"지난주","keyword":""}
+{"id":"E042","question":"내꺼 지난달 마감인데 안끝난거 목록. 인계장에 옮기려고","status_text":"안끝난","period_text":"지난달","keyword":""}
+{"id":"E042","question":"인계장에 옮기려고. 지난달마감 내업무 남은거 뽑아줘","status_text":"남은","period_text":"지난달","keyword":""}
+{"id":"E042","question":"지난달 마감 내 일감 아직 안닫힌거 제목만 인계장에 옮기려고","status_text":"아직 안닫힌","period_text":"지난달","keyword":""}
+{"id":"E042","question":"넘겨받을거랑 섞여서 따로 봄. 내가 맡은 지난달 마감 미완료건 리스트. 인계장에 옮기려고","status_text":"미완료","period_text":"지난달","keyword":""}
+{"id":"E029","question":"회사 전체 업무 중에서 동해물산 건으로 12월 10일까지 마감인데 현재 진행 중인 업무가 몇 건인지 알려 주실 수 있을까요?","status_text":"진행 중인","period_text":"12월 10일까지","keyword":""}
+{"id":"E029","question":"번거로우시겠지만 전사 기준으로 마감이 12월 10일까지인 동해물산 업무 가운데 작업 중인 게 몇 건인지 확인 부탁드립니다.","status_text":"작업 중인","period_text":"12월 10일까지","keyword":""}
+{"id":"E029","question":"죄송하지만 동해물산 관련해서 12/10까지 마감으로 잡혀 있고 지금 하고 있는 업무가 전사적으로 몇 건이나 되는지 여쭤봐도 될까요?","status_text":"하고 있는","period_text":"12/10까지","keyword":""}
+{"id":"E029","question":"혹시 전사에서 동해물산 건 중 마감이 12월 10일까지인 진행 중 업무 개수를 좀 세어 주시겠어요?","status_text":"진행 중","period_text":"12월 10일까지","keyword":""}
+{"id":"E077","question":"한결테크 견적 카드 아직 손 안 댄 상태야? 확인 좀.","status_text":"","period_text":"","keyword":"견적"}
+{"id":"E077","question":"한결테크 견적 건 누가 시작은 했나? 아직 그대로인지 봐줘.","status_text":"","period_text":"","keyword":"견적"}
+{"id":"E077","question":"한결테크 견적 일감 착수 전인지 상태 좀 봐줄래?","status_text":"","period_text":"","keyword":"견적"}
+{"id":"E077","question":"한결테크 견적 장 아직 안 건드린 거 맞아? 상태 확인 좀 해줘.","status_text":"","period_text":"","keyword":"견적"}
+{"id":"E079","question":"이번 주 내가 올린 업무보고 뭐라고 써놨더라? 좀 띄워줘.","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"E079","question":"내 주간보고 이번 주 거 뭐 적었는지 쫙 보여줘.","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"E079","question":"이번 주 제가 쓴 업무보고 내용 좀 봐줘, 뭐라고 적어놨는지 기억이 안 나네.","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"E079","question":"이번 주에 내가 작성한 업무보고 한 장 있잖아, 거기 뭐라고 썼는지 보여줘.","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"E037","question":"홍다인 씨 태성정밀 기능 검증 업무 중에 지난달 마감이면서 끝낸 게 뭔지 궁금한데, 목록 좀 봐줄 수 있나요? 정산 맞춰 보려고요.","status_text":"끝낸","period_text":"지난달","keyword":"기능 검증"}
+{"id":"E037","question":"정산 맞춰 보려고 하는데요, 마감이 지난달이었던 홍다인 님 태성정밀 기능 검증 건 중에서 완료된 것들 확인 가능할까요?","status_text":"완료된","period_text":"지난달","keyword":"기능 검증"}
+{"id":"E037","question":"홍다인 씨 일을 넘겨받을 거라 정리 중인데, 태성정밀 기능 검증 업무 가운데 마감이 지난달이고 이미 닫힌 것 제목만 좀 뽑아 줄 수 있을까요? 정산 맞춰 보려고요.","status_text":"닫힌","period_text":"지난달","keyword":"기능 검증"}
+{"id":"E037","question":"혹시 태성정밀 기능 검증 쪽으로 홍다인 씨가 끝낸 업무 중 마감이 지난달인 것들 리스트 확인 가능할까요? 정산 맞춰 보려고 해서요.","status_text":"끝낸","period_text":"지난달","keyword":"기능 검증"}
+{"id":"E086","question":"죄송하지만 제가 작성한 업무보고에서 다음 주 계획 부분을 좀 보여 주실 수 있을까요?","status_text":"","period_text":"","keyword":""}
+{"id":"E086","question":"번거로우시겠지만 제 주간보고에 적어 둔 다음 주 계획 내용을 확인해 주시면 감사하겠습니다.","status_text":"","period_text":"","keyword":""}
+{"id":"E086","question":"안녕하세요, 제가 올린 업무보고 중 다음 주 계획 항목이 어떻게 되어 있는지 알려 주시겠어요?","status_text":"","period_text":"","keyword":""}
+{"id":"E086","question":"혹시 가능하시면 제가 써 둔 업무보고의 차주 계획 부분만 따로 보여 주실 수 있을까요?","status_text":"","period_text":"","keyword":""}
+{"id":"E031","question":"다음 주 일정표를 만들고 있어요. 그래서 회사 전체에서 마감이 다음 주 월요일 이후인데 벌써 완료된 업무 목록 좀 보여 주세요.","status_text":"완료된","period_text":"다음 주 월요일 이후","keyword":""}
+{"id":"E031","question":"우수 사례를 모으라는 지시가 내려왔어요. 전사 업무 중에서 다음 주 월요일 이후 마감이면서 이미 끝낸 업무들 뽑아 주세요.","status_text":"끝낸","period_text":"다음 주 월요일 이후","keyword":""}
+{"id":"E031","question":"임원 보고 자료에 일정 앞당긴 사례를 넣어야 해서요. 마감이 다음 주 월요일부터인데 벌써 닫힌 업무, 회사 전체로 목록 보여 줘요.","status_text":"닫힌","period_text":"다음 주 월요일부터","keyword":""}
+{"id":"E031","question":"다음 주 리소스 배분을 다시 보고 있습니다. 전사적으로 다음 주 월요일 이후가 마감인데 완료 처리까지 된 업무 리스트 뽑아 주세요.","status_text":"완료 처리","period_text":"다음 주 월요일 이후","keyword":""}

@@ -16,6 +16,8 @@ const model = args[0] ?? 'qwen2.5:3b'
 const sets = (args[1] && !args[1].startsWith('--') ? args[1] : 'R1,R2,R3,persona').split(',')
 const SECOND = args.includes('--second')
 // --limit N: 세트마다 앞 N문항만(채점기 확인용)
+// --ids A,B,...: 이 문항(대화 id)만 채점(유형별 표본 채점용, 2026-12-07)
+const IDS = args.includes('--ids') ? new Set(args[args.indexOf('--ids') + 1].split(',')) : null
 const LIMIT = args.includes('--limit') ? Number(args[args.indexOf('--limit') + 1]) : Infinity
 const here = new URL('./', import.meta.url)
 const { companies, people } = JSON.parse(readFileSync(new URL('rounds/names-db.json', here), 'utf8'))
@@ -32,7 +34,7 @@ async function plan(question, shown, second = false) {
 const rows = [], summary = {}
 for (const set of sets) {
   const questions = new Map(read(set, 'questions.jsonl').split('\n').filter(Boolean).map(l => JSON.parse(l)).map(q => [q.id, q]))
-  const gold = JSON.parse(read(set, 'gold.json')).slice(0, LIMIT)
+  const gold = JSON.parse(read(set, 'gold.json')).filter(conv => !IDS || IDS.has(conv.id)).slice(0, LIMIT)
   const s = summary[set] = { turns: 0, correct: 0, formatErrors: 0, warned: 0, wrongUnwarned: 0, byAction: {}, ms: [] }
   for (const conv of gold) {
     let record = null, prevRanges = []

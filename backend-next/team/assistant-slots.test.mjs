@@ -136,7 +136,7 @@ test('두 기간의 완료 업무를 각각 SQL로 조회해 원문 건수 차�
   assert.match(result.answer, /지난 달 완료: 1건/u)
   assert.match(result.answer, /이번 달 완료: 2건/u)
   assert.match(result.answer, /차이: \+1건/u)
-  assert.deepEqual(result.sources, [])
+  assert.equal(result.sources.length, 3)
   assert.equal(result.workSummary.total, 3)
   assert.deepEqual(result.workSummary.byStatus, { done: 3, progress: 0, waiting: 0 })
 })
