@@ -180,13 +180,27 @@ export async function runMeetingContent(db, user, c, today) {
   if (c.meetingKind) { where.push('m.kind=@kind'); params.kind = c.meetingKind }
   if (c.approval) { where.push('m.approval_status=@approval'); params.approval = c.approval }
   if (c.period) applyMeetingPeriod(where, params, c.period)
-  else if (!c.keyword) { where.push('m.meeting_date<=@today'); params.today = today }
+  const withoutKeyword = { where: [...where, ...(c.period ? [] : ['m.meeting_date<=@today'])], params: { ...params, ...(c.period ? {} : { today }) } }
+  if (!c.period && !c.keyword) { where.push('m.meeting_date<=@today'); params.today = today }
   if (c.keyword) { where.push('(CHARINDEX(@keyword,m.agenda)>0 OR CHARINDEX(@keyword,m.decisions)>0 OR CHARINDEX(@keyword,m.followups)>0)'); params.keyword = c.keyword }
   const { total, rows } = await meetingRows(db, where, params, c.order, c.output === 'detail' ? 3 : meetingListLimit)
   const kindText = meetingKindLabel[c.meetingKind] ?? '회의록'
   const criteria = [label, periodText(c.period) ?? (c.keyword ? null : '오늘까지 최근'), c.keyword && `안건·결정·후속 조치에 ‘${c.keyword}’ 포함`, c.approval && approvalText[c.approval], kindText].filter(Boolean)
   const extra = { criteria, facts: { total }, sources: rows.map(meetingSource) }
   const subject = `${kindText}${kindText.endsWith('록') ? '이' : '가'}`
+  if (!total && c.keyword && (c.period || c.approval || c.meetingKind)) {
+    // 검색어 하나 때문에 0건이면 단정하지 않는다: 검색어만 뺀 같은 조건의 회의록을 밝혀 보여 준다(검색어는 모델이 고른 말이라 틀릴 수 있다).
+    // 기간·결재 상태·종류 같은 다른 조건이 있을 때만(없으면 최근 회의록 전체라 도움이 안 된다). (2026-12-09)
+    const loose = await meetingRows(db, withoutKeyword.where, withoutKeyword.params, c.order, meetingListLimit)
+    if (loose.total) {
+      const looseCriteria = [label, periodText(c.period) ?? '오늘까지 최근', c.approval && approvalText[c.approval], kindText].filter(Boolean)
+      return reply([`‘${c.keyword}’ 언급이 있는 ${subject} 없습니다.`,
+        `검색어를 빼면 같은 조건(${looseCriteria.join(' · ')})의 ${kindText} ${loose.total}건이 있습니다.`,
+        ...loose.rows.slice(0, 10).map(row => `· ${row.day} ${meetingKindLabel[row.kind]} (${row.teamName}, ${approvalText[row.approvalStatus] ?? row.approvalStatus})`),
+        ...(loose.rows.length > 10 ? [`나머지 ${loose.rows.length - 10}건은 아래 목록에서 볼 수 있습니다.`] : [])].join('\n'),
+      { ...extra, criteria: looseCriteria, facts: { total: 0, withoutKeyword: loose.total }, sources: loose.rows.map(meetingSource), keywordRelaxed: c.keyword })
+    }
+  }
   if (!total) return reply(c.keyword ? `‘${c.keyword}’ 언급이 있는 ${subject} 없습니다.` : `조건에 맞는 ${subject} 없습니다.`, extra)
   if (c.output === 'count') return reply(`${kindText} ${total}건입니다.`, extra)
   if (c.output === 'detail') {
