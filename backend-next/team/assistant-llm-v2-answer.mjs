@@ -10,8 +10,8 @@ import { ACTIONS_V2, BASE_V2, meetingToolCall, nextTurnRecordV2, orgCall, planMe
 import { runMeetingContent, runMyApprovals, runOrg, runReport, runWorkCompare, runWorkGroup, runWorkList } from './assistant-llm-v2-exec.mjs'
 import { LlmRequestError, actionRequest, answerProblems, followsUp, forecastRequest, llmWriteAnswer, ollamaChat, planDoubts } from './assistant-llm-path.mjs'
 import { companyAliasesFor, personAliasesFor } from './assistant-aliases.mjs'
-import { canonicalPeriod, canonicalRecordEntry, canonicalWork, periodEvidenceDoubts } from './assistant-canonical.mjs'
-import { compareText, conditionText, recordScopeFacts, workFacts, workHead } from './assistant-facts.mjs'
+import { canonicalPeriod, canonicalRecordEntry, canonicalWork, periodEvidenceDoubts, PeriodChoiceError } from './assistant-canonical.mjs'
+import { compareText, conditionText, rangeText, recordScopeFacts, workFacts, workHead } from './assistant-facts.mjs'
 import { canViewAll } from './team-auth.mjs'
 // A6.1 자리표 방식(assistant-answer-slots.mjs)은 채택률 급락(e2 24/103)으로 중단(사용자 결정 2026-12-07). A6 자유 문장 유지.
 import { writeFactAnswer } from './assistant-answer-write.mjs'
@@ -45,6 +45,18 @@ export function chipRequests(question, previous, { arch = false } = {}) {
 }
 const sameRoutes = (a, b) => JSON.stringify((a ?? []).map(s => s.route).sort()) === JSON.stringify((b ?? []).map(s => s.route).sort())
 const meaning = requests => JSON.stringify(requests.map(r => Object.fromEntries(Object.entries({ ...BASE_V2, ...r }).filter(([key]) => !key.endsWith('_text') && key !== 'clarify'))))
+
+function dateChoice(text, dates) {
+  const answer = text.trim().replace(/[.!?。]+$/u, '')
+  if (/^(?:첫\s*번째|앞(?:에|의)?\s*거)(?:요)?$/u.test(answer)) return dates[0]
+  if (/^(?:두\s*번째|뒤(?:에|의)?\s*거)(?:요)?$/u.test(answer)) return dates[1]
+  const match = /^(?:(\d{4})\s*년\s*)?(\d{1,2})\s*월(?:\s*(\d{1,2})\s*일)?(?:\s*(?:이후|부터|이전|전까지|까지))?(?:이?요)?$/u.exec(answer)
+  if (!match) return null
+  const [, year, month, day] = match
+  const matches = dates.filter(date => (!year || date.slice(0, 4) === year)
+    && Number(date.slice(5, 7)) === Number(month) && (!day || Number(date.slice(8)) === Number(day)))
+  return matches.length === 1 ? matches[0] : null
+}
 
 export async function llmPlanV2(model, question, { companies, people, context, companyAliases, personAliases, second = false }) {
   const out = await ollamaChat(model, planMessagesV2(question, { companies, context, people, companyAliases, personAliases }), planSchemaV2({ hasContext: Boolean(context) }),
@@ -80,13 +92,22 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   const companies = await knownCompanies(db), people = await knownPeople(db)
   const companyAliases = companyAliasesFor(companies), personAliases = personAliasesFor(people)
   const stored = readTurnRecordV2(input.turnV2, { arch })
+  const pendingChoice = stored?.periodChoices?.[0]
+  const selectedDate = pendingChoice ? dateChoice(question, pendingChoice.dates) : null
+  let periodPending = pendingChoice && selectedDate ? {
+    ...stored,
+    requests: stored.requests.map((r, i) => i === pendingChoice.index
+      ? { ...r, period: 'previous', period_range: pendingChoice.field === 'start' ? `${selectedDate}~` : `~${selectedDate}` } : r),
+    periodChoices: stored.periodChoices.slice(1),
+  } : pendingChoice ? stored : null
   // 이전 실행 계획(빈 기록은 없는 것으로). v3(A2): 확인 질문 대기(pending) 다음 말은 그 질문에 대한 답이므로 이전 조건을 LLM에 보인다.
   const previous = stored?.requests.length ? stored : null
-  const chip = chipRequests(question, previous, { arch })
+  const chip = periodPending ? periodPending.requests.map(r => ({ ...BASE_V2, ...r, period: r.period_range ? 'previous' : 'none' }))
+    : chipRequests(question, previous, { arch })
   // v3(arch): 이어지는 질문인지는 서버 정규식(followsUp)이 아니라 LLM이 정한다. 이전 실행 계획이 있으면 늘 보이고,
   // 서버 문맥(‘previous’ 날짜·이름 근거)도 LLM에 보인 것과 같은 계획만 쓴다(Codex A2 검토: 보이지 않은 기간 사용 금지).
   const record = previous && (arch || chip || followsUp(question)) ? previous : null
-  const serverRecord = record
+  const serverRecord = periodPending ?? record
   const shown = shownContextV2(record, { arch })
   const planned = chip ? { requests: chip, ms: 0, formatError: false } : await llmPlanV2(model, question, { companies, people, context: shown, companyAliases, personAliases })
   let calls = chip ? 0 : 1, llmMs = planned.ms, decision = 'answered'
@@ -102,7 +123,8 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   // 응답 마무리: 다음 턴 기록·경고·진단 헤더·실패 기록
   const finish = async (payload, { ran = requests, response = null } = {}) => {
     const answered = ['answered', 'answered-with-warning'].includes(decision)
-    const turnV2 = arch ? nextTurnRecordV2(stored, answered ? ran : decision === 'clarify' ? requests : [], { today, canonical: recordEntry }, answered ? 'executed' : decision === 'clarify' ? 'pending' : 'failed')
+    const turnV2 = arch ? (decision === 'clarify' && periodPending?.periodChoices.length ? periodPending
+      : nextTurnRecordV2(stored, answered ? ran : decision === 'clarify' ? requests : [], { today, canonical: recordEntry }, answered ? 'executed' : decision === 'clarify' ? 'pending' : 'failed'))
       : answered ? nextTurnRecordV2(previous, ran, { today, contexts: ran.map((_, i) => ctxFor(i)), question }) : previous
     const out = response ?? Response.json({ ...payload, ...(warnings.length ? { warnings: [...new Set([...(payload.warnings ?? []), ...warnings])] } : {}), turnV2 })
     out.headers.set('X-Assistant-Engine', `llm-v2;${model}`)
@@ -118,6 +140,10 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
     return out
   }
   const ask = text => { decision = 'clarify'; return finish(clarificationReply(question, 'subject', text)) }
+  const askPeriodChoice = ({ field, dates }) => {
+    const labels = dates.map(day => field === 'start' ? rangeText({ start: day, end: day }, today) + '부터' : rangeText({ end: day }, today))
+    return ask(`${labels[0]} 볼까요, ${labels[1]} 볼까요?`)
+  }
   const help = (text, why = 'unsupported') => { decision = why; return finish({ kind: 'help', unavailable: false, sources: [], answer: text }) }
   const reply = result => finish({ sources: [], unavailable: false, ...result })
   // v3(A5): 업무 목록·건수 답의 첫 줄(적용 조건 + 건수)은 확정 사실(Fact Object)의 조건 표시 하나로 만든다. 나머지 줄(상태별·가장 이른 마감)은 그대로.
@@ -136,6 +162,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   }
   const withApplied = (answer, applied = []) => applied.length && answer ? `${answer}\n${applied.map(note => `※ ${note}`).join('\n')}` : answer
 
+  if (periodPending?.periodChoices.length) return askPeriodChoice(periodPending.periodChoices[0])
   if (!requests.length) return ask('질문을 조회 조건으로 바꾸지 못했습니다. 무엇을(업무·회의록·업무보고·조직) 어떤 조건으로 볼지 다시 말씀해 주세요.')
   const first = requests[0]
   // 서버 규칙: 예측·전망과 등록·수정·승인 요청은 LLM 판단과 상관없이 지원 안 함(비서는 읽기 전용)
@@ -144,6 +171,29 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   if (first.action === 'ask') return ask(first.clarify || '어떤 정보를 어떤 조건으로 볼까요?')
   if (first.action === 'unsupported') return help(`${first.clarify ? `${first.clarify} ` : ''}지금은 ${SCOPE_TEXT}만 할 수 있습니다.`)
   if (requests.some(r => ['ask', 'unsupported'].includes(r.action))) return ask('조회와 다른 요청이 섞여 있어요. 하나씩 나눠서 말씀해 주세요.')
+
+  if (arch && !chip) {
+    const periodChoices = requests.flatMap((r, index) => {
+      if (!['work', 'meeting', 'report'].includes(r.action)) return []
+      try { canonicalPeriod(r, { today, context: ctxFor(index) }) } catch (error) {
+        if (error instanceof PeriodChoiceError) return [{ index, ...error.choice }]
+        if (!(error instanceof LlmRequestError)) throw error
+      }
+      return []
+    })
+    if (periodChoices.length) {
+      const pendingRequests = requests.map((r, index) => periodChoices.some(choice => choice.index === index)
+        ? { ...r, period_text: '', period: 'none' } : r)
+      let entries
+      try { entries = pendingRequests.map(recordEntry) } catch (error) {
+        if (error instanceof LlmRequestError) return ask(error.message)
+        throw error
+      }
+      const pending = nextTurnRecordV2(stored, pendingRequests, { today, canonical: (_, i) => entries[i] }, 'pending')
+      periodPending = { ...pending, periodChoices }
+      return askPeriodChoice(periodChoices[0])
+    }
+  }
 
   // 두 번째 해석(검증): 표본 추출로 다시 읽어 뜻이 다르면 경고한다(답은 첫 해석으로)
   // 버튼 질문은 정해진 변환이라 다시 읽지 않는다. 두 해석이 다르더라도 업무 조회 결과가 같으면 경고하지 않는다(아래 part).

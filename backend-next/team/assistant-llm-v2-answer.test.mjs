@@ -27,7 +27,8 @@ const helpers = {
   executeMeetingTool: async (_db, _user, name, plan) => { meetingCalls.push({ name, plan }); return { tool: name, kind: 'count', criteria: {}, total: plan.filters.approvalStatus === 'draft' ? 2 : 5 } },
 }
 const ask = async (question, input = {}) => {
-  const response = await llmV2Answer(null, user, { question, ...input }, question, today, 'ttech-planner-v2-e1', helpers)
+  const { arch = false, ...body } = input
+  const response = await llmV2Answer(null, user, { question, ...body }, question, today, 'ttech-planner-v2-e1', { ...helpers, arch })
   return { response, data: await response.json(), decision: response.headers.get('x-assistant-decision') }
 }
 const req = extra => ({ ...BASE_V2, ...extra })
@@ -69,6 +70,72 @@ test('형식 오류(요청 없음)는 되묻는다', async () => {
   const { decision, data } = await ask('뭐 있어')
   assert.equal(decision, 'clarify')
   assert.ok(data.clarification)
+})
+
+test('월 경계가 모호하면 업무 결과 전 두 날짜를 묻고 기존 조건을 보관한다', async () => {
+  fakeOllama([req({ period_text: '11월 이후', status: 'waiting', date_field: 'due' })])
+  const { data, decision } = await ask('11월 이후 마감인 우리 팀 대기 업무', { arch: true })
+  assert.equal(decision, 'clarify')
+  assert.deepEqual(data.sources, [])
+  assert.match(data.answer, /11월 1일부터.*12월 1일부터/u)
+  assert.equal(data.turnV2.state, 'pending')
+  assert.equal(data.turnV2.requests[0].scope, 'my_team')
+  assert.equal(data.turnV2.requests[0].status, 'waiting')
+  assert.equal(data.turnV2.requests[0].date_field, 'due')
+})
+
+test('월 경계 확인 뒤 선택한 날짜만 적용해 기존 회의록 조건을 실행한다', async () => {
+  fakeOllama([req({ action: 'meeting', period_text: '11월 이후', approval: 'PENDING', output: 'count' })])
+  const first = await ask('11월 이후 결재 대기 회의록 몇 건이야?', { arch: true })
+  assert.equal(first.decision, 'clarify')
+  assert.equal(meetingCalls.length, 0)
+  const uncertain = await ask('잘 모르겠어요', { arch: true, turnV2: first.data.turnV2 })
+  assert.equal(uncertain.decision, 'clarify')
+  assert.equal(meetingCalls.length, 0)
+  const answer = await ask('12월부터', { arch: true, turnV2: uncertain.data.turnV2 })
+  assert.equal(answer.decision, 'answered')
+  assert.equal(meetingCalls.length, 1)
+  assert.deepEqual(meetingCalls[0].plan.filters.period, { start: '2026-12-01', field: 'meeting' })
+  assert.equal(meetingCalls[0].plan.filters.approvalStatus, 'pending')
+})
+
+test('날짜가 명시된 경계는 바로 조회하고 월 이전은 종료일을 확인한다', async () => {
+  const meeting = { action: 'meeting', approval: 'PENDING', output: 'count' }
+  fakeOllama([req({ ...meeting, period_text: '11월 1일 이후' })])
+  const direct = await ask('11월 1일 이후 결재 대기 회의록 몇 건이야?', { arch: true })
+  assert.equal(direct.decision, 'answered')
+  assert.deepEqual(meetingCalls[0].plan.filters.period, { start: '2026-11-01', field: 'meeting' })
+  fakeOllama([req({ ...meeting, period_text: '11월 이전' })])
+  const before = await ask('11월 이전 결재 대기 회의록 몇 건이야?', { arch: true })
+  assert.equal(before.decision, 'clarify')
+  assert.match(before.data.answer, /10월 31일까지.*11월 30일까지/u)
+  const picked = await ask('앞에 거', { arch: true, turnV2: before.data.turnV2 })
+  assert.equal(picked.decision, 'answered')
+  assert.deepEqual(meetingCalls[1].plan.filters.period, { end: '2026-10-31', field: 'meeting' })
+})
+
+test('달 없는 날짜는 직전 조회의 단일 월을 이어받는다', async () => {
+  const meeting = { action: 'meeting', approval: 'PENDING', output: 'count' }
+  fakeOllama([req({ ...meeting, period_text: '11월' })])
+  const first = await ask('11월 결재 대기 회의록 몇 건이야?', { arch: true })
+  fakeOllama([req({ ...meeting, period_text: '27일부터' })])
+  await ask('그중 27일부터', { arch: true, turnV2: first.data.turnV2 })
+  assert.deepEqual(meetingCalls[1].plan.filters.period, { start: '2026-11-27', field: 'meeting' })
+})
+
+test('달 없는 날짜가 오늘 뒤면 이미 있는 기록(회의록)은 지난달, 마감 업무는 이번 달로 본다', async () => {
+  const { canonicalPeriod } = await import('./assistant-canonical.mjs')
+  const at = r => canonicalPeriod({ period: 'none', ...r }, { today, context: null }).range
+  assert.deepEqual(at({ action: 'meeting', period_text: '27일' }), { start: '2026-11-27', end: '2026-11-27' })
+  assert.deepEqual(at({ action: 'report', period_text: '27일' }), { start: '2026-11-27', end: '2026-11-27' })
+  assert.deepEqual(at({ action: 'work', date_field: 'completed', period_text: '27일' }), { start: '2026-11-27', end: '2026-11-27' })
+  assert.deepEqual(at({ action: 'work', date_field: 'due', period_text: '27일' }), { start: '2026-12-27', end: '2026-12-27' })
+  assert.deepEqual(at({ action: 'meeting', period_text: '3일' }), { start: '2026-12-03', end: '2026-12-03' })
+  const meeting = { action: 'meeting', approval: 'PENDING', output: 'count' }
+  fakeOllama([req({ ...meeting, period_text: '27일' })])
+  const { data } = await ask('27일 결재 대기 회의록 몇 건이야?', { arch: true })
+  assert.deepEqual(meetingCalls.at(-1).plan.filters.period, { start: '2026-11-27', end: '2026-11-27', field: 'meeting' })
+  assert.match(data.answer, /11월 27일|11-27/u)
 })
 
 test('회의록 요청 두 개(초안 + 결재 대기)는 각각 실행해 답을 이어 붙이고 다음 턴 기록을 남긴다', async () => {

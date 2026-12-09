@@ -262,6 +262,15 @@ export function readTurnRecordV2(raw, { arch = false } = {}) {
   if (!raw.requests.length && !['pending', 'failed'].includes(raw.state)) return null
   const requests = raw.requests.map(readCarried)
   if (!requests.every(Boolean)) return null
+  if (raw.state === 'pending' && raw.periodChoices !== undefined) {
+    const choices = raw.periodChoices
+    if (!Array.isArray(choices) || !choices.length || choices.length > requests.length || !choices.every(choice =>
+      choice && Number.isInteger(choice.index) && choice.index >= 0 && choice.index < requests.length
+      && ['start', 'end'].includes(choice.field) && Array.isArray(choice.dates) && choice.dates.length === 2
+      && choice.dates.every(day => typeof day === 'string' && isDay(day)) && choice.dates[0] < choice.dates[1])) return null
+    if (new Set(choices.map(choice => choice.index)).size !== choices.length) return null
+    return { v: 2, state: 'pending', requests, periodChoices: choices.map(({ index, field, dates }) => ({ index, field, dates })) }
+  }
   return raw.state ? { v: 2, state: raw.state, requests } : { v: 2, requests }
 }
 
