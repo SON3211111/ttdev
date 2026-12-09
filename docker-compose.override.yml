@@ -25,7 +25,7 @@ services:
       # 학습된 NLU: legacy(기존) | shadow(분석만 기록) | trained(신규 경로). 롤백은 legacy로 바꾸고 backend만 재생성.
       NLU_ENGINE: trained
       ASSISTANT_LLM_V2: "true" # v2 스키마 경로(assistant-llm-v2-answer.mjs), 개발 서버 전용
-      ASSISTANT_BASIC_LLM_MODEL: ttech-planner-v2-e2 # LLM 전용 기본 조회(assistant-llm-path.mjs v2). 비우면 기존 경로. 2026-12-08 시험: e1 → e2
+      ASSISTANT_BASIC_LLM_MODEL: ttech-planner-v2-e3 # LLM 전용 기본 조회(assistant-llm-path.mjs v2). 비우면 기존 경로. 2026-12-08 e1 → e2, 2026-12-09 e2 → e3(대표30 22 vs 19, 경고 없는 오답 4 vs 9; 되돌리려면 e2로 바꾸고 backend만 재생성)
       # 2026-12-08 시험(새 구조 A2~A6): LLM 이해 + 서버 실행·검산 + LLM 답 쓰기(사실 검사). 되돌리려면 아래 두 줄을 지우고 모델을 e1로, backend만 재생성
       ASSISTANT_V2_ARCH: "1"
       ASSISTANT_V2_PHRASE: "true"
