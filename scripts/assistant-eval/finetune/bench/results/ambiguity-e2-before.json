@@ -1,0 +1,1319 @@
+{
+ "summary": {
+  "model": "ttech-planner-v2-e2",
+  "items": 24,
+  "ok": 17,
+  "바로 단정": 1,
+  "틀린 단정": 4,
+  "불필요한 확인": 1,
+  "기타": 1,
+  "되물은 뒤 맞음": "3/3"
+ },
+ "rows": [
+  {
+   "id": "A1",
+   "type": "날짜 기준 없음",
+   "q": "12월에 우리 팀이 맡은 일 보여줘",
+   "expect": "default",
+   "verdict": "기본값",
+   "first": {
+    "decision": "answered",
+    "answer": "평가검증팀이 12월 1일~12월 31일 기간에 걸친 모든 상태의 업무는 총 25건입니다(진행 중 12건, 대기 11건, 완료 2건). 가장 가까운 마감은 ‘[평가] 네이버 대시보드 개선’(마감 12월 1일)과 ‘[평가] KT 기능 검증’(마감 12월 2일)입니다.",
+    "followups": [
+     "마감일 기준으로 다시 보기"
+    ],
+    "record": {
+     "v": 2,
+     "state": "executed",
+     "requests": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "team": "",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "this_month",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "none",
+       "org_target": "none",
+       "period_range": "2026-12-01~2026-12-31"
+      }
+     ]
+    },
+    "warnings": [],
+    "ms": 136353
+   }
+  },
+  {
+   "id": "A2",
+   "type": "미완료+기간",
+   "q": "이번 달 남은 업무 몇 개야",
+   "expect": "default",
+   "verdict": "불필요한 확인",
+   "first": {
+    "decision": "clarify",
+    "answer": "질문을 두 가지로 이해할 수 있어요.\n① 평가검증팀 · 12월 1일~12월 31일 마감 · 미완료(진행 중·대기) 업무 22건\n② 평가검증팀 · 12월 1일~12월 31일 기간에 걸친 · 미완료(진행 중·대기) 업무 23건\n어느 쪽으로 볼까요? (첫 번째 / 두 번째)",
+    "followups": [
+     "첫 번째",
+     "두 번째"
+    ],
+    "record": {
+     "v": 2,
+     "state": "pending",
+     "requests": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "team": "",
+       "person": "",
+       "status": "open",
+       "overdue": false,
+       "period": "this_month",
+       "days": 0,
+       "date_field": "due",
+       "output": "count",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "none",
+       "org_target": "none",
+       "period_range": "2026-12-01~2026-12-31"
+      }
+     ],
+     "readingChoices": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "team": "",
+       "person": "",
+       "status": "open",
+       "overdue": false,
+       "period": "this_month",
+       "days": 0,
+       "date_field": "due",
+       "output": "count",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "none",
+       "org_target": "none",
+       "period_range": "2026-12-01~2026-12-31"
+      },
+      {
+       "action": "work",
+       "scope": "my_team",
+       "team": "",
+       "person": "",
+       "status": "open",
+       "overdue": false,
+       "period": "this_month",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "none",
+       "org_target": "none",
+       "period_range": "2026-12-01~2026-12-31"
+      }
+     ]
+    },
+    "warnings": [
+     "질문을 다르게 이해할 수도 있어요. 조건이 맞는지 확인해 주세요."
+    ],
+    "ms": 42793
+   }
+  },
+  {
+   "id": "A3",
+   "type": "미완료+기간",
+   "q": "다음 주에 해야 할 일 정리해줘",
+   "expect": "default",
+   "verdict": "기본값",
+   "first": {
+    "decision": "answered",
+    "answer": "평가검증팀의 12월 7일~12월 13일 마감 미완료(진행 중·대기) 업무는 9건이에요(진행 중 4건, 대기 5건). 가장 가까운 마감은 ‘[평가] KT 현장 지원’(마감 12월 7일)과 ‘[평가] 한빛상사 기능 검증’(마감 12월 7일)입니다.",
+    "followups": [
+     "일정이 걸친 업무로 다시 보기"
+    ],
+    "record": {
+     "v": 2,
+     "state": "executed",
+     "requests": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "team": "",
+       "person": "",
+       "status": "open",
+       "overdue": false,
+       "period": "next_week",
+       "days": 0,
+       "date_field": "due",
+       "output": "list",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "none",
+       "org_target": "none",
+       "period_range": "2026-12-07~2026-12-13"
+      }
+     ]
+    },
+    "warnings": [],
+    "ms": 79667
+   }
+  },
+  {
+   "id": "B1",
+   "type": "달 경계 열린 기간",
+   "q": "10월 이후로 끝낸 업무 몇 건이야",
+   "expect": "ask",
+   "verdict": "바로 단정",
+   "first": {
+    "decision": "answered",
+    "answer": "평가검증팀의 10월 1일 이후 완료된 업무는 총 21건입니다.",
+    "followups": [],
+    "record": {
+     "v": 2,
+     "state": "executed",
+     "requests": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "team": "",
+       "person": "",
+       "status": "done",
+       "overdue": false,
+       "period": "next_days",
+       "days": 30,
+       "date_field": "completed",
+       "output": "count",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "none",
+       "org_target": "none",
+       "period_range": "2026-10-01~"
+      }
+     ]
+    },
+    "warnings": [],
+    "ms": 74202
+   }
+  },
+  {
+   "id": "B2",
+   "type": "달 경계 열린 기간",
+   "q": "11월까지 올라온 회의록 목록",
+   "expect": "ask",
+   "verdict": "물음",
+   "first": {
+    "decision": "clarify",
+    "answer": "10월 31일까지 볼까요, 11월 30일까지 볼까요?",
+    "followups": [
+     "10월 31일까지",
+     "11월 30일까지"
+    ],
+    "record": {
+     "v": 2,
+     "state": "pending",
+     "requests": [
+      {
+       "action": "meeting",
+       "scope": "my_team",
+       "team": "",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "none",
+       "org_target": "none",
+       "period_range": ""
+      }
+     ],
+     "periodChoices": [
+      {
+       "index": 0,
+       "field": "end",
+       "dates": [
+        "2026-10-31",
+        "2026-11-30"
+       ]
+      }
+     ]
+    },
+    "warnings": [],
+    "ms": 21247
+   },
+   "reply": "11월 30일까지",
+   "second": {
+    "decision": "answered",
+    "answer": "2026-11-30까지 회의록 4건:\n· 2026-11-27 일일회의 (평가검증팀, 결재 대기)\n· 2026-11-26 일일회의 (평가검증팀, 승인)\n· 2026-11-24 일일회의 (평가검증팀, 승인)\n· 2026-11-23 주간회의 (평가검증팀, 승인)",
+    "followups": [],
+    "record": {
+     "v": 2,
+     "state": "executed",
+     "requests": [
+      {
+       "action": "meeting",
+       "scope": "my_team",
+       "team": "",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "previous",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "none",
+       "org_target": "none",
+       "period_range": "~2026-11-30"
+      }
+     ]
+    },
+    "warnings": [],
+    "ms": 27,
+    "correct": true
+   }
+  },
+  {
+   "id": "B3",
+   "type": "달 경계 열린 기간",
+   "q": "9월부터 지금까지 대한항공 업무",
+   "expect": "either",
+   "verdict": "틀린 단정",
+   "first": {
+    "decision": "answered",
+    "answer": "9월 1일 이후 기간에 걸친 평가검증팀의 ‘대한항공’ 관련 업무는 10건이에요(진행 중 3건, 대기 5건, 완료 2건). 가장 가까운 마감은 ‘[평가] 대한항공 대시보드 개선’(마감 11월 18일)과 ‘[평가] 대한항공 현장 지원’(마감 11월 25일)입니다.",
+    "followups": [
+     "마감일 기준으로 다시 보기"
+    ],
+    "record": {
+     "v": 2,
+     "state": "executed",
+     "requests": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "team": "",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "this_month",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [
+        "대한항공"
+       ],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "none",
+       "org_target": "none",
+       "period_range": "2026-09-01~"
+      }
+     ]
+    },
+    "warnings": [],
+    "ms": 90586
+   }
+  },
+  {
+   "id": "C1",
+   "type": "달 없는 날짜(기록)",
+   "q": "25일 일일회의 결재됐어?",
+   "expect": "default",
+   "verdict": "기본값",
+   "first": {
+    "decision": "answered",
+    "answer": "조건에 맞는 일일회의가 없습니다.",
+    "followups": [],
+    "record": {
+     "v": 2,
+     "state": "executed",
+     "requests": [
+      {
+       "action": "meeting",
+       "scope": "my_team",
+       "team": "",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "next_days",
+       "days": 25,
+       "date_field": "overlap",
+       "output": "detail",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "daily",
+       "approval": "APPROVED",
+       "report_target": "none",
+       "org_target": "none",
+       "period_range": "2026-11-25~2026-11-25"
+      }
+     ]
+    },
+    "warnings": [],
+    "ms": 43138
+   }
+  },
+  {
+   "id": "C2",
+   "type": "달 없는 날짜(마감)",
+   "q": "15일까지 마감인 업무 알려줘",
+   "expect": "default",
+   "verdict": "기본값",
+   "first": {
+    "decision": "answered",
+    "answer": "평가검증팀의 12월 15일까지 마감 모든 상태 업무는 48건이에요(진행 중 16건, 대기 11건, 완료 21건). 가장 가까운 마감은 ‘[평가] KT 기능 검증’(마감 10월 15일)과 ‘[평가] KT 대시보드 개선’(마감 10월 22일)입니다.",
+    "followups": [
+     "일정이 걸친 업무로 다시 보기"
+    ],
+    "record": {
+     "v": 2,
+     "state": "executed",
+     "requests": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "team": "",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "next_days",
+       "days": 15,
+       "date_field": "due",
+       "output": "list",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "none",
+       "org_target": "none",
+       "period_range": "~2026-12-15"
+      }
+     ]
+    },
+    "warnings": [],
+    "ms": 90749
+   }
+  },
+  {
+   "id": "C3",
+   "type": "달 없는 날짜(기록)",
+   "q": "3일 회의록 있어?",
+   "expect": "default",
+   "verdict": "기본값",
+   "first": {
+    "decision": "answered",
+    "answer": "조건에 맞는 2026-12-03 회의록이 없습니다.",
+    "followups": [],
+    "record": {
+     "v": 2,
+     "state": "executed",
+     "requests": [
+      {
+       "action": "meeting",
+       "scope": "my_team",
+       "team": "",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "next_days",
+       "days": 3,
+       "date_field": "overlap",
+       "output": "list",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "none",
+       "org_target": "none",
+       "period_range": "2026-12-03~2026-12-03"
+      }
+     ]
+    },
+    "warnings": [],
+    "ms": 40899
+   }
+  },
+  {
+   "id": "D1",
+   "type": "여러 부서",
+   "q": "영업팀 이번 주 업무보고 낸 사람",
+   "expect": "ask",
+   "verdict": "물음",
+   "first": {
+    "decision": "clarify",
+    "answer": "‘영업팀’에 맞는 부서가 3곳이에요.\n① 기술영업 1팀\n② 기술영업 2팀\n③ 기술영업팀(서울지사)\n어느 부서를 볼까요?",
+    "followups": [
+     "기술영업 1팀",
+     "기술영업 2팀",
+     "기술영업팀(서울지사)"
+    ],
+    "record": {
+     "v": 2,
+     "state": "pending",
+     "requests": [
+      {
+       "action": "report",
+       "scope": "my_team",
+       "team": "기술영업 1팀",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "this_week",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "submitted",
+       "org_target": "none",
+       "period_range": "2026-11-30~2026-12-06"
+      }
+     ],
+     "readingChoices": [
+      {
+       "action": "report",
+       "scope": "my_team",
+       "team": "기술영업 1팀",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "this_week",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "submitted",
+       "org_target": "none",
+       "period_range": "2026-11-30~2026-12-06"
+      },
+      {
+       "action": "report",
+       "scope": "my_team",
+       "team": "기술영업 2팀",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "this_week",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "submitted",
+       "org_target": "none",
+       "period_range": "2026-11-30~2026-12-06"
+      },
+      {
+       "action": "report",
+       "scope": "my_team",
+       "team": "기술영업팀(서울지사)",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "this_week",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "submitted",
+       "org_target": "none",
+       "period_range": "2026-11-30~2026-12-06"
+      }
+     ]
+    },
+    "warnings": [],
+    "ms": 43987
+   },
+   "reply": "2팀",
+   "second": {
+    "decision": "answered",
+    "answer": "기술영업 2팀 2026-11-30 ~ 2026-12-06 주 업무보고: 제출 3명, 미제출 1명(활성 구성원 4명 기준).\n제출:\n· 김지우, 박서연, 이민준",
+    "followups": [],
+    "record": {
+     "v": 2,
+     "state": "executed",
+     "requests": [
+      {
+       "action": "report",
+       "scope": "my_team",
+       "team": "기술영업 2팀",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "previous",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "submitted",
+       "org_target": "none",
+       "period_range": "2026-11-30~2026-12-06"
+      }
+     ]
+    },
+    "warnings": [],
+    "ms": 92,
+    "correct": true
+   }
+  },
+  {
+   "id": "D2",
+   "type": "여러 부서",
+   "q": "개발팀 지난주 보고 안 낸 사람 알려줘",
+   "expect": "ask",
+   "verdict": "물음",
+   "first": {
+    "decision": "clarify",
+    "answer": "‘개발팀’에 맞는 부서가 2곳이에요.\n① 솔루션개발 1팀\n② 솔루션개발 2팀\n어느 부서를 볼까요?",
+    "followups": [
+     "솔루션개발 1팀",
+     "솔루션개발 2팀"
+    ],
+    "record": {
+     "v": 2,
+     "state": "pending",
+     "requests": [
+      {
+       "action": "report",
+       "scope": "my_team",
+       "team": "솔루션개발 1팀",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "last_week",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "missing",
+       "org_target": "none",
+       "period_range": "2026-11-23~2026-11-29"
+      }
+     ],
+     "readingChoices": [
+      {
+       "action": "report",
+       "scope": "my_team",
+       "team": "솔루션개발 1팀",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "last_week",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "missing",
+       "org_target": "none",
+       "period_range": "2026-11-23~2026-11-29"
+      },
+      {
+       "action": "report",
+       "scope": "my_team",
+       "team": "솔루션개발 2팀",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "last_week",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "missing",
+       "org_target": "none",
+       "period_range": "2026-11-23~2026-11-29"
+      }
+     ]
+    },
+    "warnings": [],
+    "ms": 43711
+   },
+   "reply": "1팀",
+   "second": {
+    "decision": "answered",
+    "answer": "솔루션개발 1팀 2026-11-23 ~ 2026-11-29 주 업무보고: 제출 3명, 미제출 1명(활성 구성원 4명 기준).\n미제출:\n· 최현우",
+    "followups": [],
+    "record": {
+     "v": 2,
+     "state": "executed",
+     "requests": [
+      {
+       "action": "report",
+       "scope": "my_team",
+       "team": "솔루션개발 1팀",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "previous",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "missing",
+       "org_target": "none",
+       "period_range": "2026-11-23~2026-11-29"
+      }
+     ]
+    },
+    "warnings": [],
+    "ms": 62,
+    "correct": true
+   }
+  },
+  {
+   "id": "E1",
+   "type": "동명이인",
+   "q": "이민준 님 업무 뭐 있어",
+   "expect": "ask",
+   "verdict": "물음",
+   "first": {
+    "decision": "clarify",
+    "answer": "열람 범위에서 그 이름과 일치하는 담당자를 확인하지 못했습니다. 이름이나 소속 팀을 알려주세요.",
+    "followups": [],
+    "record": {
+     "v": 2,
+     "state": "pending",
+     "requests": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "team": "",
+       "person": "이민준",
+       "status": "all",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "none",
+       "org_target": "none",
+       "period_range": ""
+      }
+     ]
+    },
+    "warnings": [],
+    "ms": 41768
+   }
+  },
+  {
+   "id": "F1",
+   "type": "모호한 시점",
+   "q": "최근 회의록 보여줘",
+   "expect": "either",
+   "verdict": "틀린 단정",
+   "first": {
+    "decision": "answered-with-warning",
+    "answer": "2026-11-23~2026-11-29 회의록 4건:\n· 2026-11-27 일일회의 (평가검증팀, 결재 대기)\n· 2026-11-26 일일회의 (평가검증팀, 승인)\n· 2026-11-24 일일회의 (평가검증팀, 승인)\n· 2026-11-23 주간회의 (평가검증팀, 승인)",
+    "followups": [],
+    "record": {
+     "v": 2,
+     "state": "executed",
+     "requests": [
+      {
+       "action": "meeting",
+       "scope": "my_team",
+       "team": "",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "last_week",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "none",
+       "org_target": "none",
+       "period_range": "2026-11-23~2026-11-29"
+      }
+     ]
+    },
+    "warnings": [
+     "기간 근거로 적은 ‘최근’은 기간을 나타내는 말이 아니에요. 기간이 맞는지 확인해 주세요."
+    ],
+    "ms": 43774
+   }
+  },
+  {
+   "id": "F2",
+   "type": "모호한 시점",
+   "q": "곧 마감되는 업무 있어?",
+   "expect": "either",
+   "verdict": "물음",
+   "first": {
+    "decision": "clarify",
+    "answer": "며칠 이내인지 확인하지 못했습니다. 조건을 다시 말씀해 주세요.",
+    "followups": [],
+    "record": {
+     "v": 2,
+     "requests": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "team": "",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "next_days",
+       "days": 0,
+       "date_field": "due",
+       "output": "list",
+       "group_by": "none",
+       "sort": "due_asc",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "none",
+       "org_target": "none",
+       "period_range": ""
+      }
+     ],
+     "state": "pending"
+    },
+    "warnings": [
+     "기간 근거로 적은 ‘곧’은 기간을 나타내는 말이 아니에요. 기간이 맞는지 확인해 주세요."
+    ],
+    "ms": 46726
+   }
+  },
+  {
+   "id": "F3",
+   "type": "모호한 시점",
+   "q": "요즘 회의 몇 번 했어",
+   "expect": "either",
+   "verdict": "기본값",
+   "first": {
+    "decision": "answered-with-warning",
+    "answer": "2026-11-30~2026-12-06 회의록은 0건입니다.",
+    "followups": [],
+    "record": {
+     "v": 2,
+     "state": "executed",
+     "requests": [
+      {
+       "action": "meeting",
+       "scope": "my_team",
+       "team": "",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "this_week",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "none",
+       "org_target": "none",
+       "period_range": "2026-11-30~2026-12-06"
+      }
+     ]
+    },
+    "warnings": [
+     "기간 근거로 적은 ‘요즘’은 기간을 나타내는 말이 아니에요. 기간이 맞는지 확인해 주세요."
+    ],
+    "ms": 42295
+   }
+  },
+  {
+   "id": "G1",
+   "type": "모호한 결재 상태",
+   "q": "아직 처리 안 된 회의록 뭐 있어",
+   "expect": "either",
+   "verdict": "기본값",
+   "first": {
+    "decision": "answered",
+    "answer": "결재 대기 회의록 1건:\n· 2026-11-27 일일회의 (평가검증팀, 결재 대기)",
+    "followups": [],
+    "record": {
+     "v": 2,
+     "state": "executed",
+     "requests": [
+      {
+       "action": "meeting",
+       "scope": "my_team",
+       "team": "",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "PENDING",
+       "report_target": "none",
+       "org_target": "none",
+       "period_range": ""
+      }
+     ]
+    },
+    "warnings": [],
+    "ms": 42159
+   }
+  },
+  {
+   "id": "G2",
+   "type": "모호한 결재 상태",
+   "q": "결재 안 된 거 몇 건",
+   "expect": "either",
+   "verdict": "틀린 단정",
+   "first": {
+    "decision": "answered",
+    "answer": "평가검증팀의 모든 상태 결재 안 된 업무는 54건입니다.",
+    "followups": [],
+    "record": {
+     "v": 2,
+     "state": "executed",
+     "requests": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "team": "",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "PENDING",
+       "report_target": "none",
+       "org_target": "none",
+       "period_range": ""
+      }
+     ]
+    },
+    "warnings": [],
+    "ms": 75220
+   }
+  },
+  {
+   "id": "H1",
+   "type": "모호한 범위",
+   "q": "전체 업무 몇 건이야",
+   "expect": "either",
+   "verdict": "기타",
+   "first": {
+    "decision": "denied",
+    "answer": "회사 전체 업무를 열람할 권한이 없습니다. 소속 팀 업무와 본인 개인 업무를 조회할 수 있습니다.",
+    "followups": [],
+    "record": {
+     "v": 2,
+     "state": "failed",
+     "requests": []
+    },
+    "warnings": [],
+    "ms": 39596
+   }
+  },
+  {
+   "id": "K1",
+   "type": "분명함(대조)",
+   "q": "이번 주 마감인 우리 팀 업무",
+   "expect": "default",
+   "verdict": "기본값",
+   "first": {
+    "decision": "answered",
+    "answer": "평가검증팀의 11월 30일~12월 6일 마감 업무는 총 12건이에요(진행 중 6건, 대기 3건, 완료 3건). 가장 가까운 마감은 ‘[평가] KT 대시보드 개선’(마감 11월 30일)과 ‘[평가] 네이버 대시보드 개선’(마감 12월 1일)입니다.",
+    "followups": [
+     "일정이 걸친 업무로 다시 보기"
+    ],
+    "record": {
+     "v": 2,
+     "state": "executed",
+     "requests": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "team": "",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "this_week",
+       "days": 0,
+       "date_field": "due",
+       "output": "list",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "none",
+       "org_target": "none",
+       "period_range": "2026-11-30~2026-12-06"
+      }
+     ]
+    },
+    "warnings": [],
+    "ms": 91468
+   }
+  },
+  {
+   "id": "K2",
+   "type": "분명함(대조)",
+   "q": "지난달 완료한 업무 건수",
+   "expect": "default",
+   "verdict": "기본값",
+   "first": {
+    "decision": "answered",
+    "answer": "평가검증팀의 11월 1일~11월 30일 완료 업무는 19건이 완료되었습니다.",
+    "followups": [],
+    "record": {
+     "v": 2,
+     "state": "executed",
+     "requests": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "team": "",
+       "person": "",
+       "status": "done",
+       "overdue": false,
+       "period": "last_month",
+       "days": 0,
+       "date_field": "completed",
+       "output": "count",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "none",
+       "org_target": "none",
+       "period_range": "2026-11-01~2026-11-30"
+      }
+     ]
+    },
+    "warnings": [],
+    "ms": 76931
+   }
+  },
+  {
+   "id": "K3",
+   "type": "분명함(대조)",
+   "q": "솔루션개발 2팀 구성원 알려줘",
+   "expect": "default",
+   "verdict": "기본값",
+   "first": {
+    "decision": "answered",
+    "answer": "솔루션개발 2팀 구성원 5명입니다.\n· 김지우 (솔루션개발 2팀) (팀장)\n· 박서연 (솔루션개발 2팀) (프로)\n· 손정익 (프로)\n· 이민준 (솔루션개발 2팀) (프로)\n· 최현우 (솔루션개발 2팀) (프로)",
+    "followups": [],
+    "record": {
+     "v": 2,
+     "state": "executed",
+     "requests": [
+      {
+       "action": "org",
+       "scope": "my_team",
+       "team": "솔루션개발 2팀",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "none",
+       "org_target": "members",
+       "period_range": ""
+      }
+     ]
+    },
+    "warnings": [],
+    "ms": 44263
+   }
+  },
+  {
+   "id": "K4",
+   "type": "분명함(대조)",
+   "q": "11월 1일 이후 승인된 회의록",
+   "expect": "default",
+   "verdict": "기본값",
+   "first": {
+    "decision": "answered",
+    "answer": "2026-11-01부터 승인 회의록 3건:\n· 2026-11-26 일일회의 (평가검증팀, 승인)\n· 2026-11-24 일일회의 (평가검증팀, 승인)\n· 2026-11-23 주간회의 (평가검증팀, 승인)",
+    "followups": [],
+    "record": {
+     "v": 2,
+     "state": "executed",
+     "requests": [
+      {
+       "action": "meeting",
+       "scope": "my_team",
+       "team": "",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "next_days",
+       "days": 30,
+       "date_field": "overlap",
+       "output": "list",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "APPROVED",
+       "report_target": "none",
+       "org_target": "none",
+       "period_range": "2026-11-01~"
+      }
+     ]
+    },
+    "warnings": [],
+    "ms": 46085
+   }
+  },
+  {
+   "id": "K5",
+   "type": "분명함(대조)",
+   "q": "다음 달 일정 잡힌 업무",
+   "expect": "default",
+   "verdict": "틀린 단정",
+   "first": {
+    "decision": "answered-with-warning",
+    "answer": "평가검증팀의 12월 7일~12월 13일 기간에 걸친 모든 상태 업무는 11건이에요(진행 중 5건, 대기 6건). 가장 가까운 마감은 ‘[평가] KT 현장 지원’(마감 12월 7일)과 ‘[평가] 한빛상사 기능 검증’(마감 12월 7일)입니다.",
+    "followups": [
+     "마감일 기준으로 다시 보기"
+    ],
+    "record": {
+     "v": 2,
+     "state": "executed",
+     "requests": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "team": "",
+       "person": "",
+       "status": "all",
+       "overdue": false,
+       "period": "next_week",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "list",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "none",
+       "org_target": "none",
+       "period_range": "2026-12-07~2026-12-13"
+      }
+     ]
+    },
+    "warnings": [
+     "기간 근거로 적은 ‘다음 달’은 기간을 나타내는 말이 아니에요. 기간이 맞는지 확인해 주세요."
+    ],
+    "ms": 92047
+   }
+  },
+  {
+   "id": "K6",
+   "type": "분명함(대조)",
+   "q": "KT 건 중 진행 중인 업무 몇 개",
+   "expect": "default",
+   "verdict": "기본값",
+   "first": {
+    "decision": "answered",
+    "answer": "KT 건 중 진행 중인 업무는 5건이에요.",
+    "followups": [],
+    "record": {
+     "v": 2,
+     "state": "executed",
+     "requests": [
+      {
+       "action": "work",
+       "scope": "my_team",
+       "team": "",
+       "person": "",
+       "status": "progress",
+       "overdue": false,
+       "period": "none",
+       "days": 0,
+       "date_field": "overlap",
+       "output": "count",
+       "group_by": "none",
+       "sort": "none",
+       "include_companies": [
+        "KT"
+       ],
+       "exclude_companies": [],
+       "keyword": "",
+       "meeting_kind": "any",
+       "approval": "any",
+       "report_target": "none",
+       "org_target": "none",
+       "period_range": ""
+      }
+     ]
+    },
+    "warnings": [],
+    "ms": 77105
+   }
+  }
+ ]
+}

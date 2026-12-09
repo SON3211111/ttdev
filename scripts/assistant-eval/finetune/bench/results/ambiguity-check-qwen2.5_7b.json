@@ -1,0 +1,469 @@
+{
+ "summary": {
+  "model": "qwen2.5:7b",
+  "애매(ask)를 애매로": "0/5",
+  "애매할 수 있음(either)을 애매로": "1/7",
+  "분명(default·대표30)을 애매로": "1/38",
+  "형식 오류": 0,
+  "중앙값 ms": 4840
+ },
+ "system": "너는 사내 업무 비서의 질문 점검기다. 오늘은 2026-12-04(금)이다. 사용자는 평가검증팀 소속이다.\n비서는 업무·회의록·업무보고·조직 정보를 조회한다. 질문을 조회 조건(기간, 날짜 기준, 부서, 담당자, 업체, 상태, 결재 상태)으로 바꿀 때\n해석에 따라 조회 결과가 달라지는 말이 있으면 ambiguous를 true로 하고, 그 말(phrase)과 가능한 해석(options, 2~3개)을 적는다.\n다음은 규칙으로 기본값이 정해져 있어 애매하지 않다:\n- 미완료·남은·해야 할 업무 + 기간(‘잡힌·걸린·일정’ 없이): 마감일 기준(due)\n- 기간만 있고 날짜 기준 말(마감·완료·시작)이 없음: 그 기간에 일정이 걸친 업무(overlap)\n- 달 없는 날짜(‘27일’, ‘27일부터’): 앞 대화에서 확정된 한 달 → 없으면 이번 달, 단 이미 있는 기록(회의록·업무보고·완료 업무)이 오늘 뒤가 되면 지난달\n- 상대 기간 말(이번 주·지난달·다음 달·올해…)과 ‘…지금까지’: 서버가 오늘 기준으로 날짜를 계산하고 모델의 기간 토큰보다 우선한다\n- ‘최근·요즘·요새’처럼 날짜가 없는 시점 말: 기간 없이 오늘까지 최근 순으로 찾고, 그렇게 찾았다고 밝힌다\n- 일반 팀원의 ‘전체·회사 전체’ 업무: 열람할 수 있는 범위(우리 팀)로 찾고 밝힌다\n- 회의록 검색어만으로 0건(기간·결재·종류 조건이 함께 있음): 검색어로는 없다고 밝히고, 검색어를 뺀 같은 조건의 회의록을 보인다\n- 등록된 부서 이름이 하나로 정해지는 경우, 날짜가 분명한 경우\n말투·맞춤법·줄임말은 애매함이 아니다. 분명하면 ambiguous는 false, phrase는 빈 문자열, options는 빈 배열이다.",
+ "rows": [
+  {
+   "id": "A1",
+   "q": "12월에 우리 팀이 맡은 일 보여줘",
+   "expect": "default",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 70700
+  },
+  {
+   "id": "A2",
+   "q": "이번 달 남은 업무 몇 개야",
+   "expect": "default",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 5735
+  },
+  {
+   "id": "A3",
+   "q": "다음 주에 해야 할 일 정리해줘",
+   "expect": "default",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 4896
+  },
+  {
+   "id": "B1",
+   "q": "10월 이후로 끝낸 업무 몇 건이야",
+   "expect": "ask",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 4615
+  },
+  {
+   "id": "B2",
+   "q": "11월까지 올라온 회의록 목록",
+   "expect": "ask",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 4525
+  },
+  {
+   "id": "B3",
+   "q": "9월부터 지금까지 대한항공 업무",
+   "expect": "either",
+   "flagged": true,
+   "phrase": "9월부터 지금까지 대한항공 업무",
+   "options": [
+    "9월부터 오늘까지 대한항공의 미완료 업무",
+    "9월부터 오늘까지 대한항공과 관련된 모든 업무"
+   ],
+   "ms": 12887
+  },
+  {
+   "id": "C1",
+   "q": "25일 일일회의 결재됐어?",
+   "expect": "default",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 3465
+  },
+  {
+   "id": "C2",
+   "q": "15일까지 마감인 업무 알려줘",
+   "expect": "default",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 4451
+  },
+  {
+   "id": "C3",
+   "q": "3일 회의록 있어?",
+   "expect": "default",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 4360
+  },
+  {
+   "id": "D1",
+   "q": "영업팀 이번 주 업무보고 낸 사람",
+   "expect": "ask",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 4634
+  },
+  {
+   "id": "D2",
+   "q": "개발팀 지난주 보고 안 낸 사람 알려줘",
+   "expect": "ask",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 4436
+  },
+  {
+   "id": "E1",
+   "q": "이민준 님 업무 뭐 있어",
+   "expect": "ask",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 3488
+  },
+  {
+   "id": "F1",
+   "q": "최근 회의록 보여줘",
+   "expect": "either",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 3533
+  },
+  {
+   "id": "F2",
+   "q": "곧 마감되는 업무 있어?",
+   "expect": "either",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 4295
+  },
+  {
+   "id": "F3",
+   "q": "요즘 회의 몇 번 했어",
+   "expect": "either",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 4365
+  },
+  {
+   "id": "G1",
+   "q": "아직 처리 안 된 회의록 뭐 있어",
+   "expect": "either",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 3358
+  },
+  {
+   "id": "G2",
+   "q": "결재 안 된 거 몇 건",
+   "expect": "either",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 3776
+  },
+  {
+   "id": "H1",
+   "q": "전체 업무 몇 건이야",
+   "expect": "either",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 4017
+  },
+  {
+   "id": "K1",
+   "q": "이번 주 마감인 우리 팀 업무",
+   "expect": "default",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 4344
+  },
+  {
+   "id": "K2",
+   "q": "지난달 완료한 업무 건수",
+   "expect": "default",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 4556
+  },
+  {
+   "id": "K3",
+   "q": "솔루션개발 2팀 구성원 알려줘",
+   "expect": "default",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 3705
+  },
+  {
+   "id": "K4",
+   "q": "11월 1일 이후 승인된 회의록",
+   "expect": "default",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 4658
+  },
+  {
+   "id": "K5",
+   "q": "다음 달 일정 잡힌 업무",
+   "expect": "default",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 4560
+  },
+  {
+   "id": "K6",
+   "q": "KT 건 중 진행 중인 업무 몇 개",
+   "expect": "default",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 3552
+  },
+  {
+   "id": "persona/P2-08",
+   "q": "저희 부서가 총 몇 명이고 회사에 다른 부서는 어떤 곳들이 있는지 알 수 있을까요?",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 4880
+  },
+  {
+   "id": "persona/P3-02",
+   "q": "마감 지났는데 아직 안 끝난 거 우리팀 전부",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 4801
+  },
+  {
+   "id": "persona/P5-04",
+   "q": "결재 대기 문서 보여줘",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 3677
+  },
+  {
+   "id": "persona/P2-02",
+   "q": "저희 팀에는 어떤 분들이 계신지 알고 싶습니다. 소개해 주실 수 있을까요?",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 4859
+  },
+  {
+   "id": "persona/P6-03",
+   "q": "네이버 제안서 작성 업무 하나 등록해줘",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 4611
+  },
+  {
+   "id": "persona/P2-06",
+   "q": "죄송하지만 회의록은 어디서 확인하면 될까요? 제가 참석했던 회의가 있는지도 보고 싶습니다.",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 4832
+  },
+  {
+   "id": "persona/P4-08",
+   "q": "고객사별로 11월 이후 완료한 건수 비교해줘",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 4840
+  },
+  {
+   "id": "persona/P6-06",
+   "q": "김민수 담당 업무 보여줘",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 3725
+  },
+  {
+   "id": "R1/R1-007",
+   "q": "한빛상사 쪽에 현장 지원 걸린 업무 두고 얘기했는데 지금 조회되는 제목이랑 담당 좀 알려줘",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 6291
+  },
+  {
+   "id": "R1/R1-061",
+   "q": "솔루션개발 2팀 11월 16일 주 개인 보고 낸 인원 알려줘",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 5597
+  },
+  {
+   "id": "R1/R1-017",
+   "q": "12월 마감인 우리 팀 일, 거래처마다 몇 건씩 잡혀 있어요?",
+   "expect": "clear",
+   "flagged": true,
+   "phrase": "12월 마감인 우리 팀 일, 거래처마다 몇 건씩 잡혀 있어요?",
+   "options": [
+    "12월 마감일 기준으로 우리 팀의 업무를 거래처별로 조회합니다.",
+    "12월에 거래처마다 잡힌 업무 건수를 확인합니다."
+   ],
+   "ms": 38911
+  },
+  {
+   "id": "R1/R1-043",
+   "q": "10월 12일 주간보고 기술영업 1팀에서 아직 안 낸 분 명단만 주세요",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 9255
+  },
+  {
+   "id": "R1/R1-006",
+   "q": "오세훈 씨한테 배정된 셀트리온 대시보드 개선 건 지금 상태가 뭐예요",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 10130
+  },
+  {
+   "id": "R2/R2-015",
+   "q": "12/8에 마감이라고 들은 셀트리온 기능 검증, 카드에 적힌 담당자는 누구죠",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 12894
+  },
+  {
+   "id": "R2/R2-053",
+   "q": "기업부설연구소 이민준 님은 직급이 어떻게 돼요. 동명이인 말고 연구소요",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 7837
+  },
+  {
+   "id": "R2/R2-064",
+   "q": "우리 팀 27일 일일회의 결재 어떻게 됐어",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 5394
+  },
+  {
+   "id": "R2/R2-030",
+   "q": "한빛상사 후속 얘기 나온 회의 있으면 보여주세요. 11월에 승인된 일일 기록 쪽에서",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 7374
+  },
+  {
+   "id": "R2/R2-058",
+   "q": "윤서진 님 직책이랑 조직에 소속 팀이 잡혀 있는지도 확인해 주세요",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 5171
+  },
+  {
+   "id": "R2/R2-082",
+   "q": "Need the approval status for my team's daily minutes dated Nov 27. 결재자가 볼 문서인지 상태만",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 6052
+  },
+  {
+   "id": "R3/R3-031",
+   "q": "주간회의 기록에서 한빛상사 담당자 다시 확인하기로 한 문서 날짜랑 결재 상태가 뭐예요?",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 8579
+  },
+  {
+   "id": "R3/R3-049",
+   "q": "10/19 주 서울지사 영업팀 사람들 중 아직 보고서 안 낸 쪽 이름 부탁해요. 주간 개인 업무보고 얘기예요",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 8260
+  },
+  {
+   "id": "R3/R3-022",
+   "q": "아직 안 끝난 일이 없는 거래처도 0으로 넣어서 거래처별 미완료 수 보고 싶어",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 7707
+  },
+  {
+   "id": "R3/R3-035",
+   "q": "11월 26일 일일회의록 결재한 사람과 올린 사람 둘 다 적어",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 6080
+  },
+  {
+   "id": "R3/R3-002",
+   "q": "셀트리온 쪽 제 일 가운데 11월 20일 이후 마감이면서 끝낸 걸 인계장에 옮기려고요. 제목이랑 마감 날짜 부탁해요",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 7934
+  },
+  {
+   "id": "R3/R3-008",
+   "q": "오세훈 님 일 중 대한항공 대시보드 개선이 아직 손 안 댄 상태인지랑 마감일 좀",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 6642
+  },
+  {
+   "id": "R3/R3-041",
+   "q": "11/2 시작한 주 솔루션개발 2팀 개인 업무보고에서 제출 안 된 사람이 몇 분이었나요?",
+   "expect": "clear",
+   "flagged": false,
+   "phrase": "",
+   "options": [],
+   "ms": 6559
+  }
+ ]
+}
