@@ -39,6 +39,30 @@ export const GLOSSARY = [
     where: 'assistant-canonical.mjs PeriodChoiceError → assistant-llm-v2-answer.mjs askPeriodChoice',
   },
   {
+    id: 'relative-period-words',
+    expression: '상대 기간 말(이번 주·지난달·다음 달·올해…)과 ‘…지금까지’',
+    handling: 'default', default: '서버가 오늘 기준으로 날짜를 계산하고 모델의 기간 토큰보다 우선한다', decided: '2026-12-09',
+    where: 'assistant-canonical.mjs periodTextRange·canonicalPeriod',
+  },
+  {
+    id: 'vague-period',
+    expression: '‘최근·요즘·요새’처럼 날짜가 없는 시점 말',
+    handling: 'default', default: '기간 없이 오늘까지 최근 순으로 찾고, 그렇게 찾았다고 밝힌다', decided: '2026-12-09',
+    where: 'assistant-canonical.mjs canonicalPeriod(vague)·periodEvidenceDoubts',
+  },
+  {
+    id: 'approval-on-work',
+    expression: '결재 조건이 붙은 업무 질문(‘결재 안 된 거’)',
+    handling: 'ask', default: '‘결재는 회의록에만 있어요. 결재 대기 회의록을 볼까요?’', decided: '2026-12-09',
+    where: 'assistant-llm-v2-answer.mjs(업무 요청의 approval)',
+  },
+  {
+    id: 'company-scope-member',
+    expression: '일반 팀원의 ‘전체·회사 전체’ 업무',
+    handling: 'default', default: '열람할 수 있는 범위(우리 팀)로 찾고 밝힌다', decided: '2026-12-09',
+    where: 'assistant-llm-v2-answer.mjs part(narrowed)',
+  },
+  {
     id: 'team-several',
     expression: '여러 부서에 맞는 부서 이름(‘영업팀’)',
     handling: 'ask', default: '후보 부서(최대 5)를 보이고 고르게 한다', decided: '2026-12-09',
