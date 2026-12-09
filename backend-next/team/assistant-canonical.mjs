@@ -24,10 +24,42 @@ export class PeriodChoiceError extends LlmRequestError {
   }
 }
 
+// 기간 말 정리(2026-12-09, 사용자 결정): 끝에 붙은 조사(‘이후로’, ‘다음 달에’)를 떼고, 상대 기간 말과 ‘…지금까지’는 서버가 직접 날짜로 계산해
+// 모델의 기간 토큰보다 우선한다(‘다음 달’에 next_week 토큰을 내도 다음 달로 조회). ‘최근·요즘’은 기간이 아니라 기간 없이(오늘까지 최근 순) 조회한다.
+const PARTICLE = /\s*(?:으로|로|에는|에|엔|는|은|중에|중|동안)$/u
+export const VAGUE_PERIOD = /^(?:최근|요즘|요새|근래|얼마\s*전)$/u
+export const periodCore = text => String(text ?? '').trim().replace(PARTICLE, '').trim()
+function relativeRange(core, today) {
+  const monday = shiftDay(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7))
+  const month = k => { const d = new Date(`${today.slice(0, 7)}-01T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + k); const start = d.toISOString().slice(0, 10); d.setUTCMonth(d.getUTCMonth() + 1); return { start, end: shiftDay(d.toISOString().slice(0, 10), -1) } }
+  const year = k => { const y = Number(today.slice(0, 4)) + k; return { start: `${y}-01-01`, end: `${y}-12-31` } }
+  const day = n => ({ start: shiftDay(today, n), end: shiftDay(today, n) })
+  const week = k => ({ start: shiftDay(monday, 7 * k), end: shiftDay(monday, 7 * k + 6) })
+  const table = [[/^오늘$/u, () => day(0)], [/^내일$/u, () => day(1)], [/^어제$/u, () => day(-1)], [/^(?:그제|그저께)$/u, () => day(-2)],
+    [/^(?:이번\s*주|금주)$/u, () => week(0)], [/^(?:지난\s*주|저번\s*주)$/u, () => week(-1)], [/^(?:다음\s*주|차주)$/u, () => week(1)],
+    [/^(?:이번\s*달|이달|금월)$/u, () => month(0)], [/^(?:지난\s*달|저번\s*달|전월)$/u, () => month(-1)], [/^(?:다음\s*달|내달)$/u, () => month(1)],
+    [/^(?:올해|금년)$/u, () => year(0)], [/^(?:작년|지난해)$/u, () => year(-1)]]
+  return table.find(([re]) => re.test(core))?.[1]() ?? null
+}
+// 근거 말을 날짜로(없으면 null). 근거 확인(periodEvidenceDoubts)도 같은 계산을 쓴다.
+export function periodTextRange(text, today) {
+  const core = periodCore(text)
+  if (!core) return null
+  const rel = relativeRange(core, today)
+  if (rel) return rel
+  const untilNow = /^(.+?)\s*(?:지금|현재|오늘)\s*까지$/u.exec(core)
+  if (untilNow) { const head = parsePeriodText(untilNow[1], today, untilNow[1], { nearest: true }) ?? relativeRange(periodCore(untilNow[1]), today); if (head?.start) return { start: head.start, end: today } }
+  return parsePeriodText(core, today, core, { nearest: true })
+}
+
 // 기간: 근거 말(period_text)을 날짜 정책으로 계산 → 없으면 토큰. previous는 이전 실행 계획의 날짜.
 export function canonicalPeriod(request, { today, context }) {
-  const text = String(request.period_text ?? '').trim()
+  const raw = String(request.period_text ?? '').trim()
+  if (request.period !== 'previous' && raw && VAGUE_PERIOD.test(periodCore(raw))) return { range: null, from: 'vague' }
+  const text = periodCore(raw)
   if (request.period !== 'previous' && text) {
+    const direct = relativeRange(text, today) ?? (/(?:지금|현재|오늘)\s*까지$/u.test(text) ? periodTextRange(text, today) : null)
+    if (direct) return { range: direct, from: 'text' }
     const bareDay = /^\d{1,2}\s*일(?:\s*(?:이후|부터|이전|전까지|까지|에))?$/u.test(text)
     const [priorStart, priorEnd] = typeof context?.period === 'string'
       ? context.period.split('~') : [context?.period?.start, context?.period?.end]
@@ -140,8 +172,10 @@ export function periodEvidenceDoubts(requests, question, today = null) {
   for (const r of requests) {
     const text = String(r.period_text ?? '').trim()
     if (r.period === 'previous') continue
+    // ‘최근·요즘’: 기간 없이 오늘까지 최근 순으로 찾았다고 밝힌다(2026-12-09)
+    if (text && said.includes(companyKey(text)) && VAGUE_PERIOD.test(periodCore(text))) { out.push(`${q(periodCore(text), '은/는')} 날짜를 정하지 않고 오늘까지 최근 순으로 찾았어요. 기간을 정하려면 ‘지난주’처럼 말씀해 주세요.`); continue }
     // 옮겨 적은 말이 있어도 기간으로 계산되지 않으면(예: ‘업무’) 토큰의 근거가 아니다
-    if (text && said.includes(companyKey(text)) && today && r.period && r.period !== 'none' && !parsePeriodText(text, today, text, { nearest: true }))
+    if (text && said.includes(companyKey(text)) && today && r.period && r.period !== 'none' && !periodTextRange(text, today))
       out.push(`기간 근거로 적은 ${q(text, '은/는')} 기간을 나타내는 말이 아니에요. 기간이 맞는지 확인해 주세요.`)
     else if (text && !said.includes(companyKey(text))) out.push(`기간 ${q(text, '은/는')} 질문에 나온 말이 아니에요. 기간이 맞는지 확인해 주세요.`)
     // 기간 토큰은 늘 근거 말과 함께 낸다(학습 계약). 근거 말 없는 토큰은 기간을 지어냈을 수 있다.

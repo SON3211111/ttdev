@@ -221,6 +221,10 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
       periodPending = { ...pending, periodChoices }
       return askPeriodChoice(periodChoices[0])
     }
+    // 업무에는 결재가 없다(2026-12-09): 업무 요청에 결재 조건이 붙으면 그 조건을 버리고 답하지 않고, 회의록 결재를 물은 것인지 되묻는다
+    if (requests.some(r => r.action === 'work' && r.approval && r.approval !== 'any')) {
+      return ask('결재는 회의록에만 있어요. 결재 대기 회의록을 볼까요, 업무를 볼까요?', ['결재 대기 회의록 보여줘', '내 결재 대기 회의록 보여줘'])
+    }
   }
 
   // 두 번째 해석(검증): 표본 추출로 다시 읽어 뜻이 다르면 경고한다(답은 첫 해석으로)
@@ -260,7 +264,11 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   }
 
   // 요청 하나 실행 → { ask } | { help } | { stop, why } | { unconfirmed } | { work: { plan, ran } } | { result }
-  const part = async (r, i) => {
+  const part = async (asked, i) => {
+    // 일반 팀원의 ‘회사 전체’ 업무 목록·건수(2026-12-09): 거절하지 않고 열람할 수 있는 범위(우리 팀)로 찾고 밝힌다(업체별 집계와 같은 방식)
+    const narrowed = arch && asked.action === 'work' && asked.output !== 'group_count' && asked.scope === 'company' && !asked.team && !canViewAll(user)
+    const r = narrowed ? { ...asked, scope: 'my_team' } : asked
+    const scopeNote = narrowed ? ['회사 전체 중 열람할 수 있는 범위(우리 팀)로 찾았어요. 다른 팀 업무는 그 팀 구성원과 관리자만 볼 수 있어요.'] : []
     if (r.action === 'work' && r.output === 'group_count') {
       const call = workGroupCall(r, workCtx(i))
       if (call.unsupported) return { ask: call.unsupported }
@@ -286,7 +294,11 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
       if (!ran.result.workList || ran.verification?.status === 'mismatch') return { unconfirmed: true }
       // v3(2026-12-09, 후속 2): 두 해석이 다르면 두 번째 해석도 실제로 조회한다. 결과가 같으면 경고를 빼고(뜻 차이가 결과에 영향 없음),
       // 다르면 경고 대신 두 조건과 건수를 보여 주고 고르게 한다(되묻기). 다음 턴 ‘첫 번째/두 번째’는 모델 없이 그 요청으로 조회한다.
-      if (arch && !chip && readingsDiffer && requests.length === 1 && again.requests.length === 1 && again.requests[0].action === 'work' && again.requests[0].output !== 'group_count') {
+      // 두 해석의 차이가 애매한 표현 목록에서 기본값이 정해진 날짜 기준뿐이면 묻지 않는다: 첫 해석(기본값)으로 답하고 ‘다시 보기’ 버튼을 붙인다(2026-12-09)
+      const differ = arch && again.requests.length === 1 ? Object.keys(BASE_V2).filter(k => !k.endsWith('_text') && k !== 'clarify' && JSON.stringify(r[k]) !== JSON.stringify(again.requests[0][k])) : []
+      if (arch && readingsDiffer && differ.length && differ.every(k => ['date_field', 'sort', 'output'].includes(k)) && differ.includes('date_field') && glossarySwitches(r).length) {
+        if (warnings.includes(DIFFERENT)) warnings.splice(warnings.indexOf(DIFFERENT), 1)
+      } else if (arch && !chip && readingsDiffer && requests.length === 1 && again.requests.length === 1 && again.requests[0].action === 'work' && again.requests[0].output !== 'group_count') {
         let other = null, otherPlan = null
         try {
           otherPlan = validateQueryPlan(workListCall(again.requests[0], workCtx(0)))
@@ -317,7 +329,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
           if (other.result?.workList && sameRoutes(other.result.sources, ran.result.sources) && warnings.includes(DIFFERENT)) warnings.splice(warnings.indexOf(DIFFERENT), 1)
         } catch { /* 두 번째 해석이 실행되지 않으면 경고를 그대로 둔다 */ }
       }
-      return { work: { plan: ran.plan ?? plan, ran, applied: arch ? canonicalWork(r, workCtx(i)).applied : [] } }
+      return { work: { plan: ran.plan ?? plan, ran, applied: arch ? [...scopeNote, ...canonicalWork(r, workCtx(i)).applied] : [] } }
     }
     if (r.action === 'meeting') {
       const call = meetingToolCall(r, { today, context: ctxFor(i), question, arch })

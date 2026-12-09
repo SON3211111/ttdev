@@ -138,6 +138,24 @@ test('달 없는 날짜가 오늘 뒤면 이미 있는 기록(회의록)은 지�
   assert.match(data.answer, /11월 27일|11-27/u)
 })
 
+test('기간 말: 상대 기간·‘지금까지’는 토큰보다 우선, ‘최근’은 기간 없이, 조사가 붙은 달 경계도 되묻는다(2026-12-09)', async () => {
+  const { canonicalPeriod, PeriodChoiceError } = await import('./assistant-canonical.mjs')
+  const at = r => canonicalPeriod({ ...BASE_V2, action: 'work', ...r }, { today, context: null })
+  assert.deepEqual(at({ period_text: '다음 달', period: 'next_week' }).range, { start: '2027-01-01', end: '2027-01-31' })
+  assert.deepEqual(at({ period_text: '지난주에', period: 'this_week' }).range, { start: '2026-11-23', end: '2026-11-29' })
+  assert.deepEqual(at({ period_text: '9월부터 지금까지', period: 'this_month' }).range, { start: '2026-09-01', end: '2026-12-04' })
+  assert.deepEqual(at({ action: 'meeting', period_text: '최근', period: 'last_week' }), { range: null, from: 'vague' })
+  assert.throws(() => at({ period_text: '10월 이후로' }), PeriodChoiceError)
+})
+
+test('업무 요청에 결재 조건이 붙으면 버리고 답하지 않고 회의록 결재인지 되묻는다(2026-12-09)', async () => {
+  fakeOllama([req({ action: 'work', approval: 'PENDING', output: 'count' })])
+  const { data, decision } = await ask('결재 안 된 거 몇 건', { arch: true })
+  assert.equal(decision, 'clarify')
+  assert.match(data.answer, /결재는 회의록에만/u)
+  assert.ok(data.followups.length)
+})
+
 test('회의록 요청 두 개(초안 + 결재 대기)는 각각 실행해 답을 이어 붙이고 다음 턴 기록을 남긴다', async () => {
   const both = [req({ action: 'meeting', period: 'this_week', approval: 'DRAFT', output: 'count' }), req({ action: 'meeting', period: 'this_week', approval: 'PENDING', output: 'count' })]
   fakeOllama(both)
