@@ -148,6 +148,15 @@ test('기간 말: 상대 기간·‘지금까지’는 토큰보다 우선, ‘�
   assert.throws(() => at({ period_text: '10월 이후로' }), PeriodChoiceError)
 })
 
+test('모델 응답을 받지 못하면(시간 초과·Ollama 오류) 질문 탓이 아니라 다시 보내 달라고 안내한다(2026-12-09)', async () => {
+  globalThis.fetch = async () => ({ json: async () => ({ error: 'timed out waiting for llama-server to start' }) })
+  const { data, decision } = await ask('이번 주 마감 업무 알려줘', { arch: true })
+  assert.equal(decision, 'unavailable')
+  assert.match(data.answer, /응답을 받지 못했어요/u)
+  globalThis.fetch = async () => { throw new DOMException('timeout', 'TimeoutError') }
+  assert.equal((await ask('이번 주 마감 업무 알려줘', { arch: true })).decision, 'unavailable')
+})
+
 test('업무 요청에 결재 조건이 붙으면 버리고 답하지 않고 회의록 결재인지 되묻는다(2026-12-09)', async () => {
   fakeOllama([req({ action: 'work', approval: 'PENDING', output: 'count' })])
   const { data, decision } = await ask('결재 안 된 거 몇 건', { arch: true })

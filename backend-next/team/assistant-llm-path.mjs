@@ -178,10 +178,15 @@ export function planMessages(question, { companies, context, people = [] }) {
 
 export async function ollamaChat(model, messages, format, sampling = { temperature: 0, seed: 1 }) {
   const started = performance.now()
-  const response = await fetch(`${process.env.OLLAMA_URL ?? 'http://ollama:11434'}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model, messages, stream: false, format, options: { ...sampling, num_ctx: 8192 }, keep_alive: '30m' }), signal: AbortSignal.timeout(180000) })
-  const data = await response.json()
+  // 응답을 받지 못한 경우(시간 초과·모델 올리기 실패·Ollama 오류)는 unavailable로 구분한다(2026-12-09: ‘조건으로 바꾸지 못했습니다’로 잘못 안내).
+  let data
+  try {
+    const response = await fetch(`${process.env.OLLAMA_URL ?? 'http://ollama:11434'}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model, messages, stream: false, format, options: { ...sampling, num_ctx: 8192 }, keep_alive: '30m' }), signal: AbortSignal.timeout(180000) })
+    data = await response.json()
+  } catch { return { value: null, ms: Math.round(performance.now() - started), formatError: true, unavailable: true } }
   const ms = Math.round(performance.now() - started)
+  if (data?.error || !data?.message) return { value: null, ms, formatError: true, unavailable: true }
   try { return { value: JSON.parse(data.message?.content ?? ''), ms } } catch { return { value: null, ms, formatError: true } }
 }
 

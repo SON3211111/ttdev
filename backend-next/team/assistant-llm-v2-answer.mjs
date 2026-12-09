@@ -80,7 +80,7 @@ export async function llmPlanV2(model, question, { companies, people, context, c
     second ? { temperature: 0.7, seed: 7 } : undefined)
   const raw = Array.isArray(out.value?.requests) ? out.value.requests : []
   const requests = raw.filter(item => item && typeof item === 'object' && ACTIONS_V2.includes(item.action)).map(item => ({ ...BASE_V2, ...item }))
-  return { requests, ms: out.ms, formatError: Boolean(out.formatError) || !requests.length || requests.length !== raw.length }
+  return { requests, ms: out.ms, formatError: Boolean(out.formatError) || !requests.length || requests.length !== raw.length, unavailable: Boolean(out.unavailable) }
 }
 
 // helpers: team-assistant.mjs가 넘긴다(순환 import 방지) — { knownCompanies, knownPeople, clarificationReply, workPage, planView, unconfirmedResult }
@@ -191,6 +191,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   const withApplied = (answer, applied = []) => applied.length && answer ? `${answer}\n${applied.map(note => `※ ${note}`).join('\n')}` : answer
 
   if (periodPending?.periodChoices.length) return askPeriodChoice(periodPending.periodChoices[0])
+  if (!requests.length && planned.unavailable) return help('지금 답변 모델이 바빠서 응답을 받지 못했어요. 잠시 후 같은 질문을 다시 보내 주세요.', 'unavailable')
   if (!requests.length) return ask('질문을 조회 조건으로 바꾸지 못했습니다. 무엇을(업무·회의록·업무보고·조직) 어떤 조건으로 볼지 다시 말씀해 주세요.')
   const first = requests[0]
   // 서버 규칙: 예측·전망과 등록·수정·승인 요청은 LLM 판단과 상관없이 지원 안 함(비서는 읽기 전용)
