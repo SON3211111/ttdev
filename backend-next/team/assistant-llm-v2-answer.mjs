@@ -19,6 +19,7 @@ import { directionDoubts, omissionDoubts } from './assistant-signals.mjs'
 import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
 import { MeetingToolError } from './assistant-meeting-tools.mjs'
 import { glossarySwitchEdits, glossarySwitches } from './assistant-glossary.mjs'
+const GLOSSARY_SWITCH_LABELS = new Set(glossarySwitchEdits().map(([label]) => label))
 
 // 평가 스크립트는 개발 서버에서 헤더 X-Assistant-Eval-Schema: v2로 켤 수 있다(화면 설정은 그대로).
 export const llmV2Enabled = (request = null) => ['development', 'test'].includes(process.env.NODE_ENV)
@@ -154,8 +155,13 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
     out.headers.set('X-Assistant-LLM-Ms', String(llmMs))
     out.headers.set('X-Assistant-Decision', decision)
     out.headers.set('X-Assistant-Total-Ms', String(Math.round(performance.now() - started)))
-    if (process.env.ASSISTANT_V2_LOG && decision !== 'answered') {
-      const line = { at: new Date().toISOString(), decision, question, followup: Boolean(record), requests: requests.map(r => Object.fromEntries(Object.entries(r).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(BASE_V2[k])))), warnings, model }
+    // 실사용 정정(후속 7, 2026-12-09): 기본값 바꾸기 버튼·후보 고르기·‘아니, …’ 정정은 답이 나와도 남긴다(애매한 표현 목록을 늘리는 근거).
+    // 정정 직전 조건(previous)을 함께 남겨 ‘무엇을 무엇으로 바꿨는지’를 본다. 사용자 이름·ID는 남기지 않는다.
+    const correction = GLOSSARY_SWITCH_LABELS.has(question.trim()) ? 'switch' : readingPick != null || selectedDate ? 'choice' : /^\s*(?:아니|아뇨|아니요|그게 아니라)/u.test(question) ? 'correction' : null
+    if (process.env.ASSISTANT_V2_LOG && (decision !== 'answered' || correction)) {
+      const short = r => Object.fromEntries(Object.entries(r).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(BASE_V2[k])))
+      const line = { at: new Date().toISOString(), decision, question, followup: Boolean(record), requests: requests.map(short), warnings, model,
+        ...(correction ? { correction, previous: (stored?.requests ?? []).map(short) } : {}) }
       await appendFile(process.env.ASSISTANT_V2_LOG, `${JSON.stringify(line)}\n`).catch(() => {})
     }
     return out
