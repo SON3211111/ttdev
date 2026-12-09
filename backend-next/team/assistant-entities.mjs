@@ -39,7 +39,8 @@ export function matchEntity(input, entities, kind, approximate = true) {
     const requested = target.match(department)?.groups
     if (!requested) return []
     const possible = entities.flatMap(entity => {
-      const candidate = key(entity.name).match(department)?.groups
+      // 괄호 한정어(‘기술영업팀(서울지사)’)는 떼고 부서 모양을 본다(2026-12-09: ‘영업팀’ 후보에서 빠지던 문제)
+      const candidate = key(entity.name.replace(/\s*\([^()]*\)$/u, '')).match(department)?.groups
       return candidate && (requested.suffix === '부서' || candidate.suffix === requested.suffix)
         && (!requested.number || candidate.number === requested.number)
         ? [{ entity, stem: candidate.stem }] : []
@@ -67,14 +68,15 @@ export async function resolveTeam(db, user, input, { directory = false } = {}) {
   const visible = team => directory || canViewAll(user) || team.id === user.teamId
   const exact = matchEntity(input, candidates, 'team', false)
   if (exact.length === 1) return visible(exact[0]) ? { team: exact[0] } : { denied: true }
-  if (exact.length > 1) return { issue: 'ambiguous' }
+  if (exact.length > 1) return { issue: 'ambiguous', candidates: exact.filter(visible).map(team => team.name) }
   const matches = matchEntity(input, candidates.filter(visible), 'team')
   if (matches.length === 1) return { team: matches[0] }
   const requested = key(input).match(department)?.groups
   if (matches.length > 1 && requested && !requested.number && matches.every(team => key(team.name).match(department)?.groups.stem === requested.stem)) {
     return { teamIds: matches.map(team => team.id) }
   }
-  return { issue: matches.length ? 'ambiguous' : 'missing' }
+  // 후보(2026-12-09): 여럿이면 이름을 함께 돌려준다(되묻기에서 고르게 한다)
+  return matches.length ? { issue: 'ambiguous', candidates: matches.map(team => team.name) } : { issue: 'missing' }
 }
 
 export async function resolveWorkSubject(db, user, { name, keyword, teamIds }, { companyOnly = false } = {}) {

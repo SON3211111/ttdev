@@ -271,9 +271,9 @@ export function readTurnRecordV2(raw, { arch = false } = {}) {
     if (new Set(choices.map(choice => choice.index)).size !== choices.length) return null
     return { v: 2, state: 'pending', requests, periodChoices: choices.map(({ index, field, dates }) => ({ index, field, dates })) }
   }
-  // 두 해석 중 고르기(2026-12-09): 결과가 다른 두 해석을 보여 주고 되물었을 때, 두 후보 요청을 들고 간다(요청 하나일 때만)
+  // 후보 중 고르기(2026-12-09): 결과가 다른 두 해석이나 여러 부서 후보를 보여 주고 되물었을 때, 후보 요청(2~5개)을 들고 간다(요청 하나일 때만)
   if (raw.state === 'pending' && raw.readingChoices !== undefined) {
-    if (!Array.isArray(raw.readingChoices) || raw.readingChoices.length !== 2 || requests.length !== 1) return null
+    if (!Array.isArray(raw.readingChoices) || raw.readingChoices.length < 2 || raw.readingChoices.length > 5 || requests.length !== 1) return null
     const choices = raw.readingChoices.map(readCarried)
     return choices.every(Boolean) ? { v: 2, state: 'pending', requests, readingChoices: choices } : null
   }

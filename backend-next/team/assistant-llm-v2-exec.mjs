@@ -68,7 +68,7 @@ async function reportTeams(db, user, team, directory) {
   if (resolved.team) return { ids: [resolved.team.id], label: resolved.team.name }
   if (resolved.teamIds) return { ids: resolved.teamIds, label: team }
   if (resolved.denied) return { message: `${team}의 업무보고 내용은 그 팀 팀장과 관리자만 볼 수 있습니다. 제출 현황은 알려 드릴 수 있어요.` }
-  return { message: `‘${team}’ 부서를 ${resolved.issue === 'ambiguous' ? '하나로 정할 수 없습니다' : '찾지 못했습니다'}. 부서 이름을 확인해 주세요.` }
+  return { message: `‘${team}’ 부서를 ${resolved.issue === 'ambiguous' ? '하나로 정할 수 없습니다' : '찾지 못했습니다'}. 부서 이름을 확인해 주세요.`, teamChoices: resolved.candidates }
 }
 
 export async function runReport(db, user, call, today) {
@@ -76,7 +76,7 @@ export async function runReport(db, user, call, today) {
   const weekText = `${call.week} ~ ${end} 주`
   if (call.op === 'status') {
     const teams = await reportTeams(db, user, call.team, true)
-    if (teams.message) return reply(teams.message)
+    if (teams.message) return reply(teams.message, teams.teamChoices?.length > 1 ? { teamChoices: teams.teamChoices } : {})
     // 제출 여부만 읽는다(본문·스냅샷은 가져오지 않음). 모집단: 그 팀의 현재 활성 구성원.
     const rows = await query(db, `SELECT t.name AS teamName,u.name,
         CASE WHEN EXISTS (SELECT 1 FROM team_reports r WHERE r.user_id=u.id AND r.team_id=u.team_id AND r.kind='personal'
@@ -103,7 +103,7 @@ export async function runReport(db, user, call, today) {
   }
   if (call.op === 'content') {
     const teams = await reportTeams(db, user, call.team, false)
-    if (teams.message) return reply(teams.message)
+    if (teams.message) return reply(teams.message, teams.teamChoices?.length > 1 ? { teamChoices: teams.teamChoices } : {})
     if (teams.ids.length !== 1) return reply('업무보고 내용은 한 부서씩 볼 수 있습니다. 부서를 하나 정해 주세요.')
     const teamId = teams.ids[0]
     const data = await reportData(db, call.week, user, teamId)
@@ -174,7 +174,7 @@ export async function runMeetingContent(db, user, c, today) {
   } else {
     const resolved = await resolveTeam(db, user, c.team)
     if (resolved.denied) return reply(`${c.team} 회의록은 그 팀 구성원과 관리자만 볼 수 있습니다.`)
-    if (!resolved.team) return reply(`‘${c.team}’ 부서를 ${resolved.issue === 'ambiguous' || resolved.teamIds ? '하나로 정할 수 없습니다' : '찾지 못했습니다'}. 부서 이름을 확인해 주세요.`)
+    if (!resolved.team) return reply(`‘${c.team}’ 부서를 ${resolved.issue === 'ambiguous' || resolved.teamIds ? '하나로 정할 수 없습니다' : '찾지 못했습니다'}. 부서 이름을 확인해 주세요.`, resolved.candidates?.length > 1 ? { teamChoices: resolved.candidates } : {})
     where.push('m.team_id=@selected'); params.selected = resolved.team.id; label = resolved.team.name
   }
   if (c.meetingKind) { where.push('m.kind=@kind'); params.kind = c.meetingKind }

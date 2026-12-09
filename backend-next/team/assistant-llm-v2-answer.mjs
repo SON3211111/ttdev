@@ -46,11 +46,18 @@ export function chipRequests(question, previous, { arch = false } = {}) {
 const sameRoutes = (a, b) => JSON.stringify((a ?? []).map(s => s.route).sort()) === JSON.stringify((b ?? []).map(s => s.route).sort())
 const meaning = requests => JSON.stringify(requests.map(r => Object.fromEntries(Object.entries({ ...BASE_V2, ...r }).filter(([key]) => !key.endsWith('_text') && key !== 'clarify'))))
 
-function ordinalChoice(text) {
+// 후보 고르기 답: 순서(첫 번째·2번·뒤에 거) 또는 후보 부서 이름의 일부(‘서울지사’)가 한 후보에만 맞을 때
+const ORDINALS = [/^(?:첫\s*번째|첫째|앞(?:에|의)?\s*(?:거|것)|1\s*번|①|1)$/u, /^(?:두\s*번째|둘째|2\s*번|②|2)$/u, /^(?:세\s*번째|셋째|3\s*번|③|3)$/u,
+  /^(?:네\s*번째|넷째|4\s*번|④|4)$/u, /^(?:다섯\s*번째|다섯째|5\s*번|⑤|5)$/u]
+function choicePick(text, choices) {
   const answer = text.trim().replace(/[.!?。]+$/u, '').replace(/\s*(?:으로|로)?\s*(?:볼게요|봐\s*줘|보여\s*줘|해\s*줘|할게요|요)$/u, '').trim()
-  if (/^(?:첫\s*번째|첫째|앞(?:에|의)?\s*(?:거|것)|1\s*번|①|1)$/u.test(answer)) return 0
-  if (/^(?:두\s*번째|둘째|뒤(?:에|의)?\s*(?:거|것)|2\s*번|②|2)$/u.test(answer)) return 1
-  return null
+  const n = ORDINALS.slice(0, choices.length).findIndex(re => re.test(answer))
+  if (n >= 0) return n
+  if (/^뒤(?:에|의)?\s*(?:거|것)$/u.test(answer) && choices.length === 2) return 1
+  const k = value => String(value ?? '').replace(/\s+/gu, '')
+  if (k(answer).length < 2) return null
+  const hits = choices.map((c, i) => k(c.team).includes(k(answer)) ? i : -1).filter(i => i >= 0)
+  return hits.length === 1 ? hits[0] : null
 }
 function dateChoice(text, dates) {
   const answer = text.trim().replace(/[.!?。]+$/u, '')
@@ -101,7 +108,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   const pendingChoice = stored?.periodChoices?.[0]
   const selectedDate = pendingChoice ? dateChoice(question, pendingChoice.dates) : null
   // 두 해석 중 고르기: ‘첫 번째/두 번째’로 답하면 모델을 다시 부르지 않고 고른 요청으로 조회한다. 못 정하면 새 질문으로 읽는다.
-  const readingPick = stored?.readingChoices ? ordinalChoice(question) : null
+  const readingPick = stored?.readingChoices ? choicePick(question, stored.readingChoices) : null
   let readingPending = null
   let periodPending = readingPick != null ? { v: 2, state: 'pending', requests: [stored.readingChoices[readingPick]], periodChoices: [] }
     : pendingChoice && selectedDate ? {
@@ -229,6 +236,19 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   if (readingsDiffer) warnings.push(DIFFERENT)
   const warned = () => { if (warnings.length) decision = 'answered-with-warning' }
 
+  // v3(2026-12-09, 후속 3): 부서 이름이 여러 부서에 맞으면(‘영업팀’) 멈추지 않고 후보를 보여 주고 고르게 한다.
+  // 후보마다 부서만 바꾼 요청을 pending에 들고 가서, 다음 턴 ‘세 번째’·‘서울지사’는 모델 없이 그 부서로 조회한다. 요청 하나일 때만.
+  const teamChoice = (r, i, result) => {
+    const names = result?.teamChoices
+    if (!arch || chip || requests.length !== 1 || !Array.isArray(names) || names.length < 2 || names.length > 5) return null
+    try {
+      const choices = names.map(team => nextTurnRecordV2(stored, [{ ...r, team }], { today, canonical: recordEntry }, 'pending').requests[0])
+      if (!choices.every(Boolean)) return null
+      readingPending = { v: 2, state: 'pending', requests: [choices[0]], readingChoices: choices }
+      return { ask: [`‘${r.team}’에 맞는 부서가 ${names.length}곳이에요.`, ...names.map((name, n) => `${'①②③④⑤'[n]} ${name}`), '어느 부서를 볼까요?'].join('\n') }
+    } catch (error) { if (error instanceof LlmRequestError) return null; throw error }
+  }
+
   // 요청 하나 실행 → { ask } | { help } | { stop, why } | { unconfirmed } | { work: { plan, ran } } | { result }
   const part = async (r, i) => {
     if (r.action === 'work' && r.output === 'group_count') {
@@ -293,7 +313,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
       const call = meetingToolCall(r, { today, context: ctxFor(i), question, arch })
       if (call.unsupported) return { help: `${call.unsupported.replace(/한다\.$/u, '해요.')} 회의록 목록·건수·내용은 조회할 수 있습니다.` }
       if (call.mine) return { result: await runMyApprovals(db, user, call.mine) }
-      if (call.content) return { result: await runMeetingContent(db, user, call.content, today) }
+      if (call.content) { const result = await runMeetingContent(db, user, call.content, today); return teamChoice(r, i, result) ?? { result } }
       const result = await helpers.executeMeetingTool(db, user, call.name, call.plan)
       const f = call.plan.filters
       const periodLabel = f.period && (!f.period.start ? `${f.period.end}까지` : !f.period.end ? `${f.period.start}부터`
@@ -310,7 +330,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
     if (r.action === 'report') {
       const call = reportCall(r, { today, context: ctxFor(i), question, arch })
       if (call.unsupported) return { ask: call.unsupported }
-      return { result: await runReport(db, user, call, today) }
+      { const result = await runReport(db, user, call, today); return teamChoice(r, i, result) ?? { result } }
     }
     if (r.action === 'org') return { result: await runOrg(db, user, orgCall(r, question)) }
     return { ask: '어떤 정보를 어떤 조건으로 볼까요?' }

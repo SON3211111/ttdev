@@ -7,6 +7,8 @@ import { database, query } from '../db/db.mjs'
 import { BASE_V2 } from '../team/assistant-llm-v2.mjs'
 import { llmV2Answer } from '../team/assistant-llm-v2-answer.mjs'
 import { clarificationReply } from '../team/assistant-dialogue.mjs'
+import { createMeetingTools } from '../team/assistant-meeting-tools.mjs'
+import { canViewAll } from '../team/team-auth.mjs'
 
 assert.equal(process.env.SQLSERVER_DATABASE, 'ttech_eval')
 const db = await database()
@@ -24,7 +26,7 @@ globalThis.fetch = async (url, init) => {
 const work = r => ({ ...BASE_V2, action: 'work', ...r })
 const helpers = { arch: true, knownCompanies: async () => (await query(db, 'SELECT DISTINCT company FROM team_work WHERE company IS NOT NULL')).map(r => r.company),
   knownPeople: async () => (await query(db, 'SELECT name FROM team_users WHERE is_active=1')).map(r => r.name), clarificationReply,
-  workPage: result => Response.json(result), planView: () => null, unconfirmedResult: () => ({ kind: 'help', sources: [] }) }
+  executeMeetingTool: createMeetingTools({ query, canViewAll }), workPage: result => Response.json(result), planView: () => null, unconfirmedResult: () => ({ kind: 'help', sources: [] }) }
 const ask = async (text, turnV2) => {
   calls = 0
   const res = await llmV2Answer(db, user, { turnV2 }, text, today, 'ttech-planner-v2-e2', helpers)
@@ -50,6 +52,22 @@ try {
   const same = await ask('KT 업무 마감 순으로')
   assert.equal(same.decision, 'answered', `${same.decision} ${JSON.stringify(same.data.warnings)}`)
   console.log('결과 같음 → 경고 없이 답함')
+  // ③ 부서 후보(R3-049 유형): ‘영업팀’ → 후보를 보이고, ‘서울지사’로 고르면 모델 없이 그 부서로 조회
+  const report = { ...BASE_V2, action: 'report', report_target: 'missing', team: '영업팀', period_text: '10월 19일 주' }
+  answers = [report]
+  const teamAsk = await ask('10/19 주 영업팀 업무보고 안 낸 사람')
+  assert.equal(teamAsk.decision, 'clarify', JSON.stringify(teamAsk.data).slice(0, 300))
+  console.log(teamAsk.data.answer)
+  const seoul = await ask('서울지사', teamAsk.data.turnV2)
+  assert.equal(seoul.calls, 0)
+  assert.match(seoul.data.answer, /기술영업팀\(서울지사\) 2026-10-19 ~ 2026-10-25 주/u)
+  console.log('서울지사 →', seoul.data.answer.split('\n')[0])
+  // 같은 부서 이름이 회의록 건수·업무에서는 어떻게 되는지(기록용)
+  for (const r of [{ ...BASE_V2, action: 'meeting', team: '영업팀', output: 'count' }, work({ team: '영업팀' })]) {
+    answers = [r]
+    const got = await ask(`영업팀 ${r.action}`)
+    console.log(r.action, got.decision, '|', String(got.data.answer).split('\n')[0])
+  }
 } finally {
   globalThis.fetch = realFetch
   await db.close()
