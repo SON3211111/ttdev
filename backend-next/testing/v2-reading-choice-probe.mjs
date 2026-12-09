@@ -75,6 +75,23 @@ try {
   const dueTruth = (await query(db, `SELECT COUNT(*) AS n FROM team_work WHERE team_id=@t AND personal_owner_id IS NULL AND due_date BETWEEN '20261201' AND '20261231'`, { t: user.teamId }))[0].n
   assert.equal(due.data.sources.length, dueTruth, '마감일 기준 = 독립 SQL')
   console.log('기준 바꾸기:', overlap.data.answer.split('\n')[0], '→', due.data.answer.split('\n')[0], '| 다음 버튼', JSON.stringify(due.data.followups))
+  // ⑤ ‘곧 마감’(2026-12-09): 모델이 기간·상태를 빼도(F2 e3) 미완료 · 오늘부터 7일 안 마감으로 찾고 밝힌다. ‘마감 지난 업무도 보기’는 모델 없이 기간을 뺀다
+  answers = [work({ status: 'all', date_field: 'overlap' })]
+  const soon = await ask('곧 마감되는 업무 있어?')
+  const sp = soon.data.plan?.filters
+  console.log('곧 마감:', soon.decision, '|', String(soon.data.answer).split('\n')[0], '| 기간', JSON.stringify(sp?.period), sp?.status, '| 버튼', JSON.stringify(soon.data.followups))
+  assert.equal(sp.status, 'open')
+  assert.equal(sp.period.field, 'due')
+  assert.equal(sp.period.start, today)
+  const soonTruth = (await query(db, `SELECT COUNT(*) AS n FROM team_work WHERE team_id=@t AND personal_owner_id IS NULL AND status<>N'done' AND due_date BETWEEN @s AND @e`, { t: user.teamId, s: sp.period.start, e: sp.period.end }))[0].n
+  assert.equal(soon.data.sources.length, soonTruth, '곧 마감 = 독립 SQL')
+  assert.match(soon.data.answer, /곧 마감/u)
+  assert.ok(soon.data.followups?.includes('마감 지난 업무도 보기'))
+  const all = await ask('마감 지난 업무도 보기', soon.data.turnV2)
+  assert.equal(all.calls, 0)
+  assert.equal(all.data.plan.filters.period, null)
+  assert.equal(all.data.plan.filters.status, 'open')
+  console.log('마감 지난 업무도 보기 →', all.data.answer.split('\n')[0])
   // 같은 부서 이름이 회의록 건수·업무에서는 어떻게 되는지(기록용)
   for (const r of [{ ...BASE_V2, action: 'meeting', team: '영업팀', output: 'count' }, work({ team: '영업팀' })]) {
     answers = [r]

@@ -15,7 +15,7 @@ export const GLOSSARY = [
     expression: '미완료·남은·해야 할 업무 + 기간(‘잡힌·걸린·일정’ 없이)',
     handling: 'default', default: '마감일 기준(due)', decided: '2026-12-04, 2026-12-07',
     where: 'assistant-llm-v2.mjs SYSTEM_V2 date_field 규칙(모델) · openDateField',
-    applies: r => listWork(r) && hasPeriod(r) && r.status !== 'done' && r.date_field === 'due', // 버튼으로 마감 기준으로 바꾼 뒤에도 되돌릴 수 있게 미완료만으로 좁히지 않는다
+    applies: r => listWork(r) && hasPeriod(r) && r.status !== 'done' && r.date_field === 'due' && r.period !== 'next_days', // ‘N일 안에 마감·곧 마감’은 마감이 뜻이라 바꾸기 버튼을 달지 않는다 // 버튼으로 마감 기준으로 바꾼 뒤에도 되돌릴 수 있게 미완료만으로 좁히지 않는다
     switch: { label: '일정이 걸친 업무로 다시 보기', edit: r => ({ ...r, date_field: 'overlap' }) },
   },
   {
@@ -25,6 +25,14 @@ export const GLOSSARY = [
     where: 'assistant-llm-v2.mjs SYSTEM_V2 date_field 규칙(모델)',
     applies: r => listWork(r) && hasPeriod(r) && r.date_field === 'overlap' && r.status !== 'done',
     switch: { label: '마감일 기준으로 다시 보기', edit: r => ({ ...r, date_field: 'due' }) },
+  },
+  {
+    id: 'soon-due',
+    expression: '‘곧 마감·마감 임박·마감 앞둔’ 업무(기간 말 없음)',
+    handling: 'default', default: '미완료 · 오늘부터 7일 안 마감. 마감 지난 업무는 버튼으로', decided: '2026-12-09',
+    where: 'assistant-llm-v2-answer.mjs soonDefault',
+    applies: r => listWork(r) && r.status === 'open' && r.date_field === 'due' && r.period === 'next_days' && r.days === 7,
+    switch: { label: '마감 지난 업무도 보기', edit: r => ({ ...r, period: 'none', days: 0, period_text: '' }) },
   },
   {
     id: 'bare-day',

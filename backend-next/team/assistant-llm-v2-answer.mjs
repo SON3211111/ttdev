@@ -19,6 +19,7 @@ import { directionDoubts, omissionDoubts } from './assistant-signals.mjs'
 import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
 import { MeetingToolError } from './assistant-meeting-tools.mjs'
 import { glossarySwitchEdits, glossarySwitches } from './assistant-glossary.mjs'
+const SOON_DUE = /곧\s*마감|마감\s*(?:임박|이\s*임박|이\s*다가|이\s*가까|가까운|앞둔|을\s*앞둔)|마감\s*직전/u
 const GLOSSARY_SWITCH_LABELS = new Set(glossarySwitchEdits().map(([label]) => label))
 
 // 평가 스크립트는 개발 서버에서 헤더 X-Assistant-Eval-Schema: v2로 켤 수 있다(화면 설정은 그대로).
@@ -133,7 +134,13 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   const planned = chip ? { requests: chip, ms: 0, formatError: false } : await llmPlanV2(model, question, { companies, people, context: shown, companyAliases, personAliases })
   let calls = chip ? 0 : 1, llmMs = planned.ms, decision = 'answered'
   const formatErrors = planned.formatError ? 1 : 0
-  const requests = planned.requests
+  // ‘곧 마감’(2026-12-09, 사용자 결정): 기간이 없는 업무 요청이면 미완료 · 오늘부터 7일 안 마감으로 보고 밝힌다(마감 지난 업무는 버튼으로).
+  const soon = arch && !chip && SOON_DUE.test(question)
+  const soonSet = new WeakSet()
+  const soonApplied = r => { const out = { ...r, status: 'open', overdue: false, date_field: 'due', period: 'next_days', days: 7 }; soonSet.add(out); return out }
+  const soonDefault = list => soon ? list.map(r => r.action === 'work' && r.output !== 'group_count' && (!r.period || r.period === 'none') && !String(r.period_text ?? '').trim()
+    ? soonApplied(r) : r) : list
+  const requests = soonDefault(planned.requests)
   const ctxFor = i => serverContextV2(serverRecord, i)
   const workCtx = i => ({ question, today, viewerName: user.name, companies, context: ctxFor(i), people, companyAliases, personAliases, arch })
   // 근거 대조용 이전 조건(요청 i는 이전 요청 i를 잇는다)
@@ -231,9 +238,10 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   // 두 번째 해석(검증): 표본 추출로 다시 읽어 뜻이 다르면 경고한다(답은 첫 해석으로)
   // 버튼 질문은 정해진 변환이라 다시 읽지 않는다. 두 해석이 다르더라도 업무 조회 결과가 같으면 경고하지 않는다(아래 part).
   const again = chip ? { requests: chip, ms: 0 } : await llmPlanV2(model, question, { companies, people, context: shown, companyAliases, personAliases, second: true })
+  if (!chip) again.requests = soonDefault(again.requests)
   if (!chip) { calls++; llmMs += again.ms }
   const DIFFERENT = '질문을 다르게 이해할 수도 있어요. 조건이 맞는지 확인해 주세요.'
-  if (arch && !chip) warnings.push(...periodEvidenceDoubts(requests, question, today), ...omissionDoubts(question, requests, { inherited: i => ctxFor(i)?.period ?? null, today }))
+  if (arch && !chip) warnings.push(...periodEvidenceDoubts(requests.filter(r => !soonSet.has(r)), question, today), ...omissionDoubts(question, requests, { inherited: i => ctxFor(i)?.period ?? null, today }))
   // v3(A4, 의미 검증): 두 해석을 같은 확정 함수로 바꾼 뒤 비교한다(표기만 다른 같은 조건은 같고, 같은 토큰의 다른 날짜는 다르다).
   const stable = value => Array.isArray(value) ? value.map(stable).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
     : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])])) : value
@@ -269,7 +277,8 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
     // 일반 팀원의 ‘회사 전체’ 업무 목록·건수(2026-12-09): 거절하지 않고 열람할 수 있는 범위(우리 팀)로 찾고 밝힌다(업체별 집계와 같은 방식)
     const narrowed = arch && asked.action === 'work' && asked.output !== 'group_count' && asked.scope === 'company' && !asked.team && !canViewAll(user)
     const r = narrowed ? { ...asked, scope: 'my_team' } : asked
-    const scopeNote = narrowed ? ['회사 전체 중 열람할 수 있는 범위(우리 팀)로 찾았어요. 다른 팀 업무는 그 팀 구성원과 관리자만 볼 수 있어요.'] : []
+    const scopeNote = [...(narrowed ? ['회사 전체 중 열람할 수 있는 범위(우리 팀)로 찾았어요. 다른 팀 업무는 그 팀 구성원과 관리자만 볼 수 있어요.'] : []),
+      ...(soon && r.action === 'work' && r.period === 'next_days' && r.days === 7 && r.date_field === 'due' ? ['‘곧 마감’은 오늘부터 7일 안에 마감인 미완료 업무로 봤어요. 마감이 지난 업무는 아래 버튼으로 볼 수 있어요.'] : [])]
     if (r.action === 'work' && r.output === 'group_count') {
       const call = workGroupCall(r, workCtx(i))
       if (call.unsupported) return { ask: call.unsupported }
