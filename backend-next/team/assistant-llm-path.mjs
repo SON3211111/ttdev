@@ -11,7 +11,7 @@ import { calendarRange, companyKey, relativeWindow, shiftDay, statesOfStatus, st
 import { withoutExclusions } from './assistant-exclusions.mjs'
 import { compareRequirements, requiredDates, requiredPeriod, requiredStates, requiredWindow, requirementSpec } from './assistant-requirements.mjs'
 
-const MODELS = new Set(['qwen2.5:1.5b', 'qwen2.5:3b', 'qwen2.5:7b', 'ttech-planner-7b', 'ttech-planner-v2-e1', 'ttech-planner-v2-e2'])
+const MODELS = new Set(['qwen2.5:1.5b', 'qwen2.5:3b', 'qwen2.5:7b', 'ttech-planner-7b', 'ttech-planner-v2-e1', 'ttech-planner-v2-e2', 'ttech-planner-v2-e3'])
 export function llmEngineOf(request, { basicModel } = {}) {
   if (!['development', 'test'].includes(process.env.NODE_ENV)) return null
   const raw = request?.headers?.get?.('x-assistant-eval-engine') ?? ''
