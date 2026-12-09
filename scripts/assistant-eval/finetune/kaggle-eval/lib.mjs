@@ -23,6 +23,9 @@ export const ENGINE = {
   models: {
     'ttech-planner-v2-e2': { source: 'gguf', ggufFile: 'v2-e2-q4_k_m.gguf', ggufSha: '343058bde8336d9be6e6ac0142026939c7891ca4e6c7695a1677e7b6bc8e818e',
       ggufBytes: 4683073664, modelfile: 'Modelfile.e2', modelfileSha: '948264655b84094921f63684e873d6fe23294b80b1be85bc35e5519dd95049da' },
+    // e3(2026-12-09 등록): 템플릿·파라미터는 e2와 같다(ollama show 비교, FROM 줄만 다름)
+    'ttech-planner-v2-e3': { source: 'gguf', ggufFile: 'v2-e3-q4_k_m.gguf', ggufSha: '7a211f7a514b6d87110b54a8a8ec725c760a276abfab4baede1bd919e9e7acfb',
+      ggufBytes: 4683073664, modelfile: 'Modelfile.e3', modelfileSha: '948264655b84094921f63684e873d6fe23294b80b1be85bc35e5519dd95049da' },
     'qwen2.5:7b': { source: 'pull', ggufSha: '2bada8a7450677000f678be90653b85d364de7db25eb5ea54136ada5f3933730',
       modelfileSha: 'e496b53d8935defa99131453b75689cfb934d017b691d1ec631c11fa3ce9437d' },
   },
