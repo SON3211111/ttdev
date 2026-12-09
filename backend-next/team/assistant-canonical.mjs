@@ -8,7 +8,7 @@
 // 하지 않는 일: 질문 원문을 다시 읽어 범위·상태·기간·날짜 기준·검색어를 정하거나 바꾸는 것. 그런 차이는 LLM 오류로 드러나야 한다.
 // 바꾼 것은 applied에 남기고(답에 밝힌다), 권한·팀 열람 검사는 실행기(prepareWork·accessDecision)가 그대로 한다.
 import { LlmRequestError, companiesInQuestion, josa, parsePeriodText, periodOf, samePerson } from './assistant-llm-path.mjs'
-import { companyKey } from './assistant-work-definitions.mjs'
+import { companyKey, shiftDay } from './assistant-work-definitions.mjs'
 
 export const archEnabled = request => ['development', 'test'].includes(process.env.NODE_ENV)
   && (process.env.ASSISTANT_V2_ARCH === '1' || request?.headers?.get?.('x-assistant-v2-arch') === '1')
@@ -17,12 +17,41 @@ export const archEnabled = request => ['development', 'test'].includes(process.e
 const registeredName = name => String(name).replace(/\s+\([^)]*\)$/u, '').trim()
 const q = (word, pair) => `‘${word}’${josa(word, pair)}`
 
+export class PeriodChoiceError extends LlmRequestError {
+  constructor(field, dates) {
+    super('period', '월 경계의 날짜를 확인해 주세요.')
+    this.choice = { field, dates }
+  }
+}
+
 // 기간: 근거 말(period_text)을 날짜 정책으로 계산 → 없으면 토큰. previous는 이전 실행 계획의 날짜.
 export function canonicalPeriod(request, { today, context }) {
   const text = String(request.period_text ?? '').trim()
   if (request.period !== 'previous' && text) {
-    const parsed = parsePeriodText(text, today, text, { nearest: true })
-    if (parsed) return { range: parsed, from: 'text' }
+    const bareDay = /^\d{1,2}\s*일(?:\s*(?:이후|부터|이전|전까지|까지|에))?$/u.test(text)
+    const [priorStart, priorEnd] = typeof context?.period === 'string'
+      ? context.period.split('~') : [context?.period?.start, context?.period?.end]
+    const priorMonth = priorStart?.slice(0, 7)
+    const priorAnchored = bareDay && priorMonth && priorMonth === priorEnd?.slice(0, 7)
+    const anchored = priorAnchored ? `${priorMonth.slice(0, 4)}년 ${Number(priorMonth.slice(5))}월 ${text}` : text
+    let parsed = parsePeriodText(anchored, today, anchored, { nearest: true })
+    // 달 없는 날짜가 이번 달로 풀려 오늘보다 뒤인데, 이미 있는 기록(회의록·업무보고·완료한 업무)을 묻는 경우 → 지난달(사용자 결정 2026-12-09)
+    const pastRecord = request.action === 'meeting' || request.action === 'report'
+      || (request.action === 'work' && request.date_field === 'completed')
+    if (bareDay && !priorAnchored && pastRecord && parsed?.start && parsed.start > today) {
+      const prev = shiftDay(`${today.slice(0, 7)}-01`, -1)
+      const lastMonth = `${prev.slice(0, 4)}년 ${Number(prev.slice(5, 7))}월 ${text}`
+      parsed = parsePeriodText(lastMonth, today, lastMonth, { nearest: true }) ?? parsed
+    }
+    if (parsed) {
+      const boundary = /^(?:\d{4}\s*년\s*)?\d{1,2}\s*월\s*(이후|부터|이전|전까지|까지)$/u.exec(text)
+      if (boundary && parsed.start) {
+        const monthEnd = new Date(Date.UTC(Number(parsed.start.slice(0, 4)), Number(parsed.start.slice(5, 7)), 0)).toISOString().slice(0, 10)
+        throw new PeriodChoiceError('start', [parsed.start, shiftDay(monthEnd, 1)])
+      }
+      if (boundary && parsed.end) throw new PeriodChoiceError('end', [shiftDay(`${parsed.end.slice(0, 7)}-01`, -1), parsed.end])
+      return { range: parsed, from: 'text' }
+    }
     if (!request.period || request.period === 'none') throw new LlmRequestError('period', `${q(text, '을/를')} 날짜로 계산하지 못했습니다.`)
   }
   const range = periodOf({ ...request, period_text: '' }, { today, context, question: '' })
