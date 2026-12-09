@@ -20,6 +20,7 @@ import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
 import { MeetingToolError } from './assistant-meeting-tools.mjs'
 import { glossarySwitchEdits, glossarySwitches } from './assistant-glossary.mjs'
 const SOON_DUE = /곧\s*마감|마감\s*(?:임박|이\s*임박|이\s*다가|이\s*가까|가까운|앞둔|을\s*앞둔)|마감\s*직전/u
+const WORK_KEYWORD_SWITCH = '검색어 빼고 다시 보기'
 const GLOSSARY_SWITCH_LABELS = new Set(glossarySwitchEdits().map(([label]) => label))
 
 // 평가 스크립트는 개발 서버에서 헤더 X-Assistant-Eval-Schema: v2로 켤 수 있다(화면 설정은 그대로).
@@ -302,6 +303,17 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
       // 실행기가 목록이 아닌 답(팀 열람 권한 거부 등)을 정했으면 그 답을 그대로 보인다(v3: 권한·정책 응답을 ‘확인 실패’로 바꾸지 않는다).
       if (arch && !ran.result.workList && ran.result.answer && !ran.result.sources?.length) return { stop: ran.result, why: 'denied' }
       if (!ran.result.workList || ran.verification?.status === 'mismatch') return { unconfirmed: true }
+      // 업무 검색어로만 0건(2026-12-09, 회의록과 같은 방식): 다른 조건(기간·상태·업체·담당자)이 함께 있으면 검색어를 뺀 같은 조건의 건수를 밝히고 ‘검색어 빼고 다시 보기’ 버튼을 붙인다
+      const fl = (ran.plan ?? plan).filters ?? {}
+      let keywordNote = [], keywordSwitch = []
+      if (arch && !ran.result.sources?.length && fl.keyword && (fl.period || fl.person || fl.companies?.length || fl.excludeCompanies?.length || fl.overdue || (fl.status && fl.status !== 'all'))) {
+        try {
+          const loose = validateQueryPlan({ ...(ran.plan ?? plan), filters: { ...fl, keyword: null } })
+          const wide = await runWorkList(db, user, loose, { question, today, exact: arch })
+          const n = wide.result?.workList && wide.verification?.status !== 'mismatch' ? wide.result.sources?.length ?? 0 : 0
+          if (n) { keywordNote = [`검색어를 빼면 같은 조건의 업무 ${n}건이 있어요. 아래 버튼으로 볼 수 있어요.`]; keywordSwitch = [WORK_KEYWORD_SWITCH] }
+        } catch { /* 넓힌 조회가 실패하면 0건 답만 둔다 */ }
+      }
       // v3(2026-12-09, 후속 2): 두 해석이 다르면 두 번째 해석도 실제로 조회한다. 결과가 같으면 경고를 빼고(뜻 차이가 결과에 영향 없음),
       // 다르면 경고 대신 두 조건과 건수를 보여 주고 고르게 한다(되묻기). 다음 턴 ‘첫 번째/두 번째’는 모델 없이 그 요청으로 조회한다.
       // 두 해석의 차이가 애매한 표현 목록에서 기본값이 정해진 날짜 기준뿐이면 묻지 않는다: 첫 해석(기본값)으로 답하고 ‘다시 보기’ 버튼을 붙인다(2026-12-09)
@@ -339,7 +351,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
           if (other.result?.workList && sameRoutes(other.result.sources, ran.result.sources) && warnings.includes(DIFFERENT)) warnings.splice(warnings.indexOf(DIFFERENT), 1)
         } catch { /* 두 번째 해석이 실행되지 않으면 경고를 그대로 둔다 */ }
       }
-      return { work: { plan: ran.plan ?? plan, ran, applied: arch ? [...scopeNote, ...canonicalWork(r, workCtx(i)).applied] : [] } }
+      return { work: { plan: ran.plan ?? plan, ran, applied: arch ? [...scopeNote, ...canonicalWork(r, workCtx(i)).applied, ...keywordNote] : [], switches: keywordSwitch } }
     }
     if (r.action === 'meeting') {
       const call = meetingToolCall(r, { today, context: ctxFor(i), question, arch })
@@ -422,7 +434,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
       if (written) { calls++; llmMs += written.ms }
       const page = workPage({ ...ran.result, answer: withApplied(written?.answer ?? factHead(p.work, ran.result.answer), applied), ...(written ? { answerBy: written.by, ...(written.problems ? { answerProblems: written.problems } : {}), ...(written.text != null ? { llmAnswer: written.text } : {}) } : {}), plan, conditions: planView(plan), verification: ran.verification,
         warnings: [...new Set([...(ran.result.warnings ?? []), ...warnings])], turnV2,
-        ...(arch && glossarySwitches(first).length ? { followups: glossarySwitches(first) } : {}) }, null, plan.intent === 'count', { all: true })
+        ...(arch && [...glossarySwitches(first), ...(p.work.switches ?? [])].length ? { followups: [...glossarySwitches(first), ...(p.work.switches ?? [])] } : {}) }, null, plan.intent === 'count', { all: true })
       return finish(null, { response: page })
     }
     return reply(p.result)

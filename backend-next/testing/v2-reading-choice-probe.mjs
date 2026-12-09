@@ -92,6 +92,22 @@ try {
   assert.equal(all.data.plan.filters.period, null)
   assert.equal(all.data.plan.filters.status, 'open')
   console.log('마감 지난 업무도 보기 →', all.data.answer.split('\n')[0])
+  // ⑥ 업무 검색어로만 0건(2026-12-09): 기간이 함께 있으면 검색어를 뺀 같은 조건 건수를 밝히고, 버튼은 모델 없이 검색어를 뺀다
+  answers = [work({ period_text: '12월', date_field: 'due', keyword: '연동장애' })]
+  const kw = await ask('12월 마감 업무 중에 연동장애 들어간 거 있어?')
+  console.log('검색어 0건:', kw.decision, '|', String(kw.data.answer).replace(/\n/gu, ' / '), '| 버튼', JSON.stringify(kw.data.followups))
+  assert.equal(kw.data.sources.length, 0)
+  const dueDec = (await query(db, `SELECT COUNT(*) AS n FROM team_work WHERE team_id=@t AND personal_owner_id IS NULL AND due_date BETWEEN '20261201' AND '20261231'`, { t: user.teamId }))[0].n
+  assert.match(kw.data.answer, new RegExp(`검색어를 빼면 같은 조건의 업무 ${dueDec}건`, 'u'))
+  assert.ok(kw.data.followups?.includes('검색어 빼고 다시 보기'))
+  const loose = await ask('검색어 빼고 다시 보기', kw.data.turnV2)
+  assert.equal(loose.calls, 0)
+  assert.equal(loose.data.sources.length, dueDec, '검색어 뺀 결과 = 독립 SQL')
+  console.log('검색어 빼고 다시 보기 →', loose.data.answer.split('\n')[0])
+  // 검색어만 있고 다른 조건이 없으면 예전처럼 0건만
+  answers = [work({ keyword: '연동장애' })]
+  const bare = await ask('연동장애 업무 있어?')
+  assert.doesNotMatch(String(bare.data.answer), /검색어를 빼면/u)
   // 같은 부서 이름이 회의록 건수·업무에서는 어떻게 되는지(기록용)
   for (const r of [{ ...BASE_V2, action: 'meeting', team: '영업팀', output: 'count' }, work({ team: '영업팀' })]) {
     answers = [r]

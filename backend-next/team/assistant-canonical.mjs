@@ -73,7 +73,10 @@ export function canonicalPeriod(request, { today, context }) {
     if (bareDay && !priorAnchored && pastRecord && parsed?.start && parsed.start > today) {
       const prev = shiftDay(`${today.slice(0, 7)}-01`, -1)
       const lastMonth = `${prev.slice(0, 4)}년 ${Number(prev.slice(5, 7))}월 ${text}`
-      parsed = parsePeriodText(lastMonth, today, lastMonth, { nearest: true }) ?? parsed
+      const inLastMonth = parsePeriodText(lastMonth, today, lastMonth, { nearest: true })
+      // 지난달에 그 날이 없으면(11월 31일) 이번 달 미래 날짜로 두지 않고 되묻는다(2026-12-09)
+      if (!inLastMonth || inLastMonth.start?.slice(0, 7) !== prev.slice(0, 7)) throw new LlmRequestError('period', `${Number(prev.slice(5, 7))}월에는 ${text.match(/\d{1,2}/u)[0]}일이 없어요. 날짜를 달과 함께 말씀해 주세요(예: ${Number(prev.slice(5, 7))}월 30일).`)
+      parsed = inLastMonth
     }
     if (parsed) {
       const boundary = /^(?:\d{4}\s*년\s*)?\d{1,2}\s*월\s*(이후|부터|이전|전까지|까지)$/u.exec(text)

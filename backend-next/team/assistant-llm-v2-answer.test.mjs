@@ -146,6 +146,9 @@ test('기간 말: 상대 기간·‘지금까지’는 토큰보다 우선, ‘�
   assert.deepEqual(at({ period_text: '9월부터 지금까지', period: 'this_month' }).range, { start: '2026-09-01', end: '2026-12-04' })
   assert.deepEqual(at({ action: 'meeting', period_text: '최근', period: 'last_week' }), { range: null, from: 'vague' })
   assert.throws(() => at({ period_text: '10월 이후로' }), PeriodChoiceError)
+  // 지난달로 봐야 하는데 그 달에 없는 날(11월 31일)은 이번 달 미래 날짜로 두지 않고 되묻는다
+  assert.throws(() => at({ action: 'meeting', period_text: '31일' }), /11월에는 31일이 없어요/u)
+  assert.deepEqual(at({ period_text: '31일', date_field: 'due' }).range, { start: '2026-12-31', end: '2026-12-31' })
 })
 
 test('모델 응답을 받지 못하면(시간 초과·Ollama 오류) 질문 탓이 아니라 다시 보내 달라고 안내한다(2026-12-09)', async () => {

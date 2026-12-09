@@ -88,6 +88,14 @@ export const GLOSSARY = [
     handling: 'default', default: '검색어로는 없다고 밝히고, 검색어를 뺀 같은 조건의 회의록을 보인다', decided: '2026-12-09',
     where: 'assistant-llm-v2-exec.mjs runMeetingContent',
   },
+  {
+    id: 'work-keyword-zero',
+    expression: '업무 검색어만으로 0건(기간·상태·업체·담당자 조건이 함께 있음)',
+    handling: 'default', default: '검색어로는 없다고 밝히고, 검색어를 뺀 같은 조건의 건수와 ‘검색어 빼고 다시 보기’ 버튼', decided: '2026-12-09',
+    where: 'assistant-llm-v2-answer.mjs part(work keywordNote)',
+    applies: () => false, // 결과가 0건일 때만 붙으므로 실행 쪽에서 직접 붙인다
+    switch: { label: '검색어 빼고 다시 보기', edit: r => ({ ...r, keyword: '' }) },
+  },
 ]
 
 // 실행한 요청에 적용된 기본값의 ‘다시 보기’ 버튼 문구(답 아래 후속 질문 버튼)
