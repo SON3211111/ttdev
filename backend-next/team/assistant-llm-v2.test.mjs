@@ -165,6 +165,13 @@ test('후속 질문: 화면이 돌려보낸 기록은 스키마 값만 받아들
   assert.equal(readTurnRecordV2({ v: 1, requests: good.requests }), null)
   assert.equal(readTurnRecordV2({ v: 2, requests: [] }), null)
   assert.equal(readTurnRecordV2('x'), null)
+  // 두 해석 고르기 후보(2026-12-09): pending이고 요청 하나일 때 후보 둘만, 후보도 같은 검사를 거친다
+  const [req] = good.requests
+  const pending = choices => readTurnRecordV2({ v: 2, state: 'pending', requests: [req], readingChoices: choices }, { arch: true })
+  assert.equal(pending([req, { ...req, org_target: 'teams' }]).readingChoices.length, 2)
+  assert.equal(pending([req]), null)
+  assert.equal(pending([req, { ...req, action: 'delete' }]), null)
+  assert.equal(readTurnRecordV2({ v: 2, state: 'executed', requests: [req], readingChoices: [req, req] }, { arch: true }).readingChoices, undefined)
 })
 
 test('별칭: 케이티·SKT·도윤씨로 물어도 정식 이름으로 보이고 계획에 들어간다. 낱말 속 영문·겹치는 이름·위험 별칭은 쓰지 않는다', async () => {

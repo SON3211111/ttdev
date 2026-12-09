@@ -46,6 +46,12 @@ export function chipRequests(question, previous, { arch = false } = {}) {
 const sameRoutes = (a, b) => JSON.stringify((a ?? []).map(s => s.route).sort()) === JSON.stringify((b ?? []).map(s => s.route).sort())
 const meaning = requests => JSON.stringify(requests.map(r => Object.fromEntries(Object.entries({ ...BASE_V2, ...r }).filter(([key]) => !key.endsWith('_text') && key !== 'clarify'))))
 
+function ordinalChoice(text) {
+  const answer = text.trim().replace(/[.!?。]+$/u, '').replace(/\s*(?:으로|로)?\s*(?:볼게요|봐\s*줘|보여\s*줘|해\s*줘|할게요|요)$/u, '').trim()
+  if (/^(?:첫\s*번째|첫째|앞(?:에|의)?\s*(?:거|것)|1\s*번|①|1)$/u.test(answer)) return 0
+  if (/^(?:두\s*번째|둘째|뒤(?:에|의)?\s*(?:거|것)|2\s*번|②|2)$/u.test(answer)) return 1
+  return null
+}
 function dateChoice(text, dates) {
   const answer = text.trim().replace(/[.!?。]+$/u, '')
   if (/^(?:첫\s*번째|앞(?:에|의)?\s*거)(?:요)?$/u.test(answer)) return dates[0]
@@ -94,7 +100,11 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   const stored = readTurnRecordV2(input.turnV2, { arch })
   const pendingChoice = stored?.periodChoices?.[0]
   const selectedDate = pendingChoice ? dateChoice(question, pendingChoice.dates) : null
-  let periodPending = pendingChoice && selectedDate ? {
+  // 두 해석 중 고르기: ‘첫 번째/두 번째’로 답하면 모델을 다시 부르지 않고 고른 요청으로 조회한다. 못 정하면 새 질문으로 읽는다.
+  const readingPick = stored?.readingChoices ? ordinalChoice(question) : null
+  let readingPending = null
+  let periodPending = readingPick != null ? { v: 2, state: 'pending', requests: [stored.readingChoices[readingPick]], periodChoices: [] }
+    : pendingChoice && selectedDate ? {
     ...stored,
     requests: stored.requests.map((r, i) => i === pendingChoice.index
       ? { ...r, period: 'previous', period_range: pendingChoice.field === 'start' ? `${selectedDate}~` : `~${selectedDate}` } : r),
@@ -123,7 +133,8 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   // 응답 마무리: 다음 턴 기록·경고·진단 헤더·실패 기록
   const finish = async (payload, { ran = requests, response = null } = {}) => {
     const answered = ['answered', 'answered-with-warning'].includes(decision)
-    const turnV2 = arch ? (decision === 'clarify' && periodPending?.periodChoices.length ? periodPending
+    const turnV2 = arch ? (decision === 'clarify' && readingPending ? readingPending
+      : decision === 'clarify' && periodPending?.periodChoices.length ? periodPending
       : nextTurnRecordV2(stored, answered ? ran : decision === 'clarify' ? requests : [], { today, canonical: recordEntry }, answered ? 'executed' : decision === 'clarify' ? 'pending' : 'failed'))
       : answered ? nextTurnRecordV2(previous, ran, { today, contexts: ran.map((_, i) => ctxFor(i)), question }) : previous
     const out = response ?? Response.json({ ...payload, ...(warnings.length ? { warnings: [...new Set([...(payload.warnings ?? []), ...warnings])] } : {}), turnV2 })
@@ -243,7 +254,33 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
       // 실행기가 목록이 아닌 답(팀 열람 권한 거부 등)을 정했으면 그 답을 그대로 보인다(v3: 권한·정책 응답을 ‘확인 실패’로 바꾸지 않는다).
       if (arch && !ran.result.workList && ran.result.answer && !ran.result.sources?.length) return { stop: ran.result, why: 'denied' }
       if (!ran.result.workList || ran.verification?.status === 'mismatch') return { unconfirmed: true }
-      // 두 번째 해석도 업무 조회 하나면 실제로 조회해 보고, 같은 업무가 나오면 ‘다르게 이해’ 경고를 뺀다(뜻 차이가 결과에 영향 없음).
+      // v3(2026-12-09, 후속 2): 두 해석이 다르면 두 번째 해석도 실제로 조회한다. 결과가 같으면 경고를 빼고(뜻 차이가 결과에 영향 없음),
+      // 다르면 경고 대신 두 조건과 건수를 보여 주고 고르게 한다(되묻기). 다음 턴 ‘첫 번째/두 번째’는 모델 없이 그 요청으로 조회한다.
+      if (arch && !chip && readingsDiffer && requests.length === 1 && again.requests.length === 1 && again.requests[0].action === 'work' && again.requests[0].output !== 'group_count') {
+        let other = null, otherPlan = null
+        try {
+          otherPlan = validateQueryPlan(workListCall(again.requests[0], workCtx(0)))
+          other = await runWorkList(db, user, otherPlan, { question, today, exact: arch })
+        } catch { other = null /* 두 번째 해석이 실행되지 않으면 경고를 그대로 둔다 */ }
+        if (other?.result?.workList && other.verification?.status !== 'mismatch') {
+          if (sameRoutes(other.result.sources, ran.result.sources)) {
+            if (warnings.includes(DIFFERENT)) warnings.splice(warnings.indexOf(DIFFERENT), 1)
+          } else {
+            const label = (plan_, result) => conditionText(workFacts(plan_, result, { teamName: result.teamName, today, viewAll: canViewAll(user) }).conditions, today)
+            const options = [[ran.plan ?? plan, ran.result], [other.plan ?? otherPlan, other.result]].map(([p_, res]) => `${label(p_, res)} 업무 ${res.sources?.length ?? 0}건`)
+            if (options[0] !== options[1]) {
+              try {
+                const entryOf = r => nextTurnRecordV2(stored, [r], { today, canonical: recordEntry }, 'pending').requests[0]
+                const choices = [entryOf(r), entryOf(again.requests[0])]
+                if (choices.every(Boolean)) {
+                  readingPending = { v: 2, state: 'pending', requests: [choices[0]], readingChoices: choices }
+                  return { ask: ['질문을 두 가지로 이해할 수 있어요.', `① ${options[0]}`, `② ${options[1]}`, '어느 쪽으로 볼까요? (첫 번째 / 두 번째)'].join('\n') }
+                }
+              } catch (error) { if (!(error instanceof LlmRequestError)) throw error }
+            }
+          }
+        }
+      }
       if (!arch && readingsDiffer && requests.length === 1 && again.requests.length === 1 && again.requests[0].action === 'work' && again.requests[0].output !== 'group_count') {
         try {
           const other = await runWorkList(db, user, validateQueryPlan(workListCall(again.requests[0], workCtx(0))), { question, today, exact: arch })
