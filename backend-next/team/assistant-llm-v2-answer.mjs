@@ -18,6 +18,7 @@ import { writeFactAnswer } from './assistant-answer-write.mjs'
 import { directionDoubts, omissionDoubts } from './assistant-signals.mjs'
 import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
 import { MeetingToolError } from './assistant-meeting-tools.mjs'
+import { glossarySwitchEdits, glossarySwitches } from './assistant-glossary.mjs'
 
 // 평가 스크립트는 개발 서버에서 헤더 X-Assistant-Eval-Schema: v2로 켤 수 있다(화면 설정은 그대로).
 export const llmV2Enabled = (request = null) => ['development', 'test'].includes(process.env.NODE_ENV)
@@ -34,6 +35,8 @@ const chipEdits = new Map([
   ['그중 기간 제한을 빼고 다시 찾아줘', r => ({ ...r, period_text: '', period: 'none', days: 0 })],
   ['그중 기한이 지난 업무 알려줘', r => ({ ...r, overdue: true, status: ['all', 'done'].includes(r.status) ? 'open' : r.status })],
   ['그중 담당자별로 업무를 정리해 줘', r => ({ ...r, output: 'group_count', group_by: 'person' })],
+  // 애매한 표현 목록의 ‘다른 기준으로 다시 보기’ 버튼(후속 5, assistant-glossary.mjs)
+  ...glossarySwitchEdits(),
 ])
 // v3(arch): 기간을 바꾸지 않는 버튼은 실행한 날짜를 그대로 잇는다(토큰이 none이어도 날짜가 있으면 previous). 기간을 빼는 버튼만 비운다.
 export function chipRequests(question, previous, { arch = false } = {}) {
@@ -157,10 +160,11 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
     }
     return out
   }
-  const ask = text => { decision = 'clarify'; return finish(clarificationReply(question, 'subject', text)) }
+  // followups: 답 아래 버튼. 후보 고르기 답을 누르면 그 문장이 다음 질문으로 간다(후속 5).
+  const ask = (text, followups = null) => { decision = 'clarify'; return finish({ ...clarificationReply(question, 'subject', text), ...(followups?.length ? { followups } : {}) }) }
   const askPeriodChoice = ({ field, dates }) => {
     const labels = dates.map(day => field === 'start' ? rangeText({ start: day, end: day }, today) + '부터' : rangeText({ end: day }, today))
-    return ask(`${labels[0]} 볼까요, ${labels[1]} 볼까요?`)
+    return ask(`${labels[0]} 볼까요, ${labels[1]} 볼까요?`, labels)
   }
   const help = (text, why = 'unsupported') => { decision = why; return finish({ kind: 'help', unavailable: false, sources: [], answer: text }) }
   const reply = result => finish({ sources: [], unavailable: false, ...result })
@@ -245,7 +249,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
       const choices = names.map(team => nextTurnRecordV2(stored, [{ ...r, team }], { today, canonical: recordEntry }, 'pending').requests[0])
       if (!choices.every(Boolean)) return null
       readingPending = { v: 2, state: 'pending', requests: [choices[0]], readingChoices: choices }
-      return { ask: [`‘${r.team}’에 맞는 부서가 ${names.length}곳이에요.`, ...names.map((name, n) => `${'①②③④⑤'[n]} ${name}`), '어느 부서를 볼까요?'].join('\n') }
+      return { ask: [`‘${r.team}’에 맞는 부서가 ${names.length}곳이에요.`, ...names.map((name, n) => `${'①②③④⑤'[n]} ${name}`), '어느 부서를 볼까요?'].join('\n'), followups: names }
     } catch (error) { if (error instanceof LlmRequestError) return null; throw error }
   }
 
@@ -294,7 +298,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
                 const choices = [entryOf(r), entryOf(again.requests[0])]
                 if (choices.every(Boolean)) {
                   readingPending = { v: 2, state: 'pending', requests: [choices[0]], readingChoices: choices }
-                  return { ask: ['질문을 두 가지로 이해할 수 있어요.', `① ${options[0]}`, `② ${options[1]}`, '어느 쪽으로 볼까요? (첫 번째 / 두 번째)'].join('\n') }
+                  return { ask: ['질문을 두 가지로 이해할 수 있어요.', `① ${options[0]}`, `② ${options[1]}`, '어느 쪽으로 볼까요? (첫 번째 / 두 번째)'].join('\n'), followups: ['첫 번째', '두 번째'] }
                 }
               } catch (error) { if (!(error instanceof LlmRequestError)) throw error }
             }
@@ -337,7 +341,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
   }
   // 실행하지 못한 결과(되묻기·지원 안 함·거절·확인 실패)는 그대로 답한다
   const blocked = p => {
-    if (p.ask) return ask(p.ask)
+    if (p.ask) return ask(p.ask, p.followups)
     if (p.help) return help(p.help)
     if (p.stop) { decision = p.why; return reply(p.stop) }
     if (p.unconfirmed) { decision = 'unconfirmed'; return finish(unconfirmedResult()) }
@@ -389,7 +393,8 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
         : phrase && workAnswerFacts ? await phraseAnswer(model, question, ran.result.answer, workAnswerFacts(plan, ran.result, user), companies) : null
       if (written) { calls++; llmMs += written.ms }
       const page = workPage({ ...ran.result, answer: withApplied(written?.answer ?? factHead(p.work, ran.result.answer), applied), ...(written ? { answerBy: written.by, ...(written.problems ? { answerProblems: written.problems } : {}), ...(written.text != null ? { llmAnswer: written.text } : {}) } : {}), plan, conditions: planView(plan), verification: ran.verification,
-        warnings: [...new Set([...(ran.result.warnings ?? []), ...warnings])], turnV2 }, null, plan.intent === 'count', { all: true })
+        warnings: [...new Set([...(ran.result.warnings ?? []), ...warnings])], turnV2,
+        ...(arch && glossarySwitches(first).length ? { followups: glossarySwitches(first) } : {}) }, null, plan.intent === 'count', { all: true })
       return finish(null, { response: page })
     }
     return reply(p.result)

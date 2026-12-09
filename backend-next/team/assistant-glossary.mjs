@@ -1,0 +1,64 @@
+// 애매한 표현 목록(2026-12-09, 후속 4): ‘표현 → 기본값(답에 밝힘) 또는 되묻기’를 한곳에 모은 서버 자산(업계의 business glossary).
+// 평가 문장에 맞춘 개별 수정이 아니라 표현 유형 단위로 넣는다. 처리 자체는 적힌 곳(where)의 코드가 하고, 이 목록은
+// ① 결정과 처리 위치의 단일 출처, ② 기본값을 적용한 답에 ‘다른 기준으로 다시 보기’ 버튼(switch)을 붙이는 데 쓴다(후속 5).
+// 새 항목: 실사용 정정(버튼으로 기준을 바꾼 기록, ‘아니, …’)을 모아 늘린다(후속 7, ASSISTANT_V2_LOG의 switch 기록).
+//
+// handling: 'default' = 바로 조회하고 적용한 기준을 답에 밝힌다 / 'ask' = 조회 전에 되묻는다
+// applies(request): 실행한 v2 요청(확정 전 모양)에 이 기본값이 적용됐는지. switch.edit(request): 다른 기준으로 바꾼 요청.
+
+const hasPeriod = r => Boolean(String(r.period_text ?? '').trim()) || (r.period && r.period !== 'none')
+const listWork = r => r.action === 'work' && r.output !== 'group_count'
+
+export const GLOSSARY = [
+  {
+    id: 'open-work-due',
+    expression: '미완료·남은·해야 할 업무 + 기간(‘잡힌·걸린·일정’ 없이)',
+    handling: 'default', default: '마감일 기준(due)', decided: '2026-12-04, 2026-12-07',
+    where: 'assistant-llm-v2.mjs SYSTEM_V2 date_field 규칙(모델) · openDateField',
+    applies: r => listWork(r) && hasPeriod(r) && r.status !== 'done' && r.date_field === 'due', // 버튼으로 마감 기준으로 바꾼 뒤에도 되돌릴 수 있게 미완료만으로 좁히지 않는다
+    switch: { label: '일정이 걸친 업무로 다시 보기', edit: r => ({ ...r, date_field: 'overlap' }) },
+  },
+  {
+    id: 'period-overlap',
+    expression: '기간만 있고 날짜 기준 말(마감·완료·시작)이 없음',
+    handling: 'default', default: '그 기간에 일정이 걸친 업무(overlap)', decided: '2026-12-07',
+    where: 'assistant-llm-v2.mjs SYSTEM_V2 date_field 규칙(모델)',
+    applies: r => listWork(r) && hasPeriod(r) && r.date_field === 'overlap' && r.status !== 'done',
+    switch: { label: '마감일 기준으로 다시 보기', edit: r => ({ ...r, date_field: 'due' }) },
+  },
+  {
+    id: 'bare-day',
+    expression: '달 없는 날짜(‘27일’, ‘27일부터’)',
+    handling: 'default', default: '앞 대화에서 확정된 한 달 → 없으면 이번 달, 단 이미 있는 기록(회의록·업무보고·완료 업무)이 오늘 뒤가 되면 지난달',
+    decided: '2026-12-07, 2026-12-09', where: 'assistant-canonical.mjs canonicalPeriod',
+  },
+  {
+    id: 'month-open-boundary',
+    expression: '날짜 없이 달만 있는 열린 기간(‘11월 이후·부터·이전·까지’)',
+    handling: 'ask', default: '‘11월 1일부터 볼까요, 12월 1일부터 볼까요?’', decided: '2026-12-07',
+    where: 'assistant-canonical.mjs PeriodChoiceError → assistant-llm-v2-answer.mjs askPeriodChoice',
+  },
+  {
+    id: 'team-several',
+    expression: '여러 부서에 맞는 부서 이름(‘영업팀’)',
+    handling: 'ask', default: '후보 부서(최대 5)를 보이고 고르게 한다', decided: '2026-12-09',
+    where: 'assistant-entities.mjs resolveTeam(candidates) → assistant-llm-v2-answer.mjs teamChoice',
+  },
+  {
+    id: 'two-readings',
+    expression: '두 해석이 서로 다른 업무를 찾음',
+    handling: 'ask', default: '두 조건과 건수를 보이고 고르게 한다(결과가 같으면 묻지 않음)', decided: '2026-12-09',
+    where: 'assistant-llm-v2-answer.mjs part(work) readingChoices',
+  },
+  {
+    id: 'meeting-keyword-zero',
+    expression: '회의록 검색어만으로 0건(기간·결재·종류 조건이 함께 있음)',
+    handling: 'default', default: '검색어로는 없다고 밝히고, 검색어를 뺀 같은 조건의 회의록을 보인다', decided: '2026-12-09',
+    where: 'assistant-llm-v2-exec.mjs runMeetingContent',
+  },
+]
+
+// 실행한 요청에 적용된 기본값의 ‘다시 보기’ 버튼 문구(답 아래 후속 질문 버튼)
+export const glossarySwitches = request => GLOSSARY.filter(g => g.switch && g.applies?.(request)).map(g => g.switch.label)
+// 버튼 문구 → 요청 바꾸기(버튼 질문 경로 chipEdits에 더한다)
+export const glossarySwitchEdits = () => GLOSSARY.filter(g => g.switch).map(g => [g.switch.label, g.switch.edit])

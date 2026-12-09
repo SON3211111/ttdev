@@ -22,15 +22,18 @@ type AssistantRequest = { question: string; context?: WorkContext; clarification
 type Turn = { asked: string; answer: string; title: string }
 
 function followupQuestions(answer: Answer) {
-  if (answer.clarification || answer.agent?.state || answer.unavailable || answer.agent?.status === 'ERROR') return []
+  // 서버가 정한 버튼(후보 고르기·‘다른 기준으로 다시 보기’)은 확인 질문에도 보인다(2026-12-09)
+  const server = answer.followups ?? []
+  if (answer.clarification || answer.agent?.state || answer.unavailable || answer.agent?.status === 'ERROR') return server
   if (answer.workSummary && answer.context) {
-    if (!answer.workSummary.total) return answer.context.period ? ['그중 기간 제한을 빼고 다시 찾아줘'] : []
+    if (!answer.workSummary.total) return [...server, ...(answer.context.period ? ['그중 기간 제한을 빼고 다시 찾아줘'] : [])]
     if (answer.workSummary.byStatus.progress + answer.workSummary.byStatus.waiting) return [
+      ...server,
       ...(!answer.context.overdue && answer.context.status !== 'overdue' ? ['그중 기한이 지난 업무 알려줘'] : []),
       ...(!answer.context.name && answer.run?.feature !== 'priority' ? ['그중 담당자별로 업무를 정리해 줘'] : []),
     ]
   }
-  return []
+  return server
 }
 
 function recoveryDraft(answer: Answer): FeatureDraft | undefined {
@@ -297,7 +300,7 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
     : result.coverage?.status === 'unmet' ? '요청하신 내용 중 일부는 처리하지 못했어요.'
     : result.verification?.status === 'mismatch' ? '조회 결과를 다시 확인하지 못했어요. 숫자가 정확하지 않을 수 있어요.' : null)
   const workAnswer = Boolean(result?.workSummary || result?.plan)
-  const followups = result && !needsConfirmation ? followupQuestions(result) : []
+  const followups = result ? (needsConfirmation ? result.followups ?? [] : followupQuestions(result)) : []
   function toggleRecovery() {
     if (!inlineOpen && result) setInlineDraft(recoveryDraft(result))
     setShowFeatures(false)

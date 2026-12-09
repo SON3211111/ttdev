@@ -62,6 +62,19 @@ try {
   assert.equal(seoul.calls, 0)
   assert.match(seoul.data.answer, /기술영업팀\(서울지사\) 2026-10-19 ~ 2026-10-25 주/u)
   console.log('서울지사 →', seoul.data.answer.split('\n')[0])
+  assert.deepEqual(teamAsk.data.followups, ['기술영업 1팀', '기술영업 2팀', '기술영업팀(서울지사)'])
+  assert.deepEqual(first.data.followups, ['첫 번째', '두 번째'])
+  // ④ 기본값 바꾸기 버튼(후속 4·5): 기간만 있고 기준 말이 없으면 걸친 일정(overlap) → ‘마감일 기준으로 다시 보기’ 버튼, 누르면 모델 없이 due로
+  answers = [work({ period_text: '12월', date_field: 'overlap' })]
+  const overlap = await ask('12월 우리 팀 업무')
+  assert.ok(overlap.data.followups?.includes('마감일 기준으로 다시 보기'), JSON.stringify(overlap.data.followups))
+  const due = await ask('마감일 기준으로 다시 보기', overlap.data.turnV2)
+  assert.equal(due.calls, 0)
+  assert.equal(due.data.plan.filters.period.field, 'due')
+  assert.deepEqual([due.data.plan.filters.period.start, due.data.plan.filters.period.end], ['2026-12-01', '2026-12-31'])
+  const dueTruth = (await query(db, `SELECT COUNT(*) AS n FROM team_work WHERE team_id=@t AND personal_owner_id IS NULL AND due_date BETWEEN '20261201' AND '20261231'`, { t: user.teamId }))[0].n
+  assert.equal(due.data.sources.length, dueTruth, '마감일 기준 = 독립 SQL')
+  console.log('기준 바꾸기:', overlap.data.answer.split('\n')[0], '→', due.data.answer.split('\n')[0], '| 다음 버튼', JSON.stringify(due.data.followups))
   // 같은 부서 이름이 회의록 건수·업무에서는 어떻게 되는지(기록용)
   for (const r of [{ ...BASE_V2, action: 'meeting', team: '영업팀', output: 'count' }, work({ team: '영업팀' })]) {
     answers = [r]
