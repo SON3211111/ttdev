@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Paperclip } from 'lucide-react'
 import { teamGet, teamWrite, withTeam } from '../api/team'
 
 type FileItem = { id: number; filename: string; size: number }
@@ -11,6 +12,7 @@ export default function WorkAttachments({ path, teamId, canEdit }: { path: strin
   const [files, setFiles] = useState<FileItem[]>()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
+  const [chosen, setChosen] = useState('')
   const base = withTeam(path, teamId)
 
   useEffect(() => {
@@ -46,6 +48,7 @@ export default function WorkAttachments({ path, teamId, canEdit }: { path: strin
       const item: FileItem = await response.json()
       setFiles(previous => [item, ...(previous ?? [])])
       form.reset()
+      setChosen('')
     } catch (error) {
       setError(errorMessage(error))
     } finally {
@@ -77,9 +80,13 @@ export default function WorkAttachments({ path, teamId, canEdit }: { path: strin
         aria-label={file.filename + ' 삭제'} onClick={() => { if (window.confirm('이 첨부 파일을 삭제할까요?')) void remove(file) }}>삭제</button>}
     </li>)}</ul>}
     {canEdit && files && <form onSubmit={upload}>
-      <label>파일 선택<input type="file" name="attachment" accept="application/pdf,image/png,image/jpeg" required disabled={pending} /></label>
-      <button className="sw-secondary" type="submit" disabled={pending}>첨부</button>
-      <small>PDF·PNG·JPEG, 파일당 최대 5MB</small>
+      {/* 기본 파일 입력은 숨기고(키보드·화면 읽기 프로그램으로는 그대로 쓸 수 있음) 버튼 모양의 label로 엽니다. */}
+      <label className="sw-secondary sw-file-pick"><Paperclip size={15} aria-hidden="true" />파일 선택
+        <input className="sr-only" type="file" name="attachment" accept="application/pdf,image/png,image/jpeg" required disabled={pending}
+          onChange={event => setChosen(event.target.files?.[0]?.name ?? '')} /></label>
+      <span className={'sw-file-name' + (chosen ? '' : ' sw-file-none')}>{chosen || '선택된 파일 없음'}</span>
+      <button className="sw-primary" type="submit" disabled={pending || !chosen}>{pending ? '올리는 중…' : '첨부'}</button>
+      <small className="sw-file-note">PDF·PNG·JPEG, 파일당 최대 5MB</small>
     </form>}
   </section>
 }

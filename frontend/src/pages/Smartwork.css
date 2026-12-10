@@ -231,6 +231,13 @@ button.sw-stat:hover { border-color: #bfdbfe; }
 .sw-work-files { width: min(760px, 100%); padding: 16px; border: 1px solid #e2e8f0; border-radius: 16px; background: white; }
 .sw-work-files form, .sw-work-files li { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .sw-work-files label { display: grid; gap: 4px; }
+/* 첨부: 버튼 모양 파일 선택 → 고른 파일 이름 → 첨부 */
+.sw-work-files label.sw-file-pick { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.sw-file-pick:focus-within { outline: 2px solid var(--sw-primary); outline-offset: 3px; }
+.sw-file-pick:has(input:disabled) { cursor: not-allowed; opacity: 0.6; }
+.sw-file-name { flex: 0 1 auto; max-width: 320px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #0f172a; font-size: 14px; }
+.sw-file-none { color: var(--sw-caption); }
+.sw-file-note { flex-basis: 100%; color: var(--sw-caption); }
 .sw-work-files ul { padding: 0; }
 .sw-work-files a { color: var(--sw-primary); text-decoration: underline; overflow-wrap: anywhere; }
 .sw-work-files .sw-meeting-links { margin-top: 8px; }
