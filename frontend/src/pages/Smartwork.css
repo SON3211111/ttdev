@@ -782,6 +782,11 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-rp { display: grid; gap: 16px; padding: 22px 24px; border: 1px solid var(--tb-e2e8f0); border-radius: 16px; background: var(--tb-ffffff); }
 .sw-rp-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .sw-rp-head h2 { margin: 0 0 8px; font-size: 19px; }
+.sw-rp-intro { margin: -4px 0 10px; color: var(--tf-64748b); font-size: 14px; }
+.sw-rp-stage { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.sw-rp-stage p { margin: 0; color: var(--tf-334155); font-size: 14px; font-weight: 600; }
+.sw-rp-optional { padding: 0 7px; border-radius: 999px; background: var(--tb-f1f5f9); color: var(--tf-64748b); font-size: 12px; font-weight: 600; }
+.sw-rp-help { margin: -2px 0 4px; color: var(--tf-64748b); font-size: 13px; }
 .sw-rp-stepper { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .sw-rp-stepper .sw-icon-button { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--tb-e2e8f0); border-radius: 9px; background: var(--tb-ffffff); color: var(--tf-334155); }
 .sw-rp-stepper .sw-icon-button:hover { background: var(--tb-f1f5f9); }

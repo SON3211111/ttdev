@@ -16,7 +16,8 @@ const hints = {
   decisions: '회의에서 정한 내용을 적어 주세요.',
   followups: '누가 무엇을 언제까지 할지 적어 주세요. 예) 김지우 · 삼성전자 견적 재검토 · 12/12',
 }
-const statusLabel = { DRAFT: '초안', PENDING: '결재 대기', APPROVED: '결재 완료' } as const
+// 지금 단계를 한 문장으로 알려 줍니다(0 미작성 · 1 초안 · 2 결재 대기 · 3 결재 완료).
+const stageText = ['아직 작성하지 않았어요.', '초안으로 저장되어 있어요. 다 쓰면 결재를 올려 주세요.', '팀장 결재를 기다리고 있어요.', '결재가 끝났어요.']
 
 function period(kind: Kind) {
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date())
@@ -68,7 +69,6 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
     }
   }
 
-  const status = meeting ? statusLabel[meeting.approvalStatus] : '미작성'
   const stage = !meeting ? 0 : meeting.approvalStatus === 'DRAFT' ? 1 : meeting.approvalStatus === 'PENDING' ? 2 : 3
   const current = period(kind)
   const [checked, setChecked] = useState<number>()
@@ -85,15 +85,18 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
     <header className="sw-rp-head">
       <div>
         <h2 id="meeting-title">{kind === 'daily' ? '일일회의 보고서' : '주간회의 보고서'}</h2>
+        <p className="sw-rp-intro">{kind === 'daily' ? '그날' : '그 주'} 팀 회의 내용을 기록하고 팀장에게 결재를 올립니다. 팀에 한 장씩 씁니다.</p>
         <DateStepper label={kind === 'daily' ? '회의 날짜' : '주간 기준일 (월요일)'} value={day} step={kind === 'daily' ? 1 : 7} unit={kind === 'daily' ? '날' : '주'}
           disabled={pending} current={current} onChange={changeDay}>
           {kind === 'daily' ? koreanDay(day) : `${koreanDay(day, false)} ~ ${koreanDay(shiftDay(day, 6), false).replace(/^\d+년 /, '')}`}
         </DateStepper>
       </div>
-      <span className={`sw-rp-badge is-stage-${stage}`}>{status}</span>
     </header>
     <div className="sw-rp-status">
-      <Steps steps={['작성', '결재 대기', '결재 완료']} done={stage === 0 ? 0 : stage === 1 ? 0 : stage === 2 ? 1 : 3} />
+      <div className="sw-rp-stage">
+        <Steps steps={['작성', '결재 대기', '결재 완료']} done={stage === 3 ? 3 : stage === 2 ? 1 : 0} />
+        <p>{stage === 1 && !editable ? `${meeting?.author}님이 초안을 쓰고 있어요.` : stageText[stage]}</p>
+      </div>
       {meeting && <p className="sw-rp-meta"><UserRound size={15} />작성자 {meeting.author}
         {meeting.approvedBy && meeting.approvedAt && <> · 결재자 {meeting.approvedBy} · {new Date(meeting.approvedAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}</>}</p>}
     </div>
@@ -108,7 +111,8 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
     }}>
       {keys.map(key => <FieldCard key={key} icon={icons[key]} title={fields[key]} hint={hints[key]} name={key} defaultValue={meeting?.[key] ?? ''} />)}
       <fieldset className="sw-rp-checklist" onChange={event => setChecked(event.currentTarget.querySelectorAll('input:checked').length)}>
-        <legend className="sw-rp-field-head"><CheckSquare size={17} /><b>캘린더 업무 체크리스트</b><small>{work.length ? `${work.length}건 중 ${checkedCount}건 연결` : ''}</small></legend>
+        <legend className="sw-rp-field-head"><CheckSquare size={17} /><b>회의에서 다룬 업무</b><span className="sw-rp-optional">선택</span><small>{work.length ? `${work.length}건 중 ${checkedCount}건 체크` : ''}</small></legend>
+        <p className="sw-rp-help">{kind === 'daily' ? '이날' : '이 주'} 캘린더에 있는 팀 업무입니다. 체크한 업무는 업무 상세의 ‘연계 회의’에 이 회의가 보입니다.</p>
         {work.map(item => <label key={item.id}>
           <input name="work" type="checkbox" value={item.id} defaultChecked={meeting?.workIds.includes(item.id)} />
           <span className="sw-rp-work"><b>{item.title}</b>{item.company && <em>{item.company}</em>}</span>
@@ -117,15 +121,15 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
         {!work.length && <p className="sw-rp-empty-text">해당 기간에 연결할 팀 업무가 없습니다.</p>}
       </fieldset>
       <div className="sw-rp-actions">
-        <span>초안으로 저장해 두었다가 다 쓰면 결재를 올립니다.</span>
-        <button type="submit" className="sw-secondary" value="draft" disabled={pending}>회의 보고서 저장</button>
+        <span>임시 저장은 언제든 고칠 수 있어요. 결재를 올리면 더 고칠 수 없어요.</span>
+        <button type="submit" className="sw-secondary" value="draft" disabled={pending}>임시 저장</button>
         <button type="submit" className="sw-primary" value="submit" disabled={pending}>결재 상신</button>
       </div>
     </form> : <div className="sw-rp-form">
       {!meeting && <p className="sw-rp-empty-text">이 {kind === 'daily' ? '날' : '주'}의 회의 보고서가 아직 없습니다.</p>}
       {meeting && keys.map(key => <ReadField key={key} icon={icons[key]} title={fields[key]} value={meeting[key]} />)}
       {!!meeting?.workIds.length && <section className="sw-rp-checklist is-read">
-        <h3 className="sw-rp-field-head"><CheckSquare size={17} /><b>연결한 캘린더 업무</b><small>{meeting.workIds.length}건</small></h3>
+        <h3 className="sw-rp-field-head"><CheckSquare size={17} /><b>회의에서 다룬 업무</b><small>{meeting.workIds.length}건</small></h3>
         <ul>{meeting.workIds.map(id => {
           const item = work.find(value => value.id === id)
           return <li key={id}><span className="sw-rp-work"><b>{item?.title ?? '현재 목록에서 제외된 업무'}</b>{item?.company && <em>{item.company}</em>}</span>

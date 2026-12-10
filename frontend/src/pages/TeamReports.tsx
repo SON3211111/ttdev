@@ -113,6 +113,7 @@ export default function TeamReports({ user, members, teamId, readOnly = false, i
     <header className="sw-rp-head">
       <div>
         <h2 id="ttech-report-title">주간보고</h2>
+        <p className="sw-rp-intro">이번 주에 한 일을 각자 보고합니다. 팀장은 제출 현황을 보고 팀 보고를 게시합니다.</p>
         <DateStepper label="보고 주간(월요일)" value={week} step={7} unit="주" disabled={busy} current={currentWeek()} onChange={value => {
           setReports(undefined)
           setError('')

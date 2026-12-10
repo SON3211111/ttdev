@@ -229,7 +229,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
       </div>
     </header>
     <div className="sw-rp-kinds" role="group" aria-label="보고서 종류">
-      {([['daily', '일일회의 보고서', '매일 회의 기록', <CalendarDays size={18} />], ['weekly', '주간회의 보고서', '주간 회의 기록', <CalendarRange size={18} />], ['personal', '주간 업무보고', '개인·팀 주간보고', <ClipboardCheck size={18} />]] as const)
+      {([['daily', '일일회의 보고서', '팀 회의록 · 팀장 결재', <CalendarDays size={18} />], ['weekly', '주간회의 보고서', '주간 팀 회의록 · 팀장 결재', <CalendarRange size={18} />], ['personal', '주간 업무보고', '내가 한 일 보고 · 팀장 확인', <ClipboardCheck size={18} />]] as const)
         .map(([value, label, text, icon]) => <button key={value} type="button" aria-label={label} aria-pressed={currentReport === value} onClick={() => chooseReport(value)}>
           <span aria-hidden="true">{icon}</span><b>{label}</b><small>{text}</small>
         </button>)}
