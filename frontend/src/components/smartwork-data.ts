@@ -76,3 +76,10 @@ export function reminderDue(task: Task, today: string) {
     return days === 0 || (days > 0 && (task.repeat === '매일' || (task.repeat === '매주' && days % 7 === 0)))
   })
 }
+
+// 한 줄 미리보기(목록·위젯)용: 서식 기호를 뺀 글자만 남깁니다.
+export function plainMemo(text: string) {
+  return text.replace(/```/gu, '').replace(/^\s*(?:#{1,3}|[-*](?:\s+\[[ xX]\])?|\d+[.)]|>)\s+/gmu, '')
+    .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/gu, '$1').replace(/(\*\*|~~|`)(.+?)\1/gu, '$2').replace(/\*([^*\s][^*\n]*)\*/gu, '$1')
+    .replace(/\s*\n\s*/gu, ' ').trim()
+}

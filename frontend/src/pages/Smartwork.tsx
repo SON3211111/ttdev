@@ -306,6 +306,15 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
       state={state} inline={inline} dismiss={() => inline ? navigate('calendar') : setDrawer(undefined)} save={save}
       targets={!task || (!viewOnly && user?.id === task.assigneeId) ? saveTargets : undefined} initialTarget={scope}
       historyPath={task && withTeam(path + '/' + task.id + '/history', scope === 'team' ? teamId : undefined)}
+      saveNotes={task && canEdit(task) ? async notes => {
+        await teamWrite(path + '/' + task.id + '/notes', 'PUT', { notes })
+        // 메모만 바뀌었으므로 다시 읽지 않고 화면의 목록과 캐시에 바로 반영합니다(패널을 다시 열면 새 메모가 보이도록).
+        const patch = (items: Task[]) => items.map(item => item.id === task.id ? { ...item, notes } : item)
+        for (const [key, items] of listCache) if (items.some(item => item.id === task.id)) listCache.set(key, patch(items))
+        setTasks(items => items && patch(items))
+        setViewCache(cache => Object.fromEntries(Object.entries(cache).map(([key, items]) => [key, patch(items)])))
+        setDetailTask(current => current?.id === task.id ? { ...current, notes } : current)
+      } : undefined}
       canEdit={!task || canEdit(task)} members={!viewOnly && user?.role === 'LEAD' && (scope === 'team' || (!task && !state.source)) ? members : []}
       openFull={task && !inline ? () => openDetail(detailRoute(task.id)) : undefined}
       openDelivery={inline ? undefined : source => setDrawer({ source, date: todayDate })}

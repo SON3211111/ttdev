@@ -15,3 +15,32 @@ test('shared department calendars query only public work from the requested depa
   assert.match(statement, /w\.company_visible=1 AND w\.company_team_id=@companyTeam/)
   assert.equal(bindings.companyTeam, 7)
 })
+
+// 메모 자동 저장(2026-12-10): 메모만 바꾸고, 담당자·팀장이 아니면 막는다.
+function notesDb(assigneeId) {
+  const statements = []
+  const bindings = {}
+  const request = () => ({
+    input: (name, _type, value) => { bindings[name] = value },
+    query: async sql => { statements.push(sql); return { recordset: /^\s*SELECT/u.test(sql) ? [{ id: 5, assigneeId, status: 'WAITING', dueDate: '2026-12-31', alertJson: '[]' }] : [] } },
+  })
+  const tx = { request, begin: async () => {}, commit: async () => {}, rollback: async () => {} }
+  return { db: { transaction: () => tx }, statements, bindings }
+}
+const put = value => new Request('http://localhost/work/5/notes', { method: 'PUT', body: JSON.stringify(value) })
+
+test('work notes autosave updates only the notes column for the assignee', async () => {
+  const { db, statements, bindings } = notesDb(1)
+  const response = await teamWork(db, put({ notes: '# 회의\n- [ ] 견적 확인' }), ['5', 'notes'], new URLSearchParams(), { id: 1 }, { owner: 1 })
+  assert.equal(response.status, 200)
+  assert.deepEqual(await response.json(), { notes: '# 회의\n- [ ] 견적 확인' })
+  assert.equal(statements.at(-1), 'UPDATE team_work SET notes=@notes WHERE id=@id')
+  assert.equal(bindings.notes, '# 회의\n- [ ] 견적 확인')
+})
+
+test('work notes autosave refuses other people and other fields', async () => {
+  await assert.rejects(teamWork(notesDb(2).db, put({ notes: 'x' }), ['5', 'notes'], new URLSearchParams(), { id: 1, role: 'MEMBER', teamId: 3 }, { team: 3 }),
+    error => error.status === 403)
+  await assert.rejects(teamWork(notesDb(1).db, put({ notes: 'x', status: 'DONE' }), ['5', 'notes'], new URLSearchParams(), { id: 1 }, { owner: 1 }),
+    error => error.status === 400)
+})

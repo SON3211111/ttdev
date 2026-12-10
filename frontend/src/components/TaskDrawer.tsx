@@ -2,6 +2,7 @@ import { useContext, useEffect, useRef, useState, type FormEvent } from 'react'
 import { ChevronRight, Plus, Search, X } from 'lucide-react'
 import { teamGet } from '../api/team'
 import { CategoryBadge } from './SharedBadges'
+import { MemoText } from './MemoText'
 import { KindContext } from './kind-context'
 import { alertOptions, categoriesByKind, visibilityLabels, workCode, type Category, type Task, type WorkStatus } from './smartwork-data'
 
@@ -13,6 +14,10 @@ const historyLabels: Record<string, string> = {
 }
 const historyStatuses: Record<string, WorkStatus> = { WAITING: '대기', IN_PROGRESS: '진행 중', DONE: '완료' }
 const localDateTime = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Seoul' })
+const localTime = new Intl.DateTimeFormat('ko-KR', { timeStyle: 'short', timeZone: 'Asia/Seoul' })
+// 새 업무의 작성 중 메모: 패널을 닫거나 새로고침해도 이 탭에서는 남깁니다(탭을 닫으면 사라짐, 같은 PC의 다른 계정과 섞이지 않게 sessionStorage).
+const NEW_NOTE_DRAFT = 'ttech:new-work-note'
+const AUTOSAVE_MS = 1200
 type WorkChange = { id: number; actorName: string; changedAt: string; changes: Record<string, { before: string | null; after: string | null }> }
 
 function historyValue(field: string, value: string | null) {
@@ -44,8 +49,8 @@ function WorkHistory({ path }: { path: string }) {
   </details>
 }
 
-export default function TaskDrawer({ state, dismiss, save, remove, canEdit, members, openDelivery, openQuote, historyPath, inline = false, openFull, targets, initialTarget = 'team' }: {
-  state: DrawerState; dismiss: () => void; save: (task: Task, target: SaveTarget) => Promise<void>; targets?: { value: SaveTarget; label: string }[]; initialTarget?: SaveTarget; remove: (id: string) => Promise<void>
+export default function TaskDrawer({ state, dismiss, save, saveNotes, remove, canEdit, members, openDelivery, openQuote, historyPath, inline = false, openFull, targets, initialTarget = 'team' }: {
+  state: DrawerState; dismiss: () => void; save: (task: Task, target: SaveTarget) => Promise<void>; saveNotes?: (notes: string) => Promise<void>; targets?: { value: SaveTarget; label: string }[]; initialTarget?: SaveTarget; remove: (id: string) => Promise<void>
   canEdit: boolean; members: { id: number; name: string }[]
   openDelivery?: (task: Task) => void; openQuote: (id: number) => void; historyPath?: string
   inline?: boolean; openFull?: () => void
@@ -64,6 +69,47 @@ export default function TaskDrawer({ state, dismiss, save, remove, canEdit, memb
   const choosing = !source && !!targets?.length
   const [target, setTarget] = useState<SaveTarget>(initialTarget)
   const people = !choosing || target === 'team' ? members : []
+  // 메모: 작성/미리보기. 저장된 업무는 입력을 멈추면 메모만 자동 저장하고, 새 업무는 이 탭에 임시 보관합니다.
+  const [draft] = useState(() => !task && !source ? sessionStorage.getItem(NEW_NOTE_DRAFT) : null)
+  const [notes, setNotes] = useState(source?.notes ?? task?.notes ?? draft ?? '')
+  const [preview, setPreview] = useState(!!task?.notes)
+  const [noteStatus, setNoteStatus] = useState(draft ? '작성 중이던 메모를 불러왔습니다.' : '')
+  const autosave = !!task && !source && canEdit && !!saveNotes
+  const savedNotes = useRef(task?.notes ?? '')
+  const latestNotes = useRef(notes)
+  const timer = useRef<number | undefined>(undefined)
+  const flushNotes = useRef(async () => {})
+  useEffect(() => {
+    flushNotes.current = async () => {
+      window.clearTimeout(timer.current)
+      const value = latestNotes.current
+      if (!autosave || value === savedNotes.current) return
+      setNoteStatus('메모 저장 중…')
+      try {
+        await saveNotes!(value)
+        savedNotes.current = value
+        setNoteStatus(latestNotes.current === value ? `메모 자동 저장됨 ${localTime.format(new Date())}` : '메모 저장 중…')
+      } catch (error) {
+        setNoteStatus('메모를 자동 저장하지 못했습니다' + (error instanceof Error ? `: ${error.message}` : '.') + ' 업무 저장 버튼으로 다시 저장해 주세요.')
+      }
+    }
+  })
+  // 패널을 닫거나 다른 업무로 옮길 때 아직 저장하지 않은 메모를 저장합니다.
+  useEffect(() => () => { void flushNotes.current() }, [])
+  function changeNotes(value: string) {
+    setNotes(value)
+    latestNotes.current = value
+    if (!task && !source) {
+      if (value) sessionStorage.setItem(NEW_NOTE_DRAFT, value)
+      else sessionStorage.removeItem(NEW_NOTE_DRAFT)
+      setNoteStatus('')
+      return
+    }
+    if (!autosave) return
+    window.clearTimeout(timer.current)
+    setNoteStatus('')
+    timer.current = window.setTimeout(() => void flushNotes.current(), AUTOSAVE_MS)
+  }
   // 넓은 화면(1280px 이상)에서는 와이어프레임처럼 캘린더 옆에 고정 패널로 열고, 좁은 화면에서는 화면을 덮는 패널로 엽니다.
   useEffect(() => {
     const dialog = ref.current
@@ -96,13 +142,16 @@ export default function TaskDrawer({ state, dismiss, save, remove, canEdit, memb
       return
     }
     const status = String(data.get('status') ?? '대기') as WorkStatus
-    void run(() => save({
+    window.clearTimeout(timer.current)
+    void run(async () => { await save({
       ...task, id: task?.id ?? '', category, company, start, end,
       alerts: enabled ? [...new Set(alerts)] : [], repeat: enabled ? String(data.get('repeat')) : '없음',
-      notes: source?.notes ?? String(data.get('notes')).trim(), status, time: String(data.get('time') ?? ''),
+      notes: source?.notes ?? notes.trim(), status, time: String(data.get('time') ?? ''),
       endTime: String(data.get('endTime') ?? ''),
       title, assigneeId: Number(data.get('assignee')) || task?.assigneeId,
-    }, choosing ? target : initialTarget))
+    }, choosing ? target : initialTarget)
+    savedNotes.current = latestNotes.current
+    if (!task && !source) sessionStorage.removeItem(NEW_NOTE_DRAFT) })
   }
 
   const content = <>
@@ -152,7 +201,17 @@ export default function TaskDrawer({ state, dismiss, save, remove, canEdit, memb
         </fieldset>
         <label>반복 알림<select name="repeat" disabled={!enabled} defaultValue={task?.repeat ?? '없음'}><option>없음</option><option>매일</option><option>매주</option></select></label>
         {task && <label>상태<select name="status" defaultValue={task.status}>{statuses.map(status => <option key={status}>{status}</option>)}</select></label>}
-        <label>업무 내용 / 비고<textarea name="notes" rows={4} maxLength={2000} defaultValue={source?.notes ?? task?.notes} readOnly={!!source} placeholder="업무 내용과 참고 사항을 입력하세요…" /></label>
+        <fieldset className="sw-memo-field"><legend>업무 내용 / 비고</legend>
+          {canEdit && !source && <div className="sw-mode" role="group" aria-label="메모 보기 방식">
+            <button type="button" aria-pressed={!preview} onClick={() => setPreview(false)}>작성</button>
+            <button type="button" aria-pressed={preview} onClick={() => setPreview(true)}>미리보기</button>
+          </div>}
+          {canEdit && !source && !preview
+            ? <textarea aria-label="업무 내용 / 비고" rows={6} maxLength={2000} value={notes} onChange={event => changeNotes(event.target.value)} onBlur={() => void flushNotes.current()}
+              placeholder={'업무 내용과 참고 사항을 입력하세요…\n서식: # 제목, - 목록, - [ ] 할 일, **굵게**, `코드`, [링크](https://…)'} />
+            : <MemoText text={notes} />}
+          {noteStatus && <p className="sw-hint" role="status">{noteStatus}</p>}
+        </fieldset>
         {historyPath && <WorkHistory key={historyPath} path={historyPath} />}
       </fieldset>
       <footer>{task && canEdit && <button className="sw-danger" type="button" disabled={pending} onClick={() => { if (window.confirm('이 업무를 삭제할까요?')) void run(() => remove(task.id)) }}>삭제</button>}

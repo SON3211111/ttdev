@@ -238,7 +238,8 @@ button.sw-stat:hover { border-color: #bfdbfe; }
 @media print {
   .sw-system:has(.sw-inline-detail) .sw-sidebar,
   .sw-system:has(.sw-inline-detail) .sw-top,
-  .sw-inline-detail footer { display: none; }
+  .sw-inline-detail footer,
+  .sw-inline-detail .sw-memo-field .sw-mode { display: none; }
   .sw-system:has(.sw-inline-detail) { display: block; }
   .sw-drawer.sw-inline-detail { width: 100%; border: 0; }
 }
@@ -274,6 +275,23 @@ button.sw-stat:hover { border-color: #bfdbfe; }
 .sw-timeline { padding-left: 20px; margin: 0; }
 .sw-timeline li { padding: 5px; border-left: 1px solid #e2e8f0; }
 .sw-timeline time { margin-right: 6px; }
+/* 업무 메모 서식(MemoText) */
+.sw-memo-field { display: grid; gap: 6px; }
+.sw-memo-field legend { color: #334155; font-weight: 650; margin-bottom: 4px; }
+.sw-memo-field .sw-mode { justify-self: start; }
+.sw-memo-field .sw-mode button { min-height: 30px; padding: 3px 12px; font-size: 14px; }
+.sw-memo { display: grid; gap: 6px; min-width: 0; color: #0f172a; font-weight: 400; line-height: 1.55; overflow-wrap: anywhere; }
+.sw-memo-field .sw-memo { min-height: 34px; padding: 7px 9px; border: 1px solid #e2e8f0; border-radius: 7px; background: #f8fafc; }
+.sw-memo :is(p, h3, h4, h5, ul, ol, pre, blockquote) { margin: 0; }
+.sw-memo h3 { font-size: 16px; } .sw-memo h4 { font-size: 15px; } .sw-memo h5 { font-size: 14px; }
+.sw-memo :is(ul, ol) { padding-left: 20px; }
+.sw-memo li.sw-memo-check { list-style: none; margin-left: -20px; display: flex; gap: 6px; align-items: baseline; }
+.sw-memo code { padding: 1px 4px; border-radius: 4px; background: #e2e8f0; font-size: 0.92em; }
+.sw-memo pre { padding: 8px; border-radius: 6px; background: #0f172a; color: #e2e8f0; overflow-x: auto; }
+.sw-memo pre code { padding: 0; background: none; color: inherit; }
+.sw-memo blockquote { padding-left: 9px; border-left: 3px solid #cbd5e1; color: #475569; }
+.sw-memo a { color: #1d4ed8; text-decoration: underline; }
+.sw-memo-empty { color: var(--sw-caption); }
 .sw-report-meta { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-block: 10px; }
 .sw-report-form { display: grid; gap: 9px; }
 .sw-report-checklist { border: 1px solid #e2e8f0; border-radius: 8px; margin: 0; padding: 8px; }

@@ -1,6 +1,6 @@
 import { Bell, CircleAlert, ClipboardList, CircleCheck } from 'lucide-react'
 import { CategoryBadge, OverdueBadge } from './SharedBadges'
-import { overdueDays, workCode, type Task, type View } from './smartwork-data'
+import { overdueDays, plainMemo, workCode, type Task, type View } from './smartwork-data'
 
 export function WorkList({ tasks, open, toggle, kind, canEdit, pendingId, full = false }: {
   tasks: Task[]; open: (task: Task) => void; toggle: (task: Task) => void; kind: 'today' | 'notifications' | 'overdue' | 'completed'
@@ -10,7 +10,7 @@ export function WorkList({ tasks, open, toggle, kind, canEdit, pendingId, full =
   return <ul className={'sw-work-list' + (full ? ' sw-work-list-full sw-work-list-' + kind : '')}>{tasks.map(task => <li key={task.id} className={task.status === '완료' ? 'is-done' : undefined}>
     <button type="button" className="sw-work-row" onClick={() => open(task)}>
       {kind !== 'overdue' && <time>{task.time ?? '—'}</time>}
-      <CategoryBadge category={task.category} /><span><strong>{task.company || task.title}</strong><small>{workCode(task.id)} · {kind === 'notifications' ? task.alerts.join(' · ') : task.title || task.notes || task.end}</small>
+      <CategoryBadge category={task.category} /><span><strong>{task.company || task.title}</strong><small>{workCode(task.id)} · {kind === 'notifications' ? task.alerts.join(' · ') : task.title || plainMemo(task.notes) || task.end}</small>
         {full && <small className="sw-work-meta">{period(task)}{task.assigneeName && ' · 담당 ' + task.assigneeName} · {kind === 'completed' && task.completedDate ? task.completedDate + ' 완료' : task.status}</small>}</span>
       {kind === 'overdue' && <OverdueBadge days={overdueDays(task)} />}
     </button>

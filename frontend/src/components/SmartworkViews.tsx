@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Building2, X } from 'lucide-react'
 import { CategoryBadge } from './SharedBadges'
+import { MemoText } from './MemoText'
 import { type Task } from './smartwork-data'
 
 type Client = { name: string; industry: string; owner: string; recent: string; status: '활성' | '종료'; tasks: Task[] }
@@ -17,7 +18,7 @@ function ClientDrawer({ client, close }: { client: Client; close: () => void }) 
     <div className="sw-drawer-fields">
       <p>{client.industry} · 담당자 {client.owner}</p>
       <h3>업무 이력</h3>
-      <ol className="sw-timeline">{client.tasks.map(task => <li key={task.id}><time>{task.start}</time><CategoryBadge category={task.category} /><p>{task.notes || '기록 없음'}</p></li>)}</ol>
+      <ol className="sw-timeline">{client.tasks.map(task => <li key={task.id}><time>{task.start}</time><CategoryBadge category={task.category} /><MemoText text={task.notes} empty="기록 없음" /></li>)}</ol>
     </div>
   </dialog>
 }

@@ -230,6 +230,16 @@ export async function teamWork(db, request, path, params, user, scope) {
       WHERE h.work_id=@id ORDER BY h.id DESC`, { id })
     return Response.json(rows.map(row => ({ ...row, changes: JSON.parse(row.changes) })))
   }
+  // 메모 자동 저장: 메모만 바꾼다(아직 저장하지 않은 다른 칸은 건드리지 않음). 변경 이력에는 남기지 않는다.
+  if (path.length === 2 && path[1] === 'notes' && request.method === 'PUT') {
+    const input = await body(request, ['notes'])
+    const notes = text(input.notes, 'notes', 2000)
+    return transaction(db, async tx => {
+      if (!canEdit(await read(tx, true))) throw forbidden()
+      await query(tx, 'UPDATE team_work SET notes=@notes WHERE id=@id', { id, notes })
+      return Response.json({ notes })
+    })
+  }
   if (path.length === 2 && path[1] === 'delivery' && request.method === 'POST') {
     const input = await body(request, deliveryFields)
     return transaction(db, async tx => {
