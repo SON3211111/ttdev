@@ -276,6 +276,16 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
     } catch (error) { if (error instanceof LlmRequestError) return null; throw error }
   }
 
+  // 부서 후보 좁히기(2026-12-10, rep30 R3-049): ‘서울지사 영업팀’처럼 질문에 후보 하나만 가진 구별 말(지사 이름 등)이 있으면
+  // 되묻지 않고 그 부서로 조회한다. 구별 말 = 후보 이름의 낱말 중 모델이 적은 부서 이름에 없는 것(두 글자 이상). 둘 이상 맞으면 그대로 되묻는다.
+  const said = question.replace(/\s+/gu, '')
+  const narrowTeam = (r, result) => {
+    const names = result?.teamChoices
+    if (!arch || chip || !Array.isArray(names) || names.length < 2) return null
+    const asked = String(r.team ?? '').replace(/\s+/gu, '')
+    const fits = names.filter(name => name.split(/[\s()]+/u).filter(word => word.length >= 2 && !asked.includes(word) && !word.includes(asked)).some(word => said.includes(word)))
+    return fits.length === 1 ? fits[0] : null
+  }
   // 요청 하나 실행 → { ask } | { help } | { stop, why } | { unconfirmed } | { work: { plan, ran } } | { result }
   const part = async (asked, i) => {
     // 일반 팀원의 ‘회사 전체’ 업무 목록·건수(2026-12-09): 거절하지 않고 열람할 수 있는 범위(우리 팀)로 찾고 밝힌다(업체별 집계와 같은 방식)
@@ -360,7 +370,12 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
       const call = meetingToolCall(r, { today, context: ctxFor(i), question, arch })
       if (call.unsupported) return { help: `${call.unsupported.replace(/한다\.$/u, '해요.')} 회의록 목록·건수·내용은 조회할 수 있습니다.` }
       if (call.mine) return { result: await runMyApprovals(db, user, call.mine) }
-      if (call.content) { const result = await runMeetingContent(db, user, call.content, today); return teamChoice(r, i, result) ?? { result } }
+      if (call.content) {
+        const result = await runMeetingContent(db, user, call.content, today)
+        const only = narrowTeam(r, result)
+        if (only) { const next = { ...asked, team: only }; if (requests[i] === asked) requests[i] = next; return part(next, i) }
+        return teamChoice(r, i, result) ?? { result }
+      }
       const result = await helpers.executeMeetingTool(db, user, call.name, call.plan)
       const f = call.plan.filters
       const periodLabel = f.period && (!f.period.start ? `${f.period.end}까지` : !f.period.end ? `${f.period.start}부터`
@@ -377,7 +392,10 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
     if (r.action === 'report') {
       const call = reportCall(r, { today, context: ctxFor(i), question, arch })
       if (call.unsupported) return { ask: call.unsupported }
-      { const result = await runReport(db, user, call, today); return teamChoice(r, i, result) ?? { result } }
+      const result = await runReport(db, user, call, today)
+      const only = narrowTeam(r, result)
+      if (only) { const next = { ...asked, team: only }; if (requests[i] === asked) requests[i] = next; return part(next, i) }
+      return teamChoice(r, i, result) ?? { result }
     }
     if (r.action === 'org') return { result: await runOrg(db, user, orgCall(r, question)) }
     return { ask: '어떤 정보를 어떤 조건으로 볼까요?' }

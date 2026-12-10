@@ -153,13 +153,13 @@ export default function TeamReports({ user, members, teamId, readOnly = false, i
       : reports.team ? <ReadReport report={reports.team} /> : <p className="sw-rp-empty-text">게시된 팀 보고가 없습니다.</p>)}
     {reports && mode === 'submissions' && canReadSubmissions && <div className="sw-rp-submissions">
       <div className="sw-page-progress">
-        <p><strong>{total}명 중 {reports.submissions.length}명 제출</strong><span>{total ? Math.round(reports.submissions.length / total * 100) : 0}%</span></p>
+        <p><strong>{total}명 중 {reports.submissions.length}명 제출{reports.submissions.some(report => report.issues?.trim()) && <small className="sw-rp-issue-count"> · 이슈 {reports.submissions.filter(report => report.issues?.trim()).length}명</small>}</strong><span>{total ? Math.round(reports.submissions.length / total * 100) : 0}%</span></p>
         <div className="sw-progress-track"><i style={{ width: `${total ? reports.submissions.length / total * 100 : 0}%` }} /></div>
       </div>
       <ul>
         {reports.submissions.map(report => <li key={report.userId}><details>
           <summary><span className="sw-avatar" aria-hidden="true">{report.name.trim().charAt(0)}</span><b>{report.name}</b>
-            <span className="sw-rp-badge is-stage-3">제출</span><ChevronDown size={16} className="sw-rp-chevron" /></summary>
+            {report.issues?.trim() && <span className="sw-rp-badge is-issue" title="이슈·지원 요청을 적었습니다"><AlertTriangle size={12} />이슈 있음</span>}<span className="sw-rp-badge is-stage-3">제출</span><ChevronDown size={16} className="sw-rp-chevron" /></summary>
           <ReadReport report={report} />
         </details></li>)}
         {unsubmitted.map(member => <li key={member.id} className="is-missing"><div className="sw-rp-member">

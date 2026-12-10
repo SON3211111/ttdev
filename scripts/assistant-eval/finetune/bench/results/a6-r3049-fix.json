@@ -1,0 +1,72 @@
+[
+ {
+  "id": "R3/R3-049",
+  "turn": 1,
+  "q": "10/19 주 서울지사 영업팀 사람들 중 아직 보고서 안 낸 쪽 이름 부탁해요. 주간 개인 업무보고 얘기예요",
+  "gold": [
+   {
+    "action": "report",
+    "report_target": "missing",
+    "period_range": [
+     "2026-10-19",
+     "2026-10-25"
+    ],
+    "team": "기술영업팀(서울지사)"
+   }
+  ],
+  "range": {
+   "start": "2026-10-19",
+   "end": "2026-10-25"
+  },
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "기술영업팀(서울지사) 2026-10-19 ~ 2026-10-25 주 업무보고: 제출 3명, 미제출 1명(활성 구성원 4명 기준).\n미제출:\n· 최현우 (기술영업팀(서울지사))",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": [],
+  "plans": [
+   {
+    "ms": 34295,
+    "second": false,
+    "content": "{\"requests\":[{\"action\":\"report\",\"scope\":\"my_team\",\"team\":\"영업팀\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"10월 19일\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"list\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"missing\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   },
+   {
+    "ms": 23919,
+    "second": true,
+    "content": "{\"requests\":[{\"action\":\"report\",\"scope\":\"my_team\",\"team\":\"영업팀\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"10월 19일\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"list\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"missing\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   }
+  ],
+  "plan": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "기술영업팀(서울지사)",
+    "person": "",
+    "status": "all",
+    "overdue": false,
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "missing",
+    "org_target": "none",
+    "period_range": "2026-10-19~2026-10-19"
+   }
+  ]
+ }
+]
