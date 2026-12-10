@@ -64,7 +64,7 @@ async function readWeeklyReport(db, user, question, today) {
   const title = `${target.name} 주간 업무보고`
   const report = await publishedTeamReport(db, week, target.id)
   if (!report) return reply(`${week} ~ ${end} 주차에 게시된 ${title}가 없습니다.`)
-  const lines = [['금주', report.accomplishments], ['차주', report.nextPlan], ['이슈·지원 요청', report.issues]]
+  const lines = [['금주', report.accomplishments], ['차주', report.nextPlan]]
     .filter(([, content]) => content?.trim()).map(([label, content]) => `${label} — ${content}`)
   return reply([`${title} (${week} ~ ${end})`, ...lines].join('\n'), [{
     route: `team-reports?kind=personal&date=${week}&team=${target.id}`,

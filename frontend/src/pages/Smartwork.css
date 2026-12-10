@@ -787,11 +787,6 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-rp-stage p { margin: 0; color: var(--tf-334155); font-size: 14px; font-weight: 600; }
 .sw-rp-optional { padding: 0 7px; border-radius: 999px; background: var(--tb-f1f5f9); color: var(--tf-64748b); font-size: 12px; font-weight: 600; }
 .sw-rp-help { margin: -2px 0 4px; color: var(--tf-64748b); font-size: 13px; }
-.sw-rp-add { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px dashed var(--tb-cbd5e1); border-radius: 10px; color: var(--tf-475569); font-size: 14px; font-weight: 650; }
-.sw-rp-add:hover { border-color: var(--tb-93c5fd); color: var(--tf-1d4ed8); }
-.sw-rp-badge.is-issue { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; background: var(--tb-fee2e2); color: var(--tf-b91c1c); }
-.sw-rp-badge.is-issue + .sw-rp-badge { margin-left: 6px; }
-.sw-rp-issue-count { color: var(--tf-b91c1c); font-weight: 650; }
 .sw-rp-form .sw-rp-field textarea { field-sizing: content; min-height: 6.5em; }
 /* 회의 보고서 목록(MeetingList.tsx) */
 .sw-rp-back { justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-bottom: -4px; padding: 4px 10px 4px 6px; border-radius: 8px; color: var(--tf-475569); font-size: 14px; font-weight: 650; }
