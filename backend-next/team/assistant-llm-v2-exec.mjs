@@ -108,7 +108,8 @@ export async function runReport(db, user, call, today) {
     const teamId = teams.ids[0]
     const data = await reportData(db, call.week, user, teamId)
     const route = kind => `team-reports?kind=${kind}&date=${call.week}&team=${teamId}`
-    const body = report => [`· 실적: ${report.accomplishments || '(없음)'}`, `· 이슈: ${report.issues || '(없음)'}`, `· 다음 계획: ${report.nextPlan || '(없음)'}`]
+    // 회사 주간보고 양식(2026-12-10): 금주·차주, 이슈·지원 요청은 쓴 경우만
+    const body = report => [`· 금주: ${report.accomplishments || '(없음)'}`, `· 차주: ${report.nextPlan || '(없음)'}`, ...(report.issues?.trim() ? [`· 이슈·지원 요청: ${report.issues}`] : [])]
     const source = (kind, title) => [{ route: route(kind), title, context: teams.label, date: call.week }]
     // 자기 이름을 말한 경우도 본인 보고다(‘내/제가’ 고정과 같은 뜻)
     if (call.person === 'self' || (call.person && user.name && nameKey(user.name) === nameKey(call.person))) {
