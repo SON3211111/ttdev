@@ -4,6 +4,7 @@ import { teamGet } from '../api/team'
 import { CategoryBadge } from './SharedBadges'
 import { MemoText } from './MemoText'
 import { KindContext } from './kind-context'
+import { getPreferences } from './preferences'
 import { alertOptions, categoriesByKind, visibilityLabels, workCode, type Category, type Task, type WorkStatus } from './smartwork-data'
 
 export type DrawerState = { date: string; task?: Task; source?: Task }
@@ -61,8 +62,9 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, remove, ca
   // 팀 유형의 구분을 보여주고, 팀 유형이 바뀌기 전에 저장된 구분이면 그 구분도 함께 보여줍니다.
   const choices = [...new Set([...categoriesByKind[kind], ...(task ? [task.category] : [])])]
   const [category, setCategory] = useState<Category>(source ? 'delivery' : task?.category ?? categoriesByKind[kind][0])
-  const [enabled, setEnabled] = useState(!!task?.alerts.length)
-  const [alerts, setAlerts] = useState(task?.alerts.length ? task.alerts : ['3일 전'])
+  // 새 업무는 설정의 '새 업무 기본 알림'으로 시작합니다(비워 두었으면 알림 꺼짐).
+  const [enabled, setEnabled] = useState(() => task ? !!task.alerts.length : getPreferences().alerts.length > 0)
+  const [alerts, setAlerts] = useState(() => task?.alerts.length ? task.alerts : getPreferences().alerts.length ? getPreferences().alerts : ['3일 전'])
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
   const [copied, setCopied] = useState(false)

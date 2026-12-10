@@ -1,0 +1,29 @@
+/* 다크 모드와 글자 크기. 대부분의 색은 theme-colors.css(스크립트가 만든 파일)가 바꾸고,
+   여기에는 자동으로 맞추기 어려운 공통 색(--sw-*)과 바탕만 손으로 적습니다.
+   data-theme·data-font-size는 components/preferences.ts와 index.html이 <html>에 붙입니다. 인쇄는 늘 밝은 화면입니다. */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --sw-primary: #3b82f6;
+    --sw-primary-hover: #2563eb;
+    --sw-canvas: #0b1120;
+    --sw-title: #e5eaf2;
+    --sw-body: #c3cddb;
+    --sw-caption: #8a98ad;
+    --sw-nav: #060b16;
+    background: #0b1120;
+    color: #c3cddb;
+  }
+  :root[data-theme="dark"] body { background: #0b1120; }
+  :root[data-theme="dark"] :is(input, select, textarea) { color: #e5eaf2; }
+  :root[data-theme="dark"] :is(input, select, textarea)::placeholder { color: #6b7a90; }
+  :root[data-theme="dark"] .sw-card { box-shadow: none; }
+  :root[data-theme="dark"] .sw-space-name { background: #1e293b; color: #e5eaf2; }
+  :root[data-theme="dark"] .sw-sidebar-brand { border-bottom-color: #1a2436; }
+}
+
+/* 글자 크기 ‘크게’: 화면 전체를 조금 확대합니다(px로 적힌 크기도 함께 커짐).
+   확대하면 100dvh도 함께 커지므로, 화면 높이는 --vh100(확대 비율로 나눈 높이)으로 적습니다. */
+:root { --vh100: 100dvh; }
+:root[data-font-size="large"] { --vh100: calc(100dvh / 1.12); }
+:root[data-font-size="large"] body { zoom: 1.12; }

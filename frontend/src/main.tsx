@@ -3,6 +3,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+import './theme-colors.css'
+import './theme.css'
+import './components/preferences'
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(

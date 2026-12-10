@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState, type FormEvent, type ReactNode } f
 import { canApproveCompanyMeetings, canViewAll, teamGet, teamWrite, titleLabel, withTeam, type Team, type TeamMember, type TeamSession, type TeamUser } from '../api/team'
 import TeamReports from './TeamReports'
 import OrgAdmin from './OrgAdmin'
+import SettingsPage from '../components/SettingsPage'
 import WorkAssistant, { AssistantLauncher } from './WorkAssistant'
 import { AssistantErrorBoundary } from '../components/AssistantErrorBoundary'
 import TeamMeetings from './TeamMeetings'
@@ -9,6 +10,7 @@ import WorkspaceHome from './WorkspaceHome'
 import Smartwork from './Smartwork'
 import type { SaveTarget } from '../components/TaskDrawer'
 import { reportDetailRoute, smartViews, workDetailRoute, type View, type WorkDetailLocation } from '../components/smartwork-data'
+import { getPreferences } from '../components/preferences'
 import './TeamWorkspace.css'
 
 const TeamChat = lazy(() => import('./TeamChat'))
@@ -34,9 +36,7 @@ type CalendarDepartment = Pick<Team, 'id' | 'name' | 'kind'>
 
 function ProfileSettings({ user, onChanged }: { user: TeamUser; onChanged: (user: TeamUser) => void }) {
   const [message, setMessage] = useState('')
-  return <section className="ttech-panel">
-    <h2>내 정보</h2>
-    <p>{user.membershipTeamId ? user.membershipTeamName ?? user.teamName : user.title === '프로' ? '소속 없음' : '회사'} · {user.title}</p>
+  return <>
     <form className="ttech-inline-form" onSubmit={async event => {
       event.preventDefault()
       const name = new FormData(event.currentTarget).get('name')
@@ -52,7 +52,7 @@ function ProfileSettings({ user, onChanged }: { user: TeamUser; onChanged: (user
       <button type="submit">이름 저장</button>
     </form>
     {message && <p role="status">{message}</p>}
-  </section>
+  </>
 }
 
 function PasswordSettings({ onChanged }: { onChanged: () => void }) {
@@ -79,8 +79,7 @@ function PasswordSettings({ onChanged }: { onChanged: () => void }) {
     }
   }
 
-  return <section className="ttech-panel">
-    <h2>비밀번호 변경</h2>
+  return <>
     <form className="ttech-inline-form" onSubmit={changePassword}>
       <label>현재 비밀번호<input name="currentPassword" type="password" autoComplete="current-password" required maxLength={128} /></label>
       <label>새 비밀번호<input name="newPassword" type="password" autoComplete="new-password" required minLength={12} maxLength={128} /></label>
@@ -88,7 +87,7 @@ function PasswordSettings({ onChanged }: { onChanged: () => void }) {
       <button type="submit" disabled={pending}>변경 후 다시 로그인</button>
     </form>
     {error && <p role="alert" className="ttech-error">{error}</p>}
-  </section>
+  </>
 }
 
 // 로그인·초대 수락은 이 화면에서 처리하고, 로그인한 뒤의 화면(캘린더·워크스페이스·보고서·설정)은 모두 Smartwork 틀 안에 그립니다.
@@ -184,6 +183,12 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
     void run(async () => {
       const result = await teamWrite<{ user: TeamUser }>('auth/' + action, 'POST', fields)
       setSession({ user: result.user, setupRequired: false })
+      // 포털의 로그인 버튼(워크스페이스 화면)으로 들어왔으면 설정의 '로그인 후 첫 화면'으로 보냅니다. 특정 업무·캘린더 주소로 들어왔으면 그 화면에 그대로 둡니다.
+      const start = getPreferences().startPage
+      if (['workspaces', 'team'].includes(view) && start !== 'workspaces') {
+        const own = result.user.teamId ? 'team' : 'personal'
+        navigate(start === 'calendar' ? `${own}-calendar` : own === 'team' ? 'smart-today' : 'personal-today')
+      }
     })
   }
 
@@ -227,15 +232,14 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
         user={user} kind={currentReport} teamId={viewTeam} readOnly={!!viewTeam} initialDay={linkedDay} />}
   </>
 
-  const settingsPanel = user && <>
-    {isAdmin && <OrgAdmin teams={teams} reloadTeams={reloadTeams} user={user} />}
-    <ProfileSettings user={user} onChanged={changed => setSession(current => current && { ...current, user: changed })} />
-    <PasswordSettings onChanged={() => {
+  const settingsPanel = user && <SettingsPage user={user}
+    orgAdmin={isAdmin ? <OrgAdmin teams={teams} reloadTeams={reloadTeams} user={user} /> : undefined}
+    profile={<ProfileSettings user={user} onChanged={changed => setSession(current => current && { ...current, user: changed })} />}
+    password={<PasswordSettings onChanged={() => {
       setSession({ user: null, setupRequired: false })
       setSelectedTeam(undefined)
       navigate('workspaces')
-    }} />
-  </>
+    }} />} />
 
   const workspacePanel = user && <WorkspaceHome user={user} teams={teams} calendarDepartments={calendarDepartments} members={viewTeam ? [] : members}
     openTeam={id => viewTeamCalendar(id)} openCalendar={id => navigate(`company-calendar/${id}`)}

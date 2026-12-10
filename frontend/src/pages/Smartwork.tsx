@@ -9,6 +9,7 @@ import WorkAttachments from '../components/WorkAttachments'
 import LinkedMeetings from '../components/LinkedMeetings'
 import BottomWidgets from '../components/BottomWidgets'
 import { WorkPage, type WorkPageKind } from '../components/WorkPages'
+import { getPreferences } from '../components/preferences'
 import { ClientsView } from '../components/SmartworkViews'
 import { KindContext } from '../components/kind-context'
 import { calendarGrid, calendarStep, categoriesByKind, categoryLabel, overdueDays, overlaps, reminderDue, seoulDate, shiftDate, visibilityLabels, type Task, type View, type Category, type WorkStatus, type WorkDetailLocation } from '../components/smartwork-data'
@@ -65,7 +66,8 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   const [filters, setFilters] = useState(emptyFilters)
   const [filterOpen, setFilterOpen] = useState(false)
   const [cursor, setCursor] = useState(seoulDate)
-  const [mode, setMode] = useState<CalendarMode>('month')
+  // 처음 보기는 설정의 '캘린더 기본 보기'를 따릅니다.
+  const [mode, setMode] = useState<CalendarMode>(() => getPreferences().calendarView)
   const [drawer, setDrawer] = useState<DrawerState>()
   const [detailTask, setDetailTask] = useState<Task>()
   const [detailVersion, setDetailVersion] = useState(0)
@@ -400,10 +402,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
           {currentView === 'clients' && sales && <ClientsView tasks={(viewTasks ?? []).filter(task => task.company)} search={search} />}
           {currentView === 'reports' && !personal && reports}
           {currentView === 'workspace' && workspacePanel}
-          {currentView === 'settings' && <section className="sw-card sw-module"><h1 className="sw-page-title">{user?.isAdmin ? '조직 관리' : '설정'}</h1>
-            {settingsPanel}
-            <h2>사내 보안 지침</h2><p>고객사 정보와 업무보고는 사내 승인된 계정으로만 열람합니다.</p>
-          </section>}
+          {currentView === 'settings' && <section className="sw-card sw-module">{settingsPanel}</section>}
           {currentView in labels && <section className="sw-card sw-module sw-work-page">
             {/* 불러오는 동안에는 0건으로 보이지 않게 loading을 넘깁니다(완료 업무는 고른 달 목록, 나머지는 이번 달 현황 목록). */}
             <WorkPage kind={currentView as WorkPageKind} title={labels[currentView as WorkPageKind]}
