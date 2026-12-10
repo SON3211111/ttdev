@@ -627,7 +627,7 @@ button.sw-stat:hover { border-color: #bfdbfe; }
 body:has(.sw-inline-detail) .sw-assistant-launcher { bottom: 84px; }
 /* 넓은 전체 상세: 두 칸, 곁칸은 옅은 바탕 카드 */
 .sw-drawer.sw-inline-detail, .sw-detail-extras { width: min(1120px, 100%); }
-.sw-detail-extras { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+.sw-detail-extras { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: stretch; }
 .sw-detail-extras .sw-work-files { width: 100%; }
 @media (min-width: 960px) {
   .sw-inline-detail .sw-drawer-fields { grid-template-columns: minmax(0, 1fr) 320px; column-gap: 28px; padding: 0 24px 24px; }
