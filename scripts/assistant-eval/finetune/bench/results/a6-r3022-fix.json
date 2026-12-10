@@ -1,0 +1,66 @@
+[
+ {
+  "id": "R3/R3-022",
+  "turn": 1,
+  "q": "아직 안 끝난 일이 없는 거래처도 0으로 넣어서 거래처별 미완료 수 보고 싶어",
+  "gold": [
+   {
+    "action": "work",
+    "status": "open",
+    "output": "group_count",
+    "group_by": "company"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "우리 팀 · 미완료(진행 중·대기) 업무를 업체별로 센 건수입니다.\n업무 건수 — 업체별\n· KT: 8건 (완료 0 · 진행 중 5 · 대기 3)\n· 대한항공: 8건 (완료 0 · 진행 중 3 · 대기 5)\n· 한빛상사: 8건 (완료 0 · 진행 중 4 · 대기 4)\n· 셀트리온: 5건 (완료 0 · 진행 중 2 · 대기 3)\n· 네이버: 4건 (완료 0 · 진행 중 4 · 대기 0)\n· 가온테크: 0건 (완료 0 · 진행 중 0 · 대기 0)",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": [],
+  "plans": [
+   {
+    "ms": 89900,
+    "second": false,
+    "content": "{\"requests\":[{\"action\":\"work\",\"scope\":\"company\",\"team\":\"\",\"person\":\"\",\"status_text\":\"아직 안 끝난\",\"status\":\"open\",\"overdue\":false,\"period_text\":\"\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"group_count\",\"group_by\":\"company\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"none\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   },
+   {
+    "ms": 16779,
+    "second": true,
+    "content": "{\"requests\":[{\"action\":\"work\",\"scope\":\"company\",\"team\":\"\",\"person\":\"\",\"status_text\":\"아직 안 끝난\",\"status\":\"open\",\"overdue\":false,\"period_text\":\"\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"group_count\",\"group_by\":\"company\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"none\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   }
+  ],
+  "plan": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status": "open",
+    "overdue": false,
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "group_count",
+    "group_by": "company",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "none",
+    "period_range": ""
+   }
+  ]
+ }
+]

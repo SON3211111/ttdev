@@ -251,3 +251,12 @@ test('anchored period words shift the previous range, and follow-ups without a p
   assert.equal(at({ action: 'work' }, { ...week, action: 'work' }, '그럼 진행 중인 거'), null)
   assert.deepEqual(periodEvidenceDoubts([{ action: 'report', period: 'last_week', period_text: '한 주 전' }], '한 주 전에도 그 팀에서 안 낸 사람 있었어?', today, true), [])
 })
+
+// 범위 근거(2026-12-10): 질문에 회사·전체·부서별 같은 말이 없으면 모델이 고른 ‘회사 전체’는 기본 범위(우리 팀)로 둔다
+test('company scope without a company-wide word in the question falls back to my team', async () => {
+  fakeOllama([req({ action: 'meeting', scope: 'company', approval: 'PENDING', output: 'count' })])
+  await ask('결재 대기 회의록 몇 건이야?', { arch: true })
+  fakeOllama([req({ action: 'meeting', scope: 'company', approval: 'PENDING', output: 'count' })])
+  await ask('회사 전체 결재 대기 회의록 몇 건이야?', { arch: true })
+  assert.deepEqual(meetingCalls.map(call => [call.plan.scope, call.plan.filters.team]), [['team', '우리팀'], ['company', null]])
+})

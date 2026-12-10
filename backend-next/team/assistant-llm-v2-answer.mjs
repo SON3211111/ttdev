@@ -143,8 +143,13 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
   const soonApplied = r => { const out = { ...r, status: 'open', overdue: false, date_field: 'due', period: 'next_days', days: 7 }; soonSet.add(out); return out }
   const soonDefault = list => soon ? list.map(r => r.action === 'work' && r.output !== 'group_count' && (!r.period || r.period === 'none') && !String(r.period_text ?? '').trim()
     ? soonApplied(r) : r) : list
-  const requests = soonDefault(planned.requests)
   const ctxFor = i => serverContextV2(serverRecord, i)
+  // 범위 근거(2026-12-10, 기간 근거와 같은 원칙): 질문에 회사·전체·부서별·다른 팀 같은 말이 없고 이전 조건도 회사 전체가 아니면
+  // 모델이 고른 ‘회사 전체’는 근거 없는 조건이다 → 기본 범위(우리 팀)로 둔다. 부서 이름을 적었으면(team) 건드리지 않는다.
+  const companyCue = /회사|전사|사내|전체|모든\s*(?:팀|부서|직원|사람)|부서별|팀별|부서마다|팀마다|각\s*(?:팀|부서)|다른\s*(?:팀|부서)|타\s*(?:팀|부서)|전\s*직원|본사|지사/u.test(question)
+  const scopeDefault = list => arch && !companyCue ? list.map((r, i) => r.scope === 'company' && !String(r.team ?? '').trim() && ctxFor(i)?.team !== '회사 전체'
+    ? (out => { if (soonSet.has(r)) soonSet.add(out); return out })({ ...r, scope: 'my_team' }) : r) : list
+  const requests = scopeDefault(soonDefault(planned.requests))
   const workCtx = i => ({ question, today, viewerName: user.name, companies, context: ctxFor(i), people, companyAliases, personAliases, arch })
   // 근거 대조용 이전 조건(요청 i는 이전 요청 i를 잇는다)
   const inheritedAt = i => { if (!serverRecord) return null; const { period_range: _range, ...r } = serverRecord.requests[Math.min(i, serverRecord.requests.length - 1)]; return r }
@@ -242,7 +247,7 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
   // 두 번째 해석(검증): 표본 추출로 다시 읽어 뜻이 다르면 경고한다(답은 첫 해석으로)
   // 버튼 질문은 정해진 변환이라 다시 읽지 않는다. 두 해석이 다르더라도 업무 조회 결과가 같으면 경고하지 않는다(아래 part).
   const again = chip ? { requests: chip, ms: 0 } : await llmPlanV2(model, question, { companies, people, context: shown, companyAliases, personAliases, second: true })
-  if (!chip) again.requests = soonDefault(again.requests)
+  if (!chip) again.requests = scopeDefault(soonDefault(again.requests))
   if (!chip) { calls++; llmMs += again.ms }
   const DIFFERENT = '질문을 다르게 이해할 수도 있어요. 조건이 맞는지 확인해 주세요.'
   if (arch && !chip) warnings.push(...periodEvidenceDoubts(requests.filter(r => !soonSet.has(r)), question, today, Boolean(ctxFor(0)?.period)), ...omissionDoubts(question, requests, { inherited: i => ctxFor(i)?.period ?? null, today }))
@@ -296,6 +301,8 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
     if (r.action === 'work' && r.output === 'group_count') {
       const call = workGroupCall(r, workCtx(i))
       if (call.unsupported) return { ask: call.unsupported }
+      // ‘0으로 넣어서’·‘없는 거래처도’·‘0건도’: 해당 업무가 없는 업체·상태도 0건 줄로 보여 준다(team-assistant.mjs runStats)
+      if (/0\s*(?:으로|건도|건까지|도\s*(?:넣|포함|보여))|(?:없는|안\s*나온|빠진)\s*(?:거래처|업체|고객사|회사|상태)(?:도|까지)|0\s*건\s*(?:포함|도)/u.test(question)) call.params = { ...call.params, includeZero: true }
       const result = await runWorkGroup(db, user, call, today)
       // v3(정책 4, 사용자 확정 2026-12-07): 집계 답은 무엇을 어떤 조건으로 셌는지를 확정 계획에서 밝힌다(판단·평가 없이 센 사실만).
       if (arch && call.plan && typeof result.answer === 'string') {

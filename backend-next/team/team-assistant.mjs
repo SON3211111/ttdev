@@ -2546,7 +2546,7 @@ const companyList = value => value?.split(/\r?\n/u).map(name => name.trim()).fil
 const workRunFields = ['period', 'status', 'company', 'excludeCompany', 'person', 'keyword', 'exclude', 'dateField', 'overdue', 'personal']
 const featureFields = {
   work: [...scopedRunFields, ...workRunFields, 'output'],
-  stats: [...scopedRunFields, ...workRunFields, 'groupBy', 'metric'],
+  stats: [...scopedRunFields, ...workRunFields, 'groupBy', 'metric', 'includeZero'],
   compare: [...scopedRunFields, 'period', 'periodB', 'status'],
   report: [...scopedRunFields, 'unit', 'period'], briefing: [...scopedRunFields, 'kind'], priority: ['horizon', 'basis'],
   workload: scopedRunFields, risk: scopedRunFields, schedule: [...scopedRunFields, 'week'],
@@ -2576,7 +2576,7 @@ function runParams(feature, raw) {
     scope, team,
     period: periodOf('period'), periodB: periodOf('periodB'),
     status: pick('status', runStatuses, feature === 'compare' ? 'done' : 'all'), groupBy: pick('groupBy', runGroups, 'none'),
-    metric: pick('metric', ['count', 'completionRate'], 'count'), unit: pick('unit', ['day', 'week', 'month'], 'week'),
+    metric: pick('metric', ['count', 'completionRate'], 'count'), includeZero: p.includeZero === true, unit: pick('unit', ['day', 'week', 'month'], 'week'),
     kind: pick('kind', ['morning', 'evening'], 'morning'), horizon: pick('horizon', ['today', 'week'], 'today'), week: pick('week', ['this', 'next'], 'this'),
     company: textOf('company', ['work', 'stats'].includes(feature) ? 810 : 80),
     excludeCompany: textOf('excludeCompany', 810), output: pick('output', ['list', 'count'], 'list'),
@@ -2611,6 +2611,16 @@ async function runStats(db, user, p, today) {
   const label = { team: 'v.context', person: 'v.assigneeName', status: 'v.workStatus', company: "COALESCE(NULLIF(v.company,N''),N'업체 없음')" }[p.groupBy]
   const rows = await query(db, `SELECT ${label ? `${label} AS label,` : ''}${statusCountSql} FROM ${assistantSourceRows} v WHERE ${sql}${label ? ` GROUP BY ${label} ORDER BY total DESC, label` : ''}`, params)
   if (!rows.every(r => validCount(r.total))) return inconsistentSql('stats', criteria)
+  // 0건 포함(2026-12-10): ‘0으로 넣어서’·‘없는 업체도’처럼 물으면 같은 범위(팀·담당자·검색어·업체 조건)의 업무에 나오는 업체·상태 중
+  // 이번 조건(상태·기간·기한)에 걸린 업무가 없는 것도 0건 줄로 넣는다. 범위 밖 업체 이름은 드러내지 않는다.
+  if (p.includeZero && ['company', 'status'].includes(p.groupBy)) {
+    let labels = ['DONE', 'IN_PROGRESS', 'WAITING']
+    if (p.groupBy === 'company') {
+      const base = workFilter(user, { ...prepared.filters, status: 'all', period: null, overdue: false, notOverdue: false }, today, { entities: prepared.entities })
+      labels = (await query(db, `SELECT DISTINCT ${label} AS label FROM ${assistantSourceRows} v WHERE ${base.sql}`, base.params)).map(row => row.label)
+    }
+    for (const name of labels) if (!rows.some(r => r.label === name)) rows.push({ label: name, total: 0, done: 0, progress: 0, waiting: 0 })
+  }
   const pctOf = r => r.total ? `전체 ${r.total}건 중 완료 ${r.done}건 · ${pct(r.done, r.total)}%` : '대상 없음'
   const describe = r => rate ? pctOf(r) : `${r.total}건 (완료 ${r.done ?? 0} · 진행 중 ${r.progress ?? 0} · 대기 ${r.waiting ?? 0})`
   const statusName = { DONE: '완료', IN_PROGRESS: '진행 중', WAITING: '대기' }
