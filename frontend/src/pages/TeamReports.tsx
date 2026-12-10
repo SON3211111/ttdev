@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { teamGet, teamWrite, withTeam, type TeamUser } from '../api/team'
 import type { TeamMember } from '../api/team'
-import { AlertTriangle, CalendarClock, CheckCircle2, ChevronDown, Target, Trophy } from 'lucide-react'
+import { AlertTriangle, CalendarClock, CheckCircle2, ChevronDown, Plus, Target, Trophy } from 'lucide-react'
 import { DateStepper, FieldCard, ReadField } from '../components/ReportParts'
 import { koreanDay } from '../components/report-dates'
 
@@ -12,13 +12,21 @@ type Report = {
   submittedAt: string | null; work: WorkSummary | null
 }
 type Reports = WorkSummary & { personal: Report | null; team: Report | null; submissions: Report[] }
-const fields = { accomplishments: '주요 성과', issues: '이슈·지원 요청', nextPlan: '다음 주 계획' } as const
+// 회사 주간보고 양식(2026-12-10): 금주·차주 두 칸. 업무마다 ‘- 업무명 (진행률)’ 한 줄과 아래에 한두 줄 설명.
+// 이슈·지원 요청은 있을 때만 펼쳐 씁니다. 저장 칸(accomplishments·nextPlan·issues)은 그대로입니다.
+const fields = { accomplishments: '금주', nextPlan: '차주', issues: '이슈·지원 요청' } as const
 const fieldKeys = Object.keys(fields) as (keyof typeof fields)[]
 const icons = { accomplishments: <Trophy size={17} />, issues: <AlertTriangle size={17} />, nextPlan: <Target size={17} /> }
 const hints = {
-  accomplishments: '이번 주에 끝낸 일과 성과를 적어 주세요.',
+  accomplishments: '- 업무명 (75% 완성)\n이번 주에 한 일을 한두 줄로 적어 주세요.',
   issues: '막힌 일이나 도움이 필요한 일을 적어 주세요.',
-  nextPlan: '다음 주에 할 일을 적어 주세요.',
+  nextPlan: '- 다음 주에 할 일\n무엇을 어떻게 할지 한두 줄로 적어 주세요.',
+}
+// 처음 쓰는 보고는 캘린더 업무로 초안을 채웁니다(지우고 고쳐 쓰면 됩니다).
+function draftFrom(work: WorkSummary | null) {
+  if (!work) return { accomplishments: '', nextPlan: '', issues: '' }
+  return { accomplishments: work.completed.map(item => `- ${item.title} (완료)`).join('\n'),
+    nextPlan: work.upcoming.map(item => `- ${item.title}`).join('\n'), issues: '' }
 }
 const shortDay = (date: string) => date.slice(5).replace('-', '/')
 
@@ -46,22 +54,26 @@ function Summary({ work }: { work: WorkSummary }) {
 
 function ReadReport({ report }: { report: Report }) {
   return <>
-    <div className="sw-rp-form">{fieldKeys.map(field => <ReadField key={field} icon={icons[field]} title={fields[field]} value={report[field]} />)}</div>
+    <div className="sw-rp-form">{fieldKeys.filter(field => field !== 'issues' || report.issues).map(field => <ReadField key={field} icon={icons[field]} title={fields[field]} value={report[field]} />)}</div>
     {report.work && <Summary work={report.work} />}
   </>
 }
 
-function ReportForm({ report, publishLabel, busy, onSave }: {
-  report: Report | null; publishLabel: string; busy: boolean
+function ReportForm({ report, work = null, publishLabel, busy, onSave }: {
+  report: Report | null; work?: WorkSummary | null; publishLabel: string; busy: boolean
   onSave: (input: object) => void
 }) {
+  const [withIssues, setWithIssues] = useState(!!report?.issues)
   if (report?.submittedAt) return <ReadReport report={report} />
+  const initial = report ?? draftFrom(work)
   return <form className="sw-rp-form" onSubmit={(event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
     onSave({ ...Object.fromEntries(new FormData(event.currentTarget)), submit: submitter?.value === 'submit' })
   }}>
-    {fieldKeys.map(field => <FieldCard key={field} icon={icons[field]} title={fields[field]} hint={hints[field]} name={field} defaultValue={report?.[field] ?? ''} />)}
+    {!report && work && (work.completed.length + work.upcoming.length > 0) && <p className="sw-rp-help">캘린더의 이번 주 완료 업무와 다음 주 예정 업무로 초안을 채웠어요. 진행률과 설명을 덧붙여 주세요.</p>}
+    {fieldKeys.filter(field => field !== 'issues' || withIssues).map(field => <FieldCard key={field} icon={icons[field]} title={fields[field]} hint={hints[field]} name={field} defaultValue={initial[field] ?? ''} />)}
+    {!withIssues && <button type="button" className="sw-rp-add" onClick={() => setWithIssues(true)}><Plus size={15} />이슈·지원 요청 추가</button>}
     <div className="sw-rp-actions">
       <span>{report ? '저장된 초안이 있습니다.' : '초안으로 저장해 두었다가 다 쓰면 제출합니다.'}</span>
       <button type="submit" className="sw-secondary" value="draft" disabled={busy}>초안 저장</button>
@@ -134,7 +146,7 @@ export default function TeamReports({ user, members, teamId, readOnly = false, i
     {!reports && !error && <div className="sw-page-loading" role="status" aria-label="보고서를 불러오는 중입니다."><i /><i /></div>}
     {reports && mode === 'personal' && <>
       {!reports.personal?.submittedAt && <Summary work={reports} />}
-      <ReportForm key={week + '/personal'} report={reports.personal} publishLabel="보고 제출" busy={busy} onSave={input => void save('personal', input)} />
+      <ReportForm key={week + '/personal'} report={reports.personal} work={reports} publishLabel="보고 제출" busy={busy} onSave={input => void save('personal', input)} />
     </>}
     {reports && mode === 'team' && (lead
       ? <ReportForm key={week + '/team'} report={reports.team} publishLabel="팀 보고 게시" busy={busy} onSave={input => void save('team', input)} />
