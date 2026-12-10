@@ -354,8 +354,10 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
             {ownTeamId && <button type="button" className="sw-secondary" onClick={() => selectTeam?.(ownTeamId)}>내 팀으로 돌아가기</button>}</p>}
           {detailWorkId && (detailTask ? <>
             {renderTask({ date: detailTask.start, task: detailTask }, true)}
-            <WorkAttachments path={workPath + '/' + detailTask.id + '/attachments'} teamId={teamId} canEdit={canEdit(detailTask)} />
-            {currentSpace === 'team' && <LinkedMeetings workId={detailTask.id} teamId={teamId} />}
+            <div className="sw-detail-extras">
+              <WorkAttachments path={workPath + '/' + detailTask.id + '/attachments'} teamId={teamId} canEdit={canEdit(detailTask)} />
+              {currentSpace === 'team' && <LinkedMeetings workId={detailTask.id} teamId={teamId} />}
+            </div>
           </>
             : <button type="button" className="sw-secondary" onClick={() => navigate('calendar')}>캘린더로 돌아가기</button>)}
           {currentView === 'calendar' && !detailWorkId && <>

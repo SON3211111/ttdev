@@ -154,6 +154,11 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, remove, ca
     if (!task && !source) sessionStorage.removeItem(NEW_NOTE_DRAFT) })
   }
 
+  // 화면 배치: 맨 위 요약(제목·상태·구분·번호·기간) → 본문(기본 정보·일정·메모) + 곁칸(진행·알림·공개 범위·기록).
+  // 넓은 전체 상세에서는 본문과 곁칸을 두 칸으로, 패널에서는 차례로 쌓습니다(Smartwork.css의 .sw-detail-*).
+  const days = task ? Math.round((Date.parse(task.end) - Date.parse(task.start)) / 86_400_000) + 1 : 0
+  const period = task ? (task.start === task.end ? task.start : `${task.start} ~ ${task.end}`) + (task.time ? ` · ${task.time}${task.endTime ? `~${task.endTime}` : ''}` : '') : ''
+  const statusClass = { '대기': 'waiting', '진행 중': 'progress', '완료': 'done' } as const
   const content = <>
     <header><ChevronRight size={19} /><h2 id="sw-drawer-title">{source ? '납품 등록' : task ? canEdit ? '업무 상세 · 수정' : '업무 상세' : '새 업무 등록'}</h2>
       {openFull && <button className="sw-secondary" type="button" onClick={openFull}>전체 상세</button>}
@@ -162,63 +167,84 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, remove, ca
     <form onSubmit={submit}>
       <fieldset className="sw-drawer-fields" disabled={!canEdit || pending}>
         {error && <p role="alert" className="sw-error">{error}</p>}
-        {choosing && <fieldset><legend>공개 범위</legend><div className="sw-mode sw-save-target" role="group" aria-label="공개 범위">{targets!.map(item =>
-          <button type="button" key={item.value} aria-pressed={target === item.value} onClick={() => setTarget(item.value)}>{item.label}</button>)}</div>
-          <p className="sw-hint">{target === 'team' ? '소속 팀원이 팀 캘린더에서 볼 수 있습니다.' : target === 'company' ? '모든 회사원이 팀 캘린더에서 볼 수 있습니다.' : '본인만 개인 캘린더에서 볼 수 있습니다.'}</p></fieldset>}
-        {task && !choosing && <p>공개 범위 {visibilityLabels[initialTarget]}</p>}
-        {task && <p>{workCode(task.id)} · 등록자 {task.createdByName || '미정'}
-          {task.createdAt && <> · <time dateTime={task.createdAt}>{localDateTime.format(new Date(task.createdAt))}</time></>}</p>}
-        <fieldset><legend>업무구분</legend><div className="sw-categories">{choices.map(value =>
-          <button type="button" key={value} disabled={!!source} aria-pressed={value === category} onClick={() => setCategory(value)}><CategoryBadge category={value} /></button>)}</div></fieldset>
-        <label>{kind === 'SALES' ? '업체명' : '관련 업체'}<span className="sw-input-icon"><Search size={16} /><input name="company" placeholder="업체명을 입력하세요…" defaultValue={source?.company ?? task?.company} maxLength={160} readOnly={!!source} /></span></label>
-        {/* ERP 업체정보: 사내 ERP API가 준비되면 연결합니다. 그 전에는 누를 수 없게 표시만 합니다. */}
-        {task?.company && <p className="sw-erp"><button type="button" className="sw-secondary" disabled aria-describedby="sw-erp-note">ERP 업체정보</button>
-          <span id="sw-erp-note" className="sw-hint">연동 준비 중</span></p>}
-        <label>업무 제목<input name="title" defaultValue={source ? (source.title || source.company) + ' 납품' : task?.title} maxLength={100} /></label>
-        {people.length > 0 && <label>담당자<select name="assignee" defaultValue={task?.assigneeId ?? ''}>
-          {task?.assigneeId && !people.some(member => member.id === task.assigneeId) && <option value={task.assigneeId}>{task.assigneeName} (기존 담당자)</option>}
-          {!task && <option value="">내 업무로 등록</option>}{people.map(member => <option key={member.id} value={member.id}>{member.name}</option>)}
-        </select></label>}
-        {!!task?.assigneeName && people.length === 0 && <p>담당자 {task.assigneeName}</p>}
-        <fieldset><legend>일정</legend><div className="sw-date-inputs">
-          <label>시작일<input name="start" type="date" required defaultValue={task?.start ?? date} /></label>
-          <label>종료일<input name="end" type="date" required defaultValue={task?.end ?? date} /></label>
+        {task && <div className="sw-detail-summary">
+          <p className="sw-detail-chips"><span className={`sw-status-pill sw-status-${statusClass[task.status]}`}>{task.status}</span>
+            <CategoryBadge category={task.category} /><span className="sw-detail-code">{workCode(task.id)}</span></p>
+          <p className="sw-detail-title">{task.title || task.company || '제목 없음'}</p>
+          <p className="sw-detail-period">{period} · 총 {days}일간</p>
+          {!canEdit && <p className="sw-hint">담당자와 팀장만 수정할 수 있습니다.</p>}
+        </div>}
+        <div className="sw-detail-main">
+          <section className="sw-detail-section" aria-labelledby="sw-sec-basic"><h3 id="sw-sec-basic">기본 정보</h3>
+            <fieldset><legend>업무구분</legend><div className="sw-categories">{choices.map(value =>
+              <button type="button" key={value} disabled={!!source} aria-pressed={value === category} onClick={() => setCategory(value)}><CategoryBadge category={value} /></button>)}</div></fieldset>
+            <label>{kind === 'SALES' ? '업체명' : '관련 업체'}<span className="sw-input-icon"><Search size={16} /><input name="company" placeholder="업체명을 입력하세요…" defaultValue={source?.company ?? task?.company} maxLength={160} readOnly={!!source} /></span></label>
+            {/* ERP 업체정보: 사내 ERP API가 준비되면 연결합니다. 그 전에는 누를 수 없게 표시만 합니다. */}
+            {task?.company && <p className="sw-erp"><button type="button" className="sw-secondary" disabled aria-describedby="sw-erp-note">ERP 업체정보</button>
+              <span id="sw-erp-note" className="sw-hint">연동 준비 중</span></p>}
+            <label>업무 제목<input name="title" defaultValue={source ? (source.title || source.company) + ' 납품' : task?.title} maxLength={100} /></label>
+          </section>
+          <section className="sw-detail-section" aria-labelledby="sw-sec-schedule"><h3 id="sw-sec-schedule">일정</h3>
+            <div className="sw-date-inputs">
+              <label>시작일<input name="start" type="date" required defaultValue={task?.start ?? date} /></label>
+              <label>종료일<input name="end" type="date" required defaultValue={task?.end ?? date} /></label>
+              <label>시작 시각<input name="time" type="time" defaultValue={task?.time} /></label>
+              <label>종료 시각<input name="endTime" type="time" defaultValue={task?.endTime} /></label>
+            </div>
+          </section>
+          <section className="sw-detail-section sw-memo-field" aria-labelledby="sw-sec-memo">
+            <div className="sw-detail-section-head"><h3 id="sw-sec-memo">업무 내용 / 비고</h3>
+              {canEdit && !source && <div className="sw-mode" role="group" aria-label="메모 보기 방식">
+                <button type="button" aria-pressed={!preview} onClick={() => setPreview(false)}>작성</button>
+                <button type="button" aria-pressed={preview} onClick={() => setPreview(true)}>미리보기</button>
+              </div>}
+            </div>
+            {canEdit && !source && !preview
+              ? <textarea aria-label="업무 내용 / 비고" rows={inline ? 10 : 6} maxLength={2000} value={notes} onChange={event => changeNotes(event.target.value)} onBlur={() => void flushNotes.current()}
+                placeholder="업무 내용과 참고 사항을 입력하세요…" />
+              : <MemoText text={notes} />}
+            {canEdit && !source && !preview && <div className="sw-print-only"><MemoText text={notes} /></div>}
+            <p className="sw-hint" role="status">{noteStatus || (canEdit && !source ? '서식: # 제목 · - 목록 · - [ ] 할 일 · **굵게** · [링크](주소)' : '')}</p>
+          </section>
         </div>
-          <div className="sw-date-inputs">
-            <label>시작 시각<input name="time" type="time" defaultValue={task?.time} /></label>
-            <label>종료 시각<input name="endTime" type="time" defaultValue={task?.endTime} /></label>
-          </div>
-          {task && <p>총 {Math.round((Date.parse(task.end) - Date.parse(task.start)) / 86_400_000) + 1}일간</p>}
-        </fieldset>
-        <fieldset><legend>알림 설정</legend>
-          <label className="sw-switch"><input type="checkbox" role="switch" checked={enabled} onChange={event => setEnabled(event.target.checked)} />알림 사용</label>
-          {enabled && <>
-            {alerts.map((alert, index) => <div className="sw-alert-setting" key={index}>
-              <select aria-label={`알림 시점 ${index + 1}`} value={alert} onChange={event => setAlerts(values => values.map((value, i) => index === i ? event.target.value : value))}>
-                {alertOptions.map(value => <option key={value}>{value}</option>)}
-              </select>
-              {alerts.length > 1 && <button type="button" className="sw-icon-button" aria-label={`알림 ${index + 1} 삭제`} onClick={() => setAlerts(values => values.filter((_, i) => index !== i))}><X size={16} /></button>}
-            </div>)}
-            {alerts.length < alertOptions.length && <button className="sw-secondary" type="button" onClick={() => setAlerts(values => [...values, alertOptions.find(value => !values.includes(value)) ?? '당일'])}><Plus size={15} />알림 추가</button>}
-          </>}
-        </fieldset>
-        <label>반복 알림<select name="repeat" disabled={!enabled} defaultValue={task?.repeat ?? '없음'}><option>없음</option><option>매일</option><option>매주</option></select></label>
-        {task && <label>상태<select name="status" defaultValue={task.status}>{statuses.map(status => <option key={status}>{status}</option>)}</select></label>}
-        <fieldset className="sw-memo-field"><legend>업무 내용 / 비고</legend>
-          {canEdit && !source && <div className="sw-mode" role="group" aria-label="메모 보기 방식">
-            <button type="button" aria-pressed={!preview} onClick={() => setPreview(false)}>작성</button>
-            <button type="button" aria-pressed={preview} onClick={() => setPreview(true)}>미리보기</button>
-          </div>}
-          {canEdit && !source && !preview
-            ? <textarea aria-label="업무 내용 / 비고" rows={6} maxLength={2000} value={notes} onChange={event => changeNotes(event.target.value)} onBlur={() => void flushNotes.current()}
-              placeholder={'업무 내용과 참고 사항을 입력하세요…\n서식: # 제목, - 목록, - [ ] 할 일, **굵게**, `코드`, [링크](https://…)'} />
-            : <MemoText text={notes} />}
-          {canEdit && !source && !preview && <div className="sw-print-only"><MemoText text={notes} /></div>}
-          {noteStatus && <p className="sw-hint" role="status">{noteStatus}</p>}
-        </fieldset>
-        {historyPath && <WorkHistory key={historyPath} path={historyPath} />}
+        <div className="sw-detail-side">
+          {(task || people.length > 0) && <section className="sw-detail-section" aria-labelledby="sw-sec-progress"><h3 id="sw-sec-progress">진행</h3>
+            {task && <label>상태<select name="status" defaultValue={task.status}>{statuses.map(status => <option key={status}>{status}</option>)}</select></label>}
+            {people.length > 0 && <label>담당자<select name="assignee" defaultValue={task?.assigneeId ?? ''}>
+              {task?.assigneeId && !people.some(member => member.id === task.assigneeId) && <option value={task.assigneeId}>{task.assigneeName} (기존 담당자)</option>}
+              {!task && <option value="">내 업무로 등록</option>}{people.map(member => <option key={member.id} value={member.id}>{member.name}</option>)}
+            </select></label>}
+            {!!task?.assigneeName && people.length === 0 && <p className="sw-detail-fact"><span>담당자</span>{task.assigneeName}</p>}
+          </section>}
+          <section className="sw-detail-section" aria-labelledby="sw-sec-alert"><h3 id="sw-sec-alert">알림</h3>
+            <label className="sw-switch"><input type="checkbox" role="switch" checked={enabled} onChange={event => setEnabled(event.target.checked)} />알림 사용</label>
+            {enabled && <>
+              {alerts.map((alert, index) => <div className="sw-alert-setting" key={index}>
+                <select aria-label={`알림 시점 ${index + 1}`} value={alert} onChange={event => setAlerts(values => values.map((value, i) => index === i ? event.target.value : value))}>
+                  {alertOptions.map(value => <option key={value}>{value}</option>)}
+                </select>
+                {alerts.length > 1 && <button type="button" className="sw-icon-button" aria-label={`알림 ${index + 1} 삭제`} onClick={() => setAlerts(values => values.filter((_, i) => index !== i))}><X size={16} /></button>}
+              </div>)}
+              {alerts.length < alertOptions.length && <button className="sw-secondary sw-add-alert" type="button" onClick={() => setAlerts(values => [...values, alertOptions.find(value => !values.includes(value)) ?? '당일'])}><Plus size={15} />알림 추가</button>}
+            </>}
+            {enabled && <label>반복 알림<select name="repeat" defaultValue={task?.repeat ?? '없음'}><option>없음</option><option>매일</option><option>매주</option></select></label>}
+          </section>
+          {(choosing || task) && <section className="sw-detail-section" aria-labelledby="sw-sec-scope"><h3 id="sw-sec-scope">공개 범위</h3>
+            {choosing ? <><div className="sw-mode sw-save-target" role="group" aria-label="공개 범위">{targets!.map(item =>
+              <button type="button" key={item.value} aria-pressed={target === item.value} onClick={() => setTarget(item.value)}>{item.label}</button>)}</div>
+              <p className="sw-hint">{target === 'team' ? '소속 팀원이 팀 캘린더에서 볼 수 있습니다.' : target === 'company' ? '모든 회사원이 팀 캘린더에서 볼 수 있습니다.' : '본인만 개인 캘린더에서 볼 수 있습니다.'}</p></>
+              : <p className="sw-detail-fact"><span>현재</span>{visibilityLabels[initialTarget]}</p>}
+          </section>}
+          {task && <section className="sw-detail-section" aria-labelledby="sw-sec-record"><h3 id="sw-sec-record">기록</h3>
+            <p className="sw-detail-fact"><span>업무 번호</span>{workCode(task.id)}</p>
+            <p className="sw-detail-fact"><span>등록자</span>{task.createdByName || '미정'}</p>
+            {task.createdAt && <p className="sw-detail-fact"><span>등록일</span><time dateTime={task.createdAt}>{localDateTime.format(new Date(task.createdAt))}</time></p>}
+            {historyPath && <WorkHistory key={historyPath} path={historyPath} />}
+          </section>}
+        </div>
       </fieldset>
       <footer>{task && canEdit && <button className="sw-danger" type="button" disabled={pending} onClick={() => { if (window.confirm('이 업무를 삭제할까요?')) void run(() => remove(task.id)) }}>삭제</button>}
+        <span className="sw-footer-gap" />
         {inline && <>
           <button className="sw-secondary" type="button" disabled={pending} onClick={() => void run(async () => {
             await navigator.clipboard.writeText(location.href)

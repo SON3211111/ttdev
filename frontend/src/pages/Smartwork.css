@@ -585,6 +585,53 @@ button.sw-stat:hover { border-color: #bfdbfe; }
 .sw-alert-panel li .sw-alert-when { color: #1d4ed8; }
 .sw-alert-panel ul { max-height: min(440px, 70vh); }
 
+/* 업무 상세 배치(2026-12-10): 요약 → 본문(기본 정보·일정·메모) + 곁칸(진행·알림·공개 범위·기록).
+   패널에서는 차례로 쌓고, 넓은 전체 상세에서는 두 칸. */
+.sw-drawer .sw-drawer-fields { gap: 0; padding: 0 16px 16px; }
+.sw-drawer-fields > .sw-error { margin-top: 12px; }
+.sw-detail-summary { display: grid; gap: 4px; padding: 14px 0 12px; border-bottom: 1px solid #e2e8f0; }
+.sw-detail-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
+.sw-detail-code { color: var(--sw-caption); font-size: 13px; font-variant-numeric: tabular-nums; }
+.sw-detail-title { margin: 2px 0 0; color: #0f172a; font-size: 19px; font-weight: 750; line-height: 1.35; overflow-wrap: anywhere; }
+.sw-detail-period { margin: 0; color: #475569; font-size: 14px; font-variant-numeric: tabular-nums; }
+.sw-status-pill { display: inline-flex; align-items: center; min-height: 22px; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.sw-status-waiting { background: #f1f5f9; color: #475569; }
+.sw-status-progress { background: #dbeafe; color: #1d4ed8; }
+.sw-status-done { background: #dcfce7; color: #15803d; }
+.sw-detail-main, .sw-detail-side { display: grid; align-content: start; min-width: 0; }
+.sw-detail-section { display: grid; gap: 10px; padding: 14px 0; border-top: 1px solid #eef2f6; min-width: 0; }
+.sw-detail-main > .sw-detail-section:first-child { border-top: 0; }
+.sw-detail-section h3 { margin: 0; color: #0f172a; font-size: 14px; font-weight: 750; }
+.sw-detail-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sw-detail-section legend { margin-bottom: 6px; color: #334155; font-weight: 650; }
+.sw-detail-section > .sw-hint:empty { display: none; }
+.sw-memo-field > .sw-hint { margin: 0; font-size: 12px; }
+.sw-detail-fact { display: flex; justify-content: space-between; gap: 10px; margin: 0; color: #0f172a; font-size: 14px; }
+.sw-detail-fact > span { color: var(--sw-caption); }
+.sw-detail-section details summary { cursor: pointer; color: #1d4ed8; font-size: 14px; font-weight: 600; }
+.sw-detail-section details ul { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.sw-detail-section details li { padding: 8px 10px; border-left: 3px solid #bfdbfe; background: #f8fafc; border-radius: 0 6px 6px 0; font-size: 13px; }
+.sw-detail-section details li p { margin: 0; }
+.sw-detail-section details li p:first-child { color: var(--sw-caption); }
+.sw-add-alert { justify-self: start; }
+.sw-memo-field textarea { resize: vertical; line-height: 1.55; }
+.sw-drawer footer .sw-footer-gap { flex: 1; }
+/* 전체 상세에서는 아래에 붙는 버튼 줄(업무 저장)을 가리지 않게 비서 버튼을 그 위로 올린다 */
+body:has(.sw-inline-detail) .sw-assistant-launcher { bottom: 84px; }
+/* 넓은 전체 상세: 두 칸, 곁칸은 옅은 바탕 카드 */
+.sw-drawer.sw-inline-detail, .sw-detail-extras { width: min(1120px, 100%); }
+.sw-detail-extras { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+.sw-detail-extras .sw-work-files { width: 100%; }
+@media (min-width: 960px) {
+  .sw-inline-detail .sw-drawer-fields { grid-template-columns: minmax(0, 1fr) 320px; column-gap: 28px; padding: 0 24px 24px; }
+  .sw-inline-detail .sw-drawer-fields > :is(.sw-error, .sw-detail-summary) { grid-column: 1 / -1; }
+  .sw-inline-detail .sw-detail-summary { padding: 20px 0 16px; margin-bottom: 4px; }
+  .sw-inline-detail .sw-detail-title { font-size: 24px; }
+  .sw-inline-detail .sw-detail-side { margin-top: 14px; padding: 2px 16px; border-radius: 12px; background: #f8fafc; }
+  .sw-inline-detail .sw-detail-side > .sw-detail-section:first-child { border-top: 0; }
+  .sw-inline-detail .sw-detail-side .sw-detail-section { border-top-color: #e2e8f0; }
+}
+
 /* 전체 상세 인쇄(일정표 출력). 화면용 규칙보다 뒤에 두어 우선한다.
    조작용 버튼·입력 보조는 숨기고, 공개 범위·업무구분은 선택된 것만, 메모는 작성 중이어도 서식 적용본을 인쇄한다. */
 .sw-print-only { display: none; }
@@ -598,11 +645,14 @@ button.sw-stat:hover { border-color: #bfdbfe; }
   .sw-inline-detail .sw-save-target + .sw-hint,
   .sw-inline-detail .sw-categories button:not([aria-pressed="true"]),
   .sw-inline-detail .sw-alert-setting .sw-icon-button,
-  .sw-inline-detail fieldset > .sw-secondary,
+  .sw-inline-detail .sw-add-alert,
+  .sw-inline-detail .sw-memo-field > .sw-hint,
   .sw-work-files form,
   .sw-work-files li button,
   .sw-inline-detail details:not([open]) { display: none !important; }
   .sw-drawer.sw-inline-detail header { position: static; }
+  .sw-inline-detail .sw-drawer-fields { grid-template-columns: minmax(0, 1fr) !important; }
+  .sw-inline-detail .sw-detail-side { margin: 0 !important; padding: 0 !important; background: none !important; }
   .sw-inline-detail .sw-print-only { display: block; }
   .sw-inline-detail .sw-save-target { border: 0; }
   .sw-inline-detail .sw-save-target button[aria-pressed="true"] { flex: 0 0 auto; background: none; color: #0f172a; padding: 0; }
