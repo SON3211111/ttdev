@@ -7,7 +7,8 @@ import CalendarView, { type CalendarMode } from '../components/CalendarView'
 import TaskDrawer, { type DrawerState, type SaveTarget } from '../components/TaskDrawer'
 import WorkAttachments from '../components/WorkAttachments'
 import LinkedMeetings from '../components/LinkedMeetings'
-import BottomWidgets, { CompletedView, WorkList } from '../components/BottomWidgets'
+import BottomWidgets from '../components/BottomWidgets'
+import { WorkPage, type WorkPageKind } from '../components/WorkPages'
 import { ClientsView } from '../components/SmartworkViews'
 import { KindContext } from '../components/kind-context'
 import { calendarGrid, calendarStep, categoriesByKind, categoryLabel, overdueDays, overlaps, reminderDue, seoulDate, shiftDate, visibilityLabels, type Task, type View, type Category, type WorkStatus, type WorkDetailLocation } from '../components/smartwork-data'
@@ -204,6 +205,9 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
       icon: CircleCheck, color: 'slate', onClick: () => { navigate('completed'); setDoneMonth(shownMonth) } },
   ]
   const groups = { today, notifications, overdue, completed }
+  // 완료 업무의 지난달 대비: 이웃 달 목록을 미리 읽어 둔 캐시가 있을 때만 셉니다.
+  const previousMonthTasks = currentView === 'completed' && doneMonth ? listCache.get(userId + ':' + pathOf('completed=' + monthStep(doneMonth, -1))) : undefined
+  const previousDone = previousMonthTasks?.filter(matches).filter(task => task.status === '완료' && task.completedDate?.startsWith(monthStep(doneMonth, -1))).length
   const open = (task: Task) => setDrawer({ date: task.start, task })
   const taskSpace = (task?: Task): SaveTarget => task?.companyVisible ? 'company' : currentSpace
   const canEdit = (task: Task) => !viewOnly && (personal || (taskSpace(task) === 'team' && user?.role === 'LEAD') || user?.id === task.assigneeId)
@@ -400,12 +404,14 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
             {settingsPanel}
             <h2>사내 보안 지침</h2><p>고객사 정보와 업무보고는 사내 승인된 계정으로만 열람합니다.</p>
           </section>}
-          {currentView === 'completed' && <section className="sw-card sw-module">
-            <CompletedView title={labels.completed} tasks={viewFiltered} today={todayDate} month={doneMonth} setMonth={setDoneMonth} open={open} toggle={toggle} canEdit={canEdit} pendingId={pendingTask} />
-          </section>}
-          {currentView in labels && currentView !== 'completed' && <section className="sw-card sw-module">
-            <h1 className="sw-page-title">{labels[currentView as keyof typeof labels]} <span className="sw-page-count">{groups[currentView as keyof typeof groups].length}건</span></h1>
-            <WorkList full kind={currentView as keyof typeof labels} tasks={groups[currentView as keyof typeof groups]} open={open} toggle={toggle} canEdit={canEdit} pendingId={pendingTask} />
+          {currentView in labels && <section className="sw-card sw-module sw-work-page">
+            {/* 불러오는 동안에는 0건으로 보이지 않게 loading을 넘깁니다(완료 업무는 고른 달 목록, 나머지는 이번 달 현황 목록). */}
+            <WorkPage kind={currentView as WorkPageKind} title={labels[currentView as WorkPageKind]}
+              tasks={currentView === 'completed' ? viewFiltered : groups[currentView as keyof typeof groups]}
+              loading={currentView === 'completed' ? !viewTasks : !shownTasks} today={todayDate}
+              month={doneMonth} setMonth={setDoneMonth} previousCount={previousDone}
+              open={open} toggle={toggle} canEdit={canEdit} pendingId={pendingTask}
+              create={viewOnly ? undefined : () => setDrawer({ date: todayDate })} navigate={changeView} />
           </section>}
         </main>}
       </div>
