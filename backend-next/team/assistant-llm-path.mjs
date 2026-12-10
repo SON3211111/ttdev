@@ -324,6 +324,36 @@ function calendarMonth(source, today, anchor, opts = {}) {
   return { start, end }
 }
 
+// 영어·빗금 날짜 → 한국어 날짜(2026-12-10): ‘Nov 27’, ‘27 Nov’, ‘November 27th, 2025’, ‘Dec 1-5’, ‘10/19’, ‘2026/10/19’.
+// 질문이 모델에 들어가기 전에 바꿔, 모델이 옮겨 적는 기간 말과 서버의 근거 확인·날짜 계산이 같은 문장을 본다
+// (‘10/19 주’를 모델이 ‘10월 19일 주’로 옮겨 적어 ‘질문에 나온 말이 아니에요’ 경고가 붙던 문제 포함).
+const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 }
+const MONTH_NAME = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?'
+const monthNo = name => MONTHS[name.toLowerCase().slice(0, name.toLowerCase().startsWith('sept') ? 4 : 3)]
+const DAY = '(\\d{1,2})(?:st|nd|rd|th)?'
+const YEAR = '(?:,?\\s*(\\d{4}))?'
+const korean = (year, month, day) => `${year ? `${year}년 ` : ''}${month}월${day ? ` ${day}일` : ''}`
+const validDay = (month, day) => month >= 1 && month <= 12 && (!day || (day >= 1 && day <= 31))
+export function koreanDates(text) {
+  let out = String(text ?? '')
+  // ‘Dec 1-5’, ‘Dec 1~5’ → ‘12월 1일~5일’
+  out = out.replace(new RegExp(`(?<![A-Za-z])${MONTH_NAME}\\s*${DAY}\\s*[-~–]\\s*${DAY}(?![A-Za-z\\d])${YEAR}`, 'giu'),
+    (all, name, a, b, year) => validDay(monthNo(name), Number(a)) && validDay(monthNo(name), Number(b)) ? `${korean(year, monthNo(name), Number(a))}~${Number(b)}일` : all)
+  // ‘Nov 27’, ‘November 27th, 2025’
+  out = out.replace(new RegExp(`(?<![A-Za-z])${MONTH_NAME}\\s*${DAY}(?![A-Za-z\\d])${YEAR}`, 'giu'),
+    (all, name, day, year) => validDay(monthNo(name), Number(day)) ? korean(year, monthNo(name), Number(day)) : all)
+  // ‘27 Nov’, ‘27th of November 2025’
+  out = out.replace(new RegExp(`(?<![\\d/])${DAY}\\s*(?:of\\s+)?${MONTH_NAME}(?![A-Za-z])${YEAR}`, 'giu'),
+    (all, day, name, year) => validDay(monthNo(name), Number(day)) ? korean(year, monthNo(name), Number(day)) : all)
+  // 달 이름만(‘Nov’, ‘November 2025’): 대문자로 시작할 때만(소문자 may·march 등은 일반 영어 단어일 수 있다)
+  out = out.replace(new RegExp(`(?<![A-Za-z])${MONTH_NAME}(?![A-Za-z])(?:\\s+(\\d{4}))?`, 'giu'),
+    (all, name, year) => /^[A-Z]/u.test(name) ? korean(year, monthNo(name)) : all)
+  // ‘2026/10/19’, ‘10/19’(앞에 숫자·영문자·빗금, 뒤에 숫자·빗금이 붙지 않은 것만: ‘v2/3’·‘A/S’ 제외)
+  out = out.replace(/(?<![\dA-Za-z/])(?:(\d{4})\/)?(\d{1,2})\/(\d{1,2})(?![\d/])/gu,
+    (all, year, m, d) => validDay(Number(m), Number(d)) ? korean(year, Number(m), Number(d)) : all)
+  return out
+}
+
 // 날짜 계산에는 원문의 시제와 경계말을 사용하되, 모델이 옮긴 기간 표현을 기준점으로 삼는다.
 export function parsePeriodText(text, today, question = text, opts = {}) {
   const source = String(text ?? '').trim()

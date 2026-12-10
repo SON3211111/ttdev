@@ -8,7 +8,7 @@ import { appendFile } from 'node:fs/promises'
 import { ACTIONS_V2, BASE_V2, meetingToolCall, nextTurnRecordV2, orgCall, planMessagesV2, planSchemaV2, readTurnRecordV2, reportCall, serverContextV2,
   shownContextV2, workCompareCall, workGroupCall, workListCall } from './assistant-llm-v2.mjs'
 import { runMeetingContent, runMyApprovals, runOrg, runReport, runWorkCompare, runWorkGroup, runWorkList } from './assistant-llm-v2-exec.mjs'
-import { LlmRequestError, actionRequest, answerProblems, followsUp, forecastRequest, llmWriteAnswer, ollamaChat, planDoubts } from './assistant-llm-path.mjs'
+import { LlmRequestError, actionRequest, answerProblems, followsUp, forecastRequest, koreanDates, llmWriteAnswer, ollamaChat, planDoubts } from './assistant-llm-path.mjs'
 import { companyAliasesFor, personAliasesFor } from './assistant-aliases.mjs'
 import { canonicalPeriod, canonicalRecordEntry, canonicalWork, periodEvidenceDoubts, PeriodChoiceError } from './assistant-canonical.mjs'
 import { compareText, conditionText, rangeText, recordScopeFacts, workFacts, workHead } from './assistant-facts.mjs'
@@ -105,7 +105,9 @@ async function phraseAnswer(model, question, base, facts, companies) {
     return problems.length ? { answer: base, by: 'template', problems, text: wrote.text, ms: wrote.ms } : { answer: wrote.text, by: 'llm', ms: wrote.ms }
   } catch { return { answer: base, by: 'template', problems: ['답 쓰기 실패'], text: '', ms: 0 } }
 }
-export async function llmV2Answer(db, user, input, question, today, model, helpers) {
+export async function llmV2Answer(db, user, input, asked, today, model, helpers) {
+  // 영어·빗금 날짜는 한국어 날짜로 바꾼 문장을 모델·근거 확인·날짜 계산에 쓴다(실사용 기록에는 원문).
+  const question = koreanDates(asked)
   const started = performance.now()
   const { knownCompanies, knownPeople, clarificationReply, workPage, planView, unconfirmedResult, workAnswerFacts, phrase, arch = false } = helpers
   const companies = await knownCompanies(db), people = await knownPeople(db)
@@ -169,7 +171,7 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
     // NEXT_RUNTIME은 Next 서버 안에서만 있다: docker exec로 도는 단위 테스트·평가·probe는 같은 컨테이너 환경변수를 물려받아도 실사용 기록에 쓰지 않는다.
     if (process.env.ASSISTANT_V2_LOG && process.env.NEXT_RUNTIME && (decision !== 'answered' || correction)) {
       const short = r => Object.fromEntries(Object.entries(r).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(BASE_V2[k])))
-      const line = { at: new Date().toISOString(), decision, question, followup: Boolean(record), requests: requests.map(short), warnings, model,
+      const line = { at: new Date().toISOString(), decision, question: asked, followup: Boolean(record), requests: requests.map(short), warnings, model,
         ...(correction ? { correction, previous: (stored?.requests ?? []).map(short) } : {}) }
       await appendFile(process.env.ASSISTANT_V2_LOG, `${JSON.stringify(line)}\n`).catch(() => {})
     }
