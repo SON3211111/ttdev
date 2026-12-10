@@ -1,0 +1,564 @@
+[
+ {
+  "id": "R1-045",
+  "turn": 1,
+  "q": "경영지원팀 최현우 님 11/9 주차 업무보고 냈는지만 볼 수 있나요",
+  "gold": [
+   {
+    "action": "report",
+    "report_target": "submitted",
+    "period_range": [
+     "2026-11-09",
+     "2026-11-15"
+    ],
+    "team": "경영지원팀",
+    "person": "최현우"
+   }
+  ],
+  "range": {
+   "start": "2026-11-09",
+   "end": "2026-11-15"
+  },
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "최현우님은 2026-11-09 ~ 2026-11-15 주 업무보고를 아직 제출하지 않았습니다.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": [],
+  "plans": [
+   {
+    "ms": 32085,
+    "second": false,
+    "content": "{\"requests\":[{\"action\":\"report\",\"scope\":\"my_team\",\"team\":\"\",\"person\":\"최현우\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"11월 9일\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"list\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"submitted\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   },
+   {
+    "ms": 51256,
+    "second": true,
+    "content": "{\"requests\":[{\"action\":\"report\",\"scope\":\"my_team\",\"team\":\"\",\"person\":\"최현우\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"11월 9일\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"list\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"submitted\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   }
+  ],
+  "plan": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "경영지원팀",
+    "person": "최현우",
+    "status": "all",
+    "overdue": false,
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "submitted",
+    "org_target": "none",
+    "period_range": "2026-11-09~2026-11-09"
+   }
+  ]
+ },
+ {
+  "id": "R1-047",
+  "turn": 1,
+  "q": "기업부설연구소에서 10/19 주간업무보고 제출률 얼마였어? 낸 인원하고 전체 인원도 같이",
+  "gold": [
+   {
+    "action": "report",
+    "report_target": "submitted",
+    "output": "count",
+    "team": "기업부설연구소",
+    "period_range": [
+     "2026-10-19",
+     "2026-10-25"
+    ]
+   }
+  ],
+  "range": {
+   "start": "2026-10-19",
+   "end": "2026-10-25"
+  },
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "기업부설연구소 2026-10-19 ~ 2026-10-25 주 업무보고: 제출 3명, 미제출 1명(활성 구성원 4명 기준).",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": [],
+  "plans": [
+   {
+    "ms": 47869,
+    "second": false,
+    "content": "{\"requests\":[{\"action\":\"report\",\"scope\":\"my_team\",\"team\":\"\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"10월 19일\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"count\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"submitted\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   },
+   {
+    "ms": 54043,
+    "second": true,
+    "content": "{\"requests\":[{\"action\":\"report\",\"scope\":\"my_team\",\"team\":\"\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"10월 19일\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"count\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"submitted\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   }
+  ],
+  "plan": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "기업부설연구소",
+    "person": "",
+    "status": "all",
+    "overdue": false,
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "submitted",
+    "org_target": "none",
+    "period_range": "2026-10-19~2026-10-19"
+   }
+  ]
+ },
+ {
+  "id": "R1-049",
+  "turn": 1,
+  "q": "11월 2일 주 경영지원팀에서 올린 팀 업무보고에 어떤 일 했다고 적혀 있어요?",
+  "gold": [
+   {
+    "action": "report",
+    "report_target": "content",
+    "period_range": [
+     "2026-11-02",
+     "2026-11-08"
+    ],
+    "team": "경영지원팀"
+   }
+  ],
+  "range": {
+   "start": "2026-11-02",
+   "end": "2026-11-08"
+  },
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "경영지원팀의 업무보고 내용은 그 팀 팀장과 관리자만 볼 수 있습니다. 제출 현황은 알려 드릴 수 있어요.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": [],
+  "plans": [
+   {
+    "ms": 52276,
+    "second": false,
+    "content": "{\"requests\":[{\"action\":\"report\",\"scope\":\"my_team\",\"team\":\"\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"11월 2일\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"detail\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"content\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   },
+   {
+    "ms": 58116,
+    "second": true,
+    "content": "{\"requests\":[{\"action\":\"report\",\"scope\":\"my_team\",\"team\":\"\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"11월 2일\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"detail\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"content\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   }
+  ],
+  "plan": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "경영지원팀",
+    "person": "",
+    "status": "all",
+    "overdue": false,
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "detail",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "content",
+    "org_target": "none",
+    "period_range": "2026-11-02~2026-11-02"
+   }
+  ]
+ },
+ {
+  "id": "R1-055",
+  "turn": 1,
+  "q": "기업부설연구소랑 경영지원팀은 각각 몇 분이에요?",
+  "gold": [
+   {
+    "action": "org",
+    "org_target": "members",
+    "team": "기업부설연구소",
+    "output": "count"
+   },
+   {
+    "action": "org",
+    "org_target": "members",
+    "team": "경영지원팀",
+    "output": "count"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "기업부설연구소 인원은 4명입니다.\n\n경영지원팀 인원은 4명입니다.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": [],
+  "plans": [
+   {
+    "ms": 66256,
+    "second": false,
+    "content": "{\"requests\":[{\"action\":\"org\",\"scope\":\"my_team\",\"team\":\"\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"count\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"none\",\"org_target\":\"members\",\"clarify\":\"\"},{\"action\":\"org\",\"scope\":\"my_team\",\"team\":\"\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"count\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"none\",\"org_target\":\"members\",\"clarify\":\"\"}]}"
+   },
+   {
+    "ms": 75215,
+    "second": true,
+    "content": "{\"requests\":[{\"action\":\"org\",\"scope\":\"my_team\",\"team\":\"\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"count\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"기업부설연구소\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"none\",\"org_target\":\"members\",\"clarify\":\"\"},{\"action\":\"org\",\"scope\":\"my_team\",\"team\":\"\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"count\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"경영지원팀\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"none\",\"org_target\":\"members\",\"clarify\":\"\"}]}"
+   }
+  ],
+  "plan": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "기업부설연구소",
+    "person": "",
+    "status": "all",
+    "overdue": false,
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "members",
+    "period_range": ""
+   },
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "경영지원팀",
+    "person": "",
+    "status": "all",
+    "overdue": false,
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "members",
+    "period_range": ""
+   }
+  ]
+ },
+ {
+  "id": "R1-056",
+  "turn": 1,
+  "q": "서울지사 영업팀 이름이 조직도에 정확히 뭐라고 나와요",
+  "gold": [
+   {
+    "action": "org",
+    "org_target": "teams"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "평가검증팀 구성원 6명입니다.\n· 강도윤 (평가검증팀) (팀장)\n· 문태오 (평가검증팀) (프로)\n· 배수아 (평가검증팀) (프로)\n· 서유나 (평가검증팀) (프로)\n· 오세훈 (평가검증팀) (프로)\n· 한지민 (평가검증팀) (프로)",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": [],
+  "plans": [
+   {
+    "ms": 50589,
+    "second": false,
+    "content": "{\"requests\":[{\"action\":\"org\",\"scope\":\"my_team\",\"team\":\"\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"list\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"서울지사 영업팀\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"none\",\"org_target\":\"members\",\"clarify\":\"\"}]}"
+   },
+   {
+    "ms": 53951,
+    "second": true,
+    "content": "{\"requests\":[{\"action\":\"org\",\"scope\":\"my_team\",\"team\":\"\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"list\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"서울지사 영업팀\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"none\",\"org_target\":\"members\",\"clarify\":\"\"}]}"
+   }
+  ],
+  "plan": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status": "all",
+    "overdue": false,
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "서울지사 영업팀",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "members",
+    "period_range": ""
+   }
+  ]
+ },
+ {
+  "id": "R1-062",
+  "turn": 1,
+  "q": "기업부설연구소에는 누가 일해요",
+  "gold": [
+   {
+    "action": "org",
+    "org_target": "members",
+    "team": "기업부설연구소"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "기업부설연구소 구성원 4명입니다.\n· 김지우 (기업부설연구소) (팀장)\n· 박서연 (기업부설연구소) (프로)\n· 이민준 (기업부설연구소) (프로)\n· 최현우 (기업부설연구소) (프로)",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": [],
+  "plans": [
+   {
+    "ms": 52456,
+    "second": false,
+    "content": "{\"requests\":[{\"action\":\"org\",\"scope\":\"my_team\",\"team\":\"\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"list\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"기업부설연구소\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"none\",\"org_target\":\"members\",\"clarify\":\"\"}]}"
+   },
+   {
+    "ms": 42972,
+    "second": true,
+    "content": "{\"requests\":[{\"action\":\"org\",\"scope\":\"my_team\",\"team\":\"\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"list\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"기업부설연구소\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"none\",\"org_target\":\"members\",\"clarify\":\"\"}]}"
+   }
+  ],
+  "plan": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "기업부설연구소",
+    "person": "",
+    "status": "all",
+    "overdue": false,
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "members",
+    "period_range": ""
+   }
+  ]
+ },
+ {
+  "id": "R1-062",
+  "turn": 2,
+  "q": "경영지원팀 쪽은요",
+  "gold": [
+   {
+    "action": "org",
+    "org_target": "members",
+    "team": "경영지원팀"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "경영지원팀 구성원 4명입니다.\n· 김지우 (경영지원팀) (팀장)\n· 박서연 (경영지원팀) (프로)\n· 이민준 (경영지원팀) (프로)\n· 최현우 (경영지원팀) (프로)",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": [],
+  "plans": [
+   {
+    "ms": 52239,
+    "second": false,
+    "content": "{\"requests\":[{\"action\":\"org\",\"scope\":\"my_team\",\"team\":\"경영지원팀\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"list\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"none\",\"org_target\":\"members\",\"clarify\":\"\"}]}"
+   },
+   {
+    "ms": 51304,
+    "second": true,
+    "content": "{\"requests\":[{\"action\":\"org\",\"scope\":\"my_team\",\"team\":\"경영지원팀\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"list\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"none\",\"org_target\":\"members\",\"clarify\":\"\"}]}"
+   }
+  ],
+  "plan": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "경영지원팀",
+    "person": "",
+    "status": "all",
+    "overdue": false,
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "members",
+    "period_range": ""
+   }
+  ]
+ },
+ {
+  "id": "R1-062",
+  "turn": 3,
+  "q": "방금 두 팀 인원 합치면 몇 명이죠?",
+  "gold": [
+   {
+    "action": "org",
+    "org_target": "members",
+    "team": "기업부설연구소",
+    "output": "count"
+   },
+   {
+    "action": "org",
+    "org_target": "members",
+    "team": "경영지원팀",
+    "output": "count"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "평가검증팀 인원은 6명입니다.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": [],
+  "plans": [
+   {
+    "ms": 55022,
+    "second": false,
+    "content": "{\"requests\":[{\"action\":\"org\",\"scope\":\"my_team\",\"team\":\"\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"count\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"none\",\"org_target\":\"members\",\"clarify\":\"\"}]}"
+   },
+   {
+    "ms": 54442,
+    "second": true,
+    "content": "{\"requests\":[{\"action\":\"org\",\"scope\":\"my_team\",\"team\":\"\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"count\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"none\",\"org_target\":\"members\",\"clarify\":\"\"}]}"
+   }
+  ],
+  "plan": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status": "all",
+    "overdue": false,
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "members",
+    "period_range": ""
+   }
+  ]
+ }
+]
