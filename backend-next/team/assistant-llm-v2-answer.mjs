@@ -166,7 +166,8 @@ export async function llmV2Answer(db, user, input, question, today, model, helpe
     // 실사용 정정(후속 7, 2026-12-09): 기본값 바꾸기 버튼·후보 고르기·‘아니, …’ 정정은 답이 나와도 남긴다(애매한 표현 목록을 늘리는 근거).
     // 정정 직전 조건(previous)을 함께 남겨 ‘무엇을 무엇으로 바꿨는지’를 본다. 사용자 이름·ID는 남기지 않는다.
     const correction = GLOSSARY_SWITCH_LABELS.has(question.trim()) ? 'switch' : readingPick != null || selectedDate ? 'choice' : /^\s*(?:아니|아뇨|아니요|그게 아니라)/u.test(question) ? 'correction' : null
-    if (process.env.ASSISTANT_V2_LOG && (decision !== 'answered' || correction)) {
+    // NEXT_RUNTIME은 Next 서버 안에서만 있다: docker exec로 도는 단위 테스트·평가·probe는 같은 컨테이너 환경변수를 물려받아도 실사용 기록에 쓰지 않는다.
+    if (process.env.ASSISTANT_V2_LOG && process.env.NEXT_RUNTIME && (decision !== 'answered' || correction)) {
       const short = r => Object.fromEntries(Object.entries(r).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(BASE_V2[k])))
       const line = { at: new Date().toISOString(), decision, question, followup: Boolean(record), requests: requests.map(short), warnings, model,
         ...(correction ? { correction, previous: (stored?.requests ?? []).map(short) } : {}) }
