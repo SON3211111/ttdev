@@ -1,6 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { teamGet, teamWrite, withTeam, type TeamUser } from '../api/team'
 import type { TeamMember } from '../api/team'
+import { AlertTriangle, CalendarClock, CheckCircle2, ChevronDown, Target, Trophy } from 'lucide-react'
+import { DateStepper, FieldCard, ReadField } from '../components/ReportParts'
+import { koreanDay } from '../components/report-dates'
 
 type ReportWork = { id: number; title: string; startDate: string; dueDate: string }
 type WorkSummary = { completed: ReportWork[]; upcoming: ReportWork[] }
@@ -11,6 +14,13 @@ type Report = {
 type Reports = WorkSummary & { personal: Report | null; team: Report | null; submissions: Report[] }
 const fields = { accomplishments: '주요 성과', issues: '이슈·지원 요청', nextPlan: '다음 주 계획' } as const
 const fieldKeys = Object.keys(fields) as (keyof typeof fields)[]
+const icons = { accomplishments: <Trophy size={17} />, issues: <AlertTriangle size={17} />, nextPlan: <Target size={17} /> }
+const hints = {
+  accomplishments: '이번 주에 끝낸 일과 성과를 적어 주세요.',
+  issues: '막힌 일이나 도움이 필요한 일을 적어 주세요.',
+  nextPlan: '다음 주에 할 일을 적어 주세요.',
+}
+const shortDay = (date: string) => date.slice(5).replace('-', '/')
 
 function offsetDay(date: string, days: number) {
   const value = new Date(date)
@@ -23,20 +33,20 @@ function currentWeek() {
   return offsetDay(date, -((new Date(date).getUTCDay() + 6) % 7))
 }
 
+// 캘린더에서 자동으로 모은 이번 주 완료 업무와 다음 주 예정 업무입니다.
 function Summary({ work }: { work: WorkSummary }) {
-  return <div className="ttech-report-summary">
-    {([['완료 업무', work.completed], ['다음 주 예정', work.upcoming]] as const).map(([label, items]) =>
-      <section key={label}><h4>{label}</h4>
-        {items.length ? <ul>{items.map(item => <li key={item.id}>{item.title} <small>{item.dueDate}</small></li>)}</ul> : <p>업무가 없습니다.</p>}
+  return <div className="sw-rp-summary">
+    {([['완료 업무', work.completed, 'done', <CheckCircle2 size={17} />], ['다음 주 예정', work.upcoming, 'next', <CalendarClock size={17} />]] as const).map(([label, items, tone, icon]) =>
+      <section key={label} className={`is-${tone}`}>
+        <h4>{icon}{label}<span>{items.length}건</span></h4>
+        {items.length ? <ul>{items.map(item => <li key={item.id}><b>{item.title}</b><small>{shortDay(item.dueDate)}</small></li>)}</ul> : <p className="sw-rp-empty-text">업무가 없습니다.</p>}
       </section>)}
   </div>
 }
 
 function ReadReport({ report }: { report: Report }) {
   return <>
-    <dl className="ttech-work-detail">{fieldKeys.map(field => <div className="ttech-report-field" key={field}>
-      <dt>{fields[field]}</dt><dd>{report[field] || '—'}</dd>
-    </div>)}</dl>
+    <div className="sw-rp-form">{fieldKeys.map(field => <ReadField key={field} icon={icons[field]} title={fields[field]} value={report[field]} />)}</div>
     {report.work && <Summary work={report.work} />}
   </>
 }
@@ -46,17 +56,16 @@ function ReportForm({ report, publishLabel, busy, onSave }: {
   onSave: (input: object) => void
 }) {
   if (report?.submittedAt) return <ReadReport report={report} />
-  return <form className="ttech-form" onSubmit={(event: FormEvent<HTMLFormElement>) => {
+  return <form className="sw-rp-form" onSubmit={(event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
     onSave({ ...Object.fromEntries(new FormData(event.currentTarget)), submit: submitter?.value === 'submit' })
   }}>
-    {fieldKeys.map(field => <label key={field}>{fields[field]}
-      <textarea name={field} defaultValue={report?.[field] ?? ''} maxLength={4000} rows={3} />
-    </label>)}
-    <div className="ttech-actions">
-      <button type="submit" value="draft" disabled={busy}>초안 저장</button>
-      <button type="submit" value="submit" disabled={busy}>{publishLabel}</button>
+    {fieldKeys.map(field => <FieldCard key={field} icon={icons[field]} title={fields[field]} hint={hints[field]} name={field} defaultValue={report?.[field] ?? ''} />)}
+    <div className="sw-rp-actions">
+      <span>{report ? '저장된 초안이 있습니다.' : '초안으로 저장해 두었다가 다 쓰면 제출합니다.'}</span>
+      <button type="submit" className="sw-secondary" value="draft" disabled={busy}>초안 저장</button>
+      <button type="submit" className="sw-primary" value="submit" disabled={busy}>{publishLabel}</button>
     </div>
   </form>
 }
@@ -80,13 +89,6 @@ export default function TeamReports({ user, members, teamId, readOnly = false, i
     return () => controller.abort()
   }, [week, teamId])
 
-  function move(days: number) {
-    setReports(undefined)
-    setError('')
-    setFeedback('')
-    setWeek(value => offsetDay(value, days))
-  }
-
   async function save(kind: 'personal' | 'team', input: object) {
     setBusy(true)
     setError('')
@@ -102,34 +104,56 @@ export default function TeamReports({ user, members, teamId, readOnly = false, i
     }
   }
 
-  return <section className="ttech-panel" aria-labelledby="ttech-report-title">
-    <h2 id="ttech-report-title">주간보고</h2>
-    <div className="ttech-actions ttech-calendar-nav">
-      <button type="button" disabled={busy} onClick={() => move(-7)} aria-label="이전 주">‹</button>
-      <strong>{week} ~ {offsetDay(week, 6)}</strong>
-      <button type="button" disabled={busy} onClick={() => move(7)} aria-label="다음 주">›</button>
-    </div>
-    <div className="ttech-actions">
+  const unsubmitted = reports ? members.filter(member => !reports.submissions.some(report => report.userId === member.id)) : []
+  const total = reports ? reports.submissions.length + unsubmitted.length : 0
+  const shown = mode === 'personal' ? reports?.personal : mode === 'team' ? reports?.team : null
+  const badge = mode === 'submissions' ? null : !shown ? '미작성' : shown.submittedAt ? (mode === 'team' ? '게시됨' : '제출됨') : '작성 중'
+
+  return <section className="sw-rp" aria-labelledby="ttech-report-title">
+    <header className="sw-rp-head">
+      <div>
+        <h2 id="ttech-report-title">주간보고</h2>
+        <DateStepper label="보고 주간(월요일)" value={week} step={7} unit="주" disabled={busy} current={currentWeek()} onChange={value => {
+          setReports(undefined)
+          setError('')
+          setFeedback('')
+          // 날짜 칸에서 다른 요일을 골라도 그 주 월요일로 맞춥니다.
+          setWeek(offsetDay(value, -((new Date(value).getUTCDay() + 6) % 7)))
+        }}>{koreanDay(week, false)} ~ {koreanDay(offsetDay(week, 6), false).replace(/^\d+년 /, '')}</DateStepper>
+      </div>
+      {badge && reports && <span className={`sw-rp-badge ${shown?.submittedAt ? 'is-stage-3' : shown ? 'is-stage-1' : 'is-stage-0'}`}>{badge}</span>}
+    </header>
+    <div className="sw-rp-tabs" role="group" aria-label="보고 종류">
       {!readOnly && <button type="button" disabled={busy} aria-pressed={mode === 'personal'} onClick={() => setMode('personal')}>내 보고</button>}
       <button type="button" disabled={busy} aria-pressed={mode === 'team'} onClick={() => setMode('team')}>팀 보고</button>
-      {canReadSubmissions && <button type="button" disabled={busy} aria-pressed={mode === 'submissions'} onClick={() => setMode('submissions')}>제출 현황</button>}
+      {canReadSubmissions && <button type="button" disabled={busy} aria-pressed={mode === 'submissions'} onClick={() => setMode('submissions')}>제출 현황{reports && <small>{reports.submissions.length}/{total}</small>}</button>}
     </div>
     {error && <p role="alert" className="ttech-error">{error}</p>}
-    {feedback && <p role="status">{feedback}</p>}
-    {!reports && !error && <p role="status">보고서를 불러오는 중입니다.</p>}
+    {feedback && <p role="status" className="sw-rp-saved">{feedback}</p>}
+    {!reports && !error && <div className="sw-page-loading" role="status" aria-label="보고서를 불러오는 중입니다."><i /><i /></div>}
     {reports && mode === 'personal' && <>
       {!reports.personal?.submittedAt && <Summary work={reports} />}
       <ReportForm key={week + '/personal'} report={reports.personal} publishLabel="보고 제출" busy={busy} onSave={input => void save('personal', input)} />
     </>}
     {reports && mode === 'team' && (lead
       ? <ReportForm key={week + '/team'} report={reports.team} publishLabel="팀 보고 게시" busy={busy} onSave={input => void save('team', input)} />
-      : reports.team ? <ReadReport report={reports.team} /> : <p>게시된 팀 보고가 없습니다.</p>)}
-    {reports && mode === 'submissions' && canReadSubmissions && <div className="ttech-submissions">
-      {reports.submissions.map(report => <details key={report.userId}>
-        <summary>{report.name} · 제출</summary><ReadReport report={report} />
-      </details>)}
-      {members.filter(member => !reports.submissions.some(report => report.userId === member.id))
-        .map(member => <p key={member.id}>{member.name} · 미제출</p>)}
+      : reports.team ? <ReadReport report={reports.team} /> : <p className="sw-rp-empty-text">게시된 팀 보고가 없습니다.</p>)}
+    {reports && mode === 'submissions' && canReadSubmissions && <div className="sw-rp-submissions">
+      <div className="sw-page-progress">
+        <p><strong>{total}명 중 {reports.submissions.length}명 제출</strong><span>{total ? Math.round(reports.submissions.length / total * 100) : 0}%</span></p>
+        <div className="sw-progress-track"><i style={{ width: `${total ? reports.submissions.length / total * 100 : 0}%` }} /></div>
+      </div>
+      <ul>
+        {reports.submissions.map(report => <li key={report.userId}><details>
+          <summary><span className="sw-avatar" aria-hidden="true">{report.name.trim().charAt(0)}</span><b>{report.name}</b>
+            <span className="sw-rp-badge is-stage-3">제출</span><ChevronDown size={16} className="sw-rp-chevron" /></summary>
+          <ReadReport report={report} />
+        </details></li>)}
+        {unsubmitted.map(member => <li key={member.id} className="is-missing"><div className="sw-rp-member">
+          <span className="sw-avatar" aria-hidden="true">{member.name.trim().charAt(0)}</span><b>{member.name}</b>
+          <span className="sw-rp-badge is-stage-0">미제출</span>
+        </div></li>)}
+      </ul>
     </div>}
   </section>
 }

@@ -102,8 +102,8 @@ function dark(kind, hex) {
   if (kind === 'tf') {
     // 흰 글자는 색 바탕 위에 있으므로 그대로, 어두운 글자는 밝게(진할수록 더 밝게).
     next = L > 0.9 ? [L, C, h] : [Math.min(0.94, 1 - L * 0.55), C, h]
-  } else if (alpha) {
-    next = [L, C, h] // 그림자·반투명 막은 그대로
+  } else if (alpha && L < 0.9) {
+    next = [L, C, h] // 어두운 그림자·반투명 막은 그대로(밝은 반투명 바탕은 아래에서 다른 바탕처럼 어둡게)
   } else if (C > 0.1 && L > 0.4 && L < 0.78) {
     next = [Math.min(0.72, L + 0.04), C, h] // 진한 색 채움(주 버튼·배지)은 그대로 둡니다.
   } else if (L < 0.4) {

@@ -1,3 +1,4 @@
+import { CalendarDays, CalendarRange, ClipboardCheck, FileText } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { canApproveCompanyMeetings, canViewAll, teamGet, teamWrite, titleLabel, withTeam, type Team, type TeamMember, type TeamSession, type TeamUser } from '../api/team'
 import TeamReports from './TeamReports'
@@ -220,13 +221,19 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
   }
 
   const reportsPanel = user && <>
-    <h1 className="sw-page-title">회의·보고서</h1>
-    <div className="ttech-actions ttech-report-tabs">
-      <button type="button" aria-pressed={currentReport === 'daily'} onClick={() => chooseReport('daily')}>일일회의 보고서</button>
-      <button type="button" aria-pressed={currentReport === 'weekly'} onClick={() => chooseReport('weekly')}>주간회의 보고서</button>
-      <button type="button" aria-pressed={currentReport === 'personal'} onClick={() => chooseReport('personal')}>주간 업무보고</button>
+    <header className="sw-page-head sw-page-head-reports">
+      <span className="sw-page-icon" aria-hidden="true"><FileText size={22} /></span>
+      <div>
+        <h1 className="sw-page-title">회의·보고서</h1>
+        <p>{viewTeam ? `${viewTeamName} 보고서 조회${canApproveCompanyMeetings(user) ? ' · 회의 결재 가능' : ''}` : '회의 내용을 남기고 결재를 올리거나, 한 주의 업무를 보고합니다.'}</p>
+      </div>
+    </header>
+    <div className="sw-rp-kinds" role="group" aria-label="보고서 종류">
+      {([['daily', '일일회의 보고서', '매일 회의 기록', <CalendarDays size={18} />], ['weekly', '주간회의 보고서', '주간 회의 기록', <CalendarRange size={18} />], ['personal', '주간 업무보고', '개인·팀 주간보고', <ClipboardCheck size={18} />]] as const)
+        .map(([value, label, text, icon]) => <button key={value} type="button" aria-label={label} aria-pressed={currentReport === value} onClick={() => chooseReport(value)}>
+          <span aria-hidden="true">{icon}</span><b>{label}</b><small>{text}</small>
+        </button>)}
     </div>
-    {viewTeam && <p className="ttech-muted">{viewTeamName} 보고서 조회{canApproveCompanyMeetings(user) ? ' · 회의 결재 가능' : ''}</p>}
     {currentReport === 'personal' ? <TeamReports key={'reports-' + (viewTeam ?? 'own') + '-' + (linkedDay ?? '')} user={user} members={members} teamId={viewTeam} readOnly={!!viewTeam} initialWeek={linkedDay} />
       : <TeamMeetings key={currentReport + '-' + (viewTeam ?? 'own') + '-' + (linkedDay ?? '')}
         user={user} kind={currentReport} teamId={viewTeam} readOnly={!!viewTeam} initialDay={linkedDay} />}
