@@ -52,9 +52,34 @@ export function periodTextRange(text, today) {
   return parsePeriodText(core, today, core, { nearest: true })
 }
 
+// 앞 턴 기간에 기댄 말(2026-12-10, rep30 R1-061·R2-064): ‘한 주 전에도’·‘그 전 주’·‘그 전날’·‘다음 날’·‘그 주’는 오늘이 아니라
+// 직전에 조회한 기간을 기준으로 옮긴다. 이전 기간이 없으면 쓰지 않는다(평소 해석으로 둔다). ‘다음 주’처럼 오늘 기준인 말은 여기 넣지 않는다.
+const ANCHORED_PERIOD = [
+  [/^(?:그\s*)?(?:한\s*주|일주일|1\s*주일?)\s*전$|^그\s*전\s*주$|^그\s*주\s*전$/u, -7],
+  [/^그\s*다음\s*주$|^그\s*주\s*다음\s*주$/u, 7],
+  [/^(?:그\s*)?전\s*날$|^(?:그\s*)?하루\s*전$/u, -1],
+  [/^(?:그\s*)?다음\s*날$|^이튿날$/u, 1],
+  [/^그\s*(?:주|날|때|기간)$/u, 0]]
+export function anchoredShift(text) {
+  const core = String(text ?? '').trim().replace(/(?:에도|에는|에서|엔|에|도|은|는|이랑|랑|하고|건)$/u, '').trim()
+  return ANCHORED_PERIOD.find(([re]) => re.test(core))?.[1] ?? null
+}
+function priorBounds(context) {
+  const [start, end] = typeof context?.period === 'string' ? context.period.split('~') : [context?.period?.start, context?.period?.end]
+  return start && end ? { start, end } : null
+}
+// 이어서 묻는 말(‘그럼 미제출자는 이름으로’): 기간 말이 없는 같은 종류의 회의·업무보고 후속은 앞 턴 기간을 잇는다(R1-061#2).
+// 업무 목록은 기간 없음이 ‘전체’라는 뜻일 수 있어 넣지 않는다.
+const FOLLOW_UP_CUE = /^\s*(?:그럼|그러면|그\s*중|거기서|거기|그\s*팀|그\s*사람|그거|그것|그\s*회의|그\s*보고|아까|방금|이번엔|그리고)/u
+
 // 기간: 근거 말(period_text)을 날짜 정책으로 계산 → 없으면 토큰. previous는 이전 실행 계획의 날짜.
-export function canonicalPeriod(request, { today, context }) {
+export function canonicalPeriod(request, { today, context, question = '' }) {
   const raw = String(request.period_text ?? '').trim()
+  const prior = priorBounds(context)
+  const shift = prior && raw ? anchoredShift(raw) : null
+  if (shift !== null) return { range: { start: shiftDay(prior.start, shift), end: shiftDay(prior.end, shift) }, from: 'anchored' }
+  if (prior && !raw && (!request.period || request.period === 'none') && ['meeting', 'report'].includes(request.action)
+    && context?.action === request.action && FOLLOW_UP_CUE.test(question)) return { range: prior, from: 'follow-up' }
   if (request.period !== 'previous' && raw && VAGUE_PERIOD.test(periodCore(raw))) return { range: null, from: 'vague' }
   const text = periodCore(raw)
   if (request.period !== 'previous' && text) {
@@ -135,7 +160,7 @@ export function canonicalWork(request, { question, today, viewerName, companies,
   // 검색어: LLM이 정한 그대로(업체 이름과 같아도 본문 검색). 질문·이전 계획에 없는 말이면 되묻는다.
   const keyword = String(request.keyword ?? '').trim().slice(0, 40)
   if (keyword && !companyKey(question).includes(companyKey(keyword)) && keyword !== context?.keyword) throw new LlmRequestError('keyword', `검색어 ${q(keyword, '이/가')} 질문에 없습니다.`)
-  const { range } = canonicalPeriod(request, { today, context })
+  const { range } = canonicalPeriod(request, { today, context, question })
   let status = request.status ?? 'all'
   if (request.overdue && ['all', 'done'].includes(status)) { status = 'open'; applied.push('기한이 지난 업무는 미완료 업무만 셌어요.') }
   const dateField = status === 'done' && (request.date_field ?? 'overlap') === 'overlap' ? 'completed' : request.date_field ?? 'overlap'
@@ -163,18 +188,20 @@ export function canonicalRecordEntry(request, ctx) {
     return { request: { ...request, person: canonical.person, include_companies: canonical.include_companies, exclude_companies: canonical.exclude_companies,
       status: canonical.status, keyword: canonical.keyword, date_field: canonical.date_field }, range: canonical.range }
   }
-  return { request, range: canonicalPeriod(request, { today: ctx.today, context: ctx.context }).range }
+  return { request, range: canonicalPeriod(request, { today: ctx.today, context: ctx.context, question: ctx.question }).range }
 }
 
 // 기간 근거(의미 검증, Codex A1 검토): LLM이 옮겨 적은 기간 말(period_text)이 질문에 없으면 날짜를 지어냈을 수 있다.
 // 날짜 계산은 그대로 하되(되묻지 않음) 경고로 밝힌다. 이전 기간 잇기(previous)는 기록된 날짜를 쓰므로 보지 않는다.
 const PERIOD_WORD = { today: '오늘', tomorrow: '내일', this_week: '이번 주', last_week: '지난주', next_week: '다음 주', this_month: '이번 달', last_month: '지난달', next_days: '앞으로 며칠' }
-export function periodEvidenceDoubts(requests, question, today = null) {
+export function periodEvidenceDoubts(requests, question, today = null, hasPrior = false) {
   const said = companyKey(question)
   const out = []
   for (const r of requests) {
     const text = String(r.period_text ?? '').trim()
     if (r.period === 'previous') continue
+    // 앞 턴 기간에 기댄 말은 이전 기간이 있으면 근거가 된다(canonicalPeriod가 그 기간을 옮겨 쓴다)
+    if (hasPrior && text && said.includes(companyKey(text)) && anchoredShift(text) !== null) continue
     // ‘최근·요즘’: 기간 없이 오늘까지 최근 순으로 찾았다고 밝힌다(2026-12-09)
     if (text && said.includes(companyKey(text)) && VAGUE_PERIOD.test(periodCore(text))) { out.push(`${q(periodCore(text), '은/는')} 날짜를 정하지 않고 오늘까지 최근 순으로 찾았어요. 기간을 정하려면 ‘지난주’처럼 말씀해 주세요.`); continue }
     // 옮겨 적은 말이 있어도 기간으로 계산되지 않으면(예: ‘업무’) 토큰의 근거가 아니다

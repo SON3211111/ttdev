@@ -232,3 +232,22 @@ test('답 문장 다듬기 대조: 조회하지 않은 기간·업체·중국어
   assert.ok(phraseProblems('KT 미완료 업무는 3건이에요.', facts, ['기아', 'KT']).some(p => p.includes('KT')))
   assert.ok(phraseProblems('미완료 업务는 3건이에요.', facts, []).includes('한자·중국어 섞임'))
 })
+
+// 앞 턴 기간에 기댄 말·이어 묻는 말(2026-12-10, rep30 R1-061·R2-064)
+test('anchored period words shift the previous range, and follow-ups without a period keep it', async () => {
+  const { canonicalPeriod, periodEvidenceDoubts } = await import('./assistant-canonical.mjs')
+  const today = '2026-12-04'
+  const week = { period: '2026-11-16~2026-11-22', action: 'report' }
+  const day = { period: '2026-11-27~2026-11-27', action: 'meeting' }
+  const at = (r, context, question = '') => canonicalPeriod({ period: 'none', ...r }, { today, context, question }).range
+  assert.deepEqual(at({ action: 'report', period_text: '한 주 전에도', period: 'last_week' }, week), { start: '2026-11-09', end: '2026-11-15' })
+  assert.deepEqual(at({ action: 'meeting', period_text: '그 전날' }, day), { start: '2026-11-26', end: '2026-11-26' })
+  assert.deepEqual(at({ action: 'meeting', period_text: '다음 날' }, day), { start: '2026-11-28', end: '2026-11-28' })
+  assert.deepEqual(at({ action: 'report' }, week, '그럼 미제출자는 이름으로'), { start: '2026-11-16', end: '2026-11-22' })
+  // 이전 기간이 없거나, 오늘 기준 말이거나, 이어 묻는 말이 아니거나, 업무 목록이면 그대로
+  assert.equal(at({ action: 'report', period_text: '한 주 전', period: 'last_week' }, null).start, '2026-11-23')
+  assert.deepEqual(at({ action: 'report', period_text: '다음 주', period: 'next_week' }, week), { start: '2026-12-07', end: '2026-12-13' })
+  assert.equal(at({ action: 'report' }, week, '우리 팀 미제출자 알려줘'), null)
+  assert.equal(at({ action: 'work' }, { ...week, action: 'work' }, '그럼 진행 중인 거'), null)
+  assert.deepEqual(periodEvidenceDoubts([{ action: 'report', period: 'last_week', period_text: '한 주 전' }], '한 주 전에도 그 팀에서 안 낸 사람 있었어?', today, true), [])
+})

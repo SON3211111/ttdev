@@ -1,0 +1,358 @@
+[
+ {
+  "id": "R1/R1-061",
+  "turn": 1,
+  "q": "솔루션개발 2팀 11월 16일 주 개인 보고 낸 인원 알려줘",
+  "gold": [
+   {
+    "action": "report",
+    "report_target": "submitted",
+    "period_range": [
+     "2026-11-16",
+     "2026-11-22"
+    ],
+    "team": "솔루션개발 2팀",
+    "output": "count"
+   }
+  ],
+  "range": {
+   "start": "2026-11-16",
+   "end": "2026-11-22"
+  },
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "솔루션개발 2팀 2026-11-16 ~ 2026-11-22 주 업무보고: 제출 4명, 미제출 1명(활성 구성원 5명 기준).",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": [],
+  "plans": [
+   {
+    "ms": 35706,
+    "second": false,
+    "content": "{\"requests\":[{\"action\":\"report\",\"scope\":\"my_team\",\"team\":\"솔루션개발 2팀\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"11월 16일\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"count\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"submitted\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   },
+   {
+    "ms": 22854,
+    "second": true,
+    "content": "{\"requests\":[{\"action\":\"report\",\"scope\":\"my_team\",\"team\":\"솔루션개발 2팀\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"11월 16일\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"count\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"submitted\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   }
+  ],
+  "plan": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "솔루션개발 2팀",
+    "person": "",
+    "status": "all",
+    "overdue": false,
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "submitted",
+    "org_target": "none",
+    "period_range": "2026-11-16~2026-11-16"
+   }
+  ]
+ },
+ {
+  "id": "R1/R1-061",
+  "turn": 2,
+  "q": "그럼 미제출자는 이름으로",
+  "gold": [
+   {
+    "action": "report",
+    "report_target": "missing",
+    "period": "previous",
+    "team": "솔루션개발 2팀"
+   }
+  ],
+  "range": {
+   "start": "2026-11-16",
+   "end": "2026-11-22"
+  },
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "솔루션개발 2팀 2026-11-16 ~ 2026-11-22 주 업무보고: 제출 4명, 미제출 1명(활성 구성원 5명 기준).\n미제출:\n· 손정익",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": [],
+  "plans": [
+   {
+    "ms": 35369,
+    "second": false,
+    "content": "{\"requests\":[{\"action\":\"report\",\"scope\":\"my_team\",\"team\":\"솔루션개발 2팀\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"list\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"missing\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   },
+   {
+    "ms": 21877,
+    "second": true,
+    "content": "{\"requests\":[{\"action\":\"report\",\"scope\":\"my_team\",\"team\":\"솔루션개발 2팀\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"list\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"missing\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   }
+  ],
+  "plan": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "솔루션개발 2팀",
+    "person": "",
+    "status": "all",
+    "overdue": false,
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "missing",
+    "org_target": "none",
+    "period_range": "2026-11-16~2026-11-16"
+   }
+  ]
+ },
+ {
+  "id": "R1/R1-061",
+  "turn": 3,
+  "q": "한 주 전에도 그 팀에서 안 낸 사람 있었어?",
+  "gold": [
+   {
+    "action": "report",
+    "report_target": "missing",
+    "period_range": [
+     "2026-11-09",
+     "2026-11-15"
+    ],
+    "team": "솔루션개발 2팀"
+   }
+  ],
+  "range": {
+   "start": "2026-11-09",
+   "end": "2026-11-15"
+  },
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "솔루션개발 2팀 2026-11-09 ~ 2026-11-15 주 업무보고: 제출 3명, 미제출 2명(활성 구성원 5명 기준).\n미제출:\n· 손정익, 최현우",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": [],
+  "plans": [
+   {
+    "ms": 32044,
+    "second": false,
+    "content": "{\"requests\":[{\"action\":\"report\",\"scope\":\"my_team\",\"team\":\"솔루션개발 2팀\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"한 주 전\",\"period\":\"last_week\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"list\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"missing\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   },
+   {
+    "ms": 23020,
+    "second": true,
+    "content": "{\"requests\":[{\"action\":\"report\",\"scope\":\"my_team\",\"team\":\"솔루션개발 2팀\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"한 주 전\",\"period\":\"previous\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"list\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"missing\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   }
+  ],
+  "plan": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "솔루션개발 2팀",
+    "person": "",
+    "status": "all",
+    "overdue": false,
+    "period": "last_week",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "missing",
+    "org_target": "none",
+    "period_range": "2026-11-09~2026-11-09"
+   }
+  ]
+ },
+ {
+  "id": "R2/R2-064",
+  "turn": 1,
+  "q": "우리 팀 27일 일일회의 결재 어떻게 됐어",
+  "gold": [
+   {
+    "action": "meeting",
+    "period_range": [
+     "2026-11-27",
+     "2026-11-27"
+    ],
+    "meeting_kind": "daily",
+    "output": "detail"
+   }
+  ],
+  "range": {
+   "start": "2026-11-27",
+   "end": "2026-11-27"
+  },
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "일일회의 1건의 내용입니다.\n· 2026-11-27 일일회의 (평가검증팀, 결재 대기)\n  작성: 한지민\n  안건: [평가] 평가검증팀 일일회의 · 2026-11-27\n  결정: 대한항공 대기 업무의 착수 순서를 정합니다.\n  후속 조치: 한빛상사 미완료 업무의 담당자를 다시 확인합니다.",
+  "clarification": null,
+  "sources": 1,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": [],
+  "plans": [
+   {
+    "ms": 28943,
+    "second": false,
+    "content": "{\"requests\":[{\"action\":\"meeting\",\"scope\":\"my_team\",\"team\":\"\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"27일\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"detail\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"daily\",\"approval\":\"any\",\"report_target\":\"none\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   },
+   {
+    "ms": 28096,
+    "second": true,
+    "content": "{\"requests\":[{\"action\":\"meeting\",\"scope\":\"my_team\",\"team\":\"\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"27일\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"detail\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"daily\",\"approval\":\"any\",\"report_target\":\"none\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   }
+  ],
+  "plan": [
+   {
+    "action": "meeting",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status": "all",
+    "overdue": false,
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "detail",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "daily",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "none",
+    "period_range": "2026-11-27~2026-11-27"
+   }
+  ]
+ },
+ {
+  "id": "R2/R2-064",
+  "turn": 2,
+  "q": "그 전날 건이랑 결재 상태 비교해줘",
+  "gold": [
+   {
+    "action": "meeting",
+    "period": "previous",
+    "meeting_kind": "daily",
+    "output": "detail"
+   },
+   {
+    "action": "meeting",
+    "period_range": [
+     "2026-11-26",
+     "2026-11-26"
+    ],
+    "meeting_kind": "daily",
+    "output": "detail"
+   }
+  ],
+  "range": {
+   "start": "2026-11-27",
+   "end": "2026-11-27"
+  },
+  "truth": null,
+  "decision": "answered-with-warning",
+  "error": null,
+  "verification": null,
+  "warnings": [
+   "기간 ‘2026-11-26’은 질문에 나온 말이 아니에요. 기간이 맞는지 확인해 주세요."
+  ],
+  "answer": "일일회의 1건의 내용입니다.\n· 2026-11-26 일일회의 (평가검증팀, 승인 완료)\n  작성: 한지민 · 결재: 강도윤\n  안건: [평가] 평가검증팀 일일회의 · 2026-11-26\n  결정: 대한항공 대기 업무의 착수 순서를 정합니다.\n  후속 조치: 한빛상사 미완료 업무의 담당자를 다시 확인합니다.",
+  "clarification": null,
+  "sources": 1,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": [],
+  "plans": [
+   {
+    "ms": 35075,
+    "second": false,
+    "content": "{\"requests\":[{\"action\":\"meeting\",\"scope\":\"my_team\",\"team\":\"\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"2026-11-26\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"detail\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"daily\",\"approval\":\"any\",\"report_target\":\"none\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   },
+   {
+    "ms": 21967,
+    "second": true,
+    "content": "{\"requests\":[{\"action\":\"meeting\",\"scope\":\"my_team\",\"team\":\"\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"2026-11-26\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"detail\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"daily\",\"approval\":\"any\",\"report_target\":\"none\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   }
+  ],
+  "plan": [
+   {
+    "action": "meeting",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status": "all",
+    "overdue": false,
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "detail",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "daily",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "none",
+    "period_range": "2026-11-26~2026-11-26"
+   }
+  ]
+ }
+]

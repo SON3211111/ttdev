@@ -5,7 +5,7 @@
 import { LlmRequestError, PERIODS, companiesInQuestion, periodOf, workPlanFromRequest } from './assistant-llm-path.mjs'
 import { canonicalPeriod, canonicalWork } from './assistant-canonical.mjs'
 // 기간: v3 구조 스위치(ctx.arch)면 확정 실행 계획의 날짜 정책(질문 원문을 다시 읽지 않음), 아니면 기존 periodOf
-const periodFor = (r, { today, context, question, arch }) => arch ? canonicalPeriod(r, { today, context }).range : periodOf(r, { today, context, question })
+const periodFor = (r, { today, context, question, arch }) => arch ? canonicalPeriod(r, { today, context, question }).range : periodOf(r, { today, context, question })
 
 export const ACTIONS_V2 = ['work', 'meeting', 'report', 'org', 'ask', 'unsupported']
 const fields = ['action', 'scope', 'team', 'person', 'status_text', 'status', 'overdue', 'period_text', 'period', 'days', 'date_field', 'output', 'group_by', 'sort',

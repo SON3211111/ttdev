@@ -215,7 +215,7 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
   if (arch && !chip) {
     const periodChoices = requests.flatMap((r, index) => {
       if (!['work', 'meeting', 'report'].includes(r.action)) return []
-      try { canonicalPeriod(r, { today, context: ctxFor(index) }) } catch (error) {
+      try { canonicalPeriod(r, { today, context: ctxFor(index), question }) } catch (error) {
         if (error instanceof PeriodChoiceError) return [{ index, ...error.choice }]
         if (!(error instanceof LlmRequestError)) throw error
       }
@@ -245,7 +245,7 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
   if (!chip) again.requests = soonDefault(again.requests)
   if (!chip) { calls++; llmMs += again.ms }
   const DIFFERENT = '질문을 다르게 이해할 수도 있어요. 조건이 맞는지 확인해 주세요.'
-  if (arch && !chip) warnings.push(...periodEvidenceDoubts(requests.filter(r => !soonSet.has(r)), question, today), ...omissionDoubts(question, requests, { inherited: i => ctxFor(i)?.period ?? null, today }))
+  if (arch && !chip) warnings.push(...periodEvidenceDoubts(requests.filter(r => !soonSet.has(r)), question, today, Boolean(ctxFor(0)?.period)), ...omissionDoubts(question, requests, { inherited: i => ctxFor(i)?.period ?? null, today }))
   // v3(A4, 의미 검증): 두 해석을 같은 확정 함수로 바꾼 뒤 비교한다(표기만 다른 같은 조건은 같고, 같은 토큰의 다른 날짜는 다르다).
   const stable = value => Array.isArray(value) ? value.map(stable).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
     : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])])) : value
