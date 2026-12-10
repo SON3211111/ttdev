@@ -105,6 +105,38 @@ async function phraseAnswer(model, question, base, facts, companies) {
     return problems.length ? { answer: base, by: 'template', problems, text: wrote.text, ms: wrote.ms } : { answer: wrote.text, by: 'llm', ms: wrote.ms }
   } catch { return { answer: base, by: 'template', problems: ['답 쓰기 실패'], text: '', ms: 0 } }
 }
+// 질문에 적힌 등록 부서 이름(공백 무시, 질문 순서). 긴 이름부터 찾고 이미 찾은 자리와 겹치는 짧은 이름은 버린다.
+export function mentionedTeams(names, question) {
+  const said = String(question).replace(/\s+/gu, '')
+  const taken = [], found = []
+  for (const name of [...names].sort((a, b) => b.replace(/\s+/gu, '').length - a.replace(/\s+/gu, '').length)) {
+    const key = name.replace(/\s+/gu, '')
+    if (key.length < 3) continue
+    const at = said.indexOf(key)
+    if (at < 0 || taken.some(([s, e]) => at < e && s < at + key.length)) continue
+    taken.push([at, at + key.length]); found.push({ name, at })
+  }
+  return found.sort((a, b) => a.at - b.at).map(x => x.name)
+}
+
+// 부서 근거(2026-12-10, R1-045·047·049·055·062): 질문에 등록 부서 이름이 그대로 있는데 모델이 부서를 비웠으면(검색어에 넣은 경우 포함)
+// 그 부서로 조회한다. 부서가 하나면 빈 요청 모두, 여럿이면 빈 요청 수와 같을 때만 질문 순서대로 나눈다. 우리 팀 이름이면 그대로 둔다.
+export function groundTeams(list, names, question, ownTeam) {
+  const mentioned = mentionedTeams(names, question).filter(name => name !== ownTeam)
+  if (!mentioned.length) return list
+  const key = v => String(v ?? '').replace(/\s+/gu, '')
+  const open = list.map((r, i) => ['work', 'meeting', 'report', 'org'].includes(r.action) && !key(r.team) ? i : -1).filter(i => i >= 0)
+  const used = new Set(list.map(r => key(r.team)).filter(Boolean))
+  const left = mentioned.filter(name => !used.has(key(name)))
+  if (!open.length || !left.length || (left.length > 1 && left.length !== open.length)) return list
+  return list.map((r, i) => {
+    const n = open.indexOf(i)
+    if (n < 0) return r
+    const team = left.length === 1 ? left[0] : left[n]
+    return { ...r, team, ...(key(r.keyword) === key(team) ? { keyword: '' } : {}) }
+  })
+}
+
 export async function llmV2Answer(db, user, input, asked, today, model, helpers) {
   // 영어·빗금 날짜는 한국어 날짜로 바꾼 문장을 모델·근거 확인·날짜 계산에 쓴다(실사용 기록에는 원문).
   const question = koreanDates(asked)
@@ -149,7 +181,11 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
   const companyCue = /회사|전사|사내|전체|모든\s*(?:팀|부서|직원|사람)|부서별|팀별|부서마다|팀마다|각\s*(?:팀|부서)|다른\s*(?:팀|부서)|타\s*(?:팀|부서)|전\s*직원|본사|지사/u.test(question)
   const scopeDefault = list => arch && !companyCue ? list.map((r, i) => r.scope === 'company' && !String(r.team ?? '').trim() && ctxFor(i)?.team !== '회사 전체'
     ? (out => { if (soonSet.has(r)) soonSet.add(out); return out })({ ...r, scope: 'my_team' }) : r) : list
-  const requests = scopeDefault(soonDefault(planned.requests))
+  const teams = arch && !chip && helpers.knownTeams ? await helpers.knownTeams(db) : []
+  const teamNames = teams.map(t => t.name), ownTeam = teams.find(t => t.id === user.teamId)?.name ?? null
+  const keepSoon = (from, to) => to.map((r, i) => { if (r !== from[i] && soonSet.has(from[i])) soonSet.add(r); return r })
+  const teamGround = list => teamNames.length ? (from => keepSoon(from, groundTeams(from, teamNames, question, ownTeam)))(list) : list
+  const requests = scopeDefault(teamGround(soonDefault(planned.requests)))
   const workCtx = i => ({ question, today, viewerName: user.name, companies, context: ctxFor(i), people, companyAliases, personAliases, arch })
   // 근거 대조용 이전 조건(요청 i는 이전 요청 i를 잇는다)
   const inheritedAt = i => { if (!serverRecord) return null; const { period_range: _range, ...r } = serverRecord.requests[Math.min(i, serverRecord.requests.length - 1)]; return r }
@@ -247,7 +283,7 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
   // 두 번째 해석(검증): 표본 추출로 다시 읽어 뜻이 다르면 경고한다(답은 첫 해석으로)
   // 버튼 질문은 정해진 변환이라 다시 읽지 않는다. 두 해석이 다르더라도 업무 조회 결과가 같으면 경고하지 않는다(아래 part).
   const again = chip ? { requests: chip, ms: 0 } : await llmPlanV2(model, question, { companies, people, context: shown, companyAliases, personAliases, second: true })
-  if (!chip) again.requests = scopeDefault(soonDefault(again.requests))
+  if (!chip) again.requests = scopeDefault(teamGround(soonDefault(again.requests)))
   if (!chip) { calls++; llmMs += again.ms }
   const DIFFERENT = '질문을 다르게 이해할 수도 있어요. 조건이 맞는지 확인해 주세요.'
   if (arch && !chip) warnings.push(...periodEvidenceDoubts(requests.filter(r => !soonSet.has(r)), question, today, Boolean(ctxFor(0)?.period)), ...omissionDoubts(question, requests, { inherited: i => ctxFor(i)?.period ?? null, today }))

@@ -260,3 +260,21 @@ test('company scope without a company-wide word in the question falls back to my
   await ask('회사 전체 결재 대기 회의록 몇 건이야?', { arch: true })
   assert.deepEqual(meetingCalls.map(call => [call.plan.scope, call.plan.filters.team]), [['team', '우리팀'], ['company', null]])
 })
+
+test('질문에 적힌 부서 이름은 모델이 비운 부서 칸을 채운다(우리 팀·이미 적은 부서는 그대로)', async () => {
+  const { groundTeams, mentionedTeams } = await import('./assistant-llm-v2-answer.mjs')
+  const names = ['평가검증팀', '경영지원팀', '기업부설연구소', '기술영업 1팀', '기술영업팀(서울지사)']
+  const base = { action: 'org', scope: 'my_team', team: '', keyword: '' }
+  assert.deepEqual(mentionedTeams(names, '기업부설연구소랑 경영지원팀은 각각 몇 분이에요?'), ['기업부설연구소', '경영지원팀'])
+  assert.deepEqual(mentionedTeams(names, '기술영업1팀 업무'), ['기술영업 1팀'])
+  const two = groundTeams([base, base], names, '기업부설연구소랑 경영지원팀은 각각 몇 분이에요?', '평가검증팀')
+  assert.deepEqual(two.map(r => r.team), ['기업부설연구소', '경영지원팀'])
+  const one = groundTeams([{ ...base, keyword: '기업부설연구소' }], names, '기업부설연구소에는 누가 일해요', '평가검증팀')
+  assert.equal(one[0].team, '기업부설연구소'); assert.equal(one[0].keyword, '')
+  const own = [{ ...base, action: 'report' }]
+  assert.equal(groundTeams(own, names, '평가검증팀 11월 23일 주차 업무보고 안 올린 사람', '평가검증팀'), own)
+  const set = [{ ...base, team: '경영지원팀' }, base]
+  assert.deepEqual(groundTeams(set, names, '경영지원팀이랑 기업부설연구소 인원', '평가검증팀').map(r => r.team), ['경영지원팀', '기업부설연구소'])
+  const many = [base]
+  assert.equal(groundTeams(many, names, '경영지원팀이랑 기업부설연구소 인원 합쳐서', '평가검증팀'), many)
+})

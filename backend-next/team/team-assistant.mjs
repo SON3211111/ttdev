@@ -299,6 +299,9 @@ const teamMatch = `(@teamKey IS NULL OR (v.owner IS NULL AND (
   OR (RIGHT(@teamKey,1)=N'팀' AND LEN(@teamKey)>2 AND NOT EXISTS (SELECT 1 FROM teams x WHERE REPLACE(x.name,N' ',N'')=@teamKey)
     AND LEFT(REPLACE(v.context,N' ',N''),LEN(@teamKey)-1)=LEFT(@teamKey,LEN(@teamKey)-1)))))`
 
+// v2 부서 근거용: 등록 부서 id·이름
+const knownTeams = db => query(db, 'SELECT id, name FROM teams')
+
 async function knownTeam(db, teamName) {
   const [row] = await query(db, `SELECT TOP (1) 1 AS found FROM teams x WHERE REPLACE(x.name,N' ',N'')=@teamKey
     OR (RIGHT(@teamKey,1)=N'팀' AND LEN(@teamKey)>2 AND LEFT(REPLACE(x.name,N' ',N''),LEN(@teamKey)-1)=LEFT(@teamKey,LEN(@teamKey)-1))`,
@@ -2988,7 +2991,7 @@ async function assistantRoute(db, request, user) {
   // 스키마 v2 경로(ASSISTANT_LLM_V2=true, 기본 꺼짐): 업무·회의록·업무보고·조직을 모두 v2 요청으로 처리한다(기존 경로로 넘기지 않음).
   if (llmModel && !cursor && llmV2Enabled(request) && !input.agent?.state) {
     return llmV2Answer(db, user, input, question, today, llmModel,
-      { knownCompanies, knownPeople, clarificationReply, workPage, planView, unconfirmedResult, executeMeetingTool: executeMeetingCount, workAnswerFacts, arch: archEnabled(request),
+      { knownCompanies, knownPeople, knownTeams, clarificationReply, workPage, planView, unconfirmedResult, executeMeetingTool: executeMeetingCount, workAnswerFacts, arch: archEnabled(request),
         // 답 문장 다듬기(2026-12-07 측정용, 기본 꺼짐): 서버 답의 숫자·목록은 그대로, LLM은 말만 다듬는다. 대조에 걸리면 서버 답.
         phrase: process.env.ASSISTANT_V2_PHRASE === 'true' || request.headers.get('x-assistant-phrase') === '1' })
   }
