@@ -139,10 +139,10 @@ export default function WorkAssistant({ onClose, admin }: { onClose?: () => void
 
   useEffect(() => () => active.current?.abort(), [])
   useEffect(() => {
-    if (!pending) { setElapsed(0); return }
+    if (!pending) return
     const started = Date.now()
     const timer = window.setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000)
-    return () => window.clearInterval(timer)
+    return () => { window.clearInterval(timer); setElapsed(0) }
   }, [pending])
   useLayoutEffect(() => {
     const panel = log.current
