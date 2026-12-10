@@ -171,6 +171,9 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, remove, ca
         <fieldset><legend>업무구분</legend><div className="sw-categories">{choices.map(value =>
           <button type="button" key={value} disabled={!!source} aria-pressed={value === category} onClick={() => setCategory(value)}><CategoryBadge category={value} /></button>)}</div></fieldset>
         <label>{kind === 'SALES' ? '업체명' : '관련 업체'}<span className="sw-input-icon"><Search size={16} /><input name="company" placeholder="업체명을 입력하세요…" defaultValue={source?.company ?? task?.company} maxLength={160} readOnly={!!source} /></span></label>
+        {/* ERP 업체정보: 사내 ERP API가 준비되면 연결합니다. 그 전에는 누를 수 없게 표시만 합니다. */}
+        {task?.company && <p className="sw-erp"><button type="button" className="sw-secondary" disabled aria-describedby="sw-erp-note">ERP 업체정보</button>
+          <span id="sw-erp-note" className="sw-hint">연동 준비 중</span></p>}
         <label>업무 제목<input name="title" defaultValue={source ? (source.title || source.company) + ' 납품' : task?.title} maxLength={100} /></label>
         {people.length > 0 && <label>담당자<select name="assignee" defaultValue={task?.assigneeId ?? ''}>
           {task?.assigneeId && !people.some(member => member.id === task.assigneeId) && <option value={task.assigneeId}>{task.assigneeName} (기존 담당자)</option>}
@@ -210,6 +213,7 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, remove, ca
             ? <textarea aria-label="업무 내용 / 비고" rows={6} maxLength={2000} value={notes} onChange={event => changeNotes(event.target.value)} onBlur={() => void flushNotes.current()}
               placeholder={'업무 내용과 참고 사항을 입력하세요…\n서식: # 제목, - 목록, - [ ] 할 일, **굵게**, `코드`, [링크](https://…)'} />
             : <MemoText text={notes} />}
+          {canEdit && !source && !preview && <div className="sw-print-only"><MemoText text={notes} /></div>}
           {noteStatus && <p className="sw-hint" role="status">{noteStatus}</p>}
         </fieldset>
         {historyPath && <WorkHistory key={historyPath} path={historyPath} />}

@@ -275,6 +275,11 @@ button.sw-stat:hover { border-color: #bfdbfe; }
 .sw-timeline { padding-left: 20px; margin: 0; }
 .sw-timeline li { padding: 5px; border-left: 1px solid #e2e8f0; }
 .sw-timeline time { margin-right: 6px; }
+/* ERP 업체정보(연동 전에는 비활성) */
+.sw-erp { display: flex; align-items: center; gap: 8px; margin: -6px 0 0; }
+.sw-erp button { min-height: 28px; padding: 2px 10px; font-size: 13px; }
+.sw-erp button:disabled { cursor: not-allowed; color: #94a3b8; background: #f8fafc; border-color: #e2e8f0; }
+.sw-erp .sw-hint { margin: 0; }
 /* 업무 메모 서식(MemoText) */
 .sw-memo-field { display: grid; gap: 6px; }
 .sw-memo-field legend { color: #334155; font-weight: 650; margin-bottom: 4px; }
@@ -579,3 +584,28 @@ button.sw-stat:hover { border-color: #bfdbfe; }
 .sw-alert-panel li small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sw-alert-panel li .sw-alert-when { color: #1d4ed8; }
 .sw-alert-panel ul { max-height: min(440px, 70vh); }
+
+/* 전체 상세 인쇄(일정표 출력). 화면용 규칙보다 뒤에 두어 우선한다.
+   조작용 버튼·입력 보조는 숨기고, 공개 범위·업무구분은 선택된 것만, 메모는 작성 중이어도 서식 적용본을 인쇄한다. */
+.sw-print-only { display: none; }
+@media print {
+  .sw-assistant-launcher,
+  .sw-system:has(.sw-inline-detail) .sw-drawer.sw-inline-detail footer,
+  .sw-inline-detail .sw-memo-field .sw-mode,
+  .sw-inline-detail .sw-memo-field textarea,
+  .sw-inline-detail .sw-erp,
+  .sw-inline-detail .sw-save-target button:not([aria-pressed="true"]),
+  .sw-inline-detail .sw-save-target + .sw-hint,
+  .sw-inline-detail .sw-categories button:not([aria-pressed="true"]),
+  .sw-inline-detail .sw-alert-setting .sw-icon-button,
+  .sw-inline-detail fieldset > .sw-secondary,
+  .sw-work-files form,
+  .sw-work-files li button,
+  .sw-inline-detail details:not([open]) { display: none !important; }
+  .sw-drawer.sw-inline-detail header { position: static; }
+  .sw-inline-detail .sw-print-only { display: block; }
+  .sw-inline-detail .sw-save-target { border: 0; }
+  .sw-inline-detail .sw-save-target button[aria-pressed="true"] { flex: 0 0 auto; background: none; color: #0f172a; padding: 0; }
+  .sw-system:has(.sw-inline-detail) { background: #fff; }
+  .sw-inline-detail .sw-memo-field .sw-memo { background: none; }
+}

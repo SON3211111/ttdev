@@ -51,6 +51,18 @@ async function verifyBrowser(id) {
     await page.reload({ waitUntil: 'networkidle' })
     await page.locator('.sw-memo-field').getByRole('heading', { name: '자동 저장 확인' }).waitFor()
 
+    step = 'ERP 업체정보 비활성'
+    assert.ok(await page.getByRole('button', { name: 'ERP 업체정보' }).isDisabled(), 'ERP 버튼은 연동 전 비활성')
+    await page.getByText('연동 준비 중', { exact: true }).waitFor()
+
+    step = '인쇄(작성 모드에서도 메모 서식 적용본)'
+    await page.locator('.sw-memo-field').getByRole('button', { name: '작성' }).click()
+    await page.emulateMedia({ media: 'print' })
+    for (const name of ['업무 저장', '인쇄', '링크 복사', 'ERP 업체정보', '테크 열기']) assert.equal(await page.getByRole('button', { name, exact: true }).isVisible(), false, `인쇄에서 '${name}' 숨김`)
+    assert.equal(await page.locator('.sw-memo-field textarea').isVisible(), false, '인쇄에서 입력란 숨김')
+    await page.locator('.sw-memo-field .sw-print-only').getByRole('heading', { name: '자동 저장 확인' }).waitFor()
+    await page.emulateMedia({ media: 'screen' })
+
     step = '새 업무 메모 임시 보관'
     await page.goto(`${base}/#personal-calendar`, { waitUntil: 'networkidle' })
     await page.getByRole('button', { name: '새 업무 등록' }).click()
@@ -60,7 +72,7 @@ async function verifyBrowser(id) {
     assert.equal(await page.getByRole('dialog').getByRole('textbox', { name: '업무 내용 / 비고' }).inputValue(), '임시 메모 검증', '닫았다 열어도 메모 유지')
     await page.getByRole('dialog').getByText('작성 중이던 메모를 불러왔습니다.').waitFor()
     await page.getByRole('dialog').getByRole('textbox', { name: '업무 내용 / 비고' }).fill('')
-    console.log('Edge: 메모 서식 표시(제목·할 일·굵게·링크, 태그는 글자), 자동 저장 후 새로고침 유지, 새 업무 메모 임시 보관 확인')
+    console.log('Edge: 메모 서식 표시(제목·할 일·굵게·링크, 태그는 글자), 자동 저장 후 새로고침 유지, ERP 비활성, 인쇄 화면, 새 업무 메모 임시 보관 확인')
   } catch (error) {
     console.error('브라우저 검증 실패 단계', step)
     throw error
@@ -76,7 +88,7 @@ try {
   const teammate = await login(1, 2)
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date())
   const created = await request('personal/work', 'POST', owner,
-    { title: `메모 검증 ${randomUUID()}`, category: 'MEETING', status: 'WAITING', startDate: today, dueDate: today })
+    { title: `메모 검증 ${randomUUID()}`, company: '검증업체', category: 'MEETING', status: 'WAITING', startDate: today, dueDate: today })
   assert.equal(created.status, 201, '검증 업무 등록')
   id = (await created.json()).id
   const put = await request(`personal/work/${id}/notes`, 'PUT', owner, { notes: markdown })
