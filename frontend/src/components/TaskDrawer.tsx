@@ -3,13 +3,13 @@ import { ChevronRight, Plus, Search, X } from 'lucide-react'
 import { teamGet } from '../api/team'
 import { CategoryBadge } from './SharedBadges'
 import { KindContext } from './kind-context'
-import { alertOptions, categoriesByKind, workCode, type Category, type Task, type WorkStatus } from './smartwork-data'
+import { alertOptions, categoriesByKind, visibilityLabels, workCode, type Category, type Task, type WorkStatus } from './smartwork-data'
 
 export type DrawerState = { date: string; task?: Task; source?: Task }
-export type SaveTarget = 'team' | 'personal' | 'company'
+export type SaveTarget = keyof typeof visibilityLabels
 const statuses: WorkStatus[] = ['대기', '진행 중', '완료']
 const historyLabels: Record<string, string> = {
-  startDate: '시작일', dueDate: '종료일', time: '시작 시각', endTime: '종료 시각', status: '상태', assigneeId: '담당자',
+  startDate: '시작일', dueDate: '종료일', time: '시작 시각', endTime: '종료 시각', status: '상태', assigneeId: '담당자', visibility: '공개 범위',
 }
 const historyStatuses: Record<string, WorkStatus> = { WAITING: '대기', IN_PROGRESS: '진행 중', DONE: '완료' }
 const localDateTime = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Seoul' })
@@ -17,6 +17,7 @@ type WorkChange = { id: number; actorName: string; changedAt: string; changes: R
 
 function historyValue(field: string, value: string | null) {
   if (value === null) return '미정'
+  if (field === 'visibility') return visibilityLabels[value as SaveTarget] ?? value
   return field === 'status' ? historyStatuses[value] ?? value : value
 }
 
@@ -43,7 +44,6 @@ function WorkHistory({ path }: { path: string }) {
   </details>
 }
 
-// targets가 있으면 새 업무를 팀 캘린더와 개인 캘린더 중 어디에 저장할지 고릅니다(담당자 선택은 팀일 때만).
 export default function TaskDrawer({ state, dismiss, save, remove, canEdit, members, openDelivery, openQuote, historyPath, inline = false, openFull, targets, initialTarget = 'team' }: {
   state: DrawerState; dismiss: () => void; save: (task: Task, target: SaveTarget) => Promise<void>; targets?: { value: SaveTarget; label: string }[]; initialTarget?: SaveTarget; remove: (id: string) => Promise<void>
   canEdit: boolean; members: { id: number; name: string }[]
@@ -61,7 +61,7 @@ export default function TaskDrawer({ state, dismiss, save, remove, canEdit, memb
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
   const [copied, setCopied] = useState(false)
-  const choosing = !task && !source && !!targets?.length
+  const choosing = !source && !!targets?.length
   const [target, setTarget] = useState<SaveTarget>(initialTarget)
   const people = !choosing || target === 'team' ? members : []
   // 넓은 화면(1280px 이상)에서는 와이어프레임처럼 캘린더 옆에 고정 패널로 열고, 좁은 화면에서는 화면을 덮는 패널로 엽니다.
@@ -116,6 +116,7 @@ export default function TaskDrawer({ state, dismiss, save, remove, canEdit, memb
         {choosing && <fieldset><legend>공개 범위</legend><div className="sw-mode sw-save-target" role="group" aria-label="공개 범위">{targets!.map(item =>
           <button type="button" key={item.value} aria-pressed={target === item.value} onClick={() => setTarget(item.value)}>{item.label}</button>)}</div>
           <p className="sw-hint">{target === 'team' ? '소속 팀원이 팀 캘린더에서 볼 수 있습니다.' : target === 'company' ? '모든 회사원이 팀 캘린더에서 볼 수 있습니다.' : '본인만 개인 캘린더에서 볼 수 있습니다.'}</p></fieldset>}
+        {task && !choosing && <p>공개 범위 {visibilityLabels[initialTarget]}</p>}
         {task && <p>{workCode(task.id)} · 등록자 {task.createdByName || '미정'}
           {task.createdAt && <> · <time dateTime={task.createdAt}>{localDateTime.format(new Date(task.createdAt))}</time></>}</p>}
         <fieldset><legend>업무구분</legend><div className="sw-categories">{choices.map(value =>

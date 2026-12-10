@@ -3,6 +3,7 @@ import type { TeamKind } from '../api/team'
 // 팀 유형별 업무 구분. meeting은 영업형에서 '업무협의', 다른 유형에서 '회의'로 표시합니다.
 export type Category = 'estimate' | 'meeting' | 'delivery' | 'etc' | 'develop' | 'test' | 'field' | 'purchase' | 'approval' | 'hr' | 'accounting'
 export type WorkStatus = '대기' | '진행 중' | '완료'
+export const visibilityLabels = { personal: '개인', team: '팀원', company: '전체' }
 export type Task = {
   companyVisible?: boolean
   id: string; category: Category; company: string; start: string; end: string; notes: string

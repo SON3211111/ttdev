@@ -240,7 +240,7 @@ export async function teamWork(db, request, path, params, user, scope) {
     })
   }
   if (path.length !== 1 || !['DELETE', 'PUT'].includes(request.method)) return
-  const input = request.method === 'PUT' ? await body(request, fields) : null
+  const input = request.method === 'PUT' ? await body(request, [...fields, 'visibility']) : null
   return transaction(db, async tx => {
     const current = await read(tx, true)
     if (!canEdit(current)) throw forbidden()
@@ -248,13 +248,25 @@ export async function teamWork(db, request, path, params, user, scope) {
       await query(tx, 'UPDATE team_work SET source_quote_id=NULL WHERE source_quote_id=@id; DELETE FROM team_work WHERE id=@id;', { id })
       return new Response(null, { status: 204 })
     }
-    const assigneeId = await assignee(tx, user, input.assigneeId, current.assigneeId, scope)
-    const value = workValues(input, current, categoriesByKind[await workKind(tx, scope, user)])
+    const previousVisibility = scope.owner ? 'personal' : scope.company ? 'company' : 'team'
+    const visibility = input.visibility === undefined ? previousVisibility
+      : choice(input.visibility, 'visibility', ['personal', 'team', 'company'])
+    const moving = visibility !== previousVisibility
+    if (moving && current.assigneeId !== user.id) throw forbidden()
+    if (moving && visibility === 'team' && !user.teamId) validate('visibility', '소속 팀이 있어야 팀원에게 공개할 수 있습니다.')
+    const destination = !moving ? scope : visibility === 'personal' ? { owner: user.id }
+      : visibility === 'company' ? { company: true } : { team: user.teamId }
+    const assigneeId = await assignee(tx, user, input.assigneeId, current.assigneeId, destination)
+    const value = workValues(input, current, categoriesByKind[await workKind(tx, destination, user)])
+    const scopeUpdate = moving ? ',personal_owner_id=@owner,team_id=@team,company_visible=@companyVisible,company_team_id=@companyTeam' : ''
+    const scopeParams = moving ? { owner: destination.owner ?? null, team: destination.team ?? null,
+      companyVisible: destination.company ? 1 : 0, companyTeam: destination.company ? scope.team ?? user.teamId ?? null : null } : {}
     await query(tx, `UPDATE team_work SET title=@title,company=@company,notes=@notes,category=@category,
       start_date=@startDate,due_date=@dueDate,status=@status,assignee_id=@assigneeId,work_time=@time,end_time=@endTime,reminder_offsets=@alertJson,reminder_repeat=@repeat,
-      completed_date=CASE WHEN @status='DONE' THEN COALESCE(completed_date,CONVERT(date,@today)) END WHERE id=@id`, { ...value, id, assigneeId })
-    const saved = await read(tx)
-    const changes = {}
+      completed_date=CASE WHEN @status='DONE' THEN COALESCE(completed_date,CONVERT(date,@today)) END${scopeUpdate} WHERE id=@id`,
+    { ...value, id, assigneeId, ...scopeParams })
+    const [saved] = await readWork(tx, 'w.id=@id', { id }, false, destination)
+    const changes = moving ? { visibility: { before: previousVisibility, after: visibility } } : {}
     for (const field of ['startDate', 'dueDate', 'time', 'endTime', 'status', 'assigneeId']) {
       if (current[field] !== saved[field]) {
         const displayField = field === 'assigneeId' ? 'assigneeName' : field

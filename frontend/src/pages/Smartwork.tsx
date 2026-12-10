@@ -10,7 +10,7 @@ import LinkedMeetings from '../components/LinkedMeetings'
 import BottomWidgets, { CompletedView, WorkList } from '../components/BottomWidgets'
 import { ClientsView } from '../components/SmartworkViews'
 import { KindContext } from '../components/kind-context'
-import { calendarGrid, calendarStep, categoriesByKind, categoryLabel, overdueDays, overlaps, reminderDue, seoulDate, shiftDate, type Task, type View, type Category, type WorkStatus, type WorkDetailLocation } from '../components/smartwork-data'
+import { calendarGrid, calendarStep, categoriesByKind, categoryLabel, overdueDays, overlaps, reminderDue, seoulDate, shiftDate, visibilityLabels, type Task, type View, type Category, type WorkStatus, type WorkDetailLocation } from '../components/smartwork-data'
 import { canApproveCompanyMeetings, teamGet, teamWrite, withTeam, type Team, type TeamKind, type TeamUser } from '../api/team'
 import './Smartwork.css'
 
@@ -228,17 +228,28 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   }
   const setFilter = (key: keyof typeof emptyFilters, value: string) => setFilters(current => ({ ...current, [key]: value }))
 
-  // target을 주면 새 업무를 그 캘린더(팀은 내 팀, 개인은 본인)에 저장합니다. 지금 보는 캘린더와 다르면 목록에는 넣지 않습니다.
   async function writeTask(task: Task, source?: Task, target?: SaveTarget) {
-    const destination = target ?? taskSpace(source ?? task)
-    const path = workPaths[destination]
+    const original = taskSpace(source ?? task)
+    const destination = target ?? original
+    const moving = !!task.id && original !== destination
+    const path = workPaths[task.id ? original : destination]
     const common = { title: task.title || task.company, startDate: task.start, dueDate: task.end, time: task.time || null,
       endTime: task.endTime || null,
       alerts: task.alerts, repeat: task.repeat, assigneeId: destination === 'team' && user?.role === 'LEAD' ? task.assigneeId : undefined }
     const payload = source ? common : { ...common, company: task.company || null, category: categoryToApi[task.category],
-      status: statusToApi[task.status], notes: task.notes }
+      status: statusToApi[task.status], notes: task.notes, ...(moving && { visibility: destination }) }
     const saved = fromWork(await teamWrite<ApiWork>(source ? `${path}/${source.id}/delivery` : task.id ? path + '/' + task.id : path,
       task.id ? 'PUT' : 'POST', payload))
+    if (moving) {
+      const removeMoved = (items: Task[]) => items.filter(item => item.id !== saved.id)
+      for (const [key, items] of listCache) {
+        if (items.some(item => item.id === saved.id)) listCache.set(key, removeMoved(items))
+      }
+      setTasks(items => items && removeMoved(items))
+      setViewCache(cache => Object.fromEntries(Object.entries(cache).map(([key, items]) => [key, removeMoved(items)])))
+      refresh.current?.()
+      return saved
+    }
     if (!visibleHere(destination)) return saved
     const merge = (previous?: Task[]) => {
       const items = previous ?? []
@@ -253,7 +264,15 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
 
   async function save(task: Task, target?: SaveTarget) {
     const source = drawer?.source
-    const saved = await writeTask(task, source, task.id || source ? undefined : target)
+    const saved = await writeTask(task, source, source ? undefined : target)
+    if (task.id && target && target !== taskSpace(task)) {
+      if (detailWorkId) openDetail(`${detailPaths[target]}/${saved.id}`)
+      else {
+        setDrawer(undefined)
+        setFeedback(`공개 범위를 변경했습니다. 현재 범위는 '${visibilityLabels[target]}'입니다.`)
+      }
+      return
+    }
     if (target && !task.id && !source && !visibleHere(target)) {
       const where = spaceLabels[target === 'company' ? 'team' : target]
       setDrawer(undefined)
@@ -275,9 +294,8 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   }
 
   const ownTeam = !!user?.teamId
-  const saveTargets: { value: SaveTarget; label: string }[] = [{ value: 'personal', label: '개인' }]
-  if (ownTeam) saveTargets.push({ value: 'team', label: '팀원' })
-  saveTargets.push({ value: 'company', label: '전체' })
+  const saveTargets = (Object.keys(visibilityLabels) as SaveTarget[])
+    .filter(value => value !== 'team' || ownTeam).map(value => ({ value, label: visibilityLabels[value] }))
   const spaceName = companySpace ? (teamName ? teamName + ' 캘린더' : '팀 캘린더') : personal ? '개인 캘린더' : (teamName ?? '팀 공간') + (viewOnly ? ' (조회)' : '')
   function renderTask(state: DrawerState, inline = false) {
     const task = state.task
@@ -285,7 +303,8 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
     const path = workPaths[scope]
     const detailRoute = (id: string): WorkDetailLocation => `${detailPaths[scope]}/${id}${scope === 'team' && teamId ? '?team=' + teamId : ''}`
     return <TaskDrawer key={(task?.id ?? (state.source ? 'delivery-' + state.source.id : state.date)) + ':' + detailVersion}
-      state={state} inline={inline} dismiss={() => inline ? navigate('calendar') : setDrawer(undefined)} save={save} targets={saveTargets} initialTarget={currentSpace}
+      state={state} inline={inline} dismiss={() => inline ? navigate('calendar') : setDrawer(undefined)} save={save}
+      targets={!task || (!viewOnly && user?.id === task.assigneeId) ? saveTargets : undefined} initialTarget={scope}
       historyPath={task && withTeam(path + '/' + task.id + '/history', scope === 'team' ? teamId : undefined)}
       canEdit={!task || canEdit(task)} members={!viewOnly && user?.role === 'LEAD' && (scope === 'team' || (!task && !state.source)) ? members : []}
       openFull={task && !inline ? () => openDetail(detailRoute(task.id)) : undefined}
