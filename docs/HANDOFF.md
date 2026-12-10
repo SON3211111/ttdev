@@ -10,6 +10,13 @@
   - 기간이 붙은 ‘남은·미완료’ 예시에서 걸친 일정 기준으로 표시된 20개를 확인했다. 모두 ‘잡힌·걸린·일정’이 붙었거나 회의록이어서 정책과 맞다. 데이터 오류는 없다.
   - 영어 날짜는 서버가 바꾸므로 학습 대상이 아니다.
 
+## 회의 보고서 목록 페이지 (2026-12-10 오후)
+
+- 사용자 지적: 회의 보고서 목록이 없고 지금 화면은 작성 페이지다. → 일일·주간회의 탭은 **목록이 먼저**, 줄을 누르면 기존 주소 `#team-reports?kind=daily&date=YYYY-MM-DD[&team=]`로 작성·상세 화면을 연다(맨 위 ‘← 목록으로’).
+- 서버: `GET meetings/{daily|weekly}?month=YYYY-MM`(`team-meetings.mjs` meetingList). 팀은 단건 조회와 같은 규칙(?team=, 열람 권한)으로 정해진다. 최근 날짜부터, 안건 앞 120자·작성자·결재자·상태·연결 업무 수. 테스트 `team-meetings.test.mjs`. 전체 테스트 584 중 580 통과(기존 실패 1, todo 2).
+- 화면 `components/MeetingList.tsx`: 달 이동(보던 달은 sessionStorage에 기억), 상태 거르기(전체·초안·결재 대기·결재 완료와 건수), ‘오늘(이번 주) 회의록 작성/열기’ 버튼, 빈 화면. 다른 팀을 읽기 전용으로 볼 때는 작성 버튼이 없다.
+- 주간 업무보고는 사람마다 한 장이라 주 단위 화면 유지(팀장은 제출 현황).
+
 ## AI 비서 대표 30턴 재측정 (2026-12-10 오후)
 
 - 지금 코드 + e3로 다시 쟀다(`GOLD_FILE=rep30/gold.json PLAN_MODE=live MODEL=ttech-planner-v2-e3 WRITER=ttech-planner-v2-e3 MODE=record bash a6-run.sh rep30 live-e3-1210`, 정답은 `PLAN_MODE=gold … gold-1210`). 정답 답안은 12-09와 글자까지 같아 바로 비교된다.

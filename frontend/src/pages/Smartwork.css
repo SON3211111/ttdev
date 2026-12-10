@@ -787,6 +787,29 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-rp-stage p { margin: 0; color: var(--tf-334155); font-size: 14px; font-weight: 600; }
 .sw-rp-optional { padding: 0 7px; border-radius: 999px; background: var(--tb-f1f5f9); color: var(--tf-64748b); font-size: 12px; font-weight: 600; }
 .sw-rp-help { margin: -2px 0 4px; color: var(--tf-64748b); font-size: 13px; }
+/* 회의 보고서 목록(MeetingList.tsx) */
+.sw-rp-back { justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-bottom: -4px; padding: 4px 10px 4px 6px; border-radius: 8px; color: var(--tf-475569); font-size: 14px; font-weight: 650; }
+.sw-rp-back:hover { background: var(--tb-f1f5f9); color: var(--tf-0f172a); }
+.sw-rp-new { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 16px; border-radius: 10px; font-weight: 700; }
+.sw-rp-filter { display: flex; flex-wrap: wrap; gap: 8px; }
+.sw-rp-filter button { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 14px; border: 1px solid var(--tb-e2e8f0); border-radius: 999px; background: var(--tb-ffffff); color: var(--tf-475569); font-weight: 650; }
+.sw-rp-filter button b { min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--tb-f1f5f9); color: var(--tf-334155); font-size: 12px; text-align: center; }
+.sw-rp-filter button.is-stage-1 b { background: var(--tb-fef3c7); color: var(--tf-b45309); }
+.sw-rp-filter button.is-stage-2 b { background: var(--tb-dbeafe); color: var(--tf-1d4ed8); }
+.sw-rp-filter button.is-stage-3 b { background: var(--tb-dcfce7); color: var(--tf-15803d); }
+.sw-rp-filter button:hover { border-color: var(--tb-93c5fd); }
+.sw-rp-filter button[aria-pressed="true"] { border-color: var(--tb-1d4ed8); background: var(--tb-eff6ff); color: var(--tf-1d4ed8); }
+.sw-rp-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sw-rp-list button { display: flex; align-items: center; gap: 16px; width: 100%; padding: 12px 16px 12px 12px; border: 1px solid var(--tb-e2e8f0); border-radius: 14px; background: var(--tb-ffffff); text-align: left; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.sw-rp-list button:hover { border-color: var(--tb-93c5fd); box-shadow: 0 4px 14px var(--tb-0f172a10); transform: translateY(-1px); }
+.sw-rp-list-date { display: grid; place-items: center; flex: 0 0 76px; min-height: 54px; padding: 4px; border-radius: 12px; background: var(--tb-f1f5f9); text-align: center; }
+.sw-rp-list-date b { color: var(--tf-0f172a); font-size: 17px; font-variant-numeric: tabular-nums; }
+.sw-rp-list-date small { color: var(--tf-64748b); font-size: 12px; }
+.sw-rp-list-body { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.sw-rp-list-body b { overflow: hidden; color: var(--tf-0f172a); font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.sw-rp-list-body small { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; color: var(--tf-64748b); font-size: 13px; }
+.sw-rp-list-body small svg:not(:first-child) { margin-left: 8px; }
+@media (prefers-reduced-motion: reduce) { .sw-rp-list button { transition: none; } .sw-rp-list button:hover { transform: none; } }
 .sw-rp-stepper { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .sw-rp-stepper .sw-icon-button { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--tb-e2e8f0); border-radius: 9px; background: var(--tb-ffffff); color: var(--tf-334155); }
 .sw-rp-stepper .sw-icon-button:hover { background: var(--tb-f1f5f9); }

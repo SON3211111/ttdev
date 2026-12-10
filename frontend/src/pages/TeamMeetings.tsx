@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { CheckSquare, ClipboardList, ListTodo, Lightbulb, UserRound } from 'lucide-react'
+import { ArrowLeft, CheckSquare, ClipboardList, ListTodo, Lightbulb, UserRound } from 'lucide-react'
 import { canApproveCompanyMeetings, teamGet, teamWrite, withTeam, type TeamUser } from '../api/team'
 import { DateStepper, FieldCard, ReadField, Steps } from '../components/ReportParts'
 import { koreanDay, shiftDay } from '../components/report-dates'
@@ -28,8 +28,8 @@ function period(kind: Kind) {
 }
 
 // 관리자는 teamId로 고른 팀의 보고서를 읽기 전용(readOnly)으로 봅니다.
-export default function TeamMeetings({ user, kind, teamId, readOnly = false, initialDay }: {
-  user: TeamUser; kind: Kind; teamId?: number; readOnly?: boolean; initialDay?: string
+export default function TeamMeetings({ user, kind, teamId, readOnly = false, initialDay, onBack }: {
+  user: TeamUser; kind: Kind; teamId?: number; readOnly?: boolean; initialDay?: string; onBack?: () => void
 }) {
   const [day, setDay] = useState(() => initialDay ?? period(kind))
   const [result, setResult] = useState<{ day: string; value: Meeting | null; work: LinkedWork[] }>()
@@ -82,6 +82,7 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
   }
 
   return <section className="sw-rp" aria-labelledby="meeting-title">
+    {onBack && <button type="button" className="sw-rp-back" onClick={onBack}><ArrowLeft size={16} />{kind === 'daily' ? '일일회의' : '주간회의'} 목록으로</button>}
     <header className="sw-rp-head">
       <div>
         <h2 id="meeting-title">{kind === 'daily' ? '일일회의 보고서' : '주간회의 보고서'}</h2>

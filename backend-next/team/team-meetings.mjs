@@ -16,8 +16,25 @@ async function meeting(db, params, lock = false) {
   return { ...report, workIds: JSON.parse(workJson) }
 }
 
+// 회의 보고서 목록(GET meetings/daily?month=2026-12): 한 달 안의 회의록을 최근 날짜부터. 팀은 단건 조회와 같은 규칙으로 정해져 들어옵니다.
+// 목록에는 안건 앞부분(미리보기)과 연결한 업무 수만 담고, 본문 전체는 단건 조회로 읽습니다.
+async function meetingList(db, request, kind, team) {
+  const month = new URL(request.url).searchParams.get('month') ?? ''
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/u.test(month)) validate('month', '조회할 달을 YYYY-MM으로 보내 주세요.')
+  const start = month + '-01'
+  const next = new Date(start + 'T00:00:00Z')
+  next.setUTCMonth(next.getUTCMonth() + 1)
+  const rows = await query(db, `SELECT CONVERT(char(10),m.meeting_date,23) AS day,u.name AS author,m.approval_status AS approvalStatus,
+    p.name AS approvedBy,LEFT(m.agenda,120) AS preview,m.work_ids AS workJson
+    FROM team_meetings m JOIN team_users u ON u.id=m.author_id LEFT JOIN team_users p ON p.id=m.approved_by
+    WHERE m.team_id=@team AND m.kind=@kind AND m.meeting_date>=@start AND m.meeting_date<@end
+    ORDER BY m.meeting_date DESC`, { team, kind, start, end: next.toISOString().slice(0, 10) })
+  return rows.map(({ workJson, ...row }) => ({ ...row, workCount: JSON.parse(workJson).length }))
+}
+
 // 회의 보고서는 팀마다 날짜·종류별로 1건입니다.
 export async function teamMeetings(db, request, [kind, value, ...extra], user, team) {
+  if (['daily', 'weekly'].includes(kind) && !value && request.method === 'GET') return Response.json(await meetingList(db, request, kind, team))
   if (!['daily', 'weekly'].includes(kind) || !value || extra.length > 1 || (extra.length && !['work', 'approval'].includes(extra[0]))) return
   const day = date(value, 'meetingDate')
   if (kind === 'weekly' && new Date(day).getUTCDay() !== 1) validate('meetingDate', '주간회의는 월요일 기준으로 기록합니다.')

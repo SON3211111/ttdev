@@ -4,6 +4,7 @@ import { canApproveCompanyMeetings, canViewAll, teamGet, teamWrite, titleLabel, 
 import TeamReports from './TeamReports'
 import OrgAdmin from './OrgAdmin'
 import SettingsPage from '../components/SettingsPage'
+import MeetingList from '../components/MeetingList'
 import WorkAssistant, { AssistantLauncher } from './WorkAssistant'
 import { AssistantErrorBoundary } from '../components/AssistantErrorBoundary'
 import TeamMeetings from './TeamMeetings'
@@ -32,7 +33,7 @@ function signInFields(setup: boolean, session: TeamSession) {
   </>
 }
 
-type WorkspacePage = 'portal' | 'team' | 'workspaces' | 'team-calendar' | 'personal-calendar' | 'team-reports' | 'team-settings' | 'assistant' | `smart-${View}` | `personal-${View}` | `company-${View}` | `company-calendar/${number}` | WorkDetailLocation
+type WorkspacePage = 'portal' | 'team' | 'workspaces' | 'team-calendar' | 'personal-calendar' | 'team-reports' | 'team-settings' | 'assistant' | `smart-${View}` | `personal-${View}` | `company-${View}` | `company-calendar/${number}` | WorkDetailLocation | `team-reports?kind=${string}`
 type CalendarDepartment = Pick<Team, 'id' | 'name' | 'kind'>
 
 function ProfileSettings({ user, onChanged }: { user: TeamUser; onChanged: (user: TeamUser) => void }) {
@@ -235,8 +236,11 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
         </button>)}
     </div>
     {currentReport === 'personal' ? <TeamReports key={'reports-' + (viewTeam ?? 'own') + '-' + (linkedDay ?? '')} user={user} members={members} teamId={viewTeam} readOnly={!!viewTeam} initialWeek={linkedDay} />
-      : <TeamMeetings key={currentReport + '-' + (viewTeam ?? 'own') + '-' + (linkedDay ?? '')}
-        user={user} kind={currentReport} teamId={viewTeam} readOnly={!!viewTeam} initialDay={linkedDay} />}
+      // 회의 보고서는 목록이 먼저이고, 줄을 누르면 주소(team-reports?kind=&date=)로 그 회의록의 작성·상세 화면을 엽니다.
+      : meetingLink ? <TeamMeetings key={currentReport + '-' + (viewTeam ?? 'own') + '-' + (linkedDay ?? '')}
+        user={user} kind={currentReport} teamId={viewTeam} readOnly={!!viewTeam} initialDay={linkedDay} onBack={() => chooseReport(currentReport)} />
+      : <MeetingList key={currentReport + '-' + (viewTeam ?? 'own')} kind={currentReport} teamId={viewTeam} readOnly={!!viewTeam}
+        open={day => navigate(`team-reports?kind=${currentReport}&date=${day}${viewTeam ? '&team=' + viewTeam : ''}`)} />}
   </>
 
   const settingsPanel = user && <SettingsPage user={user}
