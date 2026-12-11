@@ -33,13 +33,14 @@ type ApiWork = {
   title: string; assigneeId: number; assigneeName: string; completedDate: string | null
   endTime: string | null; createdAt: string | null; createdByName: string
   sourceQuoteId: number | null
+  version: string
 }
 function fromWork(row: ApiWork): Task {
   return { id: String(row.id), companyVisible: row.companyVisible, category: categories[row.category], status: statuses[row.status], company: row.company ?? '',
     start: row.startDate, end: row.dueDate, notes: row.notes ?? '', alerts: row.alerts, repeat: row.repeat,
     time: row.time ?? undefined, title: row.title, assigneeId: row.assigneeId, assigneeName: row.assigneeName,
     endTime: row.endTime ?? undefined, createdAt: row.createdAt ?? undefined, createdByName: row.createdByName,
-    completedDate: row.completedDate ?? undefined, sourceQuoteId: row.sourceQuoteId ?? undefined }
+    completedDate: row.completedDate ?? undefined, sourceQuoteId: row.sourceQuoteId ?? undefined, version: row.version }
 }
 const categoryToApi = Object.fromEntries(Object.entries(categories).map(([api, value]) => [value, api])) as Record<Category, string>
 const statusToApi: Record<WorkStatus, string> = { 대기: 'WAITING', '진행 중': 'IN_PROGRESS', 완료: 'DONE' }
@@ -284,7 +285,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
       endTime: task.endTime || null,
       alerts: task.alerts, repeat: task.repeat, assigneeId: destination === 'team' ? task.assigneeId : undefined }
     const payload = source ? common : { ...common, company: task.company || null, category: categoryToApi[task.category],
-      status: statusToApi[task.status], notes: task.notes, ...(moving && { visibility: destination }) }
+      status: statusToApi[task.status], notes: task.notes, ...(task.id && { baseVersion: task.version }), ...(moving && { visibility: destination }) }
     const saved = fromWork(await teamWrite<ApiWork>(source ? `${path}/${source.id}/delivery` : task.id ? path + '/' + task.id : path,
       task.id ? 'PUT' : 'POST', payload))
     if (moving) {
@@ -364,14 +365,24 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
       state={state} inline={inline} dismiss={() => inline ? navigate('calendar') : setDrawer(undefined)} save={save}
       targets={!task || (!viewOnly && user?.id === task.assigneeId) ? saveTargets : undefined} initialTarget={scope}
       historyPath={task && withTeam(path + '/' + task.id + '/history', scope === 'team' ? teamId : undefined)}
-      saveNotes={task && canEdit(task) ? async notes => {
-        await teamWrite(path + '/' + task.id + '/notes', 'PUT', { notes })
-        // 메모만 바뀌었으므로 다시 읽지 않고 화면의 목록과 캐시에 바로 반영합니다(패널을 다시 열면 새 메모가 보이도록).
-        const patch = (items: Task[]) => items.map(item => item.id === task.id ? { ...item, notes } : item)
+      reload={task ? async () => {
+        const fresh = fromWork(await teamGet<ApiWork>(withTeam(path + '/' + task.id, scope === 'team' ? teamId : undefined)))
+        showSaved(fresh, scope)
+        if (inline) setDetailTask(fresh)
+        else setDrawer({ ...state, task: fresh })
+        setDetailVersion(value => value + 1)
+      } : undefined}
+      saveNotes={task && canEdit(task) ? async (notes, baseVersion) => {
+        const saved = await teamWrite<Pick<ApiWork, 'notes' | 'version'>>(path + '/' + task.id + '/notes', 'PUT', { notes, baseVersion })
+        const patchTask = (item: Task) => item.id === task.id && item.version === baseVersion
+          ? { ...item, notes: saved.notes ?? '', version: saved.version } : item
+        const patch = (items: Task[]) => items.map(patchTask)
         for (const [key, items] of listCache) if (items.some(item => item.id === task.id)) listCache.set(key, patch(items))
         setTasks(items => items && patch(items))
         setViewCache(cache => Object.fromEntries(Object.entries(cache).map(([key, items]) => [key, patch(items)])))
-        setDetailTask(current => current?.id === task.id ? { ...current, notes } : current)
+        setDetailTask(current => current && patchTask(current))
+        setDrawer(current => current?.task ? { ...current, task: patchTask(current.task) } : current)
+        return saved.version
       } : undefined}
       canEdit={!task || canEdit(task)} members={!viewOnly && (scope === 'team' || (!task && !state.source)) ? members : []}
       openFull={task && !inline ? () => openDetail(detailRoute(task.id)) : undefined}

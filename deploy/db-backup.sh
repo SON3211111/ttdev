@@ -4,10 +4,11 @@
 # BACKUP_KEEP_DAYS(기본 14)일이 지난 백업은 지운다. 결과는 BACKUP_DIR/last-backup.txt에 한 줄로 남는다.
 # 지금 한 번만: docker compose @prod run --rm db-backup now
 #
-# BACKUP_DIR은 SQL Server 컨테이너와 이 컨테이너에 같은 경로로 연결된 PC 폴더여야 한다(파일은 SQL Server가 쓴다).
+# BACKUP_STAGE_DIR은 SQL Server와 공유하는 Linux 볼륨, BACKUP_DIR은 검증본을 복사할 PC 폴더다.
 # 비밀번호는 명령줄에 쓰지 않고 SQLCMDPASSWORD 환경변수로 sqlcmd에 넘긴다(프로세스 목록에 보이지 않게).
-set -u
+set -uo pipefail
 dir=${BACKUP_DIR:-/backup}
+stage=${BACKUP_STAGE_DIR:-$dir}
 db=${SQLSERVER_DATABASE:-ttech}
 at=${BACKUP_AT:-02:30}
 keep=${BACKUP_KEEP_DAYS:-14}
@@ -19,19 +20,41 @@ case "$db" in *[!a-z0-9_]*|'') echo "[db-backup] DB 이름이 올바르지 않�
 if ! [[ "$at" =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]]; then echo "[db-backup] BACKUP_AT은 HH:MM(00:00~23:59)이어야 합니다: $at"; exit 1; fi
 case "$keep" in ''|*[!0-9]*) echo "[db-backup] BACKUP_KEEP_DAYS는 숫자여야 합니다: $keep"; exit 1 ;; esac
 
+if [ "$stage" != "$dir" ] && [ "$EUID" -eq 0 ]; then
+  chown mssql:mssql "$stage" || exit 1
+  exec setpriv --reuid=mssql --regid=mssql --clear-groups bash "$0" "$@"
+fi
+
 backup() {
-  local stamp file
-  stamp=$(TZ=Asia/Seoul date +%Y%m%d-%H%M%S)
+  local stamp file staged
+  stamp=$(TZ=Asia/Seoul date +%Y%m%d-%H%M%S-%N)
   file="$dir/$db-$stamp.bak"
+  staged="$stage/$db-$stamp.bak"
   # 진행 메시지는 버리고(stdout), 오류는 그대로 로그와 last-backup.txt에 남긴다(-r1: 오류를 stderr로).
   local errors
-  if errors=$("$sqlcmd" -S "${SQLSERVER_HOST:-sqlserver}" -U sa -C -b -r1 -Q "SET NOCOUNT ON;
-      BACKUP DATABASE [$db] TO DISK = N'$file' WITH INIT, CHECKSUM, NAME = N'$db daily';
-      RESTORE VERIFYONLY FROM DISK = N'$file' WITH CHECKSUM;" 2>&1 >/dev/null); then
-    echo "$(TZ=Asia/Seoul date '+%F %T') OK $(basename "$file") $(du -h "$file" 2>/dev/null | cut -f1)" | tee "$dir/last-backup.txt"
+  if errors=$({
+    "$sqlcmd" -S "${SQLSERVER_HOST:-sqlserver}" -U sa -C -b -r1 -Q "SET NOCOUNT ON;
+      BACKUP DATABASE [$db] TO DISK = N'$staged' WITH INIT, CHECKSUM, NAME = N'$db daily';
+      RESTORE VERIFYONLY FROM DISK = N'$staged' WITH CHECKSUM;" &&
+    { [ "$staged" = "$file" ] || { cp -- "$staged" "$file.partial" && mv -- "$file.partial" "$file"; }; }
+  } 2>&1 >/dev/null); then
+    if [ "$staged" != "$file" ]; then rm -f -- "$staged"; fi
+    echo "$(TZ=Asia/Seoul date '+%F %T') OK $(basename "$file") $(du -h "$file" 2>/dev/null | cut -f1)" | tee "$dir/last-backup.txt" || return 1
   else
     # 확인에 실패한 파일은 이름을 바꿔, 복구할 때 최신 정상 백업으로 착각하지 않게 한다.
-    [ -f "$file" ] && mv -f "$file" "$file.failed"
+    if [ -f "$file.partial" ]; then mv -f -- "$file.partial" "$file.failed"; fi
+    if [ "$staged" != "$file" ]; then
+      rm -f -- "$staged"
+    elif [ -f "$file" ]; then
+      mv -f -- "$file" "$file.failed"
+    fi
+    # 성공한 다음 실행과 무관하게 마지막 실패를 관리자가 확인할 수 있게 남긴다.
+    local alert
+    if mkdir -p "$dir/alerts" && alert=$(mktemp "$dir/alerts/.failure.XXXXXX"); then
+      TZ=Asia/Seoul date +%F-%H%M%S > "$alert" && chmod a+r "$alert" && mv -f "$alert" "$dir/alerts/last-failure.txt" || echo '[db-backup] 알림 파일 저장 실패' >&2
+    else
+      echo '[db-backup] 알림 파일 생성 실패' >&2
+    fi
     echo "$(TZ=Asia/Seoul date '+%F %T') FAILED $db: $(echo "$errors" | tr '\n' ' ' | cut -c1-300)" | tee "$dir/last-backup.txt"
     return 1
   fi

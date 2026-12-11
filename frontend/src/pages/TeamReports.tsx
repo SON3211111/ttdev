@@ -2,14 +2,15 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { teamGet, teamWrite, withTeam } from '../api/team'
 import type { TeamMember } from '../api/team'
 import { ArrowLeft, CalendarClock, CheckCircle2, ChevronDown, Target, Trophy } from 'lucide-react'
-import { DateStepper, FieldCard, ReadField } from '../components/ReportParts'
+import { DateStepper, EditConflictNotice, FieldCard, ReadField } from '../components/ReportParts'
+import { ApiRequestError } from '../api/request'
 import { koreanDay } from '../components/report-dates'
 
 type ReportWork = { id: number; title: string; startDate: string; dueDate: string }
 type WorkSummary = { completed: ReportWork[]; upcoming: ReportWork[] }
 type Report = {
   userId: number; name: string; accomplishments: string; issues: string; nextPlan: string
-  submittedAt: string | null; work: WorkSummary | null
+  submittedAt: string | null; work: WorkSummary | null; version: string
 }
 type Reports = WorkSummary & { personal: Report | null; team: Report | null; submissions: Report[]; submittedBy?: { userId: number; name: string; submittedAt: string }[] }
 // 회사 주간보고 양식(2026-12-10): 금주·차주 두 칸. 업무마다 ‘- 업무명 (진행률)’ 한 줄과 아래에 한두 줄 설명.
@@ -91,6 +92,8 @@ export default function TeamReports({ members, teamId, readOnly = false, initial
   const [error, setError] = useState('')
   const [feedback, setFeedback] = useState('')
   const [busy, setBusy] = useState(false)
+  const [conflict, setConflict] = useState(false)
+  const [reloadCount, setReloadCount] = useState(0)
   // 팀 보고는 같은 팀 누구나 함께 고치는 한 장입니다. 다른 팀을 볼 때는 관리자도 읽기 전용.
   const lead = !readOnly
 
@@ -103,16 +106,38 @@ export default function TeamReports({ members, teamId, readOnly = false, initial
   }, [week, teamId])
 
   async function save(kind: 'personal' | 'team', input: object) {
-    if (readOnly) return
+    if (readOnly || !reports) return
     setBusy(true)
     setError('')
     setFeedback('')
     try {
-      await teamWrite('reports/' + week + '/' + kind, 'PUT', input)
-      setReports(await teamGet<Reports>('reports/' + week))
+      const path = 'reports/' + week
+      if (kind === 'team') {
+        const { report } = await teamWrite<{ report: Report }>(path + '/team', 'PUT', { ...input, baseVersion: reports.team?.version ?? null })
+        setReports({ ...reports, team: report })
+        setConflict(false)
+      } else {
+        await teamWrite(path + '/personal', 'PUT', input)
+        setReports(await teamGet<Reports>(path))
+      }
       setFeedback('저장했습니다.')
     } catch (error) {
-      setError(error instanceof Error ? error.message : '보고서를 저장하지 못했습니다.')
+      if (error instanceof ApiRequestError && error.code === 'EDIT_CONFLICT') setConflict(true)
+      else setError(error instanceof Error ? error.message : '보고서를 저장하지 못했습니다.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function reload() {
+    setBusy(true)
+    setError('')
+    try {
+      setReports(await teamGet<Reports>(withTeam('reports/' + week, teamId)))
+      setReloadCount(count => count + 1)
+      setConflict(false)
+    } catch (error) {
+      setError(error instanceof Error ? error.message : '최신 보고서를 불러오지 못했습니다.')
     } finally {
       setBusy(false)
     }
@@ -134,6 +159,7 @@ export default function TeamReports({ members, teamId, readOnly = false, initial
           setReports(undefined)
           setError('')
           setFeedback('')
+          setConflict(false)
           // 날짜 칸에서 다른 요일을 골라도 그 주 월요일로 맞춥니다.
           setWeek(offsetDay(value, -((new Date(value).getUTCDay() + 6) % 7)))
         }}>{koreanDay(week, false)} ~ {koreanDay(offsetDay(week, 6), false).replace(/^\d+년 /, '')}</DateStepper>
@@ -146,6 +172,7 @@ export default function TeamReports({ members, teamId, readOnly = false, initial
       <button type="button" disabled={busy} aria-pressed={mode === 'submissions'} onClick={() => setMode('submissions')}>제출 현황{reports && <small>{submitted.length}/{total}</small>}</button>
     </div>
     {error && <p role="alert" className="ttech-error">{error}</p>}
+    {conflict && mode === 'team' && <EditConflictNotice busy={busy} onReload={() => void reload()} />}
     {feedback && <p role="status" className="sw-rp-saved">{feedback}</p>}
     {!reports && !error && <div className="sw-page-loading" role="status" aria-label="보고서를 불러오는 중입니다."><i /><i /></div>}
     {reports && mode === 'personal' && <>
@@ -153,7 +180,7 @@ export default function TeamReports({ members, teamId, readOnly = false, initial
       <ReportForm key={week + '/personal'} report={reports.personal} work={reports} publishLabel="보고 제출" busy={busy} onSave={input => void save('personal', input)} />
     </>}
     {reports && mode === 'team' && (lead
-      ? <ReportForm key={week + '/team'} report={reports.team} publishLabel="팀 보고 게시" busy={busy} onSave={input => void save('team', input)} />
+      ? <ReportForm key={`${week}/team/${reloadCount}`} report={reports.team} publishLabel="팀 보고 게시" busy={busy} onSave={input => void save('team', input)} />
       : reports.team ? <ReadReport report={reports.team} /> : <p className="sw-rp-empty-text">게시된 팀 보고가 없습니다.</p>)}
     {reports && mode === 'submissions' && <div className="sw-rp-submissions">
       <div className="sw-page-progress">

@@ -90,8 +90,9 @@ try {
   const created = await request('personal/work', 'POST', owner,
     { title: `메모 검증 ${randomUUID()}`, company: '검증업체', category: 'MEETING', status: 'WAITING', startDate: today, dueDate: today })
   assert.equal(created.status, 201, '검증 업무 등록')
-  id = (await created.json()).id
-  const put = await request(`personal/work/${id}/notes`, 'PUT', owner, { notes: markdown })
+  const initial = await created.json()
+  id = initial.id
+  const put = await request(`personal/work/${id}/notes`, 'PUT', owner, { notes: markdown, baseVersion: initial.version })
   assert.equal(put.status, 200, '메모만 저장')
   const work = await (await request(`personal/work/${id}`, 'GET', owner)).json()
   assert.equal(work.notes, markdown, '저장한 메모 조회')
@@ -101,7 +102,7 @@ try {
   console.log('API: 메모만 저장, 다른 칸 유지, 다른 칸·다른 사람 차단 확인')
   if (process.argv.includes('--browser')) await verifyBrowser(id)
 } catch (error) {
-  console.error(error instanceof assert.AssertionError ? error.message : error)
+  console.error(error instanceof assert.AssertionError ? error.message : error.name)
   process.exitCode = 1
 } finally {
   if (id) {

@@ -3,7 +3,7 @@ import { notifyWork } from './team-notifications.mjs'
 import { found } from '../lib/http.mjs'
 import { workAttachments } from './team-work-files.mjs'
 import { canManageTeam } from './team-auth.mjs'
-import { ApiError, body, calendarMonth, choice, date, invalid, queryKeys, seoulToday, shiftDay, text, validate } from '../lib/validation.mjs'
+import { ApiError, assertSameVersion, body, calendarMonth, choice, date, invalid, queryKeys, seoulToday, shiftDay, text, validate } from '../lib/validation.mjs'
 
 // 팀 유형별 업무 구분입니다. MEETING은 영업형에서 '업무협의', 다른 유형에서 '회의'로 표시합니다.
 export const categoriesByKind = {
@@ -22,7 +22,7 @@ const projection = `w.id,w.title,w.company,w.category,w.notes,w.status,w.company
   u.name AS assigneeName,w.source_quote_id AS sourceQuoteId,CONVERT(char(10),w.start_date,23) AS startDate,
   CONVERT(char(10),w.due_date,23) AS dueDate,CONVERT(char(10),w.completed_date,23) AS completedDate,
   CONVERT(char(5),w.work_time,108) AS time,CONVERT(char(5),w.end_time,108) AS endTime,
-  w.reminder_offsets AS alertJson,w.reminder_repeat AS repeat`
+  w.reminder_offsets AS alertJson,w.reminder_repeat AS repeat,w.edit_version AS version`
 const forbidden = () => new ApiError(403, 'FORBIDDEN', '업무를 변경할 권한이 없습니다.')
 
 export async function teamDashboard(db, scope) {
@@ -270,12 +270,16 @@ export async function teamWork(db, request, path, params, user, scope) {
   }
   // 메모 자동 저장: 메모만 바꾼다(아직 저장하지 않은 다른 칸은 건드리지 않음). 변경 이력에는 남기지 않는다.
   if (path.length === 2 && path[1] === 'notes' && request.method === 'PUT') {
-    const input = await body(request, ['notes'])
+    const input = await body(request, ['notes', 'baseVersion'])
     const notes = text(input.notes, 'notes', 2000)
     return transaction(db, async tx => {
-      if (!canEdit(await read(tx, true))) throw forbidden()
-      await query(tx, 'UPDATE team_work SET notes=@notes WHERE id=@id', { id, notes })
-      return Response.json({ notes })
+      const current = await read(tx, true)
+      if (!canEdit(current)) throw forbidden()
+      assertSameVersion(input.baseVersion, current.version)
+      if (current.notes === notes) return Response.json({ notes, version: current.version })
+      const [{ version }] = await query(tx, `UPDATE team_work SET notes=@notes,edit_version=NEWID()
+        OUTPUT inserted.edit_version AS version WHERE id=@id`, { id, notes })
+      return Response.json({ notes, version })
     })
   }
   if (path.length === 2 && path[1] === 'delivery' && request.method === 'POST') {
@@ -296,7 +300,7 @@ export async function teamWork(db, request, path, params, user, scope) {
       const current = await read(tx, true)
       if (!canEdit(current)) throw forbidden()
       if (current.status === status) return Response.json(current)
-      await query(tx, `UPDATE team_work SET status=@status,
+      await query(tx, `UPDATE team_work SET status=@status,edit_version=NEWID(),
         completed_date=CASE WHEN @status='DONE' THEN COALESCE(completed_date,CONVERT(date,@today)) END WHERE id=@id`, { id, status, today: seoulToday() })
       const saved = await read(tx)
       await query(tx, 'INSERT INTO team_work_history(work_id,actor_id,changes) VALUES (@id,@actor,@changes)',
@@ -306,7 +310,7 @@ export async function teamWork(db, request, path, params, user, scope) {
     })
   }
   if (path.length !== 1 || !['DELETE', 'PUT'].includes(request.method)) return
-  const input = request.method === 'PUT' ? await body(request, [...fields, 'visibility']) : null
+  const input = request.method === 'PUT' ? await body(request, [...fields, 'visibility', 'baseVersion']) : null
   return transaction(db, async tx => {
     const current = await read(tx, true)
     if (!canEdit(current)) throw forbidden()
@@ -314,6 +318,7 @@ export async function teamWork(db, request, path, params, user, scope) {
       await query(tx, 'UPDATE team_work SET source_quote_id=NULL WHERE source_quote_id=@id; DELETE FROM team_work WHERE id=@id;', { id })
       return new Response(null, { status: 204 })
     }
+    assertSameVersion(input.baseVersion, current.version)
     const previousVisibility = scope.owner ? 'personal' : scope.company ? 'company' : 'team'
     const visibility = input.visibility === undefined ? previousVisibility
       : choice(input.visibility, 'visibility', ['personal', 'team', 'company'])
@@ -328,7 +333,7 @@ export async function teamWork(db, request, path, params, user, scope) {
     const scopeParams = moving ? { owner: destination.owner ?? null, team: destination.team ?? null,
       companyVisible: destination.company ? 1 : 0, companyTeam: destination.company ? scope.team ?? user.teamId ?? null : null } : {}
     await query(tx, `UPDATE team_work SET title=@title,company=@company,notes=@notes,category=@category,
-      start_date=@startDate,due_date=@dueDate,status=@status,assignee_id=@assigneeId,work_time=@time,end_time=@endTime,reminder_offsets=@alertJson,reminder_repeat=@repeat,
+      start_date=@startDate,due_date=@dueDate,status=@status,assignee_id=@assigneeId,work_time=@time,end_time=@endTime,reminder_offsets=@alertJson,reminder_repeat=@repeat,edit_version=NEWID(),
       completed_date=CASE WHEN @status='DONE' THEN COALESCE(completed_date,CONVERT(date,@today)) END${scopeUpdate} WHERE id=@id`,
     { ...value, id, assigneeId, ...scopeParams })
     const [saved] = await readWork(tx, 'w.id=@id', { id }, false, destination)

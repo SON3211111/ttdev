@@ -1,11 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowLeft, CheckSquare, ClipboardList, Clock3, Link2, ListChecks, ListTodo, Lightbulb, MapPin, Plus, Printer, UserRound, Users } from 'lucide-react'
 import { teamGet, teamWrite, withTeam, type TeamMember, type TeamUser } from '../api/team'
-import { DateStepper, FieldCard, ReadField } from '../components/ReportParts'
+import { DateStepper, EditConflictNotice, FieldCard, ReadField } from '../components/ReportParts'
+import { ApiRequestError } from '../api/request'
 import { koreanDay, shiftDay } from '../components/report-dates'
 
 type FollowupWork = { id: number; title: string; company: string | null; assigneeName: string; dueDate: string; status: 'WAITING' | 'IN_PROGRESS' | 'DONE'; overdue?: boolean }
 type Meeting = { author: string; authorId: number; agenda: string; decisions: string; followups: string; workIds: number[];
+  version: string
   approvalStatus: 'DRAFT' | 'PENDING' | 'APPROVED'; approvedBy: string | null; approvedAt: string | null
   time: string | null; place: string; attendeeIds: number[]; attendees: { id: number; name: string }[]
   followupWork: FollowupWork[]; followupProgress: { total: number; done: number } }
@@ -39,6 +41,8 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [conflict, setConflict] = useState(false)
+  const [reloadCount, setReloadCount] = useState(0)
   const [members, setMembers] = useState<TeamMember[]>([])
   const [membersReady, setMembersReady] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -76,7 +80,9 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
     try {
       const value = await teamWrite<Meeting>(withTeam(path + '/followups', teamId), 'POST',
         { title: data.get('title'), assigneeId: Number(data.get('assigneeId')), dueDate: data.get('dueDate') })
-      setResult({ day, value, work })
+      setResult(current => current?.value ? { ...current, value: {
+        ...current.value, followupWork: value.followupWork, followupProgress: value.followupProgress,
+      } } : current)
       form.reset()
     } catch (error) {
       setError(error instanceof Error ? error.message : '후속 업무를 등록하지 못했습니다.')
@@ -96,11 +102,13 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
     setError('')
     setSaved(false)
     try {
-      const value = await teamWrite<Meeting>(withTeam(path, teamId), 'PUT', input)
+      const value = await teamWrite<Meeting>(withTeam(path, teamId), 'PUT', { ...input, baseVersion: meeting?.version ?? null })
       setResult({ day, value, work })
+      setConflict(false)
       setSaved(true)
     } catch (error) {
-      setError(error instanceof Error ? error.message : '회의 보고서를 저장하지 못했습니다.')
+      if (error instanceof ApiRequestError && error.code === 'EDIT_CONFLICT') setConflict(true)
+      else setError(error instanceof Error ? error.message : '회의 보고서를 저장하지 못했습니다.')
     } finally {
       setPending(false)
     }
@@ -110,12 +118,31 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
   const [checked, setChecked] = useState<number>()
   const checkedCount = checked ?? meeting?.workIds.filter(id => work.some(item => item.id === id)).length ?? 0
 
+  async function reload() {
+    setPending(true)
+    setError('')
+    try {
+      const [value, latestWork] = await Promise.all([
+        teamGet<Meeting | null>(withTeam(path, teamId)), teamGet<LinkedWork[]>(withTeam(path + '/work', teamId)),
+      ])
+      setResult({ day, value, work: latestWork })
+      setChecked(undefined)
+      setReloadCount(count => count + 1)
+      setConflict(false)
+    } catch (error) {
+      setError(error instanceof Error ? error.message : '최신 회의록을 불러오지 못했습니다.')
+    } finally {
+      setPending(false)
+    }
+  }
+
   function changeDay(value: string) {
     // 주간회의는 월요일 기준이라, 날짜 칸에서 다른 요일을 골라도 그 주 월요일로 맞춥니다(주간보고와 같음).
     if (kind === 'weekly') value = shiftDay(value, -((new Date(value + 'T00:00:00Z').getUTCDay() + 6) % 7))
     setDay(value)
     setError('')
     setSaved(false)
+    setConflict(false)
     setChecked(undefined)
   }
 
@@ -145,9 +172,10 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
       {meeting && <p className="sw-rp-meta"><UserRound size={15} />처음 작성 {meeting.author}</p>}
     </div>
     {error && <p role="alert" className="ttech-error">{error}</p>}
+    {conflict && <EditConflictNotice busy={pending} onReload={() => void reload()} />}
     {saved && <p role="status" className="sw-rp-saved">저장했습니다.</p>}
     {!ready && day && !error && <div className="sw-page-loading" role="status" aria-label="보고서를 불러오는 중입니다."><i /><i /></div>}
-    {ready && (editable ? <form className="sw-rp-form" key={path} onSubmit={(event: FormEvent<HTMLFormElement>) => {
+    {ready && (editable ? <form className="sw-rp-form" key={`${path}/${reloadCount}`} onSubmit={(event: FormEvent<HTMLFormElement>) => {
       event.preventDefault()
       const data = new FormData(event.currentTarget)
       void save({ ...Object.fromEntries(keys.map(key => [key, data.get(key)])), time: data.get('time'), place: data.get('place'),

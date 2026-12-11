@@ -1,11 +1,11 @@
 import { query, transaction } from '../db/db.mjs'
 import { canManageTeam } from './team-auth.mjs'
 import { readWork } from './team-work.mjs'
-import { ApiError, body, date, seoulToday, shiftDay, text, validate } from '../lib/validation.mjs'
+import { ApiError, assertSameVersion, body, date, seoulToday, shiftDay, text, validate } from '../lib/validation.mjs'
 
 const fields = ['accomplishments', 'issues', 'nextPlan']
 const columns = `r.user_id AS userId,u.name,r.accomplishments,r.issues,r.next_plan AS nextPlan,
-  r.snapshot,r.submitted_at AS submittedAt`
+  r.snapshot,r.submitted_at AS submittedAt,r.edit_version AS version`
 
 export async function publishedTeamReport(db, week, team) {
   const [report] = await query(db, `SELECT TOP (1) accomplishments,issues,next_plan AS nextPlan
@@ -59,7 +59,7 @@ async function readReports(db, week, user, team) {
 
 async function saveReport(db, request, week, kind, user, team) {
   if (kind === 'team' && !canManageTeam(user, team)) throw new ApiError(403, 'FORBIDDEN', '팀 보고는 그 팀 구성원만 작성할 수 있습니다.')
-  const input = await body(request, [...fields, 'submit'])
+  const input = await body(request, [...fields, 'submit', ...(kind === 'team' ? ['baseVersion'] : [])])
   if (typeof input.submit !== 'boolean') validate('submit')
   const [accomplishments, issues, nextPlan] = fields.map(field => text(input[field], field, 4000) ?? '')
   if (input.submit && ![accomplishments, issues, nextPlan].some(Boolean)) validate('accomplishments', '보고 내용을 입력해 주세요.')
@@ -67,18 +67,19 @@ async function saveReport(db, request, week, kind, user, team) {
   const parameters = { week, userId: user.id, kind, team }
   return transaction(db, async tx => {
     // 예전 팀장별 팀 보고가 한 주에 여러 장이면 읽기(reportData)·목록(reportWeeks)과 같은 줄을 고른다: 게시된 최신 > 이름순 첫 초안.
-    const [existing] = await query(tx, `SELECT TOP (1) r.submitted_at AS submittedAt,r.user_id AS userId FROM team_reports r WITH (UPDLOCK,HOLDLOCK)
+    const [existing] = await query(tx, `SELECT TOP (1) r.submitted_at AS submittedAt,r.user_id AS userId,r.edit_version AS version FROM team_reports r WITH (UPDLOCK,HOLDLOCK)
       JOIN team_users u ON u.id=r.user_id
       WHERE r.team_id=@team AND r.week_start=@week AND r.kind=@kind AND (@kind='team' OR r.user_id=@userId)
       ORDER BY CASE WHEN r.submitted_at IS NULL THEN 1 ELSE 0 END,r.submitted_at DESC,u.name,u.id`, parameters)
     if (existing) parameters.userId = existing.userId
+    if (kind === 'team') assertSameVersion(input.baseVersion, existing?.version)
     if (existing?.submittedAt) throw new ApiError(409, 'REPORT_SUBMITTED', '제출한 보고는 수정할 수 없습니다.')
     const work = kind === 'personal' ? await weekWork(tx, week, user.id, team) : { completed: [], upcoming: [] }
     const snapshot = input.submit && kind === 'personal' ? JSON.stringify(work) : null
     const values = { ...parameters, accomplishments, issues, nextPlan, snapshot, submit: input.submit ? 1 : 0 }
     if (existing) {
       await query(tx, `UPDATE team_reports SET accomplishments=@accomplishments,issues=@issues,next_plan=@nextPlan,
-        snapshot=@snapshot,submitted_at=CASE WHEN @submit=1 THEN SYSUTCDATETIME() END
+        snapshot=@snapshot,submitted_at=CASE WHEN @submit=1 THEN SYSUTCDATETIME() END,edit_version=NEWID()
         WHERE team_id=@team AND week_start=@week AND user_id=@userId AND kind=@kind`, values)
     } else {
       await query(tx, `INSERT INTO team_reports (week_start,user_id,kind,accomplishments,issues,next_plan,snapshot,submitted_at,team_id)

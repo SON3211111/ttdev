@@ -17,12 +17,22 @@ test('shared department calendars query only public work from the requested depa
 })
 
 // 메모 자동 저장(2026-12-10): 메모만 바꾸고, 담당자·팀장이 아니면 막는다.
+const originalVersion = '3ad35349-d2e0-4afa-94b2-645b58063fed'
+const nextVersion = 'cf0aa43c-7803-4bba-a9a8-9f276bef95b3'
+
 function notesDb(assigneeId) {
   const statements = []
   const bindings = {}
+  let version = originalVersion
   const request = () => ({
     input: (name, _type, value) => { bindings[name] = value },
-    query: async sql => { statements.push(sql); return { recordset: /^\s*SELECT/u.test(sql) ? [{ id: 5, assigneeId, status: 'WAITING', dueDate: '2026-12-31', alertJson: '[]' }] : [] } },
+    query: async sql => {
+      statements.push(sql)
+      if (sql.includes('edit_version=NEWID()')) version = nextVersion
+      if (sql.includes('OUTPUT inserted.edit_version')) return { recordset: [{ version }] }
+      if (sql.includes('FROM teams')) return { recordset: [{ kind: 'SALES' }] }
+      return { recordset: /^\s*SELECT/u.test(sql) ? [{ id: 5, assigneeId, version, category: 'MEETING', status: 'WAITING', dueDate: '2026-12-31', alertJson: '[]' }] : [] }
+    },
   })
   const tx = { request, begin: async () => {}, commit: async () => {}, rollback: async () => {} }
   return { db: { transaction: () => tx }, statements, bindings }
@@ -31,10 +41,10 @@ const put = value => new Request('http://localhost/work/5/notes', { method: 'PUT
 
 test('work notes autosave updates only the notes column for the assignee', async () => {
   const { db, statements, bindings } = notesDb(1)
-  const response = await teamWork(db, put({ notes: '# 회의\n- [ ] 견적 확인' }), ['5', 'notes'], new URLSearchParams(), { id: 1 }, { owner: 1 })
+  const response = await teamWork(db, put({ notes: '# 회의\n- [ ] 견적 확인', baseVersion: originalVersion }), ['5', 'notes'], new URLSearchParams(), { id: 1 }, { owner: 1 })
   assert.equal(response.status, 200)
-  assert.deepEqual(await response.json(), { notes: '# 회의\n- [ ] 견적 확인' })
-  assert.equal(statements.at(-1), 'UPDATE team_work SET notes=@notes WHERE id=@id')
+  assert.deepEqual(await response.json(), { notes: '# 회의\n- [ ] 견적 확인', version: nextVersion })
+  assert.match(statements.at(-1), /SET notes=@notes,\s*edit_version=NEWID\(\)/u)
   assert.equal(bindings.notes, '# 회의\n- [ ] 견적 확인')
 })
 
@@ -89,8 +99,28 @@ test('status change updates only status and completion date for the assignee', a
   assert.equal(response.status, 200)
   const update = statements.find(sql => /^\s*UPDATE team_work/u.test(sql))
   assert.match(update, /SET status=@status/u)
+  assert.match(update, /edit_version=NEWID\(\)/u)
   assert.doesNotMatch(update, /title|notes|due_date|assignee_id/u)
   assert.equal(bindings.status, 'DONE')
+})
+
+test('work detail refuses missing or stale revisions after a teammate changes only the status', async () => {
+  const { db, statements } = notesDb(1)
+  const user = { id: 1, teamId: 3 }
+  const scope = { team: 3 }
+  const params = new URLSearchParams()
+  const detail = baseVersion => teamWork(db, put({ baseVersion, title: '편집한 업무', category: 'MEETING',
+    startDate: '2026-12-01', dueDate: '2026-12-31', status: 'WAITING' }), ['5'], params, user, scope)
+  await teamWork(db, putStatus({ status: 'DONE' }), ['5', 'status'], params, user, scope)
+  for (const version of [undefined, originalVersion]) {
+    await assert.rejects(detail(version), { code: 'EDIT_CONFLICT', status: 409 })
+  }
+  await assert.rejects(teamWork(db, put({ notes: '오래된 메모', baseVersion: originalVersion }), ['5', 'notes'], params, user, scope),
+    { code: 'EDIT_CONFLICT', status: 409 })
+  assert.equal(statements.filter(sql => /^\s*UPDATE team_work/u.test(sql)).length, 1)
+  const response = await detail(nextVersion)
+  assert.equal(response.status, 200)
+  assert.match(statements.find(sql => sql.includes('SET title=')), /edit_version=NEWID\(\)/u)
 })
 
 test('a teammate may change status; outsiders, unknown statuses and extra fields are refused', async () => {

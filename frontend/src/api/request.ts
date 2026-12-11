@@ -1,3 +1,12 @@
+export class ApiRequestError extends Error {
+  readonly code?: string
+
+  constructor(message: string, code?: string) {
+    super(message)
+    this.code = code
+  }
+}
+
 // API 공통 요청 함수입니다. 각 화면에서 쓰는 응답 타입을 호출자가 지정합니다.
 export async function apiRequest<T>(path: string, options: RequestInit = {}, timeoutMs = 15000): Promise<T> {
   try {
@@ -14,7 +23,7 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}, tim
       // fieldErrors는 '본문이 비었음'처럼 입력 항목별 오류입니다. 여러 개면 한 문장으로 합칩니다.
       // 응답이 JSON이 아니거나 항목별 오류가 없다면 서버 메시지 또는 기본 문구를 사용합니다.
       const message = error?.fieldErrors?.map((field: { message: string }) => field.message).join(' ')
-      throw new Error(message || error?.message || '요청을 처리하지 못했습니다.')
+      throw new ApiRequestError(message || error?.message || '요청을 처리하지 못했습니다.', error?.code)
     }
     // 204는 '성공했지만 돌려줄 내용 없음'입니다. 없는 본문을 JSON으로 읽으면 오류가 나므로 건너뜁니다.
     return response.status === 204 ? undefined as T : await response.json() as T

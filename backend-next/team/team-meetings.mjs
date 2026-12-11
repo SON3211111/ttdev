@@ -1,5 +1,5 @@
 import { query, transaction } from '../db/db.mjs'
-import { body, date, seoulToday, shiftDay, text, validate } from '../lib/validation.mjs'
+import { assertSameVersion, body, date, seoulToday, shiftDay, text, validate } from '../lib/validation.mjs'
 import { create as createWork, readWork } from './team-work.mjs'
 
 const fields = ['agenda', 'decisions', 'followups']
@@ -18,7 +18,8 @@ export const progressOf = work => ({ total: work.length, done: work.filter(item 
 async function meeting(db, params, lock = false) {
   const [row] = await query(db, `SELECT m.author_id AS authorId,u.name AS author,m.agenda,m.decisions,m.followups,
     m.work_ids AS workJson,m.approval_status AS approvalStatus,p.name AS approvedBy,m.approved_at AS approvedAt,
-    CONVERT(char(5),m.meeting_time,108) AS time,m.place,m.attendee_ids AS attendeeJson,m.followup_work_ids AS followupJson
+    CONVERT(char(5),m.meeting_time,108) AS time,m.place,m.attendee_ids AS attendeeJson,m.followup_work_ids AS followupJson,
+    m.edit_version AS version
     FROM team_meetings m ${lock ? 'WITH (UPDLOCK,HOLDLOCK)' : ''} JOIN team_users u ON u.id=m.author_id
     LEFT JOIN team_users p ON p.id=m.approved_by
     WHERE m.team_id=@team AND m.meeting_date=@day AND m.kind=@kind`, params)
@@ -68,7 +69,7 @@ export async function teamMeetings(db, request, [kind, value, ...extra], user, t
   }
   if (request.method === 'GET' && !extra.length) return Response.json(await meeting(db, params))
   // 후속 업무 등록: 결재 상태와 관계없이(결재가 끝난 회의의 할 일도 등록) 팀 업무를 만들고 회의에 잇는다.
-  // 업무를 만드는 권한은 업무 등록과 같다(다른 팀원에게 배정은 팀장만). 다른 팀을 조회 중인 관리자는 막힌다(라우트가 GET만 허용).
+  // 후속 업무 연결은 본문 저장과 독립적이므로 편집 버전을 유지한다.
   if (extra[0] === 'followups' && request.method === 'POST') {
     const input = await body(request, followupFields)
     return transaction(db, async tx => {
@@ -86,9 +87,10 @@ export async function teamMeetings(db, request, [kind, value, ...extra], user, t
   // 결재 단계는 없앴다(2026-12-11 사용자 결정): 같은 팀 구성원이면 누구나 언제든 고친다.
   // 저장한 회의록은 approval_status='APPROVED'(확정 기록)로 남겨, AI 비서의 회의·결정 조회가 그대로 읽게 한다.
   if (extra.length) return
-  const input = await body(request, [...fields, ...detailFields, 'workIds'])
+  const input = await body(request, [...fields, ...detailFields, 'workIds', 'baseVersion'])
   return transaction(db, async tx => {
     const current = await meeting(tx, params, true)
+    assertSameVersion(input.baseVersion, current?.version)
     const [agenda, decisions, followups] = fields.map(field => text(input[field], field, 4000) ?? '')
     if (![agenda, decisions, followups].some(Boolean)) validate('agenda', '회의 내용을 입력해 주세요.')
     const workIds = input.workIds ?? current?.workIds ?? []
@@ -113,7 +115,7 @@ export async function teamMeetings(db, request, [kind, value, ...extra], user, t
     const approval = 'APPROVED'
     const statement = current
       ? `UPDATE team_meetings SET agenda=@agenda,decisions=@decisions,followups=@followups,work_ids=@workJson,approval_status=@approval,
-          meeting_time=@time,place=@place,attendee_ids=@attendeeJson WHERE team_id=@team AND meeting_date=@day AND kind=@kind`
+          meeting_time=@time,place=@place,attendee_ids=@attendeeJson,edit_version=NEWID() WHERE team_id=@team AND meeting_date=@day AND kind=@kind`
       : `INSERT INTO team_meetings (team_id,meeting_date,kind,author_id,agenda,decisions,followups,work_ids,approval_status,meeting_time,place,attendee_ids)
           VALUES (@team,@day,@kind,@authorId,@agenda,@decisions,@followups,@workJson,@approval,@time,@place,@attendeeJson)`
     await query(tx, statement, { ...params, agenda, decisions, followups, authorId: user.id, workJson, approval, time, place, attendeeJson: JSON.stringify(attendeeIds) })

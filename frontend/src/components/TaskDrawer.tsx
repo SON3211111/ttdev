@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState, type FormEvent } from 'react'
 import { ChevronRight, Plus, Search, X } from 'lucide-react'
 import { teamGet } from '../api/team'
+import { ApiRequestError } from '../api/request'
 import { CategoryBadge } from './SharedBadges'
 import { MemoText } from './MemoText'
 import { KindContext } from './kind-context'
@@ -50,8 +51,8 @@ function WorkHistory({ path }: { path: string }) {
   </details>
 }
 
-export default function TaskDrawer({ state, dismiss, save, saveNotes, remove, canEdit, members, openDelivery, openQuote, historyPath, inline = false, openFull, targets, initialTarget = 'team' }: {
-  state: DrawerState; dismiss: () => void; save: (task: Task, target: SaveTarget) => Promise<void>; saveNotes?: (notes: string) => Promise<void>; targets?: { value: SaveTarget; label: string }[]; initialTarget?: SaveTarget; remove: (id: string) => Promise<void>
+export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, remove, canEdit, members, openDelivery, openQuote, historyPath, inline = false, openFull, targets, initialTarget = 'team' }: {
+  state: DrawerState; dismiss: () => void; save: (task: Task, target: SaveTarget) => Promise<void>; saveNotes?: (notes: string, baseVersion: string | undefined) => Promise<string>; reload?: () => Promise<void>; targets?: { value: SaveTarget; label: string }[]; initialTarget?: SaveTarget; remove: (id: string) => Promise<void>
   canEdit: boolean; members: { id: number; name: string }[]
   openDelivery?: (task: Task) => void; openQuote: (id: number) => void; historyPath?: string
   inline?: boolean; openFull?: () => void
@@ -77,6 +78,11 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, remove, ca
   const [preview, setPreview] = useState(!!task?.notes)
   const [noteStatus, setNoteStatus] = useState(draft ? '작성 중이던 메모를 불러왔습니다.' : '')
   const autosave = !!task && !source && canEdit && !!saveNotes
+  const [conflict, setConflict] = useState(false)
+  const editVersion = useRef(task?.version)
+  const conflicted = useRef(false)
+  const suspendNotes = useRef(false)
+  const savingNotes = useRef<Promise<void> | null>(null)
   const savedNotes = useRef(task?.notes ?? '')
   const latestNotes = useRef(notes)
   const timer = useRef<number | undefined>(undefined)
@@ -85,15 +91,25 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, remove, ca
     flushNotes.current = async () => {
       window.clearTimeout(timer.current)
       const value = latestNotes.current
-      if (!autosave || value === savedNotes.current) return
+      if (!autosave || suspendNotes.current || conflicted.current || savingNotes.current || value === savedNotes.current) return
       setNoteStatus('메모 저장 중…')
-      try {
-        await saveNotes!(value)
-        savedNotes.current = value
-        setNoteStatus(latestNotes.current === value ? `메모 자동 저장됨 ${localTime.format(new Date())}` : '메모 저장 중…')
-      } catch (error) {
-        setNoteStatus('메모를 자동 저장하지 못했습니다' + (error instanceof Error ? `: ${error.message}` : '.') + ' 업무 저장 버튼으로 다시 저장해 주세요.')
-      }
+      const request = (async () => {
+        try {
+          editVersion.current = await saveNotes!(value, editVersion.current)
+          savedNotes.current = value
+          setNoteStatus(`메모 자동 저장됨 ${localTime.format(new Date())}`)
+          if (latestNotes.current !== value) timer.current = window.setTimeout(() => void flushNotes.current(), AUTOSAVE_MS)
+        } catch (error) {
+          if (error instanceof ApiRequestError && error.code === 'EDIT_CONFLICT') {
+            conflicted.current = true
+            setConflict(true)
+            setNoteStatus(error.message)
+          } else setNoteStatus('메모를 자동 저장하지 못했습니다. 업무 저장 버튼으로 다시 저장해 주세요.')
+        }
+      })()
+      savingNotes.current = request
+      await request
+      savingNotes.current = null
     }
   })
   // 패널을 닫거나 다른 업무로 옮길 때 아직 저장하지 않은 메모를 저장합니다.
@@ -127,13 +143,19 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, remove, ca
     setPending(true)
     setError('')
     try { await action() }
-    catch (error) { setError(error instanceof Error ? error.message : '변경 사항을 저장하지 못했습니다.') }
+    catch (error) {
+      if (error instanceof ApiRequestError && error.code === 'EDIT_CONFLICT') {
+        conflicted.current = true
+        setConflict(true)
+      }
+      setError(error instanceof Error ? error.message : '변경 사항을 저장하지 못했습니다.')
+    }
     finally { setPending(false) }
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!canEdit || pending) return
+    if (!canEdit || pending || conflicted.current) return
     const data = new FormData(event.currentTarget)
     const company = source?.company ?? String(data.get('company')).trim()
     const start = String(data.get('start'))
@@ -145,15 +167,24 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, remove, ca
     }
     const status = String(data.get('status') ?? '대기') as WorkStatus
     window.clearTimeout(timer.current)
-    void run(async () => { await save({
-      ...task, id: task?.id ?? '', category, company, start, end,
-      alerts: enabled ? [...new Set(alerts)] : [], repeat: enabled ? String(data.get('repeat')) : '없음',
-      notes: source?.notes ?? notes.trim(), status, time: String(data.get('time') ?? ''),
-      endTime: String(data.get('endTime') ?? ''),
-      title, assigneeId: Number(data.get('assignee')) || task?.assigneeId,
-    }, choosing ? target : initialTarget)
-    savedNotes.current = latestNotes.current
-    if (!task && !source) sessionStorage.removeItem(NEW_NOTE_DRAFT) })
+    suspendNotes.current = true
+    void run(async () => {
+      try {
+        await savingNotes.current
+        if (conflicted.current) return
+        await save({
+          ...task, id: task?.id ?? '', version: editVersion.current, category, company, start, end,
+          alerts: enabled ? [...new Set(alerts)] : [], repeat: enabled ? String(data.get('repeat')) : '없음',
+          notes: source?.notes ?? notes.trim(), status, time: String(data.get('time') ?? ''),
+          endTime: String(data.get('endTime') ?? ''),
+          title, assigneeId: Number(data.get('assignee')) || task?.assigneeId,
+        }, choosing ? target : initialTarget)
+        savedNotes.current = latestNotes.current
+        if (!task && !source) sessionStorage.removeItem(NEW_NOTE_DRAFT)
+      } finally {
+        suspendNotes.current = false
+      }
+    })
   }
 
   // 화면 배치: 맨 위 요약(제목·상태·구분·번호·기간) → 본문(기본 정보·일정·메모) + 곁칸(진행·알림·공개 범위·기록).
@@ -169,6 +200,9 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, remove, ca
     <form onSubmit={submit}>
       <fieldset className="sw-drawer-fields" disabled={!canEdit || pending}>
         {error && <p role="alert" className="sw-error">{error}</p>}
+        {conflict && reload && <button type="button" className="sw-secondary" onClick={() => {
+          if (window.confirm('저장하지 않은 변경이 사라집니다. 최신 내용을 불러올까요?')) void run(reload)
+        }}>최신 내용 불러오기</button>}
         {task && <div className="sw-detail-summary">
           <p className="sw-detail-chips"><span className={`sw-status-pill sw-status-${statusClass[task.status]}`}>{task.status}</span>
             <CategoryBadge category={task.category} /><span className="sw-detail-code">{workCode(task.id)}</span></p>
@@ -257,7 +291,7 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, remove, ca
         {task?.sourceQuoteId && <button className="sw-secondary" type="button" disabled={pending} onClick={() => openQuote(task.sourceQuoteId!)}>원본 견적</button>}
         {task && canEdit && openDelivery && task.category === 'estimate' && task.status === '완료' && <button className="sw-secondary" type="button" disabled={pending} onClick={() => openDelivery(task)}>납품 등록</button>}
         <button className="sw-secondary" type="button" disabled={pending} onClick={dismiss}>{inline ? '캘린더로 돌아가기' : '닫기'}</button>
-        {canEdit && <button className="sw-primary" type="submit" disabled={pending}>업무 저장</button>}</footer>
+        {canEdit && <button className="sw-primary" type="submit" disabled={pending || conflict}>업무 저장</button>}</footer>
     </form>
   </>
   if (inline) return <section className="sw-drawer sw-inline-detail" aria-labelledby="sw-drawer-title" onKeyDown={event => {

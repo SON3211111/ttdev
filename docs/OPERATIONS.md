@@ -20,12 +20,12 @@ AI 검색 색인(qdrant)과 모델(ollama)은 DB에서 다시 만들거나 다�
 
 ## 매일 자동 백업
 
-`db-backup` 서비스가 매일 02:30(서울)에 운영 DB를 `.bak` 파일로 만들고, 바로 파일이 온전한지 확인(`RESTORE VERIFYONLY`)한다. 14일이 지난 백업은 지운다.
+`db-backup` 서비스가 매일 02:30(서울)에 운영 DB를 Docker의 Linux 볼륨에 백업한다. `RESTORE VERIFYONLY`로 확인한 파일을 Windows 백업 폴더에 복사하고, 복사가 끝나면 `.bak` 이름으로 옮긴다. 14일이 지난 `.bak`은 지운다.
 
 - 백업 폴더: 저장소의 `backups\` (바꾸려면 `.env.production.local`에 `TTECH_BACKUP_DIR=E:\ttech-backups`처럼 적는다)
 - 시각·보관 일수: `TTECH_BACKUP_AT=02:30`, `TTECH_BACKUP_KEEP_DAYS=14`
-- 마지막 결과: `backups\last-backup.txt` 한 줄(`OK 파일이름 크기` 또는 `FAILED 원인`). 확인에 실패한 파일은 `.bak.failed`로 이름이 바뀌어 복구에 잘못 쓰이지 않는다.
-- 실패해도 알림은 가지 않는다. 일주일에 한 번 이 파일을 열어 날짜와 `OK`를 확인한다.
+- 마지막 결과: `backups\last-backup.txt` 한 줄(`OK 파일이름 크기` 또는 `FAILED 원인`). 복사가 중단된 파일은 `.partial` 또는 `.failed`로 남을 수 있다. 복구에는 `.bak`만 사용한다.
+- 백업·검증·복사 실패 시 최근 실패 시각을 `backups\alerts\last-failure.txt`에 기록한다. 회사 관리자가 포털을 열면 종 버튼과 알림 센터에 지난 30일 안의 마지막 실패가 한 번 표시된다. 다음 백업에 성공해도 실패 이력은 알림에 남는다. 서버나 PC가 꺼져 실행 자체가 없었던 경우는 `last-backup.txt`의 날짜로 확인한다.
 
 **백업 폴더는 같은 PC 안에만 두지 않는다.** PC 디스크가 고장 나면 백업도 함께 사라진다. 일주일에 한 번 이상 `backups\`의 최신 `.bak`을 NAS·외장 디스크·사내 공유 폴더로 복사한다(윈도우 작업 스케줄러에 `robocopy`를 걸어 두면 좋다).
 
@@ -41,6 +41,8 @@ docker compose @prod logs --tail 20 db-backup
 ## 복구
 
 `deploy/db-restore.sh`가 백업 파일을 되살린다. 운영 DB를 덮어쓰기 전에 **다른 이름으로 먼저 되살려 확인**한다.
+
+복구 파일도 Windows 폴더에서 Linux 볼륨으로 복사한 뒤 SQL Server가 읽는다. 아래 예시의 파일 이름을 `last-backup.txt`에 표시된 실제 `.bak` 이름으로 바꾼다.
 
 ~~~powershell
 # 1) 확인용 이름으로 되살리기(운영 DB는 그대로)
@@ -74,6 +76,7 @@ docker compose @prod cp frontend:/data/caddy backups\caddy-data
 
 ~~~powershell
 docker compose @prod run --rm db-backup now      # 1) 먼저 백업
+if ($LASTEXITCODE -ne 0) { throw '백업 실패. 업데이트를 중단합니다.' }
 git pull                                          # 2) 새 코드
 npm.cmd --prefix frontend ci
 npm.cmd --prefix frontend run build               # 3) 화면 빌드

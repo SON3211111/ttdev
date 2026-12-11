@@ -11,6 +11,7 @@ export type Task = {
   assigneeId?: number; assigneeName?: string; completedDate?: string
   endTime?: string; createdAt?: string; createdByName?: string
   sourceQuoteId?: number
+  version?: string
 }
 export type View = 'portal' | 'dashboard' | 'calendar' | 'board' | 'clients' | 'reports' | 'settings' | 'today' | 'notifications' | 'overdue' | 'completed' | 'workspace'
 export const smartViews = new Set<string>(['portal', 'dashboard', 'calendar', 'board', 'clients', 'reports', 'settings', 'today', 'notifications', 'overdue', 'completed', 'workspace'])

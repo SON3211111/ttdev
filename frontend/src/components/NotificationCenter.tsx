@@ -7,7 +7,7 @@ import type { Notice, Notices } from './notifications'
 
 const icons: Record<string, ReactNode> = {
   ASSIGNED: <UserPlus size={16} />, CHANGED: <PencilLine size={16} />, APPROVAL: <FileSignature size={16} />, APPROVED: <BadgeCheck size={16} />,
-  REPORT: <ClipboardList size={16} />, OVERDUE: <CircleAlert size={16} />, REMINDER: <Bell size={16} />,
+  REPORT: <ClipboardList size={16} />, OVERDUE: <CircleAlert size={16} />, REMINDER: <Bell size={16} />, BACKUP_FAILED: <CircleAlert size={16} />,
 }
 
 function when(value: string) {

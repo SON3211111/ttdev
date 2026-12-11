@@ -45,3 +45,11 @@ export function ReadField({ icon, title, value }: { icon: ReactNode; title: stri
     {value ? <p>{value}</p> : <p className="sw-rp-empty-text">작성된 내용이 없습니다.</p>}
   </section>
 }
+export function EditConflictNotice({ busy, onReload }: { busy: boolean; onReload: () => void }) {
+  return <div>
+    <p role="alert" className="ttech-error">다른 사람이 먼저 저장했거나 편집 화면이 오래됐어요. 지금 입력한 내용은 화면에 남아 있어요.</p>
+    <button type="button" className="sw-secondary" disabled={busy} onClick={() => {
+      if (window.confirm('최신 내용을 불러오면 지금 입력한 내용이 사라집니다. 불러올까요?')) onReload()
+    }}>최신 내용 불러오기</button>
+  </div>
+}

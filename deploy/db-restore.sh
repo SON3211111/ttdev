@@ -6,6 +6,7 @@
 # 되살린 뒤에는 `up -d --wait`로 db-init을 다시 돌려 앱 로그인 연결·권한과 표 구조를 맞춘다.
 set -eu
 dir=${BACKUP_DIR:-/backup}
+stage=${BACKUP_STAGE_DIR:-$dir}
 file=${1:?백업 파일 이름을 적어 주세요(예: ttech-20261211-023000.bak)}
 target=${2:-${SQLSERVER_DATABASE:-ttech}}
 export SQLCMDPASSWORD="${SQL_ADMIN_PASSWORD:?SQL_ADMIN_PASSWORD가 없습니다}"
@@ -18,6 +19,14 @@ path="$dir/$file"
 if [ "$target" = "${SQLSERVER_DATABASE:-ttech}" ] && [ "${CONFIRM:-}" != "$target" ]; then
   echo "[db-restore] 운영 DB $target 를 덮어씁니다. backend를 멈춘 뒤 CONFIRM=$target 를 붙여 다시 실행해 주세요."
   exit 1
+fi
+
+if [ "$stage" != "$dir" ]; then
+  staged=$(mktemp "$stage/restore.XXXXXX")
+  trap 'rm -f -- "$staged"' EXIT
+  cp -- "$path" "$staged"
+  chmod a+r "$staged"
+  path=$staged
 fi
 
 # 백업 안의 데이터·로그 파일을 SQL Server 기본 폴더에 대상 DB 이름으로 옮겨 놓는다(같은 서버에 다른 이름으로 되살려도 겹치지 않게).

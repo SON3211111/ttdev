@@ -5,7 +5,7 @@ import { createRequire } from 'node:module'
 const base = 'http://localhost:15174'
 const paths = { personal: 'personal/work', team: 'work', company: 'company/work' }
 
-async function verifyBrowser(title) {
+async function verifyBrowser(title, teammate) {
   const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE_PATH ?? 'playwright')
   const browser = await chromium.launch({ channel: 'msedge' })
   let step = '로그인 화면'
@@ -35,6 +35,27 @@ async function verifyBrowser(title) {
     step = '전체 상세 저장'
     await page.goto(`${base}/#work/${id}`, { waitUntil: 'networkidle' })
     const detail = page.getByRole('group', { name: '공개 범위', exact: true })
+    const titleInput = page.getByRole('textbox', { name: '업무 제목' })
+    await titleInput.fill('저장되지 않은 초안')
+    step = '동료가 상태 변경한 뒤 충돌 확인'
+    const updated = await request(`work/${id}/status`, 'PUT', teammate, { status: 'DONE' })
+    assert.equal(updated.status, 200, '동료의 칸반 상태 변경')
+    const conflict = page.waitForResponse(response => response.request().method() === 'PUT' && response.url().endsWith(`/${id}`))
+    await page.getByRole('button', { name: '업무 저장' }).click()
+    assert.equal((await conflict).status(), 409, '오래된 편집 화면 저장 차단')
+    const reload = page.getByRole('button', { name: '최신 내용 불러오기' })
+    await reload.waitFor()
+    assert.equal(await titleInput.inputValue(), '저장되지 않은 초안', '충돌 뒤 입력 유지')
+    page.once('dialog', dialog => dialog.dismiss())
+    await reload.click()
+    assert.equal(await titleInput.inputValue(), '저장되지 않은 초안', '불러오기 취소 뒤 입력 유지')
+    page.once('dialog', dialog => dialog.accept())
+    await reload.click()
+    await reload.waitFor({ state: 'hidden' })
+    assert.equal(await titleInput.inputValue(), title, '서버 최신 제목 불러오기')
+    assert.equal(await page.locator('select[name="status"]').inputValue(), '완료', '동료의 상태 유지')
+    await titleInput.fill(`${title} 수정`)
+    step = '최신 버전에서 재저장'
     await detail.getByRole('button', { name: '전체' }).click()
     const moved = page.waitForResponse(response => response.request().method() === 'PUT' && response.url().endsWith(`/${id}`))
     await page.getByRole('button', { name: '업무 저장' }).click()
@@ -48,7 +69,7 @@ async function verifyBrowser(title) {
     await page.getByText('변경 이력', { exact: true }).click()
     step = '공개 범위 변경 이력 표시'
     await page.getByText('공개 범위 팀원 → 전체', { exact: true }).first().waitFor()
-    console.log('Edge 캘린더 패널·전체 상세 저장, 변경된 상세 주소와 이력 확인')
+    console.log('Edge 캘린더 패널 저장, 전체 상세 충돌·입력 유지·불러오기·재저장, 공개 범위 변경 이력 확인')
   } catch (error) {
     console.error('브라우저 검증 실패 단계', step)
     throw error
@@ -83,7 +104,9 @@ try {
   const fields = { title: `공개 범위 검증 ${randomUUID()}`, category: 'MEETING', status: 'WAITING', startDate: today, dueDate: today }
   const created = await request(paths.personal, 'POST', owner, fields)
   assert.equal(created.status, 201, '개인 업무 등록')
-  id = (await created.json()).id
+  const initial = await created.json()
+  id = initial.id
+  let version = initial.version
   const pathOf = target => `${paths[target]}/${id}`
   const attachment = await fetch(`${base}/api/team/${pathOf(scope)}/attachments?name=verification.pdf`, {
     method: 'POST', headers: { origin: base, cookie: owner, 'content-type': 'application/pdf' }, body: '%PDF-1.4\n',
@@ -95,10 +118,13 @@ try {
     ['company', 200, 200], ['team', 200, 404], ['personal', 404, 404],
   ]) {
     const previous = scope
-    const changed = await request(pathOf(previous), 'PUT', owner, { ...fields, visibility: target })
+    const changed = await request(pathOf(previous), 'PUT', owner, { ...fields, visibility: target, baseVersion: version })
     assert.equal(changed.status, 200, `${previous} → ${target} 저장`)
     scope = target
-    assert.equal((await changed.json()).id, id, '업무 ID 유지')
+    const saved = await changed.json()
+    assert.equal(saved.id, id, '업무 ID 유지')
+    assert.notEqual(saved.version, version, '공개 범위 변경 후 새 버전 발급')
+    version = saved.version
     assert.equal((await request(pathOf(previous), 'GET', owner)).status, 404, '이전 범위에서 조회 차단')
     assert.equal((await request(pathOf(target), 'GET', owner)).status, 200, '변경 후 담당자 조회')
     assert.equal((await request(pathOf(target), 'GET', teammate)).status, teamStatus, '변경 후 팀원 조회')
@@ -109,10 +135,10 @@ try {
     const history = await request(`${pathOf(target)}/history`, 'GET', owner)
     assert.equal(history.status, 200, '변경 이력 조회')
     assert.deepEqual((await history.json())[0].changes.visibility, { before: previous, after: target }, '공개 범위 변경 이력 기록')
-    assert.ok([403, 404].includes((await request(pathOf(target), 'PUT', teammate, { ...fields, visibility: previous })).status), '다른 직원의 범위 변경 차단')
+    assert.ok([403, 404].includes((await request(pathOf(target), 'PUT', teammate, { ...fields, visibility: previous, baseVersion: version })).status), '다른 직원의 범위 변경 차단')
   }
   console.log('공개 범위 6방향 변경, 업무 ID·첨부 유지, 변경 이력·계정별 접근 권한 확인')
-  if (process.argv.includes('--browser')) await verifyBrowser(fields.title)
+  if (process.argv.includes('--browser')) await verifyBrowser(fields.title, teammate)
 } catch (error) {
   console.error(error instanceof assert.AssertionError ? error.message : error.name)
   process.exitCode = 1

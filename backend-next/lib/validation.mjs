@@ -68,3 +68,10 @@ export async function body(request, allowed) {
   if (Object.keys(value).some(key => !allowed.includes(key))) invalid()
   return value
 }
+
+export function assertSameVersion(base, current) {
+  if (base !== undefined && base !== null && (typeof base !== 'string' || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/iu.test(base))) validate('baseVersion')
+  if (base !== (current ?? null)) {
+    throw new ApiError(409, 'EDIT_CONFLICT', '다른 사람이 먼저 저장했거나 편집 화면이 오래됐어요. 최신 내용을 불러와 주세요.')
+  }
+}

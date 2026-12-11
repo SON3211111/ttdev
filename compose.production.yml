@@ -16,11 +16,12 @@ services:
       MSSQL_SA_PASSWORD: ${TTECH_PROD_SQL_ADMIN_PASSWORD:?Set TTECH_PROD_SQL_ADMIN_PASSWORD}
       MSSQL_MEMORY_LIMIT_MB: ${TTECH_SQL_MEMORY_LIMIT_MB:-2048}
     volumes:
-      # 백업 파일은 SQL Server가 이 폴더(/backup)에 쓴다. PC 폴더라서 컨테이너·볼륨을 지워도 남는다.
-      - ${TTECH_BACKUP_DIR:-./backups}:/backup
+      # SQL Server는 Linux 볼륨에서 파일을 쓰고 검증한다. db-backup이 검증본을 PC 폴더로 복사한다.
+      - backup_stage:/backup-stage
   # 매일 운영 DB를 백업하고 확인한다(deploy/db-backup.sh). 지금 한 번: docker compose @prod run --rm db-backup now
   db-backup:
     image: mcr.microsoft.com/mssql/server:2025-latest
+    user: "0:0"
     restart: unless-stopped
     logging: *logging
     entrypoint: ["bash", "/deploy/db-backup.sh"]
@@ -31,7 +32,9 @@ services:
       SQL_ADMIN_PASSWORD: ${TTECH_PROD_SQL_ADMIN_PASSWORD:?Set TTECH_PROD_SQL_ADMIN_PASSWORD}
       BACKUP_AT: ${TTECH_BACKUP_AT:-02:30}
       BACKUP_KEEP_DAYS: ${TTECH_BACKUP_KEEP_DAYS:-14}
+      BACKUP_STAGE_DIR: /backup-stage
     volumes:
+      - backup_stage:/backup-stage
       - ${TTECH_BACKUP_DIR:-./backups}:/backup
       - ./deploy:/deploy:ro
     depends_on:
@@ -74,6 +77,9 @@ services:
       TEAM_ORIGIN: https://${TTECH_LAN_HOST:?Set TTECH_LAN_HOST}:8443
       TEAM_SECURE_COOKIE: "true"
       TEAM_SETUP_TOKEN: ${TTECH_PROD_SETUP_TOKEN:?Set TTECH_PROD_SETUP_TOKEN}
+      BACKUP_ALERT_DIR: /backup-alerts
+    volumes:
+      - ${TTECH_BACKUP_DIR:-./backups}/alerts:/backup-alerts:ro
   assistant-index:
     image: ttech-production-backend
     logging: *logging
@@ -111,5 +117,6 @@ services:
     ports: !reset []
 
 volumes:
+  backup_stage:
   caddy_data:
   caddy_config:

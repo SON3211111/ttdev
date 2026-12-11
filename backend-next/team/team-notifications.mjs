@@ -1,5 +1,6 @@
 import { query } from '../db/db.mjs'
 import { body, seoulToday, shiftDay, validate } from '../lib/validation.mjs'
+import { backupFailureNotice } from './backup-alert.mjs'
 
 // 알림 센터(2026-12-11). 저장 알림은 일이 생길 때(업무 배정·변경, 회의 결재 요청·완료 — 결재는 2026-12-11 폐지, 예전 알림만 남음) 한 줄씩 남기고,
 // 업무 알림·지연 요약·주간보고 미제출은 조회할 때 그날 한 번만 만든다(dedupe_key). 30일이 지난 알림은 지운다.
@@ -77,6 +78,8 @@ async function refresh(db, user) {
         title: '이번 주 주간보고를 아직 내지 않았어요', body: `${week.slice(5).replace('-', '/')} 주 보고를 제출해 주세요.` })
     }
   }
+  const backupFailure = await backupFailureNotice(process.env.BACKUP_ALERT_DIR, user)
+  if (backupFailure) items.push(backupFailure)
   await notify(db, items)
 }
 
