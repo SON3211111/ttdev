@@ -26,3 +26,13 @@ test('후속 기간 잇기 규칙을 끄면 기간이 이어지지 않는다', (
   assert.equal(withOff('', () => canonicalPeriod(r, ctx).from), 'follow-up')
   assert.notEqual(withOff('follow-up-period', () => canonicalPeriod(r, ctx).from), 'follow-up')
 })
+
+test('부서별로 묶은 인원 요청(group_by=team)은 보조 규칙 없이도 부서 목록으로 답한다', async () => {
+  const { orgCall, BASE_V2 } = await import('./assistant-llm-v2.mjs')
+  const before = process.env.ASSISTANT_ASSIST_OFF
+  process.env.ASSISTANT_ASSIST_OFF = 'per-team'
+  try {
+    assert.deepEqual(orgCall({ ...BASE_V2, action: 'org', org_target: 'members', output: 'count', group_by: 'team' }, '부서별 인원 알려줘'), { op: 'teams' })
+    assert.equal(orgCall({ ...BASE_V2, action: 'org', org_target: 'members', output: 'count' }, '부서별 인원 알려줘').op, 'headcount')
+  } finally { if (before === undefined) delete process.env.ASSISTANT_ASSIST_OFF; else process.env.ASSISTANT_ASSIST_OFF = before }
+})
