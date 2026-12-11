@@ -235,7 +235,7 @@ function followEdge() {
 function includeZero() {
   const by = pick(['company', 'status']), on = chance(0.6)
   return { kind: on ? 'e4_include_zero' : 'e4_include_zero_off', requests: [req({ action: 'work', output: 'group_count', group_by: by, status: by === 'company' ? 'open' : 'all', include_zero: on })],
-    describe: [by === 'company' ? '우리 팀 거래처(업체)별 미완료 건수' : '우리 팀 업무 상태별 건수', on ? pick(['0건인 곳도 빼지 말고 0으로 넣어서', '업무가 없는 거래처·상태도 0건으로 같이', '안 나온 업체도 0건으로']) : '0건 이야기는 하지 않음',
+    describe: [by === 'company' ? '우리 팀 거래처(업체)별 미완료 건수' : '우리 팀 업무 상태별 건수', on ? (by === 'company' ? pick(['0건인 곳도 빼지 말고 0으로 넣어서', '업무가 없는 거래처도 0건으로 같이', '안 나온 업체도 0건으로']) : pick(['0건인 상태도 빼지 말고 0으로 넣어서', '업무가 없는 상태도 0건으로 같이', '안 나온 상태도 0건으로'])) : '0건 이야기는 하지 않음',
       `정답: group_count, include_zero ${on}`] }
 }
 for (let i = 0; i < 10; i++) add(followCompare(), 3)

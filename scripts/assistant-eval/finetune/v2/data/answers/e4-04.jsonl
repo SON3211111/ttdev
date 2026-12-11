@@ -1,0 +1,102 @@
+{"id":"F169","question":"감사합니다. 혹시 방금 보여주신 회의록하고 그 전 주 회의록을 같이 놓고, 후속 조치가 어떻게 달라졌는지 비교해 주실 수 있을까요?","status_text":"","period_text":"그 전 주","keyword":"후속 조치"}
+{"id":"F169","question":"번거로우시겠지만 이 회의록의 후속 조치를 그 전 주 건이랑 나란히 놓고 보여 주시면 정말 도움이 될 것 같습니다.","status_text":"","period_text":"그 전 주","keyword":"후속 조치"}
+{"id":"F169","question":"잘 봤습니다. 그런데 후속 조치 부분은 그 전 주 회의록과 비교해서 보고 싶은데요, 두 회의록 후속 조치를 대조해서 정리해 주시겠어요?","status_text":"","period_text":"그 전 주","keyword":"후속 조치"}
+{"id":"F170","question":"결재가 어디서 막혔는지 팀장님이 물어보셔서요. 이 회의록이랑 한 주 전 회의록 결재 상태를 비교해 줄 수 있어요?","status_text":"","period_text":"한 주 전","keyword":"결재 상태"}
+{"id":"F170","question":"지난번에 올린 안건들이 아직 결재 안 난 게 있는 것 같아서 확인하려고 합니다. 방금 회의록하고 한 주 전 건의 결재 상태를 나란히 보여 주세요.","status_text":"","period_text":"한 주 전","keyword":"결재 상태"}
+{"id":"F170","question":"주간 보고 자료 만드는 중인데 결재 진행 흐름을 넣어야 해서요. 그 회의록과 한 주 전 회의록을 결재 상태 기준으로 비교 부탁드려요.","status_text":"","period_text":"한 주 전","keyword":"결재 상태"}
+{"id":"F171","question":"이 장이랑 그다음 날 장이랑 후속 조치 뭐가 바뀌었는지 비교 좀 해줘요","status_text":"","period_text":"그다음 날","keyword":"후속 조치"}
+{"id":"F171","question":"아 그거 그다음 날 회의록 건이랑 나란히 놓고 후속 조치만 쭉 비교해 봐 줄래요?","status_text":"","period_text":"그다음 날","keyword":"후속 조치"}
+{"id":"F171","question":"방금 그 카드 후속 조치, 그다음 날 거랑 붙여서 보여줘요. 뭐가 넘어갔나 보게","status_text":"","period_text":"그다음 날","keyword":"후속 조치"}
+{"id":"F172","question":"그 회의록 결정 사항이랑 그다음 날 건 결정 사항 나란히 좀 놔줘요","status_text":"","period_text":"그다음 날","keyword":"결정 사항"}
+{"id":"F172","question":"이 장에서 정한 거랑 그다음 날 장에서 정한 거, 결정 사항끼리 비교해 줄래요?","status_text":"","period_text":"그다음 날","keyword":"결정 사항"}
+{"id":"F172","question":"그다음 날 회의 건이랑 비교해서 결정 사항 뭐가 뒤집혔는지 봐줘요","status_text":"","period_text":"그다음 날","keyword":"결정 사항"}
+{"id":"F173","question":"주간회의 끝나고 후속 조치를 정리하는 중인데 전날 논의된 거랑 겹치는 게 있는 것 같아요. 이 회의록이랑 그 전날 회의록 후속 조치를 비교해 주세요.","status_text":"","period_text":"그 전날","keyword":"후속 조치"}
+{"id":"F173","question":"담당자 배정이 두 번 된 게 있다는 얘기가 나왔어요. 확인하게 그 회의록의 후속 조치를 그 전날 건이랑 나란히 보여 줄래요?","status_text":"","period_text":"그 전날","keyword":"후속 조치"}
+{"id":"F173","question":"후속 조치 목록이 좀 바뀐 것 같다는 말이 있어서요. 방금 회의록과 그 전날 회의록에서 후속 조치가 어떻게 다른지 비교 부탁드립니다.","status_text":"","period_text":"그 전날","keyword":"후속 조치"}
+{"id":"F174","question":"그 장이랑 그 전 주 장이랑 결정 사항 비교 좀 해줘요","status_text":"","period_text":"그 전 주","keyword":"결정 사항"}
+{"id":"F174","question":"결정 사항만 뽑아서 그 전 주 회의록 건이랑 나란히 놔줄 수 있어요?","status_text":"","period_text":"그 전 주","keyword":"결정 사항"}
+{"id":"F174","question":"이거 그 전 주 거랑 붙여 보면 결정 사항 뭐가 달라졌어요? 둘 다 같이 보여줘요","status_text":"","period_text":"그 전 주","keyword":"결정 사항"}
+{"id":"F175","question":"그 전 주꺼랑 결정사항 비교ㄱ","status_text":"","period_text":"그 전 주","keyword":"결정사항"}
+{"id":"F175","question":"이거 그 전 주랑 결정사항 나란히","status_text":"","period_text":"그 전 주","keyword":"결정사항"}
+{"id":"F175","question":"결정 사항 그 전 주 회의록이랑 비교해줘","status_text":"","period_text":"그 전 주","keyword":"결정 사항"}
+{"id":"F176","question":"그다음 날꺼랑 후속조치 비교","status_text":"","period_text":"그다음 날","keyword":"후속조치"}
+{"id":"F176","question":"후속조치 그다음 날 회의록이랑 나란히 ㄱㄱ","status_text":"","period_text":"그다음 날","keyword":"후속조치"}
+{"id":"F176","question":"이거랑 그다음 날 거 후속 조치 비교해줘","status_text":"","period_text":"그다음 날","keyword":"후속 조치"}
+{"id":"F177","question":"그 장 결재 상태, 그 전 주 장이랑 비교해서 보여줘요","status_text":"","period_text":"그 전 주","keyword":"결재 상태"}
+{"id":"F177","question":"그 전 주 회의록 건이랑 나란히 놓고 결재 상태 어디까지 갔나 봐줘요","status_text":"","period_text":"그 전 주","keyword":"결재 상태"}
+{"id":"F177","question":"이거랑 그 전 주 거 결재 상태 비교 좀 해줄래요? 둘 다요","status_text":"","period_text":"그 전 주","keyword":"결재 상태"}
+{"id":"F178","question":"그 전날꺼랑 결정사항 비교","status_text":"","period_text":"그 전날","keyword":"결정사항"}
+{"id":"F178","question":"결정사항 그 전날 회의록이랑 나란히좀","status_text":"","period_text":"그 전날","keyword":"결정사항"}
+{"id":"F178","question":"이거 그 전날이랑 결정 사항 비교ㄱ","status_text":"","period_text":"그 전날","keyword":"결정 사항"}
+{"id":"F179","question":"이번엔 한 주 전 장만 보여줘요","status_text":"","period_text":"한 주 전","keyword":""}
+{"id":"F179","question":"그거 말고 한 주 전 회의록 건만 따로 띄워줄래요?","status_text":"","period_text":"한 주 전","keyword":"회의록"}
+{"id":"F179","question":"한 주 전 거만 좀 볼게요, 비교 말고 그것만요","status_text":"","period_text":"한 주 전","keyword":""}
+{"id":"F180","question":"그 전날꺼만","status_text":"","period_text":"그 전날","keyword":""}
+{"id":"F180","question":"이번엔 그 전날 회의록만 ㄱ","status_text":"","period_text":"그 전날","keyword":"회의록"}
+{"id":"F180","question":"그 전날 거만 보여줘 비교x","status_text":"","period_text":"그 전날","keyword":""}
+{"id":"F181","question":"그럼 그 전날 장만 한번 띄워줘요","status_text":"","period_text":"그 전날","keyword":""}
+{"id":"F181","question":"이번엔 그 전날 회의 건 그거 하나만 보여줄래요?","status_text":"","period_text":"그 전날","keyword":""}
+{"id":"F181","question":"아 됐고 그 전날 거만 좀 봐요","status_text":"","period_text":"그 전날","keyword":""}
+{"id":"F182","question":"이번엔 그 전날 장만 보여줘요","status_text":"","period_text":"그 전날","keyword":""}
+{"id":"F182","question":"그 전날 회의록 건만 따로 좀 볼 수 있어요?","status_text":"","period_text":"그 전날","keyword":"회의록"}
+{"id":"F182","question":"비교는 말고 그 전날 거 하나만 띄워줘요","status_text":"","period_text":"그 전날","keyword":""}
+{"id":"F183","question":"그 전날 회의록만 보여 주세요. 거기서 나온 얘기를 먼저 확인해야 해서요.","status_text":"","period_text":"그 전날","keyword":"회의록"}
+{"id":"F183","question":"이번엔 그 전날 것만 띄워 줄래요? 비교할 건 아니고 그 내용만 따로 보려고요.","status_text":"","period_text":"그 전날","keyword":""}
+{"id":"F183","question":"그 전날 거 하나만 보여줘요, 회의 때 빠진 안건이 거기 있었던 것 같아서요.","status_text":"","period_text":"그 전날","keyword":""}
+{"id":"F184","question":"죄송하지만 범위가 조금 넓은 것 같습니다. 끝을 11일까지로 줄여서 다시 보여 주실 수 있을까요?","status_text":"","period_text":"11일까지","keyword":""}
+{"id":"F184","question":"말씀해 주신 목록에서 11일까지로 끊어서 다시 정리해 주시면 감사하겠습니다.","status_text":"","period_text":"11일까지","keyword":""}
+{"id":"F184","question":"확인 감사합니다. 혹시 같은 조건으로 마감 범위만 11일까지로 좁혀서 다시 조회해 주실 수 있으실까요?","status_text":"","period_text":"11일까지","keyword":""}
+{"id":"F185","question":"10일까지로 줄여줘","status_text":"","period_text":"10일까지","keyword":""}
+{"id":"F185","question":"그거 10일까지로 끊으면?","status_text":"","period_text":"10일까지","keyword":""}
+{"id":"F185","question":"음 10일까지만 다시요","status_text":"","period_text":"10일까지","keyword":""}
+{"id":"F186","question":"목록이 너무 길어서 이번 회의에서 다 못 다룰 것 같아요. 11일까지로 끊어서 다시 보여 주세요.","status_text":"","period_text":"11일까지","keyword":""}
+{"id":"F186","question":"담당자분이 앞쪽 일정부터 챙기자고 하셔서요. 같은 조건에서 끝만 11일까지로 줄여 줄래요?","status_text":"","period_text":"11일까지","keyword":""}
+{"id":"F186","question":"뒤쪽 건들은 따로 일정 조율 중이라 지금은 안 봐도 돼요. 범위를 11일까지로 좁혀 주세요.","status_text":"","period_text":"11일까지","keyword":""}
+{"id":"F187","question":"감사합니다. 다만 범위를 조금 줄이고 싶은데, 끝을 10일까지로 당겨서 다시 조회해 주시겠어요?","status_text":"","period_text":"10일까지","keyword":""}
+{"id":"F187","question":"번거로우시겠지만 방금 목록을 10일까지로 끊어서 다시 보여 주시면 좋겠습니다.","status_text":"","period_text":"10일까지","keyword":""}
+{"id":"F187","question":"조건은 그대로 두시고 마감 범위만 10일까지로 좁혀서 다시 정리 부탁드려도 될까요?","status_text":"","period_text":"10일까지","keyword":""}
+{"id":"F188","question":"11일까지로 줄여 봐","status_text":"","period_text":"11일까지","keyword":""}
+{"id":"F188","question":"그럼 11일까지만?","status_text":"","period_text":"11일까지","keyword":""}
+{"id":"F188","question":"아 11일까지로 끊어줘","status_text":"","period_text":"11일까지","keyword":""}
+{"id":"F189","question":"10일까지로 줄여","status_text":"","period_text":"10일까지","keyword":""}
+{"id":"F189","question":"끝 10일까지로ㄱ","status_text":"","period_text":"10일까지","keyword":""}
+{"id":"F189","question":"그거 10일까지만 다시","status_text":"","period_text":"10일까지","keyword":""}
+{"id":"F190","question":"앞쪽 며칠은 이미 확인을 끝냈어요. 그래서 시작만 9일부터로 바꿔서 다시 보여 주세요. 끝은 그대로 두고요.","status_text":"","period_text":"9일부터","keyword":""}
+{"id":"F190","question":"초반 건들은 지난 회의에서 다 짚었거든요. 끝은 건드리지 말고 9일부터로 다시 조회해 줄래요?","status_text":"","period_text":"9일부터","keyword":""}
+{"id":"F190","question":"앞부분은 다른 분이 맡기로 했어요. 제 쪽에서 볼 수 있게 범위 시작을 9일부터로 옮겨 주세요.","status_text":"","period_text":"9일부터","keyword":""}
+{"id":"F191","question":"그 카드들 9일까지로 끊어서 다시 줘요","status_text":"","period_text":"9일까지","keyword":""}
+{"id":"F191","question":"9일까지 건만 남기고 줄여 줄래요?","status_text":"","period_text":"9일까지","keyword":""}
+{"id":"F191","question":"너무 많네, 일감 9일까지로 당겨서 봐요","status_text":"","period_text":"9일까지","keyword":""}
+{"id":"F192","question":"10일까지로 끊어","status_text":"","period_text":"10일까지","keyword":""}
+{"id":"F192","question":"범위 10일까지로 줄여줘","status_text":"","period_text":"10일까지","keyword":""}
+{"id":"F192","question":"10일까지만ㄱ","status_text":"","period_text":"10일까지","keyword":""}
+{"id":"F193","question":"정리 감사합니다. 범위가 조금 넓어서 그러는데, 끝을 10일까지로 줄여서 다시 보여 주실 수 있을까요?","status_text":"","period_text":"10일까지","keyword":""}
+{"id":"F193","question":"죄송하지만 방금 결과를 10일까지로 끊어서 다시 조회해 주시겠어요?","status_text":"","period_text":"10일까지","keyword":""}
+{"id":"F193","question":"다른 조건은 그대로 유지해 주시고, 마감 범위만 10일까지로 당겨서 다시 정리 부탁드립니다.","status_text":"","period_text":"10일까지","keyword":""}
+{"id":"F194","question":"팀 업무 현황을 한눈에 정리해야 해서요. 표에서 빠지는 업체가 있으면 헷갈리더라고요. 우리 팀 업무를 상태별로 건수 세 주고, 안 나온 업체도 0건으로 넣어 주세요.","status_text":"","period_text":"","keyword":""}
+{"id":"F194","question":"보고서 양식이 업체 칸이 다 있어야 하는 형태예요. 우리 팀 상태별 업무 건수를 뽑아 주시는데, 업무가 없는 업체도 0건으로 표시해 주세요.","status_text":"","period_text":"","keyword":""}
+{"id":"F194","question":"지난번에 건수표를 받았는데 몇몇 업체가 아예 빠져 있었어요. 이번엔 우리 팀 업무 상태별 건수를 내 주되 안 나온 업체는 0건으로 채워 주세요.","status_text":"","period_text":"","keyword":""}
+{"id":"F195","question":"팀장님이 업체별로 빈칸 없이 보고 싶어 하세요. 우리 팀 업무 건수를 상태별로 세서, 해당 없는 업체도 0건으로 같이 보여 주세요.","status_text":"","period_text":"","keyword":""}
+{"id":"F195","question":"엑셀로 옮겨 붙일 거라 행이 빠지면 곤란해요. 우리 팀 업무를 상태별 건수로 정리하고, 결과에 안 나오는 업체도 0건으로 넣어 주세요.","status_text":"","period_text":"","keyword":""}
+{"id":"F195","question":"월말 점검 회의에서 업체 전체를 한 번씩 훑어보기로 했어요. 우리 팀 상태별 업무 건수 부탁드리고, 업무 없는 업체도 0건으로 표시해 주세요.","status_text":"","period_text":"","keyword":""}
+{"id":"F196","question":"우리 팀 업무가 상태별로 몇 건씩인지 궁금한데 좀 봐줄 수 있나요?","status_text":"","period_text":"","keyword":""}
+{"id":"F196","question":"혹시 우리 팀 일을 상태별로 나눠서 건수만 세 주는 게 가능할까요?","status_text":"","period_text":"","keyword":""}
+{"id":"F196","question":"우리 팀 업무 건수가 상태마다 어떻게 되는지 한번 확인해 줄 수 있을까 해서요.","status_text":"","period_text":"","keyword":""}
+{"id":"F197","question":"바쁘신데 죄송합니다. 우리 팀 미완료 업무가 거래처별로 몇 건씩 남아 있는지 정리해 주실 수 있을까요?","status_text":"미완료","period_text":"","keyword":""}
+{"id":"F197","question":"우리 팀에서 아직 끝나지 않은 업무를 업체별로 묶어서 건수를 알려 주시면 감사하겠습니다.","status_text":"끝나지 않은","period_text":"","keyword":""}
+{"id":"F197","question":"안녕하세요, 우리 팀 거래처마다 미완료 건이 얼마나 되는지 건수로 확인하고 싶습니다. 부탁드려도 될까요?","status_text":"미완료","period_text":"","keyword":""}
+{"id":"F198","question":"우리 팀 미완료 업무가 거래처별로 몇 건인지 궁금한데, 안 나온 업체도 0건으로 같이 보여줄 수 있나요?","status_text":"미완료","period_text":"","keyword":""}
+{"id":"F198","question":"혹시 우리 팀 남은 업무 건수를 업체별로 뽑아 주면서, 해당 없는 업체는 0건으로 넣어 주는 것도 가능할까요?","status_text":"남은","period_text":"","keyword":""}
+{"id":"F198","question":"업체별로 우리 팀 미완료 건수 좀 봐줄 수 있을까요? 결과에 안 잡히는 업체도 빼지 말고 0건으로요.","status_text":"미완료","period_text":"","keyword":""}
+{"id":"F199","question":"우리 팀 업무 상태별 건수 좀 알려 주세요. 주간 보고에 숫자만 넣으면 돼서요.","status_text":"","period_text":"","keyword":""}
+{"id":"F199","question":"상태별로 우리 팀 일이 몇 건씩인지 세 줄래요? 업무 분배 다시 하려고 하거든요.","status_text":"","period_text":"","keyword":""}
+{"id":"F199","question":"우리 팀 업무 건수를 상태로 나눠서 보여 주세요, 팀장님이 전체 흐름을 보고 싶다고 하셔서요.","status_text":"","period_text":"","keyword":""}
+{"id":"F201","question":"다음 팀 회의 때 업무량 얘기가 나올 것 같아요. 미리 보려고 하는데, 우리 팀 업무 상태별 건수 좀 정리해 주세요.","status_text":"","period_text":"","keyword":""}
+{"id":"F201","question":"새로 온 분한테 팀 업무 흐름을 설명해야 해서요. 우리 팀 일이 상태별로 몇 건씩인지 세어 주세요.","status_text":"","period_text":"","keyword":""}
+{"id":"F201","question":"요즘 일이 어디서 몰리는지 감이 잘 안 와요. 우리 팀 업무를 상태별로 나눠서 건수 보여 줄래요?","status_text":"","period_text":"","keyword":""}
+{"id":"F202","question":"보고 양식이 칸이 고정돼 있어서 비는 곳이 있으면 안 돼요. 우리 팀 업무 상태별 건수를 내 주시고, 0건인 곳도 빼지 말고 0으로 넣어 주세요.","status_text":"","period_text":"","keyword":""}
+{"id":"F202","question":"지난번 표에서 몇 줄이 사라져서 다시 확인하느라 고생했어요. 우리 팀 상태별 업무 건수 부탁드리고, 0건인 곳도 0으로 다 표시해 주세요.","status_text":"","period_text":"","keyword":""}
+{"id":"F202","question":"전체 현황을 빠짐없이 봐야 하는 자리라서요. 우리 팀 업무를 상태별로 세 주되 0건인 곳도 빠뜨리지 말고 0으로 넣어 줄래요?","status_text":"","period_text":"","keyword":""}
+{"id":"F203","question":"우리 팀 업무가 상태별로 몇 건인지 궁금한데, 안 나온 업체도 0건으로 같이 볼 수 있을까요?","status_text":"","period_text":"","keyword":""}
+{"id":"F203","question":"혹시 우리 팀 상태별 업무 건수를 뽑아 줄 때 해당 없는 업체도 0건으로 넣어 주는 게 가능할까요?","status_text":"","period_text":"","keyword":""}
+{"id":"F203","question":"우리 팀 일 상태별 건수 좀 봐줄 수 있나요? 결과에 안 잡히는 업체도 0건으로 같이 나오면 좋겠어요.","status_text":"","period_text":"","keyword":""}
