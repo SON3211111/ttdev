@@ -137,6 +137,14 @@ export function groundTeams(list, names, question, ownTeam) {
   })
 }
 
+// 날짜만 든 검색어(2026-12-11, R2-038 ‘27일로 찍힌 일일 기록’ → 검색어 ‘27일’): 기간 말이 비어 있으면 그 날짜를 기간 말로 옮긴다.
+// 제목·본문에 ‘27일’이 적힌 기록을 찾는 뜻으로 볼 근거가 없고, 날짜 계산(지난달 규칙 포함)은 기간 말과 같게 한다.
+const DATE_ONLY_KEYWORD = /^(?:\d{4}\s*년\s*)?(?:\d{1,2}\s*월\s*)?\d{1,2}\s*일(?:\s*(?:자|날))?$/u
+export function dateKeywordToPeriod(list) {
+  return list.map(r => DATE_ONLY_KEYWORD.test(String(r.keyword ?? '').trim()) && !String(r.period_text ?? '').trim() && (!r.period || r.period === 'none')
+    ? { ...r, keyword: '', period_text: String(r.keyword).trim().replace(/\s*(?:자|날)$/u, '') } : r)
+}
+
 export async function llmV2Answer(db, user, input, asked, today, model, helpers) {
   // 영어·빗금 날짜는 한국어 날짜로 바꾼 문장을 모델·근거 확인·날짜 계산에 쓴다(실사용 기록에는 원문).
   const question = koreanDates(asked)
@@ -185,7 +193,7 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
   const teamNames = teams.map(t => t.name), ownTeam = teams.find(t => t.id === user.teamId)?.name ?? null
   const keepSoon = (from, to) => to.map((r, i) => { if (r !== from[i] && soonSet.has(from[i])) soonSet.add(r); return r })
   const teamGround = list => teamNames.length ? (from => keepSoon(from, groundTeams(from, teamNames, question, ownTeam)))(list) : list
-  const requests = scopeDefault(teamGround(soonDefault(planned.requests)))
+  const requests = scopeDefault(teamGround(dateKeywordToPeriod(soonDefault(planned.requests))))
   const workCtx = i => ({ question, today, viewerName: user.name, companies, context: ctxFor(i), people, companyAliases, personAliases, arch })
   // 근거 대조용 이전 조건(요청 i는 이전 요청 i를 잇는다)
   const inheritedAt = i => { if (!serverRecord) return null; const { period_range: _range, ...r } = serverRecord.requests[Math.min(i, serverRecord.requests.length - 1)]; return r }
@@ -283,7 +291,7 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
   // 두 번째 해석(검증): 표본 추출로 다시 읽어 뜻이 다르면 경고한다(답은 첫 해석으로)
   // 버튼 질문은 정해진 변환이라 다시 읽지 않는다. 두 해석이 다르더라도 업무 조회 결과가 같으면 경고하지 않는다(아래 part).
   const again = chip ? { requests: chip, ms: 0 } : await llmPlanV2(model, question, { companies, people, context: shown, companyAliases, personAliases, second: true })
-  if (!chip) again.requests = scopeDefault(teamGround(soonDefault(again.requests)))
+  if (!chip) again.requests = scopeDefault(teamGround(dateKeywordToPeriod(soonDefault(again.requests))))
   if (!chip) { calls++; llmMs += again.ms }
   const DIFFERENT = '질문을 다르게 이해할 수도 있어요. 조건이 맞는지 확인해 주세요.'
   if (arch && !chip) warnings.push(...periodEvidenceDoubts(requests.filter(r => !soonSet.has(r)), question, today, Boolean(ctxFor(0)?.period)), ...omissionDoubts(question, requests, { inherited: i => ctxFor(i)?.period ?? null, today }))

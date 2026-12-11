@@ -28,6 +28,8 @@ export class PeriodChoiceError extends LlmRequestError {
 // 모델의 기간 토큰보다 우선한다(‘다음 달’에 next_week 토큰을 내도 다음 달로 조회). ‘최근·요즘’은 기간이 아니라 기간 없이(오늘까지 최근 순) 조회한다.
 const PARTICLE = /\s*(?:으로|로|에는|에|엔|는|은|중에|중|동안)$/u
 export const VAGUE_PERIOD = /^(?:최근|요즘|요새|근래|얼마\s*전)$/u
+// 날짜 단위·날짜 이름이 하나라도 있어야 기간 말이다(없으면 ‘지난’·‘업무’처럼 기간이 아닌 말)
+const PERIOD_UNIT = /\d|주|달|월|일|년|해|분기|요일|오늘|내일|모레|어제|그제|그저께|지금|현재|연말|월말|연초|월초|크리스마스|최근|요즘|요새|근래|얼마|금월|내달|이달|차주|작년|올해|금년|전월/u
 export const periodCore = text => String(text ?? '').trim().replace(PARTICLE, '').trim()
 function relativeRange(core, today) {
   const monday = shiftDay(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7))
@@ -81,11 +83,22 @@ export function canonicalPeriod(request, { today, context, question = '' }) {
   if (prior && !raw && (!request.period || request.period === 'none') && ['meeting', 'report'].includes(request.action)
     && context?.action === request.action && FOLLOW_UP_CUE.test(question)) return { range: prior, from: 'follow-up' }
   if (request.period !== 'previous' && raw && VAGUE_PERIOD.test(periodCore(raw))) return { range: null, from: 'vague' }
-  const text = periodCore(raw)
+  let text = periodCore(raw)
+  // ‘오늘 기준으로’·‘지금 기준’: 기간이 아니라 기준 시점이다(R2-004). 기간 없이 조회한다.
+  if (request.period !== 'previous' && /^(?:오늘|지금|현재)$/u.test(text) && new RegExp(`${text}\\s*기준`, 'u').test(question)) return { range: null, from: 'reference' }
+  // 날짜 단위가 전혀 없는 말(‘지난 마감 건도’의 ‘지난’)은 기간 말이 아니다. 토큰(last_month 등)도 근거가 없으므로 기간 없이 조회한다(R2-067).
+  if (request.period !== 'previous' && text && !PERIOD_UNIT.test(text)) return { range: null, from: 'not-period' }
+  // 경계 없이 옮겨 적은 ‘연말’·‘월말’·‘크리스마스’는 질문에서 바로 뒤에 붙은 경계말을 함께 읽는다(R2-009: 근거 말 ‘연말’, 질문 ‘…연말까지’)
+  // 바로 앞에 붙은 시작 말(‘크리스마스 지나고 연말까지’, ‘26일부터 월말까지’)도 같은 범위로 함께 읽는다.
+  if (/^(?:연말|월말|크리스마스)$/u.test(text)) {
+    const span = new RegExp(`((?:크리스마스\\s*(?:이브\\s*)?(?:지나고|지나서|다음\\s*날\\s*부터|이후|부터)|(?:\\d{1,2}\\s*월\\s*)?\\d{1,2}\\s*일\\s*부터)\\s*)?${text}(\\s*(?:전까지|까지|부터|이후))?`, 'u').exec(question)
+    if (span) text = `${span[1] ?? ''}${text}${span[2] ?? ''}`.trim()
+  }
   if (request.period !== 'previous' && text) {
     const direct = relativeRange(text, today) ?? (/(?:지금|현재|오늘)\s*까지$/u.test(text) ? periodTextRange(text, today) : null)
     if (direct) return { range: direct, from: 'text' }
-    const bareDay = /^\d{1,2}\s*일(?:\s*(?:이후|부터|이전|전까지|까지|에))?$/u.test(text)
+    // 달 없는 날짜·날짜 범위(‘27일’, ‘24일부터 27일까지’, ‘23일~29일’, ‘7~11일’)
+    const bareDay = /^\d{1,2}\s*일?(?:\s*(?:부터|에서|~|∼|–|-)\s*\d{1,2}\s*일)?(?:\s*(?:이후|부터|이전|전까지|까지|에))?$/u.test(text) && /일/u.test(text)
     const [priorStart, priorEnd] = typeof context?.period === 'string'
       ? context.period.split('~') : [context?.period?.start, context?.period?.end]
     const priorMonth = priorStart?.slice(0, 7)
@@ -204,6 +217,8 @@ export function periodEvidenceDoubts(requests, question, today = null, hasPrior 
     if (hasPrior && text && said.includes(companyKey(text)) && anchoredShift(text) !== null) continue
     // ‘최근·요즘’: 기간 없이 오늘까지 최근 순으로 찾았다고 밝힌다(2026-12-09)
     if (text && said.includes(companyKey(text)) && VAGUE_PERIOD.test(periodCore(text))) { out.push(`${q(periodCore(text), '은/는')} 날짜를 정하지 않고 오늘까지 최근 순으로 찾았어요. 기간을 정하려면 ‘지난주’처럼 말씀해 주세요.`); continue }
+    // 날짜 단위가 없는 말은 기간으로 쓰지 않았다(canonicalPeriod not-period)
+    if (text && said.includes(companyKey(text)) && !PERIOD_UNIT.test(periodCore(text))) { if (r.period && r.period !== 'none') out.push(`${q(text, '은/는')} 기간을 나타내는 말이 아니어서 기간 조건 없이 찾았어요.`); continue }
     // 옮겨 적은 말이 있어도 기간으로 계산되지 않으면(예: ‘업무’) 토큰의 근거가 아니다
     if (text && said.includes(companyKey(text)) && today && r.period && r.period !== 'none' && !periodTextRange(text, today))
       out.push(`기간 근거로 적은 ${q(text, '은/는')} 기간을 나타내는 말이 아니에요. 기간이 맞는지 확인해 주세요.`)

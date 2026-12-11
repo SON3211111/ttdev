@@ -36,9 +36,21 @@ export const GLOSSARY = [
   },
   {
     id: 'bare-day',
-    expression: '달 없는 날짜(‘27일’, ‘27일부터’)',
+    expression: '달 없는 날짜·날짜 범위(‘27일’, ‘27일부터’, ‘24일부터 27일까지’, ‘23일~29일’)',
     handling: 'default', default: '앞 대화에서 확정된 한 달 → 없으면 이번 달, 단 이미 있는 기록(회의록·업무보고·완료 업무)이 오늘 뒤가 되면 지난달',
     decided: '2026-12-07, 2026-12-09', where: 'assistant-canonical.mjs canonicalPeriod',
+  },
+  {
+    id: 'ordinal-week',
+    expression: '서수 주·요일(‘12월 둘째 주’, ‘11월 마지막 주’, ‘11월 마지막 금요일’, ‘10월 마지막 월요일 주차’)',
+    handling: 'default', default: '주는 월~일, 목요일이 그 달에 있는 주를 그 달의 주로 센다(12월 둘째 주=12월 7일~13일, 11월 마지막 주=11월 23일~29일). 서수 요일은 그 달의 N번째 요일, ‘주차’가 붙으면 그 요일이 든 주',
+    decided: '2026-12-11', where: 'assistant-llm-path.mjs ordinalPeriod',
+  },
+  {
+    id: 'holiday-year-end',
+    expression: '크리스마스·연말·월말',
+    handling: 'default', default: '크리스마스=12월 25일, ‘크리스마스 지나고·다음 날부터’=12월 26일부터, ‘연말까지’=12월 31일까지, ‘월말까지’=그 달 말일까지. 경계 없는 ‘연말’·‘월말’은 되묻는다',
+    decided: '2026-12-11', where: 'assistant-llm-path.mjs normalizeDateWords · assistant-canonical.mjs canonicalPeriod',
   },
   {
     id: 'month-open-boundary',

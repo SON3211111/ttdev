@@ -269,6 +269,14 @@ function calendarDetails(source, today, anchor = source, opts = {}) {
     const tail = source.slice(match.index + match[0].length, hits[index + 1]?.index)
     const clause = tail.split(/[,.;?!]/u)[0]
     if (g.weekday) {
+      // 주 말 없는 요일 범위(‘월요일부터 수요일까지’): 뒤 요일은 앞 요일과 같은 주로 본다(앞 요일만 다음 주로 옮겨져 범위가 뒤집히던 문제, R2-003)
+      const prev = hits[index - 1]?.groups
+      if (index === 1 && prev?.weekday && !prev.week && !g.week && !week) {
+        let day = shiftDay(days[0], weekdayNames.indexOf(g.weekday) - weekdayNames.indexOf(prev.weekday))
+        if (day < days[0]) day = shiftDay(day, 7)
+        days.push(day)
+        continue
+      }
       const start = g.week ? calendarRange(weekKeys[g.week], today).start : monday
       let day = shiftDay(start, weekdayNames.indexOf(g.weekday))
       if (!g.week && !week) {
@@ -354,11 +362,79 @@ export function koreanDates(text) {
   return out
 }
 
+// 날짜 말 정리(2026-12-11, R2 실측): 계산기가 읽는 꼴로 바꾼다.
+//  - ‘7~11일’ → ‘7일~11일’(앞 숫자를 끝 날짜로 잘못 읽던 문제)
+//  - 크리스마스 이브=12월 24일, 크리스마스=12월 25일, ‘크리스마스 지나고·다음 날부터’=12월 26일부터
+//  - ‘연말까지’=12월 31일까지, ‘월말까지’=그 달 마지막 날까지(앞에 달이 나오면 그 달, 없으면 이번 달). 경계 없는 ‘연말’·‘월말’은 바꾸지 않는다(되묻기).
+const lastDayOf = (year, month) => new Date(Date.UTC(year, month, 0)).getUTCDate()
+export function normalizeDateWords(text, today) {
+  let out = String(text ?? '')
+  out = out.replace(/(?<![\d.])(\d{1,2})\s*([~∼–-])\s*(\d{1,2})\s*일(?!\s*(?:이내|안에|안으로|동안|간|차|째|정도))/gu, (all, a, sep, b) => Number(a) < Number(b) ? `${a}일~${b}일` : all)
+  out = out.replace(/크리스마스\s*이브/gu, '12월 24일')
+  out = out.replace(/크리스마스\s*(?:지나고|지나서|지난\s*뒤|지난\s*후|다음\s*날\s*(?:부터)?|이후)/gu, '12월 26일부터')
+  out = out.replace(/크리스마스/gu, '12월 25일')
+  out = out.replace(/연말\s*(?=까지|전까지)/gu, '12월 31일')
+  out = out.replace(/월말\s*(?=까지|전까지)/gu, (all, offset, whole) => {
+    const months = [...whole.slice(0, offset).matchAll(/(?<!\d)(\d{1,2})\s*월/gu)]
+    const month = months.length ? Number(months.at(-1)[1]) : Number(today.slice(5, 7))
+    return month >= 1 && month <= 12 ? `${month}월 ${lastDayOf(Number(today.slice(0, 4)), month)}일` : all
+  })
+  return out
+}
+
+// 서수 주·요일(2026-12-11): ‘N월 둘째 주’, ‘N월 마지막 주(차)’, ‘N월 셋째 금요일’, ‘N월 마지막 월요일 (시작한) 주(차)’, ‘N월 마지막 월요일부터 금요일까지’.
+// 주는 월~일, 그 주의 목요일이 든 달의 주로 센다(표준 주차: 12월 둘째 주=12월 7일~13일, 11월 마지막 주=11월 23일~29일).
+const ORDINAL = { 첫: 1, 첫째: 1, 첫번째: 1, 둘째: 2, 두째: 2, 두번째: 2, 셋째: 3, 세번째: 3, 넷째: 4, 네번째: 4, 다섯째: 5, 다섯번째: 5, 마지막: -1 }
+const ordinalPattern = /(?:(?<year>\d{4})\s*년\s*)?(?<!\d)(?<month>\d{1,2})\s*월\s*(?<nth>첫\s*번째|첫째|첫|둘째|두째|두\s*번째|셋째|세\s*번째|넷째|네\s*번째|다섯째|다섯\s*번째|마지막)\s*(?:(?<weekday>[월화수목금토일])요일(?<weekTail>\s*(?:이\s*)?(?:시작(?:한|하는|되는|된)\s*)?주(?:차)?)?(?:\s*(?:부터|~|∼|–|-)\s*(?<lastDay>[월화수목금토일])(?:요일)?)?|주(?:차)?(?![가-힣]))/u
+export function ordinalPeriod(text, today) {
+  const m = ordinalPattern.exec(String(text ?? ''))
+  if (!m) return null
+  const g = m.groups
+  const month = Number(g.month)
+  if (month < 1 || month > 12) return null
+  const year = Number(g.year ?? nearestYear(month, 15, today))
+  const nth = ORDINAL[g.nth.replace(/\s/gu, '')]
+  const pick = list => (nth === -1 ? list.at(-1) : list[nth - 1]) ?? null
+  const prefix = `${year}-${String(month).padStart(2, '0')}-`
+  const dates = Array.from({ length: lastDayOf(year, month) }, (_, i) => `${prefix}${String(i + 1).padStart(2, '0')}`)
+  const dow = date => (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7 // 월=0
+  const tail = String(text).slice(m.index + m[0].length)
+  const bounded = range => lowerBound.test(tail) ? { start: range.start } : upperBound.test(tail) ? { end: range.end } : range
+  if (!g.weekday) {
+    // 그 달에 목요일이 든 주의 월요일들
+    const mondays = dates.filter(date => dow(date) === 3).map(thursday => shiftDay(thursday, -3))
+    const monday = pick(mondays)
+    if (!monday) throw new LlmRequestError('period', `${month}월에는 그 주가 없어요. 날짜로 말씀해 주세요.`)
+    return bounded({ start: monday, end: shiftDay(monday, 6) })
+  }
+  const day = pick(dates.filter(date => dow(date) === weekdayNames.indexOf(g.weekday)))
+  if (!day) throw new LlmRequestError('period', `${month}월에는 그 요일이 없어요. 날짜로 말씀해 주세요.`)
+  if (g.weekTail) { const monday = shiftDay(day, -dow(day)); return bounded({ start: monday, end: shiftDay(monday, 6) }) }
+  if (g.lastDay) {
+    const gap = weekdayNames.indexOf(g.lastDay) - weekdayNames.indexOf(g.weekday)
+    if (gap < 0) throw new LlmRequestError('period', '이어지는 요일 범위를 말씀해 주세요.')
+    return { start: day, end: shiftDay(day, gap) }
+  }
+  return bounded({ start: day, end: day })
+}
+
 // 날짜 계산에는 원문의 시제와 경계말을 사용하되, 모델이 옮긴 기간 표현을 기준점으로 삼는다.
 export function parsePeriodText(text, today, question = text, opts = {}) {
-  const source = String(text ?? '').trim()
-  if (!source || !today) return null
-  const original = periodQuoted(source, question) ? withoutExclusions(String(question).trim()) : source
+  let raw = String(text ?? '').trim()
+  if (!raw || !today) return null
+  // 경계 없이 옮겨 적은 ‘연말’·‘월말’·‘크리스마스’는 질문에서 바로 뒤에 붙은 경계말(까지·부터)을 함께 읽는다(R2-009: 근거 말 ‘연말’, 질문 ‘연말까지’)
+  if (/(?:연말|월말|크리스마스)$/u.test(raw) && periodQuoted(raw, question)) {
+    const q = String(question)
+    const after = q.slice(q.indexOf(raw) + raw.length)
+    raw += /^\s*(?:전까지|까지|부터|이후)/u.exec(after)?.[0] ?? ''
+  }
+  const quotedIn = periodQuoted(raw, question)
+  const source = normalizeDateWords(raw, today).trim()
+  const original = quotedIn ? normalizeDateWords(withoutExclusions(String(question).trim()), today) : source
+  // 질문 쪽 서수 표현이 옮겨 적은 말을 품으면(‘11월 마지막 월요일’ ⊂ ‘11월 마지막 월요일부터 금요일까지’) 질문 쪽을 읽는다
+  const inOriginal = ordinalPattern.exec(original)?.[0]
+  const ordinal = inOriginal && quoted(source, inOriginal) ? ordinalPeriod(original, today) : ordinalPeriod(source, today)
+  if (ordinal) return ordinal
   const window = requiredWindow(source, today)
   if (window) return { start: window.start, end: window.end }
   const calendar = calendarDetails(original, today, source, opts) ?? calendarDetails(source, today, source, opts)
