@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { CalendarCheck, CalendarDays, CircleAlert, CircleCheck, SlidersHorizontal } from 'lucide-react'
 import PortalHome from '../components/PortalHome'
 import Sidebar from '../components/Sidebar'
@@ -10,7 +10,7 @@ import LinkedMeetings from '../components/LinkedMeetings'
 import BottomWidgets from '../components/BottomWidgets'
 import { WorkPage, type WorkPageKind } from '../components/WorkPages'
 import { getPreferences } from '../components/preferences'
-import { ClientsView } from '../components/SmartworkViews'
+import { ClientsView, type CompanyRow } from '../components/SmartworkViews'
 import { KindContext } from '../components/kind-context'
 import { calendarGrid, calendarStep, categoriesByKind, categoryLabel, overdueDays, overlaps, reminderDue, seoulDate, shiftDate, visibilityLabels, type Task, type View, type Category, type WorkStatus, type WorkDetailLocation } from '../components/smartwork-data'
 import { canApproveCompanyMeetings, teamGet, teamWrite, withTeam, type Team, type TeamKind, type TeamUser } from '../api/team'
@@ -61,6 +61,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   const [tasks, setTasks] = useState<Task[]>()
   // 화면별 목록을 경로(기간)마다 보관합니다. 지금 기간과 앞뒤 기간을 미리 읽어 두어, 달을 옮기면 기다리지 않고 바로 바뀝니다.
   const [viewCache, setViewCache] = useState<Record<string, Task[]>>({})
+  const [companies, setCompanies] = useState<{ path: string; rows: CompanyRow[] }>()
   const [search, setSearch] = useState('')
   const [assignee, setAssignee] = useState('')
   const [filters, setFilters] = useState(emptyFilters)
@@ -91,12 +92,17 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   }
   const grid = calendarGrid(cursor, mode)
   // 현황(KPI·오늘·알림·지연·이번 달 완료·사이드바 숫자)은 이번 달 기준으로만 읽습니다(scope=summary).
-  // 캘린더는 화면에 보이는 기간만, 완료 업무는 고른 달만, 업체 관리는 전체 업무를 따로 읽습니다.
+  // 캘린더는 화면에 보이는 기간만, 완료 업무는 고른 달만 읽습니다. 업체 관리는 업무 전체 대신 서버가 센 업체별 한 줄만 읽고,
+  // 업체의 업무 이력은 상세를 열 때 그 업체 것만 읽습니다(2026-12-11).
   const listPath = withTeam(workPath + '?scope=summary', personal ? undefined : teamId)
   const calendarQuery = (from: string, to: string) => `from=${from}&to=${to}${currentSpace === 'team' ? '&includeCompany=1' : ''}`
   const viewQuery = currentView === 'calendar' ? calendarQuery(grid.firstKey, grid.lastKey)
-    : currentView === 'completed' ? 'completed=' + (doneMonth || 'all') : currentView === 'clients' ? 'scope=all' : ''
+    : currentView === 'completed' ? 'completed=' + (doneMonth || 'all') : ''
   const pathOf = (query: string) => withTeam(workPath + '?' + query, personal ? undefined : teamId)
+  const teamOfPath = personal ? undefined : teamId
+  const companiesPath = currentView === 'clients' ? withTeam(workPath + '/companies', teamOfPath) : ''
+  const loadHistory = useCallback((name: string, signal: AbortSignal) =>
+    teamGet<ApiWork[]>(withTeam(workPath + '?scope=all&company=' + encodeURIComponent(name), teamOfPath), signal).then(rows => rows.map(fromWork)), [workPath, teamOfPath])
   const viewPath = viewQuery && pathOf(viewQuery)
   const monthStep = (value: string, direction: number) => new Date(Date.UTC(+value.slice(0, 4), +value.slice(5, 7) - 1 + direction, 1)).toISOString().slice(0, 7)
   const neighborPaths = currentView === 'calendar' ? [-1, 1].map(direction => {
@@ -129,6 +135,8 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
         setViewCache(Object.fromEntries(paths.map((path, index) => [path, lists[index].map(fromWork)])))
         paths.forEach((path, index) => listCache.set(userId + ':' + path, lists[index].map(fromWork)))
         setError('')
+        if (companiesPath) teamGet<CompanyRow[]>(companiesPath, current.signal).then(rows => setCompanies({ path: companiesPath, rows: rows.map(row => ({ ...row,
+          openCategories: row.openCategories.map(category => categories[category as unknown as keyof typeof categories]).filter(Boolean) })) })).catch(() => undefined)
         for (const path of otherPaths.split('|').filter(Boolean)) {
           teamGet<ApiWork[]>(path, current.signal).then(rows => listCache.set(userId + ':' + path, rows.map(fromWork))).catch(() => undefined)
         }
@@ -149,7 +157,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
       document.removeEventListener('visibilitychange', onVisible)
       window.removeEventListener('focus', onVisible)
     }
-  }, [userId, listPath, viewPath, prefetchKey, otherPaths, viewOnly, teamId, detailWorkId, currentSpace, workspaceTeam])
+  }, [userId, listPath, viewPath, prefetchKey, otherPaths, viewOnly, teamId, detailWorkId, currentSpace, workspaceTeam, companiesPath])
 
   useEffect(() => {
     if (!detailWorkId) return
@@ -399,7 +407,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
               if (!viewOnly) setDrawer({ date })
             }} />
           </>}
-          {currentView === 'clients' && sales && <ClientsView tasks={(viewTasks ?? []).filter(task => task.company)} search={search} />}
+          {currentView === 'clients' && sales && <ClientsView companies={companies?.path === companiesPath ? companies.rows : undefined} search={search} loadHistory={loadHistory} />}
           {currentView === 'reports' && !personal && reports}
           {currentView === 'workspace' && workspacePanel}
           {currentView === 'settings' && <section className="sw-card sw-module">{settingsPanel}</section>}

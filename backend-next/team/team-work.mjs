@@ -65,17 +65,23 @@ export async function teamBriefing(db, user, today = seoulToday()) {
   return Response.json({ date: today, ...groups })
 }
 
-export async function readWork(db, where, parameters, lock, scope) {
+// 이 공간(팀·개인·전체 공개)에서 볼 수 있는 업무만 고르는 조건. 목록·업체 집계가 같은 조건을 쓴다.
+function scopeCondition(scope, parameters) {
   if (!scope?.team && !scope?.owner && !scope?.company) throw new Error('Work scope is required')
   const sharedCondition = scope.otherTeam ? ' OR (w.company_visible=1 AND w.company_team_id=@workspaceTeam)' : ' OR w.company_visible=1'
   const condition = scope.companyTeam ? 'w.company_visible=1 AND w.company_team_id=@companyTeam'
     : scope.company ? 'w.company_visible=1' : scope.owner ? 'w.personal_owner_id=@workspaceOwner'
     : `(w.team_id=@workspaceTeam AND w.personal_owner_id IS NULL${scope.includeCompany ? sharedCondition : ''})`
+  const bindings = scope.companyTeam ? { ...parameters, companyTeam: scope.companyTeam }
+    : scope.company ? parameters : scope.owner ? { ...parameters, workspaceOwner: scope.owner } : { ...parameters, workspaceTeam: scope.team }
+  return { condition, bindings }
+}
+
+export async function readWork(db, where, parameters, lock, scope) {
+  const { condition, bindings } = scopeCondition(scope, parameters)
   const rows = await query(db, `SELECT ${projection} FROM team_work w ${lock ? 'WITH (UPDLOCK,HOLDLOCK)' : ''}
     JOIN team_users u ON u.id=w.assignee_id JOIN team_users creator ON creator.id=w.created_by
-    WHERE (${where}) AND ${condition} ORDER BY w.due_date,w.id`,
-  scope.companyTeam ? { ...parameters, companyTeam: scope.companyTeam }
-    : scope.company ? parameters : scope.owner ? { ...parameters, workspaceOwner: scope.owner } : { ...parameters, workspaceTeam: scope.team })
+    WHERE (${where}) AND ${condition} ORDER BY w.due_date,w.id`, bindings)
   const today = seoulToday()
   return rows.map(({ alertJson, ...row }) => ({ ...row, alerts: JSON.parse(alertJson), overdue: row.status !== 'DONE' && row.dueDate < today }))
 }
@@ -175,10 +181,33 @@ function rangeCondition(params, bindings) {
   return 'w.start_date<=@end AND w.due_date>=@start'
 }
 
+// 업체 관리 목록: 업체마다 한 줄(업무 전체를 내려보내지 않고 서버에서 센다).
+// 담당자는 가장 최근에 시작한 업무의 담당자, 최근 미팅일은 업무협의(MEETING) 업무의 가장 늦은 시작일,
+// 진행 업무 구분은 아직 안 끝난 업무의 구분이다. 업체의 업무 이력은 열 때 work?scope=all&company=로 따로 읽는다.
+async function companies(db, scope) {
+  const { condition, bindings } = scopeCondition(scope, {})
+  const rows = await query(db, `WITH s AS (
+      SELECT w.company,w.status,w.category,w.start_date,u.name AS assigneeName,
+        ROW_NUMBER() OVER(PARTITION BY w.company ORDER BY w.start_date DESC,w.id DESC) AS position
+      FROM team_work w JOIN team_users u ON u.id=w.assignee_id
+      WHERE LEN(LTRIM(RTRIM(ISNULL(w.company,N''))))>0 AND ${condition})
+    SELECT s.company AS name,COUNT(*) AS total,SUM(CASE WHEN s.status<>'DONE' THEN 1 ELSE 0 END) AS openCount,
+      CONVERT(char(10),MAX(CASE WHEN s.category='MEETING' THEN s.start_date END),23) AS recentMeeting,
+      MAX(CASE WHEN s.position=1 THEN s.assigneeName END) AS ownerName,
+      (SELECT STRING_AGG(d.category,',') FROM (SELECT DISTINCT o.category FROM s o WHERE o.company=s.company AND o.status<>'DONE') d) AS openCategories
+    FROM s GROUP BY s.company ORDER BY s.company`, bindings)
+  return Response.json(rows.map(({ openCategories, ...row }) => ({ ...row, openCategories: openCategories ? openCategories.split(',') : [] })))
+}
+
 async function list(db, params, scope) {
-  queryKeys(params, ['month', 'from', 'to', 'completed', 'assignee', 'category', 'status', 'search', 'scope', 'includeCompany'])
+  queryKeys(params, ['month', 'from', 'to', 'completed', 'assignee', 'category', 'status', 'search', 'scope', 'includeCompany', 'company'])
   const bindings = {}
   const conditions = [rangeCondition(params, bindings)]
+  if (params.has('company')) {
+    bindings.company = text(params.get('company'), 'company', 160)
+    if (!bindings.company) invalid()
+    conditions.push('w.company=@company')
+  }
   if (params.has('assignee')) {
     bindings.assignee = workId(params.get('assignee'))
     conditions.push('w.assignee_id=@assignee')
@@ -203,6 +232,10 @@ async function list(db, params, scope) {
 
 export async function teamWork(db, request, path, params, user, scope) {
   if (!path.length && request.method === 'GET') return list(db, params, scope)
+  if (path.length === 1 && path[0] === 'companies' && request.method === 'GET') {
+    queryKeys(params, [])
+    return companies(db, scope)
+  }
   if (!path.length && request.method === 'POST') {
     const input = await body(request, fields)
     return transaction(db, tx => create(tx, input, user, scope))

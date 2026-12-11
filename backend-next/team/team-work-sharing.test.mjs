@@ -44,3 +44,30 @@ test('work notes autosave refuses other people and other fields', async () => {
   await assert.rejects(teamWork(notesDb(1).db, put({ notes: 'x', status: 'DONE' }), ['5', 'notes'], new URLSearchParams(), { id: 1 }, { owner: 1 }),
     error => error.status === 400)
 })
+
+// 업체 관리(2026-12-11): 업무 전체 대신 업체별 한 줄을 서버에서 세고, 같은 공간 조건을 쓴다.
+function captureDb(recordset) {
+  const seen = { bindings: {}, statement: '' }
+  const db = { request: () => ({
+    input: (name, _type, value) => { seen.bindings[name] = value },
+    query: async sql => { seen.statement = sql; return { recordset } },
+  }) }
+  return { db, seen }
+}
+
+test('company list is aggregated per company inside the team scope', async () => {
+  const { db, seen } = captureDb([{ name: 'KT', total: 3, openCount: 1, recentMeeting: '2026-12-01', ownerName: '김영업', openCategories: 'QUOTE,DELIVERY' }])
+  const response = await teamWork(db, new Request('http://localhost/work/companies'), ['companies'], new URLSearchParams(), { id: 1 }, { team: 2 })
+  assert.deepEqual(await response.json(), [{ name: 'KT', total: 3, openCount: 1, recentMeeting: '2026-12-01', ownerName: '김영업', openCategories: ['QUOTE', 'DELIVERY'] }])
+  assert.match(seen.statement, /w\.team_id=@workspaceTeam AND w\.personal_owner_id IS NULL/)
+  assert.match(seen.statement, /GROUP BY s\.company/)
+  assert.equal(seen.bindings.workspaceTeam, 2)
+  await assert.rejects(teamWork(db, new Request('http://localhost/work/companies?x=1'), ['companies'], new URLSearchParams('x=1'), { id: 1 }, { team: 2 }), { status: 400 })
+})
+
+test('one company history is read by exact company name', async () => {
+  const { db, seen } = captureDb([])
+  await teamWork(db, new Request('http://localhost/work'), [], new URLSearchParams('scope=all&company=KT'), { id: 1 }, { owner: 1 })
+  assert.match(seen.statement, /w\.company=@company/)
+  assert.equal(seen.bindings.company, 'KT')
+})
