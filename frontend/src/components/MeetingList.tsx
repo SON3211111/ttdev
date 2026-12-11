@@ -1,12 +1,13 @@
 // 회의 보고서 목록: 한 달 단위로 회의록을 최근 날짜부터 보여 주고, 줄을 누르면 그 회의록(작성·상세 화면)을 엽니다.
 // 상태 칸(전체·초안·결재 대기·결재 완료)을 눌러 걸러 볼 수 있습니다. 서버: GET meetings/{daily|weekly}?month=YYYY-MM
 import { useEffect, useState } from 'react'
-import { ChevronLeft, ChevronRight, FileText, Link2, Plus, UserRound } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Clock3, FileText, Link2, ListChecks, Plus, UserRound } from 'lucide-react'
 import { teamGet, withTeam } from '../api/team'
 import { koreanDay } from './report-dates'
 
 type Status = 'DRAFT' | 'PENDING' | 'APPROVED'
-type Item = { day: string; author: string; approvalStatus: Status; approvedBy: string | null; preview: string; workCount: number }
+type Item = { day: string; author: string; approvalStatus: Status; approvedBy: string | null; preview: string; workCount: number
+  time?: string | null; place?: string; attendeeCount?: number; followupTotal?: number; followupDone?: number }
 const statusText: Record<Status, string> = { DRAFT: '초안', PENDING: '결재 대기', APPROVED: '결재 완료' }
 const stage: Record<Status, number> = { DRAFT: 1, PENDING: 2, APPROVED: 3 }
 const weekdays = ['일', '월', '화', '수', '목', '금', '토']
@@ -100,7 +101,9 @@ export default function MeetingList({ kind, teamId, readOnly, open }: {
             <span className="sw-rp-list-date">{rowDate(kind, item.day)}</span>
             <span className="sw-rp-list-body">
               <b>{item.preview.split('\n')[0] || '안건 없이 저장된 회의록'}</b>
-              <small><UserRound size={13} />{item.author}{item.approvedBy && <> · 결재 {item.approvedBy}</>}{!!item.workCount && <><Link2 size={13} />업무 {item.workCount}건</>}</small>
+              <small><UserRound size={13} />{item.author}{item.approvedBy && <> · 결재 {item.approvedBy}</>}{!!item.workCount && <><Link2 size={13} />업무 {item.workCount}건</>}
+                {(item.time || item.place) && <><Clock3 size={13} />{[item.time, item.place].filter(Boolean).join(' · ')}</>}
+                {!!item.followupTotal && <><ListChecks size={13} />후속 {item.followupDone}/{item.followupTotal} 완료</>}</small>
             </span>
             <span className={`sw-rp-badge is-stage-${stage[item.approvalStatus]}`}>{statusText[item.approvalStatus]}</span>
           </button>

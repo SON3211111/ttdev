@@ -137,7 +137,8 @@ function workValues(input, current, allowed) {
   }
 }
 
-async function create(db, input, user, scope, sourceQuoteId = null) {
+// 회의 후속 업무 등록(team-meetings.mjs)도 같은 검증·권한(담당자 지정은 팀장)으로 업무를 만든다.
+export async function create(db, input, user, scope, sourceQuoteId = null) {
   const value = workValues(input, null, categoriesByKind[await workKind(db, scope, user)])
   const assigneeId = await assignee(db, user, input.assigneeId, user.id, scope)
   const [{ id }] = await query(db, `INSERT INTO team_work(title,company,notes,category,start_date,due_date,status,assignee_id,created_by,source_quote_id,completed_date,personal_owner_id,team_id,work_time,end_time,reminder_offsets,reminder_repeat,company_visible,company_team_id)

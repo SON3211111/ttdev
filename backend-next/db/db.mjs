@@ -56,6 +56,12 @@ async function connect() {
         CONSTRAINT team_meetings_approval_check CHECK (approval_status IN ('DRAFT','PENDING','APPROVED'))`)
       await tx.request().batch(`IF COL_LENGTH('dbo.team_meetings','approved_by') IS NULL
         ALTER TABLE dbo.team_meetings ADD approved_by int NULL REFERENCES dbo.team_users(id), approved_at datetime2 NULL`)
+      // 회의 시간·장소·참석자, 회의에서 등록한 후속 업무(2026-12-11). 참석자·후속 업무는 사용자·업무 번호 JSON 배열.
+      await tx.request().batch(`IF COL_LENGTH('dbo.team_meetings','meeting_time') IS NULL
+        ALTER TABLE dbo.team_meetings ADD meeting_time time(0) NULL,
+          place nvarchar(100) NOT NULL CONSTRAINT team_meetings_place_default DEFAULT N'',
+          attendee_ids nvarchar(max) NOT NULL CONSTRAINT team_meetings_attendees_default DEFAULT N'[]',
+          followup_work_ids nvarchar(max) NOT NULL CONSTRAINT team_meetings_followups_default DEFAULT N'[]'`)
       const [organization] = await query(tx, "SELECT COL_LENGTH('dbo.team_users','managed_team_id') AS currentModel")
       if (!organization.currentModel) await migrateOrganization(tx)
       // 팀원도 자기 팀에 초대할 수 있으므로, 초대를 만든 사람을 남깁니다(이전 초대는 비어 있음).

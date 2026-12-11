@@ -1,11 +1,16 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { ArrowLeft, CheckSquare, ClipboardList, ListTodo, Lightbulb, UserRound } from 'lucide-react'
-import { canApproveCompanyMeetings, teamGet, teamWrite, withTeam, type TeamUser } from '../api/team'
+import { ArrowLeft, CheckSquare, ClipboardList, Clock3, Link2, ListChecks, ListTodo, Lightbulb, MapPin, Plus, Printer, UserRound, Users } from 'lucide-react'
+import { canApproveCompanyMeetings, teamGet, teamWrite, withTeam, type TeamMember, type TeamUser } from '../api/team'
 import { DateStepper, FieldCard, ReadField, Steps } from '../components/ReportParts'
 import { koreanDay, shiftDay } from '../components/report-dates'
 
+type FollowupWork = { id: number; title: string; company: string | null; assigneeName: string; dueDate: string; status: 'WAITING' | 'IN_PROGRESS' | 'DONE'; overdue?: boolean }
 type Meeting = { author: string; authorId: number; agenda: string; decisions: string; followups: string; workIds: number[];
-  approvalStatus: 'DRAFT' | 'PENDING' | 'APPROVED'; approvedBy: string | null; approvedAt: string | null }
+  approvalStatus: 'DRAFT' | 'PENDING' | 'APPROVED'; approvedBy: string | null; approvedAt: string | null
+  time: string | null; place: string; attendeeIds: number[]; attendees: { id: number; name: string }[]
+  followupWork: FollowupWork[]; followupProgress: { total: number; done: number } }
+const statusLabel = { WAITING: '대기', IN_PROGRESS: '진행 중', DONE: '완료' } as const
+const shortName = (name: string) => name.replace(/\s*\(.*\)$/u, '')
 type LinkedWork = { id: number; title: string; company: string | null; assigneeName: string }
 type Kind = 'daily' | 'weekly'
 const fields = { agenda: '안건과 진행 상황', decisions: '결정 사항', followups: '후속 업무와 담당자' } as const
@@ -36,6 +41,8 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [members, setMembers] = useState<TeamMember[]>([])
+  const [copied, setCopied] = useState(false)
   const path = `meetings/${kind}/${day}`
   const ready = result?.day === day
   const meeting = ready ? result.value : null
@@ -52,6 +59,36 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
     })
     return () => controller.abort()
   }, [day, path, teamId])
+
+  // 참석자 고르기·후속 업무 담당자에 쓰는 팀 구성원 목록
+  useEffect(() => {
+    const controller = new AbortController()
+    teamGet<TeamMember[]>(withTeam('members', teamId), controller.signal).then(setMembers).catch(() => {})
+    return () => controller.abort()
+  }, [teamId])
+
+  // 후속 업무 등록: 캘린더 업무로 만들고 이 회의에 잇는다(서버가 회의록을 새로 돌려준다).
+  async function addFollowup(form: HTMLFormElement) {
+    const data = new FormData(form)
+    setPending(true)
+    setError('')
+    setSaved(false)
+    try {
+      const value = await teamWrite<Meeting>(withTeam(path + '/followups', teamId), 'POST',
+        { title: data.get('title'), assigneeId: Number(data.get('assigneeId')), dueDate: data.get('dueDate') })
+      setResult({ day, value, work })
+      form.reset()
+    } catch (error) {
+      setError(error instanceof Error ? error.message : '후속 업무를 등록하지 못했습니다.')
+    } finally {
+      setPending(false)
+    }
+  }
+
+  function copyLink() {
+    const link = `${location.origin}${location.pathname}#team-reports?kind=${kind}&date=${day}${teamId ? '&team=' + teamId : ''}`
+    void navigator.clipboard?.writeText(link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000) })
+  }
 
   async function save(input: object, approving = false) {
     if (approving ? !canApprove : readOnly) return
@@ -81,7 +118,11 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
     setChecked(undefined)
   }
 
-  return <section className="sw-rp" aria-labelledby="meeting-title">
+  const progress = meeting?.followupProgress ?? { total: 0, done: 0 }
+  const percent = progress.total ? Math.round(progress.done / progress.total * 1000) / 10 : 0
+  const assignable = user.role === 'LEAD' ? members : members.filter(member => member.id === user.id)
+
+  return <section className="sw-rp sw-rp-meeting" aria-labelledby="meeting-title">
     {onBack && <button type="button" className="sw-rp-back" onClick={onBack}><ArrowLeft size={16} />{kind === 'daily' ? '일일회의' : '주간회의'} 목록으로</button>}
     <header className="sw-rp-head">
       <div>
@@ -92,6 +133,10 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
           {kind === 'daily' ? koreanDay(day) : `${koreanDay(day, false)} ~ ${koreanDay(shiftDay(day, 6), false).replace(/^\d+년 /, '')}`}
         </DateStepper>
       </div>
+      {meeting && <div className="sw-rp-tools">
+        <button type="button" className="sw-secondary" onClick={copyLink}><Link2 size={15} />{copied ? '복사했어요' : '링크 복사'}</button>
+        <button type="button" className="sw-secondary" onClick={() => window.print()}><Printer size={15} />인쇄</button>
+      </div>}
     </header>
     <div className="sw-rp-status">
       <div className="sw-rp-stage">
@@ -108,8 +153,21 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
       event.preventDefault()
       const data = new FormData(event.currentTarget)
       const button = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
-      void save({ ...Object.fromEntries(keys.map(key => [key, data.get(key)])), workIds: data.getAll('work').map(Number), action: button?.value || 'draft' })
+      void save({ ...Object.fromEntries(keys.map(key => [key, data.get(key)])), time: data.get('time'), place: data.get('place'),
+        attendeeIds: data.getAll('attendee').map(Number), workIds: data.getAll('work').map(Number), action: button?.value || 'draft' })
     }}>
+      <fieldset className="sw-rp-when">
+        <legend className="sw-rp-field-head"><Users size={17} /><b>시간 · 장소 · 참석자</b><span className="sw-rp-optional">선택</span></legend>
+        <div className="sw-rp-when-row">
+          <label><span><Clock3 size={14} />시간</span><input name="time" type="time" defaultValue={meeting?.time ?? ''} /></label>
+          <label><span><MapPin size={14} />장소</span><input name="place" maxLength={100} placeholder="예) 3층 회의실, 온라인" defaultValue={meeting?.place ?? ''} /></label>
+        </div>
+        <div className="sw-rp-attendees" role="group" aria-label="참석자">
+          {members.map(member => <label key={member.id}>
+            <input name="attendee" type="checkbox" value={member.id} defaultChecked={meeting ? meeting.attendeeIds.includes(member.id) : true} />{shortName(member.name)}
+          </label>)}
+        </div>
+      </fieldset>
       {keys.map(key => <FieldCard key={key} icon={icons[key]} title={fields[key]} hint={hints[key]} name={key} defaultValue={meeting?.[key] ?? ''} />)}
       <fieldset className="sw-rp-checklist" onChange={event => setChecked(event.currentTarget.querySelectorAll('input:checked').length)}>
         <legend className="sw-rp-field-head"><CheckSquare size={17} /><b>회의에서 다룬 업무</b><span className="sw-rp-optional">선택</span><small>{work.length ? `${work.length}건 중 ${checkedCount}건 체크` : ''}</small></legend>
@@ -128,6 +186,11 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
       </div>
     </form> : <div className="sw-rp-form">
       {!meeting && <p className="sw-rp-empty-text">이 {kind === 'daily' ? '날' : '주'}의 회의 보고서가 아직 없습니다.</p>}
+      {meeting && (meeting.time || meeting.place || !!meeting.attendees.length) && <section className="sw-rp-when is-read" aria-label="시간 · 장소 · 참석자">
+        {meeting.time && <span><Clock3 size={15} />{meeting.time}</span>}
+        {meeting.place && <span><MapPin size={15} />{meeting.place}</span>}
+        {!!meeting.attendees.length && <span><Users size={15} />참석 {meeting.attendees.length}명 · {meeting.attendees.map(item => shortName(item.name)).join(', ')}</span>}
+      </section>}
       {meeting && keys.map(key => <ReadField key={key} icon={icons[key]} title={fields[key]} value={meeting[key]} />)}
       {!!meeting?.workIds.length && <section className="sw-rp-checklist is-read">
         <h3 className="sw-rp-field-head"><CheckSquare size={17} /><b>회의에서 다룬 업무</b><small>{meeting.workIds.length}건</small></h3>
@@ -142,5 +205,24 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
         <button type="button" className="sw-primary" disabled={pending} onClick={() => void save({}, true)}>결재 완료</button>
       </div>}
     </div>)}
+    {ready && (meeting || editable) && <section className="sw-rp-checklist sw-rp-followups" aria-labelledby="followup-title">
+      <h3 className="sw-rp-field-head" id="followup-title"><ListChecks size={17} /><b>후속 업무 진행</b>
+        <small>{progress.total ? `${progress.total}건 중 ${progress.done}건 완료 · ${percent}%` : '등록한 업무 없음'}</small></h3>
+      {!!progress.total && <div className="sw-rp-progress" role="progressbar" aria-label="후속 업무 진행률" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><i style={{ width: percent + '%' }} /></div>}
+      {!!meeting?.followupWork.length && <ul>{meeting.followupWork.map(item => <li key={item.id} className={item.overdue ? 'is-late' : undefined}>
+        <span className={`sw-rp-state is-${item.status.toLowerCase()}`}>{statusLabel[item.status]}</span>
+        <span className="sw-rp-work"><a href={`#work/${item.id}`}><b>{item.title}</b></a>{item.company && <em>{item.company}</em>}</span>
+        <span className="sw-rp-person">{shortName(item.assigneeName)} · {item.dueDate.slice(5).replace('-', '/')}{item.overdue && ' 지남'}</span>
+      </li>)}</ul>}
+      {!readOnly && (meeting ? <form className="sw-rp-followup-form" onSubmit={event => { event.preventDefault(); void addFollowup(event.currentTarget) }}>
+        <input name="title" required maxLength={100} placeholder="할 일 예) 삼성전자 견적 재검토" aria-label="후속 업무 제목" />
+        <select name="assigneeId" required aria-label="담당자" defaultValue={user.id}>
+          {assignable.map(member => <option key={member.id} value={member.id}>{shortName(member.name)}</option>)}
+        </select>
+        <input name="dueDate" type="date" required min={day} aria-label="마감일" />
+        <button type="submit" className="sw-primary" disabled={pending}><Plus size={15} />업무로 등록</button>
+      </form> : <p className="sw-rp-help">회의록을 임시 저장하면 여기서 후속 업무를 캘린더 업무로 바로 등록할 수 있어요.</p>)}
+      {!readOnly && meeting && <p className="sw-rp-help">등록한 업무는 캘린더·칸반에 생기고, 완료하면 여기 진행률이 올라가요. 결재 뒤에도 등록할 수 있어요.{user.role !== 'LEAD' && ' 다른 팀원에게 맡기는 건 팀장만 할 수 있어요.'}</p>}
+    </section>}
   </section>
 }

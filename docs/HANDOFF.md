@@ -1,5 +1,17 @@
 # t&tech 인수인계
 
+## 회의록 보완 (2026-12-11)
+
+- 사이드바 순서: 워크스페이스 → 캘린더 → 칸반 보드 → 대시보드(사용자 요청).
+- 회의 시간·장소·참석자: `team_meetings`에 `meeting_time`, `place`, `attendee_ids`(JSON), `followup_work_ids`(JSON) 추가(db.mjs 자동 마이그레이션). 참석자는 그 팀의 활성 구성원만, 새 회의록은 전원 체크가 기본.
+- 후속 업무: `POST meetings/{daily|weekly}/{날짜}/followups` {title, assigneeId, dueDate}. 업무 등록과 같은 검증·권한(다른 팀원 배정은 팀장)으로 팀 업무를 만들고(시작일 = 회의일과 오늘 중 늦은 날, 업무구분 기본 OTHER, 메모 "일일회의 날짜 후속 업무") 회의에 잇는다. 회의록을 먼저 저장해야 하고, 결재 뒤에도 등록 가능. 다른 팀을 보는 관리자는 라우트에서 막힘(GET만).
+- 진행률: 단건은 `followupWork`·`followupProgress {total, done}`, 목록은 `followupTotal`·`followupDone`(지운 업무는 세지 않음). 화면은 "3건 중 1건 완료 · 33.3%"와 막대, 목록 줄에 "후속 1/3 완료".
+- 링크 복사(`#team-reports?kind=..&date=..[&team=..]`)·인쇄(사이드바·버튼·입력칸 숨김).
+- 기존 "후속 업무와 담당자" 글 칸은 그대로 둠(AI 비서 회의 조회가 읽음).
+- 데모 DB는 `SQLSERVER_AUTO_MIGRATE=false`라 한 번 `-e SQLSERVER_AUTO_MIGRATE=true`로 `database()`를 불러 칸을 추가했다.
+- 확인(Edge): 팀장 시간·장소·참석자 저장, 후속 업무 2건 등록(입력 중인 안건 유지), 팀원은 담당자 선택지가 본인뿐·등록 가능, API로 팀원의 타인 배정 403·잘못된 시간/외부 참석자 400, 진행률 33.3%, 목록 줄, 업무 링크로 상세 열림, 인쇄 미리보기. 시험 회의·업무는 지움.
+- 하루 여러 회의는 하지 않음(키·주소·AI 회의 조회를 함께 바꿔야 함).
+
 ## 칸반 보드 (2026-12-11)
 
 - 사이드바 ‘칸반 보드’(캘린더 아래, 팀·개인·전체 공개 공간 모두) 페이지 `#smart-board`. 사용자 요청으로 캘린더 안 보기 버튼이 아니라 대시보드처럼 따로 둔 페이지다. 화면 `frontend/src/components/KanbanBoard.tsx`, 페이지 틀은 `Smartwork.tsx`의 board 뷰.

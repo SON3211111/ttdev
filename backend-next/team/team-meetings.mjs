@@ -1,19 +1,35 @@
 import { query, transaction } from '../db/db.mjs'
-import { ApiError, body, date, shiftDay, text, validate } from '../lib/validation.mjs'
-import { readWork } from './team-work.mjs'
+import { ApiError, body, date, seoulToday, shiftDay, text, validate } from '../lib/validation.mjs'
+import { create as createWork, readWork } from './team-work.mjs'
 import { canManageTeam, isInitialAdmin, uniqueTitles } from './team-auth.mjs'
 
 const fields = ['agenda', 'decisions', 'followups']
+const detailFields = ['time', 'place', 'attendeeIds']
+const followupFields = ['title', 'assigneeId', 'dueDate', 'category', 'company']
+
+// 회의 후속 업무(2026-12-11): 회의 화면에서 캘린더 업무로 등록하고 회의에 이어 둔다. 진행률 = 완료 수 / 전체 수.
+// 업무를 지웠거나(목록에서 빠짐) 볼 수 없게 된 것은 세지 않는다.
+async function followupWork(db, ids, team) {
+  if (!ids.length) return []
+  const rows = await readWork(db, 'w.id IN (SELECT TRY_CONVERT(int,value) FROM OPENJSON(@ids))', { ids: JSON.stringify(ids) }, false, { team })
+  return rows.map(({ id, title, company, assigneeName, dueDate, status, overdue }) => ({ id, title, company, assigneeName, dueDate, status, overdue }))
+}
+export const progressOf = work => ({ total: work.length, done: work.filter(item => item.status === 'DONE').length })
 
 async function meeting(db, params, lock = false) {
   const [row] = await query(db, `SELECT m.author_id AS authorId,u.name AS author,m.agenda,m.decisions,m.followups,
-    m.work_ids AS workJson,m.approval_status AS approvalStatus,p.name AS approvedBy,m.approved_at AS approvedAt
+    m.work_ids AS workJson,m.approval_status AS approvalStatus,p.name AS approvedBy,m.approved_at AS approvedAt,
+    CONVERT(char(5),m.meeting_time,108) AS time,m.place,m.attendee_ids AS attendeeJson,m.followup_work_ids AS followupJson
     FROM team_meetings m ${lock ? 'WITH (UPDLOCK,HOLDLOCK)' : ''} JOIN team_users u ON u.id=m.author_id
     LEFT JOIN team_users p ON p.id=m.approved_by
     WHERE m.team_id=@team AND m.meeting_date=@day AND m.kind=@kind`, params)
   if (!row) return null
-  const { workJson, ...report } = row
-  return { ...report, workIds: JSON.parse(workJson) }
+  const { workJson, attendeeJson, followupJson, ...report } = row
+  const attendeeIds = JSON.parse(attendeeJson), followupIds = JSON.parse(followupJson)
+  const attendees = attendeeIds.length ? await query(db, `SELECT id,name FROM team_users
+    WHERE id IN (SELECT TRY_CONVERT(int,value) FROM OPENJSON(@ids)) ORDER BY name,id`, { ids: attendeeJson }) : []
+  const followupItems = await followupWork(db, followupIds, params.team)
+  return { ...report, workIds: JSON.parse(workJson), attendeeIds, attendees, followupIds, followupWork: followupItems, followupProgress: progressOf(followupItems) }
 }
 
 // 회의 보고서 목록(GET meetings/daily?month=2026-12): 한 달 안의 회의록을 최근 날짜부터. 팀은 단건 조회와 같은 규칙으로 정해져 들어옵니다.
@@ -25,7 +41,12 @@ async function meetingList(db, request, kind, team) {
   const next = new Date(start + 'T00:00:00Z')
   next.setUTCMonth(next.getUTCMonth() + 1)
   const rows = await query(db, `SELECT CONVERT(char(10),m.meeting_date,23) AS day,u.name AS author,m.approval_status AS approvalStatus,
-    p.name AS approvedBy,LEFT(m.agenda,120) AS preview,m.work_ids AS workJson
+    p.name AS approvedBy,LEFT(m.agenda,120) AS preview,m.work_ids AS workJson,CONVERT(char(5),m.meeting_time,108) AS time,m.place,
+    (SELECT COUNT(*) FROM OPENJSON(m.attendee_ids)) AS attendeeCount,
+    (SELECT COUNT(*) FROM team_work w WHERE w.team_id=m.team_id AND w.personal_owner_id IS NULL
+      AND w.id IN (SELECT TRY_CONVERT(int,value) FROM OPENJSON(m.followup_work_ids))) AS followupTotal,
+    (SELECT COUNT(*) FROM team_work w WHERE w.team_id=m.team_id AND w.personal_owner_id IS NULL AND w.status='DONE'
+      AND w.id IN (SELECT TRY_CONVERT(int,value) FROM OPENJSON(m.followup_work_ids))) AS followupDone
     FROM team_meetings m JOIN team_users u ON u.id=m.author_id LEFT JOIN team_users p ON p.id=m.approved_by
     WHERE m.team_id=@team AND m.kind=@kind AND m.meeting_date>=@start AND m.meeting_date<@end
     ORDER BY m.meeting_date DESC`, { team, kind, start, end: next.toISOString().slice(0, 10) })
@@ -35,7 +56,7 @@ async function meetingList(db, request, kind, team) {
 // 회의 보고서는 팀마다 날짜·종류별로 1건입니다.
 export async function teamMeetings(db, request, [kind, value, ...extra], user, team) {
   if (['daily', 'weekly'].includes(kind) && !value && request.method === 'GET') return Response.json(await meetingList(db, request, kind, team))
-  if (!['daily', 'weekly'].includes(kind) || !value || extra.length > 1 || (extra.length && !['work', 'approval'].includes(extra[0]))) return
+  if (!['daily', 'weekly'].includes(kind) || !value || extra.length > 1 || (extra.length && !['work', 'approval', 'followups'].includes(extra[0]))) return
   const day = date(value, 'meetingDate')
   if (kind === 'weekly' && new Date(day).getUTCDay() !== 1) validate('meetingDate', '주간회의는 월요일 기준으로 기록합니다.')
   const params = { kind, day, team }
@@ -46,8 +67,24 @@ export async function teamMeetings(db, request, [kind, value, ...extra], user, t
     return
   }
   if (request.method === 'GET' && !extra.length) return Response.json(await meeting(db, params))
+  // 후속 업무 등록: 결재 상태와 관계없이(결재가 끝난 회의의 할 일도 등록) 팀 업무를 만들고 회의에 잇는다.
+  // 업무를 만드는 권한은 업무 등록과 같다(다른 팀원에게 배정은 팀장만). 다른 팀을 조회 중인 관리자는 막힌다(라우트가 GET만 허용).
+  if (extra[0] === 'followups' && request.method === 'POST') {
+    const input = await body(request, followupFields)
+    return transaction(db, async tx => {
+      const current = await meeting(tx, params, true)
+      if (!current) validate('meetingDate', '회의 보고서를 먼저 저장해 주세요.')
+      if (current.followupIds.length >= 100) validate('followups', '후속 업무는 회의마다 100건까지입니다.')
+      const kindLabel = kind === 'daily' ? '일일회의' : '주간회의'
+      const created = await (await createWork(tx, { ...input, category: input.category ?? 'OTHER', startDate: seoulToday() > day ? seoulToday() : day, status: 'WAITING',
+        notes: `${kindLabel} ${day} 후속 업무` }, user, { team })).json()
+      const ids = [...current.followupIds, created.id]
+      await query(tx, 'UPDATE team_meetings SET followup_work_ids=@ids WHERE team_id=@team AND meeting_date=@day AND kind=@kind', { ...params, ids: JSON.stringify(ids) })
+      return Response.json(await meeting(tx, params), { status: 201 })
+    })
+  }
   if (request.method !== 'PUT') return
-  const input = extra[0] === 'approval' ? { action: 'approve' } : await body(request, [...fields, 'workIds', 'action'])
+  const input = extra[0] === 'approval' ? { action: 'approve' } : await body(request, [...fields, ...detailFields, 'workIds', 'action'])
   if (input.action !== undefined && !['draft', 'submit', 'approve'].includes(input.action)) validate('action')
   return transaction(db, async tx => {
     const current = await meeting(tx, params, true)
@@ -72,11 +109,24 @@ export async function teamMeetings(db, request, [kind, value, ...extra], user, t
       if (workIds.some(id => !allowed.has(id))) validate('workIds', '해당 기간에 있는 팀 업무를 선택해 주세요.')
     }
     const workJson = JSON.stringify([...new Set(workIds)])
+    // 회의 시간·장소·참석자(참석자는 이 팀의 활성 구성원만). 보내지 않으면 저장된 값을 유지한다.
+    const time = input.time === undefined ? current?.time ?? null : text(input.time, 'time', 5) || null
+    if (time && !/^([01]\d|2[0-3]):[0-5]\d$/u.test(time)) validate('time', '회의 시간을 확인해 주세요.')
+    const place = input.place === undefined ? current?.place ?? '' : text(input.place, 'place', 100) ?? ''
+    const attendeeIds = [...new Set(input.attendeeIds ?? current?.attendeeIds ?? [])]
+    if (attendeeIds.length > 100 || attendeeIds.some(id => !Number.isSafeInteger(id) || id < 1)) validate('attendeeIds')
+    if (attendeeIds.length) {
+      const members = await query(tx, `SELECT id FROM team_users WHERE is_active=1 AND (team_id=@team OR managed_team_id=@team)
+        AND id IN (SELECT TRY_CONVERT(int,value) FROM OPENJSON(@ids))`, { team, ids: JSON.stringify(attendeeIds) })
+      if (members.length !== attendeeIds.length) validate('attendeeIds', '참석자는 이 팀의 구성원 중에서 골라 주세요.')
+    }
     const approval = input.action === 'submit' ? 'PENDING' : 'DRAFT'
     const statement = current
-      ? 'UPDATE team_meetings SET agenda=@agenda,decisions=@decisions,followups=@followups,work_ids=@workJson,approval_status=@approval WHERE team_id=@team AND meeting_date=@day AND kind=@kind'
-      : 'INSERT INTO team_meetings (team_id,meeting_date,kind,author_id,agenda,decisions,followups,work_ids,approval_status) VALUES (@team,@day,@kind,@authorId,@agenda,@decisions,@followups,@workJson,@approval)'
-    await query(tx, statement, { ...params, agenda, decisions, followups, authorId: user.id, workJson, approval })
+      ? `UPDATE team_meetings SET agenda=@agenda,decisions=@decisions,followups=@followups,work_ids=@workJson,approval_status=@approval,
+          meeting_time=@time,place=@place,attendee_ids=@attendeeJson WHERE team_id=@team AND meeting_date=@day AND kind=@kind`
+      : `INSERT INTO team_meetings (team_id,meeting_date,kind,author_id,agenda,decisions,followups,work_ids,approval_status,meeting_time,place,attendee_ids)
+          VALUES (@team,@day,@kind,@authorId,@agenda,@decisions,@followups,@workJson,@approval,@time,@place,@attendeeJson)`
+    await query(tx, statement, { ...params, agenda, decisions, followups, authorId: user.id, workJson, approval, time, place, attendeeJson: JSON.stringify(attendeeIds) })
     return Response.json(await meeting(tx, params))
   })
 }

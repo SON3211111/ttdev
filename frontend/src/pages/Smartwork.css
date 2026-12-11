@@ -991,3 +991,43 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-board-line .sw-board-move { flex-direction: row; }
 .sw-board-line .sw-board-move button { width: 22px; height: 20px; }
 @media (max-width: 900px) { .sw-board-lane-head { display: none; } }
+/* 회의록: 시간·장소·참석자, 후속 업무 진행, 링크 복사·인쇄 (2026-12-11) */
+.sw-rp-tools { display: flex; gap: 6px; align-self: flex-start; }
+.sw-rp-tools button { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 4px 12px; border-radius: 9px; font-weight: 650; }
+.sw-rp-when { display: grid; gap: 10px; margin: 0; padding: 14px 16px; border: 1px solid var(--tb-e2e8f0); border-radius: 14px; background: var(--tb-ffffff); min-width: 0; }
+.sw-rp-when legend { float: left; width: 100%; margin-bottom: 2px; }
+.sw-rp-when-row { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 10px; }
+.sw-rp-when-row label { display: grid; gap: 4px; color: var(--tf-334155); font-size: 13px; font-weight: 650; }
+.sw-rp-when-row label span { display: inline-flex; align-items: center; gap: 5px; }
+.sw-rp-when-row input { min-height: 36px; padding: 5px 9px; border: 1px solid var(--tb-e2e8f0); border-radius: 9px; background: var(--tb-ffffff); color: var(--tf-0f172a); font: inherit; }
+.sw-rp-attendees { display: flex; flex-wrap: wrap; gap: 6px; }
+.sw-rp-attendees label { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: var(--tb-f8fafc); box-shadow: inset 0 0 0 1px var(--tb-e2e8f0); cursor: pointer; font-size: 14px; }
+.sw-rp-attendees label:has(input:checked) { background: var(--tb-eff6ff); box-shadow: inset 0 0 0 1px var(--tb-bfdbfe); color: var(--tf-1d4ed8); font-weight: 650; }
+.sw-rp-attendees input { width: 15px; height: 15px; accent-color: var(--tb-1d4ed8); }
+.sw-rp-when.is-read { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--tf-334155); }
+.sw-rp-when.is-read span { display: inline-flex; align-items: center; gap: 6px; }
+.sw-rp-when.is-read svg { color: var(--tf-1d4ed8); }
+.sw-rp-followups { margin-top: 12px; }
+.sw-rp-followups h3 { margin-bottom: 4px; }
+.sw-rp-progress { height: 8px; border-radius: 999px; background: var(--tb-e2e8f0); overflow: hidden; }
+.sw-rp-progress i { display: block; height: 100%; border-radius: inherit; background: var(--tb-86efac); }
+.sw-rp-followups li.is-late .sw-rp-person { color: var(--tf-b91c1c); font-weight: 650; }
+.sw-rp-followups a { color: inherit; text-decoration: none; }
+.sw-rp-followups a:hover b { color: var(--tf-1d4ed8); text-decoration: underline; }
+.sw-rp-state { flex: none; min-width: 52px; padding: 2px 8px; border-radius: 999px; text-align: center; font-size: 12px; font-weight: 700; background: var(--tb-e2e8f0); color: var(--tf-475569); }
+.sw-rp-state.is-in_progress { background: var(--tb-dbeafe); color: var(--tf-1d4ed8); }
+.sw-rp-state.is-done { background: var(--tb-dcfce7); color: var(--tf-15803d); }
+.sw-rp-followup-form { display: grid; grid-template-columns: minmax(0, 1fr) 130px 150px auto; gap: 6px; margin-top: 4px; }
+.sw-rp-followup-form :is(input, select) { width: 100%; height: auto; accent-color: auto; min-height: 36px; padding: 5px 9px; border: 1px solid var(--tb-e2e8f0); border-radius: 9px; background: var(--tb-ffffff); color: var(--tf-0f172a); font: inherit; min-width: 0; }
+.sw-rp-followup-form button { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 5px 14px; border-radius: 9px; font-weight: 700; white-space: nowrap; }
+@media (max-width: 720px) {
+  .sw-rp-when-row, .sw-rp-followup-form { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  .sw-system:has(.sw-rp-meeting) :is(.sw-sidebar, .sw-top),
+  .sw-rp-meeting :is(.sw-rp-back, .sw-rp-tools, .sw-rp-actions, .sw-rp-followup-form, .sw-rp-help, .sw-rp-head button),
+  .sw-system:has(.sw-rp-meeting) :is(.sw-rp-kinds, .sw-page-head-reports),
+  body:has(.sw-rp-meeting) .sw-assistant-launcher { display: none !important; }
+  .sw-system:has(.sw-rp-meeting) { display: block; background: var(--tb-ffffff); }
+  .sw-rp-meeting :is(.sw-rp-when, .sw-rp-checklist, .sw-rp-field) { break-inside: avoid; }
+}
