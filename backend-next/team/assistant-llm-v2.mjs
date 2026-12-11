@@ -66,7 +66,7 @@ export const SYSTEM_V2 = [
   'sort: “마감 먼저·빠른 순”이면 due_asc, “먼 순”이면 due_desc, “최신 거부터”면 recent. 두 대상을 비교(“A랑 B 중”)하면 대상마다 요청을 하나씩 만든다.',
   'include_companies / exclude_companies: “질문에 나온 업체”에 있는 이름만. keyword: 업체·상태·기간이 아닌 주제어(회의록이면 안건·내용에서 찾을 말).',
   'meeting_kind: 일일회의 daily, 주간회의 weekly, 말 없음 any. approval: 결재 대기 PENDING, 초안·임시저장 DRAFT, 승인 완료 APPROVED, 내가 결재해야 할 것 MINE, 말 없음 any.',
-  'report_target: 낸 사람·제출 현황 submitted, 안 낸 사람 missing, 보고 내용·이슈 content. org_target: 명단·인원 members(인원수면 output=count), 부서 목록 teams.',
+  'report_target: 낸 사람·제출 현황 submitted, 안 낸 사람 missing, 보고 내용·이슈 content. “누가 냈어”는 submitted, “업무보고 보여줘”처럼 보여 달라고만 하면 content. org_target: 명단·인원 members(인원수면 output=count), 부서 목록 teams.',
   '서로 다른 요청 두 개면 requests에 두 개. “이전 조건”이 있으면 바뀐 부분만 바꾸고 나머지는 이어받는다(이전 action도 이어받는다).',
   '이전 조건이 목록(여러 요청)이면 같은 수의 요청을 같은 순서로 만들고, 각각 바뀐 부분만 바꾼다. 질문이 대상을 하나로 좁히면 그 요청 하나만.',
   '업체처럼 보여도 “질문에 나온 업체”에 없는 이름은 include_companies에 넣지 말고 keyword에 넣는다.',
@@ -177,7 +177,8 @@ const mondayOf = day => { const d = new Date(`${day}T00:00:00Z`); d.setUTCDate(d
 export function reportCall(request, { today, context = null, question = '', arch = false }) {
   const r = { ...BASE_V2, ...request }
   if (r.action !== 'report') throw new TypeError('report 요청이 아닙니다.')
-  const target = r.report_target === 'none' ? r.output === 'detail' ? 'content' : 'submitted' : r.report_target
+  // 업무보고 종류를 비워 두면(2026-12-11, 용어집 report-show): 몇 명인지 묻는 건수는 제출 현황, 그 밖에는 내용
+  const target = r.report_target === 'none' ? r.output === 'count' ? 'submitted' : 'content' : r.report_target
   const range = periodFor(r, { today, context, question, arch })
   if (range && (!range.start || !range.end || mondayOf(range.start) !== mondayOf(range.end))) {
     return { unsupported: '업무보고는 한 주씩 조회할 수 있어요. 어느 주인지 정해 주세요.' }
@@ -293,7 +294,10 @@ export function readTurnRecordV2(raw, { arch = false } = {}) {
     const choices = raw.readingChoices.map(readCarried)
     return choices.every(Boolean) ? { v: 2, state: 'pending', requests, readingChoices: choices } : null
   }
-  return raw.state ? { v: 2, state: raw.state, requests } : { v: 2, requests }
+  // 다른 해석 버튼(2026-12-11): 답한 턴이 두 번째 해석을 버튼 이름과 함께 들고 간다. 다음 말이 그 버튼 이름이면 모델 없이 그 요청으로 조회한다.
+  const alt = raw.alternative, altRequest = alt && typeof alt.label === 'string' && alt.label.trim() && alt.label.length <= 40 ? readCarried(alt.request) : null
+  const extra = altRequest && raw.state !== 'pending' ? { alternative: { label: alt.label, request: altRequest } } : {}
+  return raw.state ? { v: 2, state: raw.state, requests, ...extra } : { v: 2, requests, ...extra }
 }
 
 // LLM에 보여 줄 이전 조건: 기간은 토큰 그대로(이어받으려면 previous를 쓴다). 실제 날짜는 서버만 안다.

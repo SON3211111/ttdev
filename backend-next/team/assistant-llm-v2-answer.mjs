@@ -20,6 +20,7 @@ import { QueryPlanError, validateQueryPlan } from './assistant-query-plan.mjs'
 import { MeetingToolError } from './assistant-meeting-tools.mjs'
 import { glossarySwitchEdits, glossarySwitches } from './assistant-glossary.mjs'
 import { assistOn } from './assistant-server-assists.mjs'
+import { readingLabel } from './assistant-reading-choice.mjs'
 const SOON_DUE = /곧\s*마감|마감\s*(?:임박|이\s*임박|이\s*다가|이\s*가까|가까운|앞둔|을\s*앞둔)|마감\s*직전/u
 const WORK_KEYWORD_SWITCH = '검색어 빼고 다시 보기'
 const GLOSSARY_SWITCH_LABELS = new Set(glossarySwitchEdits().map(([label]) => label))
@@ -151,8 +152,11 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
   const selectedDate = pendingChoice ? dateChoice(question, pendingChoice.dates) : null
   // 두 해석 중 고르기: ‘첫 번째/두 번째’로 답하면 모델을 다시 부르지 않고 고른 요청으로 조회한다. 못 정하면 새 질문으로 읽는다.
   const readingPick = stored?.readingChoices ? choicePick(question, stored.readingChoices) : null
+  // 다른 해석 버튼을 눌렀으면(버튼 이름 그대로) 들고 온 두 번째 해석으로 조회한다(모델 없음)
+  const altPick = arch && stored?.alternative && question.trim() === stored.alternative.label ? stored.alternative.request : null
   let readingPending = null
   let periodPending = readingPick != null ? { v: 2, state: 'pending', requests: [stored.readingChoices[readingPick]], periodChoices: [] }
+    : altPick ? { v: 2, state: 'pending', requests: [altPick], periodChoices: [] }
     : pendingChoice && selectedDate ? {
     ...stored,
     requests: stored.requests.map((r, i) => i === pendingChoice.index
@@ -206,15 +210,24 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
   // 근거 대조용 이전 조건(요청 i는 이전 요청 i를 잇는다)
   const inheritedAt = i => { if (!serverRecord) return null; const { period_range: _range, ...r } = serverRecord.requests[Math.min(i, serverRecord.requests.length - 1)]; return r }
   const warnings = []
+  // 다른 해석 버튼: { label, request } — 답한 뒤 버튼과 다음 턴 기록에 붙인다
+  let alternative = null
   // v3(A2): 기록할 확정 값(실행한 요청 i → 등록 이름·상태·날짜)
   const recordEntry = (r, i) => canonicalRecordEntry(r, workCtx(i))
+  const altEntry = () => { if (!arch || !alternative) return null; try { return nextTurnRecordV2(stored, [alternative.request], { today, canonical: recordEntry }, 'pending').requests[0] ?? null } catch { return null } }
+  const altNote = label => `혹시 다른 뜻이었나요? 아래 ‘${label}’ 버튼으로 볼 수 있어요.`
   // 응답 마무리: 다음 턴 기록·경고·진단 헤더·실패 기록
   const finish = async (payload, { ran = requests, response = null } = {}) => {
     const answered = ['answered', 'answered-with-warning'].includes(decision)
-    const turnV2 = arch ? (decision === 'clarify' && readingPending ? readingPending
+    const altRec = answered && !response ? altEntry() : null
+    let turnV2 = arch ? (decision === 'clarify' && readingPending ? readingPending
       : decision === 'clarify' && periodPending?.periodChoices.length ? periodPending
       : nextTurnRecordV2(stored, answered ? ran : decision === 'clarify' ? requests : [], { today, canonical: recordEntry }, answered ? 'executed' : decision === 'clarify' ? 'pending' : 'failed'))
       : answered ? nextTurnRecordV2(previous, ran, { today, contexts: ran.map((_, i) => ctxFor(i)), question }) : previous
+    if (altRec && turnV2) {
+      turnV2 = { ...turnV2, alternative: { label: alternative.label, request: altRec } }
+      payload = { ...payload, ...(payload.answer ? { answer: `${payload.answer}\n${altNote(alternative.label)}` } : {}), followups: [...(payload.followups ?? []), alternative.label] }
+    }
     const out = response ?? Response.json({ ...payload, ...(warnings.length ? { warnings: [...new Set([...(payload.warnings ?? []), ...warnings])] } : {}), turnV2 })
     out.headers.set('X-Assistant-Engine', `llm-v2;${model}`)
     out.headers.set('X-Assistant-LLM-Calls', String(calls))
@@ -230,7 +243,7 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
     out.headers.set('X-Assistant-Total-Ms', String(Math.round(performance.now() - started)))
     // 실사용 정정(후속 7, 2026-12-09): 기본값 바꾸기 버튼·후보 고르기·‘아니, …’ 정정은 답이 나와도 남긴다(애매한 표현 목록을 늘리는 근거).
     // 정정 직전 조건(previous)을 함께 남겨 ‘무엇을 무엇으로 바꿨는지’를 본다. 사용자 이름·ID는 남기지 않는다.
-    const correction = GLOSSARY_SWITCH_LABELS.has(question.trim()) ? 'switch' : readingPick != null || selectedDate ? 'choice' : /^\s*(?:아니|아뇨|아니요|그게 아니라)/u.test(question) ? 'correction' : null
+    const correction = GLOSSARY_SWITCH_LABELS.has(question.trim()) ? 'switch' : readingPick != null || altPick || selectedDate ? 'choice' : /^\s*(?:아니|아뇨|아니요|그게 아니라)/u.test(question) ? 'correction' : null
     // NEXT_RUNTIME은 Next 서버 안에서만 있다: docker exec로 도는 단위 테스트·평가·probe는 같은 컨테이너 환경변수를 물려받아도 실사용 기록에 쓰지 않는다.
     if (process.env.ASSISTANT_V2_LOG && process.env.NEXT_RUNTIME && (decision !== 'answered' || correction)) {
       const short = r => Object.fromEntries(Object.entries(r).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(BASE_V2[k])))
@@ -323,7 +336,13 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
     } catch (error) { return { unsettled: r.action, field: error?.field ?? error?.name ?? 'error' } }
   })
   const readingsDiffer = !again.requests.length || (arch ? JSON.stringify(settled(again.requests)) !== JSON.stringify(settled(requests)) : meaning(again.requests) !== meaning(requests))
-  if (readingsDiffer) warnings.push(DIFFERENT)
+  // 두 해석이 다르면(2026-12-11, 사용자 결정): 뭉뚱그린 경고 대신 두 번째 해석을 ‘○○ 보기’ 버튼으로 보인다. 요청이 하나씩일 때만.
+  // 다른 점을 말로 못 하면 아무것도 붙이지 않는다. 예전 경로(arch 아님)는 그대로 경고.
+  if (readingsDiffer && arch && !chip && requests.length === 1 && again.requests.length === 1) {
+    const periodText = r => { try { const range = canonicalPeriod(r, { today, context: ctxFor(0), question }).range; return range ? rangeText(range, today) : '기간 없이' } catch { return null } }
+    const label = readingLabel(requests[0], again.requests[0], { periodText })
+    if (label) alternative = { label, request: again.requests[0] }
+  } else if (readingsDiffer && !arch) warnings.push(DIFFERENT)
   const warned = () => { if (warnings.length) decision = 'answered-with-warning' }
 
   // v3(2026-12-09, 후속 3): 부서 이름이 여러 부서에 맞으면(‘영업팀’) 멈추지 않고 후보를 보여 주고 고르게 한다.
@@ -394,36 +413,16 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
           if (n) { keywordNote = [`검색어를 빼면 같은 조건의 업무 ${n}건이 있어요. 아래 버튼으로 볼 수 있어요.`]; keywordSwitch = [WORK_KEYWORD_SWITCH] }
         } catch { /* 넓힌 조회가 실패하면 0건 답만 둔다 */ }
       }
-      // v3(2026-12-09, 후속 2): 두 해석이 다르면 두 번째 해석도 실제로 조회한다. 결과가 같으면 경고를 빼고(뜻 차이가 결과에 영향 없음),
-      // 다르면 경고 대신 두 조건과 건수를 보여 주고 고르게 한다(되묻기). 다음 턴 ‘첫 번째/두 번째’는 모델 없이 그 요청으로 조회한다.
-      // 두 해석의 차이가 애매한 표현 목록에서 기본값이 정해진 날짜 기준뿐이면 묻지 않는다: 첫 해석(기본값)으로 답하고 ‘다시 보기’ 버튼을 붙인다(2026-12-09)
+      // 두 해석이 다른 업무 조회(2026-12-11, 예전 되묻기를 대신함): 첫 해석으로 답하고, 두 번째 해석의 결과가 실제로 다를 때만 ‘○○ 보기’ 버튼을 붙인다.
+      // 두 해석의 차이가 애매한 표현 목록에서 기본값이 정해진 날짜 기준뿐이면 그 목록의 ‘다시 보기’ 버튼만 둔다(2026-12-09)
       const differ = arch && again.requests.length === 1 ? Object.keys(BASE_V2).filter(k => !k.endsWith('_text') && k !== 'clarify' && JSON.stringify(r[k]) !== JSON.stringify(again.requests[0][k])) : []
       if (arch && readingsDiffer && differ.length && differ.every(k => ['date_field', 'sort', 'output'].includes(k)) && differ.includes('date_field') && glossarySwitches(r).length) {
-        if (warnings.includes(DIFFERENT)) warnings.splice(warnings.indexOf(DIFFERENT), 1)
+        alternative = null
       } else if (arch && !chip && readingsDiffer && requests.length === 1 && again.requests.length === 1 && again.requests[0].action === 'work' && again.requests[0].output !== 'group_count') {
-        let other = null, otherPlan = null
-        try {
-          otherPlan = validateQueryPlan(workListCall(again.requests[0], workCtx(0)))
-          other = await runWorkList(db, user, otherPlan, { question, today, exact: arch })
-        } catch { other = null /* 두 번째 해석이 실행되지 않으면 경고를 그대로 둔다 */ }
-        if (other?.result?.workList && other.verification?.status !== 'mismatch') {
-          if (sameRoutes(other.result.sources, ran.result.sources)) {
-            if (warnings.includes(DIFFERENT)) warnings.splice(warnings.indexOf(DIFFERENT), 1)
-          } else {
-            const label = (plan_, result) => conditionText(workFacts(plan_, result, { teamName: result.teamName, today, viewAll: canViewAll(user) }).conditions, today)
-            const options = [[ran.plan ?? plan, ran.result], [other.plan ?? otherPlan, other.result]].map(([p_, res]) => `${label(p_, res)} 업무 ${res.sources?.length ?? 0}건`)
-            if (options[0] !== options[1]) {
-              try {
-                const entryOf = r => nextTurnRecordV2(stored, [r], { today, canonical: recordEntry }, 'pending').requests[0]
-                const choices = [entryOf(r), entryOf(again.requests[0])]
-                if (choices.every(Boolean)) {
-                  readingPending = { v: 2, state: 'pending', requests: [choices[0]], readingChoices: choices }
-                  return { ask: ['질문을 두 가지로 이해할 수 있어요.', `① ${options[0]}`, `② ${options[1]}`, '어느 쪽으로 볼까요? (첫 번째 / 두 번째)'].join('\n'), followups: ['첫 번째', '두 번째'] }
-                }
-              } catch (error) { if (!(error instanceof LlmRequestError)) throw error }
-            }
-          }
-        }
+        // 두 번째 해석도 실제로 조회해 결과가 같으면 버튼을 붙이지 않는다(뜻 차이가 결과에 영향 없음). 실행되지 않으면 버튼도 없다.
+        let other = null
+        try { other = await runWorkList(db, user, validateQueryPlan(workListCall(again.requests[0], workCtx(0))), { question, today, exact: arch }) } catch { other = null }
+        if (!other?.result?.workList || other.verification?.status === 'mismatch' || sameRoutes(other.result.sources, ran.result.sources)) alternative = null
       }
       if (!arch && readingsDiffer && requests.length === 1 && again.requests.length === 1 && again.requests[0].action === 'work' && again.requests[0].output !== 'group_count') {
         try {
@@ -515,14 +514,18 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
     warned()
     if (p.work) {
       const { plan, ran, applied } = p.work
-      const turnV2 = arch ? nextTurnRecordV2(stored, requests, { today, canonical: recordEntry }, 'executed') : nextTurnRecordV2(previous, requests, { today, contexts: [ctxFor(0)], question })
+      const altRec = altEntry()
+      const made = arch ? nextTurnRecordV2(stored, requests, { today, canonical: recordEntry }, 'executed') : nextTurnRecordV2(previous, requests, { today, contexts: [ctxFor(0)], question })
+      const turnV2 = altRec && made ? { ...made, alternative: { label: alternative.label, request: altRec } } : made
+      const shownApplied = altRec ? [...applied, altNote(alternative.label)] : applied
+      const buttons = [...(arch ? glossarySwitches(first) : []), ...(p.work.switches ?? []), ...(altRec ? [alternative.label] : [])]
       // v3(A6): 답 문장은 LLM이 확정 사실로 쓰고 서버가 대조한다. 어긋나면 사실 템플릿 답(factHead). 측정 스위치(phrase)로 켠다.
       const written = arch && phrase && ran.result.workList ? await factWritten(p.work)
         : phrase && workAnswerFacts ? await phraseAnswer(model, question, ran.result.answer, workAnswerFacts(plan, ran.result, user), companies) : null
       if (written) { calls++; llmMs += written.ms }
-      const page = workPage({ ...ran.result, answer: withApplied(written?.answer ?? factHead(p.work, ran.result.answer), applied), ...(written ? { answerBy: written.by, ...(written.problems ? { answerProblems: written.problems } : {}), ...(written.text != null ? { llmAnswer: written.text } : {}) } : {}), plan, conditions: planView(plan), verification: ran.verification,
+      const page = workPage({ ...ran.result, answer: withApplied(written?.answer ?? factHead(p.work, ran.result.answer), shownApplied), ...(written ? { answerBy: written.by, ...(written.problems ? { answerProblems: written.problems } : {}), ...(written.text != null ? { llmAnswer: written.text } : {}) } : {}), plan, conditions: planView(plan), verification: ran.verification,
         warnings: [...new Set([...(ran.result.warnings ?? []), ...warnings])], turnV2,
-        ...(arch && [...glossarySwitches(first), ...(p.work.switches ?? [])].length ? { followups: [...glossarySwitches(first), ...(p.work.switches ?? [])] } : {}) }, null, plan.intent === 'count', { all: true })
+        ...(arch && buttons.length ? { followups: buttons } : {}) }, null, plan.intent === 'count', { all: true })
       return finish(null, { response: page })
     }
     return reply(p.result)

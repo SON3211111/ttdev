@@ -280,3 +280,27 @@ test('질문에 적힌 부서 이름은 모델이 비운 부서 칸을 채운다
   const many = [base]
   assert.equal(groundTeams(many, names, '경영지원팀이랑 기업부설연구소 인원 합쳐서', '평가검증팀'), many)
 })
+
+test('두 해석이 다르면 경고 대신 두 번째 해석을 ‘○○ 보기’ 버튼으로 붙이고, 누르면 모델 없이 그 조건으로 조회한다(2026-12-11)', async () => {
+  const meeting = { action: 'meeting', output: 'count' }
+  const seen = fakeOllama([req({ ...meeting, approval: 'PENDING' })], [req({ ...meeting, approval: 'DRAFT' })])
+  const first = await ask('결재 안 끝난 회의록 몇 건이야?', { arch: true })
+  assert.equal(first.decision, 'answered')
+  assert.ok(!(first.data.warnings ?? []).some(w => /다르게 이해할 수도/u.test(w)))
+  assert.deepEqual(first.data.followups, ['초안 보기'])
+  assert.match(first.data.answer, /혹시 다른 뜻이었나요\? 아래 ‘초안 보기’ 버튼/u)
+  assert.equal(first.data.turnV2.alternative.label, '초안 보기')
+  const calls = seen.length
+  const picked = await ask('초안 보기', { arch: true, turnV2: first.data.turnV2 })
+  assert.equal(seen.length, calls)
+  assert.equal(picked.decision, 'answered')
+  assert.equal(meetingCalls.at(-1).plan.filters.approvalStatus, 'draft')
+})
+
+test('두 해석이 같은 조회가 되면 버튼도 경고도 없다', async () => {
+  fakeOllama([req({ action: 'meeting', output: 'count', approval: 'PENDING' })])
+  const { data, decision } = await ask('결재 대기 회의록 몇 건이야?', { arch: true })
+  assert.equal(decision, 'answered')
+  assert.equal(data.followups, undefined)
+  assert.equal(data.turnV2.alternative, undefined)
+})

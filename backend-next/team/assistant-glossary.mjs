@@ -90,9 +90,15 @@ export const GLOSSARY = [
   },
   {
     id: 'two-readings',
-    expression: '두 해석이 서로 다른 업무를 찾음',
-    handling: 'ask', default: '두 조건과 건수를 보이고 고르게 한다(결과가 같으면 묻지 않음)', decided: '2026-12-09',
-    where: 'assistant-llm-v2-answer.mjs part(work) readingChoices',
+    expression: '모델이 같은 질문을 두 번 읽어 뜻이 갈림(요청 하나)',
+    handling: 'default', default: '경고 없이 첫 해석으로 답하고, 두 번째 해석을 ‘○○ 보기’ 버튼으로 붙인다(업무는 결과가 같으면 버튼 없음). 2026-12-09의 되묻기를 대신함', decided: '2026-12-11',
+    where: 'assistant-llm-v2-answer.mjs alternative · assistant-reading-choice.mjs readingLabel',
+  },
+  {
+    id: 'report-show',
+    expression: '‘(우리 팀) 주간 업무보고 보여줘’처럼 제출 여부를 묻지 않고 업무보고를 보여 달라는 말',
+    handling: 'default', default: '업무보고 내용(금주 실적·차주 계획). 제출 현황은 ‘누가 냈어·안 낸 사람’처럼 물을 때만', decided: '2026-12-11',
+    where: '모델 해석: 지시문(assistant-llm-v2.mjs SYSTEM_V2 report_target 줄) + e5 학습 대조 예시. 서버는 종류를 비운 요청의 기본값만(reportCall: 건수면 제출 현황, 그 밖에는 내용)',
   },
   {
     id: 'meeting-keyword-zero',
