@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { teamGet, teamWrite, withTeam, type TeamUser } from '../api/team'
 import type { TeamMember } from '../api/team'
-import { CalendarClock, CheckCircle2, ChevronDown, Target, Trophy } from 'lucide-react'
+import { ArrowLeft, CalendarClock, CheckCircle2, ChevronDown, Target, Trophy } from 'lucide-react'
 import { DateStepper, FieldCard, ReadField } from '../components/ReportParts'
 import { koreanDay } from '../components/report-dates'
 
@@ -81,9 +81,12 @@ function ReportForm({ report, work = null, publishLabel, busy, onSave }: {
 }
 
 // 관리자는 teamId로 고른 팀의 게시된 팀 보고만 읽습니다.
-export default function TeamReports({ user, members, teamId, readOnly = false, initialWeek }: { user: TeamUser; members: TeamMember[]; teamId?: number; readOnly?: boolean; initialWeek?: string }) {
+export default function TeamReports({ user, members, teamId, readOnly = false, initialWeek, onBack }: {
+  user: TeamUser; members: TeamMember[]; teamId?: number; readOnly?: boolean; initialWeek?: string; onBack?: () => void
+}) {
   const [week, setWeek] = useState(() => initialWeek ?? currentWeek())
-  const [mode, setMode] = useState<'personal' | 'team' | 'submissions'>(readOnly || initialWeek ? 'team' : 'personal')
+  // 목록에서 들어오면 팀원은 내 보고, 팀장·관리자는 제출 현황부터 봅니다. 다른 팀 조회는 게시된 팀 보고만.
+  const [mode, setMode] = useState<'personal' | 'team' | 'submissions'>(readOnly ? 'team' : user.role === 'LEAD' ? 'submissions' : 'personal')
   const [reports, setReports] = useState<Reports>()
   const [error, setError] = useState('')
   const [feedback, setFeedback] = useState('')
@@ -120,6 +123,7 @@ export default function TeamReports({ user, members, teamId, readOnly = false, i
   const badge = mode === 'submissions' ? null : !shown ? '미작성' : shown.submittedAt ? (mode === 'team' ? '게시됨' : '제출됨') : '작성 중'
 
   return <section className="sw-rp" aria-labelledby="ttech-report-title">
+    {onBack && <button type="button" className="sw-rp-back" onClick={onBack}><ArrowLeft size={16} />주간보고 목록으로</button>}
     <header className="sw-rp-head">
       <div>
         <h2 id="ttech-report-title">주간보고</h2>

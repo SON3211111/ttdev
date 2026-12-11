@@ -1,7 +1,7 @@
 import { query, transaction } from '../db/db.mjs'
 import { canManageTeam } from './team-auth.mjs'
 import { readWork } from './team-work.mjs'
-import { ApiError, body, date, shiftDay, text, validate } from '../lib/validation.mjs'
+import { ApiError, body, date, seoulToday, shiftDay, text, validate } from '../lib/validation.mjs'
 
 const fields = ['accomplishments', 'issues', 'nextPlan']
 const columns = `r.user_id AS userId,u.name,r.accomplishments,r.issues,r.next_plan AS nextPlan,
@@ -82,7 +82,43 @@ async function saveReport(db, request, week, kind, user, team) {
   })
 }
 
+// 주간보고 주차 목록(GET reports?month=2026-12, 2026-12-11): 그달에 속한 주를 최근 주부터, 이번 주까지만.
+// 권한은 단건 조회(reportData)와 같다: 내 보고는 내 팀일 때만, 제출 현황은 팀장·관리자만, 팀 보고는 게시된 것(팀장은 초안도).
+// 미제출은 지금 팀 구성원 기준이다(화면의 제출 현황과 같음).
+export async function reportWeeks(db, month, user, team) {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/u.test(month ?? '')) validate('month', '조회할 달을 YYYY-MM으로 보내 주세요.')
+  const today = seoulToday()
+  const current = shiftDay(today, -((new Date(today).getUTCDay() + 6) % 7))
+  const weeks = []
+  // 한 주는 목요일이 있는 달에 속한다(ISO 주차와 같음): 11/30~12/6 주는 12월.
+  for (let day = month + '-01'; day.startsWith(month); day = shiftDay(day, 1)) {
+    const monday = shiftDay(day, -3)
+    if (new Date(day).getUTCDay() === 4 && monday <= current) weeks.unshift(monday)
+  }
+  if (!weeks.length) return []
+  const own = team === user.teamId
+  const lead = canManageTeam(user, team)
+  const canReadSubmissions = lead || user.isAdmin
+  const rows = await query(db, `SELECT CONVERT(char(10),week_start,23) AS week,kind,user_id AS userId,submitted_at AS submittedAt
+    FROM team_reports WHERE team_id=@team AND week_start BETWEEN @first AND @last`, { team, first: weeks.at(-1), last: weeks[0] })
+  const members = canReadSubmissions ? await query(db, `SELECT id,name FROM team_users
+    WHERE (team_id=@team OR managed_team_id=@team) AND is_active=1 ORDER BY name,id`, { team }) : []
+  return weeks.map(week => {
+    const of = rows.filter(row => row.week === week)
+    const mine = own ? of.find(row => row.kind === 'personal' && row.userId === user.id) : undefined
+    const teamRow = of.find(row => row.kind === 'team' && (row.submittedAt || lead))
+    const item = { week, current: week === current,
+      mine: own ? (mine ? { submittedAt: mine.submittedAt } : null) : undefined,
+      team: teamRow ? (teamRow.submittedAt ? 'PUBLISHED' : 'DRAFT') : null }
+    if (!canReadSubmissions) return item
+    const submitted = new Set(of.filter(row => row.kind === 'personal' && row.submittedAt).map(row => row.userId))
+    const missing = members.filter(member => !submitted.has(member.id)).map(member => member.name)
+    return { ...item, submitted: submitted.size, total: submitted.size + missing.length, missing }
+  })
+}
+
 export async function teamReports(db, request, [value, kind, ...extra], user, team) {
+  if (!value && !kind && request.method === 'GET') return Response.json(await reportWeeks(db, new URL(request.url).searchParams.get('month'), user, team))
   if (!value || extra.length) return
   const week = date(value, 'week')
   if (new Date(week).getUTCDay() !== 1) validate('week', '월요일을 선택해 주세요.')

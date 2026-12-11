@@ -1031,3 +1031,9 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
   .sw-system:has(.sw-rp-meeting) { display: block; background: var(--tb-ffffff); }
   .sw-rp-meeting :is(.sw-rp-when, .sw-rp-checklist, .sw-rp-field) { break-inside: avoid; }
 }
+/* 주간 업무보고 주차 목록 (2026-12-11) */
+.sw-rp-list li.is-current button { border-color: var(--tb-bfdbfe); background: var(--tb-eff6ff); }
+.sw-rp-now { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--tb-dbeafe); color: var(--tf-1d4ed8); font-size: 12px; font-style: normal; font-weight: 700; vertical-align: 2px; }
+.sw-rp-list-body small > span { display: inline-flex; align-items: center; gap: 4px; }
+.sw-rp-missing { color: var(--tf-b91c1c); font-weight: 600; }
+.sw-rp-list-body small > span + span { margin-left: 10px; }
