@@ -191,8 +191,8 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   const overdue = filtered.filter(task => overdueDays(task, todayDate) > 0)
   const completed = filtered.filter(task => task.status === '완료' && task.completedDate?.slice(0, 7) === todayDate.slice(0, 7))
   const weekEnd = shiftDate(todayDate, (7 - new Date(todayDate).getUTCDay()) % 7)
-  // 사이드바 숫자와 오늘의 업무·알림·지연 업무 페이지는 이번 달 업무(scope=summary)만 셉니다.
-  // 캘린더 화면의 KPI는 캘린더에 보이는 달의 업무만 셉니다(달을 옮기면 숫자도 바뀜).
+  // 사이드바 숫자와 오늘의 업무·알림 페이지는 이번 달 업무(scope=summary)만 셉니다. 지연 업무는 달과 상관없이 안 끝난 것 모두입니다(2026-12-11).
+  // 캘린더 화면의 KPI는 캘린더에 보이는 달의 업무만 셉니다(달을 옮기면 숫자도 바뀜). 기한 초과 카드는 지연 업무 페이지와 같은 수입니다.
   // 이번 달이면 오늘·이번 주 기준, 다른 달이면 선택한 날짜(달을 옮기면 1일)와 그 주 기준입니다. 기한 초과·알림은 오늘 기준입니다.
   const shownMonth = cursor.slice(0, 7)
   const [shownYear, shownNumber] = shownMonth.split('-').map(Number)
@@ -205,12 +205,11 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   const [, focusMonth, focusDate] = focusDay.split('-').map(Number)
   const dayTitle = currentMonth ? '오늘의 업무' : `${focusMonth}/${focusDate} 업무`
   const monthToday = monthTasks.filter(task => overlaps(task, focusDay))
-  const monthOverdue = monthTasks.filter(task => overdueDays(task, todayDate) > 0)
   const kpis = [
     { name: dayTitle, count: monthToday.filter(task => task.status !== '완료').length, icon: CalendarDays, color: 'blue', onClick: () => currentMonth ? navigate('today') : setMode('day') },
     { name: currentMonth ? '이번 주 예정' : '선택 주 예정', count: monthTasks.filter(task => task.status !== '완료' && overlaps(task, focusWeek[0], focusWeek[1])).length,
       icon: CalendarCheck, color: 'green', onClick: () => { setCursor(focusDay); setMode('week') } },
-    { name: '기한 초과', count: monthOverdue.length, icon: CircleAlert, color: 'red', onClick: () => navigate('overdue') },
+    { name: '기한 초과', count: overdue.length, icon: CircleAlert, color: 'red', onClick: () => navigate('overdue') },
     { name: `완료 (${shownNumber}월)`, count: monthTasks.filter(task => task.status === '완료' && task.completedDate?.startsWith(shownMonth)).length,
       icon: CircleCheck, color: 'slate', onClick: () => { navigate('completed'); setDoneMonth(shownMonth) } },
   ]

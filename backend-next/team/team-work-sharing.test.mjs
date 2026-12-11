@@ -71,3 +71,10 @@ test('one company history is read by exact company name', async () => {
   assert.match(seen.statement, /w\.company=@company/)
   assert.equal(seen.bindings.company, 'KT')
 })
+
+// 지연 업무(2026-12-11): 이번 달 현황에도 지난달 이전에 마감한 미완료 업무를 넣는다.
+test('monthly summary also reads unfinished work that was due before this month', async () => {
+  const { db, seen } = captureDb([])
+  await teamWork(db, new Request('http://localhost/work'), [], new URLSearchParams('scope=summary'), { id: 1 }, { team: 2 })
+  assert.match(seen.statement, /w\.status<>'DONE' AND w\.due_date<@start/)
+})
