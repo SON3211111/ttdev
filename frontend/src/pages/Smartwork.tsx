@@ -79,6 +79,12 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   const [detailTask, setDetailTask] = useState<Task>()
   const [detailVersion, setDetailVersion] = useState(0)
   const [menu, setMenu] = useState(false)
+  // 휴대폰 메뉴는 알림·링크로 주소가 바뀌어도 닫습니다(메뉴 항목을 누를 때는 changeView가 닫음).
+  useEffect(() => {
+    const close = () => setMenu(false)
+    window.addEventListener('hashchange', close)
+    return () => window.removeEventListener('hashchange', close)
+  }, [])
   const [feedback, setFeedback] = useState('')
   const [error, setError] = useState('')
   const [pendingTask, setPendingTask] = useState<string>()

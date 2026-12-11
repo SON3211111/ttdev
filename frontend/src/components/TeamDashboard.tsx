@@ -11,6 +11,8 @@ type Overview = {
   oldestOverdue: { id: number; title: string; company: string | null; dueDate: string; assigneeName: string; days: number }[]
   pendingMeetings: number; reports: { submitted: string[]; missing: string[] } | null
 }
+// 같은 팀 화면이라 이름 뒤 소속 표시(예: ‘(기술영업 1팀)’)는 뺍니다. 휴대폰에서 표가 덜 넓어집니다.
+const shortName = (name: string) => name.replace(/\s*\(.*\)$/u, '')
 type CompanyRow = Counts & { id: number; name: string; leadName: string | null; memberCount: number; pendingMeetings: number; reportsSubmitted: number }
 type Company = { weekStart: string; weekEnd: string; teams: CompanyRow[] }
 
@@ -55,7 +57,7 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
       <thead><tr><th scope="col">팀</th><th scope="col" className="sw-dash-text">팀장</th><th scope="col">인원</th><th scope="col">진행 중</th><th scope="col">대기</th><th scope="col">기한 초과</th><th scope="col">이번 주 마감</th><th scope="col">이번 주 완료</th><th scope="col">주간보고 제출</th><th scope="col">결재 대기</th></tr></thead>
       <tbody>{company.teams.map(row => <tr key={row.id} className={hasTeam && row.id === teamId ? 'sw-dash-current' : undefined}>
         <th scope="row"><button type="button" className="sw-dash-team" onClick={() => openTeam(row.id)}>{row.name}</button></th>
-        <td className="sw-dash-text">{row.leadName ?? '미지정'}</td><td>{row.memberCount}</td>
+        <td className="sw-dash-text">{row.leadName ? shortName(row.leadName) : '미지정'}</td><td>{row.memberCount}</td>
         {cell(row.inProgress)}{cell(row.waiting)}{cell(row.overdue, true)}{cell(row.dueThisWeek)}{cell(row.doneThisWeek)}
         <td>{row.reportsSubmitted}/{row.memberCount}</td>{cell(row.pendingMeetings)}
       </tr>)}</tbody>
@@ -96,7 +98,7 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
         <div className="sw-table-scroll" role="region" aria-label="팀원별 현황" tabIndex={0}><table className="sw-table sw-dash-table">
           <thead><tr><th scope="col">이름</th><th scope="col">진행 중</th><th scope="col">대기</th><th scope="col">기한 초과</th><th scope="col">이번 주 마감</th><th scope="col">이번 주 완료</th><th scope="col"><span className="sr-only">보기</span></th></tr></thead>
           <tbody>{data.members.map(member => <tr key={member.id}>
-            <th scope="row">{member.name}{member.lead && <b className="sw-dash-chip">팀장</b>}{member.former && <b className="sw-dash-chip">이전 구성원</b>}</th>
+            <th scope="row">{shortName(member.name)}{member.lead && <b className="sw-dash-chip">팀장</b>}{member.former && <b className="sw-dash-chip">이전 구성원</b>}</th>
             {cell(member.inProgress)}{cell(member.waiting)}{cell(member.overdue, true)}{cell(member.dueThisWeek)}{cell(member.doneThisWeek)}
             <td>{!member.former && <button type="button" className="sw-secondary sw-dash-link" onClick={() => showMember(member.id)}>캘린더에서 보기</button>}</td>
           </tr>)}</tbody>
@@ -110,7 +112,7 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
           {data.oldestOverdue.length ? <ul className="sw-dash-list">{data.oldestOverdue.map(item => <li key={item.id}>
             <button type="button" onClick={() => openWork(item.id)}>
               <span className="sw-overdue-badge">D+{item.days}</span>
-              <span><strong>{item.title}</strong><small>{[item.company, item.assigneeName, '마감 ' + item.dueDate].filter(Boolean).join(' · ')}</small></span>
+              <span><strong>{item.title}</strong><small>{[item.company, shortName(item.assigneeName), '마감 ' + item.dueDate].filter(Boolean).join(' · ')}</small></span>
             </button>
           </li>)}</ul> : <p className="sw-empty">지연 업무가 없습니다.</p>}
           {totals.overdue > data.oldestOverdue.length && <button type="button" className="sw-secondary sw-dash-link" onClick={() => navigate('overdue')}>지연 업무 모두 보기</button>}
@@ -126,7 +128,7 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
             {reports && <li><button type="button" onClick={() => navigate('reports')}>
               <span className="sw-stat-icon sw-stat-green"><CalendarCheck size={18} /></span>
               <span><strong>이번 주 주간보고 제출 {reports.submitted.length}/{reportTotal}명</strong>
-                <small>{reports.missing.length ? '미제출: ' + reports.missing.join(', ') : '모두 제출했습니다'}</small></span>
+                <small>{reports.missing.length ? '미제출: ' + reports.missing.map(shortName).join(', ') : '모두 제출했습니다'}</small></span>
             </button></li>}
           </ul>
         </section>

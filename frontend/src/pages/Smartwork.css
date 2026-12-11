@@ -1065,3 +1065,11 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-notice-head .sw-board-options { padding: 0; }
 .sw-notice-page .sw-notice-list { gap: 4px; padding: 0; }
 .sw-notice-tabs { margin-bottom: 12px; }
+/* 휴대폰·좁은 화면(2026-12-11): 칸반 칸을 위아래로 쌓지 않고 옆으로 넘겨 봅니다. 다음 칸이 조금 보여 넘길 수 있음을 알려 줍니다. */
+@media (max-width: 900px) {
+  .sw-board { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; gap: 10px; }
+  .sw-board > .sw-board-column { flex: 0 0 min(82%, 340px); scroll-snap-align: start; }
+  .sw-board-column ul { max-height: 62vh; }
+}
+/* 휴대폰에서는 회의록·보고서 아래 버튼 줄이 두 줄로 높아지므로 AI 비서 버튼을 더 올립니다. */
+@media (max-width: 720px) { body:has(.sw-rp-actions) .sw-assistant-launcher { bottom: 150px; } }
