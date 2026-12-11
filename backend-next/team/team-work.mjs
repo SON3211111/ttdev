@@ -1,4 +1,5 @@
 import { query, transaction } from '../db/db.mjs'
+import { notifyWork } from './team-notifications.mjs'
 import { found } from '../lib/http.mjs'
 import { workAttachments } from './team-work-files.mjs'
 import { canManageTeam } from './team-auth.mjs'
@@ -146,7 +147,9 @@ export async function create(db, input, user, scope, sourceQuoteId = null) {
     CASE WHEN @status='DONE' THEN CONVERT(date,@today) END,@owner,@team,@time,@endTime,@alertJson,@repeat,@companyVisible,@companyTeam)`,
   { ...value, assigneeId, createdBy: user.id, sourceQuoteId, owner: scope.owner ?? null, team: scope.team ?? null,
     companyVisible: scope.company ? 1 : 0, companyTeam: scope.company ? user.teamId ?? null : null })
-  return Response.json((await readWork(db, 'w.id=@id', { id }, false, scope))[0], { status: 201 })
+  const [saved] = await readWork(db, 'w.id=@id', { id }, false, scope)
+  await notifyWork(db, user, null, saved)
+  return Response.json(saved, { status: 201 })
 }
 
 // 목록 범위(한 가지만): scope=all 전체(업체 관리), scope=summary 이번 달 현황(KPI·오늘·알림·지연·이번 달 완료),
@@ -321,6 +324,7 @@ export async function teamWork(db, request, path, params, user, scope) {
     if (Object.keys(changes).length) {
       await query(tx, 'INSERT INTO team_work_history(work_id,actor_id,changes) VALUES (@id,@actor,@changes)',
         { id, actor: user.id, changes: JSON.stringify(changes) })
+      await notifyWork(tx, user, current, saved)
     }
     return Response.json(saved)
   })

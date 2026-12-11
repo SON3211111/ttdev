@@ -62,6 +62,18 @@ async function connect() {
           place nvarchar(100) NOT NULL CONSTRAINT team_meetings_place_default DEFAULT N'',
           attendee_ids nvarchar(max) NOT NULL CONSTRAINT team_meetings_attendees_default DEFAULT N'[]',
           followup_work_ids nvarchar(max) NOT NULL CONSTRAINT team_meetings_followups_default DEFAULT N'[]'`)
+      // 알림 센터(2026-12-11): 사람마다 알림 한 줄. dedupe_key는 그날 한 번만 만드는 알림(업무 알림·지연·주간보고)용.
+      await tx.request().batch(`IF OBJECT_ID(N'dbo.team_notifications', N'U') IS NULL BEGIN
+        CREATE TABLE dbo.team_notifications (
+          id bigint IDENTITY(1,1) NOT NULL CONSTRAINT team_notifications_pk PRIMARY KEY,
+          user_id int NOT NULL CONSTRAINT team_notifications_user REFERENCES dbo.team_users(id),
+          kind varchar(20) NOT NULL, title nvarchar(200) NOT NULL, body nvarchar(300) NOT NULL CONSTRAINT team_notifications_body_default DEFAULT N'',
+          link varchar(200) NOT NULL CONSTRAINT team_notifications_link_default DEFAULT '',
+          actor_id int NULL, dedupe_key nvarchar(100) NULL,
+          created_at datetime2 NOT NULL CONSTRAINT team_notifications_created_default DEFAULT SYSUTCDATETIME(), read_at datetime2 NULL);
+        CREATE INDEX team_notifications_user_time ON dbo.team_notifications(user_id,created_at DESC);
+        CREATE UNIQUE INDEX team_notifications_dedupe ON dbo.team_notifications(user_id,dedupe_key) WHERE dedupe_key IS NOT NULL;
+      END`)
       const [organization] = await query(tx, "SELECT COL_LENGTH('dbo.team_users','managed_team_id') AS currentModel")
       if (!organization.currentModel) await migrateOrganization(tx)
       // 팀원도 자기 팀에 초대할 수 있으므로, 초대를 만든 사람을 남깁니다(이전 초대는 비어 있음).

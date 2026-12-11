@@ -13,12 +13,14 @@ import { getPreferences } from '../components/preferences'
 import { ClientsView, type CompanyRow } from '../components/SmartworkViews'
 import TeamDashboard from '../components/TeamDashboard'
 import KanbanBoard from '../components/KanbanBoard'
+import { NotificationPage } from '../components/NotificationCenter'
+import { useNotifications } from '../components/notifications'
 import { KindContext } from '../components/kind-context'
 import { calendarGrid, calendarStep, categoriesByKind, categoryLabel, overdueDays, overlaps, reminderDue, seoulDate, shiftDate, visibilityLabels, type Task, type View, type Category, type WorkStatus, type WorkDetailLocation } from '../components/smartwork-data'
 import { canApproveCompanyMeetings, canViewAll, teamGet, teamWrite, withTeam, type Team, type TeamKind, type TeamUser } from '../api/team'
 import './Smartwork.css'
 
-const labels = { today: '오늘의 업무', notifications: '알림', overdue: '지연 업무', completed: '완료 업무' }
+const labels = { today: '오늘의 업무', notifications: '오늘 알림 업무', overdue: '지연 업무', completed: '완료 업무' }
 const categories = {
   QUOTE: 'estimate', MEETING: 'meeting', DELIVERY: 'delivery', OTHER: 'etc', DEVELOP: 'develop', TEST: 'test', FIELD: 'field',
   PURCHASE: 'purchase', APPROVAL: 'approval', HR: 'hr', ACCOUNTING: 'accounting',
@@ -195,6 +197,8 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   const filterCount = Object.values(filters).filter(Boolean).length + (assignee ? 1 : 0)
   const today = filtered.filter(task => overlaps(task, todayDate)).sort((a, b) => (a.time ?? '99:99').localeCompare(b.time ?? '99:99'))
   const notifications = filtered.filter(task => reminderDue(task, todayDate))
+  // 알림 센터(서버): 종 버튼·사이드바 알림 수는 안 읽은 알림 수입니다.
+  const notices = useNotifications(!!user)
   const overdue = filtered.filter(task => overdueDays(task, todayDate) > 0)
   const completed = filtered.filter(task => task.status === '완료' && task.completedDate?.slice(0, 7) === todayDate.slice(0, 7))
   const weekEnd = shiftDate(todayDate, (7 - new Date(todayDate).getUTCDay()) % 7)
@@ -366,15 +370,26 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
         setFeedback('업무를 삭제했습니다.')
       }} />
   }
+  // 업무 목록 화면(오늘의 업무·알림 업무·지연·완료). 알림 화면에서는 ‘오늘 알림 업무’ 탭 안에 들어갑니다.
+  const workPage = <section className="sw-card sw-module sw-work-page">
+    {/* 불러오는 동안에는 0건으로 보이지 않게 loading을 넘깁니다(완료 업무는 고른 달 목록, 나머지는 이번 달 현황 목록). */}
+    <WorkPage kind={currentView as WorkPageKind} title={labels[currentView as WorkPageKind]}
+      tasks={currentView === 'completed' ? viewFiltered : groups[currentView as keyof typeof groups]}
+      loading={currentView === 'completed' ? !viewTasks : !shownTasks} today={todayDate}
+      month={doneMonth} setMonth={setDoneMonth} previousCount={previousDone}
+      open={open} toggle={toggle} canEdit={canEdit} pendingId={pendingTask}
+      create={viewOnly ? undefined : () => setDrawer({ date: todayDate })} navigate={changeView} />
+  </section>
+
   return <KindContext.Provider value={teamKind}>
     <div className={`sw-system ${portal ? 'sw-system-portal' : 'sw-system-workspace'}${drawer ? ' sw-panel-open' : ''}`}>
       {!portal && <Sidebar personal={personal} teamName={companySpace ? spaceName : teamName} userName={user?.name} showClients={sales && !companySpace} showDashboard={showDashboard}
         teams={teams} currentTeamId={personal ? ownTeamId : teamId ?? ownTeamId} ownTeamId={ownTeamId} selectTeam={id => { setMenu(false); selectTeam?.(id) }}
         view={currentView} navigate={changeView}
-        alerts={notifications.length} overdue={overdue.length} todayCount={today.length} completedCount={completed.length} open={menu} close={() => setMenu(false)} />}
+        alerts={notices.unread} overdue={overdue.length} todayCount={today.length} completedCount={completed.length} open={menu} close={() => setMenu(false)} />}
       <div className="sw-shell">
         <TopHeader portal={portal} view={currentView} navigate={changeView} openWorkspace={openWorkspace} search={search} setSearch={setSearch}
-          alerts={notifications} openTask={open} onMenu={() => setMenu(value => !value)} user={user} logout={logout} spaceName={spaceName} />
+          notices={notices} onMenu={() => setMenu(value => !value)} user={user} logout={logout} spaceName={spaceName} />
         {portal ? <PortalHome navigate={changeView} openWorkspace={openWorkspace} user={user} members={members} teamCount={teams?.length ?? 0} sales={sales}
           work={shownTasks} briefing={<>
             <span className="sr-only" role="status">{feedback}</span>
@@ -464,15 +479,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
           {currentView === 'reports' && !personal && reports}
           {currentView === 'workspace' && workspacePanel}
           {currentView === 'settings' && <section className="sw-card sw-module">{settingsPanel}</section>}
-          {currentView in labels && <section className="sw-card sw-module sw-work-page">
-            {/* 불러오는 동안에는 0건으로 보이지 않게 loading을 넘깁니다(완료 업무는 고른 달 목록, 나머지는 이번 달 현황 목록). */}
-            <WorkPage kind={currentView as WorkPageKind} title={labels[currentView as WorkPageKind]}
-              tasks={currentView === 'completed' ? viewFiltered : groups[currentView as keyof typeof groups]}
-              loading={currentView === 'completed' ? !viewTasks : !shownTasks} today={todayDate}
-              month={doneMonth} setMonth={setDoneMonth} previousCount={previousDone}
-              open={open} toggle={toggle} canEdit={canEdit} pendingId={pendingTask}
-              create={viewOnly ? undefined : () => setDrawer({ date: todayDate })} navigate={changeView} />
-          </section>}
+          {currentView in labels && (currentView === 'notifications' ? <NotificationPage notices={notices} taskCount={notifications.length} tasks={workPage} /> : workPage)}
         </main>}
       </div>
       {drawer && renderTask(drawer)}

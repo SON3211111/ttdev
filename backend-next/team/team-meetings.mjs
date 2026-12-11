@@ -2,6 +2,7 @@ import { query, transaction } from '../db/db.mjs'
 import { ApiError, body, date, seoulToday, shiftDay, text, validate } from '../lib/validation.mjs'
 import { create as createWork, readWork } from './team-work.mjs'
 import { canManageTeam, isInitialAdmin, uniqueTitles } from './team-auth.mjs'
+import { notify, shortName } from './team-notifications.mjs'
 
 const fields = ['agenda', 'decisions', 'followups']
 const detailFields = ['time', 'place', 'attendeeIds']
@@ -60,6 +61,8 @@ export async function teamMeetings(db, request, [kind, value, ...extra], user, t
   const day = date(value, 'meetingDate')
   if (kind === 'weekly' && new Date(day).getUTCDay() !== 1) validate('meetingDate', '주간회의는 월요일 기준으로 기록합니다.')
   const params = { kind, day, team }
+  const kindLabel = kind === 'daily' ? '일일회의' : '주간회의'
+  const meetingLink = `team-reports?kind=${kind}&date=${day}`
   const end = kind === 'weekly' ? shiftDay(day, 6) : day
   const available = source => readWork(source, 'w.start_date<=@end AND w.due_date>=@day', { day, end }, false, { team })
   if (extra[0] === 'work') {
@@ -75,7 +78,6 @@ export async function teamMeetings(db, request, [kind, value, ...extra], user, t
       const current = await meeting(tx, params, true)
       if (!current) validate('meetingDate', '회의 보고서를 먼저 저장해 주세요.')
       if (current.followupIds.length >= 100) validate('followups', '후속 업무는 회의마다 100건까지입니다.')
-      const kindLabel = kind === 'daily' ? '일일회의' : '주간회의'
       const created = await (await createWork(tx, { ...input, category: input.category ?? 'OTHER', startDate: seoulToday() > day ? seoulToday() : day, status: 'WAITING',
         notes: `${kindLabel} ${day} 후속 업무` }, user, { team })).json()
       const ids = [...current.followupIds, created.id]
@@ -94,6 +96,8 @@ export async function teamMeetings(db, request, [kind, value, ...extra], user, t
       }
       if (current?.approvalStatus !== 'PENDING') throw new ApiError(409, 'INVALID_APPROVAL', '결재 대기 중인 보고서만 결재할 수 있습니다.')
       await query(tx, "UPDATE team_meetings SET approval_status='APPROVED',approved_by=@actor,approved_at=SYSUTCDATETIME() WHERE team_id=@team AND meeting_date=@day AND kind=@kind", { ...params, actor: user.id })
+      await notify(tx, [{ userId: current.authorId, actorId: user.id, kind: 'APPROVED', link: meetingLink,
+        title: `${kindLabel} 결재가 끝났어요`, body: `${day} · 결재 ${shortName(user.name)}` }])
       return Response.json(await meeting(tx, params))
     }
     if (current && !canManageTeam(user, team) && user.id !== current.authorId) {
@@ -127,6 +131,11 @@ export async function teamMeetings(db, request, [kind, value, ...extra], user, t
       : `INSERT INTO team_meetings (team_id,meeting_date,kind,author_id,agenda,decisions,followups,work_ids,approval_status,meeting_time,place,attendee_ids)
           VALUES (@team,@day,@kind,@authorId,@agenda,@decisions,@followups,@workJson,@approval,@time,@place,@attendeeJson)`
     await query(tx, statement, { ...params, agenda, decisions, followups, authorId: user.id, workJson, approval, time, place, attendeeJson: JSON.stringify(attendeeIds) })
+    if (approval === 'PENDING') {
+      const leads = await query(tx, 'SELECT id FROM team_users WHERE managed_team_id=@team AND is_active=1', { team })
+      await notify(tx, leads.map(lead => ({ userId: lead.id, actorId: user.id, kind: 'APPROVAL', link: meetingLink,
+        title: `${kindLabel} 결재 요청`, body: `${day} · 작성 ${shortName(user.name)}` })))
+    }
     return Response.json(await meeting(tx, params))
   })
 }

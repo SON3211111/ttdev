@@ -5,6 +5,7 @@ import { teamBriefing, teamDashboard, teamWork } from '../../../team/team-work.m
 import { teamReports } from '../../../team/team-reports.mjs'
 import { companyOverview, teamOverview } from '../../../team/team-dashboard.mjs'
 import { teamMeetings } from '../../../team/team-meetings.mjs'
+import { teamNotifications } from '../../../team/team-notifications.mjs'
 import { teams, users as orgUsers } from '../../../team/team-org.mjs'
 import { assistant, assistantConversationEnd, assistantFeedback, assistantOptions, assistantRun } from '../../../team/team-assistant.mjs'
 import { nluStatus, warmNlu } from '../../../nlu/runtime/analyze.mjs'
@@ -68,6 +69,11 @@ async function teamRequest(db, request, [resource, ...path], search) {
   if (resource === 'dashboard' && path.length === 1 && path[0] === 'company' && request.method === 'GET') {
     if ([...search.keys()].length) throw new ApiError(400, 'INVALID_REQUEST', '잘못된 요청입니다.')
     return companyOverview(db, user)
+  }
+  // 알림 센터는 사람마다(팀과 무관). 팀을 고르는 질의는 받지 않는다.
+  if (resource === 'notifications') {
+    if ([...search.keys()].length) throw new ApiError(400, 'INVALID_REQUEST', '잘못된 요청입니다.')
+    return teamNotifications(db, request, path, user)
   }
   if (resource === 'teams') return teams(db, request, path, user)
   if (resource === 'users') return orgUsers(db, request, path, user)
