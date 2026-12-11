@@ -25,7 +25,9 @@ const viewerName = '나사용자'
 const specs = [...JSON.parse(readFileSync(new URL('./specs.json', dir), 'utf8')),
   ...(existsSync(new URL('./specs-e3.json', dir)) ? JSON.parse(readFileSync(new URL('./specs-e3.json', dir), 'utf8')) : []),
   // e4 보강 spec(2026-12-11, make-specs-e4.mjs)
-  ...(existsSync(new URL('./specs-e4.json', dir)) ? JSON.parse(readFileSync(new URL('./specs-e4.json', dir), 'utf8')) : [])]
+  ...(existsSync(new URL('./specs-e4.json', dir)) ? JSON.parse(readFileSync(new URL('./specs-e4.json', dir), 'utf8')) : []),
+  // e5 보강 spec(2026-12-11, make-specs-e5.mjs, id G…)
+  ...(existsSync(new URL('./specs-e5.json', dir)) ? JSON.parse(readFileSync(new URL('./specs-e5.json', dir), 'utf8')) : [])]
 const byId = new Map(specs.map(s => [s.id, s]))
 const allCompanies = [...new Set([...COMPANIES, 'LG CNS', '포스코', '현대자동차', 'SK하이닉스'])]
 const allPeople = [...PEOPLE, viewerName]
@@ -35,7 +37,7 @@ const personAliases = personAliasesFor(allPeople)
 const wide = process.env.V2_NARROW !== '1'
 if (wide) process.env.ASSISTANT_V2_WIDE = '1'
 // e4 spec(F…)은 지금 서버 경로(v3 확정 계획: 상태는 모델 토큰, 날짜는 canonicalPeriod)로 검산한다. 앞 spec은 예전 그대로.
-const archSpec = spec => String(spec.id).startsWith('F')
+const archSpec = spec => /^[FG]/u.test(String(spec.id))
 const fieldOrder = Object.keys(wide ? BASE_V2_WIDE : BASE_V2)
 
 // ── 평가 세트 문장(오염 검사). 파일이 없으면 멈춘다 ──
