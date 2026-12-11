@@ -945,3 +945,49 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
   .sw-dash-grid { grid-template-columns: minmax(0,1fr); }
   .sw-dash-kpis { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
+/* 칸반 보기(KanbanBoard) */
+.sw-board { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; padding: 12px; }
+.sw-board-column { min-width: 0; padding: 10px; border: 1px solid var(--tb-e2e8f0); border-radius: 10px; background: var(--tb-f8fafc); }
+.sw-board-column h3 { display: flex; align-items: baseline; gap: 6px; margin: 0 0 8px; font-size: 15px; }
+.sw-board-column h3 small { color: var(--tf-64748b); font-weight: 500; }
+.sw-board-over { border-color: var(--tb-1d4ed8); background: var(--tb-eff6ff); }
+.sw-board-column ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; max-height: 70vh; overflow-y: auto; }
+.sw-board-card { display: flex; align-items: flex-start; gap: 4px; padding: 8px; border: 1px solid var(--tb-e2e8f0); border-radius: 8px; background: var(--tb-ffffff); }
+.sw-board-card[draggable="true"] { cursor: grab; }
+.sw-board-late { border-left: 3px solid var(--tb-f43f5e); }
+.sw-board-busy { opacity: .55; }
+.sw-board-open { flex: 1; min-width: 0; padding: 0; border: 0; background: none; text-align: left; font: inherit; cursor: pointer; }
+.sw-board-open strong { display: block; margin: 4px 0 2px; font-size: 14px; overflow-wrap: anywhere; }
+.sw-board-open > small { display: block; color: var(--tf-64748b); font-size: 12px; }
+.sw-board-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sw-board-meta small { color: var(--tf-94a3b8); font-size: 12px; }
+.sw-board-move { display: flex; flex-direction: column; gap: 2px; }
+.sw-board-move button { display: grid; place-items: center; width: 26px; height: 24px; padding: 0; border: 1px solid var(--tb-e2e8f0); border-radius: 6px; background: var(--tb-ffffff); color: var(--tf-475569); }
+.sw-board-move button:hover:not(:disabled) { background: var(--tb-f1f5f9); }
+@media (max-width: 900px) { .sw-board { grid-template-columns: minmax(0,1fr); } }
+.sw-board-page { padding: 0; }
+.sw-board-page .sw-calendar-tools { padding: 12px 12px 0; }
+.sw-board-note { color: var(--tf-64748b); font-size: 13px; }
+/* 칸반: 보기 선택, 담당자별 줄, 한 줄 카드 */
+.sw-board-options { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px 0; }
+.sw-board-lanes { display: grid; gap: 8px; padding: 12px; }
+.sw-board-lane-head { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; padding: 0 10px; color: var(--tf-475569); font-size: 14px; font-weight: 650; }
+.sw-board-lane-head small { color: var(--tf-94a3b8); font-weight: 500; }
+.sw-board-lane { border: 1px solid var(--tb-e2e8f0); border-radius: 10px; background: var(--tb-ffffff); }
+.sw-board-lane-mine { border-color: var(--tb-bfdbfe); }
+.sw-board-lane-title { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border: 0; background: none; text-align: left; font: inherit; cursor: pointer; }
+.sw-board-lane-title > span { color: var(--tf-64748b); font-size: 13px; }
+.sw-board-lane-title .sw-overdue-badge { margin-left: auto; }
+.sw-board-fold { transform: rotate(-90deg); }
+.sw-board-lane .sw-board { padding: 0 10px 10px; }
+.sw-board-lane .sw-board-column { padding: 6px; }
+.sw-board-lane .sw-board-column ul { max-height: 340px; }
+.sw-board-lane .sw-empty { margin: 4px; color: var(--tf-94a3b8); text-align: center; }
+.sw-board-line { align-items: center; padding: 4px 6px; }
+.sw-board-line .sw-board-open { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.sw-board-line .sw-board-open strong { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.sw-board-line .sw-board-open small { flex: none; color: var(--tf-64748b); font-size: 12px; }
+.sw-board-line .sw-overdue-badge { flex: none; font-size: 11px; padding: 1px 6px; }
+.sw-board-line .sw-board-move { flex-direction: row; }
+.sw-board-line .sw-board-move button { width: 22px; height: 20px; }
+@media (max-width: 900px) { .sw-board-lane-head { display: none; } }
