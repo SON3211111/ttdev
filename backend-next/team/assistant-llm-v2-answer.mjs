@@ -8,7 +8,7 @@ import { appendFile } from 'node:fs/promises'
 import { ACTIONS_V2, BASE_V2, meetingToolCall, nextTurnRecordV2, orgCall, planMessagesV2, planSchemaV2, readTurnRecordV2, reportCall, serverContextV2,
   shownContextV2, workCompareCall, workGroupCall, workListCall } from './assistant-llm-v2.mjs'
 import { runMeetingContent, runMyApprovals, runOrg, runReport, runWorkCompare, runWorkGroup, runWorkList } from './assistant-llm-v2-exec.mjs'
-import { LlmRequestError, actionRequest, answerProblems, changeRequest, sendRequest, unavailableData, followsUp, forecastRequest, koreanDates, llmWriteAnswer, ollamaChat, planDoubts } from './assistant-llm-path.mjs'
+import { LlmRequestError, actionRequest, answerProblems, followsUp, forecastRequest, koreanDates, llmWriteAnswer, ollamaChat, planDoubts } from './assistant-llm-path.mjs'
 import { companyAliasesFor, personAliasesFor } from './assistant-aliases.mjs'
 import { canonicalPeriod, canonicalRecordEntry, canonicalWork, periodEvidenceDoubts, PeriodChoiceError } from './assistant-canonical.mjs'
 import { compareText, conditionText, rangeText, recordScopeFacts, workFacts, workHead } from './assistant-facts.mjs'
@@ -283,9 +283,7 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
   const first = requests[0]
   // 서버 규칙: 예측·전망과 등록·수정·승인 요청은 LLM 판단과 상관없이 지원 안 함(비서는 읽기 전용)
   if (forecastRequest.test(question) && first.action !== 'unsupported') return help(`예측이나 전망은 답할 수 없어요. 지금은 ${SCOPE_TEXT}만 할 수 있습니다.`)
-  if ((actionRequest.test(question) || changeRequest.test(question)) && first.action !== 'unsupported') return help('등록·수정·삭제·승인·결재는 비서가 대신할 수 없어요. 해당 화면에서 직접 해 주세요. 조회는 도와드릴 수 있습니다.')
-  if (sendRequest.test(question) && first.action !== 'unsupported') return help('메일·메신저·외부 캘린더로 보내거나 옮기는 일은 비서가 대신할 수 없어요. 조회 결과를 보고 직접 보내 주세요. 조회는 도와드릴 수 있습니다.')
-  if (unavailableData.test(question) && first.action !== 'unsupported') return help(`개인 캘린더·계정 관리·로그인 정보는 비서가 볼 수 없어요. 지금은 ${SCOPE_TEXT}만 할 수 있습니다.`)
+  if (actionRequest.test(question) && first.action !== 'unsupported') return help('등록·수정·삭제·승인·결재는 비서가 대신할 수 없어요. 해당 화면에서 직접 해 주세요. 조회는 도와드릴 수 있습니다.')
   if (first.action === 'ask') return ask(first.clarify || '어떤 정보를 어떤 조건으로 볼까요?')
   if (first.action === 'unsupported') return help(`${first.clarify ? `${first.clarify} ` : ''}지금은 ${SCOPE_TEXT}만 할 수 있습니다.`)
   if (requests.some(r => ['ask', 'unsupported'].includes(r.action))) return ask('조회와 다른 요청이 섞여 있어요. 하나씩 나눠서 말씀해 주세요.')
