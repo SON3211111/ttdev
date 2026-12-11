@@ -122,10 +122,7 @@ export function mentionedTeams(names, question) {
 // 부서 근거(2026-12-10, R1-045·047·049·055·062): 질문에 등록 부서 이름이 그대로 있는데 모델이 부서를 비웠으면(검색어에 넣은 경우 포함)
 // 그 부서로 조회한다. 부서가 하나면 빈 요청 모두, 여럿이면 빈 요청 수와 같을 때만 질문 순서대로 나눈다. 우리 팀 이름이면 그대로 둔다.
 export function groundTeams(list, names, question, ownTeam) {
-  // ‘X 말고·대신·빼고’로 밀어낸 부서는 근거가 아니다(R2-061#2 ‘기업부설연구소 말고 경영지원팀 걸로’)
-  const said = String(question).replace(/\s+/gu, '')
-  const negated = name => new RegExp(`${name.replace(/\s+/gu, '').replace(/[()]/gu, '\\$&')}(?:은|는|이|가)?(?:말고|대신|빼고|아니고|아닌|제외)`, 'u').test(said)
-  const mentioned = mentionedTeams(names, question).filter(name => name !== ownTeam && !negated(name))
+  const mentioned = mentionedTeams(names, question).filter(name => name !== ownTeam)
   if (!mentioned.length) return list
   const key = v => String(v ?? '').replace(/\s+/gu, '')
   const open = list.map((r, i) => ['work', 'meeting', 'report', 'org'].includes(r.action) && !key(r.team) ? i : -1).filter(i => i >= 0)
@@ -146,29 +143,6 @@ const DATE_ONLY_KEYWORD = /^(?:\d{4}\s*년\s*)?(?:\d{1,2}\s*월\s*)?\d{1,2}\s*�
 export function dateKeywordToPeriod(list) {
   return list.map(r => DATE_ONLY_KEYWORD.test(String(r.keyword ?? '').trim()) && !String(r.period_text ?? '').trim() && (!r.period || r.period === 'none')
     ? { ...r, keyword: '', period_text: String(r.keyword).trim().replace(/\s*(?:자|날)$/u, '') } : r)
-}
-
-// 후속 조건 잇기(2026-12-11, R2-059·061 후속): 모델이 비운 조건 칸을 앞 턴 실행 계획에서 채운다. 질문에 잇는다는 말이 있을 때만.
-//  - ‘그대로·그 상태로·같은 조건’: 기간·업체·부서 중 빈 칸을 앞 턴 값으로(‘업체랑 기간 그대로 두고 다른 사람 것도’)
-//  - ‘거기·그 팀·그 부서’: 부서 칸이 비었으면 앞 턴 부서로(‘거기 안 낸 사람은 몇 명’)
-// 모델이 적은 값은 바꾸지 않는다. 앞 턴과 조회 종류(action)가 다르면 잇지 않는다.
-const KEEP_CUE = /그대로|그\s*상태로|같은\s*조건|조건\s*(?:은|는)?\s*(?:두고|유지)/u
-const PLACE_CUE = /거기|그\s*팀|그\s*부서|그쪽/u
-export function carryFollowUp(list, question, ctxFor) {
-  const keep = KEEP_CUE.test(question), place = PLACE_CUE.test(question)
-  if (!keep && !place) return list
-  return list.map((r, i) => {
-    const ctx = ctxFor(i)
-    if (!ctx || ctx.action !== r.action) return r
-    const out = { ...r }
-    const specificTeam = ctx.team && !['우리팀', '회사 전체'].includes(ctx.team)
-    if (specificTeam && !String(r.team ?? '').trim() && r.scope !== 'self') out.team = ctx.team
-    if (keep) {
-      if (ctx.period && (!r.period || r.period === 'none') && !String(r.period_text ?? '').trim()) out.period = 'previous'
-      if (r.action === 'work' && !(r.include_companies ?? []).length && ctx.companies?.length) out.include_companies = ctx.companies
-    }
-    return out
-  })
 }
 
 export async function llmV2Answer(db, user, input, asked, today, model, helpers) {
@@ -219,8 +193,7 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
   const teamNames = teams.map(t => t.name), ownTeam = teams.find(t => t.id === user.teamId)?.name ?? null
   const keepSoon = (from, to) => to.map((r, i) => { if (r !== from[i] && soonSet.has(from[i])) soonSet.add(r); return r })
   const teamGround = list => teamNames.length ? (from => keepSoon(from, groundTeams(from, teamNames, question, ownTeam)))(list) : list
-  const followUp = list => arch && !chip ? keepSoon(list, carryFollowUp(list, question, ctxFor)) : list
-  const requests = scopeDefault(followUp(teamGround(dateKeywordToPeriod(soonDefault(planned.requests)))))
+  const requests = scopeDefault(teamGround(dateKeywordToPeriod(soonDefault(planned.requests))))
   const workCtx = i => ({ question, today, viewerName: user.name, companies, context: ctxFor(i), people, companyAliases, personAliases, arch })
   // 근거 대조용 이전 조건(요청 i는 이전 요청 i를 잇는다)
   const inheritedAt = i => { if (!serverRecord) return null; const { period_range: _range, ...r } = serverRecord.requests[Math.min(i, serverRecord.requests.length - 1)]; return r }
@@ -318,7 +291,7 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
   // 두 번째 해석(검증): 표본 추출로 다시 읽어 뜻이 다르면 경고한다(답은 첫 해석으로)
   // 버튼 질문은 정해진 변환이라 다시 읽지 않는다. 두 해석이 다르더라도 업무 조회 결과가 같으면 경고하지 않는다(아래 part).
   const again = chip ? { requests: chip, ms: 0 } : await llmPlanV2(model, question, { companies, people, context: shown, companyAliases, personAliases, second: true })
-  if (!chip) again.requests = scopeDefault(followUp(teamGround(dateKeywordToPeriod(soonDefault(again.requests)))))
+  if (!chip) again.requests = scopeDefault(teamGround(dateKeywordToPeriod(soonDefault(again.requests))))
   if (!chip) { calls++; llmMs += again.ms }
   const DIFFERENT = '질문을 다르게 이해할 수도 있어요. 조건이 맞는지 확인해 주세요.'
   if (arch && !chip) warnings.push(...periodEvidenceDoubts(requests.filter(r => !soonSet.has(r)), question, today, Boolean(ctxFor(0)?.period)), ...omissionDoubts(question, requests, { inherited: i => ctxFor(i)?.period ?? null, today }))

@@ -73,10 +73,6 @@ function priorBounds(context) {
 // 이어서 묻는 말(‘그럼 미제출자는 이름으로’): 기간 말이 없는 같은 종류의 회의·업무보고 후속은 앞 턴 기간을 잇는다(R1-061#2).
 // 업무 목록은 기간 없음이 ‘전체’라는 뜻일 수 있어 넣지 않는다.
 const FOLLOW_UP_CUE = /^\s*(?:그럼|그러면|그\s*중|거기서|거기|그\s*팀|그\s*사람|그거|그것|그\s*회의|그\s*보고|아까|방금|이번엔|그리고)/u
-// 대상만 바꾸는 말(‘기업부설연구소 말고 경영지원팀 걸로 바꿔 봐’, R2-061#2): 나머지 조건(기간)은 앞 턴 것을 잇는다.
-export const SWAP_CUE = /(?:말고|대신)\s*\S.*(?:로|걸로)\s*(?:바꿔|봐|보여)|(?:으로|로|걸로)\s*바꿔/u
-// 앞 턴 범위의 끝만 당기는 말(‘9일까지로 끊어야겠다’, R2-063#2)
-const NARROW_CUE = /끊|줄여|줄이|좁혀|좁히|당겨/u
 
 // 기간: 근거 말(period_text)을 날짜 정책으로 계산 → 없으면 토큰. previous는 이전 실행 계획의 날짜.
 export function canonicalPeriod(request, { today, context, question = '' }) {
@@ -85,7 +81,7 @@ export function canonicalPeriod(request, { today, context, question = '' }) {
   const shift = prior && raw ? anchoredShift(raw) : null
   if (shift !== null) return { range: { start: shiftDay(prior.start, shift), end: shiftDay(prior.end, shift) }, from: 'anchored' }
   if (prior && !raw && (!request.period || request.period === 'none') && ['meeting', 'report'].includes(request.action)
-    && context?.action === request.action && (FOLLOW_UP_CUE.test(question) || SWAP_CUE.test(question))) return { range: prior, from: 'follow-up' }
+    && context?.action === request.action && FOLLOW_UP_CUE.test(question)) return { range: prior, from: 'follow-up' }
   if (request.period !== 'previous' && raw && VAGUE_PERIOD.test(periodCore(raw))) return { range: null, from: 'vague' }
   let text = periodCore(raw)
   // ‘오늘 기준으로’·‘지금 기준’: 기간이 아니라 기준 시점이다(R2-004). 기간 없이 조회한다.
@@ -120,8 +116,6 @@ export function canonicalPeriod(request, { today, context, question = '' }) {
       if (!inLastMonth || inLastMonth.start?.slice(0, 7) !== prev.slice(0, 7)) throw new LlmRequestError('period', `${Number(prev.slice(5, 7))}월에는 ${text.match(/\d{1,2}/u)[0]}일이 없어요. 날짜를 달과 함께 말씀해 주세요(예: ${Number(prev.slice(5, 7))}월 30일).`)
       parsed = inLastMonth
     }
-    // 끝만 당기기: 끝 날짜만 받았고 앞 턴 범위 안이면 앞 턴 시작일을 그대로 둔다
-    if (parsed && !parsed.start && parsed.end && prior && NARROW_CUE.test(question) && prior.start <= parsed.end && parsed.end <= prior.end) parsed = { start: prior.start, end: parsed.end }
     if (parsed) {
       const boundary = /^(?:\d{4}\s*년\s*)?\d{1,2}\s*월\s*(이후|부터|이전|전까지|까지)$/u.exec(text)
       if (boundary && parsed.start) {
