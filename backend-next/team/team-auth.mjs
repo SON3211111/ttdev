@@ -178,10 +178,8 @@ export async function auth(db, request, action) {
     loginAttempts.check(email, address)
     const [user] = await query(db, 'SELECT id,password_hash FROM team_users WHERE email=@email AND is_active=1', { email })
     const placeholder = '0'.repeat(32) + ':' + '0'.repeat(128)
-    if (!await verifyPassword(password, user?.password_hash ?? placeholder) || !user) {
-      loginAttempts.fail(email, address)
-      throw invalidLogin()
-    }
+    // 실패는 check에서 이미 세었다(동시 요청도 막히게). 성공하면 succeed가 돌려준다.
+    if (!await verifyPassword(password, user?.password_hash ?? placeholder) || !user) throw invalidLogin()
     loginAttempts.succeed(email, address)
     return loginResponse(db, user, request, user.password_hash)
   }

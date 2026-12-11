@@ -1,6 +1,6 @@
 #!/bin/bash
 # 백업(.bak)에서 DB를 되살린다. docs/OPERATIONS.md의 "복구" 절차에서 쓴다.
-#   docker compose @prod run --rm db-backup /deploy/db-restore.sh <백업 파일 이름> [되살릴 DB 이름]
+#   docker compose @prod run --rm --entrypoint bash db-backup /deploy/db-restore.sh <백업 파일 이름> [되살릴 DB 이름]
 # DB 이름을 주지 않으면 SQLSERVER_DATABASE(운영 ttech)를 덮어쓴다. 이때는 먼저 backend를 멈춰야 하고,
 # 확인을 위해 CONFIRM=ttech처럼 덮어쓸 DB 이름을 한 번 더 적어야 한다. 다른 이름(예: ttech_check)으로 되살리면 운영 DB는 그대로다.
 # 되살린 뒤에는 `up -d --wait`로 db-init을 다시 돌려 앱 로그인 연결·권한과 표 구조를 맞춘다.

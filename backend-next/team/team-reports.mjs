@@ -43,7 +43,7 @@ export async function reportData(db, week, user, team) {
     WHERE r.week_start=@week AND r.team_id=@team AND (
       (r.kind='personal' AND ((r.user_id=@self AND @own=1) OR (@submissions=1 AND r.submitted_at IS NOT NULL)))
       OR (r.kind='team' AND (r.submitted_at IS NOT NULL OR @lead=1)))
-    ORDER BY CASE WHEN r.kind='team' THEN r.submitted_at END DESC,u.name,u.id`, { week, self, lead, team, own: own ? 1 : 0, submissions: canReadSubmissions })
+    ORDER BY CASE WHEN r.kind='team' AND r.submitted_at IS NULL THEN 1 ELSE 0 END,CASE WHEN r.kind='team' THEN r.submitted_at END DESC,u.name,u.id`, { week, self, lead, team, own: own ? 1 : 0, submissions: canReadSubmissions })
   const personal = own ? reportView(rows.find(row => row.kind === 'personal' && row.userId === self)) : null
   const teamReport = reportView(rows.find(row => row.kind === 'team'))
   const submissions = canReadSubmissions ? rows.filter(row => row.kind === 'personal' && row.submittedAt).map(reportView) : []
@@ -66,9 +66,11 @@ async function saveReport(db, request, week, kind, user, team) {
   // 팀 보고는 팀·주마다 한 장을 같이 고친다(처음 쓴 사람이 작성자로 남는다). 개인 보고는 사람마다 한 장.
   const parameters = { week, userId: user.id, kind, team }
   return transaction(db, async tx => {
-    const [existing] = await query(tx, `SELECT TOP (1) submitted_at AS submittedAt,user_id AS userId FROM team_reports WITH (UPDLOCK,HOLDLOCK)
-      WHERE team_id=@team AND week_start=@week AND kind=@kind AND (@kind='team' OR user_id=@userId)
-      ORDER BY CASE WHEN submitted_at IS NULL THEN 1 ELSE 0 END,submitted_at DESC`, parameters)
+    // 예전 팀장별 팀 보고가 한 주에 여러 장이면 읽기(reportData)·목록(reportWeeks)과 같은 줄을 고른다: 게시된 최신 > 이름순 첫 초안.
+    const [existing] = await query(tx, `SELECT TOP (1) r.submitted_at AS submittedAt,r.user_id AS userId FROM team_reports r WITH (UPDLOCK,HOLDLOCK)
+      JOIN team_users u ON u.id=r.user_id
+      WHERE r.team_id=@team AND r.week_start=@week AND r.kind=@kind AND (@kind='team' OR r.user_id=@userId)
+      ORDER BY CASE WHEN r.submitted_at IS NULL THEN 1 ELSE 0 END,r.submitted_at DESC,u.name,u.id`, parameters)
     if (existing) parameters.userId = existing.userId
     if (existing?.submittedAt) throw new ApiError(409, 'REPORT_SUBMITTED', '제출한 보고는 수정할 수 없습니다.')
     const work = kind === 'personal' ? await weekWork(tx, week, user.id, team) : { completed: [], upcoming: [] }
@@ -89,7 +91,7 @@ async function saveReport(db, request, week, kind, user, team) {
 }
 
 // 주간보고 주차 목록(GET reports?month=2026-12, 2026-12-11): 그달에 속한 주를 최근 주부터, 이번 주까지만.
-// 내 보고는 내 팀일 때만, 제출 현황(누가 냈는지)은 누구나, 팀 보고는 게시된 것(관리자는 초안도). 미제출은 지금 팀 구성원 기준.
+// 내 보고는 내 팀일 때만, 제출 현황은 누구나, 팀 보고는 게시된 것(같은 팀은 초안도). 미제출은 지금 팀 구성원 기준.
 export async function reportWeeks(db, month, user, team) {
   if (!/^[1-9]\d{3}-(0[1-9]|1[0-2])$/u.test(month ?? '')) validate('month', '조회할 달을 YYYY-MM으로 보내 주세요.')
   const today = seoulToday()
@@ -111,7 +113,8 @@ export async function reportWeeks(db, month, user, team) {
   return weeks.map(week => {
     const of = rows.filter(row => row.week === week)
     const mine = own ? of.find(row => row.kind === 'personal' && row.userId === user.id) : undefined
-    const teamRow = of.find(row => row.kind === 'team' && (row.submittedAt || lead))
+    // 게시된 팀 보고가 있으면 그것, 없으면(같은 팀이면) 초안.
+    const teamRow = of.find(row => row.kind === 'team' && row.submittedAt) ?? of.find(row => row.kind === 'team' && lead)
     const item = { week, current: week === current,
       mine: own ? (mine ? { submittedAt: mine.submittedAt } : null) : undefined,
       team: teamRow ? (teamRow.submittedAt ? 'PUBLISHED' : 'DRAFT') : null }

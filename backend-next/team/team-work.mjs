@@ -92,7 +92,7 @@ function workId(value) {
   return +value
 }
 
-// 관리자만 다른 사람에게 배정할 수 있고, 같은 팀 사람에게만 배정합니다. 개인 공간 업무의 담당자는 본인입니다.
+// 같은 팀 구성원 누구나 다른 팀원에게 배정할 수 있고(2026-12-11), 같은 팀 사람에게만 배정합니다. 개인 공간 업무의 담당자는 본인입니다.
 async function assignee(db, user, value, fallback, scope) {
   if (value === undefined) return fallback
   const id = workId(value)
@@ -138,7 +138,7 @@ function workValues(input, current, allowed) {
   }
 }
 
-// 회의 후속 업무 등록(team-meetings.mjs)도 같은 검증·권한(남을 담당자로 지정하는 건 관리자)으로 업무를 만든다.
+// 회의 후속 업무 등록(team-meetings.mjs)도 같은 검증·권한(같은 팀 누구에게나 맡길 수 있음)으로 업무를 만든다.
 export async function create(db, input, user, scope, sourceQuoteId = null) {
   const value = workValues(input, null, categoriesByKind[await workKind(db, scope, user)])
   const assigneeId = await assignee(db, user, input.assigneeId, user.id, scope)

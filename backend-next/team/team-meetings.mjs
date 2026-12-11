@@ -83,7 +83,7 @@ export async function teamMeetings(db, request, [kind, value, ...extra], user, t
     })
   }
   if (request.method !== 'PUT') return
-  // 결재 단계는 없앴다(2026-12-11 사용자 결정): 같은 팀 구성원(과 관리자)이면 누구나 언제든 고친다.
+  // 결재 단계는 없앴다(2026-12-11 사용자 결정): 같은 팀 구성원이면 누구나 언제든 고친다.
   // 저장한 회의록은 approval_status='APPROVED'(확정 기록)로 남겨, AI 비서의 회의·결정 조회가 그대로 읽게 한다.
   if (extra.length) return
   const input = await body(request, [...fields, ...detailFields, 'workIds'])

@@ -15,17 +15,24 @@ export SQLCMDPASSWORD="${SQL_ADMIN_PASSWORD:?SQL_ADMIN_PASSWORD가 없습니다}
 sqlcmd=/opt/mssql-tools18/bin/sqlcmd
 
 case "$db" in *[!a-z0-9_]*|'') echo "[db-backup] DB 이름이 올바르지 않습니다: $db"; exit 1 ;; esac
+# 시각이 잘못되면(예: 25:30) 다음 시각을 못 구해 쉬지 않고 백업만 반복할 수 있으므로 처음에 막는다.
+if ! [[ "$at" =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]]; then echo "[db-backup] BACKUP_AT은 HH:MM(00:00~23:59)이어야 합니다: $at"; exit 1; fi
+case "$keep" in ''|*[!0-9]*) echo "[db-backup] BACKUP_KEEP_DAYS는 숫자여야 합니다: $keep"; exit 1 ;; esac
 
 backup() {
   local stamp file
   stamp=$(TZ=Asia/Seoul date +%Y%m%d-%H%M%S)
   file="$dir/$db-$stamp.bak"
-  if "$sqlcmd" -S "${SQLSERVER_HOST:-sqlserver}" -U sa -C -b -o /dev/null -Q "SET NOCOUNT ON;
+  # 진행 메시지는 버리고(stdout), 오류는 그대로 로그와 last-backup.txt에 남긴다(-r1: 오류를 stderr로).
+  local errors
+  if errors=$("$sqlcmd" -S "${SQLSERVER_HOST:-sqlserver}" -U sa -C -b -r1 -Q "SET NOCOUNT ON;
       BACKUP DATABASE [$db] TO DISK = N'$file' WITH INIT, CHECKSUM, NAME = N'$db daily';
-      RESTORE VERIFYONLY FROM DISK = N'$file' WITH CHECKSUM;"; then
+      RESTORE VERIFYONLY FROM DISK = N'$file' WITH CHECKSUM;" 2>&1 >/dev/null); then
     echo "$(TZ=Asia/Seoul date '+%F %T') OK $(basename "$file") $(du -h "$file" 2>/dev/null | cut -f1)" | tee "$dir/last-backup.txt"
   else
-    echo "$(TZ=Asia/Seoul date '+%F %T') FAILED $db" | tee "$dir/last-backup.txt"
+    # 확인에 실패한 파일은 이름을 바꿔, 복구할 때 최신 정상 백업으로 착각하지 않게 한다.
+    [ -f "$file" ] && mv -f "$file" "$file.failed"
+    echo "$(TZ=Asia/Seoul date '+%F %T') FAILED $db: $(echo "$errors" | tr '\n' ' ' | cut -c1-300)" | tee "$dir/last-backup.txt"
     return 1
   fi
   find "$dir" -maxdepth 1 -name "$db-*.bak" -mtime +"$keep" -print -delete | sed 's/^/[db-backup] 오래된 백업 삭제 /'
@@ -36,7 +43,7 @@ if [ "${1:-}" = now ]; then backup; exit $?; fi
 echo "[db-backup] $db: 매일 $at(서울)에 $dir로 백업, ${keep}일 보관"
 while true; do
   now=$(date +%s)
-  next=$(TZ=Asia/Seoul date -d "today $at" +%s)
+  next=$(TZ=Asia/Seoul date -d "today $at" +%s) || { echo "[db-backup] 다음 백업 시각을 구하지 못했습니다"; exit 1; }
   [ "$next" -le "$now" ] && next=$((next + 86400))
   sleep $((next - now))
   backup || true

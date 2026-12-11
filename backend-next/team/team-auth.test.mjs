@@ -58,32 +58,41 @@ test('team members are equal in their own team; titles and admin grant no team w
   assert.equal(authorization.canManageTeam(member, null), false)
 })
 
-// 로그인 실패 제한(2026-12-11 개정): 실패만 세고, 성공하면 그 주소·계정 기록을 지운다.
-// 서버처럼: 막히면(429) 기록하지 않고, 막히지 않았으면 실패로 기록한다.
-const failTimes = (limiter, n, account, ip, now) => { for (let i = 0; i < n; i++) { try { limiter.check(account, ip, now) } catch { continue } limiter.fail(account, ip, now) } }
+// 로그인 실패 제한(2026-12-11 개정): 통과한 시도는 미리 실패로 세고, 성공하면 succeed가 돌려주며 그 주소·계정 기록을 지운다.
+// 서버처럼: 막히면(429) 기록하지 않는다. 실패 = check만, 성공 = check 뒤 succeed.
+const failTimes = (limiter, n, account, ip, now) => { for (let i = 0; i < n; i++) { try { limiter.check(account, ip, now) } catch { continue } } }
+const login = (limiter, account, ip, now) => { limiter.check(account, ip, now); limiter.succeed(account, ip) }
 
 test('failed logins from one place pause that account there and resume after the window', () => {
   const limiter = loginLimiter()
   failTimes(limiter, 8, 'first@example.test', '10.0.0.1', 1000)
   assert.throws(() => limiter.check('first@example.test', '10.0.0.1', 1000), { status: 429 })
-  limiter.check('second@example.test', '10.0.0.1', 1000)
-  limiter.check('first@example.test', '10.0.0.1', 61000)
+  login(limiter, 'second@example.test', '10.0.0.1', 1000)
+  login(limiter, 'first@example.test', '10.0.0.1', 61000)
 })
 
 test('someone failing on purpose cannot lock the owner out from another place', () => {
   const limiter = loginLimiter()
   for (let minute = 0; minute < 10; minute++) failTimes(limiter, 30, 'lead@example.test', '10.9.9.9', 1000 + minute * 60_000)
   assert.throws(() => limiter.check('lead@example.test', '10.9.9.9', 5 * 60_000), { status: 429 })
-  limiter.check('lead@example.test', '10.0.0.5', 5 * 60_000)
+  login(limiter, 'lead@example.test', '10.0.0.5', 5 * 60_000)
 })
 
 test('successful logins are not counted and clear earlier failures', () => {
   const limiter = loginLimiter()
-  for (let i = 0; i < 50; i++) limiter.check('me@example.test', '10.0.0.2', 1000)
+  for (let i = 0; i < 50; i++) login(limiter, 'me@example.test', '10.0.0.2', 1000)
   failTimes(limiter, 7, 'me@example.test', '10.0.0.2', 1000)
-  limiter.succeed('me@example.test', '10.0.0.2')
+  login(limiter, 'me@example.test', '10.0.0.2', 1000)
   failTimes(limiter, 7, 'me@example.test', '10.0.0.2', 1000)
-  limiter.check('me@example.test', '10.0.0.2', 1000)
+  login(limiter, 'me@example.test', '10.0.0.2', 1000)
+})
+
+// 비밀번호 확인 전에 세므로, 동시에 보낸 요청도 정해진 수만 통과한다.
+test('simultaneous guesses are counted before the password check finishes', () => {
+  const limiter = loginLimiter()
+  let passed = 0
+  for (let i = 0; i < 500; i++) { try { limiter.check('rush@example.test', '10.0.0.3', 1000); passed++ } catch { /* 막힘 */ } }
+  assert.equal(passed, 8)
 })
 
 test('one address hammering many accounts does not lock out everyone else', () => {
@@ -97,8 +106,8 @@ test('an account attacked from many addresses blocks only addresses that failed 
   const limiter = loginLimiter()
   for (let i = 0; i < 100; i++) failTimes(limiter, 1, 'target@example.test', `10.0.2.${i}`, 1000)
   assert.throws(() => limiter.check('target@example.test', '10.0.2.5', 2000), { status: 429 })
-  limiter.check('target@example.test', '10.0.3.1', 2000)
-  limiter.check('target@example.test', '10.0.2.5', 1000 + 3_600_000)
+  login(limiter, 'target@example.test', '10.0.3.1', 2000)
+  login(limiter, 'target@example.test', '10.0.2.5', 1000 + 3_600_000)
 })
 
 test('blocked checks do not add records', () => {
@@ -106,7 +115,7 @@ test('blocked checks do not add records', () => {
   for (let i = 0; i < 30; i++) failTimes(limiter, 1, `g${i}@example.test`, '10.0.0.8', 1000)
   for (let i = 0; i < 1000; i++) failTimes(limiter, 1, `r${i}@example.test`, '10.0.0.8', 1000)
   // 막힌 1000번은 기록되지 않았으므로, 1분 뒤에는 그 계정들도 바로 시도할 수 있다.
-  limiter.check('r1@example.test', '10.0.0.8', 61_000)
+  login(limiter, 'r1@example.test', '10.0.0.8', 61_000)
 })
 
 test('client address is the last forwarded hop', () => {

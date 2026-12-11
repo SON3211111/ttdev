@@ -1,6 +1,6 @@
 // 대시보드 집계(2026-12-11). 업무 목록을 내려보내지 않고 서버에서 센다.
 // - 팀 대시보드(GET dashboard/overview[?team=]): 팀 업무 현황, 팀원별 현황, 오래된 지연 업무, 결재 대기 회의록,
-//   이번 주 주간보고 제출 현황(팀장·회사 관리자만: 주간보고 제출 내역을 볼 수 있는 사람과 같음).
+//   이번 주 주간보고 제출 현황(그 팀 구성원과 회사 관리자 모두).
 // - 전사 대시보드(GET dashboard/company): 팀마다 한 줄. 회사 관리자만.
 // 팀 업무는 팀 캘린더와 같은 범위(team_id가 그 팀이고 개인 업무가 아닌 것)다. 개인 캘린더 업무는 세지 않는다.
 import { query } from '../db/db.mjs'
@@ -50,7 +50,7 @@ export async function teamOverview(db, user, team, today = seoulToday()) {
     totals,
     members: [...memberRows, ...former],
     oldestOverdue: oldest,
-    // 주간보고 제출·미제출은 팀원 누구나 본다(2026-12-11 사용자 결정). 보고 내용은 관리자만(team-reports.mjs).
+    // 주간보고 제출·미제출은 팀원 누구나 본다(2026-12-11 사용자 결정). 보고 내용은 같은 팀과 관리자(조회)가 본다(team-reports.mjs).
     reports: {
       submitted: members.filter(member => submittedIds.has(member.id)).map(member => member.name),
       missing: members.filter(member => !submittedIds.has(member.id)).map(member => member.name),

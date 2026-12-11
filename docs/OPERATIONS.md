@@ -6,6 +6,8 @@
 $prod = @('--env-file','.env.production.local','-p','ttech-production','-f','docker-compose.yml','-f','compose.production.yml')
 ~~~
 
+SQL 문장 안의 빈칸은 `\ `로 적는다. Windows PowerShell 5.1은 작은따옴표 안의 큰따옴표를 그대로 넘기지 못해 문장이 잘린다.
+
 ## 무엇을 지켜야 하나
 
 | 대상 | 어디에 있나 | 잃으면 |
@@ -22,7 +24,8 @@ AI 검색 색인(qdrant)과 모델(ollama)은 DB에서 다시 만들거나 다�
 
 - 백업 폴더: 저장소의 `backups\` (바꾸려면 `.env.production.local`에 `TTECH_BACKUP_DIR=E:\ttech-backups`처럼 적는다)
 - 시각·보관 일수: `TTECH_BACKUP_AT=02:30`, `TTECH_BACKUP_KEEP_DAYS=14`
-- 마지막 결과: `backups\last-backup.txt` 한 줄(`OK 파일이름 크기` 또는 `FAILED`)
+- 마지막 결과: `backups\last-backup.txt` 한 줄(`OK 파일이름 크기` 또는 `FAILED 원인`). 확인에 실패한 파일은 `.bak.failed`로 이름이 바뀌어 복구에 잘못 쓰이지 않는다.
+- 실패해도 알림은 가지 않는다. 일주일에 한 번 이 파일을 열어 날짜와 `OK`를 확인한다.
 
 **백업 폴더는 같은 PC 안에만 두지 않는다.** PC 디스크가 고장 나면 백업도 함께 사라진다. 일주일에 한 번 이상 `backups\`의 최신 `.bak`을 NAS·외장 디스크·사내 공유 폴더로 복사한다(윈도우 작업 스케줄러에 `robocopy`를 걸어 두면 좋다).
 
@@ -43,7 +46,7 @@ docker compose @prod logs --tail 20 db-backup
 # 1) 확인용 이름으로 되살리기(운영 DB는 그대로)
 docker compose @prod run --rm --entrypoint bash db-backup /deploy/db-restore.sh ttech-20261211-023000.bak ttech_check
 #    확인이 끝나면 지운다
-docker compose @prod exec sqlserver bash -c 'SQLCMDPASSWORD=$MSSQL_SA_PASSWORD /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -Q "DROP DATABASE ttech_check"'
+docker compose @prod exec sqlserver bash -c 'SQLCMDPASSWORD=$MSSQL_SA_PASSWORD /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -Q DROP\ DATABASE\ ttech_check'
 
 # 2) 운영 DB 덮어쓰기: 앱을 멈추고, 지금 상태도 한 번 백업한 뒤 되살린다
 docker compose @prod stop backend assistant-index
@@ -85,7 +88,7 @@ docker compose @prod up -d --build --wait         # 4) 전체를 다시 올린�
 - 로그는 서비스마다 10MB × 5개까지만 남는다(`compose.production.yml`의 `x-logging`). 보기: `docker compose @prod logs --tail 100 backend`
 - SQL Server는 메모리 2GB(`TTECH_SQL_MEMORY_LIMIT_MB`), 컨테이너 3GB(`TTECH_SQL_MEM_LIMIT`)로 제한한다. ollama는 4GB.
 - SQL Server Express는 DB 하나에 10GB까지다. 크기 확인:
-  `docker compose @prod exec sqlserver bash -c 'SQLCMDPASSWORD=$MSSQL_SA_PASSWORD /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -Q "EXEC ttech.dbo.sp_spaceused"'`
+  `docker compose @prod exec sqlserver bash -c 'SQLCMDPASSWORD=$MSSQL_SA_PASSWORD /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -Q EXEC\ ttech.dbo.sp_spaceused'`
   8GB를 넘으면 첨부 정리나 Standard 버전 전환을 검토한다.
 
 ## 이미지 버전
