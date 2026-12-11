@@ -1,5 +1,14 @@
 # t&tech 인수인계
 
+## 보안 보완 3가지 (2026-12-11)
+
+전체 보안 점검(읽기 전용)에서 높음은 없었고, 중간 3가지를 고쳤다.
+- **로그인 제한**(`team/login-limit.mjs`): 회사 전체 합계(분당 120번)로 막던 것을 주소·계정별로 바꿨다. 주소(IP) 분당 30번, 계정 분당 8번·시간당 30번. 예전에는 한 사람이 아무 이메일로 분당 120번 보내면 전 직원이 로그인하지 못했다. 주소는 Caddy가 채우는 X-Forwarded-For의 마지막 값이고, 헤더가 없으면(개발 서버·평가 스크립트) 주소 제한은 건너뛰고 계정 제한만 쓴다. 테스트 `team-auth.test.mjs`.
+- **운영 DB 전용 로그인**(`db/create-app-login.mjs`, `compose.production.yml` db-init): 앱이 sa로 접속하던 기본값을 없앴다. `up`마다 db-init이 앱 로그인(기본 `ttech_app`, 비밀번호 `TTECH_PROD_SQL_PASSWORD` 필수)을 만들거나 비밀번호를 맞추고 `ttech` DB의 db_owner만 준다. 개발 SQL Server의 시험용 DB에서 확인: 두 번 실행해도 같음, 이 로그인으로 실제 자동 마이그레이션 성공, sysadmin 아님, 다른 DB 읽기·DB 만들기 막힘. 시험용 DB·로그인은 지웠다. **예전 운영 스택(ttech-production, 2주 전 멈춤)을 다시 올릴 때는 `.env.production.local`에 `TTECH_PROD_SQL_PASSWORD`를 추가해야 한다.**
+- **보안 헤더**(`deploy/Caddyfile`): CSP(이 서버의 스크립트만, 틀 안에 넣기 금지), X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, Server 헤더 제거. 페이지 안 테마 스크립트는 `frontend/public/theme-init.js`로 옮겼다. 임시 Caddy(같은 설정)와 Edge headless로 확인: 헤더가 붙고, 화면이 그려지고 테마가 적용되며 CSP 위반 없음, /api 200. 로그인 뒤 화면은 같은 파일만 쓰지만 직접 눌러 보지는 않았다. HSTS는 사내 인증서 때문에 넣지 않았다(공개 인증서 배포 때).
+- 전체 테스트 611개 중 607 통과, 실패 1(기존 ‘담당자를 묻는 표현…’), 프런트 린트 통과.
+- 남은 낮음 항목: 데모 공통 비밀번호가 시드 스크립트에 있음(데모 DB 전용), 세션 유휴 만료 없음(고정 7일), 비서 질문 원문 DB 저장(보관 기간 확인), 비서의 업무보고 제출 현황이 전 부서 공개인데 `PERMISSIONS.md`에 없음.
+
 ## AI 비서: 실사용 기록 오염 수정·영어 날짜·e4 학습 후보 (2026-12-10)
 
 - **실사용 기록**: 12-09에 쌓인 18줄은 모두 단위 테스트가 남긴 것이었다(e2, 0.1초 간격). `docker exec`로 띄운 테스트·평가·probe가 컨테이너의 `ASSISTANT_V2_LOG`를 물려받기 때문이다. 이제 Next 서버(`NEXT_RUNTIME`이 있는 프로세스) 안에서만 기록한다(34c812d). 옛 18줄은 `C:\Users\전찬빈\AppData\Local\Temp\claude\s\181831723282\scratchpad\assistant-v2-test-pollution.jsonl`에 백업하고 기록 파일을 비웠다. **실제 사용 기록은 아직 0건**이므로, 후속 7(정정으로 표현 목록 늘리기)은 사용자가 비서를 써 본 뒤에 진행한다.

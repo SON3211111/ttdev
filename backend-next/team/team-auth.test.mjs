@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as authorization from './team-auth.mjs'
 import { hashPassword, verifyPassword, tokenHash, issueToken, auth } from './team-auth.mjs'
-import { loginLimiter } from './login-limit.mjs'
+import { clientAddress, loginLimiter } from './login-limit.mjs'
 
 test('데모의 같은 포트에서만 localhost와 IPv4 루프백을 같은 출처로 허용한다', t => {
   const saved = { TEAM_ORIGIN: process.env.TEAM_ORIGIN, TEAM_SECURE_COOKIE: process.env.TEAM_SECURE_COOKIE }
@@ -55,8 +55,36 @@ test('company scope and team management are independent', () => {
 
 test('login attempts pause per account and resume after the window', () => {
   const check = loginLimiter()
-  for (let i = 0; i < 8; i++) check('first@example.test', 1000)
-  assert.throws(() => check('first@example.test', 1000), { status: 429 })
-  check('second@example.test', 1000)
-  check('first@example.test', 61000)
+  for (let i = 0; i < 8; i++) check('first@example.test', '10.0.0.1', 1000)
+  assert.throws(() => check('first@example.test', '10.0.0.2', 1000), { status: 429 })
+  check('second@example.test', '10.0.0.1', 1000)
+  check('first@example.test', '10.0.0.1', 61000)
+})
+
+test('one address hammering many accounts does not lock out everyone else', () => {
+  const check = loginLimiter()
+  for (let i = 0; i < 30; i++) check(`guess${i}@example.test`, '10.0.0.9', 1000)
+  assert.throws(() => check('guess99@example.test', '10.0.0.9', 1000), { status: 429 })
+  // 다른 PC의 직원은 같은 분에도 로그인할 수 있다(예전에는 회사 전체 120번에서 모두 막혔다).
+  for (let i = 0; i < 200; i++) check(`staff${i}@example.test`, `10.0.1.${i}`, 1000)
+})
+
+test('one account is capped per hour even across addresses', () => {
+  const check = loginLimiter()
+  for (let i = 0; i < 30; i++) check('target@example.test', `10.0.2.${i}`, 1000 + Math.floor(i / 8) * 60_000)
+  assert.throws(() => check('target@example.test', '10.0.3.1', 5 * 60_000), { status: 429 })
+  check('target@example.test', '10.0.3.1', 1000 + 3_600_000)
+})
+
+test('client address is the last forwarded hop', () => {
+  const request = headers => new Request('http://x/api', { headers })
+  assert.equal(clientAddress(request({ 'x-forwarded-for': '1.1.1.1, 192.168.0.7' })), '192.168.0.7')
+  assert.equal(clientAddress(request({})), 'direct')
+})
+
+test('requests without a forwarded address skip the address rule but keep the account rule', () => {
+  const check = loginLimiter()
+  for (let i = 0; i < 60; i++) check(`eval${i}@example.test`, 'direct', 1000)
+  for (let i = 0; i < 8; i++) check('same@example.test', 'direct', 1000)
+  assert.throws(() => check('same@example.test', 'direct', 1000), { status: 429 })
 })

@@ -4,14 +4,33 @@ services:
     container_name: !reset null
     environment:
       MSSQL_SA_PASSWORD: ${TTECH_PROD_SQL_ADMIN_PASSWORD:?Set TTECH_PROD_SQL_ADMIN_PASSWORD}
+  # 앱 전용 DB 로그인을 만든다(운영 DB 한 개의 db_owner, 서버 권한 없음). 매번 확인만 하고 끝난다.
+  # 앱이 sa로 접속하지 않게 해서, 앱에 문제가 생겨도 SQL Server 전체가 넘어가지 않게 한다.
+  db-init:
+    image: ttech-production-backend
+    restart: "no"
+    command: ["node", "db/create-app-login.mjs"]
+    environment:
+      SQLSERVER_HOST: sqlserver
+      SQLSERVER_TRUST_CERTIFICATE: ${SQLSERVER_TRUST_CERTIFICATE:-true}
+      SQLSERVER_DATABASE: ttech
+      SQLSERVER_USER: ${TTECH_PROD_SQL_USER:-ttech_app}
+      SQLSERVER_PASSWORD: ${TTECH_PROD_SQL_PASSWORD:?Set TTECH_PROD_SQL_PASSWORD (app login, not the sa password)}
+      SQL_ADMIN_PASSWORD: ${TTECH_PROD_SQL_ADMIN_PASSWORD:?Set TTECH_PROD_SQL_ADMIN_PASSWORD}
+    depends_on:
+      sqlserver:
+        condition: service_healthy
   backend:
     container_name: !reset null
     image: ttech-production-backend
     ports: !reset []
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
     environment:
       SQLSERVER_DATABASE: ttech
-      SQLSERVER_USER: ${TTECH_PROD_SQL_USER:-sa}
-      SQLSERVER_PASSWORD: ${TTECH_PROD_SQL_PASSWORD:-${TTECH_PROD_SQL_ADMIN_PASSWORD}}
+      SQLSERVER_USER: ${TTECH_PROD_SQL_USER:-ttech_app}
+      SQLSERVER_PASSWORD: ${TTECH_PROD_SQL_PASSWORD:?Set TTECH_PROD_SQL_PASSWORD (app login, not the sa password)}
       SQLSERVER_AUTO_MIGRATE: ${TTECH_PROD_AUTO_MIGRATE:-true}
       TEAM_ORIGIN: https://${TTECH_LAN_HOST:?Set TTECH_LAN_HOST}:8443
       TEAM_SECURE_COOKIE: "true"
@@ -22,8 +41,8 @@ services:
     image: ttech-production-backend
     environment:
       SQLSERVER_DATABASE: ttech
-      SQLSERVER_USER: ${TTECH_PROD_SQL_USER:-sa}
-      SQLSERVER_PASSWORD: ${TTECH_PROD_SQL_PASSWORD:-${TTECH_PROD_SQL_ADMIN_PASSWORD}}
+      SQLSERVER_USER: ${TTECH_PROD_SQL_USER:-ttech_app}
+      SQLSERVER_PASSWORD: ${TTECH_PROD_SQL_PASSWORD:?Set TTECH_PROD_SQL_PASSWORD (app login, not the sa password)}
       SQLSERVER_AUTO_MIGRATE: "false"
       TEAM_SETUP_TOKEN: ""
   frontend:

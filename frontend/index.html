@@ -5,15 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="t&tech 팀의 업무 일정과 진행 상황을 한눈에 확인하세요." />
     <title>t&amp;tech</title>
-    <!-- 첫 화면을 그리기 전에 저장된 테마·글자 크기를 붙여 깜빡임을 막습니다(src/components/preferences.ts와 같은 키). -->
-    <script>
-      try {
-        var p = JSON.parse(localStorage.getItem('ttech-preferences') || '{}')
-        var t = p.theme === 'dark' || p.theme === 'light' ? p.theme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-        document.documentElement.dataset.theme = t
-        document.documentElement.dataset.fontSize = p.fontSize === 'large' ? 'large' : 'normal'
-      } catch (e) {}
-    </script>
+    <!-- 첫 화면을 그리기 전에 저장된 테마·글자 크기를 붙여 깜빡임을 막습니다(public/theme-init.js). -->
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <!-- React가 실제 화면을 렌더링할 위치입니다. -->

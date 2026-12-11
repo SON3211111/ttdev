@@ -40,7 +40,11 @@ docker compose stop
 
 `compose.production.yml`을 기본 Compose와 함께 사용하면 개발과 별도의 컨테이너 및 데이터 볼륨에 배포할 수 있습니다. 프론트 빌드는 Caddy가 제공하며 API는 같은 HTTPS 주소의 `/api`로 연결됩니다. 배포 PC는 Docker와 함께 상시 실행되어야 합니다.
 
-운영 PC의 `.env.production.local`에 `TTECH_LAN_HOST`(사용자가 접속할 내부 주소), `TTECH_BIND_IP`(운영 PC의 내부 IP), `TTECH_PROD_SQL_ADMIN_PASSWORD`, `TTECH_PROD_SETUP_TOKEN`을 보관합니다. 호스트 IP를 지정하지 않으면 루프백에만 바인딩합니다. 첫 스키마 생성 후 DB 읽기·쓰기 전용 계정을 지정하려면 `TTECH_PROD_SQL_USER`, `TTECH_PROD_SQL_PASSWORD`, `TTECH_PROD_AUTO_MIGRATE=false`를 사용합니다.
+운영 PC의 `.env.production.local`에 `TTECH_LAN_HOST`(사용자가 접속할 내부 주소), `TTECH_BIND_IP`(운영 PC의 내부 IP), `TTECH_PROD_SQL_ADMIN_PASSWORD`(SQL Server sa), `TTECH_PROD_SQL_PASSWORD`(앱 전용 DB 로그인, sa와 다른 12자 이상), `TTECH_PROD_SETUP_TOKEN`을 보관합니다. 호스트 IP를 지정하지 않으면 루프백에만 바인딩합니다.
+
+앱은 sa로 접속하지 않습니다. `up`할 때마다 `db-init`(`backend-next/db/create-app-login.mjs`)이 먼저 돌아 앱 전용 로그인(`TTECH_PROD_SQL_USER`, 기본 `ttech_app`)을 만들거나 비밀번호를 맞추고, 운영 DB `ttech` 한 개의 db_owner만 줍니다. 자동 마이그레이션은 그대로 되고 서버 권한·다른 DB 접근은 없습니다. 더 좁히려면(읽기·쓰기만) 스키마 변경을 sa로 적용한 뒤 `TTECH_PROD_AUTO_MIGRATE=false`와 db_datareader·db_datawriter 계정을 씁니다.
+
+Caddy(`deploy/Caddyfile`)가 모든 응답에 보안 헤더(CSP, X-Frame-Options, nosniff, Referrer-Policy)를 붙입니다. 화면에 페이지 안 스크립트를 넣으면 CSP에 막히므로 `frontend/public`의 별도 파일로 둡니다. HSTS는 공개 인증서로 배포할 때 넣습니다.
 
 ~~~powershell
 npm.cmd --prefix frontend ci

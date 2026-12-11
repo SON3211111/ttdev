@@ -1,7 +1,7 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import { query, transaction } from '../db/db.mjs'
-import { loginLimiter } from './login-limit.mjs'
+import { clientAddress, loginLimiter } from './login-limit.mjs'
 import { ApiError, body, text, validate } from '../lib/validation.mjs'
 
 const derive = promisify(scrypt)
@@ -172,7 +172,7 @@ export async function auth(db, request, action) {
     const input = await body(request, credentials)
     const email = emailOf(input.email)
     const password = passwordOf(input.password, 1)
-    checkLoginAttempts(email)
+    checkLoginAttempts(email, clientAddress(request))
     const [user] = await query(db, 'SELECT id,password_hash FROM team_users WHERE email=@email AND is_active=1', { email })
     const placeholder = '0'.repeat(32) + ':' + '0'.repeat(128)
     if (!await verifyPassword(password, user?.password_hash ?? placeholder) || !user) throw invalidLogin()

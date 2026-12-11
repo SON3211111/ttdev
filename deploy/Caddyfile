@@ -7,6 +7,18 @@ https://{$TTECH_LAN_HOST}:8443 {
 	tls internal
 	encode zstd gzip
 
+	# 보안 헤더. 다른 사이트가 이 화면을 틀(iframe) 안에 넣어 클릭을 유도하지 못하게 하고(frame-ancestors·X-Frame-Options),
+	# 이 서버에서 온 스크립트만 실행되게 한다(CSP). 화면에는 외부 스크립트·글꼴·이미지가 없다.
+	# HSTS는 넣지 않았다: 사내 인증서(tls internal)를 아직 신뢰하지 않은 PC가 경고를 넘어 들어갈 수 없게 되므로, 공개 인증서로 배포할 때 넣는다.
+	header {
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		X-Frame-Options DENY
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
 	handle /api/* {
 		reverse_proxy backend:8080
 	}
