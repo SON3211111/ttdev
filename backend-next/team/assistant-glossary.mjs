@@ -55,7 +55,7 @@ export const GLOSSARY = [
   {
     id: 'month-open-boundary',
     expression: '날짜 없이 달만 있는 열린 기간(‘11월 이후·부터·이전·까지’)',
-    handling: 'ask', default: '‘11월 1일부터 볼까요, 12월 1일부터 볼까요?’', decided: '2026-12-07',
+    handling: 'default', default: '‘11월 이후’=12월 1일부터(11월 빼고), ‘11월부터’=11월 1일부터, ‘11월까지’=11월 30일까지, ‘11월 전까지’=10월 31일까지. 뜻이 갈리는 ‘11월 이전’만 되묻는다(‘10월 31일까지 볼까요, 11월 30일까지 볼까요?’)', decided: '2026-12-11',
     where: 'assistant-canonical.mjs PeriodChoiceError → assistant-llm-v2-answer.mjs askPeriodChoice',
   },
   {

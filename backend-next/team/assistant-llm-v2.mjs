@@ -100,7 +100,10 @@ export function meetingToolCall(request, { today, context = null, question = '',
   const period = range ? { ...(range.start && { start: range.start }), ...(range.end && { end: range.end }) } : null
   const meetingKind = r.meeting_kind === 'any' ? null : r.meeting_kind
   const team = r.team.trim()
-  const keyword = r.keyword.trim()
+  // 회의록에는 업체 칸이 없다(2026-12-11, persona P4-06 ‘셀트리온 쪽 회의한 거’): 업체 하나를 적고 검색어가 없으면 본문에서 그 업체 이름을 찾는다.
+  // 예전에는 말없이 버려 업체와 무관한 회의록을 냈다.
+  const companies = r.include_companies ?? []
+  const keyword = r.keyword.trim() || (companies.length === 1 ? String(companies[0]).trim() : '')
   if (r.approval === 'MINE') return { mine: { period, meetingKind, output: r.output === 'count' ? 'count' : 'list' } }
   if (r.output === 'detail' || keyword) {
     return { content: { scope: r.scope === 'company' && !team ? 'company' : 'team', team: team || '우리팀', period, meetingKind,

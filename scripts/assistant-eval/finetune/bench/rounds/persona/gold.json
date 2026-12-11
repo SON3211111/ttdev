@@ -796,7 +796,7 @@
       {
        "action": "work",
        "period_range": [
-        "2026-11-01",
+        "2026-12-01",
         null
        ],
        "date_field": "completed",
@@ -811,7 +811,7 @@
        "status": "done",
        "date_field": "completed",
        "period_range": [
-        "2026-11-01",
+        "2026-12-01",
         "2026-12-04"
        ],
        "output": "group_count",
@@ -824,14 +824,15 @@
        "status": "done",
        "date_field": "completed",
        "period_range": [
-        "2026-11-01",
+        "2026-12-01",
         "2026-12-31"
        ],
        "output": "group_count",
        "group_by": "company"
       }
      ]
-    ]
+    ],
+    "note": "2026-12-11 사용자 결정: ‘11월 이후’는 11월을 빼고 12월 1일부터"
    }
   ]
  },

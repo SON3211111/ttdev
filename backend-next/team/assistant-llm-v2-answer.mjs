@@ -10,7 +10,7 @@ import { ACTIONS_V2, BASE_V2, wideContract, meetingToolCall, nextTurnRecordV2, o
 import { runMeetingContent, runMyApprovals, runOrg, runReport, runWorkCompare, runWorkGroup, runWorkList } from './assistant-llm-v2-exec.mjs'
 import { LlmRequestError, actionRequest, answerProblems, followsUp, forecastRequest, koreanDates, llmWriteAnswer, ollamaChat, planDoubts } from './assistant-llm-path.mjs'
 import { companyAliasesFor, personAliasesFor } from './assistant-aliases.mjs'
-import { canonicalPeriod, canonicalRecordEntry, canonicalWork, periodEvidenceDoubts, PeriodChoiceError } from './assistant-canonical.mjs'
+import { anchoredShift, canonicalPeriod, canonicalRecordEntry, canonicalWork, periodEvidenceDoubts, PeriodChoiceError } from './assistant-canonical.mjs'
 import { compareText, conditionText, rangeText, recordScopeFacts, workFacts, workHead } from './assistant-facts.mjs'
 import { canViewAll } from './team-auth.mjs'
 // A6.1 자리표 방식(assistant-answer-slots.mjs)은 채택률 급락(e2 24/103)으로 중단(사용자 결정 2026-12-07). A6 자유 문장 유지.
@@ -180,7 +180,16 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
   const soonApplied = r => { const out = { ...r, status: 'open', overdue: false, date_field: 'due', period: 'next_days', days: 7 }; soonSet.add(out); return out }
   const soonDefault = list => soon ? list.map(r => r.action === 'work' && r.output !== 'group_count' && (!r.period || r.period === 'none') && !String(r.period_text ?? '').trim()
     ? soonApplied(r) : r) : list
-  const ctxFor = i => serverContextV2(serverRecord, i)
+  // 같은 질문 안의 앞 날짜에 기댄 말(2026-12-11, R3-040 ‘11월 마지막 금요일하고 그 전날’): 요청 i의 기간 말이 ‘그 전날’·‘그 전 주’ 같은
+  // 기댄 말이면 이전 턴이 아니라 같은 질문의 앞 요청(i-1) 기간을 기준으로 옮긴다(날짜 계산이라 서버 몫).
+  let siblings = null
+  const ctxFor = i => {
+    const base = serverContextV2(serverRecord, i), r = siblings?.[i]
+    if (!(i > 0 && r && anchoredShift(r.period_text) !== null)) return base
+    let range = null
+    try { range = canonicalPeriod(siblings[i - 1], { today, context: ctxFor(i - 1), question }).range } catch { /* 앞 요청 기간 오류는 본 흐름이 처리 */ }
+    return range?.start && range?.end ? { ...(base ?? {}), period: `${range.start}~${range.end}` } : base
+  }
   // 범위 근거(2026-12-10, 기간 근거와 같은 원칙): 질문에 회사·전체·부서별·다른 팀 같은 말이 없고 이전 조건도 회사 전체가 아니면
   // 모델이 고른 ‘회사 전체’는 근거 없는 조건이다 → 기본 범위(우리 팀)로 둔다. 부서 이름을 적었으면(team) 건드리지 않는다.
   const companyCue = /회사|전사|사내|전체|모든\s*(?:팀|부서|직원|사람)|부서별|팀별|부서마다|팀마다|각\s*(?:팀|부서)|다른\s*(?:팀|부서)|타\s*(?:팀|부서)|전\s*직원|본사|지사/u.test(question)
@@ -192,6 +201,7 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
   const teamGround = list => teamNames.length && assistOn('team-ground') ? (from => keepSoon(from, groundTeams(from, teamNames, question, ownTeam)))(list) : list
   const steps = list => { const a = soonDefault(list); assisted('soon-due', list, a); const b = teamGround(a); assisted('team-ground', a, b); const c = scopeDefault(b); assisted('scope-default', b, c); return c }
   const requests = steps(planned.requests)
+  siblings = requests
   const workCtx = i => ({ question, today, viewerName: user.name, companies, context: ctxFor(i), people, companyAliases, personAliases, arch })
   // 근거 대조용 이전 조건(요청 i는 이전 요청 i를 잇는다)
   const inheritedAt = i => { if (!serverRecord) return null; const { period_range: _range, ...r } = serverRecord.requests[Math.min(i, serverRecord.requests.length - 1)]; return r }

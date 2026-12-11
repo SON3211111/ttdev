@@ -126,11 +126,17 @@ export function canonicalPeriod(request, { today, context, question = '' }) {
     }
     if (parsed) {
       const boundary = /^(?:\d{4}\s*년\s*)?\d{1,2}\s*월\s*(이후|부터|이전|전까지|까지)$/u.exec(text)
-      if (boundary && parsed.start) {
-        const monthEnd = new Date(Date.UTC(Number(parsed.start.slice(0, 4)), Number(parsed.start.slice(5, 7)), 0)).toISOString().slice(0, 10)
-        throw new PeriodChoiceError('start', [parsed.start, shiftDay(monthEnd, 1)])
+      // 달 경계(2026-12-11, 사용자 결정 P4-08): ‘11월 이후’는 11월을 빼고 12월 1일부터, ‘11월부터’는 11월 1일부터,
+      // ‘11월까지’는 11월 30일까지, ‘11월 전까지’는 10월 31일까지. 뜻이 갈리는 ‘11월 이전’만 되묻는다.
+      if (boundary) {
+        const month = (parsed.start ?? parsed.end).slice(0, 7), first = `${month}-01`
+        const last = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).toISOString().slice(0, 10)
+        if (boundary[1] === '이후') return { range: { ...parsed, start: shiftDay(last, 1) }, from: 'text' }
+        if (boundary[1] === '부터') return { range: { ...parsed, start: first }, from: 'text' }
+        if (boundary[1] === '까지') return { range: { ...parsed, end: last }, from: 'text' }
+        if (boundary[1] === '전까지') return { range: { ...parsed, end: shiftDay(first, -1) }, from: 'text' }
+        throw new PeriodChoiceError('end', [shiftDay(first, -1), last])
       }
-      if (boundary && parsed.end) throw new PeriodChoiceError('end', [shiftDay(`${parsed.end.slice(0, 7)}-01`, -1), parsed.end])
       return { range: parsed, from: 'text' }
     }
     if (!request.period || request.period === 'none') throw new LlmRequestError('period', `${q(text, '을/를')} 날짜로 계산하지 못했습니다.`)

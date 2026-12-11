@@ -1,7 +1,7 @@
 // 넓힌 형식(e4, ASSISTANT_V2_WIDE=1): 후속 요청 둘, include_zero 칸, previous + 경계 말로 앞 기간의 끝·시작만 바꾸기. 꺼져 있으면 예전 형식 그대로.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { BASE_V2_WIDE, SYSTEM_V2, SYSTEM_V2_WIDE, planMessagesV2, planSchemaV2 } from './assistant-llm-v2.mjs'
+import { BASE_V2_WIDE, SYSTEM_V2, meetingToolCall, SYSTEM_V2_WIDE, planMessagesV2, planSchemaV2 } from './assistant-llm-v2.mjs'
 import { canonicalPeriod } from './assistant-canonical.mjs'
 
 const withWide = (on, run) => { const before = process.env.ASSISTANT_V2_WIDE; if (on) process.env.ASSISTANT_V2_WIDE = '1'; else delete process.env.ASSISTANT_V2_WIDE
@@ -30,4 +30,9 @@ test('후속 비교: 앞 기간(previous)과 ‘그 전날’(앞 기간 기준)
   const ctx = { today: '2026-12-04', context: { action: 'meeting', period: '2026-11-27~2026-11-27' }, question: '그 전날 건이랑 결재 상태 비교해줘' }
   assert.deepEqual(withWide(true, () => canonicalPeriod({ action: 'meeting', period: 'previous', period_text: '' }, ctx).range), { start: '2026-11-27', end: '2026-11-27' })
   assert.deepEqual(withWide(true, () => canonicalPeriod({ action: 'meeting', period: 'none', period_text: '그 전날' }, ctx).range), { start: '2026-11-26', end: '2026-11-26' })
+})
+
+test('회의록 요청의 업체 하나는 버리지 않고 본문 검색어로 쓴다(P4-06 유형)', () => {
+  assert.equal(meetingToolCall({ action: 'meeting', include_companies: ['셀트리온'] }, { today: '2026-12-04' }).content.keyword, '셀트리온')
+  assert.equal(meetingToolCall({ action: 'meeting', include_companies: ['셀트리온'], keyword: '착수' }, { today: '2026-12-04' }).content.keyword, '착수')
 })
