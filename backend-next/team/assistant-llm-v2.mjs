@@ -38,13 +38,20 @@ const requestSchemaV2 = {
     clarify: { type: 'string' },
   },
 }
-export function planSchemaV2({ hasContext }) {
-  const items = hasContext ? requestSchemaV2 : { ...requestSchemaV2, properties: { ...requestSchemaV2.properties, period: { type: 'string', enum: PERIODS.filter(p => p !== 'previous') } } }
-  return { type: 'object', additionalProperties: false, required: ['requests'], properties: { requests: { type: 'array', minItems: 1, maxItems: hasContext ? 1 : 2, items } } }
+// 넓힌 형식(e4, 2026-12-11, ASSISTANT_V2_WIDE=1일 때만): ① 후속에서도 요청 둘(비교) ② include_zero 칸 ③ previous + period_text로 앞 기간 경계만 바꾸기.
+// e4로 학습한 모델에서만 켠다(e3는 이 형식을 배우지 않았다).
+export const wideContract = () => process.env.ASSISTANT_V2_WIDE === '1'
+const wideItems = { ...requestSchemaV2, required: [...requestSchemaV2.required, 'include_zero'], properties: { ...requestSchemaV2.properties, include_zero: { type: 'boolean' } } }
+export function planSchemaV2({ hasContext, wide = false }) {
+  const base = wide ? wideItems : requestSchemaV2
+  const items = hasContext ? base : { ...base, properties: { ...base.properties, period: { type: 'string', enum: PERIODS.filter(p => p !== 'previous') } } }
+  return { type: 'object', additionalProperties: false, required: ['requests'], properties: { requests: { type: 'array', minItems: 1, maxItems: hasContext && !wide ? 1 : 2, items } } }
 }
 
 export const BASE_V2 = { action: 'work', scope: 'my_team', team: '', person: '', status_text: '', status: 'all', overdue: false, period_text: '', period: 'none', days: 0, date_field: 'overlap',
   output: 'list', group_by: 'none', sort: 'none', include_companies: [], exclude_companies: [], keyword: '', meeting_kind: 'any', approval: 'any', report_target: 'none', org_target: 'none', clarify: '' }
+// 넓힌 형식(e4)의 학습 목표 모양: include_zero가 늘 있다
+export const BASE_V2_WIDE = { ...BASE_V2, include_zero: false }
 
 export const SYSTEM_V2 = [
   '너는 사내 업무 비서에게 온 질문을 조회 요청 JSON으로 바꾸는 변환기다. 답하지 말고 JSON만 낸다. 모든 항목을 반드시 채운다.',
@@ -67,14 +74,19 @@ export const SYSTEM_V2 = [
   'org: 직원 이름이 있으면 그 사람의 소속·직책 조회(person에 이름, org_target=members). 부서 이름 일부로 부서를 거르면(“기술영업으로 시작하는 부서”·“서울지사”) org_target=teams + keyword.',
   '“제일 급한 것 하나”·“가장 최근 것”은 sort로 나타낸다(개수 제한 칸은 없다). 묶음 건수(group_count)는 늘 많은 순으로 나온다.',
 ].join('\n')
+export const SYSTEM_V2_WIDE = [SYSTEM_V2,
+  'include_zero: 업체별·상태별처럼 나눈 건수에서 0건인 업체·상태도 줄로 보여 달라면 true(“0건도 넣어서”·“없는 거래처도”). 그 외 false.',
+  '이전 조건이 있어도 두 대상을 비교하면(“그 전날 건이랑 비교”) 요청 두 개: 앞 기간은 period=previous, 새 기간은 그 말을 period_text에(“그 전날”).',
+  '이전 기간의 끝이나 시작만 바꾸면(“9일까지로 줄여”·“15일부터로 바꿔”) period=previous에 바꾼 경계를 period_text로 함께 적는다(“9일까지”).',
+].join('\n')
 
 // 별칭(‘케이티’·‘도윤씨’)으로 물어도 ‘질문에 나온 업체·직원’에는 정식 이름을 보여 준다. LLM은 이 정식 이름을 칸에 쓴다.
 const userTextV2 = (question, companies, context, people = [], { companyAliases = null, personAliases = null } = {}) =>
   `${context ? `이전 조건: ${JSON.stringify(context)}\n` : ''}질문에 나온 업체: ${companiesInQuestion(question, companies, companyAliases).join(', ') || '없음'}\n질문에 나온 직원: ${companiesInQuestion(question, people, personAliases).join(', ') || '없음'}\n질문: ${question}`
 
 // 파인튜닝 모델용(예시 없음). 학습 데이터도 이 형식으로 만든다.
-export function planMessagesV2(question, { companies, context, people = [], companyAliases = null, personAliases = null }) {
-  return [{ role: 'system', content: SYSTEM_V2 }, { role: 'user', content: userTextV2(question, companies, context, people, { companyAliases, personAliases }) }]
+export function planMessagesV2(question, { companies, context, people = [], companyAliases = null, personAliases = null, wide = false }) {
+  return [{ role: 'system', content: wide ? SYSTEM_V2_WIDE : SYSTEM_V2 }, { role: 'user', content: userTextV2(question, companies, context, people, { companyAliases, personAliases }) }]
 }
 
 // ── meeting 어댑터: 요청 → assistant-meeting-tools.mjs 도구 호출 ──

@@ -10,8 +10,9 @@
 // 학습 입력 = 서버가 보내는 것(planMessagesV2: 시스템 + 사용자 메시지, 별칭 포함). 출력 = {"requests":[v2 요청…]}
 // 사용: node v2/build-dataset-v2.mjs            → train/val/rejects 전체
 //       node v2/build-dataset-v2.mjs --only claude-03 → 그 답 파일만 검사, data/check-claude-03.jsonl에 거른 사유만 쓴다(train·val은 건드리지 않음)
+import { canonicalPeriod } from '../../../../backend-next/team/assistant-canonical.mjs'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { BASE_V2, planMessagesV2, workListCall, workGroupCall, workCompareCall, meetingToolCall, reportCall, orgCall, turnRecordV2, serverContextV2 } from '../../../../backend-next/team/assistant-llm-v2.mjs'
+import { BASE_V2, BASE_V2_WIDE, planMessagesV2, workListCall, workGroupCall, workCompareCall, meetingToolCall, reportCall, orgCall, turnRecordV2, serverContextV2 } from '../../../../backend-next/team/assistant-llm-v2.mjs'
 import { validateQueryPlan } from '../../../../backend-next/team/assistant-query-plan.mjs'
 import { companiesInQuestion, periodOf } from '../../../../backend-next/team/assistant-llm-path.mjs'
 import { companyAliasesFor, personAliasesFor } from '../../../../backend-next/team/assistant-aliases.mjs'
@@ -22,13 +23,20 @@ const today = '2026-12-04'
 const viewerName = '나사용자'
 // e3 보강 spec(2026-12-07, make-specs-e3.mjs)은 뒤에 붙인다(기존 spec 순서·검증 몫은 그대로).
 const specs = [...JSON.parse(readFileSync(new URL('./specs.json', dir), 'utf8')),
-  ...(existsSync(new URL('./specs-e3.json', dir)) ? JSON.parse(readFileSync(new URL('./specs-e3.json', dir), 'utf8')) : [])]
+  ...(existsSync(new URL('./specs-e3.json', dir)) ? JSON.parse(readFileSync(new URL('./specs-e3.json', dir), 'utf8')) : []),
+  // e4 보강 spec(2026-12-11, make-specs-e4.mjs)
+  ...(existsSync(new URL('./specs-e4.json', dir)) ? JSON.parse(readFileSync(new URL('./specs-e4.json', dir), 'utf8')) : [])]
 const byId = new Map(specs.map(s => [s.id, s]))
 const allCompanies = [...new Set([...COMPANIES, 'LG CNS', '포스코', '현대자동차', 'SK하이닉스'])]
 const allPeople = [...PEOPLE, viewerName]
 const companyAliases = companyAliasesFor(allCompanies)
 const personAliases = personAliasesFor(allPeople)
-const fieldOrder = Object.keys(BASE_V2)
+// e4(2026-12-11): 넓힌 형식으로 만든다(include_zero 칸, 넓힌 시스템 문장). 예전 형식이 필요하면 V2_NARROW=1.
+const wide = process.env.V2_NARROW !== '1'
+if (wide) process.env.ASSISTANT_V2_WIDE = '1'
+// e4 spec(F…)은 지금 서버 경로(v3 확정 계획: 상태는 모델 토큰, 날짜는 canonicalPeriod)로 검산한다. 앞 spec은 예전 그대로.
+const archSpec = spec => String(spec.id).startsWith('F')
+const fieldOrder = Object.keys(wide ? BASE_V2_WIDE : BASE_V2)
 
 // ── 평가 세트 문장(오염 검사). 파일이 없으면 멈춘다 ──
 const norm = s => String(s).replace(/[\s?.!~,'"·…]+/gu, '').toLowerCase()
@@ -82,12 +90,12 @@ if (!only) for (const a of [...answers]) if (!a.parseError && !valIds.has(a.id))
 
 const key = s => String(s).replace(/\s+/gu, '').toLowerCase()
 const has = (question, text) => !text || question.includes(text)
-const ordered = r => Object.fromEntries(fieldOrder.map(k => [k, r[k]]))
+const ordered = r => Object.fromEntries(fieldOrder.map(k => [k, r[k] ?? (k === 'include_zero' ? false : undefined)]))
 
 // spec이 뜻하는 업무 조건(서버 코드를 거치지 않고 spec 값으로 직접 계산) — v1 build-dataset과 같은 규칙 + 정렬
 // phrase: 날짜 표현 spec(e3, period=none + 기준 표현)이면 그 표현을 서버 해석기로 풀어 기대 기간으로 쓴다(작성자 표현도 같은 해석기로 풀려 같아야 한다).
-function expectedWork(r, context, phrase = '') {
-  const range = periodOf({ ...r, period_text: phrase }, { today, context, question: phrase })
+function expectedWork(r, context, phrase = '', arch = false) {
+  const range = arch ? canonicalPeriod({ ...r, period_text: phrase }, { today, context, question: phrase }).range : periodOf({ ...r, period_text: phrase }, { today, context, question: phrase })
   return { status: r.overdue && ['all', 'done'].includes(r.status) ? 'open' : r.status, overdue: Boolean(r.overdue),
     period: range ? { start: range.start ?? null, end: range.end ?? null, field: r.date_field } : null,
     scope: r.scope === 'company' ? 'company' : r.scope === 'my_team' ? 'team' : 'authorized',
@@ -103,7 +111,8 @@ const actualWork = plan => ({ status: plan.filters.status, overdue: Boolean(plan
 // 질문+정답 → 실행 호출, spec → 실행 호출. 다르면 사유 문자열
 function semanticProblem(spec, requests, question, record) {
   const ctxFor = i => serverContextV2(record, i)
-  const workCtx = i => ({ question, today, viewerName, companies: allCompanies, context: ctxFor(i), people: allPeople, companyAliases, personAliases })
+  const arch = archSpec(spec)
+  const workCtx = i => ({ question, today, viewerName, companies: allCompanies, context: ctxFor(i), people: allPeople, companyAliases, personAliases, arch })
   const action = requests[0].action
   if (['ask', 'unsupported'].includes(action)) return null
   if (requests.length > 1) {
@@ -117,21 +126,21 @@ function semanticProblem(spec, requests, question, record) {
     if (!call) return '비교로 묶이지 않음'
     for (const [i, plan] of call.plans.entries()) {
       validateQueryPlan(plan)
-      const want = expectedWork({ ...spec.requests[i], output: 'list', sort: 'due_asc' }, ctxFor(i), spec.phrase ?? ''), have = actualWork(plan)
+      const want = expectedWork({ ...spec.requests[i], output: 'list', sort: 'due_asc' }, ctxFor(i), spec.phrase ?? '', arch), have = actualWork(plan)
       if (JSON.stringify(have) !== JSON.stringify(want)) return `비교 ${i + 1} 불일치: 질문→${JSON.stringify(have)} / spec→${JSON.stringify(want)}`
     }
     return null
   }
   const [r] = requests, s = { ...spec.requests[0], status_text: '', period_text: spec.phrase ?? '' }
   const same = (a, b, label) => JSON.stringify(a) === JSON.stringify(b) ? null : `${label} 불일치: 질문→${JSON.stringify(a)} / spec→${JSON.stringify(b)}`
-  const ctx = { today, context: ctxFor(0), question }
-  if (action === 'work' && r.output === 'group_count') return same(workGroupCall(r, ctx), workGroupCall(s, { today, context: ctxFor(0), question: spec.phrase ?? '' }), '묶음')
+  const ctx = { today, context: ctxFor(0), question, arch }
+  if (action === 'work' && r.output === 'group_count') return same(workGroupCall(r, ctx), workGroupCall(s, { today, context: ctxFor(0), question: spec.phrase ?? '', arch }), '묶음')
   if (action === 'work') {
     const plan = validateQueryPlan(workListCall(r, workCtx(0)))
-    return same(actualWork(plan), expectedWork(spec.requests[0], ctxFor(0), spec.phrase ?? ''), '업무')
+    return same(actualWork(plan), expectedWork(spec.requests[0], ctxFor(0), spec.phrase ?? '', arch), '업무')
   }
-  if (action === 'meeting') return same(meetingToolCall(r, ctx), meetingToolCall(s, { today, context: ctxFor(0) }), '회의록')
-  if (action === 'report') return same(reportCall(r, ctx), reportCall(s, { today, context: ctxFor(0) }), '업무보고')
+  if (action === 'meeting') return same(meetingToolCall(r, ctx), meetingToolCall(s, { today, context: ctxFor(0), arch }), '회의록')
+  if (action === 'report') return same(reportCall(r, ctx), reportCall(s, { today, context: ctxFor(0), arch }), '업무보고')
   if (action === 'org') return same(orgCall(r), orgCall(s), '조직')
   return `알 수 없는 action ${action}`
 }
@@ -174,7 +183,7 @@ for (const a of answers) {
   try { problem = semanticProblem(spec, requests, question, record) } catch (error) { problem = `계획 오류: ${error.message}` }
   if (problem) { reject(problem); continue }
   seen.add(norm(question)); seen.add(`=${question}`)
-  const messages = planMessagesV2(question, { companies: allCompanies, context: shown, people: allPeople, companyAliases, personAliases })
+  const messages = planMessagesV2(question, { companies: allCompanies, context: shown, people: allPeople, companyAliases, personAliases, wide })
   kept.push({ id: a.id, kind: spec.kind, action: spec.requests[0].action, source: a.source.split(':')[0],
     messages: [...messages, { role: 'assistant', content: JSON.stringify({ requests }) }] })
 }

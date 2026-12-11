@@ -5,7 +5,7 @@
 // 후속 질문: 화면이 직전 응답의 turnV2를 돌려보낸다. 기록은 readTurnRecordV2로 스키마 값만 받아들이고, 후속 질문(followsUp)일 때만 LLM에 보인다.
 // 실패 기록(시범 운영 학습용): ASSISTANT_V2_LOG에 파일 경로가 있으면 되묻기·지원 안 함·경고·확인 실패 턴을 JSONL로 남긴다(사용자 이름·ID는 남기지 않음).
 import { appendFile } from 'node:fs/promises'
-import { ACTIONS_V2, BASE_V2, meetingToolCall, nextTurnRecordV2, orgCall, planMessagesV2, planSchemaV2, readTurnRecordV2, reportCall, serverContextV2,
+import { ACTIONS_V2, BASE_V2, wideContract, meetingToolCall, nextTurnRecordV2, orgCall, planMessagesV2, planSchemaV2, readTurnRecordV2, reportCall, serverContextV2,
   shownContextV2, workCompareCall, workGroupCall, workListCall } from './assistant-llm-v2.mjs'
 import { runMeetingContent, runMyApprovals, runOrg, runReport, runWorkCompare, runWorkGroup, runWorkList } from './assistant-llm-v2-exec.mjs'
 import { LlmRequestError, actionRequest, answerProblems, followsUp, forecastRequest, koreanDates, llmWriteAnswer, ollamaChat, planDoubts } from './assistant-llm-path.mjs'
@@ -79,7 +79,8 @@ function dateChoice(text, dates) {
 }
 
 export async function llmPlanV2(model, question, { companies, people, context, companyAliases, personAliases, second = false }) {
-  const out = await ollamaChat(model, planMessagesV2(question, { companies, context, people, companyAliases, personAliases }), planSchemaV2({ hasContext: Boolean(context) }),
+  const wide = wideContract()
+  const out = await ollamaChat(model, planMessagesV2(question, { companies, context, people, companyAliases, personAliases, wide }), planSchemaV2({ hasContext: Boolean(context), wide }),
     second ? { temperature: 0.7, seed: 7 } : undefined)
   const raw = Array.isArray(out.value?.requests) ? out.value.requests : []
   const requests = raw.filter(item => item && typeof item === 'object' && ACTIONS_V2.includes(item.action)).map(item => ({ ...BASE_V2, ...item }))
@@ -349,7 +350,9 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
       const call = workGroupCall(r, workCtx(i))
       if (call.unsupported) return { ask: call.unsupported }
       // ‘0으로 넣어서’·‘없는 거래처도’·‘0건도’: 해당 업무가 없는 업체·상태도 0건 줄로 보여 준다(team-assistant.mjs runStats)
-      if (assistOn('include-zero') && /0\s*(?:으로|건도|건까지|도\s*(?:넣|포함|보여))|(?:없는|안\s*나온|빠진)\s*(?:거래처|업체|고객사|회사|상태)(?:도|까지)|0\s*건\s*(?:포함|도)/u.test(question)) { call.params = { ...call.params, includeZero: true }; assists.add('include-zero') }
+      // 넓힌 형식(e4)에서는 모델이 적은 include_zero를 쓴다. 아니면 서버 보조 규칙.
+      if (wideContract() && r.include_zero) call.params = { ...call.params, includeZero: true }
+      else if (!wideContract() && assistOn('include-zero') && /0\s*(?:으로|건도|건까지|도\s*(?:넣|포함|보여))|(?:없는|안\s*나온|빠진)\s*(?:거래처|업체|고객사|회사|상태)(?:도|까지)|0\s*건\s*(?:포함|도)/u.test(question)) { call.params = { ...call.params, includeZero: true }; assists.add('include-zero') }
       const result = await runWorkGroup(db, user, call, today)
       // v3(정책 4, 사용자 확정 2026-12-07): 집계 답은 무엇을 어떤 조건으로 셌는지를 확정 계획에서 밝힌다(판단·평가 없이 센 사실만).
       if (arch && call.plan && typeof result.answer === 'string') {

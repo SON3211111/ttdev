@@ -81,12 +81,21 @@ export function canonicalPeriod(request, { today, context, question = '' }) {
   const prior = priorBounds(context)
   const shift = prior && raw ? anchoredShift(raw) : null
   if (shift !== null) return { range: { start: shiftDay(prior.start, shift), end: shiftDay(prior.end, shift) }, from: 'anchored' }
+  // 넓힌 형식(e4, ASSISTANT_V2_WIDE=1): previous + 경계 말(‘9일까지’·‘15일부터’) = 앞 기간의 끝(또는 시작)만 바꾼다. 판단은 모델, 계산은 서버.
+  if (process.env.ASSISTANT_V2_WIDE === '1' && request.period === 'previous' && raw && prior) {
+    const core = periodCore(raw)
+    const anchoredCore = /^\d{1,2}\s*일/u.test(core) && prior.start.slice(0, 7) === prior.end.slice(0, 7) ? `${prior.start.slice(0, 4)}년 ${Number(prior.start.slice(5, 7))}월 ${core}` : core
+    const edge = parsePeriodText(anchoredCore, today, anchoredCore, { nearest: true })
+    if (edge?.end && !edge.start && edge.end >= prior.start) return { range: { start: prior.start, end: edge.end }, from: 'previous-edge' }
+    if (edge?.start && !edge.end && edge.start <= prior.end) return { range: { start: edge.start, end: prior.end }, from: 'previous-edge' }
+  }
   if (prior && !raw && (!request.period || request.period === 'none') && ['meeting', 'report'].includes(request.action)
     && context?.action === request.action && assistOn('follow-up-period') && FOLLOW_UP_CUE.test(question)) return { range: prior, from: 'follow-up' }
   if (request.period !== 'previous' && raw && VAGUE_PERIOD.test(periodCore(raw))) return { range: null, from: 'vague' }
   let text = periodCore(raw)
   // 날짜 단위가 전혀 없는 말(‘지난 마감 건도’의 ‘지난’)은 기간 말이 아니다. 토큰(last_month 등)도 근거가 없으므로 기간 없이 조회한다(R2-067).
-  if (request.period !== 'previous' && text && !PERIOD_UNIT.test(text)) return { range: null, from: 'not-period' }
+  // ‘곧 마감·마감 임박’ + next_days(N일 안)는 토큰이 날짜를 정하므로 예외(e4 학습 데이터, 2026-12-11)
+  if (request.period !== 'previous' && request.period !== 'next_days' && text && !PERIOD_UNIT.test(text)) return { range: null, from: 'not-period' }
   // 경계 없이 옮겨 적은 ‘연말’·‘월말’·‘크리스마스’는 질문에서 바로 뒤에 붙은 경계말을 함께 읽는다(R2-009: 근거 말 ‘연말’, 질문 ‘…연말까지’)
   // 바로 앞에 붙은 시작 말(‘크리스마스 지나고 연말까지’, ‘26일부터 월말까지’)도 같은 범위로 함께 읽는다.
   if (/^(?:연말|월말|크리스마스)$/u.test(text)) {
@@ -217,7 +226,7 @@ export function periodEvidenceDoubts(requests, question, today = null, hasPrior 
     // ‘최근·요즘’: 기간 없이 오늘까지 최근 순으로 찾았다고 밝힌다(2026-12-09)
     if (text && said.includes(companyKey(text)) && VAGUE_PERIOD.test(periodCore(text))) { out.push(`${q(periodCore(text), '은/는')} 날짜를 정하지 않고 오늘까지 최근 순으로 찾았어요. 기간을 정하려면 ‘지난주’처럼 말씀해 주세요.`); continue }
     // 날짜 단위가 없는 말은 기간으로 쓰지 않았다(canonicalPeriod not-period)
-    if (text && said.includes(companyKey(text)) && !PERIOD_UNIT.test(periodCore(text))) { if (r.period && r.period !== 'none') out.push(`${q(text, '은/는')} 기간을 나타내는 말이 아니어서 기간 조건 없이 찾았어요.`); continue }
+    if (text && said.includes(companyKey(text)) && !PERIOD_UNIT.test(periodCore(text)) && r.period !== 'next_days') { if (r.period && r.period !== 'none') out.push(`${q(text, '은/는')} 기간을 나타내는 말이 아니어서 기간 조건 없이 찾았어요.`); continue }
     // 옮겨 적은 말이 있어도 기간으로 계산되지 않으면(예: ‘업무’) 토큰의 근거가 아니다
     if (text && said.includes(companyKey(text)) && today && r.period && r.period !== 'none' && !periodTextRange(text, today))
       out.push(`기간 근거로 적은 ${q(text, '은/는')} 기간을 나타내는 말이 아니에요. 기간이 맞는지 확인해 주세요.`)

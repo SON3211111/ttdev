@@ -1,0 +1,168 @@
+{"id":"F013","question":"보고서에 넣으려고 순서를 좀 맞춰야 해서요. 조건은 그대로 두고 마감 빠른 것부터 정렬해 주세요.","status_text":"","period_text":"","keyword":""}
+{"id":"F013","question":"목록이 뒤섞여 있어서 보기가 힘드네요. 업체랑 기간은 그대로 두고, 마감일 이른 순으로 다시 보여 줘요.","status_text":"","period_text":"","keyword":""}
+{"id":"F013","question":"네이버 쪽 급한 것부터 챙기려고 합니다. 그 상태로 마감 빠른 순서대로만 바꿔 주세요.","status_text":"","period_text":"","keyword":""}
+{"id":"F102","question":"죄송하지만 우리 팀에서 진행 중인 업무를 누가 몇 건씩 맡고 있는지, 건수가 많은 사람부터 순서대로 정리해 주실 수 있을까요?","status_text":"진행 중","period_text":"","keyword":""}
+{"id":"F102","question":"안녕하세요, 우리 팀 진행 중 업무를 담당자별 건수로 보고 싶습니다. 목록 말고 사람별로 몇 건인지만, 많이 가진 분부터 보여 주시면 감사하겠습니다.","status_text":"진행 중","period_text":"","keyword":""}
+{"id":"F102","question":"번거로우시겠지만 우리 팀원들이 현재 진행 중인 건을 각각 몇 건씩 들고 있는지 많은 순으로 알려 주시겠어요?","status_text":"진행 중","period_text":"","keyword":""}
+{"id":"F117","question":"부서마다 인원이 몇 명씩인지 궁금한데 한번 봐 줄 수 있나요?","status_text":"","period_text":"","keyword":""}
+{"id":"F117","question":"각 부서별로 사람이 얼마나 있는지 정리해서 보는 게 가능할까요?","status_text":"","period_text":"","keyword":""}
+{"id":"F117","question":"팀별 인원 현황 좀 봐 줄 수 있나 해서요, 부서마다 몇 명인지요.","status_text":"","period_text":"","keyword":""}
+{"id":"F069","question":"그 청솔바이오 건 완료로 바꿔 놔 줘.","status_text":"","period_text":"","keyword":""}
+{"id":"F069","question":"아 그럼 청솔바이오 업무는 완료 처리해 주세요.","status_text":"","period_text":"","keyword":""}
+{"id":"F069","question":"청솔바이오 거 상태 완료로 돌려놔 줄래?","status_text":"","period_text":"","keyword":""}
+{"id":"F119","question":"부서 이름 전부 알려 줘.","status_text":"","period_text":"","keyword":""}
+{"id":"F119","question":"그럼 부서명 다 뽑아 줄래?","status_text":"","period_text":"","keyword":""}
+{"id":"F119","question":"아 그리고 팀 이름 전체 목록도요.","status_text":"","period_text":"","keyword":""}
+{"id":"F133","question":"오늘기준 황보석 가온테크 남은거","status_text":"남은","period_text":"","keyword":""}
+{"id":"F133","question":"지금시점 황보석한테 남아있는 가온테크건 뭐있어","status_text":"남아있는","period_text":"","keyword":""}
+{"id":"F133","question":"황보석 가온테크 아직 안끝난거 오늘기준으로","status_text":"안끝난","period_text":"","keyword":""}
+{"id":"F151","question":"경영지원팀에서 지난주 업무보고를 아직 안 내신 분이 누구인지 확인 부탁드려도 될까요?","status_text":"안 내신","period_text":"지난주","keyword":""}
+{"id":"F151","question":"안녕하세요, 경영 지원팀 지난주 업무보고 미제출자 명단을 좀 볼 수 있을까요? 확인해서 따로 안내드리려고 합니다.","status_text":"미제출자","period_text":"지난주","keyword":""}
+{"id":"F151","question":"혹시 경영지원팀 쪽에 지난주 업무보고 제출 안 한 사람이 있다면 이름을 알려 주시겠어요?","status_text":"제출 안 한","period_text":"지난주","keyword":""}
+{"id":"F144","question":"경영지원팀 인원 몇 명인지 알려 줘. 회식 자리 예약해야 해서.","status_text":"","period_text":"","keyword":""}
+{"id":"F144","question":"경영 지원팀 사람이 몇 명이에요? 비품 수량 맞추려고요.","status_text":"","period_text":"","keyword":""}
+{"id":"F144","question":"경영지원팀 총원 좀 확인해 주세요, 교육 신청 인원 잡아야 하거든요.","status_text":"","period_text":"","keyword":""}
+{"id":"F160","question":"대한항공 관련 업무가 몇 건 있는지 확인해 주실 수 있을까요?","status_text":"","period_text":"","keyword":""}
+{"id":"F160","question":"안녕하세요, 대한항공 건으로 잡혀 있는 업무 수를 여쭤봐도 될까요? 건수만 알려 주시면 됩니다.","status_text":"","period_text":"","keyword":""}
+{"id":"F160","question":"번거로우시겠지만 대한항공 쪽 일이 지금 몇 개나 등록돼 있는지 알려 주시면 감사하겠습니다.","status_text":"","period_text":"","keyword":""}
+{"id":"F081","question":"이거 윤서진한테 메일로 보내 줘.","status_text":"","period_text":"","keyword":""}
+{"id":"F081","question":"방금 결과 윤서진 님 메일로 전달해 주세요.","status_text":"","period_text":"","keyword":""}
+{"id":"F081","question":"그 목록 윤서진한테 메일 좀 쏴 줘.","status_text":"","period_text":"","keyword":""}
+{"id":"F128","question":"현대오토에버 일감 중에 다음 주 마감인 거, 이미 완료된 건 제외하고 뽑아 줘봐.","status_text":"이미 완료된 건 제외","period_text":"다음 주 마감","keyword":""}
+{"id":"F128","question":"다음 주까지 쳐내야 하는 현대오토에버 카드들 좀, 끝난 건 빼고.","status_text":"끝난 건 빼고","period_text":"다음 주까지","keyword":""}
+{"id":"F128","question":"현대오토에버 건 다음 주 마감짜리 있잖아, 완료된 건 제외해서 쭉 보여 줘.","status_text":"완료된 건 제외","period_text":"다음 주 마감","keyword":""}
+{"id":"F067","question":"이번 건 신예린 님한테 배정해 줄 수 있나요?","status_text":"","period_text":"","keyword":""}
+{"id":"F067","question":"새로 들어온 업무를 신예린 씨 담당으로 할당하는 게 가능할까요?","status_text":"","period_text":"","keyword":""}
+{"id":"F067","question":"이 업무 신예린한테 넘겨서 배정 좀 해 줄 수 있나 궁금한데요.","status_text":"","period_text":"","keyword":""}
+{"id":"F016","question":"그대로 두고 다른 사람 카드도 다 넣어서 보여 줘.","status_text":"","period_text":"","keyword":""}
+{"id":"F016","question":"업체랑 기간은 그대로, 내 거 말고 팀원들 일감도 싹 다 포함해 봐.","status_text":"","period_text":"","keyword":""}
+{"id":"F016","question":"셀트리온 그 조건 그대로 가고, 남이 맡은 건도 전부 같이 띄워 줘.","status_text":"","period_text":"","keyword":""}
+{"id":"F087","question":"blue파트너스 미팅 날짜를 잡아야 하는데 이민준 님 일정을 모르겠어요. 이민준 님 개인 캘린더 좀 열어서 보여 주세요.","status_text":"","period_text":"","keyword":""}
+{"id":"F087","question":"이민준 씨가 blue파트너스 건 담당이라 같이 방문 일정을 맞춰야 합니다. 그분 개인 캘린더에 뭐가 잡혀 있는지 확인해 주세요.","status_text":"","period_text":"","keyword":""}
+{"id":"F087","question":"blue파트너스 쪽에서 다음 미팅 가능 시간을 물어왔어요. 이민준 님 본인만 보는 캘린더에 들어가 있는 일정 좀 보여 줄래요?","status_text":"","period_text":"","keyword":""}
+{"id":"F143","question":"다음 달 워크숍 장소를 알아보고 있어요. 데이터플랫폼팀 인원이 몇 명인지 알려 주세요.","status_text":"","period_text":"","keyword":""}
+{"id":"F143","question":"노트북 교체 수량을 정리하는 중인데요. 데이터 플랫폼팀은 몇 명이에요?","status_text":"","period_text":"","keyword":""}
+{"id":"F143","question":"조직도를 업데이트하라고 해서요. 데이터플랫폼팀 소속이 총 몇 명인지 봐 주세요.","status_text":"","period_text":"","keyword":""}
+{"id":"F054","question":"그럼 안 낸 사람은?","status_text":"안 낸","period_text":"","keyword":""}
+{"id":"F054","question":"그중에 안 낸 사람은 누구야?","status_text":"안 낸","period_text":"","keyword":""}
+{"id":"F054","question":"거기서 미제출자는 누구예요?","status_text":"미제출자","period_text":"","keyword":""}
+{"id":"F005","question":"조건은 그대로 두고 몇 건인지만 알 수 있을까요?","status_text":"","period_text":"","keyword":""}
+{"id":"F005","question":"업체랑 기간은 그대로 하고, 건수만 좀 봐 줄 수 있나요?","status_text":"","period_text":"","keyword":""}
+{"id":"F005","question":"그 상태로 셀트리온 남은 거 개수만 세어 주는 게 가능할까요?","status_text":"남은","period_text":"","keyword":""}
+{"id":"F111","question":"12월 2일 주간회의에서 정한 후속 조치가 뭐였는지 궁금한데 회의록 좀 봐 줄 수 있나요?","status_text":"","period_text":"12월 2일","keyword":""}
+{"id":"F111","question":"12월 2일 주간회의록에 후속 조치로 뭐가 정해졌는지 확인 가능할까요?","status_text":"","period_text":"12월 2일","keyword":""}
+{"id":"F111","question":"혹시 12월 2일 주간회의 때 후속 업무로 뭘 하기로 했는지 회의록에서 찾아봐 줄 수 있을까요?","status_text":"","period_text":"12월 2일","keyword":""}
+{"id":"F149","question":"솔루션개발 2팀 아직 안 끝난 일감 좀 뽑아 봐.","status_text":"안 끝난","period_text":"","keyword":""}
+{"id":"F149","question":"솔루션개발2팀 남은 카드 뭐뭐 있어?","status_text":"남은","period_text":"","keyword":""}
+{"id":"F149","question":"솔루션개발 2팀 쪽 미완료 건 쭉 보여 줘봐.","status_text":"미완료","period_text":"","keyword":""}
+{"id":"F146","question":"팀장님이 업무보고 취합하라고 하셨는데 빠진 사람이 있는 것 같아요. 솔루션개발 2팀에서 지난주 업무보고 안 낸 사람 알려 주세요.","status_text":"안 낸","period_text":"지난주","keyword":""}
+{"id":"F146","question":"솔루션개발2팀 보고서 묶음을 만들고 있습니다. 지난주 업무보고 미제출자가 누군지 확인해 주세요.","status_text":"미제출자","period_text":"지난주","keyword":""}
+{"id":"F146","question":"회의 전에 정리를 끝내야 해서요. 솔루션개발 2팀 중 지난주 업무보고를 제출 안 한 사람 명단 부탁해요.","status_text":"제출 안 한","period_text":"지난주","keyword":""}
+{"id":"F165","question":"곧 마감인 업무가 뭐가 있는지 궁금한데 좀 봐 줄 수 있나요?","status_text":"","period_text":"곧 마감","keyword":""}
+{"id":"F165","question":"마감이 얼마 안 남은 일들 한번 확인 가능할까요?","status_text":"","period_text":"마감이 얼마 안 남은","keyword":""}
+{"id":"F165","question":"슬슬 마감 다가오는 업무 있으면 추려 줄 수 있을까요?","status_text":"","period_text":"마감 다가오는","keyword":""}
+{"id":"F065","question":"이 업무 상태를 완료로 바꿔 놔 줄 수 있나요?","status_text":"","period_text":"","keyword":""}
+{"id":"F065","question":"제가 끝낸 업무들 완료 처리 좀 해 줄 수 있을까요?","status_text":"","period_text":"","keyword":""}
+{"id":"F065","question":"방금 본 업무 상태 완료로 변경해 주는 게 가능할까요?","status_text":"","period_text":"","keyword":""}
+{"id":"F091","question":"우리팀 이번주 업보 낸사람이랑 안낸사람 둘다","status_text":"","period_text":"이번주","keyword":""}
+{"id":"F091","question":"이번주 우리팀 업무보고 제출자 미제출자 명단 같이줘","status_text":"","period_text":"이번주","keyword":""}
+{"id":"F091","question":"우리팀 이번주 보고 누가냈고 누가안냈어","status_text":"","period_text":"이번주","keyword":""}
+{"id":"F127","question":"포스코DX 건 중에 다음 주 마감인 거 완료된 건 제외하고 보여 줘. 미리 챙겨 두려고.","status_text":"완료된 건 제외","period_text":"다음 주 마감","keyword":""}
+{"id":"F127","question":"다음 주 마감 포스코DX 업무, 이미 끝난 건 빼고 알려 주세요. 담당자들 독촉해야 하거든요.","status_text":"이미 끝난 건 빼고","period_text":"다음 주 마감","keyword":""}
+{"id":"F127","question":"포스코DX 거 다음 주가 마감인 업무 정리해 줘, 완료된 건 제외해서. 회의에서 공유하려고.","status_text":"완료된 건 제외","period_text":"다음 주가 마감","keyword":""}
+{"id":"F145","question":"솔루션개발 2팀은 몇 명이야?","status_text":"","period_text":"","keyword":""}
+{"id":"F145","question":"그럼 솔루션개발2팀 인원은요?","status_text":"","period_text":"","keyword":""}
+{"id":"F145","question":"솔루션개발 2팀도 사람 몇 명인지.","status_text":"","period_text":"","keyword":""}
+{"id":"F138","question":"26일로 찍힌 주간회의 기록에서 뭘 결정했는지 궁금한데 봐 줄 수 있나요?","status_text":"","period_text":"26일","keyword":""}
+{"id":"F138","question":"26일 날짜의 주간회의록 내용이 어떻게 되는지 확인 가능할까요?","status_text":"","period_text":"26일","keyword":""}
+{"id":"F138","question":"주간회의 기록 중 26일 자 거 결정 사항 좀 볼 수 있을까요?","status_text":"","period_text":"26일","keyword":""}
+{"id":"F076","question":"박서연 님이 맡고 계신 미래로지스 오늘 업무 일정을 구글 캘린더에 그대로 복사해 주실 수 있을까요?","status_text":"","period_text":"오늘","keyword":""}
+{"id":"F076","question":"안녕하세요, 오늘 잡혀 있는 미래로지스 업무 일정을 박서연 님 아웃룩 캘린더로 옮겨 주시면 감사하겠습니다.","status_text":"","period_text":"오늘","keyword":""}
+{"id":"F076","question":"번거로우시겠지만 미래로지스 건으로 오늘 예정된 일정들을 제 구글 캘린더에 넣어 주시겠어요? 박서연 님과 같이 가는 일정입니다.","status_text":"","period_text":"오늘","keyword":""}
+{"id":"F153","question":"미래로지스 카드 몇 장이야?","status_text":"","period_text":"","keyword":""}
+{"id":"F153","question":"미래로지스 일감 지금 몇 개 걸려 있어?","status_text":"","period_text":"","keyword":""}
+{"id":"F153","question":"미래로지스 건 몇 건이나 되나 세 봐.","status_text":"","period_text":"","keyword":""}
+{"id":"F152","question":"기술영업 1팀 인원 몇 명인지 알려 줘, 명절 선물 개수 맞춰야 해서.","status_text":"","period_text":"","keyword":""}
+{"id":"F152","question":"기술영업1팀 사람 수 좀 알려 주세요. 회의실 크기 정하려고요.","status_text":"","period_text":"","keyword":""}
+{"id":"F152","question":"기술영업 1팀이 몇 명인지 확인해 줘요, 교육 명단에 넣어야 하거든요.","status_text":"","period_text":"","keyword":""}
+{"id":"F136","question":"서진님이 휴가 가기 전에 인수인계를 준비하고 있어요. 오늘 기준으로 서진님한테 남아 있는 기아 건 좀 보여 주세요.","status_text":"남아 있는","period_text":"","keyword":""}
+{"id":"F136","question":"기아 쪽에서 진행 상황을 물어봤는데 서진님 담당이 많더라고요. 지금 시점에서 서진님이 아직 못 끝낸 기아 건이 뭐 있는지 알려 줘요.","status_text":"못 끝낸","period_text":"","keyword":""}
+{"id":"F136","question":"업무 재분배 회의가 있어서 현황을 봐야 합니다. 오늘 기준 서진님 앞으로 남은 기아 업무 정리해 주세요.","status_text":"남은","period_text":"","keyword":""}
+{"id":"F025","question":"거기 업무보고 낸 사람 명단도 줘. 비교해 보려고.","status_text":"낸 사람","period_text":"","keyword":""}
+{"id":"F025","question":"그 팀 제출자 목록도 뽑아 주세요, 누락 확인하려고요.","status_text":"제출자","period_text":"","keyword":""}
+{"id":"F025","question":"그쪽에서 업무보고 제출한 사람도 명단으로 알려 줘요. 팀장님께 같이 보고해야 해서.","status_text":"제출한","period_text":"","keyword":""}
+{"id":"F026","question":"번거로우시겠지만 그 팀에서 업무보고를 안 낸 분은 몇 명인지도 알려 주실 수 있을까요?","status_text":"안 낸","period_text":"","keyword":""}
+{"id":"F026","question":"그쪽 미제출자는 몇 명인지 추가로 확인 부탁드려도 될까요?","status_text":"미제출자","period_text":"","keyword":""}
+{"id":"F026","question":"감사합니다. 혹시 거기서 업무보고 제출하지 않은 인원 수도 여쭤봐도 될까요?","status_text":"제출하지 않은","period_text":"","keyword":""}
+{"id":"F043","question":"고객성공팀 말고 기술영업 1팀으로 바꿔 봐.","status_text":"","period_text":"","keyword":""}
+{"id":"F043","question":"그거 대신 기술영업1팀 걸로 다시 뽑아 줘.","status_text":"","period_text":"","keyword":""}
+{"id":"F043","question":"고객성공팀 말고 기술영업 1팀 쪽은 누가 안 냈어?","status_text":"안 냈","period_text":"","keyword":""}
+{"id":"F077","question":"누리시스템 업무 목록 카톡으로 팀방에 공유해 줘. 다들 같이 봐야 해서.","status_text":"","period_text":"","keyword":""}
+{"id":"F077","question":"방금 그 누리시스템 건 리스트 메신저로 좀 뿌려 주세요, 현장 나가 있는 사람들도 봐야 하거든요.","status_text":"","period_text":"","keyword":""}
+{"id":"F077","question":"누리시스템 업무 목록을 카톡으로 저한테 보내 줘요, 이동 중에 확인하려고요.","status_text":"","period_text":"","keyword":""}
+{"id":"F039","question":"품질관리팀 말고 데이터플랫폼팀으로 바꿔서 볼 수 있을까요?","status_text":"","period_text":"","keyword":""}
+{"id":"F039","question":"대신 데이터플랫폼팀 걸로 다시 봐 줄 수 있나요?","status_text":"","period_text":"","keyword":""}
+{"id":"F039","question":"데이터 플랫폼팀은 누가 냈는지 궁금한데, 품질관리팀 말고 그쪽으로 확인 가능할까요?","status_text":"냈는지","period_text":"","keyword":""}
+{"id":"F108","question":"11월 26일 일일회의록에 적힌 후속 업무 내용을 확인해 주실 수 있을까요?","status_text":"","period_text":"11월 26일","keyword":""}
+{"id":"F108","question":"안녕하세요, 11월 26일 일일회의 기록을 보면 후속 업무가 정리돼 있을 텐데 그 내용을 알려 주시면 감사하겠습니다.","status_text":"","period_text":"11월 26일","keyword":""}
+{"id":"F108","question":"번거로우시겠지만 11월 26일 일일회의에서 후속으로 하기로 한 업무가 회의록에 어떻게 적혀 있는지 여쭤봐도 될까요?","status_text":"","period_text":"11월 26일","keyword":""}
+{"id":"F078","question":"이 결과 팀장님께 메일로 보내 줘. 보고해야 해서.","status_text":"","period_text":"","keyword":""}
+{"id":"F078","question":"조회한 거 담당자한테 이메일로 전달해 주세요, 제가 지금 외근이라서요.","status_text":"","period_text":"","keyword":""}
+{"id":"F078","question":"방금 목록 옆 팀 담당자한테 메일로 쏴 줘요, 그쪽에서 확인 요청했거든요.","status_text":"","period_text":"","keyword":""}
+{"id":"F042","question":"품질관리팀 말고 고객성공팀은?","status_text":"","period_text":"","keyword":""}
+{"id":"F042","question":"대신 고객성공팀 걸로.","status_text":"","period_text":"","keyword":""}
+{"id":"F042","question":"고객성공팀으로 바꿔 줘.","status_text":"","period_text":"","keyword":""}
+{"id":"F055","question":"그럼 보고 안 올린 사람은 누군데?","status_text":"안 올린","period_text":"","keyword":""}
+{"id":"F055","question":"거기서 아직 안 낸 애들 누구야?","status_text":"안 낸","period_text":"","keyword":""}
+{"id":"F055","question":"그중에 미제출은 누구누구야?","status_text":"미제출","period_text":"","keyword":""}
+{"id":"F109","question":"11월 27일 일일회의록 후속 업무는?","status_text":"","period_text":"11월 27일","keyword":""}
+{"id":"F109","question":"그럼 11월 27일 일일회의 때 후속 업무 뭐였어?","status_text":"","period_text":"11월 27일","keyword":""}
+{"id":"F109","question":"11월 27일 일일회의록에는 후속 업무 뭐라고 적혀 있어요?","status_text":"","period_text":"11월 27일","keyword":""}
+{"id":"F141","question":"27일로 찍힌 일일회의 기록 있잖아, 거기서 뭐 정했어?","status_text":"","period_text":"27일","keyword":""}
+{"id":"F141","question":"27일 날짜의 일일회의록 내용 좀 까 봐.","status_text":"","period_text":"27일","keyword":""}
+{"id":"F141","question":"일일회의 27일 거 뭐 결정 났는지 보여 줘봐.","status_text":"","period_text":"27일","keyword":""}
+{"id":"F142","question":"27일 일일회의록 결정사항","status_text":"","period_text":"27일","keyword":""}
+{"id":"F142","question":"27일자 일일회의 내용뭐야","status_text":"","period_text":"27일","keyword":""}
+{"id":"F142","question":"일일회의 27일날짜꺼 뭐정했어","status_text":"","period_text":"27일","keyword":""}
+{"id":"F114","question":"그날 회의에 못 들어가서 놓친 게 있을 것 같아요. 11월 26일 일일회의록에 후속 업무로 뭐가 적혀 있는지 보여 주세요.","status_text":"","period_text":"11월 26일","keyword":""}
+{"id":"F114","question":"후속 진행 상황을 점검하라는 지시를 받았습니다. 11월 26일 일일회의 기록에 나온 후속 업무 내용 정리해 주세요.","status_text":"","period_text":"11월 26일","keyword":""}
+{"id":"F114","question":"팀장님이 회의 때 나온 얘기를 다시 물어보셔서요. 11월 26일 일일회의록 중 후속 업무 부분 알려 줄래요?","status_text":"","period_text":"11월 26일","keyword":""}
+{"id":"F154","question":"거래처별 미완료 몇건씩","status_text":"미완료","period_text":"","keyword":""}
+{"id":"F154","question":"업체별로 안끝난거 건수","status_text":"안끝난","period_text":"","keyword":""}
+{"id":"F154","question":"거래처마다 남은건 몇개야","status_text":"남은","period_text":"","keyword":""}
+{"id":"F118","question":"제가 아는 팀 이름 말고 다른 이름으로 등록된 부서도 있는지 궁금한데, 전체 부서 목록 좀 봐 줄 수 있나요?","status_text":"","period_text":"","keyword":""}
+{"id":"F118","question":"혹시 부서명이 다르게 등록된 곳도 있을까요? 부서 목록 전체를 확인하는 게 가능할까요?","status_text":"","period_text":"","keyword":""}
+{"id":"F118","question":"이런 이름 말고 다른 이름으로 된 부서도 있는지 궁금해서요, 부서 전부 한번 보여 줄 수 있을까요?","status_text":"","period_text":"","keyword":""}
+{"id":"F115","question":"부서 목록 전체 보여 줘. 내가 아는 이름 말고 다르게 등록된 부서도 있는지 보려고.","status_text":"","period_text":"","keyword":""}
+{"id":"F115","question":"등록된 부서 전부 알려 주세요, 이름이 바뀐 팀이 있는지 확인해야 해서요.","status_text":"","period_text":"","keyword":""}
+{"id":"F115","question":"전체 부서 리스트 좀 뽑아 줘요, 다른 명칭으로 올라가 있는 부서가 있나 해서.","status_text":"","period_text":"","keyword":""}
+{"id":"F126","question":"누리시스템건 완료된건 제외하고","status_text":"완료된건 제외","period_text":"","keyword":""}
+{"id":"F126","question":"누리시스템 끝난건빼고 보여줘","status_text":"끝난건빼고","period_text":"","keyword":""}
+{"id":"F126","question":"누리시스템 이미완료된거 빼고 뭐있어","status_text":"이미완료된거 빼고","period_text":"","keyword":""}
+{"id":"F164","question":"카카오 건 중에서 마감이 다가오는 업무가 있는지 확인해 주실 수 있을까요?","status_text":"","period_text":"마감이 다가오는","keyword":""}
+{"id":"F164","question":"안녕하세요, 카카오 관련해서 곧 마감인 업무들을 미리 챙기고 싶은데 알려 주시면 감사하겠습니다.","status_text":"","period_text":"곧 마감","keyword":""}
+{"id":"F164","question":"번거로우시겠지만 카카오 쪽 업무 중 마감 임박한 것들 좀 정리해 주시겠어요?","status_text":"","period_text":"마감 임박한","keyword":""}
+{"id":"F122","question":"회사 부서 뭐뭐있어","status_text":"","period_text":"","keyword":""}
+{"id":"F122","question":"우리회사 부서목록","status_text":"","period_text":"","keyword":""}
+{"id":"F122","question":"부서 어디어디있냐","status_text":"","period_text":"","keyword":""}
+{"id":"F129","question":"SKT 쪽에서 이번 주 안에 정리해 달라고 연락이 왔어요. 이번 주 마감인 SKT 건, 이미 완료된 건 제외하고 보여 주세요.","status_text":"이미 완료된 건 제외","period_text":"이번 주 마감","keyword":""}
+{"id":"F129","question":"회의 자료를 만들고 있는데 SKT 건이 빠져 있네요. 이번 주가 마감인 SKT 업무 중 끝난 건 빼고 알려 줘요.","status_text":"끝난 건 빼고","period_text":"이번 주가 마감","keyword":""}
+{"id":"F129","question":"SKT 담당자가 바뀐다고 해서 넘길 게 있는지 봐야 해요. 이번 주 마감 SKT 건 완료된 건 제외해서 보여 주세요.","status_text":"완료된 건 제외","period_text":"이번 주 마감","keyword":""}
+{"id":"F107","question":"11월 30일 일일회의록에 후속 업무 뭐 적혀 있어? 좀 봐 줘.","status_text":"","period_text":"11월 30일","keyword":""}
+{"id":"F107","question":"11월 30일 일일회의 때 후속 업무로 뭐 하기로 했는지 기록 좀 까 봐.","status_text":"","period_text":"11월 30일","keyword":""}
+{"id":"F107","question":"그 11월 30일 일일회의록 있잖아, 후속 업무 내용 뭐였지?","status_text":"","period_text":"11월 30일","keyword":""}
+{"id":"F132","question":"오늘 기준으로 조은비한테 남아 있는 미래로지스 건 보여 줘. 인수인계 받아야 해서.","status_text":"남아 있는","period_text":"","keyword":""}
+{"id":"F132","question":"조은비 씨 미래로지스 업무 중 지금 시점에서 안 끝난 거 알려 주세요, 같이 점검하려고요.","status_text":"안 끝난","period_text":"","keyword":""}
+{"id":"F132","question":"지금 기준으로 조은비가 들고 있는 미래로지스 남은 건 정리해 줘요. 고객사에서 진행 상황을 물어봐서요.","status_text":"남은","period_text":"","keyword":""}
+{"id":"F094","question":"솔루션개발 2팀 이번 주 업무보고를 낸 분들과 아직 안 낸 분들 명단을 함께 알려 주실 수 있을까요?","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"F094","question":"안녕하세요, 이번 주 솔루션개발2팀 업무보고 제출자와 미제출자를 각각 정리해 주시면 감사하겠습니다.","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"F094","question":"번거로우시겠지만 솔루션개발 2팀에서 이번 주 업무보고를 누가 제출했고 누가 안 했는지 둘 다 여쭤봐도 될까요?","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"F097","question":"우리 팀 이번 주 업무보고 낸 사람이랑 안 낸 사람 명단 둘 다 줘. 팀장님께 보고해야 해서.","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"F097","question":"이번 주 우리 팀 업무보고 제출자, 미제출자 같이 보여 주세요, 독촉하려고요.","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"F097","question":"우리 팀 이번 주 보고 누가 냈고 누가 안 냈는지 한 번에 알려 줘요. 회의 때 공유해야 하거든요.","status_text":"","period_text":"이번 주","keyword":""}
+{"id":"F062","question":"그럼 안 낸 사람은 누군지 알려 줘, 연락 돌려야 해서.","status_text":"안 낸","period_text":"","keyword":""}
+{"id":"F062","question":"거기서 미제출자도 뽑아 주세요. 따로 챙겨야 해서요.","status_text":"미제출자","period_text":"","keyword":""}
+{"id":"F062","question":"그중에 아직 업무보고 안 올린 사람 누구예요? 팀장님이 물어보셔서요.","status_text":"안 올린","period_text":"","keyword":""}
+{"id":"F072","question":"기아건 담당 박서연으로 바꿔줘","status_text":"","period_text":"","keyword":""}
+{"id":"F072","question":"박서연 맡은 기아업무 담당자 딴사람으로 변경ㄱㄱ","status_text":"","period_text":"","keyword":""}
+{"id":"F072","question":"기아 그거 담당자 박서연꺼에서 다른사람으로 넘겨","status_text":"","period_text":"","keyword":""}
