@@ -2,6 +2,7 @@
 // v1(assistant-llm-path.mjs)은 그대로 운영하고, v2는 재학습 뒤 켠다. 이 파일은 스키마·프롬프트와 action별 어댑터(요청 → 기존 도구 호출)만 둔다.
 // 원칙: 평평한 스키마, 모든 항목 필수, 근거 말(*_text)을 먼저 옮겨 적고 값을 고른다. 날짜·이름 확인·권한·SQL은 서버.
 // 어댑터는 질문 원문을 다시 해석하지 않는다(기간 말 해석은 v1과 같은 periodOf만 쓴다).
+import { assistOn } from './assistant-server-assists.mjs'
 import { LlmRequestError, PERIODS, companiesInQuestion, periodOf, workPlanFromRequest } from './assistant-llm-path.mjs'
 import { canonicalPeriod, canonicalWork } from './assistant-canonical.mjs'
 // 기간: v3 구조 스위치(ctx.arch)면 확정 실행 계획의 날짜 정책(질문 원문을 다시 읽지 않음), 아니면 기존 periodOf
@@ -114,7 +115,7 @@ const perTeamCue = /(?:부서|팀)\s*(?:별|마다)|각\s*(?:부서|팀)/u
 export function orgCall(request, question = '') {
   const r = { ...BASE_V2, ...request }
   if (r.action !== 'org') throw new TypeError('org 요청이 아닙니다.')
-  if (r.org_target === 'members' && !r.person.trim() && !r.team.trim() && perTeamCue.test(question)) return { op: 'teams' }
+  if (r.org_target === 'members' && !r.person.trim() && !r.team.trim() && assistOn('per-team') && perTeamCue.test(question)) return { op: 'teams' }
   // R1(2026-12-04): 부서 이름 일부로 거르기(‘기술영업으로 시작하는’·‘서울지사’) = teams + keyword. 사람 이름이 있으면 그 사람의 소속 조회(범위 무시).
   if (r.org_target === 'teams') return { op: 'teams', ...(r.keyword.trim() ? { keyword: r.keyword.trim() } : {}) }
   if (r.person.trim()) return { op: 'whois', person: r.person.trim() }

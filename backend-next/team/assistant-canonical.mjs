@@ -9,6 +9,7 @@
 // 바꾼 것은 applied에 남기고(답에 밝힌다), 권한·팀 열람 검사는 실행기(prepareWork·accessDecision)가 그대로 한다.
 import { LlmRequestError, companiesInQuestion, josa, parsePeriodText, periodOf, samePerson } from './assistant-llm-path.mjs'
 import { companyKey, shiftDay } from './assistant-work-definitions.mjs'
+import { assistOn } from './assistant-server-assists.mjs'
 
 export const archEnabled = request => ['development', 'test'].includes(process.env.NODE_ENV)
   && (process.env.ASSISTANT_V2_ARCH === '1' || request?.headers?.get?.('x-assistant-v2-arch') === '1')
@@ -81,7 +82,7 @@ export function canonicalPeriod(request, { today, context, question = '' }) {
   const shift = prior && raw ? anchoredShift(raw) : null
   if (shift !== null) return { range: { start: shiftDay(prior.start, shift), end: shiftDay(prior.end, shift) }, from: 'anchored' }
   if (prior && !raw && (!request.period || request.period === 'none') && ['meeting', 'report'].includes(request.action)
-    && context?.action === request.action && FOLLOW_UP_CUE.test(question)) return { range: prior, from: 'follow-up' }
+    && context?.action === request.action && assistOn('follow-up-period') && FOLLOW_UP_CUE.test(question)) return { range: prior, from: 'follow-up' }
   if (request.period !== 'previous' && raw && VAGUE_PERIOD.test(periodCore(raw))) return { range: null, from: 'vague' }
   let text = periodCore(raw)
   // 날짜 단위가 전혀 없는 말(‘지난 마감 건도’의 ‘지난’)은 기간 말이 아니다. 토큰(last_month 등)도 근거가 없으므로 기간 없이 조회한다(R2-067).

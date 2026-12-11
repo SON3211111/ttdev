@@ -9,7 +9,7 @@
 // 실행(개발 컨테이너 안, DB ttech_demo):
 //   docker cp gold.json dev-backend:/tmp/gold.json
 //   docker exec -i -e GOLD=/tmp/gold.json -e EMAIL=eval.member1@example.test dev-backend node --input-type=module < scripts/assistant-eval/finetune/bench/gold-exec.mjs > out.json
-// 결과: 턴마다 질문 원문, 넣은 요청, 결정(X-Assistant-Decision), 검산 상태, 경고, 답 원문, 결과 건수.
+// 결과: 턴마다 질문 원문, 넣은 요청, 결정(X-Assistant-Decision), 서버 보조 규칙 개입(X-Assistant-Server-Assists), 검산 상태, 경고, 답 원문, 결과 건수.
 import { createServer } from 'node:http'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -123,14 +123,15 @@ try {
         headers: { 'Content-Type': 'application/json', cookie, 'x-assistant-eval-engine': `llm:${model}`, 'x-assistant-phrase': '1', 'x-assistant-v2-arch': '1' },
         body: JSON.stringify({ question: turn.q, ...(turnV2 ? { turnV2 } : {}) }) })
       writes = []; plans = []
-      let data = null, decision = null, error = null
+      let data = null, decision = null, error = null, serverAssists = []
       try {
         const res = await assistant(db, request, user)
         decision = res.headers.get('x-assistant-decision')
+        serverAssists = (res.headers.get('x-assistant-server-assists') ?? '').split(',').filter(Boolean)
         data = await res.json()
       } catch (e) { error = String(e?.message ?? e) }
       if (data?.turnV2) turnV2 = data.turnV2
-      rows.push({ id: conv.id, turn: i + 1, q: turn.q, gold: turn.accept[0], range, truth, decision, error,
+      rows.push({ id: conv.id, turn: i + 1, q: turn.q, gold: turn.accept[0], range, truth, decision, serverAssists, error,
         verification: data?.verification?.status ?? null, warnings: data?.warnings ?? [], answer: data?.answer ?? null,
         clarification: data?.clarification?.question ?? data?.clarification ?? null,
         sources: data?.sources?.length ?? 0, total: data?.workSummary?.total ?? null, byStatus: data?.workSummary?.byStatus ?? null,
