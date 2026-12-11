@@ -84,8 +84,6 @@ export function canonicalPeriod(request, { today, context, question = '' }) {
     && context?.action === request.action && FOLLOW_UP_CUE.test(question)) return { range: prior, from: 'follow-up' }
   if (request.period !== 'previous' && raw && VAGUE_PERIOD.test(periodCore(raw))) return { range: null, from: 'vague' }
   let text = periodCore(raw)
-  // ‘오늘 기준으로’·‘지금 기준’: 기간이 아니라 기준 시점이다(R2-004). 기간 없이 조회한다.
-  if (request.period !== 'previous' && /^(?:오늘|지금|현재)$/u.test(text) && new RegExp(`${text}\\s*기준`, 'u').test(question)) return { range: null, from: 'reference' }
   // 날짜 단위가 전혀 없는 말(‘지난 마감 건도’의 ‘지난’)은 기간 말이 아니다. 토큰(last_month 등)도 근거가 없으므로 기간 없이 조회한다(R2-067).
   if (request.period !== 'previous' && text && !PERIOD_UNIT.test(text)) return { range: null, from: 'not-period' }
   // 경계 없이 옮겨 적은 ‘연말’·‘월말’·‘크리스마스’는 질문에서 바로 뒤에 붙은 경계말을 함께 읽는다(R2-009: 근거 말 ‘연말’, 질문 ‘…연말까지’)
