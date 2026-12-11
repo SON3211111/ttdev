@@ -1,24 +1,25 @@
-import { Bell, Building2, CalendarDays, CircleAlert, CircleCheck, ClipboardList, Clock3, LayoutGrid, Settings } from 'lucide-react'
+import { Bell, Building2, CalendarDays, CircleAlert, CircleCheck, ClipboardList, Clock3, Gauge, LayoutGrid, Settings } from 'lucide-react'
 import { Brand } from './TopHeader'
 import type { View } from './smartwork-data'
 import type { Team } from '../api/team'
 
 const links = [
-  ['workspace', '워크스페이스', LayoutGrid], ['calendar', '캘린더', CalendarDays], ['today', '오늘의 업무', Clock3], ['notifications', '알림', Bell],
+  ['workspace', '워크스페이스', LayoutGrid], ['dashboard', '대시보드', Gauge], ['calendar', '캘린더', CalendarDays], ['today', '오늘의 업무', Clock3], ['notifications', '알림', Bell],
   ['overdue', '지연 업무', CircleAlert], ['completed', '완료 업무', CircleCheck], ['clients', '업체 관리', Building2],
   ['reports', '회의·보고서', ClipboardList], ['settings', '설정', Settings],
 ] as const
 
 // 와이어프레임처럼 사이드바 맨 위에서 팀 공간과 개인 공간을 전환합니다. 업체 관리는 영업형 팀에만, 보고서는 팀 공간에만 있습니다.
-export default function Sidebar({ view, navigate, alerts, overdue, todayCount = 0, completedCount = 0, open, close, personal, teamName, userName, showClients,
+export default function Sidebar({ view, navigate, alerts, overdue, todayCount = 0, completedCount = 0, open, close, personal, teamName, userName, showClients, showDashboard,
   teams, currentTeamId, ownTeamId, selectTeam }: {
   view: View; navigate: (view: View) => void; alerts: number; overdue: number; todayCount?: number; completedCount?: number; open: boolean; close: () => void
-  personal: boolean; teamName?: string; userName?: string; showClients: boolean
+  personal: boolean; teamName?: string; userName?: string; showClients: boolean; showDashboard: boolean
   teams?: Team[]; currentTeamId?: number; ownTeamId?: number; selectTeam: (id: number) => void
 }) {
   const own = teams?.find(team => team.id === ownTeamId)
   const others = teams?.filter(team => team.id !== ownTeamId) ?? []
-  const visible = links.filter(([id]) => showClients || id !== 'clients')
+  // 대시보드는 팀 공간에만 있습니다(팀 업무·팀원별 현황).
+  const visible = links.filter(([id]) => (showClients || id !== 'clients') && (showDashboard || id !== 'dashboard'))
   return <><aside className={`sw-sidebar ${open ? 'sw-sidebar-open' : ''}`} aria-label="워크스페이스 메뉴">
     <div className="sw-sidebar-brand"><button type="button" onClick={() => { navigate('portal'); close() }}><Brand short /></button>
     </div>

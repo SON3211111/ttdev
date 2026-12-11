@@ -3,6 +3,7 @@ import { ApiError } from '../../../lib/validation.mjs'
 import { auth, canViewAll, checkOrigin, requireUser } from '../../../team/team-auth.mjs'
 import { teamBriefing, teamDashboard, teamWork } from '../../../team/team-work.mjs'
 import { teamReports } from '../../../team/team-reports.mjs'
+import { companyOverview, teamOverview } from '../../../team/team-dashboard.mjs'
 import { teamMeetings } from '../../../team/team-meetings.mjs'
 import { teams, users as orgUsers } from '../../../team/team-org.mjs'
 import { assistant, assistantConversationEnd, assistantFeedback, assistantOptions, assistantRun } from '../../../team/team-assistant.mjs'
@@ -63,6 +64,11 @@ async function teamRequest(db, request, [resource, ...path], search) {
     params.delete('team')
     return teamWork(db, request, [], params, user, { company: true, companyTeam: +value })
   }
+  // 전사 대시보드는 팀을 고르지 않는다(회사 관리자는 소속 팀이 없을 수 있음).
+  if (resource === 'dashboard' && path.length === 1 && path[0] === 'company' && request.method === 'GET') {
+    if ([...search.keys()].length) throw new ApiError(400, 'INVALID_REQUEST', '잘못된 요청입니다.')
+    return companyOverview(db, user)
+  }
   if (resource === 'teams') return teams(db, request, path, user)
   if (resource === 'users') return orgUsers(db, request, path, user)
   if (!['work', 'reports', 'meetings', 'dashboard', 'members'].includes(resource)) return
@@ -74,6 +80,10 @@ async function teamRequest(db, request, [resource, ...path], search) {
   if (resource === 'reports') return teamReports(db, request, path, user, team)
   if (resource === 'meetings') return teamMeetings(db, request, path, user, team)
   if (resource === 'dashboard' && !path.length && request.method === 'GET') return teamDashboard(db, { team })
+  if (resource === 'dashboard' && path.length === 1 && path[0] === 'overview' && request.method === 'GET') {
+    if ([...params.keys()].length) throw new ApiError(400, 'INVALID_REQUEST', '잘못된 요청입니다.')
+    return teamOverview(db, user, team)
+  }
   if (resource === 'members' && !path.length && request.method === 'GET') {
     return Response.json(await query(db, `SELECT id,name,email,title,is_admin AS isAdmin,
       CASE WHEN managed_team_id=@team THEN 'LEAD' ELSE 'MEMBER' END AS role

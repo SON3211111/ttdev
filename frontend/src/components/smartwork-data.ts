@@ -12,8 +12,8 @@ export type Task = {
   endTime?: string; createdAt?: string; createdByName?: string
   sourceQuoteId?: number
 }
-export type View = 'portal' | 'calendar' | 'clients' | 'reports' | 'settings' | 'today' | 'notifications' | 'overdue' | 'completed' | 'workspace'
-export const smartViews = new Set<string>(['portal', 'calendar', 'clients', 'reports', 'settings', 'today', 'notifications', 'overdue', 'completed', 'workspace'])
+export type View = 'portal' | 'dashboard' | 'calendar' | 'clients' | 'reports' | 'settings' | 'today' | 'notifications' | 'overdue' | 'completed' | 'workspace'
+export const smartViews = new Set<string>(['portal', 'dashboard', 'calendar', 'clients', 'reports', 'settings', 'today', 'notifications', 'overdue', 'completed', 'workspace'])
 export const workDetailRoute = /^(work|personal-work|company-work)\/(\d+)(?:\?team=(\d+))?$/
 export type WorkDetailLocation = `work/${string}` | `personal-work/${string}` | `company-work/${string}`
 export const reportDetailRoute = /^team-reports\?kind=(daily|weekly|personal)&date=(\d{4}-\d{2}-\d{2})(?:&team=(\d+))?$/

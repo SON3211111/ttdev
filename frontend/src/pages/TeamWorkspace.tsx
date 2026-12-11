@@ -307,7 +307,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
   }
   // 팀이 없는 사람(대표·본부장 등)은 팀을 고르기 전까지 캘린더·업무 메뉴를 개인 캘린더로 씁니다. 캘린더의 '팀' 버튼으로 팀(조회 전용)을 봅니다.
   const noTeamPersonal = !!user && !user.teamId && selectedTeam === undefined && !meetingLink && !portal
-    && smartViews.has(smartView) && !['portal', 'reports', 'settings', 'workspace'].includes(smartView)
+    && smartViews.has(smartView) && !['portal', 'reports', 'settings', 'workspace', 'dashboard'].includes(smartView)
   if (smartViews.has(smartView) && (portal || user) && !noTeamPersonal) {
     // 다른 팀으로 바꾸면 이전 팀 업무가 남지 않도록 화면을 새로 그립니다.
     return withAssistant(<Smartwork key={(portal ? 'portal-' : 'team-') + (user?.id ?? 'signed-out') + '-' + (viewTeam ?? 'own')} currentView={smartView as View} personal={portal && !!user && !user.teamId} {...common}
@@ -327,9 +327,9 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
       reports={null} openDetail={navigate} teamKind={user.teamKind} teams={viewAll ? teams : undefined} ownTeamId={user.teamId ?? undefined} selectTeam={viewTeamCalendar} />)
   }
   const personalView = view.startsWith('personal-') ? view.slice(9) : noTeamPersonal ? smartView : ''
-  if (user && smartViews.has(personalView) && !['portal', 'reports'].includes(personalView)) {
+  if (user && smartViews.has(personalView) && !['portal', 'reports', 'dashboard'].includes(personalView)) {
     return withAssistant(<Smartwork key={'personal-' + user.id} personal currentView={personalView as View} {...common} members={members}
-      navigate={next => navigate(next === 'portal' ? 'portal' : next === 'workspace' ? 'workspaces' : next === 'reports' ? 'team-reports' : `personal-${next}`)}
+      navigate={next => navigate(next === 'portal' ? 'portal' : next === 'workspace' ? 'workspaces' : next === 'reports' ? 'team-reports' : next === 'dashboard' ? 'smart-dashboard' : `personal-${next}`)}
       reports={null} workspacePanel={workspacePanel} settingsPanel={settingsPanel} openDetail={navigate}
       teamName={user.teamName} teamKind={user.teamKind} teams={viewAll ? teams : undefined} ownTeamId={user.teamId ?? undefined}
       selectTeam={id => viewTeamCalendar(id === user.teamId ? undefined : id)} />)

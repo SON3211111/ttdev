@@ -11,9 +11,10 @@ import BottomWidgets from '../components/BottomWidgets'
 import { WorkPage, type WorkPageKind } from '../components/WorkPages'
 import { getPreferences } from '../components/preferences'
 import { ClientsView, type CompanyRow } from '../components/SmartworkViews'
+import TeamDashboard from '../components/TeamDashboard'
 import { KindContext } from '../components/kind-context'
 import { calendarGrid, calendarStep, categoriesByKind, categoryLabel, overdueDays, overlaps, reminderDue, seoulDate, shiftDate, visibilityLabels, type Task, type View, type Category, type WorkStatus, type WorkDetailLocation } from '../components/smartwork-data'
-import { canApproveCompanyMeetings, teamGet, teamWrite, withTeam, type Team, type TeamKind, type TeamUser } from '../api/team'
+import { canApproveCompanyMeetings, canViewAll, teamGet, teamWrite, withTeam, type Team, type TeamKind, type TeamUser } from '../api/team'
 import './Smartwork.css'
 
 const labels = { today: '오늘의 업무', notifications: '알림', overdue: '지연 업무', completed: '완료 업무' }
@@ -117,6 +118,9 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   const otherPaths = otherBase ? [otherBase + '?scope=summary', ...(viewQuery && currentView !== 'calendar' ? [otherBase + '?' + viewQuery] : [])].join('|') : ''
   const refresh = useRef<() => void>(undefined)
   const sales = teamKind === 'SALES'
+  // 대시보드는 팀 공간(내 팀 또는 관리자가 고른 팀)에 있습니다. 회사 관리자는 팀을 고르기 전에도 전사 현황을 봅니다.
+  const hasTeam = !personal && !companySpace && !!(teamId ?? user?.teamId)
+  const showDashboard = !companySpace && (hasTeam || canViewAll(user))
   const workViews = currentView === 'calendar' || currentView === 'clients' || currentView in labels
 
   // 다른 팀원이 바꾼 업무가 보이도록 화면에 돌아올 때와 1분마다 다시 읽습니다.
@@ -345,7 +349,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   }
   return <KindContext.Provider value={teamKind}>
     <div className={`sw-system ${portal ? 'sw-system-portal' : 'sw-system-workspace'}${drawer ? ' sw-panel-open' : ''}`}>
-      {!portal && <Sidebar personal={personal} teamName={companySpace ? spaceName : teamName} userName={user?.name} showClients={sales && !companySpace}
+      {!portal && <Sidebar personal={personal} teamName={companySpace ? spaceName : teamName} userName={user?.name} showClients={sales && !companySpace} showDashboard={showDashboard}
         teams={teams} currentTeamId={personal ? ownTeamId : teamId ?? ownTeamId} ownTeamId={ownTeamId} selectTeam={id => { setMenu(false); selectTeam?.(id) }}
         view={currentView} navigate={changeView}
         alerts={notifications.length} overdue={overdue.length} todayCount={today.length} completedCount={completed.length} open={menu} close={() => setMenu(false)} />}
@@ -406,6 +410,10 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
               if (!viewOnly) setDrawer({ date })
             }} />
           </>}
+          {currentView === 'dashboard' && showDashboard && <TeamDashboard teamId={teamId} teamName={teamName} hasTeam={hasTeam} showCompany={canViewAll(user)} navigate={changeView}
+            openWork={id => openDetail(`work/${id}${teamId ? '?team=' + teamId : ''}`)}
+            showMember={id => { setAssignee(String(id)); changeView('calendar') }}
+            openTeam={id => { selectTeam?.(id); changeView('dashboard') }} />}
           {currentView === 'clients' && sales && <ClientsView companies={companies?.path === companiesPath ? companies.rows : undefined} search={search} loadHistory={loadHistory} />}
           {currentView === 'reports' && !personal && reports}
           {currentView === 'workspace' && workspacePanel}

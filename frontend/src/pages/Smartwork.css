@@ -921,3 +921,27 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
   .sw-system:has(.sw-inline-detail) { background: var(--tb-ffffff); }
   .sw-inline-detail .sw-memo-field .sw-memo { background: none; }
 }
+/* 대시보드(TeamDashboard) */
+.sw-dash-kpis { grid-template-columns: repeat(5,minmax(0,1fr)); }
+.sw-dash-grid { display: grid; grid-template-columns: minmax(0,3fr) minmax(280px,2fr); gap: 12px; margin-bottom: 12px; align-items: start; }
+.sw-dash-side { display: grid; gap: 12px; }
+.sw-dash-title { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; font-size: 16px; }
+.sw-dash-title small { color: var(--tf-64748b); font-size: 13px; font-weight: 500; }
+.sw-dash-table td, .sw-dash-table th { text-align: right; }
+.sw-dash-table :is(td, th):first-child, .sw-dash-table thead th:first-child { text-align: left; }
+.sw-dash-table :is(td, th).sw-dash-text { text-align: left; }
+.sw-dash-danger { color: var(--tf-be123c); font-weight: 700; }
+.sw-dash-chip { margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: var(--tb-f1f5f9); color: var(--tf-475569); font-size: 12px; font-weight: 600; }
+.sw-dash-link { min-height: 28px; padding: 2px 10px; font-size: 13px; }
+.sw-dash-list { display: grid; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
+.sw-dash-list button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border: 1px solid var(--tb-edf1f6); border-radius: 8px; background: none; text-align: left; cursor: pointer; }
+.sw-dash-list button:hover { background: var(--tb-f8fafc); }
+.sw-dash-list strong, .sw-dash-list small { display: block; }
+.sw-dash-list small { color: var(--tf-64748b); font-size: 13px; }
+.sw-dash-list .sw-stat-icon { width: 32px; height: 32px; flex: none; }
+.sw-dash-team { padding: 0; border: 0; background: none; color: var(--tf-1d4ed8); font: inherit; font-weight: 650; cursor: pointer; }
+.sw-dash-current th { background: var(--tb-eff6ff); }
+@media (max-width: 1100px) {
+  .sw-dash-grid { grid-template-columns: minmax(0,1fr); }
+  .sw-dash-kpis { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
