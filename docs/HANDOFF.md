@@ -75,7 +75,7 @@
 
 전체 보안 점검(읽기 전용)에서 높음은 없었고, 중간 3가지를 고쳤다.
 - **로그인 제한**(`team/login-limit.mjs`): 회사 전체 합계(분당 120번)로 막던 것을 주소·계정별로 바꿨다. 주소(IP) 분당 30번, 계정 분당 8번·시간당 30번. 예전에는 한 사람이 아무 이메일로 분당 120번 보내면 전 직원이 로그인하지 못했다. 주소는 Caddy가 채우는 X-Forwarded-For의 마지막 값이고, 헤더가 없으면(개발 서버·평가 스크립트) 주소 제한은 건너뛰고 계정 제한만 쓴다. 테스트 `team-auth.test.mjs`.
-- **운영 DB 전용 로그인**(`db/create-app-login.mjs`, `compose.production.yml` db-init): 앱이 sa로 접속하던 기본값을 없앴다. `up`마다 db-init이 앱 로그인(기본 `ttech_app`, 비밀번호 `TTECH_PROD_SQL_PASSWORD` 필수)을 만들거나 비밀번호를 맞추고 `ttech` DB의 db_owner만 준다. 개발 SQL Server의 시험용 DB에서 확인: 두 번 실행해도 같음, 이 로그인으로 실제 자동 마이그레이션 성공, sysadmin 아님, 다른 DB 읽기·DB 만들기 막힘. 시험용 DB·로그인은 지웠다. **예전 운영 스택(ttech-production, 2주 전 멈춤)을 다시 올릴 때는 `.env.production.local`에 `TTECH_PROD_SQL_PASSWORD`를 추가해야 한다.**
+- **운영 DB 전용 로그인**(`db/create-app-login.mjs`, `compose.production.yml` db-init): 앱이 sa로 접속하지 않는다. 2026-12-11부터 db-init이 sa로 마이그레이션한 뒤 앱 로그인(기본 `ttech_app`)에는 운영 DB 읽기·쓰기만 준다(아래 12-11 절).
 - **보안 헤더**(`deploy/Caddyfile`): CSP(이 서버의 스크립트만, 틀 안에 넣기 금지), X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, Server 헤더 제거. 페이지 안 테마 스크립트는 `frontend/public/theme-init.js`로 옮겼다. 임시 Caddy(같은 설정)와 Edge headless로 확인: 헤더가 붙고, 화면이 그려지고 테마가 적용되며 CSP 위반 없음, /api 200. 로그인 뒤 화면은 같은 파일만 쓰지만 직접 눌러 보지는 않았다. HSTS는 사내 인증서 때문에 넣지 않았다(공개 인증서 배포 때).
 - 전체 테스트 611개 중 607 통과, 실패 1(기존 ‘담당자를 묻는 표현…’), 프런트 린트 통과.
 - 남은 낮음 항목: 데모 공통 비밀번호가 시드 스크립트에 있음(데모 DB 전용), 세션 유휴 만료 없음(고정 7일), 비서 질문 원문 DB 저장(보관 기간 확인), 비서의 업무보고 제출 현황이 전 부서 공개인데 `PERMISSIONS.md`에 없음.
@@ -488,7 +488,7 @@ v2 구현 진행(12-04, 미커밋, v1 경로 그대로): `backend-next/team/assi
 - 남은 작업: 4단계 나머지(위 목록) → 5단계(형식 검사·추천 이유·지연 원인·재진술 수치·인용 검증·공통점) → 6단계(비교 평가 틀만, 질문 세트는 사용자 제공) → 마무리 문서 AI_DOCS/12(LLM 없는 기준선)·13(LLM 도입 계획).
 - 직접 테스트 안내: `AI_DOCS/14_MANUAL_TEST_GUIDE.md`(질문 16개, 기대 건수는 독립 SQL).
 - 알려진 문제: E01 생략형 후속(확답은 붙지 않음), agent C3, holdout 실패 7건(분석은 AI_DOCS/11), 대용량(2000 ID 초과) 보관 경로 미검증, 단위 테스트 1건 기존 실패.
-- 손대지 않은 미추적 파일: `null`, `work_data.txt`, `assistant-test-data.json`, `scripts/assistant-eval/stress/run.mjs.bak`, `TTECH-발표자료/`.
+- (2026-12-11 정리) `null`·`work_data.txt`·`assistant-test-data.json`·`run.mjs.bak`은 삭제, `TTECH-발표자료/`와 `.worktrees/`는 .gitignore로 제외.
 
 - 로드맵 3단계 마무리(2026-12-02). ① 결과 집합 서버 보관(`team/assistant-result-store.mjs`, 테이블 `assistant_result_sets`, `db/db.mjs`의 `migrateAssistantResultSets`; 개발 컨테이너는 자동 마이그레이션이 꺼져 있어 `scripts/migrate-assistant-result-sets.mjs`로 데모 DB에 한 번 적용). 단위는 사용자×대화×턴×하위 요청이고 턴마다 결과 종류(result·derived·none)를 남긴다. 보관 항목은 업무 원문 경로 목록·전체 건수·적용 조건(Query Plan)·조회 시각이며 원문 내용은 저장하지 않는다(다시 열 때 현재 권한으로 다시 읽음). 만료·폐기: 마지막 사용 후 24시간, 대화 종료(화면 ‘새로 시작’ → `/api/team/assistant/conversation-end`), 대화당 최근 10턴, 로그아웃, 저장 당시와 소속 팀·팀장·관리자 여부가 다르면 읽는 순간 그 사용자 기록 전체. 원문 경로가 2,000건을 넘으면 조건·건수·조회 시각만 보관(복원 시 건수만 대조, 큰 결과 경로는 데모 데이터로 미검증). 화면은 대화마다 대화 ID를 보내고 `lastResult`는 보내지 않는다(서버는 옛 화면이 보내도 받기만 하고 읽지 않음). 직전 결과 참조는 저장된 조건으로 다시 실행해 저장된 전체 원문 집합과 비교한다: 같으면 ‘대조 완료’(same-set), 다르면 빠지거나 새로 생긴 건수를 밝히고 ‘일부 정보 확인’. ‘그중’ 후속 차단도 서버 턴 기록으로 판단한다. 기록은 모든 응답이 거치는 `assistant()`에서 요청 단위 저장소(AsyncLocalStorage)에 모은 결과로 남긴다(구현 중 `enforceContract`의 Promise를 기다리지 않아 기록되지 않던 오류를 찾아 고침). ② 확인 질문 짧은 답: 이분형 확인의 ‘응 맞아’는 ‘예’로 확정, 여러 선택지 질문의 ‘응’은 미확정, 명백한 새 질문은 이전 확인과 섞지 않음(`pending-reply.test.mjs`). 이전 커밋 4c776dc부터 정정 답(‘아니, …’)에서 앞 공백 대신 글자 s를 지우던 정규식(`/^[s,.!~요]+/u`, 2곳)을 고쳤다. ③ 검증(`result-store-cases.mjs`, 회귀 묶음 store) 8/8: 같은 집합 복원은 대조 완료, 확인 질문 뒤 참조는 되묻기, 파생 답 뒤 부분집합 후속은 이전 결과에 잇기, 로그아웃 폐기, 24시간 만료, 권한·소속 변경 시 넓은 조회 없이 되묻기와 기록 폐기, 10턴 유지, 대화 종료 폐기(만료·권한 변경은 `result-store-tamper.mjs`로 데모 DB 보관 기록만 조작해 흉내냄). 15174 Edge: F01~F05 5/5(F05 대조 완료), 후속 확인 5/5. 회귀(`stage3-done-20261202`, 직전 `stage2-done` 대비 바뀐 문항은 새 store 8건뿐): 요구 11/11, 검증기 18/18·5/5, 문맥 11/11·24/24, 범위 10/10, 에이전트 17/18, 부정 20/20, holdout 29/36, 역할 10/10, extra 2/5, stage2 9/9, store 8/8, 틀린 확답 0. 참고: 문맥 P08은 백엔드 재시작 직후 한 번 LLM 판정(judge) 지연으로 되물었다가 재실행 3회 모두 정답(LLM 판정에 기대는 기존 경로의 일시적 흔들림). §10 3단계 기준 중 ‘새 비공개 표현’은 수정에 참여하지 않은 사람의 문장이 없어 미검증.
 - 로드맵 2단계 마무리(2026-12-02). 실패 분석의 ‘규칙·업무 정의 보완’ 유형을 직접 작성한 같은 구조 문장 9개(`stage2-cases.mjs`, holdout 문장 미사용, 기대값 독립 SQL)로 평가하고 고쳤다(수정 전 4/9 → 9/9). ① h33 회귀: 업체 필드 분리 뒤 ‘검색 대상 없음’ 판단 2곳이 업체 필드(`frame.companies`)를 보지 않아 업체를 다시 물었다 → 업체 필드도 검색 대상으로 본다(제목 일치로 주제어를 붙일 때도 업체를 검색어에 중복하지 않음). ② 불필요한 확인: 계획의 조건이 원문 근거로 모두 뒷받침되면(검증기가 상태·기한·기간을 원문에서 대조, 읽지 못한 시간·상태 단서와 설명되지 않은 말이 없음, 검색어·제외어·개인 구분을 AI가 추정하지 않음) 모델 확신이 낮아도 실행 전 확인과 의미 재판단(LLM judge)을 하지 않는다(명확성은 결과를 바꾸는 해석 차이로 판정, AI_DOCS/10 §4). 상태를 묻는 확인은 원문에 상태 말이 있는데 검증기가 읽지 못했을 때만 하고, 상태 말이 없으면 정책 기본값(전체 상태). 후속 단서 앞의 담화 표지(‘그럼·그러면’)는 건너뛴다. 제외 동사 활용형 ‘뺀’을 해석 쪽(`exclusionTargets`)과 검증 쪽(`exclusionClauses`)에 각각 더했다. ③ 형식: 가리키는 대상을 정하지 못한 지시어(‘그거 다시 보여줘’, 문맥 없음)는 응답 종류도 확인 질문으로 답한다. 회귀(`stage2-done-20261202`, 직전 `fix-compound` 대비 바뀐 문항 16건: 부정 n17·n19 되묻기→정답, holdout h05·h07·h33 되묻기→정답·h30 오답→정답, 검증기 L04 정상 경로 되묻기→정답, stage2 9건 추가, 나빠진 문항 0): 요구 11/11, 검증기 18/18·정상 계획 5/5, 문맥 11/11·24/24, 범위 10/10, 에이전트 17/18, 부정 20/20, holdout 29/36, 역할 10/10, extra 2/5, stage2 9/9, 틀린 확답 0(모든 묶음), 불필요한 보정 0. n19는 실패 분석에서 ‘LLM이면 해결’로 분류했지만 위 일반 규칙(원문 근거로 뒷받침되면 다시 묻지 않음)으로 함께 풀렸다.
@@ -954,3 +954,26 @@ v2 구현 진행(12-04, 미커밋, v1 경로 그대로): `backend-next/team/assi
 1단계 조직 기반, 2단계 메인 캘린더·워크스페이스, 관리자 겸직·직급 선택까지 마쳤다. 남은 단계(업무 상세 → 회의·보고서 → 좁은 화면 → 알림센터·채팅), 먼저 정할 것, 계정 관리에 빠진 기능, 기술 부채, 외부 준비 사항은 [REMAINING_WORK.md](REMAINING_WORK.md)에 정리했다. 다음 작업은 3단계 업무 상세다.
 
 실행은 [README](../README.md)를 따른다. GitHub 원격은 `SON3211111/ttdev`, 브랜치는 `main`이다. `.env`, 개인 기록, DB 볼륨, 빌드 결과는 공유 대상에서 제외한다. 현재 알려진 한계는 자정 자동 갱신 없음, 동시 편집 시 마지막 저장 반영, 공개 배포 미지원이다.
+
+## 2026-12-11 점검 후 수정 · 권한 단순화
+
+- 권한: 직급(팀장·본부장·대표)의 특별 권한을 없앴다. 같은 팀 구성원은 모두 동등하다(서로 업무 배정·수정·삭제, 팀 주간보고 함께 쓰기·게시, 팀원 보고 내용 읽기). `canManageTeam(user, team)`은 `user.teamId === team`. 관리자는 팀이 없는 단일 계정이라(DB 제약) 계정·조직 관리와 전 팀 읽기 전용 조회만 한다. 자세한 표는 docs/PERMISSIONS.md.
+- 회의록: 결재 단계를 없앴다. 같은 팀이면 누구나 쓰고 고치고 후속 업무를 등록한다. 저장한 회의록은 `approval_status='APPROVED'`로 남겨 AI 비서 조회가 그대로 읽는다. 예전 DRAFT·PENDING 행은 화면에서 구분하지 않는다.
+- 주간보고: 제출 현황(`submittedBy`)과 보고 내용은 같은 팀 누구나 본다. 팀 보고는 팀·주마다 한 장을 같이 고친다(saveReport가 기존 팀 보고 행을 찾아 그 작성자 행을 갱신).
+- 대시보드: 결재 대기 항목 제거, 주간보고 제출 카드를 팀원별 현황 아래로 옮김. 모바일 가로 넘침(표 안 sr-only) 수정.
+- 칸반 이동·완료 체크는 `PUT work/ID/status`로 상태만 바꾼다(다른 사람이 고친 내용을 덮어쓰지 않음).
+- 로그인 제한: 실패만 세고 주소·계정 조합별로 막아, 남이 내 계정을 잠그지 못한다.
+- `.dockerignore`: `.env*`, AI 비서 실사용 기록(`nlu/feedback`)·학습 데이터·예전 모델·평가 결과·`testing/` 제외.
+- 운영 DB 권한: db-init이 sa로 표 구조를 맞추고(마이그레이션), 앱 로그인에는 읽기·쓰기(db_datareader·db_datawriter)만 준다. 예전 db_owner는 이때 빠진다. 앱은 `SQLSERVER_AUTO_MIGRATE=false`. 개발 SQL Server의 임시 DB로 확인함(읽기·쓰기 OK, 표 만들기·지우기·고치기 거부, db_owner 강등).
+- 예전 초안·결재 대기 회의록은 마이그레이션에서 APPROVED로 맞춘다.
+- 관리자가 다른 팀을 볼 때는 읽기 전용이다(서버도 GET 외 요청을 막는다, 사용자 결정 2026-12-11).
+
+## 2026-12-11 운영 준비 · 저장소 정리
+
+- 운영 안내서 [docs/OPERATIONS.md](OPERATIONS.md): 백업 확인·복구(다른 이름으로 먼저)·사내 인증서 백업·업데이트·로그·자원.
+- 자동 백업: `compose.production.yml`의 `db-backup` 서비스가 `deploy/db-backup.sh`로 매일 02:30(서울) `BACKUP DATABASE` + `RESTORE VERIFYONLY`, 14일 보관, 결과는 `backups/last-backup.txt`. 지금 한 번: `docker compose @prod run --rm db-backup now`.
+- 복구: `deploy/db-restore.sh <파일> [DB이름]`. 운영 이름을 덮어쓰려면 `CONFIRM=ttech` 필요. db-init이 되살린 DB의 앱 사용자와 로그인을 다시 잇는다(`ALTER USER ... WITH LOGIN`).
+- 개발 SQL Server에서 데모 DB 백업 → `ttech_restorecheck`로 복구 → 업무 980·계정 38 일치 확인 후 삭제.
+- 로그: 모든 운영 서비스 json-file 10MB×5. SQL Server: `MSSQL_MEMORY_LIMIT_MB` 2048, 컨테이너 3g(환경변수로 조정).
+- `.gitattributes`: `*.sh`는 LF 고정(윈도우 체크아웃에서도 컨테이너 bash가 돌게).
+- 이미지 태그는 보안 패치를 받기 위해 고정하지 않았다(OPERATIONS.md "이미지 버전").

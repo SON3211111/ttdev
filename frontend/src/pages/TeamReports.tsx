@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { teamGet, teamWrite, withTeam, type TeamUser } from '../api/team'
+import { teamGet, teamWrite, withTeam } from '../api/team'
 import type { TeamMember } from '../api/team'
 import { ArrowLeft, CalendarClock, CheckCircle2, ChevronDown, Target, Trophy } from 'lucide-react'
 import { DateStepper, FieldCard, ReadField } from '../components/ReportParts'
@@ -11,7 +11,7 @@ type Report = {
   userId: number; name: string; accomplishments: string; issues: string; nextPlan: string
   submittedAt: string | null; work: WorkSummary | null
 }
-type Reports = WorkSummary & { personal: Report | null; team: Report | null; submissions: Report[] }
+type Reports = WorkSummary & { personal: Report | null; team: Report | null; submissions: Report[]; submittedBy?: { userId: number; name: string; submittedAt: string }[] }
 // 회사 주간보고 양식(2026-12-10): 금주·차주 두 칸. 업무마다 ‘- 업무명 (진행률)’ 한 줄과 아래에 한두 줄 설명.
 // 이슈·지원 요청 칸은 뺐습니다(사용자 결정 2026-12-10). 저장 칸 issues는 남아 있고, 예전에 적은 값은 저장할 때 그대로 보냅니다.
 const fields = { accomplishments: '금주', nextPlan: '차주' } as const
@@ -81,18 +81,18 @@ function ReportForm({ report, work = null, publishLabel, busy, onSave }: {
 }
 
 // 관리자는 teamId로 고른 팀의 게시된 팀 보고만 읽습니다.
-export default function TeamReports({ user, members, teamId, readOnly = false, initialWeek, onBack }: {
-  user: TeamUser; members: TeamMember[]; teamId?: number; readOnly?: boolean; initialWeek?: string; onBack?: () => void
+export default function TeamReports({ members, teamId, readOnly = false, initialWeek, onBack }: {
+  members: TeamMember[]; teamId?: number; readOnly?: boolean; initialWeek?: string; onBack?: () => void
 }) {
   const [week, setWeek] = useState(() => initialWeek ?? currentWeek())
-  // 목록에서 들어오면 팀원은 내 보고, 팀장·관리자는 제출 현황부터 봅니다. 다른 팀 조회는 게시된 팀 보고만.
-  const [mode, setMode] = useState<'personal' | 'team' | 'submissions'>(readOnly ? 'team' : user.role === 'LEAD' ? 'submissions' : 'personal')
+  // 목록에서 들어오면 내 보고부터 봅니다. 다른 팀 조회(관리자)는 팀 보고부터.
+  const [mode, setMode] = useState<'personal' | 'team' | 'submissions'>(readOnly ? 'team' : 'personal')
   const [reports, setReports] = useState<Reports>()
   const [error, setError] = useState('')
   const [feedback, setFeedback] = useState('')
   const [busy, setBusy] = useState(false)
-  const lead = !readOnly && user.role === 'LEAD'
-  const canReadSubmissions = lead || user.isAdmin
+  // 팀 보고는 같은 팀 누구나 함께 고치는 한 장입니다. 다른 팀을 볼 때는 관리자도 읽기 전용.
+  const lead = !readOnly
 
   useEffect(() => {
     const controller = new AbortController()
@@ -103,6 +103,7 @@ export default function TeamReports({ user, members, teamId, readOnly = false, i
   }, [week, teamId])
 
   async function save(kind: 'personal' | 'team', input: object) {
+    if (readOnly) return
     setBusy(true)
     setError('')
     setFeedback('')
@@ -117,8 +118,9 @@ export default function TeamReports({ user, members, teamId, readOnly = false, i
     }
   }
 
-  const unsubmitted = reports ? members.filter(member => !reports.submissions.some(report => report.userId === member.id)) : []
-  const total = reports ? reports.submissions.length + unsubmitted.length : 0
+  const submitted = reports ? reports.submittedBy ?? reports.submissions.map(({ userId, name, submittedAt }) => ({ userId, name, submittedAt: submittedAt ?? '' })) : []
+  const unsubmitted = reports ? members.filter(member => !submitted.some(report => report.userId === member.id)) : []
+  const total = submitted.length + unsubmitted.length
   const shown = mode === 'personal' ? reports?.personal : mode === 'team' ? reports?.team : null
   const badge = mode === 'submissions' ? null : !shown ? '미작성' : shown.submittedAt ? (mode === 'team' ? '게시됨' : '제출됨') : '작성 중'
 
@@ -127,7 +129,7 @@ export default function TeamReports({ user, members, teamId, readOnly = false, i
     <header className="sw-rp-head">
       <div>
         <h2 id="ttech-report-title">주간보고</h2>
-        <p className="sw-rp-intro">이번 주에 한 일을 각자 보고합니다. 팀장은 제출 현황을 보고 팀 보고를 게시합니다.</p>
+        <p className="sw-rp-intro">이번 주에 한 일을 각자 보고합니다. 제출 현황과 팀원 보고는 같은 팀 누구나 보고, 팀 보고는 함께 써서 게시합니다.</p>
         <DateStepper label="보고 주간(월요일)" value={week} step={7} unit="주" disabled={busy} current={currentWeek()} onChange={value => {
           setReports(undefined)
           setError('')
@@ -141,7 +143,7 @@ export default function TeamReports({ user, members, teamId, readOnly = false, i
     <div className="sw-rp-tabs" role="group" aria-label="보고 종류">
       {!readOnly && <button type="button" disabled={busy} aria-pressed={mode === 'personal'} onClick={() => setMode('personal')}>내 보고</button>}
       <button type="button" disabled={busy} aria-pressed={mode === 'team'} onClick={() => setMode('team')}>팀 보고</button>
-      {canReadSubmissions && <button type="button" disabled={busy} aria-pressed={mode === 'submissions'} onClick={() => setMode('submissions')}>제출 현황{reports && <small>{reports.submissions.length}/{total}</small>}</button>}
+      <button type="button" disabled={busy} aria-pressed={mode === 'submissions'} onClick={() => setMode('submissions')}>제출 현황{reports && <small>{submitted.length}/{total}</small>}</button>
     </div>
     {error && <p role="alert" className="ttech-error">{error}</p>}
     {feedback && <p role="status" className="sw-rp-saved">{feedback}</p>}
@@ -153,17 +155,24 @@ export default function TeamReports({ user, members, teamId, readOnly = false, i
     {reports && mode === 'team' && (lead
       ? <ReportForm key={week + '/team'} report={reports.team} publishLabel="팀 보고 게시" busy={busy} onSave={input => void save('team', input)} />
       : reports.team ? <ReadReport report={reports.team} /> : <p className="sw-rp-empty-text">게시된 팀 보고가 없습니다.</p>)}
-    {reports && mode === 'submissions' && canReadSubmissions && <div className="sw-rp-submissions">
+    {reports && mode === 'submissions' && <div className="sw-rp-submissions">
       <div className="sw-page-progress">
-        <p><strong>{total}명 중 {reports.submissions.length}명 제출</strong><span>{total ? Math.round(reports.submissions.length / total * 100) : 0}%</span></p>
-        <div className="sw-progress-track"><i style={{ width: `${total ? reports.submissions.length / total * 100 : 0}%` }} /></div>
+        <p><strong>{total}명 중 {submitted.length}명 제출</strong><span>{total ? Math.round(submitted.length / total * 100) : 0}%</span></p>
+        <div className="sw-progress-track"><i style={{ width: `${total ? submitted.length / total * 100 : 0}%` }} /></div>
       </div>
       <ul>
-        {reports.submissions.map(report => <li key={report.userId}><details>
-          <summary><span className="sw-avatar" aria-hidden="true">{report.name.trim().charAt(0)}</span><b>{report.name}</b>
-            <span className="sw-rp-badge is-stage-3">제출</span><ChevronDown size={16} className="sw-rp-chevron" /></summary>
-          <ReadReport report={report} />
-        </details></li>)}
+        {submitted.map(item => {
+          const report = reports.submissions.find(row => row.userId === item.userId)
+          // 같은 팀은 내용을 펼쳐 봅니다(내용을 받지 못한 경우만 제출 여부만 보임).
+          return report ? <li key={item.userId}><details>
+            <summary><span className="sw-avatar" aria-hidden="true">{item.name.trim().charAt(0)}</span><b>{item.name}</b>
+              <span className="sw-rp-badge is-stage-3">제출</span><ChevronDown size={16} className="sw-rp-chevron" /></summary>
+            <ReadReport report={report} />
+          </details></li> : <li key={item.userId}><div className="sw-rp-member">
+            <span className="sw-avatar" aria-hidden="true">{item.name.trim().charAt(0)}</span><b>{item.name}</b>
+            <span className="sw-rp-badge is-stage-3">제출</span>
+          </div></li>
+        })}
         {unsubmitted.map(member => <li key={member.id} className="is-missing"><div className="sw-rp-member">
           <span className="sw-avatar" aria-hidden="true">{member.name.trim().charAt(0)}</span><b>{member.name}</b>
           <span className="sw-rp-badge is-stage-0">미제출</span>

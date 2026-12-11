@@ -38,8 +38,9 @@ test('work notes autosave updates only the notes column for the assignee', async
   assert.equal(bindings.notes, '# 회의\n- [ ] 견적 확인')
 })
 
-test('work notes autosave refuses other people and other fields', async () => {
-  await assert.rejects(teamWork(notesDb(2).db, put({ notes: 'x' }), ['5', 'notes'], new URLSearchParams(), { id: 1, role: 'MEMBER', teamId: 3 }, { team: 3 }),
+// 2026-12-11: 같은 팀 구성원은 서로의 업무를 고칠 수 있고, 팀이 없는 관리자(조회 전용)는 막힌다.
+test('work notes autosave refuses people outside the team and other fields', async () => {
+  await assert.rejects(teamWork(notesDb(2).db, put({ notes: 'x' }), ['5', 'notes'], new URLSearchParams(), { id: 1, isAdmin: true, teamId: null }, { team: 3 }),
     error => error.status === 403)
   await assert.rejects(teamWork(notesDb(1).db, put({ notes: 'x', status: 'DONE' }), ['5', 'notes'], new URLSearchParams(), { id: 1 }, { owner: 1 }),
     error => error.status === 400)
@@ -77,4 +78,28 @@ test('monthly summary also reads unfinished work that was due before this month'
   const { db, seen } = captureDb([])
   await teamWork(db, new Request('http://localhost/work'), [], new URLSearchParams('scope=summary'), { id: 1 }, { team: 2 })
   assert.match(seen.statement, /w\.status<>'DONE' AND w\.due_date<@start/)
+})
+
+// 상태만 바꾸기(2026-12-11): 칸반 이동·완료 체크가 다른 필드를 덮어쓰지 않도록 status·완료일만 고친다.
+const putStatus = value => new Request('http://localhost/work/5/status', { method: 'PUT', body: JSON.stringify(value) })
+
+test('status change updates only status and completion date for the assignee', async () => {
+  const { db, statements, bindings } = notesDb(1)
+  const response = await teamWork(db, putStatus({ status: 'DONE' }), ['5', 'status'], new URLSearchParams(), { id: 1 }, { owner: 1 })
+  assert.equal(response.status, 200)
+  const update = statements.find(sql => /^\s*UPDATE team_work/u.test(sql))
+  assert.match(update, /SET status=@status/u)
+  assert.doesNotMatch(update, /title|notes|due_date|assignee_id/u)
+  assert.equal(bindings.status, 'DONE')
+})
+
+test('a teammate may change status; outsiders, unknown statuses and extra fields are refused', async () => {
+  const teammate = await teamWork(notesDb(2).db, putStatus({ status: 'DONE' }), ['5', 'status'], new URLSearchParams(), { id: 1, teamId: 3 }, { team: 3 })
+  assert.equal(teammate.status, 200)
+  await assert.rejects(teamWork(notesDb(2).db, putStatus({ status: 'DONE' }), ['5', 'status'], new URLSearchParams(), { id: 1, isAdmin: true, teamId: null }, { team: 3 }),
+    error => error.status === 403)
+  await assert.rejects(teamWork(notesDb(1).db, putStatus({ status: 'LOST' }), ['5', 'status'], new URLSearchParams(), { id: 1 }, { owner: 1 }),
+    error => error.status === 400)
+  await assert.rejects(teamWork(notesDb(1).db, putStatus({ status: 'DONE', title: 'x' }), ['5', 'status'], new URLSearchParams(), { id: 1 }, { owner: 1 }),
+    error => error.status === 400)
 })

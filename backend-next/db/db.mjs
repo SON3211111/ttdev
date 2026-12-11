@@ -165,6 +165,9 @@ async function connect() {
       await migrateSingleAdmin(tx)
       // AI 비서 결과 집합 보관(로드맵 3단계): 사용자×대화×턴×하위 요청. 원문 내용은 저장하지 않는다(team/assistant-result-store.mjs).
       await migrateAssistantResultSets(tx)
+      // 회의록 결재 단계를 없앴다(2026-12-11): 예전 초안·결재 대기 회의록도 저장된 기록(APPROVED)으로 맞춘다.
+      await tx.request().batch(`IF OBJECT_ID(N'dbo.team_meetings', N'U') IS NOT NULL
+        UPDATE dbo.team_meetings SET approval_status='APPROVED' WHERE approval_status<>'APPROVED'`)
       await tx.request().batch(`IF OBJECT_ID(N'dbo.team_users_membership_by_title', N'C') IS NULL
       BEGIN
         ALTER TABLE dbo.team_users DROP CONSTRAINT team_users_membership_admin;

@@ -19,9 +19,9 @@ const rows = [
 ]
 const members = [{ id: 1, name: '김지우 (1팀)' }, { id: 2, name: '이민준 (1팀)' }, { id: 3, name: '박서연 (1팀)' }]
 
-test('team lead sees every week of the month newest first with submission counts and missing members', async () => {
+test('an admin sees every week of the month newest first with submission counts and missing members', async () => {
   const { db, statements } = fakeDb(rows, members)
-  const weeks = await reportWeeks(db, '2026-11', { id: 1, teamId: 7, managedTeamId: 7, role: 'LEAD' }, 7)
+  const weeks = await reportWeeks(db, '2026-11', { id: 1, teamId: 7, isAdmin: true }, 7)
   assert.deepEqual(weeks.map(item => item.week), ['2026-11-23', '2026-11-16', '2026-11-09', '2026-11-02'])
   const first = weeks.at(-1)
   assert.deepEqual([first.submitted, first.total, first.missing, first.team], [1, 3, ['김지우 (1팀)', '박서연 (1팀)'], 'DRAFT'])
@@ -29,14 +29,15 @@ test('team lead sees every week of the month newest first with submission counts
   assert.deepEqual(statements[0].bindings, { team: 7, first: '2026-11-02', last: '2026-11-23' })
 })
 
-test('member sees only own report state and published team reports', async () => {
-  const { db, statements } = fakeDb(rows)
+// 2026-12-11: 같은 팀 구성원은 팀 보고 초안도 같이 본다(함께 고치는 한 장).
+test('member sees own report state, submission status and the shared team report draft', async () => {
+  const { db, statements } = fakeDb(rows, members)
   const weeks = await reportWeeks(db, '2026-11', { id: 3, teamId: 7, role: 'MEMBER' }, 7)
   const first = weeks.at(-1)
-  assert.deepEqual(first, { week: '2026-11-02', current: false, mine: { submittedAt: null }, team: null })
+  assert.deepEqual(first, { week: '2026-11-02', current: false, mine: { submittedAt: null }, team: 'DRAFT', submitted: 1, total: 3, missing: ['김지우 (1팀)', '박서연 (1팀)'] })
   assert.equal(weeks.at(-2).team, 'PUBLISHED')
   assert.equal(weeks.at(-3).mine, null)
-  assert.equal(statements.length, 1)
+  assert.equal(statements.length, 2)
 })
 
 test('week list rejects a bad month and stops at the current week', async () => {
@@ -47,4 +48,10 @@ test('week list rejects a bad month and stops at the current week', async () => 
 test('a week belongs to the month of its Thursday', async () => {
   const weeks = await reportWeeks(fakeDb([]).db, '2026-12', { id: 3, teamId: 7 }, 7)
   assert.equal(weeks.at(-1).week, '2026-11-30')
+})
+
+test('an admin outside the team sees only published team reports', async () => {
+  const weeks = await reportWeeks(fakeDb(rows, members).db, '2026-11', { id: 99, teamId: null, isAdmin: true }, 7)
+  assert.equal(weeks.at(-1).team, null)
+  assert.equal(weeks.at(-2).team, 'PUBLISHED')
 })

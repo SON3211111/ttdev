@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CalendarCheck, CircleAlert, CircleCheck, Clock3, FileCheck2, Hourglass, Building } from 'lucide-react'
+import { CalendarCheck, CircleAlert, CircleCheck, Clock3, Hourglass, Building } from 'lucide-react'
 import { teamGet, withTeam } from '../api/team'
 import type { View } from './smartwork-data'
 
@@ -9,11 +9,11 @@ type MemberRow = Counts & { id: number; name: string; lead?: boolean; former?: b
 type Overview = {
   today: string; weekStart: string; weekEnd: string; totals: Counts; members: MemberRow[]
   oldestOverdue: { id: number; title: string; company: string | null; dueDate: string; assigneeName: string; days: number }[]
-  pendingMeetings: number; reports: { submitted: string[]; missing: string[] } | null
+  reports: { submitted: string[]; missing: string[] } | null
 }
 // 같은 팀 화면이라 이름 뒤 소속 표시(예: ‘(기술영업 1팀)’)는 뺍니다. 휴대폰에서 표가 덜 넓어집니다.
 const shortName = (name: string) => name.replace(/\s*\(.*\)$/u, '')
-type CompanyRow = Counts & { id: number; name: string; leadName: string | null; memberCount: number; pendingMeetings: number; reportsSubmitted: number }
+type CompanyRow = Counts & { id: number; name: string; leadName: string | null; memberCount: number; reportsSubmitted: number }
 type Company = { weekStart: string; weekEnd: string; teams: CompanyRow[] }
 
 const short = (value: string) => value.slice(5).replace('-', '/')
@@ -54,12 +54,12 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
   const companySection = showCompany && company && <section className="sw-card sw-module" aria-labelledby="dash-company">
     <h2 id="dash-company" className="sw-dash-title"><Building size={17} />전사 현황 <small>{company.teams.length}개 팀 · 팀 이름을 누르면 그 팀 대시보드</small></h2>
     <div className="sw-table-scroll" role="region" aria-label="전사 현황" tabIndex={0}><table className="sw-table sw-dash-table">
-      <thead><tr><th scope="col">팀</th><th scope="col" className="sw-dash-text">팀장</th><th scope="col">인원</th><th scope="col">진행 중</th><th scope="col">대기</th><th scope="col">기한 초과</th><th scope="col">이번 주 마감</th><th scope="col">이번 주 완료</th><th scope="col">주간보고 제출</th><th scope="col">결재 대기</th></tr></thead>
+      <thead><tr><th scope="col">팀</th><th scope="col" className="sw-dash-text">팀장</th><th scope="col">인원</th><th scope="col">진행 중</th><th scope="col">대기</th><th scope="col">기한 초과</th><th scope="col">이번 주 마감</th><th scope="col">이번 주 완료</th><th scope="col">주간보고 제출</th></tr></thead>
       <tbody>{company.teams.map(row => <tr key={row.id} className={hasTeam && row.id === teamId ? 'sw-dash-current' : undefined}>
         <th scope="row"><button type="button" className="sw-dash-team" onClick={() => openTeam(row.id)}>{row.name}</button></th>
         <td className="sw-dash-text">{row.leadName ? shortName(row.leadName) : '미지정'}</td><td>{row.memberCount}</td>
         {cell(row.inProgress)}{cell(row.waiting)}{cell(row.overdue, true)}{cell(row.dueThisWeek)}{cell(row.doneThisWeek)}
-        <td>{row.reportsSubmitted}/{row.memberCount}</td>{cell(row.pendingMeetings)}
+        <td>{row.reportsSubmitted}/{row.memberCount}</td>
       </tr>)}</tbody>
     </table></div>
   </section>
@@ -92,7 +92,9 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
         <span><span className="sw-stat-label">{name}</span><strong>{count}<small>건</small></strong></span>
       </button>)}</div>
 
+    {/* 왼쪽: 팀원별 현황과 주간보고 제출, 오른쪽: 오래된 지연 업무. 휴대폰에서는 이 순서로 한 줄씩. */}
     <div className="sw-dash-grid">
+      <div className="sw-dash-side">
       <section className="sw-card sw-module" aria-labelledby="dash-members">
         <h2 id="dash-members" className="sw-dash-title">팀원별 현황</h2>
         <div className="sw-table-scroll" role="region" aria-label="팀원별 현황" tabIndex={0}><table className="sw-table sw-dash-table">
@@ -105,6 +107,17 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
         </table></div>
         {!data.members.length && <p className="sw-empty">팀원이 없습니다.</p>}
       </section>
+      {reports && <section className="sw-card sw-module" aria-labelledby="dash-todo">
+        <h2 id="dash-todo" className="sw-dash-title">확인할 일</h2>
+        <ul className="sw-dash-list">
+          {reports && <li><button type="button" onClick={() => navigate('reports')}>
+            <span className="sw-stat-icon sw-stat-green"><CalendarCheck size={18} /></span>
+            <span><strong>이번 주 주간보고 제출 {reports.submitted.length}/{reportTotal}명</strong>
+              <small>{reports.missing.length ? '미제출: ' + reports.missing.map(shortName).join(', ') : '모두 제출했습니다'}</small></span>
+          </button></li>}
+        </ul>
+      </section>}
+      </div>
 
       <div className="sw-dash-side">
         <section className="sw-card sw-module" aria-labelledby="dash-overdue">
@@ -118,20 +131,6 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
           {totals.overdue > data.oldestOverdue.length && <button type="button" className="sw-secondary sw-dash-link" onClick={() => navigate('overdue')}>지연 업무 모두 보기</button>}
         </section>
 
-        <section className="sw-card sw-module" aria-labelledby="dash-todo">
-          <h2 id="dash-todo" className="sw-dash-title">확인할 일</h2>
-          <ul className="sw-dash-list">
-            <li><button type="button" onClick={() => navigate('reports')}>
-              <span className="sw-stat-icon sw-stat-blue"><FileCheck2 size={18} /></span>
-              <span><strong>결재 대기 회의록 {data.pendingMeetings}건</strong><small>회의·보고서에서 확인</small></span>
-            </button></li>
-            {reports && <li><button type="button" onClick={() => navigate('reports')}>
-              <span className="sw-stat-icon sw-stat-green"><CalendarCheck size={18} /></span>
-              <span><strong>이번 주 주간보고 제출 {reports.submitted.length}/{reportTotal}명</strong>
-                <small>{reports.missing.length ? '미제출: ' + reports.missing.map(shortName).join(', ') : '모두 제출했습니다'}</small></span>
-            </button></li>}
-          </ul>
-        </section>
       </div>
     </div>
 

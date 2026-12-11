@@ -36,18 +36,21 @@ async function weekWork(db, week, userId, team) {
 export async function reportData(db, week, user, team) {
   const self = user.id
   const own = team === user.teamId
+  // 같은 팀 구성원은 팀 보고(초안 포함)를 쓰고 읽고, 팀원 보고 내용도 읽는다. 관리자는 조회만 한다(2026-12-11).
   const lead = canManageTeam(user, team) ? 1 : 0
   const canReadSubmissions = lead || user.isAdmin ? 1 : 0
   const rows = await query(db, `SELECT ${columns},r.kind FROM team_reports r JOIN team_users u ON u.id=r.user_id
     WHERE r.week_start=@week AND r.team_id=@team AND (
       (r.kind='personal' AND ((r.user_id=@self AND @own=1) OR (@submissions=1 AND r.submitted_at IS NOT NULL)))
       OR (r.kind='team' AND (r.submitted_at IS NOT NULL OR @lead=1)))
-    ORDER BY u.name,u.id`, { week, self, lead, team, own: own ? 1 : 0, submissions: canReadSubmissions })
+    ORDER BY CASE WHEN r.kind='team' THEN r.submitted_at END DESC,u.name,u.id`, { week, self, lead, team, own: own ? 1 : 0, submissions: canReadSubmissions })
   const personal = own ? reportView(rows.find(row => row.kind === 'personal' && row.userId === self)) : null
   const teamReport = reportView(rows.find(row => row.kind === 'team'))
   const submissions = canReadSubmissions ? rows.filter(row => row.kind === 'personal' && row.submittedAt).map(reportView) : []
+  const submittedBy = await query(db, `SELECT r.user_id AS userId,u.name,r.submitted_at AS submittedAt FROM team_reports r JOIN team_users u ON u.id=r.user_id
+    WHERE r.week_start=@week AND r.team_id=@team AND r.kind='personal' AND r.submitted_at IS NOT NULL ORDER BY u.name,u.id`, { week, team })
   const work = personal?.work ?? (own ? await weekWork(db, week, self, team) : { completed: [], upcoming: [] })
-  return { personal, team: teamReport, submissions, ...work }
+  return { personal, team: teamReport, submissions, submittedBy, ...work }
 }
 
 async function readReports(db, week, user, team) {
@@ -55,15 +58,18 @@ async function readReports(db, week, user, team) {
 }
 
 async function saveReport(db, request, week, kind, user, team) {
-  if (kind === 'team' && !canManageTeam(user, team)) throw new ApiError(403, 'FORBIDDEN', '해당 팀의 팀장만 보고서를 작성할 수 있습니다.')
+  if (kind === 'team' && !canManageTeam(user, team)) throw new ApiError(403, 'FORBIDDEN', '팀 보고는 그 팀 구성원만 작성할 수 있습니다.')
   const input = await body(request, [...fields, 'submit'])
   if (typeof input.submit !== 'boolean') validate('submit')
   const [accomplishments, issues, nextPlan] = fields.map(field => text(input[field], field, 4000) ?? '')
   if (input.submit && ![accomplishments, issues, nextPlan].some(Boolean)) validate('accomplishments', '보고 내용을 입력해 주세요.')
+  // 팀 보고는 팀·주마다 한 장을 같이 고친다(처음 쓴 사람이 작성자로 남는다). 개인 보고는 사람마다 한 장.
   const parameters = { week, userId: user.id, kind, team }
   return transaction(db, async tx => {
-    const [existing] = await query(tx, `SELECT submitted_at AS submittedAt FROM team_reports WITH (UPDLOCK,HOLDLOCK)
-      WHERE team_id=@team AND week_start=@week AND user_id=@userId AND kind=@kind`, parameters)
+    const [existing] = await query(tx, `SELECT TOP (1) submitted_at AS submittedAt,user_id AS userId FROM team_reports WITH (UPDLOCK,HOLDLOCK)
+      WHERE team_id=@team AND week_start=@week AND kind=@kind AND (@kind='team' OR user_id=@userId)
+      ORDER BY CASE WHEN submitted_at IS NULL THEN 1 ELSE 0 END,submitted_at DESC`, parameters)
+    if (existing) parameters.userId = existing.userId
     if (existing?.submittedAt) throw new ApiError(409, 'REPORT_SUBMITTED', '제출한 보고는 수정할 수 없습니다.')
     const work = kind === 'personal' ? await weekWork(tx, week, user.id, team) : { completed: [], upcoming: [] }
     const snapshot = input.submit && kind === 'personal' ? JSON.stringify(work) : null
@@ -83,10 +89,9 @@ async function saveReport(db, request, week, kind, user, team) {
 }
 
 // 주간보고 주차 목록(GET reports?month=2026-12, 2026-12-11): 그달에 속한 주를 최근 주부터, 이번 주까지만.
-// 권한은 단건 조회(reportData)와 같다: 내 보고는 내 팀일 때만, 제출 현황은 팀장·관리자만, 팀 보고는 게시된 것(팀장은 초안도).
-// 미제출은 지금 팀 구성원 기준이다(화면의 제출 현황과 같음).
+// 내 보고는 내 팀일 때만, 제출 현황(누가 냈는지)은 누구나, 팀 보고는 게시된 것(관리자는 초안도). 미제출은 지금 팀 구성원 기준.
 export async function reportWeeks(db, month, user, team) {
-  if (!/^\d{4}-(0[1-9]|1[0-2])$/u.test(month ?? '')) validate('month', '조회할 달을 YYYY-MM으로 보내 주세요.')
+  if (!/^[1-9]\d{3}-(0[1-9]|1[0-2])$/u.test(month ?? '')) validate('month', '조회할 달을 YYYY-MM으로 보내 주세요.')
   const today = seoulToday()
   const current = shiftDay(today, -((new Date(today).getUTCDay() + 6) % 7))
   const weeks = []
@@ -98,7 +103,7 @@ export async function reportWeeks(db, month, user, team) {
   if (!weeks.length) return []
   const own = team === user.teamId
   const lead = canManageTeam(user, team)
-  const canReadSubmissions = lead || user.isAdmin
+  const canReadSubmissions = true // 제출 현황은 누구나(2026-12-11)
   const rows = await query(db, `SELECT CONVERT(char(10),week_start,23) AS week,kind,user_id AS userId,submitted_at AS submittedAt
     FROM team_reports WHERE team_id=@team AND week_start BETWEEN @first AND @last`, { team, first: weeks.at(-1), last: weeks[0] })
   const members = canReadSubmissions ? await query(db, `SELECT id,name FROM team_users

@@ -23,7 +23,8 @@ export const runtime = 'nodejs'
 
 // 팀 데이터는 기본으로 요청한 사용자의 팀으로 범위를 제한합니다.
 // 회사 관리자는 다른 팀의 공간을 읽기 전용으로 열 수 있습니다.
-async function teamScope(db, request, user, search, approval) {
+// 회의 결재가 없어져(2026-12-11) 다른 팀에는 쓰기 예외가 없다.
+async function teamScope(db, request, user, search) {
   const value = search.get('team')
   if (value === null) {
     if (!user.teamId) throw new ApiError(400, 'TEAM_REQUIRED', '조회할 팀을 지정해 주세요.')
@@ -34,7 +35,7 @@ async function teamScope(db, request, user, search, approval) {
   if (!canViewAll(user)) throw new ApiError(403, 'FORBIDDEN', '다른 팀은 회사 관리자만 조회할 수 있습니다.')
   const [team] = await query(db, 'SELECT id FROM teams WHERE id=@id', { id: +value })
   if (!team) throw new ApiError(404, 'TEAM_NOT_FOUND', '팀을 찾을 수 없습니다.')
-  if (request.method !== 'GET' && !approval) throw new ApiError(403, 'FORBIDDEN', '다른 팀의 업무·회의·보고서는 조회만 할 수 있습니다.')
+  if (request.method !== 'GET') throw new ApiError(403, 'FORBIDDEN', '다른 팀의 업무·회의·보고서는 조회만 할 수 있습니다.')
   return +value
 }
 
@@ -78,8 +79,7 @@ async function teamRequest(db, request, [resource, ...path], search) {
   if (resource === 'teams') return teams(db, request, path, user)
   if (resource === 'users') return orgUsers(db, request, path, user)
   if (!['work', 'reports', 'meetings', 'dashboard', 'members'].includes(resource)) return
-  const approval = resource === 'meetings' && request.method === 'PUT' && path.length === 3 && path[2] === 'approval'
-  const team = await teamScope(db, request, user, search, approval)
+  const team = await teamScope(db, request, user, search)
   const params = new URLSearchParams(search)
   params.delete('team')
   if (resource === 'work') return teamWork(db, request, path, params, user, { team, otherTeam: team !== user.teamId })

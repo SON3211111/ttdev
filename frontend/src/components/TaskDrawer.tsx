@@ -174,7 +174,7 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, remove, ca
             <CategoryBadge category={task.category} /><span className="sw-detail-code">{workCode(task.id)}</span></p>
           <p className="sw-detail-title">{task.title || task.company || '제목 없음'}</p>
           <p className="sw-detail-period">{period} · 총 {days}일간</p>
-          {!canEdit && <p className="sw-hint">담당자와 팀장만 수정할 수 있습니다.</p>}
+          {!canEdit && <p className="sw-hint">조회 전용이라 수정할 수 없습니다.</p>}
         </div>}
         <div className="sw-detail-main">
           <section className="sw-detail-section" aria-labelledby="sw-sec-basic"><h3 id="sw-sec-basic">기본 정보</h3>

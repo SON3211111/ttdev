@@ -1,6 +1,6 @@
 import { CalendarDays, CalendarRange, ClipboardCheck, FileText } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { canApproveCompanyMeetings, canViewAll, teamGet, teamWrite, titleLabel, withTeam, type Team, type TeamMember, type TeamSession, type TeamUser } from '../api/team'
+import { canViewAll, teamGet, teamWrite, titleLabel, withTeam, type Team, type TeamMember, type TeamSession, type TeamUser } from '../api/team'
 import TeamReports from './TeamReports'
 import OrgAdmin from './OrgAdmin'
 import SettingsPage from '../components/SettingsPage'
@@ -227,7 +227,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
       <span className="sw-page-icon" aria-hidden="true"><FileText size={22} /></span>
       <div>
         <h1 className="sw-page-title">회의·보고서</h1>
-        <p>{viewTeam ? `${viewTeamName} 보고서 조회${canApproveCompanyMeetings(user) ? ' · 회의 결재 가능' : ''}` : '회의 내용을 남기고 결재를 올리거나, 한 주의 업무를 보고합니다.'}</p>
+        <p>{viewTeam ? `${viewTeamName} 보고서 조회` : '회의 내용을 남기고, 한 주의 업무를 보고합니다.'}</p>
       </div>
     </header>
     <div className="sw-rp-kinds" role="group" aria-label="보고서 종류">
@@ -237,9 +237,9 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
         </button>)}
     </div>
     {currentReport === 'personal' ? (meetingLink
-      ? <TeamReports key={'reports-' + (viewTeam ?? 'own') + '-' + (linkedDay ?? '')} user={user} members={members} teamId={viewTeam} readOnly={!!viewTeam} initialWeek={linkedDay} onBack={() => chooseReport('personal')} />
+      ? <TeamReports key={'reports-' + (viewTeam ?? 'own') + '-' + (linkedDay ?? '')} members={members} teamId={viewTeam} readOnly={!!viewTeam} initialWeek={linkedDay} onBack={() => chooseReport('personal')} />
       // 주간 업무보고도 주차 목록이 먼저이고, 줄을 누르면 그 주 보고 화면(team-reports?kind=personal&date=)을 엽니다.
-      : <ReportWeekList key={'weeks-' + (viewTeam ?? 'own')} teamId={viewTeam} readOnly={!!viewTeam} manager={user.role === 'LEAD' || !!user.isAdmin}
+      : <ReportWeekList key={'weeks-' + (viewTeam ?? 'own')} teamId={viewTeam} readOnly={!!viewTeam} manager={!!user.isAdmin}
         open={week => navigate(`team-reports?kind=personal&date=${week}${viewTeam ? '&team=' + viewTeam : ''}`)} />)
       // 회의 보고서는 목록이 먼저이고, 줄을 누르면 주소(team-reports?kind=&date=)로 그 회의록의 작성·상세 화면을 엽니다.
       : meetingLink ? <TeamMeetings key={currentReport + '-' + (viewTeam ?? 'own') + '-' + (linkedDay ?? '')}

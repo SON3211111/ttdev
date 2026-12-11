@@ -1,4 +1,4 @@
-// 회의·보고서 화면(TeamMeetings·TeamReports)이 함께 쓰는 조각: 날짜 이동, 결재·제출 단계, 작성 칸, 읽기 칸.
+// 회의·보고서 화면(TeamMeetings·TeamReports)이 함께 쓰는 조각: 날짜 이동, 제출 단계, 작성 칸, 읽기 칸.
 import type { ReactNode } from 'react'
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
 import { shiftDay } from './report-dates'
@@ -21,7 +21,7 @@ export function DateStepper({ label, value, step, unit, disabled, onChange, curr
   </div>
 }
 
-// 진행 단계(예: 작성 → 결재 대기 → 결재 완료). done은 끝난 단계 수입니다.
+// 진행 단계(예: 작성 → 제출). done은 끝난 단계 수입니다.
 export function Steps({ steps, done }: { steps: string[]; done: number }) {
   return <ol className="sw-rp-steps" aria-label="진행 단계">
     {steps.map((step, index) => <li key={step} className={index < done ? 'is-done' : index === done ? 'is-current' : ''} aria-current={index === done ? 'step' : undefined}>

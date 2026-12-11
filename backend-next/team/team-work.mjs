@@ -92,7 +92,7 @@ function workId(value) {
   return +value
 }
 
-// 팀장만 다른 사람에게 배정할 수 있고, 같은 팀 사람에게만 배정합니다. 개인 공간 업무의 담당자는 본인입니다.
+// 관리자만 다른 사람에게 배정할 수 있고, 같은 팀 사람에게만 배정합니다. 개인 공간 업무의 담당자는 본인입니다.
 async function assignee(db, user, value, fallback, scope) {
   if (value === undefined) return fallback
   const id = workId(value)
@@ -138,7 +138,7 @@ function workValues(input, current, allowed) {
   }
 }
 
-// 회의 후속 업무 등록(team-meetings.mjs)도 같은 검증·권한(담당자 지정은 팀장)으로 업무를 만든다.
+// 회의 후속 업무 등록(team-meetings.mjs)도 같은 검증·권한(남을 담당자로 지정하는 건 관리자)으로 업무를 만든다.
 export async function create(db, input, user, scope, sourceQuoteId = null) {
   const value = workValues(input, null, categoriesByKind[await workKind(db, scope, user)])
   const assigneeId = await assignee(db, user, input.assigneeId, user.id, scope)
@@ -285,6 +285,24 @@ export async function teamWork(db, request, path, params, user, scope) {
       if (!canEdit(source)) throw forbidden()
       if (source.category !== 'QUOTE' || source.status !== 'DONE') validate('sourceQuoteId', '완료된 견적만 납품으로 이을 수 있습니다.')
       return create(tx, { ...input, company: source.company, notes: source.notes, category: 'DELIVERY', status: 'WAITING' }, user, scope, id)
+    })
+  }
+  // 상태만 바꾸기(칸반 이동·완료 체크, 2026-12-11): 다른 칸은 서버에 있는 값 그대로 둔다.
+  // 예전에는 화면에 들고 있던 업무 전체를 다시 보내, 그사이 동료가 바꾼 마감일·메모를 되돌릴 수 있었다.
+  if (path.length === 2 && path[1] === 'status' && request.method === 'PUT') {
+    const input = await body(request, ['status'])
+    const status = choice(input.status, 'status', statuses)
+    return transaction(db, async tx => {
+      const current = await read(tx, true)
+      if (!canEdit(current)) throw forbidden()
+      if (current.status === status) return Response.json(current)
+      await query(tx, `UPDATE team_work SET status=@status,
+        completed_date=CASE WHEN @status='DONE' THEN COALESCE(completed_date,CONVERT(date,@today)) END WHERE id=@id`, { id, status, today: seoulToday() })
+      const saved = await read(tx)
+      await query(tx, 'INSERT INTO team_work_history(work_id,actor_id,changes) VALUES (@id,@actor,@changes)',
+        { id, actor: user.id, changes: JSON.stringify({ status: { before: current.status, after: saved.status } }) })
+      await notifyWork(tx, user, current, saved)
+      return Response.json(saved)
     })
   }
   if (path.length !== 1 || !['DELETE', 'PUT'].includes(request.method)) return

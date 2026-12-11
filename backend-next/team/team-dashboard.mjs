@@ -5,7 +5,7 @@
 // 팀 업무는 팀 캘린더와 같은 범위(team_id가 그 팀이고 개인 업무가 아닌 것)다. 개인 캘린더 업무는 세지 않는다.
 import { query } from '../db/db.mjs'
 import { ApiError, seoulToday, shiftDay } from '../lib/validation.mjs'
-import { canManageTeam, canViewAll } from './team-auth.mjs'
+import { canViewAll } from './team-auth.mjs'
 
 // 이번 주: 월요일~일요일(주간보고의 주와 같음).
 export function weekBounds(today = seoulToday()) {
@@ -25,7 +25,7 @@ const numbers = row => Object.fromEntries(Object.keys(zero).map(key => [key, Num
 export async function teamOverview(db, user, team, today = seoulToday()) {
   const week = weekBounds(today)
   const params = { team, ...week }
-  const [members, perAssignee, oldest, [meetings], submitted] = await Promise.all([
+  const [members, perAssignee, oldest, submitted] = await Promise.all([
     query(db, `SELECT id,name,CASE WHEN managed_team_id=@team THEN 1 ELSE 0 END AS lead FROM team_users
       WHERE is_active=1 AND (team_id=@team OR managed_team_id=@team) ORDER BY lead DESC,name,id`, params),
     query(db, `SELECT w.assignee_id AS userId,u.name,${counts} FROM team_work w JOIN team_users u ON u.id=w.assignee_id
@@ -35,7 +35,6 @@ export async function teamOverview(db, user, team, today = seoulToday()) {
       FROM team_work w JOIN team_users u ON u.id=w.assignee_id
       WHERE w.team_id=@team AND w.personal_owner_id IS NULL AND w.status<>'DONE' AND w.due_date<@today
       ORDER BY w.due_date,w.id`, params),
-    query(db, `SELECT COUNT(*) AS pending FROM team_meetings WHERE team_id=@team AND approval_status='PENDING'`, params),
     query(db, `SELECT user_id AS userId FROM team_reports
       WHERE kind='personal' AND week_start=@weekStart AND team_id=@team AND submitted_at IS NOT NULL`, params),
   ])
@@ -45,18 +44,17 @@ export async function teamOverview(db, user, team, today = seoulToday()) {
   const memberIds = new Set(members.map(member => member.id))
   const former = perAssignee.filter(row => !memberIds.has(row.userId)).map(row => ({ id: row.userId, name: row.name, former: true, ...numbers(row) }))
   const totals = Object.fromEntries(Object.keys(zero).map(key => [key, perAssignee.reduce((sum, row) => sum + Number(row[key] ?? 0), 0)]))
-  const showReports = canManageTeam(user, team) || canViewAll(user)
   const submittedIds = new Set(submitted.map(row => row.userId))
   return Response.json({
     ...week,
     totals,
     members: [...memberRows, ...former],
     oldestOverdue: oldest,
-    pendingMeetings: Number(meetings?.pending ?? 0),
-    reports: showReports ? {
+    // 주간보고 제출·미제출은 팀원 누구나 본다(2026-12-11 사용자 결정). 보고 내용은 관리자만(team-reports.mjs).
+    reports: {
       submitted: members.filter(member => submittedIds.has(member.id)).map(member => member.name),
       missing: members.filter(member => !submittedIds.has(member.id)).map(member => member.name),
-    } : null,
+    },
   })
 }
 
@@ -66,7 +64,6 @@ export async function companyOverview(db, user, today = seoulToday()) {
   const rows = await query(db, `SELECT t.id,t.name,t.kind,
       (SELECT name FROM team_users l WHERE l.managed_team_id=t.id AND l.is_active=1) AS leadName,
       (SELECT COUNT(*) FROM team_users m WHERE m.is_active=1 AND (m.team_id=t.id OR m.managed_team_id=t.id)) AS memberCount,
-      (SELECT COUNT(*) FROM team_meetings mt WHERE mt.team_id=t.id AND mt.approval_status='PENDING') AS pendingMeetings,
       (SELECT COUNT(*) FROM team_reports r JOIN team_users ru ON ru.id=r.user_id
         WHERE r.team_id=t.id AND r.kind='personal' AND r.week_start=@weekStart AND r.submitted_at IS NOT NULL
           AND ru.is_active=1 AND (ru.team_id=t.id OR ru.managed_team_id=t.id)) AS reportsSubmitted,
@@ -74,5 +71,5 @@ export async function companyOverview(db, user, today = seoulToday()) {
     FROM teams t OUTER APPLY (SELECT ${counts} FROM team_work w WHERE w.team_id=t.id AND w.personal_owner_id IS NULL) s
     ORDER BY t.sort_order,t.id`, week)
   return Response.json({ ...week, teams: rows.map(row => ({ id: row.id, name: row.name, kind: row.kind, leadName: row.leadName,
-    memberCount: row.memberCount, pendingMeetings: row.pendingMeetings, reportsSubmitted: row.reportsSubmitted, ...numbers(row) })) })
+    memberCount: row.memberCount, reportsSubmitted: row.reportsSubmitted, ...numbers(row) })) })
 }

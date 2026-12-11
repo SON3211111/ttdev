@@ -75,7 +75,7 @@ function NoticeCenter({ notices }: { notices: Notices }) {
   const shown = unreadOnly ? notices.items.filter(item => !item.readAt) : notices.items
   return <section className="sw-card sw-module sw-notice-page" aria-labelledby="notice-title">
     <header className="sw-notice-head">
-      <div><h2 id="notice-title">알림</h2><p>업무 배정·변경, 회의 결재, 주간보고, 업무 알림을 모아 봅니다. 30일이 지나면 지워져요.</p></div>
+      <div><h2 id="notice-title">알림</h2><p>업무 배정·변경, 주간보고, 업무 알림을 모아 봅니다. 30일이 지나면 지워져요.</p></div>
       <div className="sw-board-options">
         <div className="sw-mode" role="group" aria-label="알림 거르기">
           <button type="button" aria-pressed={!unreadOnly} onClick={() => setUnreadOnly(false)}>전체 {notices.items.length}</button>

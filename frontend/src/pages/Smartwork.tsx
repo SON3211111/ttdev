@@ -17,7 +17,7 @@ import { NotificationPage } from '../components/NotificationCenter'
 import { useNotifications } from '../components/notifications'
 import { KindContext } from '../components/kind-context'
 import { calendarGrid, calendarStep, categoriesByKind, categoryLabel, overdueDays, overlaps, reminderDue, seoulDate, shiftDate, visibilityLabels, type Task, type View, type Category, type WorkStatus, type WorkDetailLocation } from '../components/smartwork-data'
-import { canApproveCompanyMeetings, canViewAll, teamGet, teamWrite, withTeam, type Team, type TeamKind, type TeamUser } from '../api/team'
+import { canViewAll, teamGet, teamWrite, withTeam, type Team, type TeamKind, type TeamUser } from '../api/team'
 import './Smartwork.css'
 
 const labels = { today: '오늘의 업무', notifications: '오늘 알림 업무', overdue: '지연 업무', completed: '완료 업무' }
@@ -238,13 +238,14 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   const previousDone = previousMonthTasks?.filter(matches).filter(task => task.status === '완료' && task.completedDate?.startsWith(monthStep(doneMonth, -1))).length
   const open = (task: Task) => setDrawer({ date: task.start, task })
   const taskSpace = (task?: Task): SaveTarget => task?.companyVisible ? 'company' : currentSpace
-  const canEdit = (task: Task) => !viewOnly && (personal || (taskSpace(task) === 'team' && user?.role === 'LEAD') || user?.id === task.assigneeId)
+  // 같은 팀이면 누구나 팀 업무를 고칩니다(2026-12-11). 다른 팀 조회(viewOnly)는 관리자도 읽기 전용.
+  const canEdit = (task: Task) => !viewOnly && (personal || taskSpace(task) === 'team' || user?.id === task.assigneeId)
   const visibleHere = (space: SaveTarget) => space === currentSpace || (space === 'company' && currentSpace === 'team' && (currentView === 'calendar' || currentView === 'board'))
   const toggle = async (task: Task) => {
     if (pendingTask || !canEdit(task)) return
     setPendingTask(task.id)
     try {
-      await writeTask({ ...task, status: task.status === '완료' ? '대기' : '완료' })
+      await writeStatus(task, task.status === '완료' ? '대기' : '완료')
       setFeedback((task.company || task.title) + ' 상태를 변경했습니다.')
       setError('')
     } catch (error) {
@@ -253,12 +254,12 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
       setPendingTask(undefined)
     }
   }
-  // 칸반에서 상태 바꾸기: 업무 수정과 같은 저장이라 서버가 권한을 다시 확인하고 변경 이력을 남깁니다.
+  // 칸반에서 상태 바꾸기: 상태만 보내므로 그사이 동료가 바꾼 다른 칸을 덮어쓰지 않습니다(서버가 권한 확인·변경 이력·알림).
   const changeStatus = async (task: Task, status: WorkStatus) => {
     if (pendingTask || !canEdit(task) || task.status === status) return
     setPendingTask(task.id)
     try {
-      await writeTask({ ...task, status })
+      await writeStatus(task, status)
       setFeedback(`${task.title || task.company} → ${status}`)
       setError('')
     } catch (error) {
@@ -281,7 +282,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
     const path = workPaths[task.id ? original : destination]
     const common = { title: task.title || task.company, startDate: task.start, dueDate: task.end, time: task.time || null,
       endTime: task.endTime || null,
-      alerts: task.alerts, repeat: task.repeat, assigneeId: destination === 'team' && user?.role === 'LEAD' ? task.assigneeId : undefined }
+      alerts: task.alerts, repeat: task.repeat, assigneeId: destination === 'team' ? task.assigneeId : undefined }
     const payload = source ? common : { ...common, company: task.company || null, category: categoryToApi[task.category],
       status: statusToApi[task.status], notes: task.notes, ...(moving && { visibility: destination }) }
     const saved = fromWork(await teamWrite<ApiWork>(source ? `${path}/${source.id}/delivery` : task.id ? path + '/' + task.id : path,
@@ -296,6 +297,17 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
       refresh.current?.()
       return saved
     }
+    return showSaved(saved, destination)
+  }
+
+  // 상태만 저장(PUT .../status): 칸반 이동과 완료 체크.
+  async function writeStatus(task: Task, status: WorkStatus) {
+    const space = taskSpace(task)
+    const saved = fromWork(await teamWrite<ApiWork>(`${workPaths[space]}/${task.id}/status`, 'PUT', { status: statusToApi[status] }))
+    return showSaved(saved, space)
+  }
+
+  function showSaved(saved: Task, destination: SaveTarget) {
     if (!visibleHere(destination)) return saved
     const merge = (previous?: Task[]) => {
       const items = previous ?? []
@@ -361,7 +373,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
         setViewCache(cache => Object.fromEntries(Object.entries(cache).map(([key, items]) => [key, patch(items)])))
         setDetailTask(current => current?.id === task.id ? { ...current, notes } : current)
       } : undefined}
-      canEdit={!task || canEdit(task)} members={!viewOnly && user?.role === 'LEAD' && (scope === 'team' || (!task && !state.source)) ? members : []}
+      canEdit={!task || canEdit(task)} members={!viewOnly && (scope === 'team' || (!task && !state.source)) ? members : []}
       openFull={task && !inline ? () => openDetail(detailRoute(task.id)) : undefined}
       openDelivery={inline ? undefined : source => setDrawer({ source, date: todayDate })}
       openQuote={inline ? id => openDetail(detailRoute(String(id)))
@@ -407,7 +419,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
           <span className="sr-only" role="status">{feedback}</span>
           {error && <p className="sw-error" role="alert">{error}</p>}
           {(detailWorkId ? !detailTask : workViews && !shownTasks) && !error && <p role="status" className="sr-only">업무를 불러오는 중입니다…</p>}
-          {viewOnly && currentView !== 'workspace' && <p className="sw-readonly-banner"><b>{currentView === 'reports' && canApproveCompanyMeetings(user) ? '조회·결재' : '읽기 전용'}</b>{teamName}을(를) 보고 있습니다.
+          {viewOnly && currentView !== 'workspace' && <p className="sw-readonly-banner"><b>읽기 전용</b>{teamName}을(를) 보고 있습니다.
             {ownTeamId && <button type="button" className="sw-secondary" onClick={() => selectTeam?.(ownTeamId)}>내 팀으로 돌아가기</button>}</p>}
           {detailWorkId && (detailTask ? <>
             {renderTask({ date: detailTask.start, task: detailTask }, true)}
@@ -446,7 +458,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
               <span><span className="sw-stat-label">{name}</span><strong>{count}<small>건</small></strong><span className="sw-stat-link">자세히 보기 ›</span></span>
             </button>)}</div>
             {/* 업무 목록을 불러오는 중에도 새 업무 등록은 바로 열립니다(저장하면 목록에 추가되고 다시 읽음). */}
-            <CalendarView space={{ current: currentSpace, switchTo: space => { if (space !== (personal ? 'personal' : 'team')) switchWorkspace(space) } }} cursor={cursor} setCursor={setCursor} mode={mode} setMode={setMode} tasks={viewFiltered} open={open} today={todayDate} readOnly={viewOnly} create={date => {
+            <CalendarView space={{ current: currentSpace, switchTo: space => { if (space !== currentSpace) switchWorkspace(space) } }} cursor={cursor} setCursor={setCursor} mode={mode} setMode={setMode} tasks={viewFiltered} open={open} today={todayDate} readOnly={viewOnly} create={date => {
               if (!viewOnly) setDrawer({ date })
             }} />
           </>}

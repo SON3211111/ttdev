@@ -9,7 +9,7 @@ const cookieName = 'ttech_session'
 const lifetime = 60 * 60 * 24 * 7
 const credentials = ['email', 'password']
 const invalidLogin = () => new ApiError(401, 'UNAUTHORIZED', '이메일 또는 비밀번호를 확인해 주세요.')
-const checkLoginAttempts = loginLimiter()
+const loginAttempts = loginLimiter()
 // 세션과 로그인 응답에 쓰는 사용자 정보입니다. 관리자는 소속 팀이 없습니다.
 const userColumns = `u.id,u.name,u.email,CASE WHEN u.managed_team_id IS NULL THEN 'MEMBER' ELSE 'LEAD' END AS role,
   u.is_admin AS isAdmin,u.title,u.team_id AS membershipTeamId,u.managed_team_id AS managedTeamId,
@@ -78,7 +78,9 @@ export function requireAdmin(user) {
 // 회사 관리자만 다른 팀을 읽기 전용으로 볼 수 있습니다.
 export const titles = ['대표', '본부장', '팀장', '프로']
 export const canViewAll = user => !!user.isAdmin
-export const canManageTeam = (user, teamId) => teamId != null && user.managedTeamId === teamId
+// 팀 일(서로 업무 배정·수정, 팀 주간보고 쓰기, 팀원 보고 내용 읽기)은 그 팀 구성원 누구나 동등하게 한다(2026-12-11 사용자 결정).
+// 직급(대표·본부장·팀장)은 표시용이다. 관리자는 팀에 속하지 않고, 다른 팀은 읽기 전용으로만 본다(route.js teamScope).
+export const canManageTeam = (user, teamId) => teamId != null && user.teamId === teamId
 
 // 대표·본부장은 회사 전체에 각각 1명만 둘 수 있습니다. exceptId는 직급을 바꾸는 본인을 제외할 때 씁니다.
 export const uniqueTitles = ['대표', '본부장']
@@ -172,10 +174,15 @@ export async function auth(db, request, action) {
     const input = await body(request, credentials)
     const email = emailOf(input.email)
     const password = passwordOf(input.password, 1)
-    checkLoginAttempts(email, clientAddress(request))
+    const address = clientAddress(request)
+    loginAttempts.check(email, address)
     const [user] = await query(db, 'SELECT id,password_hash FROM team_users WHERE email=@email AND is_active=1', { email })
     const placeholder = '0'.repeat(32) + ':' + '0'.repeat(128)
-    if (!await verifyPassword(password, user?.password_hash ?? placeholder) || !user) throw invalidLogin()
+    if (!await verifyPassword(password, user?.password_hash ?? placeholder) || !user) {
+      loginAttempts.fail(email, address)
+      throw invalidLogin()
+    }
+    loginAttempts.succeed(email, address)
     return loginResponse(db, user, request, user.password_hash)
   }
   if (action === 'password') {

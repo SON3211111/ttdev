@@ -21,14 +21,11 @@ export const uniqueTitles: Title[] = ['대표', '본부장']
 // 화면 표기: 기술(기술영업), 개발(솔루션개발), 연구(기업부설연구소), 경영(경영지원). 내부 코드는 SALES·DEV·TECH·SUPPORT입니다.
 export const teamKindLabels: Record<TeamKind, string> = { SALES: '기술', DEV: '개발', TECH: '연구', SUPPORT: '경영' }
 
-// 관리자와 팀장 이상(팀장·본부장·대표)은 다른 팀을 읽기 전용으로 볼 수 있습니다.
+// 관리자만 다른 팀을 읽기 전용으로 볼 수 있습니다(직급은 권한과 무관, 2026-12-11).
 export function canViewAll(user?: Pick<TeamUser, 'isAdmin' | 'title' | 'role'> | null) {
   return !!user?.isAdmin
 }
 
-export function canApproveCompanyMeetings(user?: Pick<TeamUser, 'isAdmin' | 'title'> | null) {
-  return !!user?.isAdmin && (user.title === null || uniqueTitles.includes(user.title))
-}
 
 // 화면에 보여줄 직급 표기. 관리자 권한이 있으면 "(관리자)"를 붙입니다.
 export function titleLabel(user: { title?: Title | null; isAdmin?: boolean; role?: Role }) {

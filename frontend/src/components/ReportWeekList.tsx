@@ -1,5 +1,5 @@
 // 주간 업무보고 주차 목록(2026-12-11): 한 달의 주를 최근 주부터 보여 주고, 줄을 누르면 그 주의 보고 화면을 엽니다.
-// 팀장·관리자는 제출 인원과 미제출자를, 팀원은 내 보고 상태를 봅니다. 서버: GET reports?month=YYYY-MM
+// 팀원 누구나 제출 인원과 미제출자를 보고, 팀원은 내 보고 상태도 봅니다. 서버: GET reports?month=YYYY-MM
 import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, FileText, Megaphone, PenLine, UserRoundX } from 'lucide-react'
 import { teamGet, withTeam } from '../api/team'
@@ -36,16 +36,18 @@ export default function ReportWeekList({ teamId, readOnly, manager, open }: {
   const memory = 'ttech-report-month'
   const [month, setMonth] = useState(() => sessionStorage.getItem(memory) ?? today.slice(0, 7))
   const [result, setResult] = useState<{ key: string; items: Week[] }>()
-  const [error, setError] = useState('')
+  const [failure, setError] = useState<{ key: string; message: string }>()
   const key = `${month}/${teamId ?? ''}`
   const items = result?.key === key ? result.items : undefined
+  // 오류는 그 달·팀 목록에만 보입니다(다른 달로 넘기면 사라지고 다시 불러옵니다).
+  const error = failure?.key === key ? failure.message : ''
 
   useEffect(() => {
     sessionStorage.setItem(memory, month)
     const controller = new AbortController()
     teamGet<Week[]>(withTeam(`reports?month=${month}`, teamId), controller.signal)
       .then(list => setResult({ key: `${month}/${teamId ?? ''}`, items: list }))
-      .catch(reason => { if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : '목록을 불러오지 못했습니다.') })
+      .catch(reason => { if (!controller.signal.aborted) setError({ key: `${month}/${teamId ?? ''}`, message: reason instanceof Error ? reason.message : '목록을 불러오지 못했습니다.' }) })
     return () => controller.abort()
   }, [month, teamId])
 
@@ -53,7 +55,7 @@ export default function ReportWeekList({ teamId, readOnly, manager, open }: {
   const currentWeek = monday(today)
   const thisWeek = items?.find(item => item.current)
 
-  // 팀원은 내 보고, 팀장은 팀 보고, 다른 팀을 보는 관리자는 게시된 팀 보고가 줄의 상태입니다.
+  // 팀원은 내 보고, 팀 밖 관리자는 팀 보고가 줄의 상태입니다. 제출 인원·미제출자는 누구나 봅니다.
   function badge(item: Week): [string, number] {
     if (!manager && item.mine !== undefined) return item.mine?.submittedAt ? ['제출됨', 3] : item.mine ? ['작성 중', 1] : ['미작성', 0]
     return item.team === 'PUBLISHED' ? ['팀 보고 게시', 3] : item.team === 'DRAFT' ? ['팀 보고 초안', 1] : [readOnly ? '팀 보고 없음' : '팀 보고 미작성', 0]
@@ -63,7 +65,7 @@ export default function ReportWeekList({ teamId, readOnly, manager, open }: {
     <header className="sw-rp-head">
       <div>
         <h2 id="report-list-title">주간 업무보고</h2>
-        <p className="sw-rp-intro">{manager ? '주마다 누가 보고를 냈는지 보고, 줄을 눌러 내용과 팀 보고를 확인합니다.' : '주마다 내가 한 일을 보고합니다. 줄을 누르면 그 주 보고를 열어요.'}</p>
+        <p className="sw-rp-intro">{manager ? '주마다 누가 보고를 냈는지 보고, 줄을 눌러 내용과 팀 보고를 확인합니다.' : '주마다 내가 한 일을 보고하고, 누가 냈는지 함께 봅니다. 줄을 누르면 그 주 보고를 열어요.'}</p>
         <div className="sw-rp-stepper">
           <button type="button" className="sw-icon-button" aria-label="이전 달" onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft size={18} /></button>
           <span className="sw-rp-date"><strong>{year}년 {monthNumber}월</strong></span>
@@ -92,7 +94,7 @@ export default function ReportWeekList({ teamId, readOnly, manager, open }: {
                 {!!missing.length && <span className="sw-rp-missing"><UserRoundX size={13} />미제출 {missing.slice(0, 4).map(shortName).join(', ')}{missing.length > 4 && ` 외 ${missing.length - 4}명`}</span>}
                 {item.total !== undefined && !missing.length && !!item.total && <span>모두 제출</span>}
                 {manager && item.mine !== undefined && <span>내 보고 {item.mine?.submittedAt ? '제출' : item.mine ? '작성 중' : '미작성'}</span>}
-                {(!manager || readOnly) && <span><Megaphone size={13} />팀 보고 {item.team === 'PUBLISHED' ? '게시됨' : '아직 없음'}</span>}
+                {(!manager || readOnly) && item.total === undefined && <span><Megaphone size={13} />팀 보고 {item.team === 'PUBLISHED' ? '게시됨' : '아직 없음'}</span>}
               </small>
             </span>
             <span className={`sw-rp-badge is-stage-${stage}`}>{label}</span>

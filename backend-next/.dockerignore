@@ -1,3 +1,19 @@
 node_modules
 .next
 *.test.mjs
+# 비밀값은 이미지에 넣지 않는다(실행 때 환경변수로 준다).
+.env
+.env.*
+# AI 비서 실사용 기록·학습용 데이터·예전 모델은 이미지에 넣지 않는다(실사용 질문이 들어 있음, 약 90MB).
+# 서버가 읽는 것은 nlu/runtime, nlu/registry, nlu/models/nlu-model*.json 뿐이다.
+nlu/feedback
+nlu/data
+nlu/train
+nlu/eval
+nlu/models/*/
+nlu/models/*.log
+nlu/models/train-log.json
+# 평가·진단 결과와 시험용 스크립트(질문 예시가 들어 있음)는 운영 이미지에 넣지 않는다.
+*-probe-*.json
+*-compare-*.json
+testing/

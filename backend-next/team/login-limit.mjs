@@ -1,39 +1,57 @@
 import { ApiError } from '../lib/validation.mjs'
 
-// 로그인 시도 제한. 회사 전체 합계로 막으면 한 사람이 분당 몇십 번만 보내도 전 직원 로그인이 멈추므로,
-// 접속 주소(IP)와 계정마다 따로 센다.
-// - 주소: 1분에 30번. 한 PC에서 여러 계정을 돌아가며 맞혀 보는 것을 막는다.
-// - 계정: 1분에 8번, 1시간에 30번. 여러 주소에서 한 계정을 노려도 하루 720번을 넘지 못한다.
-// 막힌 사람은 그 창이 끝나면 다시 시도할 수 있다(영구 잠금은 남이 일부러 잠글 수 있어 두지 않는다).
+// 로그인 실패 제한(2026-12-11 개정). 성공한 로그인은 세지 않고, 성공하면 그 주소·계정의 실패 기록을 지운다.
+// 예전에는 계정마다 모든 시도를 세어, 남이 틀린 비밀번호를 시간당 30번 보내면 그 사람이 계속 로그인하지 못했다.
+// - 주소: 1분에 실패 30번. 한 PC에서 여러 계정을 돌아가며 맞혀 보는 것을 막는다.
+// - 계정+주소: 1분에 실패 8번, 1시간에 30번. 같은 곳에서 한 계정을 계속 맞혀 보는 것을 막는다.
+// - 계정 전체: 1시간에 실패 100번을 넘으면(여러 주소에서 노리는 경우) 그 계정에 실패한 적이 있는 주소만 막는다.
+//   실패한 적 없는 주소에서 오는 본인은 계속 로그인할 수 있다.
+// 막힌 곳은 그 창이 끝나면 다시 시도할 수 있다. 기록은 5만 개까지만 두고, 넘으면 오래된 것부터 지운다.
+const MAX_ENTRIES = 50_000
 const RULES = [
   { key: (account, ip) => ip === 'direct' ? null : 'ip:' + ip, limit: 30, window: 60_000 },
-  { key: account => 'm:' + account, limit: 8, window: 60_000 },
-  { key: account => 'h:' + account, limit: 30, window: 3_600_000 },
+  { key: (account, ip) => 'am:' + account + '|' + ip, limit: 8, window: 60_000 },
+  { key: (account, ip) => 'ah:' + account + '|' + ip, limit: 30, window: 3_600_000 },
 ]
+const GLOBAL = { key: account => 'g:' + account, limit: 100, window: 3_600_000 }
 
 export function loginLimiter() {
   const windows = new Map()
   let sweepAt = 0
-
-  return (account, ip = 'direct', now = Date.now()) => {
-    if (now >= sweepAt) {
-      for (const [key, entry] of windows) if (now >= entry.resetAt) windows.delete(key)
-      sweepAt = now + 60_000
+  const live = (key, now) => {
+    const entry = windows.get(key)
+    return entry && now < entry.resetAt ? entry.count : 0
+  }
+  function sweep(now, force = false) {
+    if (!force && now < sweepAt) return
+    for (const [key, entry] of windows) if (now >= entry.resetAt) windows.delete(key)
+    sweepAt = now + 60_000
+    if (windows.size > MAX_ENTRIES) {
+      let extra = windows.size - Math.floor(MAX_ENTRIES * 0.9)
+      for (const key of windows.keys()) { if (extra-- <= 0) break; windows.delete(key) }
     }
-    const entries = RULES.flatMap(rule => {
-      const key = rule.key(account, ip)
-      if (!key) return []
-      let entry = windows.get(key)
-      if (!entry || now >= entry.resetAt) {
-        entry = { count: 0, resetAt: now + rule.window }
-        windows.set(key, entry)
-      }
-      return [{ entry, limit: rule.limit }]
-    })
-    if (entries.some(({ entry, limit }) => entry.count >= limit)) {
-      throw new ApiError(429, 'LOGIN_RATE_LIMIT', '로그인 요청이 많습니다. 잠시 후 다시 시도해 주세요.')
-    }
-    for (const { entry } of entries) entry.count += 1
+  }
+  function bump(key, window, now) {
+    const entry = windows.get(key)
+    if (entry && now < entry.resetAt) entry.count += 1
+    else windows.set(key, { count: 1, resetAt: now + window })
+  }
+  return {
+    // 비밀번호를 확인하기 전에 부른다. 기록을 만들지 않는다.
+    check(account, ip = 'direct', now = Date.now()) {
+      sweep(now)
+      const blocked = RULES.some(rule => { const key = rule.key(account, ip); return key && live(key, now) >= rule.limit })
+        || (live(GLOBAL.key(account), now) >= GLOBAL.limit && live('ah:' + account + '|' + ip, now) > 0)
+      if (blocked) throw new ApiError(429, 'LOGIN_RATE_LIMIT', '로그인 요청이 많습니다. 잠시 후 다시 시도해 주세요.')
+    },
+    fail(account, ip = 'direct', now = Date.now()) {
+      sweep(now, windows.size > MAX_ENTRIES)
+      for (const rule of [...RULES, GLOBAL]) { const key = rule.key(account, ip); if (key) bump(key, rule.window, now) }
+    },
+    succeed(account, ip = 'direct') {
+      windows.delete('am:' + account + '|' + ip)
+      windows.delete('ah:' + account + '|' + ip)
+    },
   }
 }
 

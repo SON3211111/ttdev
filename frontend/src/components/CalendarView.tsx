@@ -66,7 +66,7 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
       </div>
       <div className="sw-toolbar">
         {space && <div className="sw-mode sw-space-mode" role="group" aria-label="캘린더 전환">
-          <button type="button" aria-pressed={space.current !== 'personal'} onClick={() => space.switchTo('team')}>팀</button>
+          <button type="button" aria-pressed={space.current === 'team'} onClick={() => space.switchTo('team')}>팀</button>
           <button type="button" aria-pressed={space.current === 'personal'} onClick={() => space.switchTo('personal')}>개인</button>
         </div>}
         <div className="sw-mode" aria-label="캘린더 보기">{(Object.keys(modes) as CalendarMode[]).map(value =>

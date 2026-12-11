@@ -34,15 +34,15 @@ docker compose stop
 
 현재 Compose는 로컬 개발용입니다. 운영에서는 빌드한 프론트와 API를 같은 HTTPS 주소로 제공하고 실제 웹 주소를 `TEAM_ORIGIN`에 지정합니다. `TEAM_SECURE_COOKIE=true`에서는 설정한 HTTPS 출처의 쓰기 요청만 허용합니다. 새 설치를 열기 전에 운영자용 `TEAM_SETUP_TOKEN`을 설정합니다. 처음 설정을 마치면 이 값을 제거할 수 있습니다.
 
-운영 SQL Server는 별도 계정으로 마이그레이션한 다음, 최소 권한 앱 계정의 `SQLSERVER_USER`·`SQLSERVER_PASSWORD`와 `SQLSERVER_AUTO_MIGRATE=false`를 적용합니다. 신뢰할 수 있는 서버 인증서를 설치하고 `SQLSERVER_TRUST_CERTIFICATE=false`를 사용합니다.
+운영 SQL Server는 관리자 계정으로 마이그레이션한 다음, 읽기·쓰기만 가진 앱 계정의 `SQLSERVER_USER`·`SQLSERVER_PASSWORD`와 `SQLSERVER_AUTO_MIGRATE=false`로 앱을 띄웁니다. 아래 사내망 운영 구성은 이 순서를 자동으로 합니다. 따로 둔 SQL Server에 접속할 때는 신뢰할 수 있는 서버 인증서를 설치하고 `SQLSERVER_TRUST_CERTIFICATE=false`를 사용합니다. 아래 사내망 구성은 SQL Server가 같은 Docker 네트워크 안에만 있어 기본값 `true`(자체 인증서)로 둡니다.
 
 ### 사내망 자체 운영
 
 `compose.production.yml`을 기본 Compose와 함께 사용하면 개발과 별도의 컨테이너 및 데이터 볼륨에 배포할 수 있습니다. 프론트 빌드는 Caddy가 제공하며 API는 같은 HTTPS 주소의 `/api`로 연결됩니다. 배포 PC는 Docker와 함께 상시 실행되어야 합니다.
 
-운영 PC의 `.env.production.local`에 `TTECH_LAN_HOST`(사용자가 접속할 내부 주소), `TTECH_BIND_IP`(운영 PC의 내부 IP), `TTECH_PROD_SQL_ADMIN_PASSWORD`(SQL Server sa), `TTECH_PROD_SQL_PASSWORD`(앱 전용 DB 로그인, sa와 다른 12자 이상), `TTECH_PROD_SETUP_TOKEN`을 보관합니다. 호스트 IP를 지정하지 않으면 루프백에만 바인딩합니다.
+운영 PC의 `.env.production.local`에 `TTECH_LAN_HOST`(사용자가 접속할 내부 주소), `TTECH_BIND_IP`(운영 PC의 내부 IP), `TTECH_PROD_SQL_ADMIN_PASSWORD`(SQL Server sa), `TTECH_PROD_SQL_PASSWORD`(앱 전용 DB 로그인, sa와 다른 12자 이상), `TTECH_PROD_SETUP_TOKEN`을 보관합니다. 전용 관리자가 없는 기존 DB를 처음 옮길 때만 `TTECH_PROD_ADMIN_EMAIL`·`TTECH_PROD_ADMIN_PASSWORD`를 더 적습니다. 백업 폴더·시각(`TTECH_BACKUP_DIR`, `TTECH_BACKUP_AT`, `TTECH_BACKUP_KEEP_DAYS`)과 SQL Server 메모리(`TTECH_SQL_MEMORY_LIMIT_MB`, `TTECH_SQL_MEM_LIMIT`)는 필요할 때만 바꿉니다. 호스트 IP를 지정하지 않으면 루프백에만 바인딩합니다.
 
-앱은 sa로 접속하지 않습니다. `up`할 때마다 `db-init`(`backend-next/db/create-app-login.mjs`)이 먼저 돌아 앱 전용 로그인(`TTECH_PROD_SQL_USER`, 기본 `ttech_app`)을 만들거나 비밀번호를 맞추고, 운영 DB `ttech` 한 개의 db_owner만 줍니다. 자동 마이그레이션은 그대로 되고 서버 권한·다른 DB 접근은 없습니다. 더 좁히려면(읽기·쓰기만) 스키마 변경을 sa로 적용한 뒤 `TTECH_PROD_AUTO_MIGRATE=false`와 db_datareader·db_datawriter 계정을 씁니다.
+앱은 sa로 접속하지 않습니다. `up`할 때마다 `db-init`(`backend-next/db/create-app-login.mjs`)이 앱보다 먼저 돌아 (1) sa로 표 구조를 맞추고(마이그레이션), (2) 앱 전용 로그인(`TTECH_PROD_SQL_USER`, 기본 `ttech_app`)을 만들거나 비밀번호를 맞춘 뒤 운영 DB `ttech` 한 개의 읽기·쓰기(db_datareader·db_datawriter)만 줍니다. 예전에 db_owner였던 로그인은 이때 db_owner가 빠집니다. 그래서 새 이미지로 바꿀 때는 항상 전체 `up --build`를 실행합니다. `--no-deps`나 `restart backend`만 하면 db-init이 돌지 않아 새 코드가 예전 표 구조에서 돌 수 있습니다. 앱은 `SQLSERVER_AUTO_MIGRATE=false`로 돌고, 표를 지우거나 구조를 바꾸거나 서버 설정·다른 DB에 접근할 수 없습니다. 전용 관리자가 없는 기존 DB를 처음 옮길 때 필요한 `TTECH_PROD_ADMIN_EMAIL`·`TTECH_PROD_ADMIN_PASSWORD`도 db-init이 씁니다.
 
 Caddy(`deploy/Caddyfile`)가 모든 응답에 보안 헤더(CSP, X-Frame-Options, nosniff, Referrer-Policy)를 붙입니다. 화면에 페이지 안 스크립트를 넣으면 CSP에 막히므로 `frontend/public`의 별도 파일로 둡니다. HSTS는 공개 인증서로 배포할 때 넣습니다.
 
@@ -56,7 +56,7 @@ docker compose @prod exec ollama ollama pull bge-m3
 docker compose @prod cp frontend:/data/caddy/pki/authorities/local/root.crt .ttech-lan-ca.crt
 ~~~
 
-접속 주소는 `https://<내부 주소>:8443`입니다. 사내 IT를 통해 공개 루트 인증서 `.ttech-lan-ca.crt`를 접속 기기에서 신뢰하도록 구성하고, 필요하면 방화벽에서 사내 대역에 한해 TCP 8443을 허용합니다. 최초 관리자가 설정 키로 계정을 만든 뒤 직원 계정을 초대합니다. 운영 데이터는 운영 SQL Server 볼륨에 보관되므로 해당 DB를 백업합니다.
+접속 주소는 `https://<내부 주소>:8443`입니다. 사내 IT를 통해 공개 루트 인증서 `.ttech-lan-ca.crt`를 접속 기기에서 신뢰하도록 구성하고, 필요하면 방화벽에서 사내 대역에 한해 TCP 8443을 허용합니다. 최초 관리자가 설정 키로 계정을 만든 뒤 직원 계정을 초대합니다. 운영 DB는 `db-backup` 서비스가 매일 02:30에 `backups\`로 백업하고 확인합니다. 백업 확인·복구·업데이트·로그 절차는 [운영 안내서](docs/OPERATIONS.md)를 따릅니다.
 
 Node.js와 npm이 설치된 로컬 환경에서 실행합니다.
 

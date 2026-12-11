@@ -8,7 +8,7 @@ type BriefingGroup = { total: number; items: { title: string; route: string; due
 type Briefing = { date: string; dueToday: BriefingGroup; overdue: BriefingGroup; tomorrow: BriefingGroup }
 const briefingGroups = [['dueToday', '오늘 마감'], ['tomorrow', '내일 일정']] as const
 const meetingLabel = (meeting?: Meeting) => meeting === undefined ? '확인 중' : !meeting ? '작성 전'
-  : meeting.approvalStatus === 'APPROVED' ? '결재 완료' : meeting.approvalStatus === 'PENDING' ? '결재 대기' : '작성 중'
+  : '작성 완료'
 
 // 포털 첫 화면: 인사말과 바로가기 카드 3개. 카드 전체를 누르면 이동하고, 설명은 로그인한 사람의 실제 데이터로 보여줍니다.
 // 캘린더 숫자는 캘린더 화면과 같은 이번 달 기준(scope=summary)이고, 팀이 없는 사람은 개인 캘린더 기준입니다.
