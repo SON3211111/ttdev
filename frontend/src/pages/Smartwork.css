@@ -1395,3 +1395,18 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
   .sw-dash-grid, .sw-dash-kpis, .sw-dash-grid .sw-module { position: relative; }
   .sw-board-dash { overflow-x: clip; }
 }
+/* 이번 주 현황 슬라이드(2026-12-14 수정): 카드가 잘려 보이지 않게 한 장 = 화면 폭 전체, 아래 점으로 위치 표시.
+   숫자 카드는 넘기지 않고 한눈에(3칸 격자). */
+.sw-slide-dots { display: flex; justify-content: center; gap: 4px; margin: 6px 0 2px; }
+.sw-slide-dots button { width: 22px; height: 22px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+.sw-slide-dots button::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--tb-cbd5e1); transition: width .15s; }
+.sw-slide-dots button[aria-selected="true"]::before { width: 18px; border-radius: 4px; background: var(--sw-primary); }
+@media (max-width: 720px) {
+  .sw-board-dash .sw-dash-grid { gap: 0; scroll-snap-stop: always; }
+  .sw-board-dash .sw-dash-grid .sw-module { flex: 0 0 100%; max-height: none; overflow: visible; scroll-snap-align: center; scroll-snap-stop: always; box-sizing: border-box; }
+  .sw-board-dash .sw-kpis.sw-dash-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; overflow: visible; margin-bottom: 10px; }
+  .sw-board-dash .sw-dash-kpis > .sw-stat { min-width: 0; padding: 8px 10px; }
+  .sw-board-dash .sw-dash-kpis .sw-stat-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+  .sw-board-dash .sw-dash-kpis strong { font-size: 20px; }
+}
+@media (max-width: 720px) { .sw-board-dash-period { padding-left: 2px; } .sw-slide-dots { margin: 0 0 4px; } }

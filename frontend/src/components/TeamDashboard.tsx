@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CalendarCheck, ChevronDown, CircleAlert, CircleCheck, Clock3, Hourglass, Building } from 'lucide-react'
 import { teamGet, withTeam } from '../api/team'
 import type { View } from './smartwork-data'
@@ -96,6 +96,18 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
     const saved = localStorage.getItem('ttech-board-summary')
     return saved ? saved === 'closed' : window.matchMedia('(max-width: 720px)').matches
   })
+  // 휴대폰 '이번 주 현황': 카드를 한 장씩 넘기고, 아래 점으로 몇 번째인지 보여 준다.
+  const slides = useRef<HTMLDivElement>(null)
+  const [slide, setSlide] = useState(0)
+  const [slideCount, setSlideCount] = useState(0)
+  const onSlide = () => {
+    const box = slides.current
+    if (!box) return
+    setSlideCount(box.querySelectorAll('.sw-module').length)
+    setSlide(Math.round(box.scrollLeft / Math.max(1, box.clientWidth)))
+  }
+  const goSlide = (index: number) => slides.current?.scrollTo({ left: index * slides.current.clientWidth, behavior: 'smooth' })
+  useEffect(() => { if (pinned) onSlide() })
   const setClosed = (value: boolean) => { localStorage.setItem('ttech-board-summary', value ? 'closed' : 'open'); setClosedState(value) }
   // 소속 팀이 없는 회사 관리자가 팀을 고르기 전이면 팀 현황 없이 전사 현황만 보입니다.
   const path = hasTeam ? withTeam('dashboard/overview', teamId) : ''
@@ -179,7 +191,9 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
       </button>)}</div>
 
     {/* 왼쪽(넓은 칸): 팀원별 기한 초과, 주별 추이. 오른쪽: 주간보고 제출 현황, 오래된 지연 업무. 휴대폰에서는 이 순서로 한 줄씩. */}
-    <div className="sw-dash-grid">
+    {pinned && slideCount > 1 && <div className="sw-slide-dots" role="tablist" aria-label="현황 카드">{Array.from({ length: slideCount }, (_, index) =>
+      <button key={index} type="button" role="tab" aria-selected={slide === index} aria-label={`${index + 1}번째 카드`} onClick={() => goSlide(index)} />)}</div>}
+    <div className="sw-dash-grid" ref={slides} onScroll={pinned ? onSlide : undefined}>
       <div className="sw-dash-side">
       <section className="sw-card sw-module" aria-labelledby="dash-members">
         <div className="sw-dash-head">
