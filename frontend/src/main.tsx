@@ -7,6 +7,9 @@ import './theme-colors.css'
 import './theme.css'
 import './components/preferences'
 import App from './App.tsx'
+import { registerServiceWorker } from './components/service-worker'
+
+registerServiceWorker()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

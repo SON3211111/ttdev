@@ -105,6 +105,19 @@ Windows Docker Desktop은 접속한 기기 주소를 컨테이너에 넘기지 �
 그래서 운영은 `TEAM_CLIENT_ADDRESS=shared`(기본)로 주소 단위 제한을 끄고 계정 단위 제한(같은 계정 1분 8번·1시간 30번 실패)만 쓴다.
 리눅스 서버처럼 실제 주소가 보이는 곳으로 옮기면 `.env.production.local`에 `TTECH_CLIENT_ADDRESS=forwarded`를 적어 주소 제한(1분 30번)을 다시 켠다.
 
+## 휴대폰·PC에 앱으로 설치(PWA)
+
+화면은 앱 설치(PWA)를 지원한다: `frontend/public/manifest.webmanifest`, `frontend/public/sw.js`, 아이콘 `frontend/public/icons/`.
+
+- 서비스 워커는 화면 파일만 보관한다. `/api`는 건드리지 않으므로 업무 데이터는 항상 서버에서 새로 받는다. 서버에 연결되지 않으면 화면만 뜨고 데이터는 불러오지 못한다.
+- 배포하면 다음에 앱을 열 때 새 화면이 보인다(Caddy가 index.html·sw.js·manifest에 `Cache-Control: no-cache`를 붙인다).
+- **설치하려면 그 기기가 사내 인증서를 신뢰해야 한다.** 경고를 넘겨서 들어간 상태로는 설치·서비스 워커가 동작하지 않는다. 루트 인증서는 `docker cp ttech-production-frontend-1:/data/caddy/pki/authorities/local/root.crt backups/ttech-root.crt`로 꺼낸다(공개용, 비밀키 없음).
+  - Windows: 파일 더블클릭 → 인증서 설치 → 현재 사용자 → "신뢰할 수 있는 루트 인증 기관" → 크롬 완전히 재시작.
+  - 갤럭시: 파일을 휴대폰에 옮김 → 설정 → 보안 및 개인정보 보호 → 기타 보안 설정 → 기기 저장공간에서 설치 → CA 인증서.
+  - 아이폰: 파일을 사파리로 열거나 메일 첨부로 열어 프로필 다운로드 → 설정 → 일반 → VPN 및 기기 관리에서 설치 → 설정 → 일반 → 정보 → 인증서 신뢰 설정에서 켬.
+- 설치: 안드로이드·PC 크롬은 로그인 후 아래 안내 띠의 [설치] 또는 주소창 설치 버튼. 아이폰은 **사파리**에서 공유 → 홈 화면에 추가.
+- 접속 주소(호스트 이름·포트)가 바뀌면 다른 앱으로 취급되어 다시 설치해야 한다. 주소를 바꿀 계획이면 직원에게 배포하기 전에 바꾼다.
+
 ## 로그와 자원
 
 - 로그는 서비스마다 10MB × 5개까지만 남는다(`compose.production.yml`의 `x-logging`). 보기: `docker compose @prod logs --tail 100 backend`

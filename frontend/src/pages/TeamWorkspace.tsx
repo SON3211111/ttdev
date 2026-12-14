@@ -1,4 +1,5 @@
 import { CalendarDays, CalendarRange, ClipboardCheck, FileText } from 'lucide-react'
+import { InstallBanner } from '../components/InstallApp'
 import { lazy, Suspense, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { canViewAll, teamGet, teamWrite, titleLabel, withTeam, type Team, type TeamMember, type TeamSession, type TeamUser } from '../api/team'
 import TeamReports from './TeamReports'
@@ -276,6 +277,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
   const withAssistant = (page: ReactNode) => <>
     {page}
     {user && assistantOn && <AssistantLauncher key={user.id} admin={!!user.isAdmin} />}
+    {user && <InstallBanner />}
   </>
   if (user && calendarDepartmentId) {
     const department = calendarDepartments.find(item => item.id === calendarDepartmentId)

@@ -23,6 +23,12 @@ https://{$TTECH_LAN_HOST}:8443 {
 		reverse_proxy backend:8080
 	}
 
+	# 캐시: 배포하면 바로 새 화면이 보이도록 시작 화면(index.html)·서비스 워커·manifest는 매번 서버에 확인하게 한다.
+	# /assets/*는 이름에 내용 해시가 붙어 내용이 바뀌면 이름도 바뀌므로 1년 동안 그대로 쓴다.
+	@revalidate path / /index.html /sw.js /manifest.webmanifest /theme-init.js
+	header @revalidate Cache-Control "no-cache"
+	header /assets/* Cache-Control "public, max-age=31536000, immutable"
+
 	handle {
 		root * /srv
 		try_files {path} /index.html
