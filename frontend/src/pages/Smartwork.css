@@ -1430,3 +1430,8 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
   .sw-member-table td[data-label]::before { content: attr(data-label); overflow: hidden; color: var(--tf-64748b); font-size: 10.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
   .sw-member-table td.sw-dash-danger { color: var(--chart-late); }
 }
+/* 휴대폰·설치한 앱: 페이지 스크롤바 숨기기(앱처럼). 손가락으로 내리는 것은 그대로. */
+@media (max-width: 720px) {
+  html, body, .sw-day-sheet-list, .sw-sheet { scrollbar-width: none; }
+  html::-webkit-scrollbar, body::-webkit-scrollbar, .sw-day-sheet-list::-webkit-scrollbar, .sw-sheet::-webkit-scrollbar { display: none; }
+}
