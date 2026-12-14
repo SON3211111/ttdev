@@ -504,7 +504,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
                   <h2>{shownYear}년 {shownNumber}월</h2>
                   {currentMonth && <small className="sw-board-note">지난달 이전부터 밀린 미완료 업무도 함께 보입니다</small>}
                 </div>
-                {!viewOnly && <button className="sw-primary" type="button" onClick={() => setDrawer({ date: currentMonth ? todayDate : cursor })}><Plus size={16} />새 업무 등록</button>}
+                {!viewOnly && <button className="sw-primary sw-create" type="button" onClick={() => setDrawer({ date: currentMonth ? todayDate : cursor })}><Plus size={16} /><span>새 업무 등록</span></button>}
               </header>
               {viewTasks ? <KanbanBoard tasks={boardTasks} today={todayDate} open={open} canEdit={canEdit} changeStatus={changeStatus} pendingId={pendingTask}
                 groupable={!personal} myId={user?.id} />

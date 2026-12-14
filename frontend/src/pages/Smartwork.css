@@ -1251,3 +1251,91 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
   .sw-tabbar { z-index: 7; }
   .sw-sidebar-open { padding-bottom: calc(var(--sw-tabbar-height) + 16px); }
 }
+
+/* ── 휴대폰 앱형 2단계(2026-12-14) ── */
+.sw-board-tabs, .sw-board-sheet-open, .sw-board-ghost { display: none; }
+/* 아래에서 올라오는 선택창(칸반 옮기기·캘린더 날짜). 휴대폰 아닌 화면에서도 깨지지 않게 공통으로 둔다. */
+.sw-sheet-backdrop { position: fixed; z-index: 20; inset: 0; display: flex; align-items: flex-end; justify-content: center; background: var(--tb-0f172a35); animation: sw-fade .15s ease-out; }
+.sw-sheet { width: min(560px, 100%); max-height: 82vh; display: grid; grid-template-rows: auto auto 1fr; gap: 6px; padding: 8px 16px calc(14px + env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; background: var(--tb-ffffff); color: var(--sw-body); box-shadow: 0 -8px 30px var(--tb-0f172a24); animation: sw-rise .2s ease-out; font: 400 15px/1.5 'Pretendard Variable', 'Segoe UI', sans-serif; }
+.sw-sheet-grip { justify-self: center; width: 40px; height: 4px; margin-bottom: 6px; border-radius: 2px; background: var(--tb-e2e8f0); }
+.sw-sheet-title { display: grid; gap: 2px; margin: 0 0 6px; }
+.sw-sheet-title strong { color: var(--sw-title); font-size: 17px; }
+.sw-sheet-title small { color: var(--tf-64748b); font-size: 13px; }
+.sw-sheet-option { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border: 1px solid var(--tb-e2e8f0); border-radius: 12px; background: var(--tb-ffffff); color: var(--sw-title); font-size: 16px; font-weight: 650; text-align: left; }
+.sw-sheet-option i { width: 12px; height: 12px; border-radius: 50%; }
+.sw-sheet-option svg { margin-left: auto; color: var(--sw-primary); }
+.sw-sheet-option[aria-current="true"] { border-color: var(--sw-primary); background: var(--tb-eff6ff); }
+.sw-sheet-cancel { min-height: 48px; margin-top: 4px; border: 0; border-radius: 12px; background: var(--tb-f1f5f9); color: var(--tf-334155); font-size: 16px; font-weight: 650; }
+.sw-day-sheet-list { display: grid; gap: 8px; align-content: start; overflow-y: auto; overscroll-behavior: contain; min-height: 60px; }
+.sw-sheet-task { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 12px; border: 1px solid var(--tb-e2e8f0); border-radius: 12px; background: var(--tb-ffffff); text-align: left; }
+.sw-sheet-task > span { display: grid; flex: 1; min-width: 0; }
+.sw-sheet-task strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sw-title); font-size: 15px; }
+.sw-sheet-task small { color: var(--tf-64748b); font-size: 12.5px; }
+.sw-sheet-add { justify-content: center; min-height: 48px; margin-top: 4px; border-radius: 12px; }
+@keyframes sw-rise { from { transform: translateY(40px); opacity: .4; } }
+@keyframes sw-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sw-sheet, .sw-sheet-backdrop { animation: none; } }
+
+@media (max-width: 720px) {
+  /* 확대 막기(앱처럼): 두 손가락 확대·두 번 눌러 확대가 화면을 늘리지 않게. 글자 크기는 설정에서 키운다. */
+  html { touch-action: pan-x pan-y; }
+
+  /* 윗줄 = 화면 이름 + 작은 공간 이름. 본문의 큰 제목과 설명 줄은 숨긴다. */
+  .sw-top-title { margin: 0; display: grid; line-height: 1.2; }
+  .sw-top-title strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sw-title); font-size: 18px; font-weight: 800; }
+  .sw-top-title small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tf-64748b); font-size: 12px; font-weight: 600; }
+  .sw-page-intro > .sw-page-title, .sw-page-intro > span { display: none; }
+  .sw-page-intro { justify-content: flex-end; margin-bottom: 8px; }
+
+  /* 새 업무 등록 = 오른쪽 아래 둥근 + 버튼 */
+  .sw-system .sw-primary.sw-create { position: fixed; z-index: 5; right: max(16px, env(safe-area-inset-right)); bottom: calc(var(--sw-tabbar-height) + 16px); width: 56px; height: 56px; min-height: 56px; padding: 0; border-radius: 50%; box-shadow: 0 6px 18px var(--tb-0f172a24); }
+  .sw-system .sw-primary.sw-create svg { width: 26px; height: 26px; }
+  .sw-system .sw-primary.sw-create span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  body:has(.sw-tabbar):has(.sw-install) .sw-system .sw-primary.sw-create { bottom: calc(var(--sw-tabbar-height) + 104px); }
+  body:has(.sw-create) .sw-assistant-launcher { display: none; }
+
+  /* 겹친 흰 상자 없애기: 캘린더·칸반 큰 틀은 배경 없이 화면 폭을 그대로 쓴다. */
+  .sw-board-page.sw-card, .sw-calendar.sw-card { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  .sw-board-page .sw-calendar-tools { padding: 4px 0 8px; }
+  .sw-board-note { display: none; }
+
+  /* 요약 숫자: 옆으로 넘기는 한 줄 */
+  .sw-kpis:not(.sw-crm-kpis) { display: flex; overflow-x: auto; scrollbar-width: none; gap: 8px; margin-inline: -10px; padding: 0 10px 2px; scroll-snap-type: x proximity; }
+  .sw-kpis:not(.sw-crm-kpis)::-webkit-scrollbar { display: none; }
+  .sw-kpis:not(.sw-crm-kpis) > .sw-stat { flex: 0 0 auto; min-width: 112px; scroll-snap-align: start; }
+  .sw-stat-link { display: none !important; }
+
+  /* 칸반: 상태 탭(꽉 차게, 상태 색) + 한 칸 전체 폭 */
+  .sw-board-tabs { position: sticky; z-index: 3; top: 56px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 -10px 10px; padding: 8px 10px; background: var(--sw-canvas); }
+  .sw-board-tabs button { --tab: var(--chart-wait); position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 6px; border: 1.5px solid var(--tb-e2e8f0); border-radius: 12px; background: var(--tb-ffffff); color: var(--tf-334155); font-size: 15px; font-weight: 700; white-space: nowrap; }
+  .sw-board-tabs .sw-board-tab-1 { --tab: var(--chart-doing); }
+  .sw-board-tabs .sw-board-tab-2 { --tab: var(--chart-done); }
+  .sw-board-tabs button i { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--tab); }
+  .sw-board-tabs button small { min-width: 22px; padding: 1px 6px; border-radius: 999px; background: var(--tb-f1f5f9); color: var(--tf-475569); font-size: 12px; }
+  .sw-board-tabs button[aria-selected="true"] { border-color: var(--tab); box-shadow: inset 0 -3px 0 var(--tab); color: var(--sw-title); }
+  .sw-board-tabs-drop button { border-style: dashed; }
+  .sw-board-tabs .sw-board-tab-over { border-style: solid; background: var(--tab); color: var(--tf-ffffff); transform: scale(1.04); }
+  .sw-board-tabs .sw-board-tab-over small, .sw-board-tabs .sw-board-tab-over i { background: var(--tf-ffffff); color: var(--tf-0f172a); }
+  .sw-board.sw-board-phone { display: block; overflow: visible; }
+  .sw-board.sw-board-phone > .sw-board-column { padding: 0; border: 0; background: transparent; }
+  .sw-board.sw-board-phone > .sw-board-column > h3 { display: none; }
+  .sw-board.sw-board-phone .sw-board-column ul { max-height: none; -webkit-mask-image: none; mask-image: none; }
+  .sw-board-card { position: relative; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .sw-board-sheet-open { display: grid; place-items: center; position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; border: 1px solid var(--tb-e2e8f0); border-radius: 10px; background: var(--tb-ffffff); color: var(--tf-475569); }
+  .sw-board-card .sw-board-open { padding-right: 48px; }
+  .sw-board-lifted { opacity: .4; }
+  .sw-board-ghost { position: fixed; z-index: 30; display: grid; gap: 2px; max-width: 70vw; padding: 10px 14px; border: 2px solid var(--sw-primary); border-radius: 12px; background: var(--tb-ffffff); color: var(--sw-title); font-size: 14px; font-weight: 700; box-shadow: 0 10px 28px var(--tb-0f172a24); transform: translate(-50%, -120%); pointer-events: none; }
+  .sw-board-ghost small { color: var(--sw-primary); font-size: 12px; }
+  /* 담당자별·업체별 줄 머리 */
+  .sw-board-lane-head { display: none; }
+}
+@media (max-width: 720px) {
+  .sw-sheet-task > .sw-badge { flex: none; }
+  /* 월 보기 아래 목록은 날짜를 누르면 뜨는 선택창으로 대신한다 */
+  .sw-calendar:has(.sw-days-month) .sw-date-list { display: none; }
+  /* 칸반 보기 옵션: 한 줄로, 넘치면 옆으로 */
+  .sw-board-options { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 8px; }
+  .sw-board-options::-webkit-scrollbar { display: none; }
+  .sw-board-options .sw-mode { flex: none; flex-wrap: nowrap; }
+  .sw-board-options .sw-mode button { min-width: 0; padding: 5px 12px; font-size: 14px; }
+}

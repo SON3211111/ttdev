@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowRightLeft, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown } from 'lucide-react'
 import { CategoryBadge } from './SharedBadges'
 import { overdueDays, workCode, type Task, type WorkStatus } from './smartwork-data'
 
@@ -30,6 +30,17 @@ const watchFade = (list: HTMLUListElement | null) => {
   list.addEventListener('scroll', onScroll, { passive: true })
   return () => { resize.disconnect(); mutation.disconnect(); list.removeEventListener('scroll', onScroll) }
 }
+// 휴대폰(2026-12-14): 손가락으로는 끌어 놓기가 안 되므로, 상태 탭으로 한 칸씩 보고 카드의 '옮기기'(또는 길게 누르기)로 아래 선택창에서 상태를 고른다.
+const PHONE = '(max-width: 720px)'
+function usePhone() {
+  const [phone, setPhone] = useState(() => window.matchMedia(PHONE).matches)
+  useEffect(() => {
+    const query = window.matchMedia(PHONE), update = () => setPhone(query.matches)
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+  return phone
+}
 const shortName = (name: string) => name.replace(/\s*\(.*\)$/u, '')
 type Layout = 'status' | 'person' | 'company'
 const noCompany = '업체 미지정'
@@ -50,6 +61,34 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
   const [folded, setFolded] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('ttech-board-folded') ?? '[]') } catch { return [] } })
   const [dragging, setDragging] = useState<Task>()
   const [over, setOver] = useState<string>()
+  const phone = usePhone()
+  const [phoneStatus, setPhoneStatus] = useState<WorkStatus>('대기')
+  const [moving, setMoving] = useState<Task>()
+  const press = useRef<{ timer: number; x: number; y: number }>(undefined)
+  // 손가락 끌기: 카드를 0.45초 누르면 집어 들고, 위 상태 탭에 놓으면 그 상태로. 움직이지 않고 떼면 옮기기 선택창.
+  const [touchDrag, setTouchDrag] = useState<{ task: Task; x: number; y: number; moved: boolean; target?: WorkStatus }>()
+  const shown = phone ? [phoneStatus] : columns
+  const dragTask = touchDrag?.task
+  useEffect(() => {
+    if (!dragTask) return
+    const statusAt = (x: number, y: number) => (document.elementFromPoint(x, y)?.closest('[data-drop-status]') as HTMLElement | null)?.dataset.dropStatus as WorkStatus | undefined
+    const move = (event: TouchEvent) => {
+      event.preventDefault()
+      const { clientX: x, clientY: y } = event.touches[0]
+      setTouchDrag(current => current && { ...current, x, y, moved: current.moved || Math.hypot(x - current.x, y - current.y) > 10, target: statusAt(x, y) })
+    }
+    const end = () => setTouchDrag(current => {
+      if (current) {
+        if (current.target && current.target !== current.task.status) { changeStatus(current.task, current.target); setPhoneStatus(current.target) }
+        else if (!current.moved) setMoving(current.task)
+      }
+      return undefined
+    })
+    document.addEventListener('touchmove', move, { passive: false })
+    document.addEventListener('touchend', end)
+    document.addEventListener('touchcancel', end)
+    return () => { document.removeEventListener('touchmove', move); document.removeEventListener('touchend', end); document.removeEventListener('touchcancel', end) }
+  }, [dragTask, changeStatus])
   const layout: Layout = !groupable && layoutChoice === 'person' ? 'status' : layoutChoice
   const setLayout = (value: Layout) => { localStorage.setItem('ttech-board-layout', value); setLayoutChoice(value) }
   const setDensity = (value: Density) => { localStorage.setItem('ttech-board-density', value); setDensityState(value) }
@@ -69,8 +108,21 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
     const name = task.title || task.company
     const detail = [showCompany && task.company && task.title ? task.company : '', showOwner && task.assigneeName ? shortName(task.assigneeName) : '',
       done && task.completedDate ? task.completedDate + ' 완료' : '마감 ' + task.end].filter(Boolean).join(' · ')
-    return <li key={task.id} className={`sw-board-card${density === 'line' ? ' sw-board-line' : ''}${late > 0 ? ' sw-board-late' : ''}${busy ? ' sw-board-busy' : ''}`}
-      draggable={editable && !busy} onDragStart={event => { event.dataTransfer.setData('text/plain', task.id); event.dataTransfer.effectAllowed = 'move'; setDragging(task) }}
+    // 휴대폰: 누르고 있으면 집어 든다(그 전에 움직이면 스크롤로 보고 취소).
+    const hold = phone && editable && !busy ? {
+      onTouchStart: (event: React.TouchEvent) => {
+        const { clientX: x, clientY: y } = event.touches[0]
+        press.current = { x, y, timer: window.setTimeout(() => { navigator.vibrate?.(15); setTouchDrag({ task, x, y, moved: false }) }, 450) }
+      },
+      onTouchMove: (event: React.TouchEvent) => {
+        const start = press.current, { clientX: x, clientY: y } = event.touches[0]
+        if (start && Math.hypot(x - start.x, y - start.y) > 8) window.clearTimeout(start.timer)
+      },
+      onTouchEnd: () => window.clearTimeout(press.current?.timer),
+      onContextMenu: (event: React.MouseEvent) => event.preventDefault(),
+    } : {}
+    return <li key={task.id} className={`sw-board-card${density === 'line' ? ' sw-board-line' : ''}${late > 0 ? ' sw-board-late' : ''}${busy ? ' sw-board-busy' : ''}${dragTask?.id === task.id ? ' sw-board-lifted' : ''}`} {...hold}
+      draggable={!phone && editable && !busy} onDragStart={event => { event.dataTransfer.setData('text/plain', task.id); event.dataTransfer.effectAllowed = 'move'; setDragging(task) }}
       onDragEnd={() => { setDragging(undefined); setOver(undefined) }}>
       <button type="button" className="sw-board-open" onClick={() => open(task)} title={density === 'line' ? `${name} · ${detail}` : undefined}>
         {density === 'line' ? <>
@@ -83,7 +135,9 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
           <small>{detail}</small>
         </>}
       </button>
-      {editable && <span className="sw-board-move">
+      {editable && phone && <button type="button" className="sw-board-sheet-open" disabled={busy} aria-label={`${name} 상태 옮기기`} onClick={() => setMoving(task)}>
+        <ArrowRightLeft size={16} aria-hidden="true" /></button>}
+      {editable && !phone && <span className="sw-board-move">
         {index > 0 && <button type="button" disabled={busy} aria-label={`${name}을(를) ${columns[index - 1]}(으)로`} onClick={() => changeStatus(task, columns[index - 1])}><ChevronLeft size={15} /></button>}
         {index < columns.length - 1 && <button type="button" disabled={busy} aria-label={`${name}을(를) ${columns[index + 1]}(으)로`} onClick={() => changeStatus(task, columns[index + 1])}><ChevronRight size={15} /></button>}
       </span>}
@@ -164,6 +218,12 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
         {lanes.every(lane => folded.includes(lane.key)) ? <><ChevronsUpDown size={15} aria-hidden="true" />모두 펼치기</> : <><ChevronsDownUp size={15} aria-hidden="true" />모두 접기</>}</button>}
     </div>
 
+    {phone && density !== 'count' && <div className={`sw-board-tabs${dragTask ? ' sw-board-tabs-drop' : ''}`} role="tablist" aria-label="상태">{columns.map((status, index) =>
+      <button type="button" role="tab" key={status} className={`sw-board-tab-${index}${touchDrag?.target === status ? ' sw-board-tab-over' : ''}`} data-drop-status={status}
+        aria-selected={phoneStatus === status} onClick={() => setPhoneStatus(status)}><i aria-hidden="true" />{status}<small>{tasks.filter(task => task.status === status).length}</small></button>)}</div>}
+    {touchDrag?.moved && <div className="sw-board-ghost" aria-hidden="true" style={{ left: touchDrag.x, top: touchDrag.y }}>
+      {touchDrag.task.title || touchDrag.task.company}<small>{touchDrag.target ? touchDrag.target + '(으)로 옮기기' : '위 탭에 놓으세요'}</small></div>}
+
     {density === 'count' ? <div className="sw-table-scroll sw-board-counts">
       <p className="sw-legend" aria-hidden="true">{columns.map((status, index) => <span key={status}><i className={'sw-stack-' + index} />{status}</span>)}</p>
       <table className="sw-table sw-dash-table">
@@ -182,7 +242,7 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
       </table>
       {!tasks.length && <p className="sw-empty">업무가 없습니다.</p>}
     </div>
-    : layout === 'status' ? <div className="sw-board" role="list" aria-label="칸반">{columns.map((status, index) => column(tasks, status, index))}</div>
+    : layout === 'status' ? <div className={`sw-board${phone ? ' sw-board-phone' : ''}`} role="list" aria-label="칸반">{shown.map(status => column(tasks, status, columns.indexOf(status)))}</div>
       : <div className="sw-board-lanes">
         <div className="sw-board-lane-head" aria-hidden="true">{columns.map(status => <span key={status}>{status} <small>{tasks.filter(task => task.status === status).length}</small></span>)}</div>
         {lanes.map(lane => {
@@ -195,10 +255,22 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
               <span>대기 {count('대기')} · 진행 {count('진행 중')} · 완료 {count('완료')}</span>
               {lane.overdue > 0 && <b className="sw-overdue-badge">지연 {lane.overdue}</b>}
             </button>
-            {!closed && <div className="sw-board" role="list">{columns.map((status, index) => column(lane.tasks, status, index, lane))}</div>}
+            {!closed && <div className={`sw-board${phone ? ' sw-board-phone' : ''}`} role="list">{shown.map(status => column(lane.tasks, status, columns.indexOf(status), lane))}</div>}
           </section>
         })}
         {!lanes.length && <p className="sw-empty">업무가 없습니다.</p>}
       </div>}
+
+    {moving && <div className="sw-sheet-backdrop" onClick={() => setMoving(undefined)}>
+      <div className="sw-sheet" role="dialog" aria-modal="true" aria-label="상태 옮기기" onClick={event => event.stopPropagation()}>
+        <i className="sw-sheet-grip" aria-hidden="true" />
+        <p className="sw-sheet-title"><strong>{moving.title || moving.company}</strong><small>어디로 옮길까요?</small></p>
+        {columns.map(status => <button type="button" key={status} className="sw-sheet-option" aria-current={moving.status === status || undefined}
+          onClick={() => { if (moving.status !== status) { changeStatus(moving, status); setPhoneStatus(status) } setMoving(undefined) }}>
+          <i className={'sw-stack-' + columns.indexOf(status)} aria-hidden="true" />{status}{moving.status === status && <Check size={18} aria-label="지금 상태" />}
+        </button>)}
+        <button type="button" className="sw-sheet-cancel" onClick={() => setMoving(undefined)}>취소</button>
+      </div>
+    </div>}
   </div>
 }

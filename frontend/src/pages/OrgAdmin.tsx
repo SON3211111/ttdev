@@ -128,7 +128,7 @@ export default function OrgAdmin({ teams, reloadTeams, user }: {
 
     <section className="ttech-panel" aria-labelledby="org-teams-title">
       <h2 id="org-teams-title">팀 ({teams.length})</h2>
-      <div className="ttech-table-wrap"><table className="ttech-table">
+      <div className="ttech-table-wrap"><table className="ttech-table ttech-team-table">
         <thead><tr><th>팀</th><th>유형</th><th>근무지</th><th>팀장</th><th>인원</th><th><span className="sr-only">수정</span></th></tr></thead>
         <tbody>{teams.map(team => editing === team.id
           ? <tr key={team.id}><td colSpan={6}>
@@ -173,7 +173,7 @@ export default function OrgAdmin({ teams, reloadTeams, user }: {
     <section className="ttech-panel" aria-labelledby="org-users-title">
       <h2 id="org-users-title">사용자 {accounts && `(${accounts.length})`}</h2>
       {!accounts && !error && <p role="status">사용자를 불러오는 중입니다.</p>}
-      {accounts && <div className="ttech-table-wrap"><table className="ttech-table">
+      {accounts && <div className="ttech-table-wrap"><table className="ttech-table ttech-user-table">
         <thead><tr><th>이름</th><th>이메일</th><th>소속·권한·직급</th><th className="ttech-account-status">계정 상태</th></tr></thead>
         <tbody>{accounts.map(account => {
           const title = pickedTitles[account.id] ?? account.title

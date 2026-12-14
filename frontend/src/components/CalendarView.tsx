@@ -1,4 +1,4 @@
-import { useContext, type CSSProperties } from 'react'
+import { useContext, useState, type CSSProperties } from 'react'
 import { ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Plus } from 'lucide-react'
 import { CategoryBadge } from './SharedBadges'
 import { KindContext } from './kind-context'
@@ -39,7 +39,14 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
   const move = (direction: number) => setCursor(calendarStep(cursor, mode, direction))
   const selectedTasks = tasks.filter(task => overlaps(task, cursor))
   const dayClass = (date: string) => `sw-day${date === cursor ? ' sw-day-selected' : ''}${date === today ? ' sw-day-today' : ''}${date.slice(0, 7) !== cursor.slice(0, 7) ? ' sw-other-month' : ''}`
-  const dateButton = (date: string, taskCount: number) => <button type="button" className="sw-date" aria-label={date + ' 업무 조회'} aria-pressed={date === cursor} onClick={() => setCursor(date)}>
+  // 휴대폰 월 보기(2026-12-14): 날짜를 누르면 그날 업무가 아래에서 올라오는 목록으로 뜬다(페이지 아래 목록은 탭 바·안내 띠에 가려 끝까지 안 보일 수 있음).
+  const [sheetDate, setSheetDate] = useState<string>()
+  const sheetTasks = sheetDate ? tasks.filter(task => overlaps(task, sheetDate)) : []
+  const pick = (date: string) => {
+    setCursor(date)
+    if (mode === 'month' && window.matchMedia('(max-width: 720px)').matches) setSheetDate(date)
+  }
+  const dateButton = (date: string, taskCount: number) => <button type="button" className="sw-date" aria-label={date + ' 업무 조회'} aria-pressed={date === cursor} onClick={() => pick(date)}>
     <span>{Number(date.slice(-2))}</span>{date === today && <small>오늘</small>}
     <span className="sw-mobile-count">{taskCount || ''}</span>
   </button>
@@ -71,7 +78,7 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
         </div>}
         <div className="sw-mode" aria-label="캘린더 보기">{(Object.keys(modes) as CalendarMode[]).map(value =>
           <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)}>{modes[value]}</button>)}</div>
-        {!readOnly && <button className="sw-primary" type="button" onClick={() => create(cursor)}><Plus size={16} />새 업무 등록</button>}
+        {!readOnly && <button className="sw-primary sw-create" type="button" onClick={() => create(cursor)}><Plus size={16} /><span>새 업무 등록</span></button>}
       </div>
     </header>
     <div className={`sw-days sw-days-${mode}`}>
@@ -96,5 +103,24 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
       {selectedTasks.map(task => <button key={task.id} type="button" onClick={() => open(task)}><CategoryBadge category={task.category} /> {task.company || task.title}{showOwner && task.assigneeName && <small> · {shortName(task.assigneeName)}</small>}</button>)}
       {!selectedTasks.length && <p>등록된 업무가 없습니다.</p>}
     </div>
+    {sheetDate && <div className="sw-sheet-backdrop" onClick={() => setSheetDate(undefined)}>
+      <div className="sw-sheet sw-day-sheet" role="dialog" aria-modal="true" aria-label={sheetDate + ' 업무'} onClick={event => event.stopPropagation()}>
+        <i className="sw-sheet-grip" aria-hidden="true" />
+        <p className="sw-sheet-title"><strong>{Number(sheetDate.slice(5, 7))}월 {Number(sheetDate.slice(-2))}일</strong><small>업무 {sheetTasks.length}건</small></p>
+        <div className="sw-day-sheet-list">
+          {sheetTasks.map(task => {
+            const late = overdueDays(task, today), done = task.status === '완료'
+            return <button key={task.id} type="button" className="sw-sheet-task" onClick={() => { setSheetDate(undefined); open(task) }}>
+              <CategoryBadge category={task.category} />
+              <span><strong>{task.title || task.company}</strong><small>{[task.company, showOwner && task.assigneeName ? shortName(task.assigneeName) : '', done ? '완료' : task.status].filter(Boolean).join(' · ')}</small></span>
+              {late > 0 && <b className="sw-overdue-badge">D+{late}</b>}
+            </button>
+          })}
+          {!sheetTasks.length && <p className="sw-empty">등록된 업무가 없습니다.</p>}
+        </div>
+        {!readOnly && <button type="button" className="sw-primary sw-sheet-add" onClick={() => { const date = sheetDate; setSheetDate(undefined); create(date) }}><Plus size={16} />이 날짜에 업무 등록</button>}
+        <button type="button" className="sw-sheet-cancel" onClick={() => setSheetDate(undefined)}>닫기</button>
+      </div>
+    </div>}
   </section>
 }

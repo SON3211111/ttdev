@@ -144,7 +144,7 @@ export function WorkPage({ kind, title, tasks, loading, today, month, setMonth, 
     {loading ? <div className="sw-page-loading" role="status"><span className="sr-only">업무를 불러오는 중입니다.</span>{[0, 1, 2].map(i => <i key={i} />)}</div>
       : !shown.length ? <div className={`sw-page-empty sw-page-empty-${kind}`}>
         <span aria-hidden="true"><EmptyIcon size={30} /></span><strong>{empty.title}</strong><p>{empty.text}</p>
-        <div className="sw-buttons">{kind === 'today' && create && <button type="button" className="sw-primary" onClick={create}><Plus size={16} />새 업무 등록</button>}
+        <div className="sw-buttons">{kind === 'today' && create && <button type="button" className="sw-primary sw-create" onClick={create}><Plus size={16} /><span>새 업무 등록</span></button>}
           <button type="button" className="sw-secondary" onClick={() => navigate('calendar')}><CalendarDays size={16} />캘린더 보기</button></div>
       </div>
       : <>

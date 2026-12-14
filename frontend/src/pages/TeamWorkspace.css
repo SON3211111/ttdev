@@ -114,3 +114,26 @@ body:has(.ttech-shell) { background: var(--sw-canvas); }
   .ttech-table-wrap { min-width: 0; max-width: 100%; }
   .ttech-org { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* 조직 관리 휴대폰(2026-12-14): 표를 카드로. 좁은 칸에 글자가 세로로 쪼개지지 않게 한다. */
+@media (max-width: 720px) {
+  .ttech-team-table, .ttech-team-table tbody, .ttech-user-table, .ttech-user-table tbody { display: block; }
+  .ttech-team-table thead, .ttech-user-table thead { display: none; }
+  .ttech-team-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; padding: 12px 2px; border-bottom: 1px solid var(--tb-e2e8f0); }
+  .ttech-team-table td { padding: 0; border: 0; color: var(--tf-64748b); font-size: 14px; }
+  .ttech-team-table td:nth-child(1) { order: 1; flex: 1 1 0; min-width: 0; color: var(--tf-0f172a); font-size: 16px; font-weight: 700; }
+  .ttech-team-table td:nth-child(6) { order: 2; flex: none; }
+  .ttech-team-table tr::after { content: ''; order: 3; flex-basis: 100%; height: 0; }
+  .ttech-team-table td:nth-child(2), .ttech-team-table td:nth-child(3), .ttech-team-table td:nth-child(5) { order: 4; flex: none; }
+  .ttech-team-table td:nth-child(3)::before, .ttech-team-table td:nth-child(5)::before { content: ' · '; white-space: pre; }
+  .ttech-team-table td:nth-child(4) { order: 5; flex-basis: 100%; }
+  .ttech-team-table td:nth-child(4)::before { content: '팀장 '; }
+  .ttech-team-table td[colspan] { flex-basis: 100%; color: inherit; font-size: inherit; font-weight: inherit; }
+  .ttech-team-table td[colspan]::before { content: none; }
+  .ttech-team-table .ttech-link { min-height: 40px; padding: 0 12px; }
+  .ttech-user-table tr { display: grid; gap: 4px; padding: 12px 2px; border-bottom: 1px solid var(--tb-e2e8f0); }
+  .ttech-user-table td { padding: 0; border: 0; }
+  .ttech-user-table td:nth-child(1) { color: var(--tf-0f172a); font-size: 16px; font-weight: 700; }
+  .ttech-user-table td:nth-child(2) { color: var(--tf-64748b); font-size: 13.5px; overflow-wrap: anywhere; }
+  .ttech-user-table td.ttech-account-status { display: block; }
+}
