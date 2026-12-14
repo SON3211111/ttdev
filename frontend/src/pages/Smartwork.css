@@ -1141,7 +1141,7 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-board-foldall:hover { background: var(--tb-f1f5f9); color: var(--tf-0f172a); }
 
 /* 앱 설치(PWA) 안내 띠: 화면 아래 가운데. 아이폰 홈 막대(safe-area)를 피한다. */
-.sw-install { position: fixed; z-index: 7; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(460px, calc(100% - 24px)); display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border: 1px solid var(--tb-e2e8f0); border-radius: 14px; background: var(--tb-ffffff); color: var(--sw-body); box-shadow: 0 8px 24px var(--tb-0f172a24); }
+.sw-install { font: 400 15px/1.5 "Pretendard Variable", "Segoe UI", sans-serif; position: fixed; z-index: 7; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(460px, calc(100% - 24px)); display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border: 1px solid var(--tb-e2e8f0); border-radius: 14px; background: var(--tb-ffffff); color: var(--sw-body); box-shadow: 0 8px 24px var(--tb-0f172a24); }
 .sw-install img { flex: none; border-radius: 9px; }
 .sw-install p { flex: 1; min-width: 0; margin: 0; display: grid; gap: 2px; }
 .sw-install strong { color: var(--sw-title); font-size: 14px; }
@@ -1150,3 +1150,6 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-install .sw-primary { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; }
 .sw-install-close { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--sw-caption); cursor: pointer; }
 .sw-install-close:hover { background: var(--tb-f1f5f9); }
+.sw-install strong svg { vertical-align: -2px; }
+.sw-install a.sw-primary { text-decoration: none; }
+.sw-install-warn { border-color: var(--tb-fed7aa); }
