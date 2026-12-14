@@ -119,7 +119,7 @@ export default function SettingsPage({ user, orgAdmin, profile, password, assist
         {section === 'security' && <>
           <section className="sw-set-card">
             <h2>비밀번호 변경</h2>
-            <p className="sw-set-help">12자 이상으로 정하세요. 바꾸면 다시 로그인합니다.</p>
+            <p className="sw-set-help">바꾸면 다시 로그인합니다.</p>
             {password}
           </section>
           <section className="sw-set-card sw-set-policy">

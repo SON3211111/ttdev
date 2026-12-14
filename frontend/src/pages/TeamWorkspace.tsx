@@ -30,7 +30,7 @@ function signInFields(setup: boolean, session: TeamSession) {
     {/* 관리자 같은 계정은 이메일 대신 아이디(예: admin)로 만들고 로그인할 수 있다(서버 loginIdOf). */}
     <label>{setup ? '아이디 또는 이메일' : '이메일 또는 아이디'}<input name="email" type="text" required maxLength={254}
       autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder={setup ? '예: admin' : undefined} /></label>
-    <label>비밀번호<input name="password" type="password" required minLength={setup ? 12 : undefined}
+    <label>비밀번호<input name="password" type="password" required
       maxLength={128} autoComplete={setup ? 'new-password' : 'current-password'} /></label>
     {setup && setupTokenRequired && <label>초기 설정 키<input name="setupToken" type="password" required maxLength={256} autoComplete="off" /></label>}
   </>
@@ -87,8 +87,8 @@ function PasswordSettings({ onChanged }: { onChanged: () => void }) {
   return <>
     <form className="ttech-inline-form" onSubmit={changePassword}>
       <label>현재 비밀번호<input name="currentPassword" type="password" autoComplete="current-password" required maxLength={128} /></label>
-      <label>새 비밀번호<input name="newPassword" type="password" autoComplete="new-password" required minLength={12} maxLength={128} /></label>
-      <label>새 비밀번호 확인<input name="confirmation" type="password" autoComplete="new-password" required minLength={12} maxLength={128} /></label>
+      <label>새 비밀번호<input name="newPassword" type="password" autoComplete="new-password" required maxLength={128} /></label>
+      <label>새 비밀번호 확인<input name="confirmation" type="password" autoComplete="new-password" required maxLength={128} /></label>
       <button type="submit" disabled={pending}>변경 후 다시 로그인</button>
     </form>
     {error && <p role="alert" className="ttech-error">{error}</p>}

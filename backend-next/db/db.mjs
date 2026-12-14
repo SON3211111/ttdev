@@ -248,9 +248,9 @@ async function migrateSingleAdmin(tx) {
     if (!process.env.TEAM_ADMIN_EMAIL || !process.env.TEAM_ADMIN_PASSWORD) {
       throw new Error('Set TEAM_ADMIN_EMAIL and TEAM_ADMIN_PASSWORD to migrate a database without a dedicated administrator')
     }
-    const { loginIdOf, hashPassword, passwordOf } = await import('../team/team-auth.mjs')
+    const { loginIdOf, hashPassword, PASSWORD_MIN, passwordOf } = await import('../team/team-auth.mjs')
     const email = loginIdOf(process.env.TEAM_ADMIN_EMAIL)
-    const passwordHash = await hashPassword(passwordOf(process.env.TEAM_ADMIN_PASSWORD, 12))
+    const passwordHash = await hashPassword(passwordOf(process.env.TEAM_ADMIN_PASSWORD, PASSWORD_MIN))
     await query(tx, `INSERT INTO dbo.team_users(email,name,password_hash,role,is_admin,title)
       VALUES (@email,N'관리자',@passwordHash,'MEMBER',1,NULL)`, { email, passwordHash })
   }

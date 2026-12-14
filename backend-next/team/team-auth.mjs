@@ -48,6 +48,8 @@ export function loginIdOf(value) {
   return id
 }
 
+// 새 비밀번호 최소 길이(2026-12-14 사용자 결정: 길이 제한 없음, 빈 값만 거부). 예전에는 12자였다.
+export const PASSWORD_MIN = 1
 export function passwordOf(value, minimum) {
   if (typeof value !== 'string' || value.length < minimum || value.length > 128) validate('password', '비밀번호 길이를 확인해 주세요.')
   return value
@@ -199,7 +201,7 @@ export async function auth(db, request, action) {
     const user = await requireUser(db, request)
     const input = await body(request, ['currentPassword', 'newPassword'])
     const currentPassword = passwordOf(input.currentPassword, 1)
-    const newPassword = passwordOf(input.newPassword, 12)
+    const newPassword = passwordOf(input.newPassword, PASSWORD_MIN)
     if (currentPassword === newPassword) validate('newPassword', '새 비밀번호는 기존 비밀번호와 달라야 합니다.')
     const [account] = await query(db, 'SELECT password_hash FROM team_users WHERE id=@id AND is_active=1', { id: user.id })
     if (!account || !await verifyPassword(currentPassword, account.password_hash)) throw invalidLogin()
@@ -217,7 +219,7 @@ export async function auth(db, request, action) {
   checkSetupToken(input.setupToken)
   const name = text(input.name, 'name', 80, true)
   const email = loginIdOf(input.email)
-  const passwordHash = await hashPassword(passwordOf(input.password, 12))
+  const passwordHash = await hashPassword(passwordOf(input.password, PASSWORD_MIN))
   const user = await transaction(db, async tx => {
     const [{ users }] = await query(tx, 'SELECT COUNT(*) AS users FROM team_users WITH (UPDLOCK,HOLDLOCK)')
     if (users > 0) throw new ApiError(409, 'SETUP_COMPLETE', '이미 처음 설정을 마쳤습니다.')

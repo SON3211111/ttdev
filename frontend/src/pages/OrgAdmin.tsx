@@ -158,7 +158,7 @@ export default function OrgAdmin({ teams, reloadTeams, user }: {
       <form className="ttech-inline-form" onSubmit={createAccount} aria-labelledby="org-create-account-title">
         <label>이름<input name="name" required maxLength={80} /></label>
         <label>이메일<input name="email" type="email" required maxLength={254} /></label>
-        <label>초기 비밀번호<input name="password" type="password" required minLength={12} maxLength={128} autoComplete="new-password" /></label>
+        <label>초기 비밀번호<input name="password" type="password" required maxLength={128} autoComplete="new-password" /></label>
         <label>직급<select name="title" value={newTitle} onChange={event => setNewTitle(event.target.value as Title)}>
           {titles.map(title => <option key={title} value={title} disabled={uniqueTitles.includes(title) && accounts?.some(account => account.title === title)}>{title}</option>)}
         </select></label>

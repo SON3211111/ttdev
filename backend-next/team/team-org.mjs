@@ -1,5 +1,5 @@
 import { query, transaction } from '../db/db.mjs'
-import { assertTitleAvailable, canViewAll, emailOf, hashPassword, passwordOf, requireAdmin, titles } from './team-auth.mjs'
+import { assertTitleAvailable, canViewAll, emailOf, hashPassword, PASSWORD_MIN, passwordOf, requireAdmin, titles } from './team-auth.mjs'
 import { ApiError, body, choice, invalid, seoulToday, text, validate } from '../lib/validation.mjs'
 
 const kinds = ['SALES', 'DEV', 'TECH', 'SUPPORT']
@@ -123,7 +123,7 @@ async function createAccount(db, request, user) {
   const { title, teamId, role } = placement
   const name = text(input.name, 'name', 80, true)
   const email = emailOf(input.email)
-  const passwordHash = await hashPassword(passwordOf(input.password, 12))
+  const passwordHash = await hashPassword(passwordOf(input.password, PASSWORD_MIN))
   const managedTeamId = role === 'LEAD' ? teamId : null
   return transaction(db, async tx => {
     const [admin] = await query(tx, 'SELECT is_admin AS isAdmin FROM team_users WITH (UPDLOCK,HOLDLOCK) WHERE id=@id AND is_active=1', { id: user.id })
