@@ -21,8 +21,21 @@
       <li><a class="button" href="/ttech-root.crt">1. 인증서 받기</a><span>"이 웹 사이트가 구성 프로필을 다운로드하려고 합니다" → <b>허용</b></span></li>
       <li><b>설정</b> 앱 맨 위 <b>프로필이 다운로드됨</b> (또는 설정 → 일반 → VPN 및 기기 관리) → <b>설치</b></li>
       <li><b>설정 → 일반 → 정보 → 맨 아래 인증서 신뢰 설정</b> → <b>Caddy Local Authority</b> 켜기<span>이 단계를 빼면 계속 경고가 뜹니다.</span></li>
+      <li>사파리를 완전히 닫았다가(앱 전환 화면에서 위로 밀기) 다시 엽니다.</li>
       <li><a class="button" href="/open">2. T&amp;T 열기</a><span>로그인 → 아래 공유 버튼 <b>□↑</b> → <b>홈 화면에 추가</b></span></li>
     </ol>
+    <details>
+      <summary>설치했는데도 "비공개 연결이 아닙니다"가 뜰 때</summary>
+      <ul>
+        <li><b>설정 → 일반 → 정보 → 맨 아래 인증서 신뢰 설정</b>에서 <b>Caddy Local Authority - 2026 ECC Root</b> 스위치가 <b>켜져</b> 있는지 확인하세요. 프로필만 설치하고 이 스위치를 안 켜면 계속 경고가 뜹니다.</li>
+        <li>스위치를 켠 뒤 사파리를 완전히 닫았다가 다시 여세요.</li>
+        <li>목록에 Caddy가 없으면 프로필 설치가 안 된 것입니다. <b>설정 → 일반 → VPN 및 기기 관리</b>를 확인하세요.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>인증서 지우기</summary>
+      <p><b>설정 → 일반 → VPN 및 기기 관리 → Caddy Local Authority → 프로필 제거</b>. 지우면 T&amp;T가 다시 경고와 함께 열리고 홈 화면 앱도 제대로 열리지 않습니다. 홈 화면 앱은 아이콘을 길게 눌러 <b>앱 제거</b>로 지웁니다.</p>
+    </details>
   </section>
 
   <section data-os="android">
@@ -32,6 +45,10 @@
       <li><b>설정 → 보안 및 개인정보 보호 → 기타 보안 설정 → 기기 저장공간에서 설치 → CA 인증서</b> → 받은 파일 선택<span>"그래도 설치"를 누르세요. 메뉴 이름은 기종마다 조금 다를 수 있습니다.</span></li>
       <li><a class="button" href="/open">2. T&amp;T 열기</a><span><b>크롬</b>에서 로그인 → 아래 안내 띠의 <b>설치</b> (또는 ⋮ 메뉴 → 앱 설치)</span></li>
     </ol>
+    <details>
+      <summary>인증서 지우기</summary>
+      <p><b>설정 → 보안 및 개인정보 보호 → 기타 보안 설정 → 사용자 인증서</b> → Caddy Local Authority 선택 → <b>삭제</b>. 앱은 아이콘을 길게 눌러 <b>제거</b>합니다.</p>
+    </details>
   </section>
 
   <section data-os="pc">
@@ -41,6 +58,10 @@
       <li>크롬을 완전히 닫았다가 다시 엽니다.</li>
       <li><a class="button" href="/open">2. T&amp;T 열기</a><span>주소창 오른쪽 설치 아이콘</span></li>
     </ol>
+    <details>
+      <summary>인증서 지우기</summary>
+      <p><b>Win+R → certmgr.msc</b> → 신뢰할 수 있는 루트 인증 기관 → 인증서 → <b>Caddy Local Authority - 2026 ECC Root</b> 오른쪽 클릭 → <b>삭제</b>. 앱은 크롬 주소창에 <b>chrome://apps</b> → 아이콘 오른쪽 클릭 → Chrome에서 삭제.</p>
+    </details>
   </section>
 </main>
 </body>

@@ -12,3 +12,7 @@ li span { display: block; color: #64748b; font-size: 14px; margin-top: 4px; }
 .button { display: inline-block; padding: 11px 18px; border-radius: 10px; background: #1d4ed8; color: #fff; font-weight: 700; text-decoration: none; }
 .note { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 12px; padding: 12px 14px; }
 section .note { margin-top: 0; }
+details { margin-top: 16px; border-top: 1px solid #e2e8f0; padding-top: 12px; font-size: 14.5px; }
+summary { cursor: pointer; font-weight: 700; color: #0f172a; }
+details ul { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 8px; }
+details p { margin: 10px 0 0; }
