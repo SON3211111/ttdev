@@ -78,6 +78,12 @@ services:
       TEAM_SECURE_COOKIE: "true"
       TEAM_SETUP_TOKEN: ${TTECH_PROD_SETUP_TOKEN:?Set TTECH_PROD_SETUP_TOKEN}
       BACKUP_ALERT_DIR: /backup-alerts
+      # AI 비서(2026-12-14): 운영은 기본으로 끈다. 켜려면 .env.production.local에 TTECH_ASSISTANT=on을 적고 backend를 다시 올린다.
+      # 끈 상태로 배포할 때는 ai·ollama·qdrant·assistant-index를 올리지 않는다(docs/OPERATIONS.md).
+      TEAM_ASSISTANT: ${TTECH_ASSISTANT:-off}
+      # 로그인 실패 제한의 주소 기준(2026-12-14): Windows Docker Desktop은 접속 기기 주소를 넘기지 않아 모두 172.19.0.1로 보인다.
+      # shared면 주소 제한을 끄고 계정 제한만 쓴다. 실제 주소가 보이는 서버로 옮기면 TTECH_CLIENT_ADDRESS=forwarded.
+      TEAM_CLIENT_ADDRESS: ${TTECH_CLIENT_ADDRESS:-shared}
     volumes:
       - ${TTECH_BACKUP_DIR:-./backups}/alerts:/backup-alerts:ro
   assistant-index:

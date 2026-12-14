@@ -62,7 +62,12 @@ export function loginLimiter() {
 // 운영에서는 Caddy가 X-Forwarded-For를 접속한 주소 하나로 새로 채운다(밖에서 보낸 값은 믿지 않음).
 // 프록시를 여러 단 거치면 마지막 값이 가장 가까운 프록시가 본 주소다. 헤더가 없으면(개발 서버·평가 스크립트)
 // 주소를 모르므로 주소 제한은 건너뛰고 계정 제한만 쓴다. 운영 백엔드는 Caddy를 거쳐서만 닿는다(포트 미공개).
-export function clientAddress(request) {
+// TEAM_CLIENT_ADDRESS=shared(운영 기본, 2026-12-14): Windows Docker Desktop은 접속한 기기 주소를 넘기지 않아
+// Caddy에는 모든 직원이 Docker 게이트웨이(172.19.0.1) 하나로 보인다(운영에서 확인). 이때 주소 제한을 쓰면 회사 전체가
+// 1분 실패 30번을 함께 쓰게 되어, 남이 틀린 만큼 맞는 비밀번호도 막힌다. 그래서 주소를 모르는 것으로 보고 계정 제한만 쓴다.
+// 실제 주소가 보이는 서버(리눅스 호스트 등)로 옮기면 forwarded로 바꾼다.
+export function clientAddress(request, env = process.env) {
+  if (String(env.TEAM_CLIENT_ADDRESS ?? '').trim().toLowerCase() === 'shared') return 'direct'
   const forwarded = request.headers.get('x-forwarded-for')
   const last = forwarded?.split(',').at(-1)?.trim()
   return last || 'direct'

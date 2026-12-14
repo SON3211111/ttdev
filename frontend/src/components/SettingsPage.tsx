@@ -31,8 +31,8 @@ const themes: { value: ThemeChoice; label: string; icon: ReactNode }[] = [
   { value: 'system', label: '시스템 설정', icon: <Monitor size={16} /> },
 ]
 
-export default function SettingsPage({ user, orgAdmin, profile, password }: {
-  user: TeamUser; orgAdmin?: ReactNode; profile: ReactNode; password: ReactNode
+export default function SettingsPage({ user, orgAdmin, profile, password, assistant = true }: {
+  user: TeamUser; orgAdmin?: ReactNode; profile: ReactNode; password: ReactNode; assistant?: boolean
 }) {
   const preferences = usePreferences()
   const [section, setSection] = useState<Section>(orgAdmin ? 'admin' : 'profile')
@@ -135,7 +135,7 @@ export default function SettingsPage({ user, orgAdmin, profile, password }: {
         {section === 'help' && <section className="sw-set-card sw-set-help-card">
           <h2>도움말</h2>
           <dl>
-            <div><dt>업무 비서 ‘테크’</dt><dd>오른쪽 아래 ‘테크’ 버튼을 눌러 “오늘 할 일 알려줘”, “다음 주 견적 업무 보여줘”처럼 물어보세요.</dd></div>
+            {assistant && <div><dt>업무 비서 ‘테크’</dt><dd>오른쪽 아래 ‘테크’ 버튼을 눌러 “오늘 할 일 알려줘”, “다음 주 견적 업무 보여줘”처럼 물어보세요.</dd></div>}
             <div><dt>새 업무 등록</dt><dd>캘린더에서 날짜를 누르거나 ‘새 업무 등록’ 버튼을 누릅니다.</dd></div>
             <div><dt>업무 상세</dt><dd>업무를 누르면 오른쪽에 요약이 열리고, ‘전체 상세’에서 메모·첨부·연계 회의를 봅니다.</dd></div>
             <div><dt>화면 설정</dt><dd>다크 모드·글자 크기 등은 이 브라우저에만 저장되므로 다른 PC에서는 다시 고릅니다.</dd></div>

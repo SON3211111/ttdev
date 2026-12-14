@@ -85,6 +85,25 @@ docker compose @prod up -d --build --wait         # 4) 전체를 다시 올린�
 
 - 항상 4)처럼 **전체** `up`을 한다. `--no-deps`나 `restart backend`만 하면 db-init(표 구조 맞추기)이 돌지 않아 새 코드가 예전 표 구조로 돌 수 있다.
 - 올린 뒤 화면에서 로그인·캘린더·회의·보고서를 한 번씩 열어 본다. 문제가 있으면 `git checkout <이전 버전>` 후 2)~4), 데이터까지 되돌려야 하면 위 복구 2)~3).
+- **`frontend/dist`는 운영 화면에 그대로 연결돼 있다.** 저장소 폴더에서 `npm run build`를 하는 순간 운영 화면이 바뀌므로, 시험 빌드는 이 폴더에서 하지 않는다.
+
+### AI 비서를 끈 채로 운영하기 (2026-12-14부터 기본)
+
+운영은 `TEAM_ASSISTANT`가 기본 `off`다(`compose.production.yml`). 화면에서 ‘테크’ 버튼·비서 페이지가 숨겨지고 서버는 비서 요청을 503으로 거절한다. 아침 브리핑은 AI가 아니라 그대로 보인다.
+이때는 4)의 전체 `up` 대신 AI 서비스를 빼고 올린다(db-init은 포함되므로 표 구조는 맞춰진다).
+
+~~~powershell
+docker compose @prod up -d --build --wait sqlserver db-init backend frontend db-backup   # 4) AI 없이 올린다
+docker compose @prod stop ai ollama qdrant assistant-index                              # 돌던 AI 서비스는 멈춘다
+~~~
+
+다시 켜려면 `.env.production.local`에 `TTECH_ASSISTANT=on`을 적고 위 4)의 전체 `up`을 한다.
+
+### 로그인 실패 제한과 접속 주소 (2026-12-14 확인)
+
+Windows Docker Desktop은 접속한 기기 주소를 컨테이너에 넘기지 않는다. 운영 PC(192.168.0.37)에서 접속했을 때 Caddy에는 `172.19.0.1`(Docker 게이트웨이)로 보였다.
+그래서 운영은 `TEAM_CLIENT_ADDRESS=shared`(기본)로 주소 단위 제한을 끄고 계정 단위 제한(같은 계정 1분 8번·1시간 30번 실패)만 쓴다.
+리눅스 서버처럼 실제 주소가 보이는 곳으로 옮기면 `.env.production.local`에 `TTECH_CLIENT_ADDRESS=forwarded`를 적어 주소 제한(1분 30번)을 다시 켠다.
 
 ## 로그와 자원
 

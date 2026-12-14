@@ -106,6 +106,8 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
   const [calendarDepartments, setCalendarDepartments] = useState<CalendarDepartment[]>([])
   const [selectedTeam, setSelectedTeam] = useState<number>()
   const user = session?.user
+  // AI 비서를 끈 서버(세션 assistant: false)에서는 '테크' 버튼·비서 페이지·도움말 항목을 숨긴다.
+  const assistantOn = session?.assistant !== false
   const isAdmin = !!user?.isAdmin
   const viewAll = canViewAll(user)
   const calendarDepartmentId = Number(/^company-calendar\/(\d+)$/.exec(view)?.[1])
@@ -185,7 +187,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
     const action = session?.setupRequired ? 'setup' : 'login'
     void run(async () => {
       const result = await teamWrite<{ user: TeamUser }>('auth/' + action, 'POST', fields)
-      setSession({ user: result.user, setupRequired: false })
+      setSession(current => ({ ...current, user: result.user, setupRequired: false }))
       // 포털의 로그인 버튼(워크스페이스 화면)으로 들어왔으면 설정의 '로그인 후 첫 화면'으로 보냅니다. 특정 업무·캘린더 주소로 들어왔으면 그 화면에 그대로 둡니다.
       const start = getPreferences().startPage
       if (['workspaces', 'team'].includes(view) && start !== 'workspaces') {
@@ -202,7 +204,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
   function logout() {
     void run(async () => {
       await teamWrite<void>('auth/logout', 'POST')
-      setSession({ user: null, setupRequired: false })
+      setSession(current => ({ ...current, user: null, setupRequired: false }))
       setSelectedTeam(undefined)
       navigate('portal')
     })
@@ -248,11 +250,11 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
         open={day => navigate(`team-reports?kind=${currentReport}&date=${day}${viewTeam ? '&team=' + viewTeam : ''}`)} />}
   </>
 
-  const settingsPanel = user && <SettingsPage user={user}
+  const settingsPanel = user && <SettingsPage user={user} assistant={assistantOn}
     orgAdmin={isAdmin ? <OrgAdmin teams={teams} reloadTeams={reloadTeams} user={user} /> : undefined}
     profile={<ProfileSettings user={user} onChanged={changed => setSession(current => current && { ...current, user: changed })} />}
     password={<PasswordSettings onChanged={() => {
-      setSession({ user: null, setupRequired: false })
+      setSession(current => ({ ...current, user: null, setupRequired: false }))
       setSelectedTeam(undefined)
       navigate('workspaces')
     }} />} />
@@ -271,7 +273,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
   const detail = user ? workDetailRoute.exec(view) : null
   const withAssistant = (page: ReactNode) => <>
     {page}
-    {user && <AssistantLauncher key={user.id} admin={!!user.isAdmin} />}
+    {user && assistantOn && <AssistantLauncher key={user.id} admin={!!user.isAdmin} />}
   </>
   if (user && calendarDepartmentId) {
     const department = calendarDepartments.find(item => item.id === calendarDepartmentId)
@@ -288,6 +290,8 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
   if (view === 'chat') return withAssistant(<Suspense fallback={<p role="status">채팅을 불러오는 중…</p>}>
     <TeamChat onBack={() => navigate('team')} />
   </Suspense>)
+  if (user && view === 'assistant' && !assistantOn) return withAssistant(<main className="ttech-shell"><p role="status">AI 비서는 지금 사용하지 않습니다.</p>
+    <button type="button" onClick={() => navigate('portal')}>홈으로</button></main>)
   if (user && view === 'assistant') return <AssistantErrorBoundary><WorkAssistant key={user.id} admin={!!user.isAdmin} /></AssistantErrorBoundary>
   if (detail && user) {
     const personal = detail[1] === 'personal-work'

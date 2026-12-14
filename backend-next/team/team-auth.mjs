@@ -2,6 +2,7 @@ import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import { query, transaction } from '../db/db.mjs'
 import { clientAddress, loginLimiter } from './login-limit.mjs'
+import { assistantEnabled } from './assistant-switch.mjs'
 import { ApiError, body, text, validate } from '../lib/validation.mjs'
 
 const derive = promisify(scrypt)
@@ -151,7 +152,8 @@ export async function auth(db, request, action) {
     // 가입 화면에서 이미 있는 대표·본부장을 고르지 못하게 표시하도록, 사용 중인 직급만 알려줍니다(이름은 알려주지 않음).
     const takenTitles = (await query(db, "SELECT DISTINCT title FROM team_users WHERE title IN (N'대표',N'본부장')")).map(row => row.title)
     return Response.json({ user: await currentUser(db, request), setupRequired: users === 0,
-      setupTokenRequired: users === 0 && setupTokenRequired(), teams, takenTitles })
+      // assistant: AI 비서 켜짐 여부(assistant-switch.mjs). false면 화면이 비서 버튼·페이지를 숨긴다.
+      setupTokenRequired: users === 0 && setupTokenRequired(), teams, takenTitles, assistant: assistantEnabled() })
   }
   if (request.method !== 'POST') return
   if (action === 'profile') {

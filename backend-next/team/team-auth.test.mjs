@@ -120,8 +120,21 @@ test('blocked checks do not add records', () => {
 
 test('client address is the last forwarded hop', () => {
   const request = headers => new Request('http://x/api', { headers })
-  assert.equal(clientAddress(request({ 'x-forwarded-for': '1.1.1.1, 192.168.0.7' })), '192.168.0.7')
-  assert.equal(clientAddress(request({})), 'direct')
+  assert.equal(clientAddress(request({ 'x-forwarded-for': '1.1.1.1, 192.168.0.7' }), {}), '192.168.0.7')
+  assert.equal(clientAddress(request({}), {}), 'direct')
+})
+
+// 2026-12-14: 운영(Windows Docker Desktop)에서는 모든 직원이 게이트웨이 주소 하나로 보인다.
+// 공유 주소 모드에서는 주소를 쓰지 않아, 여러 사람이 틀려도 다른 사람의 로그인은 막히지 않고 계정 제한은 그대로다.
+test('shared address mode ignores the gateway address and keeps account limits', () => {
+  const request = new Request('http://x/api', { headers: { 'x-forwarded-for': '172.19.0.1' } })
+  const address = clientAddress(request, { TEAM_CLIENT_ADDRESS: 'shared' })
+  assert.equal(address, 'direct')
+  const limiter = loginLimiter()
+  for (let i = 0; i < 40; i++) failTimes(limiter, 1, `w${i}@example.test`, address, 1000)
+  login(limiter, 'someone@example.test', address, 2000)
+  failTimes(limiter, 8, 'typo@example.test', address, 3000)
+  assert.throws(() => limiter.check('typo@example.test', address, 4000), { status: 429 })
 })
 
 test('requests without a forwarded address skip the address rule but keep the account rule', () => {

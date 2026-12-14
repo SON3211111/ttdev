@@ -10,7 +10,8 @@ export type TeamUser = {
 export type TeamMember = Pick<TeamUser, 'id' | 'name' | 'role'> & { email?: string; title?: Title; isAdmin?: boolean }
 // setupRequired는 처음 설치(사용자 없음)이고, 이때 첫 사용자가 고를 팀 목록(teams)을 함께 받습니다.
 // takenTitles는 이미 사용 중인 대표·본부장입니다(회사 전체에 각각 1명).
-export type TeamSession = { user: TeamUser | null; setupRequired: boolean; setupTokenRequired?: boolean; teams?: { id: number; name: string }[]; takenTitles?: Title[] }
+// assistant: AI 비서 켜짐 여부. 서버가 false를 보내면 비서 버튼·페이지·도움말을 숨긴다(예전 서버는 보내지 않아 켜짐으로 본다).
+export type TeamSession = { user: TeamUser | null; setupRequired: boolean; setupTokenRequired?: boolean; teams?: { id: number; name: string }[]; takenTitles?: Title[]; assistant?: boolean }
 export type Team = {
   id: number; name: string; kind: TeamKind; location: string; leadName: string | null; memberCount: number
   todayCount: number; overdueCount: number
