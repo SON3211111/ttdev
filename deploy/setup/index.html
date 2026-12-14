@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>T&amp;T 앱 설치 안내</title>
+<!-- 카카오톡 안 브라우저에서 열리면 setup.js가 바로 사파리·크롬으로 넘긴다(카톡 안에서는 인증서·앱 설치가 안 됨). -->
+<script src="/setup.js"></script>
+<link rel="stylesheet" href="/setup.css" />
+</head>
+<body>
+<main>
+  <header><img src="/icon.png" alt="" width="56" height="56" /><h1>T&amp;T 앱 설치</h1><p>회사 와이파이에 연결한 상태에서 순서대로 진행하세요.</p></header>
+
+  <p id="kakao" class="note" hidden>카카오톡 안에서는 설치할 수 없습니다. 오른쪽 아래 <b>⋯</b> 메뉴에서 <b>다른 브라우저로 열기</b>를 눌러 주세요.</p>
+
+  <section data-os="ios">
+    <h2>아이폰</h2>
+    <p class="note" id="not-safari" hidden>지금 사파리가 아닙니다. <b>사파리</b>로 이 페이지를 다시 열어 주세요.</p>
+    <ol>
+      <li><a class="button" href="/ttech-root.crt">1. 인증서 받기</a><span>"이 웹 사이트가 구성 프로필을 다운로드하려고 합니다" → <b>허용</b></span></li>
+      <li><b>설정</b> 앱 맨 위 <b>프로필이 다운로드됨</b> (또는 설정 → 일반 → VPN 및 기기 관리) → <b>설치</b></li>
+      <li><b>설정 → 일반 → 정보 → 맨 아래 인증서 신뢰 설정</b> → <b>Caddy Local Authority</b> 켜기<span>이 단계를 빼면 계속 경고가 뜹니다.</span></li>
+      <li><a class="button" href="/open">2. T&amp;T 열기</a><span>로그인 → 아래 공유 버튼 <b>□↑</b> → <b>홈 화면에 추가</b></span></li>
+    </ol>
+  </section>
+
+  <section data-os="android">
+    <h2>갤럭시(안드로이드)</h2>
+    <ol>
+      <li><a class="button" href="/ttech-root.crt">1. 인증서 받기</a><span>휴대폰 저장공간(다운로드)에 저장됩니다.</span></li>
+      <li><b>설정 → 보안 및 개인정보 보호 → 기타 보안 설정 → 기기 저장공간에서 설치 → CA 인증서</b> → 받은 파일 선택<span>"그래도 설치"를 누르세요. 메뉴 이름은 기종마다 조금 다를 수 있습니다.</span></li>
+      <li><a class="button" href="/open">2. T&amp;T 열기</a><span><b>크롬</b>에서 로그인 → 아래 안내 띠의 <b>설치</b> (또는 ⋮ 메뉴 → 앱 설치)</span></li>
+    </ol>
+  </section>
+
+  <section data-os="pc">
+    <h2>PC</h2>
+    <ol>
+      <li><a class="button" href="/ttech-root.crt">1. 인증서 받기</a><span>파일 열기 → 인증서 설치 → 현재 사용자 → "신뢰할 수 있는 루트 인증 기관" 선택 → 마침 → 예</span></li>
+      <li>크롬을 완전히 닫았다가 다시 엽니다.</li>
+      <li><a class="button" href="/open">2. T&amp;T 열기</a><span>주소창 오른쪽 설치 아이콘</span></li>
+    </ol>
+  </section>
+</main>
+</body>
+</html>

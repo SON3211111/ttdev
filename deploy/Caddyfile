@@ -3,6 +3,31 @@
 	default_sni {$TTECH_LAN_HOST}
 }
 
+# 설치 안내(http, 8080): 아직 사내 인증서를 신뢰하지 않는 휴대폰도 경고 없이 열 수 있게 인증서 받기·설치 순서만 보여 준다.
+# 카카오톡으로 이 주소를 보내면 카톡 안 브라우저에서 사파리·크롬으로 넘어간다(deploy/setup/setup.js). 업무 화면·API는 여기서 열지 않는다.
+http://{$TTECH_LAN_HOST}:8080 {
+	header {
+		Content-Security-Policy "default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		-Server
+	}
+	redir /open https://{$TTECH_LAN_HOST}:8443/ 302
+	handle /ttech-root.crt {
+		root * /data/caddy/pki/authorities/local
+		rewrite * /root.crt
+		header Content-Type application/x-x509-ca-cert
+		header Content-Disposition "attachment; filename=ttech-root.crt"
+		header Cache-Control no-cache
+		file_server
+	}
+	handle {
+		root * /setup
+		header Cache-Control no-cache
+		file_server
+	}
+}
+
 https://{$TTECH_LAN_HOST}:8443 {
 	tls internal
 	encode zstd gzip

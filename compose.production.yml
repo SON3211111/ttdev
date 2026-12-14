@@ -104,9 +104,12 @@ services:
       TTECH_LAN_HOST: ${TTECH_LAN_HOST:?Set TTECH_LAN_HOST}
     ports: !override
       - "${TTECH_BIND_IP:-127.0.0.1}:8443:8443"
+      # 설치 안내 페이지(http). 인증서 받기와 설치 순서만 있고 업무 화면·API는 없다(deploy/Caddyfile).
+      - "${TTECH_BIND_IP:-127.0.0.1}:8080:8080"
     volumes: !override
       - ./frontend/dist:/srv:ro
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./deploy/setup:/setup:ro
       - caddy_data:/data
       - caddy_config:/config
   ai:
