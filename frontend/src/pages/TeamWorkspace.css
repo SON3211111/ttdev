@@ -137,3 +137,20 @@ body:has(.ttech-shell) { background: var(--sw-canvas); }
   .ttech-user-table td:nth-child(2) { color: var(--tf-64748b); font-size: 13.5px; overflow-wrap: anywhere; }
   .ttech-user-table td.ttech-account-status { display: block; }
 }
+@media (max-width: 720px) {
+  /* 사용자 카드 안의 직급·팀·저장: 고정 폭 격자 대신 화면 폭에 맞춰 */
+  .ttech-user-table .ttech-account-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto; width: 100%; }
+  .ttech-user-table .ttech-account-form > span { padding-inline: 0; white-space: normal; }
+  .ttech-user-table td.ttech-account-status { display: flex; align-items: center; gap: 12px; width: auto; }
+  .ttech-user-table .ttech-account-status > button { display: inline-block; margin: 0; min-height: 40px; }
+  .ttech-shell .ttech-table-wrap:has(.ttech-user-table) { overflow: visible; }
+}
+@media (max-width: 720px) {
+  /* 사용자 카드: 이름 오른쪽에 계정 상태를 붙여 한 줄 줄이기 */
+  .ttech-user-table tr { grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; }
+  .ttech-user-table td:nth-child(1) { grid-column: 1; grid-row: 1; align-self: center; }
+  .ttech-user-table td.ttech-account-status { grid-column: 2; grid-row: 1; gap: 8px; font-size: 13px; }
+  .ttech-user-table td:nth-child(2), .ttech-user-table td:nth-child(3) { grid-column: 1 / -1; }
+  .ttech-user-table .ttech-own-account { margin-left: 6px; }
+}
+@media (max-width: 720px) { .ttech-pane-hidden { display: none !important; } .ttech-org-tabs { position: sticky; z-index: 2; top: 60px; } }

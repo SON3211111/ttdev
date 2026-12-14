@@ -19,6 +19,7 @@ import { useNotifications } from '../components/notifications'
 import { KindContext } from '../components/kind-context'
 import { calendarGrid, calendarStep, categoriesByKind, categoryLabel, overdueDays, overlaps, reminderDue, seoulDate, shiftDate, visibilityLabels, type Task, type View, type Category, type WorkStatus, type WorkDetailLocation } from '../components/smartwork-data'
 import { canViewAll, teamGet, teamWrite, withTeam, type Team, type TeamKind, type TeamUser } from '../api/team'
+import { usePhone } from '../components/use-phone'
 import './Smartwork.css'
 
 const labels = { today: '오늘의 업무', notifications: '오늘 알림 업무', overdue: '지연 업무', completed: '완료 업무' }
@@ -81,6 +82,9 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   const [detailTask, setDetailTask] = useState<Task>()
   const [detailVersion, setDetailVersion] = useState(0)
   const [menu, setMenu] = useState(false)
+  // 휴대폰에서는 업무 현황 안의 칸반과 이번 주 현황을 위쪽 탭으로 하나씩 본다(아래로 길게 쌓지 않음).
+  const phone = usePhone()
+  const [boardTab, setBoardTab] = useState<'board' | 'stats' | 'company'>('board')
   // 휴대폰 메뉴는 알림·링크로 주소가 바뀌어도 닫습니다(메뉴 항목을 누를 때는 changeView가 닫음).
   useEffect(() => {
     const close = () => setMenu(false)
@@ -489,11 +493,16 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
                 {members.filter(member => member.id !== user?.id).map(member => <option key={member.id} value={member.id}>{member.name}</option>)}
               </select></label>}
             </div>
-            {hasTeam && <TeamDashboard embedded refreshKey={dashboardKey} teamId={teamId} teamName={teamName} hasTeam showCompany={canViewAll(user)} navigate={changeView}
+            {phone && hasTeam && <div className="sw-segment" role="tablist" aria-label="업무 현황 보기">
+              <button type="button" role="tab" aria-selected={boardTab === 'board'} onClick={() => setBoardTab('board')}>칸반</button>
+              <button type="button" role="tab" aria-selected={boardTab === 'stats'} onClick={() => setBoardTab('stats')}>이번 주 현황</button>
+              {canViewAll(user) && <button type="button" role="tab" aria-selected={boardTab === 'company'} onClick={() => setBoardTab('company')}>전사 현황</button>}
+            </div>}
+            {hasTeam && (!phone || boardTab !== 'board') && <TeamDashboard key={phone ? boardTab : 'all'} embedded pinned={!phone ? undefined : boardTab === 'company' ? 'company' : 'team'} refreshKey={dashboardKey} teamId={teamId} teamName={teamName} hasTeam showCompany={canViewAll(user)} navigate={changeView}
               openWork={id => openDetail(`work/${id}${teamId ? '?team=' + teamId : ''}`)}
               showMember={id => { setAssignee(String(id)); changeView('calendar') }}
               openTeam={id => { selectTeam?.(id); changeView('board') }} />}
-            <section className="sw-card sw-board-page" aria-label="칸반">
+            {(!phone || !hasTeam || boardTab === 'board') && <section className="sw-card sw-board-page" aria-label="칸반">
               <header className="sw-calendar-tools">
                 <div className="sw-toolbar">
                   <button className="sw-secondary" type="button" onClick={() => setCursor(todayDate)}>이번 달</button>
@@ -509,7 +518,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
               {viewTasks ? <KanbanBoard tasks={boardTasks} today={todayDate} open={open} canEdit={canEdit} changeStatus={changeStatus} pendingId={pendingTask}
                 groupable={!personal} myId={user?.id} />
                 : <p className="sw-empty" role="status">업무를 불러오는 중…</p>}
-            </section>
+            </section>}
           </>}
           {currentView === 'dashboard' && showDashboard && <TeamDashboard teamId={teamId} teamName={teamName} hasTeam={hasTeam} showCompany={canViewAll(user)} navigate={changeView}
             openWork={id => openDetail(`work/${id}${teamId ? '?team=' + teamId : ''}`)}

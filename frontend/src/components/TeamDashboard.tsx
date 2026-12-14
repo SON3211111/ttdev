@@ -19,7 +19,7 @@ type CompanyRow = Counts & { id: number; name: string; leadName: string | null; 
 type Company = { weekStart: string; weekEnd: string; teams: CompanyRow[] }
 
 const short = (value: string) => value.slice(5).replace('-', '/')
-const cell = (value: number, danger = false) => <td className={danger && value > 0 ? 'sw-dash-danger' : undefined}>{value}</td>
+const cell = (value: number, danger = false, label?: string) => <td className={danger && value > 0 ? 'sw-dash-danger' : undefined} data-label={label}>{value}</td>
 
 // 팀원별 기한 초과 막대(2026-12-14): 한 계열이라 범례 없이 끝에 숫자. 지연이 많은 사람부터, 0건인 사람은 아래에 이름만.
 // 막대 길이는 가장 많은 사람 기준. 같은 숫자는 '표' 보기로도 볼 수 있습니다.
@@ -78,13 +78,16 @@ const shiftWeekEnd = (start: string) => {
   return date.toISOString().slice(0, 10)
 }
 
-export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, navigate, openWork, showMember, openTeam, embedded = false, refreshKey = '' }: {
+export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, navigate, openWork, showMember, openTeam, embedded = false, refreshKey = '', pinned }: {
   teamId?: number; teamName?: string; hasTeam: boolean; showCompany: boolean
   navigate: (view: View) => void; openWork: (id: number) => void; showMember: (id: number) => void; openTeam: (id: number) => void
   // 칸반 보드 위에 '이번 주 현황'으로 끼워 넣을 때: 페이지 제목 대신 접을 수 있는 머리줄.
   embedded?: boolean
   // 칸반에서 업무 상태·마감·담당을 바꾸면 이 값이 바뀌어 숫자를 다시 읽는다(새로고침 없이 지연 업무 등이 바로 반영).
   refreshKey?: string
+  // 휴대폰의 '이번 주 현황' 탭: 접는 머리줄 없이 늘 펼친다.
+  // 'team'이면 팀 현황만, 'company'면 전사 현황만.
+  pinned?: 'team' | 'company'
 }) {
   const [memberView, setMemberViewState] = useState<'bars' | 'table'>(() => localStorage.getItem('ttech-dash-members') === 'table' ? 'table' : 'bars')
   const setMemberView = (value: 'bars' | 'table') => { localStorage.setItem('ttech-dash-members', value); setMemberViewState(value) }
@@ -124,16 +127,17 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
   const data = overview?.path === path ? overview.data : undefined
   const companySection = showCompany && company && <section className="sw-card sw-module" aria-labelledby="dash-company">
     <h2 id="dash-company" className="sw-dash-title"><Building size={17} />전사 현황 <small>{company.teams.length}개 팀 · 팀 이름을 누르면 그 팀 업무 현황</small></h2>
-    <div className="sw-table-scroll" role="region" aria-label="전사 현황" tabIndex={0}><table className="sw-table sw-dash-table">
+    <div className="sw-table-scroll" role="region" aria-label="전사 현황" tabIndex={0}><table className="sw-table sw-dash-table sw-company-table">
       <thead><tr><th scope="col">팀</th><th scope="col" className="sw-dash-text">팀장</th><th scope="col">인원</th><th scope="col">진행 중</th><th scope="col">대기</th><th scope="col">기한 초과</th><th scope="col">이번 주 마감</th><th scope="col">이번 주 완료</th><th scope="col">주간보고 제출</th></tr></thead>
       <tbody>{company.teams.map(row => <tr key={row.id} className={hasTeam && row.id === teamId ? 'sw-dash-current' : undefined}>
         <th scope="row"><button type="button" className="sw-dash-team" onClick={() => openTeam(row.id)}>{row.name}</button></th>
-        <td className="sw-dash-text">{row.leadName ? shortName(row.leadName) : '미지정'}</td><td>{row.memberCount}</td>
-        {cell(row.inProgress)}{cell(row.waiting)}{cell(row.overdue, true)}{cell(row.dueThisWeek)}{cell(row.doneThisWeek)}
-        <td>{row.reportsSubmitted}/{row.memberCount}</td>
+        <td className="sw-dash-text" data-label="팀장">{row.leadName ? shortName(row.leadName) : '미지정'}</td><td data-label="인원">{row.memberCount}</td>
+        {cell(row.inProgress, false, '진행 중')}{cell(row.waiting, false, '대기')}{cell(row.overdue, true, '기한 초과')}{cell(row.dueThisWeek, false, '주 마감')}{cell(row.doneThisWeek, false, '주 완료')}
+        <td data-label="주간보고">{row.reportsSubmitted}/{row.memberCount}</td>
       </tr>)}</tbody>
     </table></div>
   </section>
+  if (pinned === 'company') return <div className="sw-board-dash">{companySection || <p className="sw-empty" role="status">전사 현황을 불러오는 중…</p>}</div>
   if (!hasTeam) return <div className="sw-dashboard">
     <header className="sw-page-intro"><h1 className="sw-page-title">대시보드</h1>{company && <p>이번 주 {short(company.weekStart)}~{short(company.weekEnd)}</p>}</header>
     {companySection || <p className="sw-empty" role="status">전사 현황을 불러오는 중…</p>}
@@ -152,7 +156,7 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
   const reportTotal = reports ? reports.submitted.length + reports.missing.length : 0
 
   const period = `이번 주 ${short(data.weekStart)}~${short(data.weekEnd)} · ${short(data.today)} 기준`
-  if (embedded && closed) return <section className="sw-card sw-board-dash" aria-label="이번 주 현황">
+  if (embedded && closed && !pinned) return <section className="sw-card sw-board-dash" aria-label="이번 주 현황">
     <button type="button" className="sw-board-dash-head" aria-expanded={false} onClick={() => setClosed(false)}>
       <ChevronDown size={16} className="sw-board-fold" aria-hidden="true" /><strong>이번 주 현황</strong>
       <span>진행 중 {totals.inProgress} · 대기 {totals.waiting} · 이번 주 마감 {totals.dueThisWeek} · 완료 {totals.doneThisWeek}</span>
@@ -161,7 +165,7 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
   </section>
 
   return <div className={embedded ? 'sw-card sw-board-dash' : 'sw-dashboard'}>
-    {embedded ? <button type="button" className="sw-board-dash-head" aria-expanded onClick={() => setClosed(true)}>
+    {pinned ? <p className="sw-board-dash-period">{period}</p> : embedded ? <button type="button" className="sw-board-dash-head" aria-expanded onClick={() => setClosed(true)}>
       <ChevronDown size={16} aria-hidden="true" /><strong>이번 주 현황</strong><span>{period}</span>
     </button> : <header className="sw-page-intro">
       <h1 className="sw-page-title">대시보드</h1>
@@ -227,6 +231,6 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
       </div>
     </div>
 
-    {companySection}
+    {pinned !== 'team' && companySection}
   </div>
 }

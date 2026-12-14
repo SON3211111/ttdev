@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { usePhone } from '../components/use-phone'
 import { teamGet, teamKindLabels, teamWrite, titleLabel, titles, uniqueTitles, type Team, type TeamKind, type TeamUser, type Title } from '../api/team'
 
 type Account = { id: number; name: string; email: string; isAdmin: boolean; isActive: boolean; title: Title | null; teamId: number | null; managedTeamId: number | null; teamName: string }
@@ -11,11 +12,16 @@ function message(error: unknown) {
 }
 
 // 관리자 전용 팀과 계정 관리.
+type OrgPane = 'teams' | 'create' | 'users' | 'history'
+const orgPanes: [OrgPane, string][] = [['teams', '팀'], ['create', '계정 만들기'], ['users', '사용자'], ['history', '이력']]
+
 export default function OrgAdmin({ teams, reloadTeams, user }: {
   teams: Team[]; reloadTeams: () => Promise<void>; user: TeamUser
 }) {
   const [accounts, setAccounts] = useState<Account[]>()
   const [error, setError] = useState('')
+  const phone = usePhone()
+  const [orgPane, setOrgPane] = useState<OrgPane>('teams')
   const [feedback, setFeedback] = useState('')
   const [pending, setPending] = useState(false)
   const [editing, setEditing] = useState<number>()
@@ -121,12 +127,16 @@ export default function OrgAdmin({ teams, reloadTeams, user }: {
 
   const teamOptions = teams.map(team => <option key={team.id} value={team.id}>{team.name}</option>)
 
+  // 휴대폰에서는 팀·계정 만들기·사용자·이력을 위쪽 탭으로 하나씩 본다.
+  const pane = (name: OrgPane) => phone && orgPane !== name ? ' ttech-pane-hidden' : ''
   return <div className="ttech-org">
+    {phone && <div className="sw-segment ttech-org-tabs" role="tablist" aria-label="조직 관리">{orgPanes.map(([name, label]) =>
+      <button key={name} type="button" role="tab" aria-selected={orgPane === name} onClick={() => setOrgPane(name)}>{label}</button>)}</div>}
     {error && <p role="alert" className="ttech-error">{error}</p>}
     <p className="sr-only" role="status">{feedback}</p>
     {feedback && <p className="ttech-feedback" aria-hidden="true">{feedback}</p>}
 
-    <section className="ttech-panel" aria-labelledby="org-teams-title">
+    <section className={'ttech-panel' + pane('teams')} aria-labelledby="org-teams-title">
       <h2 id="org-teams-title">팀 ({teams.length})</h2>
       <div className="ttech-table-wrap"><table className="ttech-table ttech-team-table">
         <thead><tr><th>팀</th><th>유형</th><th>근무지</th><th>팀장</th><th>인원</th><th><span className="sr-only">수정</span></th></tr></thead>
@@ -153,7 +163,7 @@ export default function OrgAdmin({ teams, reloadTeams, user }: {
       </form>
     </section>
 
-    <section className="ttech-panel" aria-labelledby="org-create-account-title">
+    <section className={'ttech-panel' + pane('create')} aria-labelledby="org-create-account-title">
       <h2 id="org-create-account-title">계정 생성</h2>
       <form className="ttech-inline-form" onSubmit={createAccount} aria-labelledby="org-create-account-title">
         <label>이름<input name="name" required maxLength={80} /></label>
@@ -170,7 +180,7 @@ export default function OrgAdmin({ teams, reloadTeams, user }: {
       </form>
     </section>
 
-    <section className="ttech-panel" aria-labelledby="org-users-title">
+    <section className={'ttech-panel' + pane('users')} aria-labelledby="org-users-title">
       <h2 id="org-users-title">사용자 {accounts && `(${accounts.length})`}</h2>
       {!accounts && !error && <p role="status">사용자를 불러오는 중입니다.</p>}
       {accounts && <div className="ttech-table-wrap"><table className="ttech-table ttech-user-table">
@@ -209,7 +219,7 @@ export default function OrgAdmin({ teams, reloadTeams, user }: {
         </tr>})}</tbody>
       </table></div>}
     </section>
-    <section className="ttech-panel">
+    <section className={'ttech-panel' + pane('history')}>
       <h2>조직 변경 이력</h2>
       {!history && <button type="button" className="ttech-secondary" onClick={loadHistory}>변경 이력 보기</button>}
       {history?.length === 0 && <p>기록된 변경이 없습니다.</p>}

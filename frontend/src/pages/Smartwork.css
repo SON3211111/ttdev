@@ -1306,7 +1306,7 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
   .sw-stat-link { display: none !important; }
 
   /* 칸반: 상태 탭(꽉 차게, 상태 색) + 한 칸 전체 폭 */
-  .sw-board-tabs { position: sticky; z-index: 3; top: 56px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 -10px 10px; padding: 8px 10px; background: var(--sw-canvas); }
+  .sw-board-tabs { position: sticky; z-index: 3; top: 56px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; padding: 8px 0; background: var(--sw-canvas); }
   .sw-board-tabs button { --tab: var(--chart-wait); position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 6px; border: 1.5px solid var(--tb-e2e8f0); border-radius: 12px; background: var(--tb-ffffff); color: var(--tf-334155); font-size: 15px; font-weight: 700; white-space: nowrap; }
   .sw-board-tabs .sw-board-tab-1 { --tab: var(--chart-doing); }
   .sw-board-tabs .sw-board-tab-2 { --tab: var(--chart-done); }
@@ -1338,4 +1338,60 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
   .sw-board-options::-webkit-scrollbar { display: none; }
   .sw-board-options .sw-mode { flex: none; flex-wrap: nowrap; }
   .sw-board-options .sw-mode button { min-width: 0; padding: 5px 12px; font-size: 14px; }
+}
+/* 전사 현황 휴대폰(2026-12-14): 팀마다 두 줄(팀 이름·팀장·인원 / 숫자 6개 한 줄). 옆으로 밀거나 길게 내리지 않게. */
+@media (max-width: 720px) {
+  .sw-table-scroll:has(.sw-company-table) { overflow: visible; }
+  .sw-company-table, .sw-company-table tbody { display: block; width: 100%; min-width: 0; }
+  .sw-company-table thead { display: none; }
+  .sw-company-table tr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; gap: 4px 2px; padding: 10px 2px; border: 0; border-bottom: 1px solid var(--tb-e2e8f0); background: none; }
+  .sw-company-table tr.sw-dash-current { margin-inline: -8px; padding-inline: 10px; border-radius: 10px; background: var(--tb-eff6ff); }
+  .sw-company-table th, .sw-company-table td { display: grid; gap: 0; padding: 0; border: 0; background: none; text-align: center; font-size: 15px; font-weight: 700; color: var(--sw-title); }
+  .sw-company-table th[scope="row"] { grid-column: 1 / 4; text-align: left; }
+  .sw-company-table th[scope="row"] .sw-dash-team { justify-self: start; overflow: hidden; max-width: 100%; padding: 0; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+  .sw-company-table td::before { content: attr(data-label); overflow: hidden; color: var(--tf-64748b); font-size: 10.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  .sw-company-table td.sw-dash-text, .sw-company-table td[data-label="인원"] { display: block; align-self: center; text-align: right; color: var(--tf-64748b); font-size: 12.5px; font-weight: 500; }
+  .sw-company-table td.sw-dash-text { grid-column: 4 / 6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sw-company-table td.sw-dash-text::before { content: '팀장 '; font-size: inherit; }
+  .sw-company-table td[data-label="인원"]::before { content: none; }
+  .sw-company-table td[data-label="인원"]::after { content: '명'; }
+  .sw-company-table td.sw-dash-danger { color: var(--chart-late); }
+}
+
+
+/* 덜 내리게(2026-12-14) */
+@media (max-width: 720px) {
+  /* 이번 주 현황의 차트·목록 칸: 세로로 쌓지 않고 옆으로 넘기는 카드 */
+  .sw-board-dash .sw-dash-grid, .sw-dashboard .sw-dash-grid { display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: 0; padding: 0 0 4px; }
+  .sw-dash-grid::-webkit-scrollbar { display: none; }
+  .sw-dash-grid > .sw-dash-side { display: contents; }
+  .sw-dash-grid .sw-module { flex: 0 0 86%; min-width: 0; max-height: 360px; overflow-y: auto; scroll-snap-align: start; }
+  /* 칸반 카드: 제목 한 줄, 여백 줄이기 */
+  .sw-board.sw-board-phone .sw-board-column ul { gap: 6px; }
+  .sw-board.sw-board-phone .sw-board-card { padding: 8px 10px; }
+  .sw-board.sw-board-phone .sw-board-open strong { margin: 2px 0 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+  .sw-board.sw-board-phone .sw-board-sheet-open { top: 50%; width: 36px; height: 36px; transform: translateY(-50%); }
+  .sw-board.sw-board-phone .sw-board-card .sw-board-open { padding-right: 42px; }
+}
+/* 화면 안 탭(휴대폰): 섹션을 아래로 쌓지 않고 하나씩 고른다. */
+.sw-segment { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 2px; margin-bottom: 10px; padding: 3px; border-radius: 12px; background: var(--tb-e2e8f0); }
+.sw-segment button { min-height: 40px; padding: 0 6px; border: 0; border-radius: 9px; background: transparent; color: var(--tf-475569); font-size: 14.5px; font-weight: 700; white-space: nowrap; }
+.sw-segment button[aria-selected="true"] { background: var(--tb-ffffff); color: var(--sw-title); box-shadow: 0 1px 3px var(--tb-0f172a24); }
+.sw-board-dash-period { margin: 0 0 8px; color: var(--tf-64748b); font-size: 13px; }
+@media (max-width: 720px) {
+  .sw-board-dash:has(.sw-board-dash-period) { padding: 0; border: 0; background: none; box-shadow: none; }
+  /* 숫자 카드도 옆으로 넘기기(칸 밖으로 나가 페이지가 가로로 밀리지 않게) */
+  .sw-board-dash { min-width: 0; overflow: hidden; }
+  .sw-dash-kpis { display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .sw-dash-kpis > .sw-stat { flex: 0 0 auto; min-width: 112px; scroll-snap-align: start; }
+}
+@media (max-width: 720px) {
+  .sw-board-dash { width: 100%; max-width: 100%; }
+  .sw-board-dash .sw-kpis.sw-dash-kpis { width: 100%; margin-inline: 0; padding-inline: 0; }
+  .sw-board-dash .sw-dash-grid { width: 100%; }
+}
+@media (max-width: 720px) {
+  /* 옆으로 넘기는 칸 안의 떠 있는 요소(차트 말풍선 등)가 페이지를 가로로 늘리지 않게 */
+  .sw-dash-grid, .sw-dash-kpis, .sw-dash-grid .sw-module { position: relative; }
+  .sw-board-dash { overflow-x: clip; }
 }

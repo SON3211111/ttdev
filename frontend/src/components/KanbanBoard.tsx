@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { usePhone } from './use-phone'
 import { ArrowRightLeft, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown } from 'lucide-react'
 import { CategoryBadge } from './SharedBadges'
 import { overdueDays, workCode, type Task, type WorkStatus } from './smartwork-data'
@@ -31,16 +32,6 @@ const watchFade = (list: HTMLUListElement | null) => {
   return () => { resize.disconnect(); mutation.disconnect(); list.removeEventListener('scroll', onScroll) }
 }
 // 휴대폰(2026-12-14): 손가락으로는 끌어 놓기가 안 되므로, 상태 탭으로 한 칸씩 보고 카드의 '옮기기'(또는 길게 누르기)로 아래 선택창에서 상태를 고른다.
-const PHONE = '(max-width: 720px)'
-function usePhone() {
-  const [phone, setPhone] = useState(() => window.matchMedia(PHONE).matches)
-  useEffect(() => {
-    const query = window.matchMedia(PHONE), update = () => setPhone(query.matches)
-    query.addEventListener('change', update)
-    return () => query.removeEventListener('change', update)
-  }, [])
-  return phone
-}
 const shortName = (name: string) => name.replace(/\s*\(.*\)$/u, '')
 type Layout = 'status' | 'person' | 'company'
 const noCompany = '업체 미지정'
