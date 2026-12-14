@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { CalendarCheck, CalendarDays, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Plus, SlidersHorizontal } from 'lucide-react'
 import PortalHome from '../components/PortalHome'
 import Sidebar from '../components/Sidebar'
+import MobileTabBar from '../components/MobileTabBar'
 import TopHeader from '../components/TopHeader'
 import CalendarView, { type CalendarMode } from '../components/CalendarView'
 import TaskDrawer, { type DrawerState, type SaveTarget } from '../components/TaskDrawer'
@@ -417,11 +418,12 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
 
   return <KindContext.Provider value={teamKind}>
     <div className={`sw-system ${portal ? 'sw-system-portal' : 'sw-system-workspace'}${drawer ? ' sw-panel-open' : ''}`}>
-      {!portal && <Sidebar personal={personal} teamName={companySpace ? spaceName : teamName} userName={user?.name} showClients={sales && !companySpace} showDashboard={showDashboard}
+      {(!portal || menu) && <Sidebar personal={personal} teamName={companySpace ? spaceName : teamName} userName={user?.name} showClients={sales && !companySpace} showDashboard={showDashboard}
         teams={teams} currentTeamId={personal ? ownTeamId : teamId ?? ownTeamId} ownTeamId={ownTeamId} selectTeam={id => { setMenu(false); selectTeam?.(id) }}
         view={currentView} navigate={changeView}
         alerts={notices.unread} overdue={overdue.length} todayCount={today.length} completedCount={completed.length} open={menu} close={() => setMenu(false)} />}
       <div className="sw-shell">
+        {user && <MobileTabBar view={currentView} navigate={changeView} openMenu={() => setMenu(value => !value)} menuOpen={menu} badge={overdue.length} />}
         <TopHeader portal={portal} view={currentView} navigate={changeView} openWorkspace={openWorkspace} search={search} setSearch={setSearch}
           notices={notices} onMenu={() => setMenu(value => !value)} user={user} logout={logout} spaceName={spaceName} />
         {portal ? <PortalHome navigate={changeView} openWorkspace={openWorkspace} user={user} members={members} teamCount={teams?.length ?? 0} sales={sales}

@@ -1153,3 +1153,101 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-install strong svg { vertical-align: -2px; }
 .sw-install a.sw-primary { text-decoration: none; }
 .sw-install-warn { border-color: var(--tb-fed7aa); }
+
+/* ── 휴대폰 앱형 화면(2026-12-14) ───────────────────────────────────────────
+   기준 폭: 360(갤럭시 S·A) · 375(아이폰 SE·미니) · 390/393(아이폰·픽셀) · 412(갤럭시 플러스·울트라) · 430(아이폰 프로 맥스).
+   720px 이하에서: 아래 탭 바, 공간 이름+아이콘만 있는 윗줄(검색은 아이콘으로 열기), 큰 터치 영역, 홈 막대(safe-area) 피하기. */
+.sw-tabbar, .sw-top-title, .sw-search-open, .sw-search-close { display: none; }
+@media (max-width: 720px) {
+  .sw-system { -webkit-tap-highlight-color: transparent; }
+  .sw-system :is(button, a) { touch-action: manipulation; }
+  :root { --sw-tabbar-height: calc(60px + env(safe-area-inset-bottom)); }
+
+  /* 아래 탭 바 */
+  .sw-tabbar { position: fixed; z-index: 4; inset: auto 0 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: var(--sw-tabbar-height); padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left)); border-top: 1px solid var(--tb-e2e8f0); background: var(--tb-ffffff); box-shadow: 0 -2px 12px var(--tb-0f172a24); }
+  .sw-tabbar button { position: relative; display: grid; place-items: center; align-content: center; gap: 2px; min-width: 0; padding: 6px 0 4px; border: 0; background: transparent; color: var(--tf-64748b); font-size: 11.5px; font-weight: 600; line-height: 1.2; }
+  .sw-tabbar button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sw-tabbar button[aria-current="page"] { color: var(--sw-primary); font-weight: 750; }
+  .sw-tabbar button[aria-current="page"]::before { content: ''; position: absolute; top: 0; left: 28%; right: 28%; height: 3px; border-radius: 0 0 3px 3px; background: var(--sw-primary); }
+  .sw-tabbar button:active { background: var(--tb-f1f5f9); }
+  .sw-tabbar b { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--chart-late); color: var(--tf-ffffff); font-size: 11px; line-height: 18px; }
+  .sw-system { padding-bottom: var(--sw-tabbar-height); }
+  .sw-workspace-main, .sw-portal { padding-bottom: 24px; }
+  /* 탭 바 위로 띄우는 것들: 설치 안내 띠·AI 비서 버튼·메뉴 서랍 아래쪽 */
+  body:has(.sw-tabbar) .sw-install { bottom: calc(var(--sw-tabbar-height) + 10px); }
+  body:has(.sw-tabbar) .sw-assistant-launcher { bottom: calc(var(--sw-tabbar-height) + 12px); }
+  body:has(.sw-tabbar) .sw-sidebar-open { bottom: var(--sw-tabbar-height); padding-bottom: 16px; }
+  body:has(.sw-tabbar) .sw-sidebar-overlay { bottom: var(--sw-tabbar-height); }
+  .sw-mobile-menu { display: none; }
+
+  /* 윗줄: 공간 이름 · 검색 아이콘 · 알림 · 내 정보. 화면을 내려도 따라온다. */
+  .sw-top:not(.sw-portal-top) { position: sticky; top: 0; height: 56px; min-height: 56px; padding: 0 8px 0 16px; padding-top: env(safe-area-inset-top); }
+  .sw-top-title { display: block; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sw-title); font-size: 18px; font-weight: 800; }
+  .sw-top:not(.sw-portal-top) .sw-search { display: none; }
+  .sw-search-open { display: inline-flex; }
+  .sw-top-searching .sw-top-title, .sw-top-searching .sw-search-open, .sw-top-searching .sw-top-actions { display: none; }
+  .sw-top-searching .sw-search { display: flex !important; flex: 1 1 auto; }
+  .sw-top-searching .sw-search-close { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 0; background: transparent; color: var(--tf-64748b); }
+
+  /* 화면 제목은 조금 작게 */
+  .sw-system h1 { font-size: 22px; }
+
+  /* 캘린더 월 보기: 칸 안 막대 대신 날짜 아래 건수만. 날짜를 누르면 아래 목록에 그날 업무가 나온다. */
+  .sw-days-month .sw-week-row { min-height: 0; grid-template-rows: auto !important; }
+  .sw-days-month .sw-week-row > .sw-event { display: none; }
+  .sw-days-month .sw-day { min-height: 54px; padding: 2px; }
+  .sw-days-month .sw-date { flex-direction: column; justify-content: center; gap: 2px; min-height: 50px; padding: 4px 0; font-size: 15px; text-align: center; }
+  .sw-days-month .sw-date > span:first-child { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; }
+  .sw-days-month .sw-day-today .sw-date > span:first-child { background: var(--tb-dbeafe); color: var(--tf-1d4ed8); }
+  .sw-days-month .sw-day-selected .sw-date > span:first-child { background: var(--sw-primary); color: var(--tf-ffffff); }
+  .sw-days-month .sw-mobile-count { display: block; min-height: 14px; color: var(--tf-1e40af); font-size: 11px; font-weight: 700; line-height: 14px; }
+  .sw-days-month .sw-mobile-count:empty { visibility: hidden; }
+
+  /* 요약 숫자 카드: 작게 */
+  .sw-stat { gap: 10px; padding: 12px; }
+  .sw-stat strong { font-size: 22px; }
+  .sw-stat .sw-stat-icon { width: 34px; height: 34px; }
+  .sw-crm-kpis .sw-stat { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .sw-crm-kpis .sw-stat p { margin: 0; font-size: 13px; }
+
+  /* 업체 목록: 표 대신 카드 */
+  .sw-client-table, .sw-client-table tbody { display: block; white-space: normal; }
+  .sw-client-table thead { display: none; }
+  .sw-client-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 12px 4px; border-bottom: 1px solid var(--tb-edf1f6); }
+  .sw-client-table td { padding: 0; border: 0; }
+  .sw-client-table td:nth-child(1) { grid-column: 1; }
+  .sw-client-table td:nth-child(2), .sw-client-table td:nth-child(3) { grid-column: 1; color: var(--tf-64748b); font-size: 13.5px; }
+  .sw-client-table td:nth-child(2)::before { content: '담당 '; }
+  .sw-client-table td:nth-child(3)::before { content: '최근 미팅 '; }
+  .sw-client-table td:nth-child(4) { grid-column: 1; }
+  .sw-client-table td:nth-child(5) { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
+
+  /* 설정 메뉴: 가로로 넘겨 보기 */
+  .sw-settings-nav { position: static; display: flex; overflow-x: auto; scrollbar-width: none; gap: 4px; }
+  .sw-settings-nav::-webkit-scrollbar { display: none; }
+  .sw-settings-nav button { flex: none; white-space: nowrap; }
+}
+/* 아주 좁은 폰(360px 안팎): 여백·글자 조금 더 줄이기 */
+@media (max-width: 380px) {
+  .sw-workspace-main { padding-inline: 8px; }
+  .sw-tabbar button { font-size: 10.5px; }
+  .sw-top-title { font-size: 16px; }
+  .sw-stat strong { font-size: 20px; }
+}
+@media (max-width: 720px) {
+  .sw-top .sw-icon-button.sw-mobile-menu { display: none; }
+  /* 설치 안내 띠가 떠 있으면 AI 비서 버튼을 그 위로 */
+  body:has(.sw-tabbar):has(.sw-install) .sw-assistant-launcher { bottom: calc(var(--sw-tabbar-height) + 104px); }
+  /* 요약 숫자 카드: 아이콘을 빼고 낮게(캘린더·업무 현황 위에서 화면을 덜 차지) */
+  .sw-kpis { gap: 8px; }
+  .sw-kpis .sw-stat-icon, .sw-kpis .sw-stat > svg { display: none; }
+  .sw-kpis .sw-stat { min-height: 0; padding: 10px 12px; }
+  .sw-kpis .sw-stat-label { font-size: 13px; }
+  .sw-board-dash-head strong, .sw-board-dash-head h2 { white-space: nowrap; }
+}
+.sw-board-dash-head .sw-overdue-badge { flex: none; white-space: nowrap; }
+@media (max-width: 720px) {
+  /* 메뉴 서랍을 열어도 아래 탭 바는 위에 남아 '전체'를 다시 눌러 닫을 수 있게 */
+  .sw-tabbar { z-index: 7; }
+  .sw-sidebar-open { padding-bottom: calc(var(--sw-tabbar-height) + 16px); }
+}

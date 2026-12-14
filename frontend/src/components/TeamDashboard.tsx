@@ -88,7 +88,11 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
 }) {
   const [memberView, setMemberViewState] = useState<'bars' | 'table'>(() => localStorage.getItem('ttech-dash-members') === 'table' ? 'table' : 'bars')
   const setMemberView = (value: 'bars' | 'table') => { localStorage.setItem('ttech-dash-members', value); setMemberViewState(value) }
-  const [closed, setClosedState] = useState(() => localStorage.getItem('ttech-board-summary') === 'closed')
+  const [closed, setClosedState] = useState(() => {
+    // 처음(고른 적 없을 때) 휴대폰에서는 접어 둡니다. 펼치면 칸반이 두 화면 아래로 밀리기 때문입니다.
+    const saved = localStorage.getItem('ttech-board-summary')
+    return saved ? saved === 'closed' : window.matchMedia('(max-width: 720px)').matches
+  })
   const setClosed = (value: boolean) => { localStorage.setItem('ttech-board-summary', value ? 'closed' : 'open'); setClosedState(value) }
   // 소속 팀이 없는 회사 관리자가 팀을 고르기 전이면 팀 현황 없이 전사 현황만 보입니다.
   const path = hasTeam ? withTeam('dashboard/overview', teamId) : ''

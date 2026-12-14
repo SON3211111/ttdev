@@ -53,7 +53,7 @@ export function ClientsView({ companies, search, loadHistory }: { companies?: Co
         <label>업체 검색<input value={find} onChange={event => setFind(event.target.value)} placeholder="업체명을 입력하세요…" /></label>
         <label>산업군<select value={industry} onChange={event => setIndustry(event.target.value)}><option value="">전체</option>{[...new Set(clients.map(client => client.industry))].map(value => <option key={value}>{value}</option>)}</select></label>
       </div>
-      <div className="sw-table-scroll" role="region" aria-label="업체 목록" tabIndex={0}><table className="sw-table">
+      <div className="sw-table-scroll" role="region" aria-label="업체 목록" tabIndex={0}><table className="sw-table sw-client-table">
         <thead><tr><th>업체명</th><th>담당자</th><th>최근 미팅일</th><th>진행 업무</th><th>상세</th></tr></thead>
         <tbody>{shown.map(client => <tr key={client.name}><td><strong>{client.name}</strong><small>{client.industry}</small></td><td>{client.owner}</td>
           <td>{client.recent}</td><td><div className="sw-buttons">{client.openCategories.map(category => <CategoryBadge key={category} category={category} />)}</div></td>
