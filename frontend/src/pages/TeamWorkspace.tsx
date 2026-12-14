@@ -27,7 +27,9 @@ function signInFields(setup: boolean, session: TeamSession) {
   const { setupTokenRequired } = session
   return <>
     {setup && <label>이름<input name="name" required maxLength={80} autoComplete="name" /></label>}
-    <label>이메일<input name="email" type="email" required maxLength={254} autoComplete="email" /></label>
+    {/* 관리자 같은 계정은 이메일 대신 아이디(예: admin)로 만들고 로그인할 수 있다(서버 loginIdOf). */}
+    <label>{setup ? '아이디 또는 이메일' : '이메일 또는 아이디'}<input name="email" type="text" required maxLength={254}
+      autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder={setup ? '예: admin' : undefined} /></label>
     <label>비밀번호<input name="password" type="password" required minLength={setup ? 12 : undefined}
       maxLength={128} autoComplete={setup ? 'new-password' : 'current-password'} /></label>
     {setup && setupTokenRequired && <label>초기 설정 키<input name="setupToken" type="password" required maxLength={256} autoComplete="off" /></label>}

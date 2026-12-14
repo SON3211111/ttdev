@@ -143,3 +143,14 @@ test('requests without a forwarded address skip the address rule but keep the ac
   failTimes(limiter, 8, 'same@example.test', 'direct', 1000)
   assert.throws(() => limiter.check('same@example.test', 'direct', 1000), { status: 429 })
 })
+
+// 2026-12-14: 관리자처럼 메일이 필요 없는 계정은 아이디로 만들고 로그인한다. '@'가 있으면 이메일 검사를 그대로 한다.
+test('login id accepts an email or a simple lowercase id', () => {
+  const { loginIdOf } = authorization
+  assert.equal(loginIdOf('Admin'), 'admin')
+  assert.equal(loginIdOf('team.admin-1'), 'team.admin-1')
+  assert.equal(loginIdOf('Lead@Example.test'), 'lead@example.test')
+  for (const bad of ['ad', '1admin', 'admin user', 'lead@example', 'a'.repeat(33)]) {
+    assert.throws(() => loginIdOf(bad), { status: 400 })
+  }
+})

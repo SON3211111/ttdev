@@ -38,6 +38,16 @@ export function emailOf(value) {
   return email
 }
 
+// 로그인 아이디(2026-12-14): 관리자처럼 메일이 필요 없는 계정은 이메일 대신 아이디(예: admin)를 쓸 수 있다.
+// '@'가 있으면 이메일로 검사하고, 없으면 영문 소문자로 시작하는 3~32자(영문 소문자·숫자·. _ -) 아이디로 본다.
+// 저장은 같은 email 칸에 한다(중복 불가). 처음 설정(관리자)과 로그인에서만 받고, 직원 계정 만들기는 이메일을 그대로 요구한다.
+export function loginIdOf(value) {
+  const id = text(value, 'email', 254, true).toLowerCase()
+  if (id.includes('@')) return emailOf(id)
+  if (!/^[a-z][a-z0-9._-]{2,31}$/.test(id)) validate('email', '이메일 또는 아이디(영문 소문자로 시작, 3~32자)를 확인해 주세요.')
+  return id
+}
+
 export function passwordOf(value, minimum) {
   if (typeof value !== 'string' || value.length < minimum || value.length > 128) validate('password', '비밀번호 길이를 확인해 주세요.')
   return value
@@ -174,7 +184,7 @@ export async function auth(db, request, action) {
   }
   if (action === 'login') {
     const input = await body(request, credentials)
-    const email = emailOf(input.email)
+    const email = loginIdOf(input.email)
     const password = passwordOf(input.password, 1)
     const address = clientAddress(request)
     loginAttempts.check(email, address)
@@ -206,7 +216,7 @@ export async function auth(db, request, action) {
   const input = await body(request, [...credentials, 'name', 'setupToken'])
   checkSetupToken(input.setupToken)
   const name = text(input.name, 'name', 80, true)
-  const email = emailOf(input.email)
+  const email = loginIdOf(input.email)
   const passwordHash = await hashPassword(passwordOf(input.password, 12))
   const user = await transaction(db, async tx => {
     const [{ users }] = await query(tx, 'SELECT COUNT(*) AS users FROM team_users WITH (UPDLOCK,HOLDLOCK)')
