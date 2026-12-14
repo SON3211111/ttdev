@@ -204,12 +204,12 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
           </div>
         </div>
         {memberView === 'bars' ? data.members.length > 0 && <OverdueBars members={data.members} showMember={showMember} />
-        : <div className="sw-table-scroll" role="region" aria-label="팀원별 현황" tabIndex={0}><table className="sw-table sw-dash-table">
+        : <div className="sw-table-scroll" role="region" aria-label="팀원별 현황" tabIndex={0}><table className="sw-table sw-dash-table sw-member-table">
           <thead><tr><th scope="col">이름</th><th scope="col">진행 중</th><th scope="col">대기</th><th scope="col">기한 초과</th><th scope="col">이번 주 마감</th><th scope="col">이번 주 완료</th><th scope="col"><span className="sr-only">보기</span></th></tr></thead>
           <tbody>{data.members.map(member => <tr key={member.id}>
             <th scope="row">{shortName(member.name)}{member.lead && <b className="sw-dash-chip">팀장</b>}{member.former && <b className="sw-dash-chip">이전 구성원</b>}</th>
-            {cell(member.inProgress)}{cell(member.waiting)}{cell(member.overdue, true)}{cell(member.dueThisWeek)}{cell(member.doneThisWeek)}
-            <td>{!member.former && <button type="button" className="sw-secondary sw-dash-link" onClick={() => showMember(member.id)}>캘린더에서 보기</button>}</td>
+            {cell(member.inProgress, false, '진행 중')}{cell(member.waiting, false, '대기')}{cell(member.overdue, true, '기한 초과')}{cell(member.dueThisWeek, false, '주 마감')}{cell(member.doneThisWeek, false, '주 완료')}
+            <td className="sw-member-link">{!member.former && <button type="button" className="sw-secondary sw-dash-link" onClick={() => showMember(member.id)}>캘린더에서 보기</button>}</td>
           </tr>)}</tbody>
         </table></div>}
         {!data.members.length && <p className="sw-empty">팀원이 없습니다.</p>}
