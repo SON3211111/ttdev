@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown } from 'lucide-react'
 import { CategoryBadge } from './SharedBadges'
 import { overdueDays, workCode, type Task, type WorkStatus } from './smartwork-data'
 
@@ -9,12 +9,32 @@ import { overdueDays, workCode, type Task, type WorkStatus } from './smartwork-d
 // 팀원이 많을 때 읽기 쉽게(같은 날 사용자 요청):
 // - 보기: 상태별(칸 3개) | 담당자별(사람마다 줄, 줄 안에 칸 3개). 담당자별에서는 같은 사람 줄 안에서만 옮긴다
 //   (다른 사람 줄로 끌면 담당자를 바꾸는 셈이라 막음). 내 줄이 맨 위, 그다음 지연이 많은 사람 순. 줄은 접고 펼 수 있다.
-// - 카드: 크게 | 한 줄.
+// - 업체별(2026-12-14 사용자 요청): 업체마다 줄, 줄 안에 칸 3개. 같은 업체 줄 안에서만 옮긴다(다른 업체 줄로 끌면 업체를 바꾸는 셈이라 막음).
+//   지연이 많은 업체, 미완료가 많은 업체, 이름 순. 업체가 비어 있는 업무는 맨 아래 '업체 미지정' 줄. 개인 업무 화면에서도 쓸 수 있다.
+// - 카드: 크게 | 한 줄 | 요약(2026-12-14: 카드 없이 줄마다 대기·진행 중·완료·지연·합계 건수 표. 상태별 보기에서는 합계 한 줄).
 // 고른 보기·카드 크기·접은 줄은 이 브라우저에 기억한다.
 const columns: WorkStatus[] = ['대기', '진행 중', '완료']
+// 칸 목록 스크롤 표시(2026-12-14): 스크롤바는 숨기고, 위·아래로 더 있을 때만 그쪽 끝을 흐리게(data-fade). 목록이 바뀌거나 크기가 바뀌어도 다시 잰다.
+const setFade = (list: HTMLElement) => {
+  const top = list.scrollTop > 1, bottom = list.scrollTop + list.clientHeight < list.scrollHeight - 1
+  const fade = top && bottom ? 'both' : top ? 'top' : bottom ? 'bottom' : ''
+  if (list.dataset.fade !== fade) list.dataset.fade = fade
+}
+const watchFade = (list: HTMLUListElement | null) => {
+  if (!list) return
+  setFade(list)
+  const onScroll = () => setFade(list)
+  const resize = new ResizeObserver(onScroll), mutation = new MutationObserver(onScroll)
+  resize.observe(list)
+  mutation.observe(list, { childList: true, subtree: true })
+  list.addEventListener('scroll', onScroll, { passive: true })
+  return () => { resize.disconnect(); mutation.disconnect(); list.removeEventListener('scroll', onScroll) }
+}
 const shortName = (name: string) => name.replace(/\s*\(.*\)$/u, '')
-type Layout = 'status' | 'person'
-type Density = 'card' | 'line'
+type Layout = 'status' | 'person' | 'company'
+const noCompany = '업체 미지정'
+type Lane = { key: string; name: string; mine: boolean; last: boolean; has: (task: Task) => boolean; tasks: Task[]; overdue: number; open: number }
+type Density = 'card' | 'line' | 'count'
 const stored = <T extends string>(key: string, values: readonly T[], fallback: T): T => {
   const value = localStorage.getItem(key)
   return values.includes(value as T) ? value as T : fallback
@@ -25,12 +45,12 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
   canEdit: (task: Task) => boolean; changeStatus: (task: Task, status: WorkStatus) => void; pendingId?: string
   groupable: boolean; myId?: number
 }) {
-  const [layoutChoice, setLayoutChoice] = useState<Layout>(() => stored('ttech-board-layout', ['status', 'person'] as const, 'status'))
-  const [density, setDensityState] = useState<Density>(() => stored('ttech-board-density', ['card', 'line'] as const, 'card'))
+  const [layoutChoice, setLayoutChoice] = useState<Layout>(() => stored('ttech-board-layout', ['status', 'person', 'company'] as const, 'status'))
+  const [density, setDensityState] = useState<Density>(() => stored('ttech-board-density', ['card', 'line', 'count'] as const, 'card'))
   const [folded, setFolded] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('ttech-board-folded') ?? '[]') } catch { return [] } })
   const [dragging, setDragging] = useState<Task>()
   const [over, setOver] = useState<string>()
-  const layout = groupable ? layoutChoice : 'status'
+  const layout: Layout = !groupable && layoutChoice === 'person' ? 'status' : layoutChoice
   const setLayout = (value: Layout) => { localStorage.setItem('ttech-board-layout', value); setLayoutChoice(value) }
   const setDensity = (value: Density) => { localStorage.setItem('ttech-board-density', value); setDensityState(value) }
   const toggleFold = (key: string) => setFolded(current => {
@@ -44,10 +64,10 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
     ? (right.completedDate ?? '').localeCompare(left.completedDate ?? '') || right.end.localeCompare(left.end)
     : overdueDays(right, today) - overdueDays(left, today) || left.end.localeCompare(right.end) || left.id.localeCompare(right.id))
 
-  const card = (task: Task, index: number, showOwner: boolean) => {
+  const card = (task: Task, index: number, showOwner: boolean, showCompany: boolean) => {
     const late = overdueDays(task, today), editable = canEdit(task), busy = pendingId === task.id, done = task.status === '완료'
     const name = task.title || task.company
-    const detail = [task.company && task.title ? task.company : '', showOwner && task.assigneeName ? shortName(task.assigneeName) : '',
+    const detail = [showCompany && task.company && task.title ? task.company : '', showOwner && task.assigneeName ? shortName(task.assigneeName) : '',
       done && task.completedDate ? task.completedDate + ' 완료' : '마감 ' + task.end].filter(Boolean).join(' · ')
     return <li key={task.id} className={`sw-board-card${density === 'line' ? ' sw-board-line' : ''}${late > 0 ? ' sw-board-late' : ''}${busy ? ' sw-board-busy' : ''}`}
       draggable={editable && !busy} onDragStart={event => { event.dataTransfer.setData('text/plain', task.id); event.dataTransfer.effectAllowed = 'move'; setDragging(task) }}
@@ -70,10 +90,10 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
     </li>
   }
 
-  // 놓을 수 있는 칸: 담당자별 보기에서는 끄는 카드의 담당자 줄만.
-  const column = (items: Task[], status: WorkStatus, index: number, lane?: number) => {
-    const key = (lane ?? 'all') + ':' + status
-    const accepts = !!dragging && (lane === undefined || dragging.assigneeId === lane)
+  // 놓을 수 있는 칸: 담당자별·업체별 보기에서는 끄는 카드가 속한 줄만.
+  const column = (items: Task[], status: WorkStatus, index: number, lane?: Lane) => {
+    const key = (lane?.key ?? 'all') + ':' + status
+    const accepts = !!dragging && (lane === undefined || lane.has(dragging))
     const list = sorted(items, status)
     return <section key={key} role="listitem" className={`sw-board-column${accepts && over === key ? ' sw-board-over' : ''}`} aria-label={status}
       onDragOver={event => { if (accepts) { event.preventDefault(); setOver(key) } }} onDragLeave={() => setOver(current => current === key ? undefined : current)}
@@ -85,46 +105,97 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
         if (task && accepts && task.status !== status && canEdit(task)) changeStatus(task, status)
       }}>
       {lane === undefined ? <h3>{status} <small>{list.length}건</small></h3> : <h4 className="sr-only">{status} {list.length}건</h4>}
-      <ul>{list.map(task => card(task, index, lane === undefined && groupable))}</ul>
+      <ul ref={watchFade}>{list.map(task => card(task, index, groupable && layout !== 'person', layout !== 'company'))}</ul>
       {!list.length && <p className="sw-empty">{lane === undefined ? '업무가 없습니다.' : '—'}</p>}
     </section>
   }
 
-  // 담당자별 줄: 내 줄이 맨 위, 그다음 지연이 많은 사람, 미완료가 많은 사람, 이름 순.
-  const lanes = [...new Map(tasks.map(task => [task.assigneeId, task.assigneeName ?? ''])).entries()].map(([id, name]) => {
-    const mine = tasks.filter(task => task.assigneeId === id)
-    return { id, name, tasks: mine, overdue: mine.filter(task => overdueDays(task, today) > 0).length, open: mine.filter(task => task.status !== '완료').length }
-  }).sort((left, right) => Number(right.id === myId) - Number(left.id === myId) || right.overdue - left.overdue || right.open - left.open || left.name.localeCompare(right.name, 'ko'))
+  // 줄 만들기. 담당자별: 내 줄이 맨 위. 업체별: 업체 미지정이 맨 아래. 그다음 지연이 많은 줄, 미완료가 많은 줄, 이름 순.
+  // 접은 줄 키는 담당자별이 예전처럼 사용자 id, 업체별은 'company:' + 업체명.
+  const companyOf = (task: Task) => (task.company ?? '').trim()
+  const groups: Omit<Lane, 'tasks' | 'overdue' | 'open'>[] = layout === 'company'
+    ? [...new Set(tasks.map(companyOf))].map(company => ({ key: 'company:' + company, name: company || noCompany, mine: false, last: !company, has: (task: Task) => companyOf(task) === company }))
+    : layout === 'person' ? [...new Map(tasks.map(task => [task.assigneeId, task.assigneeName ?? ''])).entries()].map(([id, name]) =>
+      ({ key: String(id), name: shortName(name), mine: id === myId, last: false, has: (task: Task) => task.assigneeId === id })) : []
+  const lanes: Lane[] = groups.map(group => {
+    const own = tasks.filter(group.has)
+    return { ...group, tasks: own, overdue: own.filter(task => overdueDays(task, today) > 0).length, open: own.filter(task => task.status !== '완료').length }
+  }).sort((left, right) => Number(right.mine) - Number(left.mine) || Number(left.last) - Number(right.last) || right.overdue - left.overdue || right.open - left.open || left.name.localeCompare(right.name, 'ko'))
+
+  // 요약 보기: 줄마다 상태별 누적 막대 + 건수·지연·합계 표. 줄 이름을 누르면 그 줄을 펼친 한 줄 카드 보기로 간다.
+  // 막대 길이는 업무가 가장 많은 줄 기준(합계 줄은 자기 기준), 칸은 대기·진행 중·완료 순서이고 색은 범례와 같다.
+  const maxLane = Math.max(1, ...lanes.map(lane => lane.tasks.length))
+  const countCells = (items: Task[], overdue: number, max: number) => <>
+    <td className="sw-stack-cell"><span className="sw-stack" style={{ width: `${items.length / max * 100}%` }}>
+      {columns.map((status, index) => {
+        const count = items.filter(task => task.status === status).length
+        return count > 0 && <i key={status} className={'sw-stack-' + index} style={{ flexGrow: count }} title={`${status} ${count}건`} />
+      })}
+    </span></td>
+    {columns.map(status => <td key={status}>{items.filter(task => task.status === status).length}</td>)}
+    <td className={overdue > 0 ? 'sw-board-count-late' : undefined}>{overdue}</td>
+    <td><strong>{items.length}</strong></td>
+  </>
+  const showLane = (key: string) => {
+    const next = folded.filter(item => item !== key)
+    localStorage.setItem('ttech-board-folded', JSON.stringify(next)); setFolded(next)
+    setDensity('line')
+  }
 
   return <div className="sw-board-wrap">
     <div className="sw-board-options">
-      {groupable && <div className="sw-mode" role="group" aria-label="칸반 보기 방식">
+      <div className="sw-mode" role="group" aria-label="칸반 보기 방식">
         <button type="button" aria-pressed={layout === 'status'} onClick={() => setLayout('status')}>상태별</button>
-        <button type="button" aria-pressed={layout === 'person'} onClick={() => setLayout('person')}>담당자별</button>
-      </div>}
-      <div className="sw-mode" role="group" aria-label="카드 크기">
+        {groupable && <button type="button" aria-pressed={layout === 'person'} onClick={() => setLayout('person')}>담당자별</button>}
+        <button type="button" aria-pressed={layout === 'company'} onClick={() => setLayout('company')}>업체별</button>
+      </div>
+      <div className="sw-mode" role="group" aria-label="카드 표시 방식">
         <button type="button" aria-pressed={density === 'card'} onClick={() => setDensity('card')}>크게</button>
         <button type="button" aria-pressed={density === 'line'} onClick={() => setDensity('line')}>한 줄</button>
+        <button type="button" aria-pressed={density === 'count'} onClick={() => setDensity('count')}>요약</button>
       </div>
-      {layout === 'person' && lanes.length > 1 && <button type="button" className="sw-secondary sw-dash-link"
-        onClick={() => { const all = lanes.every(lane => folded.includes(String(lane.id))); const next = all ? [] : lanes.map(lane => String(lane.id)); localStorage.setItem('ttech-board-folded', JSON.stringify(next)); setFolded(next) }}>
-        {lanes.every(lane => folded.includes(String(lane.id))) ? '모두 펼치기' : '모두 접기'}</button>}
+      {/* 모두 접기·펼치기: 줄이 여러 개인 담당자별·업체별 카드 보기에서만, 옵션 줄 오른쪽 끝에 작게. */}
+      {density !== 'count' && lanes.length > 1 && <button type="button" className="sw-board-foldall"
+        onClick={() => {
+          const keys = lanes.map(lane => lane.key), all = keys.every(key => folded.includes(key))
+          const next = all ? folded.filter(key => !keys.includes(key)) : [...new Set([...folded, ...keys])]
+          localStorage.setItem('ttech-board-folded', JSON.stringify(next)); setFolded(next)
+        }}>
+        {lanes.every(lane => folded.includes(lane.key)) ? <><ChevronsUpDown size={15} aria-hidden="true" />모두 펼치기</> : <><ChevronsDownUp size={15} aria-hidden="true" />모두 접기</>}</button>}
     </div>
 
-    {layout === 'status' ? <div className="sw-board" role="list" aria-label="칸반 보드">{columns.map((status, index) => column(tasks, status, index))}</div>
+    {density === 'count' ? <div className="sw-table-scroll sw-board-counts">
+      <p className="sw-legend" aria-hidden="true">{columns.map((status, index) => <span key={status}><i className={'sw-stack-' + index} />{status}</span>)}</p>
+      <table className="sw-table sw-dash-table">
+        <thead><tr>
+          <th scope="col">{layout === 'person' ? '담당자' : layout === 'company' ? '업체' : '구분'}</th>
+          <th scope="col" className="sw-dash-text">구성</th>
+          {columns.map(status => <th key={status} scope="col">{status}</th>)}
+          <th scope="col">지연</th><th scope="col">합계</th>
+        </tr></thead>
+        <tbody>{lanes.map(lane => <tr key={lane.key} className={lane.mine ? 'sw-dash-current' : undefined}>
+          <th scope="row"><button type="button" className="sw-board-count-name" title="이 줄을 한 줄 카드로 보기" onClick={() => showLane(lane.key)}>
+            {lane.name}{lane.mine && <b className="sw-dash-chip">나</b>}</button></th>
+          {countCells(lane.tasks, lane.overdue, maxLane)}
+        </tr>)}</tbody>
+        <tfoot><tr><th scope="row">합계</th>{countCells(tasks, tasks.filter(task => overdueDays(task, today) > 0).length, Math.max(1, tasks.length))}</tr></tfoot>
+      </table>
+      {!tasks.length && <p className="sw-empty">업무가 없습니다.</p>}
+    </div>
+    : layout === 'status' ? <div className="sw-board" role="list" aria-label="칸반">{columns.map((status, index) => column(tasks, status, index))}</div>
       : <div className="sw-board-lanes">
         <div className="sw-board-lane-head" aria-hidden="true">{columns.map(status => <span key={status}>{status} <small>{tasks.filter(task => task.status === status).length}</small></span>)}</div>
         {lanes.map(lane => {
-          const closed = folded.includes(String(lane.id))
+          const closed = folded.includes(lane.key)
           const count = (status: WorkStatus) => lane.tasks.filter(task => task.status === status).length
-          return <section key={lane.id} className={`sw-board-lane${lane.id === myId ? ' sw-board-lane-mine' : ''}`} aria-label={shortName(lane.name) + ' 업무'}>
-            <button type="button" className="sw-board-lane-title" aria-expanded={!closed} onClick={() => toggleFold(String(lane.id))}>
+          return <section key={lane.key} className={`sw-board-lane${lane.mine ? ' sw-board-lane-mine' : ''}`} aria-label={lane.name + ' 업무'}>
+            <button type="button" className="sw-board-lane-title" aria-expanded={!closed} onClick={() => toggleFold(lane.key)}>
               <ChevronDown size={16} className={closed ? 'sw-board-fold' : undefined} aria-hidden="true" />
-              <strong>{shortName(lane.name)}{lane.id === myId && <b className="sw-dash-chip">나</b>}</strong>
+              <strong>{lane.name}{lane.mine && <b className="sw-dash-chip">나</b>}</strong>
               <span>대기 {count('대기')} · 진행 {count('진행 중')} · 완료 {count('완료')}</span>
               {lane.overdue > 0 && <b className="sw-overdue-badge">지연 {lane.overdue}</b>}
             </button>
-            {!closed && <div className="sw-board" role="list">{columns.map((status, index) => column(lane.tasks, status, index, lane.id))}</div>}
+            {!closed && <div className="sw-board" role="list">{columns.map((status, index) => column(lane.tasks, status, index, lane))}</div>}
           </section>
         })}
         {!lanes.length && <p className="sw-empty">업무가 없습니다.</p>}

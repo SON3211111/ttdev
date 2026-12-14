@@ -132,7 +132,10 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   const sales = teamKind === 'SALES'
   // 대시보드는 팀 공간(내 팀 또는 관리자가 고른 팀)에 있습니다. 회사 관리자는 팀을 고르기 전에도 전사 현황을 봅니다.
   const hasTeam = !personal && !companySpace && !!(teamId ?? user?.teamId)
-  const showDashboard = !companySpace && (hasTeam || canViewAll(user))
+  // 대시보드는 업무 현황(칸반 보드) 위 '이번 주 현황'으로 합쳤습니다(2026-12-14). 따로 남은 대시보드 메뉴는 팀을 고르기 전 회사 관리자의 전사 현황뿐이고,
+  // 팀 공간에서 예전 대시보드 주소로 오면 업무 현황으로 보냅니다.
+  const showDashboard = !companySpace && !hasTeam && canViewAll(user)
+  useEffect(() => { if (currentView === 'dashboard' && hasTeam) navigate('board') }, [currentView, hasTeam, navigate])
   const workViews = currentView === 'calendar' || currentView === 'board' || currentView === 'clients' || currentView in labels
 
   // 다른 팀원이 바꾼 업무가 보이도록 화면에 돌아올 때와 1분마다 다시 읽습니다.
@@ -220,6 +223,8 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   const monthTasks = viewFiltered.filter(inMonth)
   // 칸반: 보이는 달의 업무. 이번 달을 볼 때는 지난달 이전부터 밀린 미완료 업무도 함께(지연 업무와 같은 기준).
   const boardTasks = currentMonth ? [...monthTasks, ...overdue.filter(task => !monthTasks.some(item => item.id === task.id))] : monthTasks
+  // 칸반 위 '이번 주 현황'을 다시 읽을 신호: 업무의 상태·마감·담당·완료일이 바뀌면(내가 옮겼거나 1분마다 다시 읽은 목록이 달라지면) 문자열이 바뀐다.
+  const dashboardKey = boardTasks.map(task => `${task.id}:${task.status}:${task.end}:${task.assigneeId ?? ''}:${task.completedDate ?? ''}`).sort().join('|')
   const focusDay = currentMonth ? todayDate : cursor
   const focusWeek = currentMonth ? [todayDate, weekEnd] : [shiftDate(cursor, -new Date(cursor).getUTCDay()), shiftDate(cursor, 6 - new Date(cursor).getUTCDay())]
   const [, focusMonth, focusDate] = focusDay.split('-').map(Number)
@@ -475,14 +480,18 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
           </>}
           {currentView === 'board' && !detailWorkId && <>
             <div className="sw-page-intro">
-              <h1 className="sw-page-title">칸반 보드</h1>
+              <h1 className="sw-page-title">업무 현황</h1>
               <span>{companySpace ? spaceName : personal ? '개인 캘린더' : teamName ?? '팀'} · 상태를 바꾸려면 카드를 다른 칸으로 끌거나 ‹ › 버튼</span>
               {currentSpace === 'team' && <label className="sw-assignee-filter">담당자 <select aria-label="담당자" value={assignee} onChange={event => setAssignee(event.target.value)}>
                 <option value="">팀 전체</option>{user && <option value={user.id}>내 업무</option>}
                 {members.filter(member => member.id !== user?.id).map(member => <option key={member.id} value={member.id}>{member.name}</option>)}
               </select></label>}
             </div>
-            <section className="sw-card sw-board-page" aria-label="칸반 보드">
+            {hasTeam && <TeamDashboard embedded refreshKey={dashboardKey} teamId={teamId} teamName={teamName} hasTeam showCompany={canViewAll(user)} navigate={changeView}
+              openWork={id => openDetail(`work/${id}${teamId ? '?team=' + teamId : ''}`)}
+              showMember={id => { setAssignee(String(id)); changeView('calendar') }}
+              openTeam={id => { selectTeam?.(id); changeView('board') }} />}
+            <section className="sw-card sw-board-page" aria-label="칸반">
               <header className="sw-calendar-tools">
                 <div className="sw-toolbar">
                   <button className="sw-secondary" type="button" onClick={() => setCursor(todayDate)}>이번 달</button>
@@ -503,7 +512,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
           {currentView === 'dashboard' && showDashboard && <TeamDashboard teamId={teamId} teamName={teamName} hasTeam={hasTeam} showCompany={canViewAll(user)} navigate={changeView}
             openWork={id => openDetail(`work/${id}${teamId ? '?team=' + teamId : ''}`)}
             showMember={id => { setAssignee(String(id)); changeView('calendar') }}
-            openTeam={id => { selectTeam?.(id); changeView('dashboard') }} />}
+            openTeam={id => { selectTeam?.(id); changeView('board') }} />}
           {currentView === 'clients' && sales && <ClientsView companies={companies?.path === companiesPath ? companies.rows : undefined} search={search} loadHistory={loadHistory} />}
           {currentView === 'reports' && !personal && reports}
           {currentView === 'workspace' && workspacePanel}

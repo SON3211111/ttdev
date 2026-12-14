@@ -243,7 +243,7 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
         <input name="dueDate" type="date" required min={day} aria-label="마감일" />
         <button type="submit" className="sw-primary" disabled={pending}><Plus size={15} />업무로 등록</button>
       </form> : <p className="sw-rp-help">회의록을 저장하면 여기서 후속 업무를 캘린더 업무로 바로 등록할 수 있어요.</p>)}
-      {!readOnly && meeting && <p className="sw-rp-help">등록한 업무는 캘린더·칸반에 생기고, 완료하면 여기 진행률이 올라가요. </p>}
+      {!readOnly && meeting && <p className="sw-rp-help">등록한 업무는 캘린더·업무 현황에 생기고, 완료하면 여기 진행률이 올라가요. </p>}
     </section>}
   </section>
 }

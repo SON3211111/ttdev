@@ -917,8 +917,8 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-dash-kpis { grid-template-columns: repeat(5,minmax(0,1fr)); }
 .sw-dash-grid { display: grid; grid-template-columns: minmax(0,3fr) minmax(280px,2fr); gap: 12px; margin-bottom: 12px; align-items: start; }
 .sw-dash-side { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; min-width: 0; }
-.sw-dash-title { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; font-size: 16px; }
-.sw-dash-title small { color: var(--tf-64748b); font-size: 13px; font-weight: 500; }
+.sw-dash-title { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 0 0 10px; font-size: 16px; white-space: nowrap; }
+.sw-dash-title small { white-space: normal; color: var(--tf-64748b); font-size: 13px; font-weight: 500; }
 .sw-dash-table td, .sw-dash-table th { text-align: right; }
 .sw-dash-table :is(td, th):first-child, .sw-dash-table thead th:first-child { text-align: left; }
 .sw-dash-table :is(td, th).sw-dash-text { text-align: left; }
@@ -944,6 +944,9 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-board-column h3 small { color: var(--tf-64748b); font-weight: 500; }
 .sw-board-over { border-color: var(--tb-1d4ed8); background: var(--tb-eff6ff); }
 .sw-board-column ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; max-height: 70vh; overflow-y: auto; }
+/* 칸 안 카드 목록은 휠·터치로 스크롤하되 스크롤바는 숨긴다(2026-12-14 사용자 요청). */
+.sw-board-column ul { scrollbar-width: none; }
+.sw-board-column ul::-webkit-scrollbar { display: none; }
 .sw-board-card { display: flex; align-items: flex-start; gap: 4px; padding: 8px; border: 1px solid var(--tb-e2e8f0); border-radius: 8px; background: var(--tb-ffffff); }
 .sw-board-card[draggable="true"] { cursor: grab; }
 .sw-board-late { border-left: 3px solid var(--tb-f43f5e); }
@@ -983,6 +986,70 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-board-line .sw-board-move { flex-direction: row; }
 .sw-board-line .sw-board-move button { width: 22px; height: 20px; }
 @media (max-width: 900px) { .sw-board-lane-head { display: none; } }
+/* 칸반: 요약 보기 */
+.sw-board-counts { margin: 12px; border: 1px solid var(--tb-e2e8f0); border-radius: 10px; background: var(--tb-ffffff); }
+.sw-board-counts td { font-variant-numeric: tabular-nums; }
+.sw-board-counts tfoot :is(th, td) { border-bottom: 0; background: var(--tb-f8fafc); font-weight: 700; }
+.sw-board-count-name { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font: inherit; font-weight: 650; color: inherit; cursor: pointer; }
+.sw-board-count-name:hover { color: var(--tf-1d4ed8); text-decoration: underline; }
+.sw-board-count-late { color: var(--tf-b91c1c); font-weight: 700; }
+
+/* 차트 색(2026-12-14). 상태 3색은 검사기(색각 이상·대비)를 라이트 #fff·다크 #141a23 바탕에서 통과한 조합.
+   라이트에서 주황·청록은 바탕 대비 3:1 미만이라 범례와 같은 줄 숫자(표)를 항상 함께 보여 준다. */
+:root { --chart-wait: #f47230; --chart-doing: #257de0; --chart-done: #00b894; --chart-late: #ec4647; }
+@media screen { :root[data-theme="dark"] { --chart-wait: #e76624; --chart-doing: #338ced; --chart-done: #00a888; --chart-late: #eb6263; } }
+.sw-stack-0 { background: var(--chart-wait); }
+.sw-stack-1 { background: var(--chart-doing); }
+.sw-stack-2 { background: var(--chart-done); }
+.sw-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 10px 10px 2px; color: var(--tf-475569); font-size: 13px; }
+.sw-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw-legend i { width: 10px; height: 10px; border-radius: 3px; }
+/* 누적 막대: 얇게, 칸 사이 2px 틈, 양 끝 4px 둥글게 */
+.sw-stack-cell { width: 40%; min-width: 120px; }
+.sw-stack { display: flex; gap: 2px; height: 10px; min-width: 4px; }
+.sw-stack i { min-width: 3px; }
+.sw-stack i:first-child { border-radius: 4px 0 0 4px; }
+.sw-stack i:last-child { border-radius: 0 4px 4px 0; }
+.sw-stack i:only-child { border-radius: 4px; }
+.sw-stack i:hover { filter: brightness(1.12); }
+/* 칸반 위 '이번 주 현황'(대시보드를 합친 것) */
+.sw-board-dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 12px; padding: 12px; }
+.sw-board-dash .sw-dash-kpis, .sw-board-dash .sw-dash-grid { margin: 0; }
+.sw-board-dash .sw-module { box-shadow: none; border: 1px solid var(--tb-e2e8f0); }
+.sw-board-dash-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 0; border: 0; background: none; text-align: left; font: inherit; cursor: pointer; }
+.sw-board-dash-head strong { font-size: 16px; }
+.sw-board-dash-head span { color: var(--tf-64748b); font-size: 13px; }
+.sw-board-dash-head .sw-overdue-badge { margin-left: auto; }
+.sw-dash-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.sw-dash-head .sw-dash-title { margin: 0; }
+/* 팀원별 기한 초과 막대 */
+.sw-bars { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.sw-bars button { display: grid; grid-template-columns: minmax(64px, 120px) minmax(0, 1fr) 32px; align-items: center; gap: 10px; width: 100%; padding: 6px 4px; border: 0; border-radius: 6px; background: none; font: inherit; text-align: left; cursor: pointer; }
+.sw-bars button:hover:not(:disabled) { background: var(--tb-f8fafc); }
+.sw-bars button:disabled { cursor: default; color: var(--tf-94a3b8); }
+.sw-bars-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.sw-bars-track { height: 10px; border-left: 1px solid var(--tb-cbd5e1); }
+.sw-bars-late { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--chart-late); }
+/* 주별 추이: 마감(보라)·완료(청록). 두 색은 검사기를 라이트·다크 바탕에서 통과. 라이트 청록은 대비가 낮아 숫자 줄·표를 함께 둔다. */
+:root { --chart-due: #6a4ce2; }
+@media screen { :root[data-theme="dark"] { --chart-due: #9887ef; } }
+.sw-trend-due { background: var(--chart-due); }
+.sw-trend-done { background: var(--chart-done); }
+.sw-trend-legend { padding: 0 0 8px; }
+.sw-trend-legend small { margin-left: auto; color: var(--tf-334155); font-variant-numeric: tabular-nums; }
+.sw-trend-plot { position: relative; height: 170px; padding: 0 0 20px 28px; }
+.sw-trend-grid { position: absolute; inset: 0 0 20px 28px; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+.sw-trend-grid span { position: relative; border-top: 1px solid var(--tb-edf1f6); }
+.sw-trend-grid span:last-child { border-top-color: var(--tb-cbd5e1); }
+.sw-trend-grid small { position: absolute; right: calc(100% + 6px); top: -8px; color: var(--tf-94a3b8); font-size: 11px; font-variant-numeric: tabular-nums; }
+.sw-trend-weeks { position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); height: 100%; }
+.sw-trend-week { display: grid; grid-template-rows: minmax(0, 1fr) 0; justify-items: center; border-radius: 6px; cursor: default; }
+.sw-trend-week.is-active { background: var(--tb-f8fafc); }
+.sw-trend-week > small { padding-top: 4px; color: var(--tf-64748b); font-size: 11px; white-space: nowrap; }
+.sw-trend-week.is-active > small { color: var(--tf-0f172a); font-weight: 650; }
+.sw-trend-bars { display: flex; align-items: flex-end; gap: 2px; height: 100%; }
+.sw-trend-bars i { width: 12px; min-height: 0; border-radius: 4px 4px 0 0; }
+.sw-bars-value { text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--tf-334155); }
 /* 회의록: 시간·장소·참석자, 후속 업무 진행, 링크 복사·인쇄 (2026-12-11) */
 .sw-rp-tools { display: flex; gap: 6px; align-self: flex-start; }
 .sw-rp-tools button { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 4px 12px; border-radius: 9px; font-weight: 650; }
@@ -1065,3 +1132,10 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 }
 /* 휴대폰에서는 회의록·보고서 아래 버튼 줄이 두 줄로 높아지므로 AI 비서 버튼을 더 올립니다. */
 @media (max-width: 720px) { body:has(.sw-rp-actions) .sw-assistant-launcher { bottom: 150px; } }
+/* 칸반 칸 목록: 위·아래로 카드가 더 있으면 그쪽 끝 28px를 흐리게(마스크라 다크 모드에서도 같음. 색 변환 스크립트가 건드리지 않게 black을 씀). */
+.sw-board-column ul[data-fade="bottom"] { -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, black calc(100% - 28px), transparent); }
+.sw-board-column ul[data-fade="top"] { -webkit-mask-image: linear-gradient(to bottom, transparent, black 28px); mask-image: linear-gradient(to bottom, transparent, black 28px); }
+.sw-board-column ul[data-fade="both"] { -webkit-mask-image: linear-gradient(to bottom, transparent, black 28px, black calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, transparent, black 28px, black calc(100% - 28px), transparent); }
+/* 칸반 '모두 접기·펼치기': 옵션 줄 오른쪽 끝, 테두리 없는 작은 버튼 */
+.sw-board-foldall { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 4px 8px; border: 0; border-radius: 6px; background: none; color: var(--tf-64748b); font: inherit; font-size: 13px; cursor: pointer; }
+.sw-board-foldall:hover { background: var(--tb-f1f5f9); color: var(--tf-0f172a); }
