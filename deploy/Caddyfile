@@ -19,6 +19,17 @@ https://{$TTECH_LAN_HOST}:8443 {
 		-Server
 	}
 
+	# 사내 인증서 내려받기: 휴대폰·PC가 이 서버를 신뢰하게 할 루트 인증서(공개용, 비밀키 아님)를 Caddy 저장소에서 바로 내준다.
+	# 경로를 root.crt 하나로 고정해 같은 폴더의 비밀키(root.key)는 절대 나가지 않는다. 아이폰 사파리는 이 형식이면 '프로필 다운로드'로 연다.
+	handle /ttech-root.crt {
+		root * /data/caddy/pki/authorities/local
+		rewrite * /root.crt
+		header Content-Type application/x-x509-ca-cert
+		header Content-Disposition "attachment; filename=ttech-root.crt"
+		header Cache-Control no-cache
+		file_server
+	}
+
 	handle /api/* {
 		reverse_proxy backend:8080
 	}
