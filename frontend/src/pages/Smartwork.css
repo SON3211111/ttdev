@@ -1055,7 +1055,8 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 :root { --chart-cat-estimate: #257de0; --chart-cat-meeting: #ee7fac; --chart-cat-delivery: #008a17; --chart-cat-etc: #94a3b8; }
 @media screen { :root[data-theme="dark"] { --chart-cat-estimate: #338ced; --chart-cat-meeting: #e24d8b; --chart-cat-delivery: #0aac23; --chart-cat-etc: #64748b; } }
 .sw-crm-kpis { grid-template-columns: repeat(4,minmax(0,1fr)); }
-.sw-crm-grid { display: grid; grid-template-columns: minmax(0,3fr) minmax(280px,2fr); gap: 12px; margin-bottom: 12px; align-items: start; }
+.sw-crm-grid { display: grid; grid-template-columns: minmax(0,3fr) minmax(300px,2fr); gap: 12px; margin-bottom: 12px; align-items: stretch; }
+.sw-crm-care-card { margin-bottom: 12px; }
 .sw-crm-side { display: grid; gap: 12px; }
 .sw-crm-grid .sw-module, .sw-crm-side .sw-module { margin: 0; }
 .sw-crm-bars button { grid-template-columns: minmax(80px, 150px) minmax(0, 1fr) 48px; }
@@ -1082,7 +1083,7 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-donut-legend small { color: var(--tf-64748b); text-align: right; font-variant-numeric: tabular-nums; }
 .sw-crm-convert { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--tb-f8fafc); color: var(--tf-334155); font-size: 14px; }
 .sw-crm-convert small { color: var(--tf-64748b); }
-.sw-crm-care { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.sw-crm-care { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .sw-crm-care button { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 8px; width: 100%; padding: 8px 10px; border: 1px solid var(--tb-e2e8f0); border-radius: 10px; background: var(--tb-ffffff); font: inherit; text-align: left; cursor: pointer; }
 .sw-crm-care button:hover { border-color: var(--tb-cbd5e1); background: var(--tb-f8fafc); }
 .sw-crm-care span { grid-column: 1; color: var(--tf-b91c1c); font-size: 13px; font-weight: 650; }
@@ -1505,3 +1506,14 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
   html, body, .sw-day-sheet-list, .sw-sheet { scrollbar-width: none; }
   html::-webkit-scrollbar, body::-webkit-scrollbar, .sw-day-sheet-list::-webkit-scrollbar, .sw-sheet::-webkit-scrollbar { display: none; }
 }
+
+/* 업체 관리 중간 폭(2026-12-15): 도넛을 줄여 범례 글자가 세로로 쪼개지지 않게, 표는 업체명 칸 최소 폭과 보기 버튼 한 줄 */
+.sw-donut-legend span { white-space: nowrap; }
+.sw-client-table td:first-child { min-width: 220px; }
+.sw-client-table td:last-child .sw-buttons { flex-wrap: nowrap; }
+@media (max-width: 1280px) and (min-width: 901px) {
+  .sw-donut { grid-template-columns: 112px minmax(0,1fr); gap: 12px; }
+  .sw-donut svg { width: 112px; height: 112px; }
+  .sw-donut-legend li { grid-template-columns: 10px minmax(max-content,1fr) auto 34px; gap: 6px; }
+}
+@media (max-width: 900px) { .sw-client-table td:first-child { min-width: 0; } }

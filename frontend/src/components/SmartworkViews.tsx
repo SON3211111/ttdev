@@ -135,8 +135,8 @@ export function ClientsView({ companies, search, today, loadHistory, openWork, s
   const kpis = [
     { label: '전체 거래처', count: rows.length, icon: Building2, color: 'blue' },
     { label: '진행 중인 거래처', count: active, icon: Clock3, color: 'green' },
-    { label: '기한 초과가 있는 곳', count: late, icon: CircleAlert, color: 'red' },
-    { label: `${IDLE_DAYS}일 넘게 활동 없음`, count: idle, icon: CalendarClock, color: 'slate' },
+    { label: '기한 초과 업체', count: late, icon: CircleAlert, color: 'red' },
+    { label: `${IDLE_DAYS}일 무활동 업체`, count: idle, icon: CalendarClock, color: 'slate' },
   ]
   const byWork = [...rows].sort((left, right) => right.openCount - left.openCount || right.total - left.total || left.name.localeCompare(right.name, 'ko'))
   const bars = allBars ? byWork : byWork.slice(0, 8)
@@ -158,6 +158,13 @@ export function ClientsView({ companies, search, today, loadHistory, openWork, s
         <span><span className="sw-stat-label">{label}</span><strong>{count}<small>곳</small></strong></span>
       </section>)}</div>
     {!companies ? <p className="sw-empty" role="status">불러오는 중…</p> : <>
+      <section className="sw-card sw-module sw-crm-care-card" aria-labelledby="crm-care">
+        <h2 id="crm-care" className="sw-dash-title">챙겨야 할 거래처 <small>기한 초과 · {IDLE_DAYS}일 넘게 활동 없음</small></h2>
+        {care.length ? <ul className="sw-crm-care">{care.slice(0, 6).map(({ row, reasons }) => <li key={row.name}>
+          <button type="button" onClick={() => setOpenName(row.name)}><strong>{row.name}</strong><span>{reasons.join(' · ')}</span><small>{shortName(row.ownerName)}</small></button>
+        </li>)}</ul> : <p className="sw-empty">지금 챙겨야 할 거래처가 없어요.</p>}
+        {care.length > 6 && <p className="sw-crm-more">외 {care.length - 6}곳 · 아래 표에서 '오래 연락 없는 순'으로 볼 수 있어요</p>}
+      </section>
       <div className="sw-crm-grid">
         <section className="sw-card sw-module" aria-labelledby="crm-bars">
           <h2 id="crm-bars" className="sw-dash-title">업체별 업무 <small>미완료가 많은 순 · 막대를 누르면 업체 상세</small></h2>
@@ -175,21 +182,12 @@ export function ClientsView({ companies, search, today, loadHistory, openWork, s
             <tbody>{byWork.map(row => <tr key={row.name}><th scope="row">{row.name}</th><td>{row.waiting ?? 0}</td><td>{row.inProgress ?? 0}</td><td>{row.done ?? 0}</td><td>{row.overdue ?? 0}</td></tr>)}</tbody>
           </table>
         </section>
-        <div className="sw-crm-side">
-          <section className="sw-card sw-module" aria-labelledby="crm-donut">
+        <section className="sw-card sw-module" aria-labelledby="crm-donut">
             <h2 id="crm-donut" className="sw-dash-title">업무 구분</h2>
             <CategoryDonut counts={counts} />
             {quotesDone > 0 && <p className="sw-crm-convert">완료한 견적 <b>{quotesDone}건</b> 중 <b>{quotesDelivered}건</b>이 납품으로 이어졌어요 <small>({Math.round(quotesDelivered / quotesDone * 100)}%)</small></p>}
             <table className="sr-only"><caption>업무 구분별 건수</caption><tbody>{donutOrder.map(category => <tr key={category}><th scope="row">{categoryLabel(category)}</th><td>{counts[category] ?? 0}</td></tr>)}</tbody></table>
-          </section>
-          <section className="sw-card sw-module" aria-labelledby="crm-care">
-            <h2 id="crm-care" className="sw-dash-title">챙겨야 할 거래처 <small>기한 초과 · {IDLE_DAYS}일 넘게 활동 없음</small></h2>
-            {care.length ? <ul className="sw-crm-care">{care.slice(0, 6).map(({ row, reasons }) => <li key={row.name}>
-              <button type="button" onClick={() => setOpenName(row.name)}><strong>{row.name}</strong><span>{reasons.join(' · ')}</span><small>{shortName(row.ownerName)}</small></button>
-            </li>)}</ul> : <p className="sw-empty">지금 챙겨야 할 거래처가 없어요.</p>}
-            {care.length > 6 && <p className="sw-crm-more">외 {care.length - 6}곳 · 아래 표에서 '오래 연락 없는 순'으로 볼 수 있어요</p>}
-          </section>
-        </div>
+        </section>
       </div>
       <section className="sw-card sw-module">
         <div className="sw-filter">
