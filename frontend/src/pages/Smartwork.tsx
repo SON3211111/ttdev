@@ -20,6 +20,7 @@ import { KindContext } from '../components/kind-context'
 import { calendarGrid, calendarStep, categoriesByKind, categoryLabel, overdueDays, overlaps, reminderDue, seoulDate, shiftDate, visibilityLabels, type Task, type View, type Category, type WorkStatus, type WorkDetailLocation } from '../components/smartwork-data'
 import { canViewAll, teamGet, teamWrite, withTeam, type Team, type TeamKind, type TeamUser } from '../api/team'
 import { usePhone } from '../components/use-phone'
+import { goBack } from '../navigation'
 import './Smartwork.css'
 
 const labels = { today: '오늘의 업무', notifications: '오늘 알림 업무', overdue: '지연 업무', completed: '완료 업무' }
@@ -372,7 +373,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
     const path = workPaths[scope]
     const detailRoute = (id: string): WorkDetailLocation => `${detailPaths[scope]}/${id}${scope === 'team' && teamId ? '?team=' + teamId : ''}`
     return <TaskDrawer key={(task?.id ?? (state.source ? 'delivery-' + state.source.id : state.date)) + ':' + detailVersion}
-      state={state} inline={inline} dismiss={() => inline ? navigate('calendar') : setDrawer(undefined)} save={save}
+      state={state} inline={inline} dismiss={() => inline ? goBack(() => navigate('calendar')) : setDrawer(undefined)} save={save}
       targets={!task || (!viewOnly && user?.id === task.assigneeId) ? saveTargets : undefined} initialTarget={scope}
       historyPath={task && withTeam(path + '/' + task.id + '/history', scope === 'team' ? teamId : undefined)}
       reload={task ? async () => {
@@ -401,7 +402,8 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
         : id => { const quote = [...shownTasks ?? [], ...viewTasks ?? []].find(item => item.id === String(id)); if (quote) open(quote) }}
       remove={async id => {
         await teamWrite(path + '/' + id, 'DELETE')
-        if (inline) { navigate('calendar'); return }
+        // 지운 업무가 돌아간 목록에 잠깐 남아 보이지 않게 목록 캐시에서도 뺀다.
+        if (inline) { for (const [key, items] of listCache) listCache.set(key, items.filter(item => item.id !== id)); goBack(() => navigate('calendar')); return }
         setTasks(items => items?.filter(item => item.id !== id))
         setViewCache(cache => Object.fromEntries(Object.entries(cache).map(([path, items]) => [path, items.filter(item => item.id !== id)])))
         refresh.current?.()
@@ -450,7 +452,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
               {currentSpace === 'team' && <LinkedMeetings workId={detailTask.id} teamId={teamId} />}
             </div>
           </>
-            : <button type="button" className="sw-secondary" onClick={() => navigate('calendar')}>캘린더로 돌아가기</button>)}
+            : <button type="button" className="sw-secondary" onClick={() => goBack(() => navigate('calendar'))}>돌아가기</button>)}
           {currentView === 'calendar' && !detailWorkId && <>
             <div className="sw-page-intro">{companySpace ? <><h1 className="sw-page-title">{spaceName}</h1><span>전체 공개 업무 · {todayDate}</span></>
               : personal ? <><h1 className="sw-page-title">개인 캘린더</h1><span>{user?.name}님만 보는 업무 캘린더 · {todayDate}</span></>

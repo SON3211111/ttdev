@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowLeft, CheckSquare, ClipboardList, Clock3, Link2, ListChecks, ListTodo, Lightbulb, MapPin, Plus, Printer, UserRound, Users } from 'lucide-react'
 import { teamGet, teamWrite, withTeam, type TeamMember, type TeamUser } from '../api/team'
+import { canGoBack } from '../navigation'
 import { DateStepper, EditConflictNotice, FieldCard, ReadField } from '../components/ReportParts'
 import { ApiRequestError } from '../api/request'
 import { koreanDay, shiftDay } from '../components/report-dates'
@@ -152,7 +153,7 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
   const assignable = members
 
   return <section className="sw-rp sw-rp-meeting" aria-labelledby="meeting-title">
-    {onBack && <button type="button" className="sw-rp-back" onClick={onBack}><ArrowLeft size={16} />{kind === 'daily' ? '일일회의' : '주간회의'} 목록으로</button>}
+    {onBack && <button type="button" className="sw-rp-back" onClick={onBack}><ArrowLeft size={16} />{canGoBack() ? '뒤로' : (kind === 'daily' ? '일일회의' : '주간회의') + ' 목록으로'}</button>}
     <header className="sw-rp-head">
       <div>
         <h2 id="meeting-title">{kind === 'daily' ? '일일회의 보고서' : '주간회의 보고서'}</h2>

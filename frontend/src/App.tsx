@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import TeamWorkspace from './pages/TeamWorkspace'
 import { InstallBanner } from './components/InstallApp'
 import { reportDetailRoute, smartViews, workDetailRoute } from './components/smartwork-data'
+import { inAppState, markEntry, markLinkNavigation } from './navigation'
 
 function readLocation() {
   return window.location.hash.slice(1) || 'portal'
@@ -14,17 +15,22 @@ export default function App() {
     function restoreLocation() {
       setLocation(readLocation())
     }
+    function followLink() {
+      markLinkNavigation()
+      restoreLocation()
+    }
+    markEntry()
     window.addEventListener('popstate', restoreLocation)
-    window.addEventListener('hashchange', restoreLocation)
+    window.addEventListener('hashchange', followLink)
     return () => {
       window.removeEventListener('popstate', restoreLocation)
-      window.removeEventListener('hashchange', restoreLocation)
+      window.removeEventListener('hashchange', followLink)
     }
   }, [])
 
   function navigate(next: string) {
     if (section !== next) {
-      window.history.pushState(null, '', `#${next}`)
+      window.history.pushState(inAppState, '', `#${next}`)
       setLocation(next)
     }
     window.scrollTo(0, 0)

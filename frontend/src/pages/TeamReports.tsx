@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { teamGet, teamWrite, withTeam } from '../api/team'
 import type { TeamMember } from '../api/team'
+import { canGoBack } from '../navigation'
 import { ArrowLeft, CalendarClock, CheckCircle2, ChevronDown, Target, Trophy } from 'lucide-react'
 import { DateStepper, EditConflictNotice, FieldCard, ReadField } from '../components/ReportParts'
 import { ApiRequestError } from '../api/request'
@@ -150,7 +151,7 @@ export default function TeamReports({ members, teamId, readOnly = false, initial
   const badge = mode === 'submissions' ? null : !shown ? '미작성' : shown.submittedAt ? (mode === 'team' ? '게시됨' : '제출됨') : '작성 중'
 
   return <section className="sw-rp" aria-labelledby="ttech-report-title">
-    {onBack && <button type="button" className="sw-rp-back" onClick={onBack}><ArrowLeft size={16} />주간보고 목록으로</button>}
+    {onBack && <button type="button" className="sw-rp-back" onClick={onBack}><ArrowLeft size={16} />{canGoBack() ? '뒤로' : '주간보고 목록으로'}</button>}
     <header className="sw-rp-head">
       <div>
         <h2 id="ttech-report-title">주간보고</h2>

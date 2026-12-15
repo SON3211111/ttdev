@@ -13,6 +13,7 @@ import WorkspaceHome from './WorkspaceHome'
 import Smartwork from './Smartwork'
 import type { SaveTarget } from '../components/TaskDrawer'
 import { reportDetailRoute, smartViews, workDetailRoute, type View, type WorkDetailLocation } from '../components/smartwork-data'
+import { goBack } from '../navigation'
 import { getPreferences } from '../components/preferences'
 import './TeamWorkspace.css'
 
@@ -226,6 +227,12 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
     }
   }
 
+  // 회의록·주간보고 상세의 '뒤로': 앱 안에서 왔으면 그 화면(목록이나 연결된 업무)으로, 링크로 바로 열었으면 목록으로.
+  function backFromReport(tab: 'daily' | 'weekly' | 'personal') {
+    setReportTab(tab)
+    goBack(() => chooseReport(tab))
+  }
+
   const reportsPanel = user && <>
     <header className="sw-page-head sw-page-head-reports">
       <span className="sw-page-icon" aria-hidden="true"><FileText size={22} /></span>
@@ -241,13 +248,13 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
         </button>)}
     </div>
     {currentReport === 'personal' ? (meetingLink
-      ? <TeamReports key={'reports-' + (viewTeam ?? 'own') + '-' + (linkedDay ?? '')} members={members} teamId={viewTeam} readOnly={!!viewTeam} initialWeek={linkedDay} onBack={() => chooseReport('personal')} />
+      ? <TeamReports key={'reports-' + (viewTeam ?? 'own') + '-' + (linkedDay ?? '')} members={members} teamId={viewTeam} readOnly={!!viewTeam} initialWeek={linkedDay} onBack={() => backFromReport('personal')} />
       // 주간 업무보고도 주차 목록이 먼저이고, 줄을 누르면 그 주 보고 화면(team-reports?kind=personal&date=)을 엽니다.
       : <ReportWeekList key={'weeks-' + (viewTeam ?? 'own')} teamId={viewTeam} readOnly={!!viewTeam} manager={!!user.isAdmin}
         open={week => navigate(`team-reports?kind=personal&date=${week}${viewTeam ? '&team=' + viewTeam : ''}`)} />)
       // 회의 보고서는 목록이 먼저이고, 줄을 누르면 주소(team-reports?kind=&date=)로 그 회의록의 작성·상세 화면을 엽니다.
       : meetingLink ? <TeamMeetings key={currentReport + '-' + (viewTeam ?? 'own') + '-' + (linkedDay ?? '')}
-        user={user} kind={currentReport} teamId={viewTeam} readOnly={!!viewTeam} initialDay={linkedDay} onBack={() => chooseReport(currentReport)} />
+        user={user} kind={currentReport} teamId={viewTeam} readOnly={!!viewTeam} initialDay={linkedDay} onBack={() => backFromReport(currentReport)} />
       : <MeetingList key={currentReport + '-' + (viewTeam ?? 'own')} kind={currentReport} teamId={viewTeam} readOnly={!!viewTeam}
         open={day => navigate(`team-reports?kind=${currentReport}&date=${day}${viewTeam ? '&team=' + viewTeam : ''}`)} />}
   </>

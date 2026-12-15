@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState, type FormEvent } from 'react'
-import { ChevronRight, Plus, Search, X } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Plus, Search, X } from 'lucide-react'
 import { teamGet } from '../api/team'
 import { ApiRequestError } from '../api/request'
 import { CategoryBadge } from './SharedBadges'
@@ -193,7 +193,7 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
   const period = task ? (task.start === task.end ? task.start : `${task.start} ~ ${task.end}`) + (task.time ? ` · ${task.time}${task.endTime ? `~${task.endTime}` : ''}` : '') : ''
   const statusClass = { '대기': 'waiting', '진행 중': 'progress', '완료': 'done' } as const
   const content = <>
-    <header><ChevronRight size={19} /><h2 id="sw-drawer-title">{source ? '납품 등록' : task ? canEdit ? '업무 상세 · 수정' : '업무 상세' : '새 업무 등록'}</h2>
+    <header>{inline ? <button className="sw-icon-button" type="button" aria-label="뒤로" title="뒤로" disabled={pending} onClick={dismiss}><ArrowLeft size={20} /></button> : <ChevronRight size={19} />}<h2 id="sw-drawer-title">{source ? '납품 등록' : task ? canEdit ? '업무 상세 · 수정' : '업무 상세' : '새 업무 등록'}</h2>
       {openFull && <button className="sw-secondary" type="button" onClick={openFull}>전체 상세</button>}
       {!inline && <button className="sw-icon-button" type="button" aria-label="업무 패널 닫기" disabled={pending} onClick={dismiss}><X size={20} /></button>}
     </header>
@@ -290,7 +290,7 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
         </>}
         {task?.sourceQuoteId && <button className="sw-secondary" type="button" disabled={pending} onClick={() => openQuote(task.sourceQuoteId!)}>원본 견적</button>}
         {task && canEdit && openDelivery && task.category === 'estimate' && task.status === '완료' && <button className="sw-secondary" type="button" disabled={pending} onClick={() => openDelivery(task)}>납품 등록</button>}
-        <button className="sw-secondary" type="button" disabled={pending} onClick={dismiss}>{inline ? '캘린더로 돌아가기' : '닫기'}</button>
+        <button className="sw-secondary" type="button" disabled={pending} onClick={dismiss}>{inline ? '돌아가기' : '닫기'}</button>
         {canEdit && <button className="sw-primary" type="submit" disabled={pending || conflict}>업무 저장</button>}</footer>
     </form>
   </>
