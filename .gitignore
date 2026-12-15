@@ -44,3 +44,8 @@ backend-next/nlu/models/v2/
 
 # 발표 자료(로컬 보관, 저장소 제외)
 /TTECH-발표자료/
+
+# Assistant fine-tune: regenerated training data and few-shot cache (large, kept local)
+scripts/assistant-eval/finetune/**/train.jsonl
+scripts/assistant-eval/finetune/**/val.jsonl
+scripts/assistant-eval/finetune/bench/fewshot-cache/
