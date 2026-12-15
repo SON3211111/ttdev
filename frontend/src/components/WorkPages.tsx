@@ -38,49 +38,143 @@ function groupsOf(kind: WorkPageKind, tasks: Task[], today: string): Group[] {
   return dates.map(date => ({ key: date, title: dayLabel(date), note: date === today ? '오늘' : undefined, tasks: done.filter(task => task.completedDate === date) }))
 }
 
+// 업무 목록 위 '한눈에 보기' 카드(2026-12-15): 숫자 칸 대신 진행률 원·오늘 시간표·7일 막대·지연 기간 막대·담당자/업체 막대.
+// 모든 그래프는 숫자를 함께 적고(색만으로 읽지 않게) 화면 읽기용 목록을 둔다. 데이터는 화면이 이미 가진 목록만 쓴다.
+type Count = { name: string; count: number }
+const countBy = (tasks: Task[], key: (task: Task) => string) => {
+  const map = new Map<string, number>()
+  for (const task of tasks) { const name = key(task); if (name) map.set(name, (map.get(name) ?? 0) + 1) }
+  return [...map].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ko'))
+}
+
+function Card({ title, note, className = '', children }: { title: string; note?: ReactNode; className?: string; children: ReactNode }) {
+  return <section className={'sw-insight ' + className}><h3>{title}{note && <small>{note}</small>}</h3>{children}</section>
+}
+
+function Bars({ rows, tone, unit = '건', limit = 5 }: { rows: Count[]; tone: string; unit?: string; limit?: number }) {
+  if (!rows.length) return <p className="sw-insight-empty">없음</p>
+  const top = Math.max(...rows.map(row => row.count))
+  const shown = rows.slice(0, limit)
+  return <>
+    <ol className={'sw-insight-bars is-' + tone}>{shown.map(row => <li key={row.name}>
+      <span className="sw-insight-name" title={row.name}>{row.name}</span>
+      <span className="sw-insight-track"><i style={{ width: Math.max(4, row.count / top * 100) + '%' }} /></span>
+      <b>{row.count}{unit}</b>
+    </li>)}</ol>
+    {rows.length > limit && <p className="sw-insight-more">외 {rows.length - limit}곳 · {rows.slice(limit).reduce((sum, row) => sum + row.count, 0)}{unit}</p>}
+  </>
+}
+
+function Ring({ value, total }: { value: number; total: number }) {
+  const rate = total ? value / total : 0
+  const length = 2 * Math.PI * 42
+  return <svg className="sw-ring" viewBox="0 0 100 100" role="img" aria-label={`${total}건 중 ${value}건 완료, ${Math.round(rate * 100)}%`}>
+    <circle cx="50" cy="50" r="42" className="sw-ring-track" />
+    {value > 0 && <circle cx="50" cy="50" r="42" className="sw-ring-value" strokeDasharray={`${rate * length} ${length}`} />}
+    <text x="50" y="50" className="sw-ring-rate">{Math.round(rate * 100)}%</text>
+    <text x="50" y="66" className="sw-ring-caption">완료</text>
+  </svg>
+}
+
+const minutes = (time: string) => +time.slice(0, 2) * 60 + +time.slice(3, 5)
+
+function Timeline({ tasks, now }: { tasks: Task[]; now: string }) {
+  const timed = tasks.filter(task => task.time).sort((a, b) => a.time!.localeCompare(b.time!))
+  const first = Math.min(9, ...timed.map(task => Math.floor(minutes(task.time!) / 60)))
+  const last = Math.max(18, ...timed.map(task => Math.floor(minutes(task.time!) / 60) + 1))
+  const at = (time: string) => (minutes(time) - first * 60) / ((last - first) * 60) * 100
+  const hours = Array.from({ length: last - first + 1 }, (_, i) => first + i).filter((_, i, all) => all.length <= 10 || i % 2 === 0 || i === all.length - 1)
+  const nowAt = at(now)
+  return <>
+    <div className="sw-timeline" aria-hidden="true">
+      <div className="sw-timeline-line" />
+      {nowAt >= 0 && nowAt <= 100 && <span className="sw-timeline-now" style={{ left: nowAt + '%' }}><small>지금</small></span>}
+      {/* 같은 시각 일정은 점 하나에 건수를 적는다 */}
+      {[...new Set(timed.map(task => task.time!))].map(time => {
+        const here = timed.filter(task => task.time === time)
+        return <span key={time} className={'sw-timeline-dot' + (here.every(task => task.status === '완료') ? ' is-done' : '') + (here.length > 1 ? ' is-many' : '')} style={{ left: at(time) + '%' }}
+          title={here.map(task => `${time} · ${task.title || task.company}${task.status === '완료' ? ' (완료)' : ''}`).join('\n')}>{here.length > 1 ? here.length : ''}</span>
+      })}
+      {hours.map(hour => <small key={hour} className="sw-timeline-hour" style={{ left: (hour - first) / (last - first) * 100 + '%' }}>{hour}시</small>)}
+    </div>
+    <ol className="sr-only">{timed.map(task => <li key={task.id}>{task.time} {task.title || task.company} {task.status}</li>)}</ol>
+  </>
+}
+
 function Summary({ kind, tasks, today, previousCount, month }: { kind: WorkPageKind; tasks: Task[]; today: string; previousCount?: number; month?: string }) {
-  const stat = (label: string, value: ReactNode, tone = '') => <div className={'sw-page-stat ' + tone} key={label}><span>{label}</span><strong>{value}</strong></div>
+  const people = countBy(tasks, task => personName(task.assigneeName) || '담당 없음')
   if (kind === 'today') {
     const done = tasks.filter(task => task.status === '완료').length
-    const rate = tasks.length ? Math.round(done / tasks.length * 100) : 0
-    const now = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Seoul' }).format(new Date())
+    const now = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Seoul' }).format(new Date())
     const next = tasks.filter(task => task.status !== '완료' && task.time && task.time >= now).sort((a, b) => a.time!.localeCompare(b.time!))[0]
-    return <div className="sw-page-summary">
-      <div className="sw-page-progress"><p><strong>{tasks.length}건 중 {done}건 완료</strong><span>{rate}%</span></p>
-        <div className="sw-progress-track" role="progressbar" aria-label="오늘 업무 진행률" aria-valuemin={0} aria-valuemax={100} aria-valuenow={rate}><i style={{ width: rate + '%' }} /></div></div>
-      {stat('남은 업무', `${tasks.length - done}건`)}
-      {stat('다음 일정', next ? `${next.time} · ${next.title || next.company}` : '없음')}
+    const untimed = tasks.filter(task => !task.time).length
+    return <div className="sw-insights">
+      <Card title="오늘 진행률" className="sw-insight-ring">
+        <div className="sw-ring-wrap"><Ring value={done} total={tasks.length} />
+          <dl><div><dt>전체</dt><dd>{tasks.length}건</dd></div><div><dt>완료</dt><dd className="is-done">{done}건</dd></div><div><dt>남음</dt><dd>{tasks.length - done}건</dd></div></dl></div>
+      </Card>
+      <Card title="오늘 일정" note={untimed ? `시간 미정 ${untimed}건` : undefined} className="sw-insight-wide">
+        <Timeline tasks={tasks} now={now} />
+        <p className="sw-insight-next">{next ? <><b>다음</b>{next.time} · {next.title || next.company}</> : tasks.length - done ? `남은 시각 일정은 없어요 · 미완료 ${tasks.length - done}건` : '오늘 업무를 모두 마쳤어요'}</p>
+      </Card>
+      {people.length > 1 && <Card title="담당자별"><Bars rows={people} tone="blue" /></Card>}
     </div>
   }
   if (kind === 'notifications') {
     const offset = (task: Task) => daysBetween(today, task.start)
-    return <div className="sw-page-summary">
-      {stat('오늘 시작', `${tasks.filter(task => offset(task) === 0).length}건`, 'is-accent')}
-      {stat('내일 시작', `${tasks.filter(task => offset(task) === 1).length}건`)}
-      {stat('이번 주 시작', `${tasks.filter(task => offset(task) >= 2 && offset(task) <= 7).length}건`)}
-      {stat('진행 중 반복', `${tasks.filter(task => offset(task) < 0).length}건`)}
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const date = new Date(Date.parse(today) + i * 86_400_000).toISOString().slice(0, 10)
+      return { date, label: i === 0 ? '오늘' : i === 1 ? '내일' : weekdays[new Date(date + 'T00:00:00Z').getUTCDay()], count: tasks.filter(task => offset(task) === i).length }
+    })
+    const top = Math.max(1, ...days.map(day => day.count))
+    const started = tasks.filter(task => offset(task) < 0).length
+    return <div className="sw-insights">
+      <Card title="앞으로 7일 시작" note={started ? `이미 시작해 반복 알림 ${started}건` : undefined} className="sw-insight-wide">
+        <ol className="sw-week-columns" aria-label="날짜별 시작 업무 수">{days.map((day, i) => <li key={day.date} className={i === 0 ? 'is-today' : undefined}>
+          <b>{day.count}</b><span className="sw-week-col"><i style={{ height: day.count ? Math.max(6, day.count / top * 100) + '%' : '0' }} /></span>
+          <small>{day.label}</small><span className="sr-only">{day.date} {day.count}건</span></li>)}</ol>
+      </Card>
+      {people.length > 1 && <Card title="담당자별"><Bars rows={people} tone="amber" /></Card>}
     </div>
   }
   if (kind === 'overdue') {
     const days = (task: Task) => overdueDays(task, today)
+    const buckets = [
+      { key: 'long', label: '8일 이상', count: tasks.filter(task => days(task) >= 8).length },
+      { key: 'mid', label: '4~7일', count: tasks.filter(task => days(task) >= 4 && days(task) <= 7).length },
+      { key: 'short', label: '1~3일', count: tasks.filter(task => days(task) <= 3).length },
+    ]
     const oldest = [...tasks].sort((a, b) => days(b) - days(a))[0]
-    return <div className="sw-page-summary">
-      {stat('8일 이상', `${tasks.filter(task => days(task) >= 8).length}건`, 'is-danger')}
-      {stat('4~7일', `${tasks.filter(task => days(task) >= 4 && days(task) <= 7).length}건`, 'is-warning')}
-      {stat('1~3일', `${tasks.filter(task => days(task) <= 3).length}건`)}
-      {stat('가장 오래된 업무', oldest ? `D+${days(oldest)} · ${oldest.title || oldest.company}` : '없음')}
+    const average = tasks.length ? Math.round(tasks.reduce((sum, task) => sum + days(task), 0) / tasks.length) : 0
+    return <div className="sw-insights">
+      <Card title="지연 기간" note={`평균 ${average}일`} className="sw-insight-wide">
+        <div className="sw-severity" role="img" aria-label={buckets.map(bucket => `${bucket.label} ${bucket.count}건`).join(', ')}>
+          {buckets.filter(bucket => bucket.count).map(bucket => <i key={bucket.key} className={'is-' + bucket.key} style={{ flexGrow: bucket.count }} title={`${bucket.label} ${bucket.count}건`} />)}
+        </div>
+        <ul className="sw-severity-legend">{buckets.map(bucket => <li key={bucket.key}><i className={'is-' + bucket.key} />{bucket.label}<b>{bucket.count}건</b>
+          <small>{tasks.length ? Math.round(bucket.count / tasks.length * 100) : 0}%</small></li>)}</ul>
+        {oldest && <p className="sw-insight-next is-danger"><b>가장 오래됨</b>D+{days(oldest)} · {oldest.title || oldest.company}</p>}
+      </Card>
+      {people.length > 1 && <Card title="담당자별 지연"><Bars rows={people} tone="red" /></Card>}
+      <Card title="업체별 지연"><Bars rows={countBy(tasks, task => (task.company ?? '').trim())} tone="red" /></Card>
     </div>
   }
-  // 완료: 선택한 달의 주별 막대(1~7일, 8~14일 …)와 지난달 대비
+  // 완료: 선택한 달의 주별 막대(1~7일, 8~14일 …), 지난달 대비, 담당자별
   const weeks = month ? Array.from({ length: 5 }, (_, i) => tasks.filter(task => Math.floor((+task.completedDate!.slice(8, 10) - 1) / 7) === i).length) : []
   const top = Math.max(1, ...weeks)
   const diff = previousCount === undefined ? undefined : tasks.length - previousCount
-  return <div className="sw-page-summary">
-    {stat(month ? `${+month.slice(5, 7)}월 완료` : '전체 완료', `${tasks.length}건`, 'is-success')}
-    {diff !== undefined && stat('지난달 대비', diff === 0 ? '같음' : `${diff > 0 ? '+' : ''}${diff}건`, diff > 0 ? 'is-success' : diff < 0 ? 'is-warning' : '')}
-    {month && <div className="sw-page-stat sw-week-bars"><span>주별 완료</span>
-      <ol aria-label="주별 완료 건수">{weeks.map((count, i) => <li key={i} title={`${i + 1}주차 ${count}건`}>
-        <i style={{ height: Math.max(4, count / top * 36) + 'px' }} /><small>{i + 1}주</small><span className="sr-only">{i + 1}주차 {count}건</span></li>)}</ol></div>}
+  return <div className="sw-insights">
+    <Card title={month ? `${+month.slice(5, 7)}월 완료` : '전체 완료'} className="sw-insight-hero">
+      <strong className="sw-hero-number">{tasks.length}<small>건</small></strong>
+      {diff !== undefined && <p className={'sw-delta ' + (diff > 0 ? 'is-up' : diff < 0 ? 'is-down' : '')}>
+        {diff === 0 ? '지난달과 같음' : `지난달보다 ${diff > 0 ? '+' : ''}${diff}건`}<small>지난달 {previousCount}건</small></p>}
+    </Card>
+    {month && <Card title="주별 완료" className="sw-insight-wide">
+      <ol className="sw-week-columns is-green" aria-label="주별 완료 건수">{weeks.map((count, i) => <li key={i}>
+        <b>{count}</b><span className="sw-week-col"><i style={{ height: count ? Math.max(6, count / top * 100) + '%' : '0' }} /></span>
+        <small>{i * 7 + 1}~{i === 4 ? '말' : i * 7 + 7}일</small><span className="sr-only">{i + 1}주차 {count}건</span></li>)}</ol>
+    </Card>}
+    {people.length > 1 && <Card title="담당자별 완료"><Bars rows={people} tone="green" /></Card>}
   </div>
 }
 
