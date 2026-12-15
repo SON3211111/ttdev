@@ -1,0 +1,464 @@
+[
+ {
+  "id": "R1-001",
+  "turn": 1,
+  "q": "케이티 건 중에 마감일이 이미 지났는데 아직 진행 중인 거 뭐 남았어",
+  "gold": [
+   {
+    "action": "work",
+    "include_companies": [
+     "KT"
+    ],
+    "status": "progress",
+    "status_text": "진행 중인",
+    "overdue": true
+   }
+  ],
+  "range": null,
+  "truth": 3,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "평가검증팀 · ‘KT’ 관련 · 기한 초과 · 진행 중 업무 3건을 찾았습니다.\n기한을 넘긴 사유는 업무 기록에 없어 알 수 없습니다.\n· 가장 이른 마감: [평가] KT 기능 검증 (2026-10-15, 50일 지남)",
+  "clarification": null,
+  "sources": 3,
+  "total": 3,
+  "byStatus": {
+   "done": 0,
+   "progress": 3,
+   "waiting": 0
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "전체 건수(3건)를 밝히지 않음",
+   "조건 ‘평가검증팀’을(를) 밝히지 않음"
+  ],
+  "llmAnswer": "기한 초과한 ‘KT’ 관련 업무 중 진행 중인 것은 없습니다.",
+  "writes": [
+   {
+    "sha": "46066c52bf87ea9f7f6c43cc9ead74aaa1cd185481379798bf1b2b3ed8f4a04d",
+    "ms": 61487,
+    "content": "{\"answer\":\"기한 초과한 ‘KT’ 관련 업무 중 진행 중인 것은 없습니다.\"}"
+   }
+  ]
+ },
+ {
+  "id": "R1-002",
+  "turn": 1,
+  "q": "제가 맡은 네이버 건, 11월 마감 기준으로 완료 몇 개였나요?",
+  "gold": [
+   {
+    "action": "work",
+    "scope": "self",
+    "include_companies": [
+     "네이버"
+    ],
+    "period_range": [
+     "2026-11-01",
+     "2026-11-30"
+    ],
+    "date_field": "due",
+    "status": "done",
+    "status_text": "완료",
+    "output": "count"
+   }
+  ],
+  "range": {
+   "start": "2026-11-01",
+   "end": "2026-11-30"
+  },
+  "truth": 2,
+  "decision": "answered-with-warning",
+  "error": null,
+  "verification": "counted",
+  "warnings": [
+   "기간 ‘2026-11-01~2026-11-30’은 질문에 나온 말이 아니에요. 기간이 맞는지 확인해 주세요."
+  ],
+  "answer": "한지민 (평가검증팀)님의 ‘네이버’ 관련 11월 1일~11월 30일 마감 완료 업무는 2건이에요.",
+  "clarification": null,
+  "sources": 2,
+  "total": 2,
+  "byStatus": {
+   "done": 2,
+   "progress": 0,
+   "waiting": 0
+  },
+  "answerBy": "llm",
+  "answerProblems": null,
+  "llmAnswer": "한지민 (평가검증팀)님의 ‘네이버’ 관련 11월 1일~11월 30일 마감 완료 업무는 2건이에요.",
+  "writes": [
+   {
+    "sha": "f84be17e15b4d97a4cff1edf5a76745e0419cc395bb2e4444fc9f4ea5b863af1",
+    "ms": 19451,
+    "content": "{\"answer\":\"한지민 (평가검증팀)님의 ‘네이버’ 관련 11월 1일~11월 30일 마감 완료 업무는 2건이에요.\"}"
+   }
+  ]
+ },
+ {
+  "id": "R1-003",
+  "turn": 1,
+  "q": "월요일부터 금요일까지 한빛상사 마감인데 아직 안 끝난 거 던져줘",
+  "gold": [
+   {
+    "action": "work",
+    "include_companies": [
+     "한빛상사"
+    ],
+    "period_range": [
+     "2026-11-30",
+     "2026-12-04"
+    ],
+    "date_field": "due",
+    "status": "open",
+    "status_text": "아직 안 끝난"
+   }
+  ],
+  "range": {
+   "start": "2026-11-30",
+   "end": "2026-12-04"
+  },
+  "truth": 1,
+  "decision": "answered-with-warning",
+  "error": null,
+  "verification": "counted",
+  "warnings": [
+   "기간 ‘2026-11-30~2026-12-04’은 질문에 나온 말이 아니에요. 기간이 맞는지 확인해 주세요."
+  ],
+  "answer": "평가검증팀의 ‘한빛상사’ 관련 11월 30일~12월 4일 마감 미완료(진행 중·대기) 업무는 1건이에요(대기 1건). 가장 가까운 마감은 ‘[평가] 한빛상사 이해관계자 협의’(마감 11월 30일)입니다.",
+  "clarification": null,
+  "sources": 1,
+  "total": 1,
+  "byStatus": {
+   "done": 0,
+   "progress": 0,
+   "waiting": 1
+  },
+  "answerBy": "llm",
+  "answerProblems": null,
+  "llmAnswer": "평가검증팀의 ‘한빛상사’ 관련 11월 30일~12월 4일 마감 미완료(진행 중·대기) 업무는 1건이에요(대기 1건). 가장 가까운 마감은 ‘[평가] 한빛상사 이해관계자 협의’(마감 11월 30일)입니다.",
+  "writes": [
+   {
+    "sha": "e399d018751682463f9162747ae096fcb503e124b7692692ba3b890bd2457d2f",
+    "ms": 25026,
+    "content": "{\"answer\":\"평가검증팀의 ‘한빛상사’ 관련 11월 30일~12월 4일 마감 미완료(진행 중·대기) 업무는 1건이에요(대기 1건). 가장 가까운 마감은 ‘[평가] 한빛상사 이해관계자 협의’(마감 11월 30일)입니다.\"}"
+   }
+  ]
+ },
+ {
+  "id": "R1-004",
+  "turn": 1,
+  "q": "다음 주 마감인 대한항공 대기 건 제목이랑 날짜 필요함",
+  "gold": [
+   {
+    "action": "work",
+    "include_companies": [
+     "대한항공"
+    ],
+    "period": "next_week",
+    "date_field": "due",
+    "status": "waiting",
+    "status_text": "대기"
+   }
+  ],
+  "range": {
+   "start": "2026-12-07",
+   "end": "2026-12-13"
+  },
+  "truth": 1,
+  "decision": "answered-with-warning",
+  "error": null,
+  "verification": "counted",
+  "warnings": [
+   "기간(다음 주)을 질문의 어느 말에서 정했는지 확인하지 못했어요. 기간이 맞는지 확인해 주세요."
+  ],
+  "answer": "평가검증팀 · ‘대한항공’ 관련 · 12월 7일~12월 13일 마감 · 대기 업무 1건을 찾았습니다.\n· 가장 이른 마감: [평가] 대한항공 현장 지원 (2026-12-10, 6일 남음)",
+  "clarification": null,
+  "sources": 1,
+  "total": 1,
+  "byStatus": {
+   "done": 0,
+   "progress": 0,
+   "waiting": 1
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "조건 ‘평가검증팀’을(를) 밝히지 않음"
+  ],
+  "llmAnswer": "다음 주 12월 7일~12월 13일 마감인 대한항공 대기 중인 업무는 1건이에요. 업무는 ‘[평가] 대한항공 현장 지원’(마감 12월 10일)입니다.",
+  "writes": [
+   {
+    "sha": "2b23107cad78b29bca48af0681ab2bfbeb73804b4d099431679bfa49f2f7a7a6",
+    "ms": 21628,
+    "content": "{\"answer\":\"다음 주 12월 7일~12월 13일 마감인 대한항공 대기 중인 업무는 1건이에요. 업무는 ‘[평가] 대한항공 현장 지원’(마감 12월 10일)입니다.\"}"
+   }
+  ]
+ },
+ {
+  "id": "R1-005",
+  "turn": 1,
+  "q": "가온테크, 11월에 완료 처리한 건만 뽑아봐",
+  "gold": [
+   {
+    "action": "work",
+    "include_companies": [
+     "가온테크"
+    ],
+    "period_range": [
+     "2026-11-01",
+     "2026-11-30"
+    ],
+    "date_field": "completed",
+    "status": "done",
+    "status_text": "완료 처리한"
+   }
+  ],
+  "range": {
+   "start": "2026-11-01",
+   "end": "2026-11-30"
+  },
+  "truth": 5,
+  "decision": "answered-with-warning",
+  "error": null,
+  "verification": "counted",
+  "warnings": [
+   "기간 ‘2026-11-01~2026-11-30’은 질문에 나온 말이 아니에요. 기간이 맞는지 확인해 주세요."
+  ],
+  "answer": "가온테크와 관련하여 평가검증팀이 11월 1일~11월 30일 완료한 업무는 총 5건이 있습니다.",
+  "clarification": null,
+  "sources": 5,
+  "total": 5,
+  "byStatus": {
+   "done": 5,
+   "progress": 0,
+   "waiting": 0
+  },
+  "answerBy": "llm",
+  "answerProblems": null,
+  "llmAnswer": "가온테크와 관련하여 평가검증팀이 11월 1일~11월 30일 완료한 업무는 총 5건이 있습니다.",
+  "writes": [
+   {
+    "sha": "17ad1a03901bd6dd60c9d293134323026f6ace05de53df2accab90538f7ab8a2",
+    "ms": 31153,
+    "content": "{\"answer\":\"가온테크와 관련하여 평가검증팀이 11월 1일~11월 30일 완료한 업무는 총 5건이 있습니다.\"}"
+   }
+  ]
+ },
+ {
+  "id": "R1-006",
+  "turn": 1,
+  "q": "오세훈 씨한테 배정된 셀트리온 대시보드 개선 건 지금 상태가 뭐예요",
+  "gold": [
+   {
+    "action": "work",
+    "person": "오세훈",
+    "include_companies": [
+     "셀트리온"
+    ],
+    "keyword": "대시보드 개선"
+   }
+  ],
+  "range": null,
+  "truth": 1,
+  "decision": "answered",
+  "error": null,
+  "verification": "partial",
+  "warnings": [],
+  "answer": "평가검증팀 · 오세훈님 · ‘셀트리온’ 관련 · ‘대시보드 개선’ 포함 · 모든 상태 업무 1건을 찾았습니다.\n· 가장 이른 마감: [평가] 셀트리온 대시보드 개선 (2026-11-28, 6일 지남)",
+  "clarification": null,
+  "sources": 1,
+  "total": 1,
+  "byStatus": {
+   "done": 0,
+   "progress": 0,
+   "waiting": 1
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "조건 ‘평가검증팀’을(를) 밝히지 않음",
+   "조건 ‘모든 상태’을(를) 밝히지 않음"
+  ],
+  "llmAnswer": "오세훈 씨한테 배정된 셀트리온 대시보드 개선 건은 1건이고 현재 상태는 대기입니다.",
+  "writes": [
+   {
+    "sha": "427a5e65969d164e3464749509f4f86aa2d3bcc2b06297e70e4ec1207a789236",
+    "ms": 18069,
+    "content": "{\"answer\":\"오세훈 씨한테 배정된 셀트리온 대시보드 개선 건은 1건이고 현재 상태는 대기입니다.\"}"
+   }
+  ]
+ },
+ {
+  "id": "R1-007",
+  "turn": 1,
+  "q": "한빛상사 쪽에 현장 지원 걸린 업무 두고 얘기했는데 지금 조회되는 제목이랑 담당 좀 알려줘",
+  "gold": [
+   {
+    "action": "work",
+    "include_companies": [
+     "한빛상사"
+    ],
+    "keyword": "현장 지원"
+   }
+  ],
+  "range": null,
+  "truth": 2,
+  "decision": "answered",
+  "error": null,
+  "verification": "partial",
+  "warnings": [],
+  "answer": "‘한빛상사’와 관련해 ‘현장 지원’을 포함하고 모든 상태의 업무는 2건이에요. 담당자는 모두 한지민 (평가검증팀)입니다.",
+  "clarification": null,
+  "sources": 2,
+  "total": 2,
+  "byStatus": {
+   "done": 0,
+   "progress": 2,
+   "waiting": 0
+  },
+  "answerBy": "llm",
+  "answerProblems": null,
+  "llmAnswer": "‘한빛상사’와 관련해 ‘현장 지원’을 포함하고 모든 상태의 업무는 2건이에요. 담당자는 모두 한지민 (평가검증팀)입니다.",
+  "writes": [
+   {
+    "sha": "214db647b32a7373e736a84b460c188d570693e83bf529122fb82ffb3a31047b",
+    "ms": 20813,
+    "content": "{\"answer\":\"‘한빛상사’와 관련해 ‘현장 지원’을 포함하고 모든 상태의 업무는 2건이에요. 담당자는 모두 한지민 (평가검증팀)입니다.\"}"
+   }
+  ]
+ },
+ {
+  "id": "R1-008",
+  "turn": 1,
+  "q": "도윤씨꺼 12월 1일부터 10일까지 마감인 대기 업무만 볼래",
+  "gold": [
+   {
+    "action": "work",
+    "person": "강도윤",
+    "period_range": [
+     "2026-12-01",
+     "2026-12-10"
+    ],
+    "date_field": "due",
+    "status": "waiting",
+    "status_text": "대기"
+   }
+  ],
+  "range": {
+   "start": "2026-12-01",
+   "end": "2026-12-10"
+  },
+  "truth": 1,
+  "decision": "answered-with-warning",
+  "error": null,
+  "verification": "counted",
+  "warnings": [
+   "기간 ‘2026-12-01~2026-12-10’은 질문에 나온 말이 아니에요. 기간이 맞는지 확인해 주세요."
+  ],
+  "answer": "평가검증팀 · 강도윤님 · 12월 1일~12월 10일 마감 · 대기 업무 1건을 찾았습니다.\n· 가장 이른 마감: [평가] 한빛상사 기능 검증 (2026-12-07, 3일 남음)",
+  "clarification": null,
+  "sources": 1,
+  "total": 1,
+  "byStatus": {
+   "done": 0,
+   "progress": 0,
+   "waiting": 1
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "조건 ‘12월 1일~12월 10일 마감’을(를) 밝히지 않음"
+  ],
+  "llmAnswer": "강도윤 님의 평가검증팀 업무 중 12월 1일부터 10일까지 마감인 대기 중인 업무는 1건이에요. 가장 가까운 마감은 ‘[평가] 한빛상사 기능 검증’(마감 12월 7일)입니다.",
+  "writes": [
+   {
+    "sha": "daf4fbb5cd2b958925a964219d6dbf622731c146d5d6fb9248db3c662f8d9f7e",
+    "ms": 18729,
+    "content": "{\"answer\":\"강도윤 님의 평가검증팀 업무 중 12월 1일부터 10일까지 마감인 대기 중인 업무는 1건이에요. 가장 가까운 마감은 ‘[평가] 한빛상사 기능 검증’(마감 12월 7일)입니다.\"}"
+   }
+  ]
+ },
+ {
+  "id": "R1-009",
+  "turn": 1,
+  "q": "KT 대시보드 개선 중 완료된 기록 찾아주세요",
+  "gold": [
+   {
+    "action": "work",
+    "include_companies": [
+     "KT"
+    ],
+    "keyword": "대시보드 개선",
+    "status": "done",
+    "status_text": "완료된"
+   }
+  ],
+  "range": null,
+  "truth": 1,
+  "decision": "answered",
+  "error": null,
+  "verification": "partial",
+  "warnings": [],
+  "answer": "평가검증팀의 ‘KT’ 관련 ‘대시보드 개선’ 완료된 기록은 1건이에요. 업무는 '[평가] KT 대시보드 개선'입니다.",
+  "clarification": null,
+  "sources": 1,
+  "total": 1,
+  "byStatus": {
+   "done": 1,
+   "progress": 0,
+   "waiting": 0
+  },
+  "answerBy": "llm",
+  "answerProblems": null,
+  "llmAnswer": "평가검증팀의 ‘KT’ 관련 ‘대시보드 개선’ 완료된 기록은 1건이에요. 업무는 '[평가] KT 대시보드 개선'입니다.",
+  "writes": [
+   {
+    "sha": "8f3a7925d53e7543a361384d9502d7f60e70b48cf1c65ad0083b483351220c06",
+    "ms": 12967,
+    "content": "{\"answer\":\"평가검증팀의 ‘KT’ 관련 ‘대시보드 개선’ 완료된 기록은 1건이에요. 업무는 '[평가] KT 대시보드 개선'입니다.\"}"
+   }
+  ]
+ },
+ {
+  "id": "R1-010",
+  "turn": 1,
+  "q": "서유나 담당 건 중에 대한항공 현장 지원, 언제까지였지?",
+  "gold": [
+   {
+    "action": "work",
+    "person": "서유나",
+    "include_companies": [
+     "대한항공"
+    ],
+    "keyword": "현장 지원"
+   }
+  ],
+  "range": null,
+  "truth": 1,
+  "decision": "answered",
+  "error": null,
+  "verification": "partial",
+  "warnings": [],
+  "answer": "평가검증팀 · 서유나님 · ‘대한항공’ 관련 · ‘현장 지원’ 포함 · 모든 상태 업무 1건을 찾았습니다.\n· 가장 이른 마감: [평가] 대한항공 현장 지원 (2026-12-10, 6일 남음)",
+  "clarification": null,
+  "sources": 1,
+  "total": 1,
+  "byStatus": {
+   "done": 0,
+   "progress": 0,
+   "waiting": 1
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "전체 건수(1건)를 밝히지 않음",
+   "조건 ‘평가검증팀’을(를) 밝히지 않음",
+   "조건 ‘모든 상태’을(를) 밝히지 않음"
+  ],
+  "llmAnswer": "서유나 님이 대신 담당하고 있는 대한항공 현장 지원 업무는 2026년 12월 10일까지였습니다.",
+  "writes": [
+   {
+    "sha": "8ec925de0d7301e97a6e60e6bf5c6cf8f251f68e3a3573a71e0373ba940ebb93",
+    "ms": 13145,
+    "content": "{\"answer\":\"서유나 님이 대신 담당하고 있는 대한항공 현장 지원 업무는 2026년 12월 10일까지였습니다.\"}"
+   }
+  ]
+ }
+]

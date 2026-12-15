@@ -1,0 +1,142 @@
+[
+ {
+  "id": "P4-06",
+  "turn": 1,
+  "q": "셀트리온 쪽 회의한 거 기록 있나요",
+  "gold": [
+   {
+    "action": "meeting",
+    "keyword": "셀트리온"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "serverAssists": [],
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "‘셀트리온’ 언급이 있는 회의록이 없습니다.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": [],
+  "plans": [
+   {
+    "ms": 21942,
+    "second": false,
+    "content": "{\"requests\":[{\"action\":\"meeting\",\"scope\":\"my_team\",\"team\":\"\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"list\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[\"셀트리온\"],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"none\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   },
+   {
+    "ms": 18645,
+    "second": true,
+    "content": "{\"requests\":[{\"action\":\"meeting\",\"scope\":\"my_team\",\"team\":\"\",\"person\":\"\",\"status_text\":\"\",\"status\":\"all\",\"overdue\":false,\"period_text\":\"\",\"period\":\"none\",\"days\":0,\"date_field\":\"overlap\",\"output\":\"list\",\"group_by\":\"none\",\"sort\":\"none\",\"include_companies\":[\"셀트리온\"],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"none\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   }
+  ],
+  "plan": [
+   {
+    "action": "meeting",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status": "all",
+    "overdue": false,
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [
+     "셀트리온"
+    ],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "none",
+    "period_range": ""
+   }
+  ]
+ },
+ {
+  "id": "P4-08",
+  "turn": 1,
+  "q": "고객사별로 11월 이후 완료한 건수 비교해줘",
+  "gold": [
+   {
+    "action": "work",
+    "period_range": [
+     "2026-11-01",
+     null
+    ],
+    "date_field": "completed",
+    "status": "done",
+    "output": "group_count",
+    "group_by": "company"
+   }
+  ],
+  "range": {
+   "start": "2026-11-01",
+   "end": null
+  },
+  "truth": null,
+  "decision": "answered",
+  "serverAssists": [
+   "scope-default"
+  ],
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "우리 팀 · 12월 1일 이후 완료 · 완료 업무를 업체별로 센 건수입니다.\n업무 건수 — 업체별\n· 가온테크: 1건 (완료 1 · 진행 중 0 · 대기 0)\n· 네이버: 1건 (완료 1 · 진행 중 0 · 대기 0)",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": [],
+  "plans": [
+   {
+    "ms": 26242,
+    "second": false,
+    "content": "{\"requests\":[{\"action\":\"work\",\"scope\":\"company\",\"team\":\"\",\"person\":\"\",\"status_text\":\"완료한\",\"status\":\"done\",\"overdue\":false,\"period_text\":\"11월 이후\",\"period\":\"none\",\"days\":0,\"date_field\":\"completed\",\"output\":\"group_count\",\"group_by\":\"company\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"none\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   },
+   {
+    "ms": 24484,
+    "second": true,
+    "content": "{\"requests\":[{\"action\":\"work\",\"scope\":\"company\",\"team\":\"\",\"person\":\"\",\"status_text\":\"완료한\",\"status\":\"done\",\"overdue\":false,\"period_text\":\"11월 이후\",\"period\":\"none\",\"days\":0,\"date_field\":\"completed\",\"output\":\"group_count\",\"group_by\":\"company\",\"sort\":\"none\",\"include_companies\":[],\"exclude_companies\":[],\"keyword\":\"\",\"meeting_kind\":\"any\",\"approval\":\"any\",\"report_target\":\"none\",\"org_target\":\"none\",\"clarify\":\"\"}]}"
+   }
+  ],
+  "plan": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status": "done",
+    "overdue": false,
+    "period": "none",
+    "days": 0,
+    "date_field": "completed",
+    "output": "group_count",
+    "group_by": "company",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "none",
+    "period_range": "2026-12-01~"
+   }
+  ]
+ }
+]

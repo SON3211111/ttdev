@@ -1,0 +1,220 @@
+[
+ {
+  "id": "P1-01",
+  "turn": 1,
+  "q": "내 진행중 몇개",
+  "gold": [
+   {
+    "action": "work",
+    "scope": "self",
+    "status": "progress",
+    "output": "count"
+   }
+  ],
+  "range": null,
+  "truth": 14,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "한지민 (평가검증팀) 님의 진행 중 업무는 14건입니다.",
+  "clarification": null,
+  "sources": 14,
+  "total": 14,
+  "byStatus": {
+   "done": 0,
+   "progress": 14,
+   "waiting": 0
+  },
+  "answerBy": "llm",
+  "answerProblems": null,
+  "llmAnswer": "한지민 (평가검증팀) 님의 진행 중 업무는 14건입니다.",
+  "writes": [
+   {
+    "sha": "25c3d9e90ab7b3628789e87d231200d6ce86ed535edca335a1ebd46a23fad532",
+    "ms": 58558,
+    "content": "{\"answer\":\"한지민 (평가검증팀) 님의 진행 중 업무는 14건입니다.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P1-02",
+  "turn": 1,
+  "q": "ㅇㅇ 마감 지난거 머있어",
+  "gold": [
+   {
+    "action": "work",
+    "scope": "self",
+    "status": "open",
+    "overdue": true
+   }
+  ],
+  "range": null,
+  "truth": 8,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "한지민 (평가검증팀) 님의 기한 초과 미완료(진행 중·대기) 업무는 8건이에요(진행 중 7건, 대기 1건). 가장 최근의 기한 지난 업무는 ‘[평가] KT 기능 검증’(마감 2026-10-15)과 ‘[평가] KT 대시보드 개선’(마감 2026-10-22)입니다.\n기한을 넘긴 사유는 업무 기록에 없어 알 수 없습니다.",
+  "clarification": null,
+  "sources": 8,
+  "total": 8,
+  "byStatus": {
+   "done": 0,
+   "progress": 7,
+   "waiting": 1
+  },
+  "answerBy": "llm",
+  "answerProblems": null,
+  "llmAnswer": "한지민 (평가검증팀) 님의 기한 초과 미완료(진행 중·대기) 업무는 8건이에요(진행 중 7건, 대기 1건). 가장 최근의 기한 지난 업무는 ‘[평가] KT 기능 검증’(마감 2026-10-15)과 ‘[평가] KT 대시보드 개선’(마감 2026-10-22)입니다.",
+  "writes": [
+   {
+    "sha": "546a3fee046b1b5df347bb135edd5f5940e48be099647e73d170abc3a86844a5",
+    "ms": 36982,
+    "content": "{\"answer\":\"한지민 (평가검증팀) 님의 기한 초과 미완료(진행 중·대기) 업무는 8건이에요(진행 중 7건, 대기 1건). 가장 최근의 기한 지난 업무는 ‘[평가] KT 기능 검증’(마감 2026-10-15)과 ‘[평가] KT 대시보드 개선’(마감 2026-10-22)입니다.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P1-03",
+  "turn": 1,
+  "q": "이번주 회의록 결재 아직인거",
+  "gold": [
+   {
+    "action": "meeting",
+    "period": "this_week",
+    "approval": "DRAFT"
+   },
+   {
+    "action": "meeting",
+    "period": "this_week",
+    "approval": "PENDING"
+   }
+  ],
+  "range": {
+   "start": "2026-11-30",
+   "end": "2026-12-06"
+  },
+  "truth": null,
+  "decision": "answered-with-warning",
+  "error": null,
+  "verification": null,
+  "warnings": [
+   "기간(이번 주)을 질문의 어느 말에서 정했는지 확인하지 못했어요. 기간이 맞는지 확인해 주세요."
+  ],
+  "answer": "조건에 맞는 2026-11-30~2026-12-06 초안 회의록이 없습니다.\n\n조건에 맞는 2026-11-30~2026-12-06 결재 대기 회의록이 없습니다.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "P1-04",
+  "turn": 1,
+  "q": "케이티 남은거",
+  "gold": [
+   {
+    "action": "work",
+    "include_companies": [
+     "KT"
+    ],
+    "status": "open"
+   }
+  ],
+  "range": null,
+  "truth": 8,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "평가검증팀 · ‘KT’ 관련 · 미완료(진행 중·대기) 업무 8건을 찾았습니다.\n· 상태별: 진행 중 5건 · 대기 3건\n· 가장 이른 마감: [평가] KT 기능 검증 (2026-10-15, 50일 지남)",
+  "clarification": null,
+  "sources": 8,
+  "total": 8,
+  "byStatus": {
+   "done": 0,
+   "progress": 5,
+   "waiting": 3
+  },
+  "answerBy": "template",
+  "answerProblems": [
+   "조회하지 않은 기간을 말함"
+  ],
+  "llmAnswer": "평가검증팀의 ‘KT’ 관련 미완료(진행 중·대기) 업무는 8건이에요(진행 중 5건, 대기 3건). 가장 가까운 마감은 ‘[평가] KT 대시보드 개선’(마감 12월 4일)입니다.",
+  "writes": [
+   {
+    "sha": "60934a761325d2863676d2af16b885a1bbaf28e8846d11ff325f7454a5d0486f",
+    "ms": 30811,
+    "content": "{\"answer\":\"평가검증팀의 ‘KT’ 관련 미완료(진행 중·대기) 업무는 8건이에요(진행 중 5건, 대기 3건). 가장 가까운 마감은 ‘[평가] KT 대시보드 개선’(마감 12월 4일)입니다.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P1-05",
+  "turn": 1,
+  "q": "도윤씨 완료한거 몇개임",
+  "gold": [
+   {
+    "action": "work",
+    "person": "강도윤",
+    "status": "done",
+    "output": "count"
+   }
+  ],
+  "range": null,
+  "truth": 2,
+  "decision": "answered",
+  "error": null,
+  "verification": "counted",
+  "warnings": [],
+  "answer": "강도윤님의 평가검증팀 업무 중 완료한 것은 2건입니다.",
+  "clarification": null,
+  "sources": 2,
+  "total": 2,
+  "byStatus": {
+   "done": 2,
+   "progress": 0,
+   "waiting": 0
+  },
+  "answerBy": "llm",
+  "answerProblems": null,
+  "llmAnswer": "강도윤님의 평가검증팀 업무 중 완료한 것은 2건입니다.",
+  "writes": [
+   {
+    "sha": "0b53434e991a2ff82bf11db7d440b8ef11573a04b0d694d3609917fdc663133d",
+    "ms": 16196,
+    "content": "{\"answer\":\"강도윤님의 평가검증팀 업무 중 완료한 것은 2건입니다.\"}"
+   }
+  ]
+ },
+ {
+  "id": "P1-06",
+  "turn": 1,
+  "q": "결재대기 문서 머있지",
+  "gold": [
+   {
+    "action": "meeting",
+    "approval": "PENDING"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "결재 대기 회의록 1건:\n· 2026-11-27 일일회의 (평가검증팀, 결재 대기)",
+  "clarification": null,
+  "sources": 1,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ }
+]

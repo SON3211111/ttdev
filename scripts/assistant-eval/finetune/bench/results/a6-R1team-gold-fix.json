@@ -1,0 +1,260 @@
+[
+ {
+  "id": "R1-045",
+  "turn": 1,
+  "q": "경영지원팀 최현우 님 11/9 주차 업무보고 냈는지만 볼 수 있나요",
+  "gold": [
+   {
+    "action": "report",
+    "report_target": "submitted",
+    "period_range": [
+     "2026-11-09",
+     "2026-11-15"
+    ],
+    "team": "경영지원팀",
+    "person": "최현우"
+   }
+  ],
+  "range": {
+   "start": "2026-11-09",
+   "end": "2026-11-15"
+  },
+  "truth": null,
+  "decision": "answered-with-warning",
+  "error": null,
+  "verification": null,
+  "warnings": [
+   "기간 ‘2026-11-09~2026-11-15’은 질문에 나온 말이 아니에요. 기간이 맞는지 확인해 주세요."
+  ],
+  "answer": "최현우님은 2026-11-09 ~ 2026-11-15 주 업무보고를 아직 제출하지 않았습니다.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "R1-047",
+  "turn": 1,
+  "q": "기업부설연구소에서 10/19 주간업무보고 제출률 얼마였어? 낸 인원하고 전체 인원도 같이",
+  "gold": [
+   {
+    "action": "report",
+    "report_target": "submitted",
+    "output": "count",
+    "team": "기업부설연구소",
+    "period_range": [
+     "2026-10-19",
+     "2026-10-25"
+    ]
+   }
+  ],
+  "range": {
+   "start": "2026-10-19",
+   "end": "2026-10-25"
+  },
+  "truth": null,
+  "decision": "answered-with-warning",
+  "error": null,
+  "verification": null,
+  "warnings": [
+   "기간 ‘2026-10-19~2026-10-25’은 질문에 나온 말이 아니에요. 기간이 맞는지 확인해 주세요."
+  ],
+  "answer": "기업부설연구소 2026-10-19 ~ 2026-10-25 주 업무보고: 제출 3명, 미제출 1명(활성 구성원 4명 기준).",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "R1-049",
+  "turn": 1,
+  "q": "11월 2일 주 경영지원팀에서 올린 팀 업무보고에 어떤 일 했다고 적혀 있어요?",
+  "gold": [
+   {
+    "action": "report",
+    "report_target": "content",
+    "period_range": [
+     "2026-11-02",
+     "2026-11-08"
+    ],
+    "team": "경영지원팀"
+   }
+  ],
+  "range": {
+   "start": "2026-11-02",
+   "end": "2026-11-08"
+  },
+  "truth": null,
+  "decision": "answered-with-warning",
+  "error": null,
+  "verification": null,
+  "warnings": [
+   "기간 ‘2026-11-02~2026-11-08’은 질문에 나온 말이 아니에요. 기간이 맞는지 확인해 주세요."
+  ],
+  "answer": "경영지원팀의 업무보고 내용은 그 팀 팀장과 관리자만 볼 수 있습니다. 제출 현황은 알려 드릴 수 있어요.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "R1-055",
+  "turn": 1,
+  "q": "기업부설연구소랑 경영지원팀은 각각 몇 분이에요?",
+  "gold": [
+   {
+    "action": "org",
+    "org_target": "members",
+    "team": "기업부설연구소",
+    "output": "count"
+   },
+   {
+    "action": "org",
+    "org_target": "members",
+    "team": "경영지원팀",
+    "output": "count"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "기업부설연구소 인원은 4명입니다.\n\n경영지원팀 인원은 4명입니다.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "R1-056",
+  "turn": 1,
+  "q": "서울지사 영업팀 이름이 조직도에 정확히 뭐라고 나와요",
+  "gold": [
+   {
+    "action": "org",
+    "org_target": "teams"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "부서는 8개입니다.\n· 기술영업 1팀 (4명)\n· 기술영업 2팀 (4명)\n· 기술영업팀(서울지사) (4명)\n· 솔루션개발 1팀 (4명)\n· 솔루션개발 2팀 (5명)\n· 경영지원팀 (4명)\n· 기업부설연구소 (4명)\n· 평가검증팀 (6명)",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "R1-062",
+  "turn": 1,
+  "q": "기업부설연구소에는 누가 일해요",
+  "gold": [
+   {
+    "action": "org",
+    "org_target": "members",
+    "team": "기업부설연구소"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "기업부설연구소 구성원 4명입니다.\n· 김지우 (기업부설연구소) (팀장)\n· 박서연 (기업부설연구소) (프로)\n· 이민준 (기업부설연구소) (프로)\n· 최현우 (기업부설연구소) (프로)",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "R1-062",
+  "turn": 2,
+  "q": "경영지원팀 쪽은요",
+  "gold": [
+   {
+    "action": "org",
+    "org_target": "members",
+    "team": "경영지원팀"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "경영지원팀 구성원 4명입니다.\n· 김지우 (경영지원팀) (팀장)\n· 박서연 (경영지원팀) (프로)\n· 이민준 (경영지원팀) (프로)\n· 최현우 (경영지원팀) (프로)",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ },
+ {
+  "id": "R1-062",
+  "turn": 3,
+  "q": "방금 두 팀 인원 합치면 몇 명이죠?",
+  "gold": [
+   {
+    "action": "org",
+    "org_target": "members",
+    "team": "기업부설연구소",
+    "output": "count"
+   },
+   {
+    "action": "org",
+    "org_target": "members",
+    "team": "경영지원팀",
+    "output": "count"
+   }
+  ],
+  "range": null,
+  "truth": null,
+  "decision": "answered",
+  "error": null,
+  "verification": null,
+  "warnings": [],
+  "answer": "기업부설연구소 인원은 4명입니다.\n\n경영지원팀 인원은 4명입니다.",
+  "clarification": null,
+  "sources": 0,
+  "total": null,
+  "byStatus": null,
+  "answerBy": null,
+  "answerProblems": null,
+  "llmAnswer": null,
+  "writes": []
+ }
+]

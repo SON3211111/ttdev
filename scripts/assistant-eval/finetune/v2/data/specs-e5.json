@@ -1,0 +1,2246 @@
+[
+ {
+  "id": "G001",
+  "style": "돌려 말하기(~좀 볼 수 있을까요, ~궁금한데)",
+  "n": 3,
+  "kind": "e5_report_show",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "고객성공팀",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "this_week",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "detail",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "content",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "고객성공팀의 (주간) 업무보고를 보여 달라고만 함(‘보여줘·좀·볼래·띄워줘’ 등)",
+   "기간: 이번 주",
+   "누가 냈는지·몇 명인지·안 낸 사람은 묻지 않음. ‘내용’이라는 말도 굳이 쓰지 않음",
+   "정답: report, report_target content(보고 내용)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G002",
+  "style": "구어체·줄임말·띄어쓰기 생략",
+  "n": 3,
+  "kind": "e5_report_show",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "데이터플랫폼팀",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "this_week",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "detail",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "content",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "데이터플랫폼팀의 (주간) 업무보고를 보여 달라고만 함(‘보여줘·좀·볼래·띄워줘’ 등)",
+   "기간: 이번 주",
+   "누가 냈는지·몇 명인지·안 낸 사람은 묻지 않음. ‘내용’이라는 말도 굳이 쓰지 않음",
+   "정답: report, report_target content(보고 내용)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G003",
+  "style": "배경 설명을 먼저 한 문장 하고 요청은 끝에",
+  "n": 3,
+  "kind": "e5_report_show",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "last_week",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "detail",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "content",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "우리 팀의 (주간) 업무보고를 보여 달라고만 함(‘보여줘·좀·볼래·띄워줘’ 등)",
+   "기간: 지난주",
+   "누가 냈는지·몇 명인지·안 낸 사람은 묻지 않음. ‘내용’이라는 말도 굳이 쓰지 않음",
+   "정답: report, report_target content(보고 내용)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G004",
+  "style": "돌려 말하기(~좀 볼 수 있을까요, ~궁금한데)",
+  "n": 3,
+  "kind": "e5_report_show",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "detail",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "content",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "우리 팀의 (주간) 업무보고를 보여 달라고만 함(‘보여줘·좀·볼래·띄워줘’ 등)",
+   "기간: 기간 말 없음(이번 주로 봄)",
+   "누가 냈는지·몇 명인지·안 낸 사람은 묻지 않음. ‘내용’이라는 말도 굳이 쓰지 않음",
+   "정답: report, report_target content(보고 내용)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G005",
+  "style": "돌려 말하기(~좀 볼 수 있을까요, ~궁금한데)",
+  "n": 3,
+  "kind": "e5_report_show",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "데이터플랫폼팀",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "last_week",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "detail",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "content",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "데이터플랫폼팀의 (주간) 업무보고를 보여 달라고만 함(‘보여줘·좀·볼래·띄워줘’ 등)",
+   "기간: 지난주",
+   "누가 냈는지·몇 명인지·안 낸 사람은 묻지 않음. ‘내용’이라는 말도 굳이 쓰지 않음",
+   "정답: report, report_target content(보고 내용)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G006",
+  "style": "짧게 한 줄(바쁜 실무자, 반말 가능)",
+  "n": 3,
+  "kind": "e5_report_show",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "this_week",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "detail",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "content",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "우리 팀의 (주간) 업무보고를 보여 달라고만 함(‘보여줘·좀·볼래·띄워줘’ 등)",
+   "기간: 이번 주",
+   "누가 냈는지·몇 명인지·안 낸 사람은 묻지 않음. ‘내용’이라는 말도 굳이 쓰지 않음",
+   "정답: report, report_target content(보고 내용)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G007",
+  "style": "구어체·줄임말·띄어쓰기 생략",
+  "n": 3,
+  "kind": "e5_report_show",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "detail",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "content",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "우리 팀의 (주간) 업무보고를 보여 달라고만 함(‘보여줘·좀·볼래·띄워줘’ 등)",
+   "기간: 기간 말 없음(이번 주로 봄)",
+   "누가 냈는지·몇 명인지·안 낸 사람은 묻지 않음. ‘내용’이라는 말도 굳이 쓰지 않음",
+   "정답: report, report_target content(보고 내용)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G008",
+  "style": "짧게 한 줄(바쁜 실무자, 반말 가능)",
+  "n": 3,
+  "kind": "e5_report_show",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "detail",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "content",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "우리 팀의 (주간) 업무보고를 보여 달라고만 함(‘보여줘·좀·볼래·띄워줘’ 등)",
+   "기간: 기간 말 없음(이번 주로 봄)",
+   "누가 냈는지·몇 명인지·안 낸 사람은 묻지 않음. ‘내용’이라는 말도 굳이 쓰지 않음",
+   "정답: report, report_target content(보고 내용)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G009",
+  "style": "돌려 말하기(~좀 볼 수 있을까요, ~궁금한데)",
+  "n": 3,
+  "kind": "e5_report_show",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "this_week",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "detail",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "content",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "우리 팀의 (주간) 업무보고를 보여 달라고만 함(‘보여줘·좀·볼래·띄워줘’ 등)",
+   "기간: 이번 주",
+   "누가 냈는지·몇 명인지·안 낸 사람은 묻지 않음. ‘내용’이라는 말도 굳이 쓰지 않음",
+   "정답: report, report_target content(보고 내용)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G010",
+  "style": "구어체·줄임말·띄어쓰기 생략",
+  "n": 3,
+  "kind": "e5_report_show",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "detail",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "content",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "우리 팀의 (주간) 업무보고를 보여 달라고만 함(‘보여줘·좀·볼래·띄워줘’ 등)",
+   "기간: 기간 말 없음(이번 주로 봄)",
+   "누가 냈는지·몇 명인지·안 낸 사람은 묻지 않음. ‘내용’이라는 말도 굳이 쓰지 않음",
+   "정답: report, report_target content(보고 내용)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G011",
+  "style": "배경 설명을 먼저 한 문장 하고 요청은 끝에",
+  "n": 3,
+  "kind": "e5_report_show",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "this_week",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "detail",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "content",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "우리 팀의 (주간) 업무보고를 보여 달라고만 함(‘보여줘·좀·볼래·띄워줘’ 등)",
+   "기간: 이번 주",
+   "누가 냈는지·몇 명인지·안 낸 사람은 묻지 않음. ‘내용’이라는 말도 굳이 쓰지 않음",
+   "정답: report, report_target content(보고 내용)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G012",
+  "style": "돌려 말하기(~좀 볼 수 있을까요, ~궁금한데)",
+  "n": 3,
+  "kind": "e5_report_show",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "데이터플랫폼팀",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "detail",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "content",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "데이터플랫폼팀의 (주간) 업무보고를 보여 달라고만 함(‘보여줘·좀·볼래·띄워줘’ 등)",
+   "기간: 기간 말 없음(이번 주로 봄)",
+   "누가 냈는지·몇 명인지·안 낸 사람은 묻지 않음. ‘내용’이라는 말도 굳이 쓰지 않음",
+   "정답: report, report_target content(보고 내용)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G013",
+  "style": "돌려 말하기(~좀 볼 수 있을까요, ~궁금한데)",
+  "n": 3,
+  "kind": "e5_report_show",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "detail",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "content",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "우리 팀의 (주간) 업무보고를 보여 달라고만 함(‘보여줘·좀·볼래·띄워줘’ 등)",
+   "기간: 기간 말 없음(이번 주로 봄)",
+   "누가 냈는지·몇 명인지·안 낸 사람은 묻지 않음. ‘내용’이라는 말도 굳이 쓰지 않음",
+   "정답: report, report_target content(보고 내용)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G014",
+  "style": "공손한 존댓말",
+  "n": 3,
+  "kind": "e5_report_show",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "detail",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "content",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "우리 팀의 (주간) 업무보고를 보여 달라고만 함(‘보여줘·좀·볼래·띄워줘’ 등)",
+   "기간: 기간 말 없음(이번 주로 봄)",
+   "누가 냈는지·몇 명인지·안 낸 사람은 묻지 않음. ‘내용’이라는 말도 굳이 쓰지 않음",
+   "정답: report, report_target content(보고 내용)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G015",
+  "style": "배경 설명을 먼저 한 문장 하고 요청은 끝에",
+  "n": 3,
+  "kind": "e5_report_who",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "missing",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "우리 팀의 (주간) 업무보고를 안 낸 사람이 누구인지 물음. 질문 모양은 짧게(‘업무보고 누가 냈어’처럼)",
+   "기간: 기간 말 없음(이번 주로 봄)",
+   "정답: report, report_target missing"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G016",
+  "style": "짧게 한 줄(바쁜 실무자, 반말 가능)",
+  "n": 3,
+  "kind": "e5_report_who",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "submitted",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "우리 팀의 (주간) 업무보고를 누가 냈는지(제출한 사람) 물음. 질문 모양은 짧게(‘업무보고 누가 냈어’처럼)",
+   "기간: 기간 말 없음(이번 주로 봄)",
+   "정답: report, report_target submitted"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G017",
+  "style": "짧게 한 줄(바쁜 실무자, 반말 가능)",
+  "n": 3,
+  "kind": "e5_report_who",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "missing",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "우리 팀의 (주간) 업무보고를 안 낸 사람이 누구인지 물음. 질문 모양은 짧게(‘업무보고 누가 냈어’처럼)",
+   "기간: 기간 말 없음(이번 주로 봄)",
+   "정답: report, report_target missing"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G018",
+  "style": "돌려 말하기(~좀 볼 수 있을까요, ~궁금한데)",
+  "n": 3,
+  "kind": "e5_report_who",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "데이터플랫폼팀",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "submitted",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "데이터플랫폼팀의 (주간) 업무보고를 몇 명이 냈는지 물음. 질문 모양은 짧게(‘업무보고 누가 냈어’처럼)",
+   "기간: 기간 말 없음(이번 주로 봄)",
+   "정답: report, report_target submitted, output count"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G019",
+  "style": "구어체·줄임말·띄어쓰기 생략",
+  "n": 3,
+  "kind": "e5_report_who",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "last_week",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "submitted",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "우리 팀의 (주간) 업무보고를 누가 냈는지(제출한 사람) 물음. 질문 모양은 짧게(‘업무보고 누가 냈어’처럼)",
+   "기간: 지난주",
+   "정답: report, report_target submitted"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G020",
+  "style": "돌려 말하기(~좀 볼 수 있을까요, ~궁금한데)",
+  "n": 3,
+  "kind": "e5_report_who",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "this_week",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "submitted",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "우리 팀의 (주간) 업무보고를 몇 명이 냈는지 물음. 질문 모양은 짧게(‘업무보고 누가 냈어’처럼)",
+   "기간: 이번 주",
+   "정답: report, report_target submitted, output count"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G021",
+  "style": "돌려 말하기(~좀 볼 수 있을까요, ~궁금한데)",
+  "n": 3,
+  "kind": "e5_report_who",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "submitted",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "우리 팀의 (주간) 업무보고를 누가 냈는지(제출한 사람) 물음. 질문 모양은 짧게(‘업무보고 누가 냈어’처럼)",
+   "기간: 기간 말 없음(이번 주로 봄)",
+   "정답: report, report_target submitted"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G022",
+  "style": "구어체·줄임말·띄어쓰기 생략",
+  "n": 3,
+  "kind": "e5_report_who",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "품질관리팀",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "submitted",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "품질관리팀의 (주간) 업무보고를 몇 명이 냈는지 물음. 질문 모양은 짧게(‘업무보고 누가 냈어’처럼)",
+   "기간: 기간 말 없음(이번 주로 봄)",
+   "정답: report, report_target submitted, output count"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G023",
+  "style": "배경 설명을 먼저 한 문장 하고 요청은 끝에",
+  "n": 3,
+  "kind": "e5_report_who",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "품질관리팀",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "submitted",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "품질관리팀의 (주간) 업무보고를 누가 냈는지(제출한 사람) 물음. 질문 모양은 짧게(‘업무보고 누가 냈어’처럼)",
+   "기간: 기간 말 없음(이번 주로 봄)",
+   "정답: report, report_target submitted"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G024",
+  "style": "돌려 말하기(~좀 볼 수 있을까요, ~궁금한데)",
+  "n": 3,
+  "kind": "e5_report_who",
+  "requests": [
+   {
+    "action": "report",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "last_week",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "missing",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "우리 팀의 (주간) 업무보고를 안 낸 사람이 누구인지 물음. 질문 모양은 짧게(‘업무보고 누가 냈어’처럼)",
+   "기간: 지난주",
+   "정답: report, report_target missing"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G025",
+  "style": "돌려 말하기(~좀 볼 수 있을까요, ~궁금한데)",
+  "n": 3,
+  "kind": "e5_org_per_team",
+  "requests": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "teams",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "부서마다 몇 명씩인지 물음",
+   "특정 부서 이름 없음(전체 부서)",
+   "정답: org, org_target teams(부서마다 인원이 나오는 부서 목록)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G026",
+  "style": "배경 설명을 먼저 한 문장 하고 요청은 끝에",
+  "n": 3,
+  "kind": "e5_org_per_team",
+  "requests": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "teams",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "부서별 인원 현황 물음",
+   "특정 부서 이름 없음(전체 부서)",
+   "정답: org, org_target teams(부서마다 인원이 나오는 부서 목록)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G027",
+  "style": "배경 설명을 먼저 한 문장 하고 요청은 끝에",
+  "n": 3,
+  "kind": "e5_org_per_team",
+  "requests": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "teams",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "부서마다 몇 명씩인지 물음",
+   "특정 부서 이름 없음(전체 부서)",
+   "정답: org, org_target teams(부서마다 인원이 나오는 부서 목록)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G028",
+  "style": "돌려 말하기(~좀 볼 수 있을까요, ~궁금한데)",
+  "n": 3,
+  "kind": "e5_org_per_team",
+  "requests": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "teams",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "팀별로 몇 명인지 물음",
+   "특정 부서 이름 없음(전체 부서)",
+   "정답: org, org_target teams(부서마다 인원이 나오는 부서 목록)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G029",
+  "style": "배경 설명을 먼저 한 문장 하고 요청은 끝에",
+  "n": 3,
+  "kind": "e5_org_per_team",
+  "requests": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "teams",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "팀마다 사람 수 물음",
+   "특정 부서 이름 없음(전체 부서)",
+   "정답: org, org_target teams(부서마다 인원이 나오는 부서 목록)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G030",
+  "style": "돌려 말하기(~좀 볼 수 있을까요, ~궁금한데)",
+  "n": 3,
+  "kind": "e5_org_per_team",
+  "requests": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "teams",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "팀별로 몇 명인지 물음",
+   "특정 부서 이름 없음(전체 부서)",
+   "정답: org, org_target teams(부서마다 인원이 나오는 부서 목록)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G031",
+  "style": "짧게 한 줄(바쁜 실무자, 반말 가능)",
+  "n": 3,
+  "kind": "e5_org_per_team",
+  "requests": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "teams",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "부서별 인원 현황 물음",
+   "특정 부서 이름 없음(전체 부서)",
+   "정답: org, org_target teams(부서마다 인원이 나오는 부서 목록)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G032",
+  "style": "공손한 존댓말",
+  "n": 3,
+  "kind": "e5_org_per_team",
+  "requests": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "teams",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "부서별 인원 현황 물음",
+   "특정 부서 이름 없음(전체 부서)",
+   "정답: org, org_target teams(부서마다 인원이 나오는 부서 목록)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G033",
+  "style": "배경 설명을 먼저 한 문장 하고 요청은 끝에",
+  "n": 3,
+  "kind": "e5_org_per_team",
+  "requests": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "teams",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "부서마다 몇 명씩인지 물음",
+   "특정 부서 이름 없음(전체 부서)",
+   "정답: org, org_target teams(부서마다 인원이 나오는 부서 목록)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G034",
+  "style": "짧게 한 줄(바쁜 실무자, 반말 가능)",
+  "n": 3,
+  "kind": "e5_org_per_team",
+  "requests": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "teams",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "각 부서 인원수 물음",
+   "특정 부서 이름 없음(전체 부서)",
+   "정답: org, org_target teams(부서마다 인원이 나오는 부서 목록)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G035",
+  "style": "돌려 말하기(~좀 볼 수 있을까요, ~궁금한데)",
+  "n": 3,
+  "kind": "e5_org_per_team",
+  "requests": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "teams",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "부서별 인원 현황 물음",
+   "특정 부서 이름 없음(전체 부서)",
+   "정답: org, org_target teams(부서마다 인원이 나오는 부서 목록)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G036",
+  "style": "구어체·줄임말·띄어쓰기 생략",
+  "n": 3,
+  "kind": "e5_org_per_team",
+  "requests": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "teams",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "각 부서 인원수 물음",
+   "특정 부서 이름 없음(전체 부서)",
+   "정답: org, org_target teams(부서마다 인원이 나오는 부서 목록)"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G037",
+  "style": "돌려 말하기(~좀 볼 수 있을까요, ~궁금한데)",
+  "n": 3,
+  "kind": "e5_org_one_team",
+  "requests": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "members",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "우리 팀 인원이 몇 명인지 물음(‘팀원 몇 명’·‘사람 몇이야’ 등)",
+   "부서별·팀별·각 부서 같은 말은 쓰지 않음",
+   "정답: org, org_target members, output count"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G038",
+  "style": "공손한 존댓말",
+  "n": 3,
+  "kind": "e5_org_one_team",
+  "requests": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "기술영업 1팀",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "members",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "기술영업 1팀 인원이 몇 명인지 물음(‘팀원 몇 명’·‘사람 몇이야’ 등)",
+   "부서별·팀별·각 부서 같은 말은 쓰지 않음",
+   "정답: org, org_target members, output count, team 기술영업 1팀"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G039",
+  "style": "구어체·줄임말·띄어쓰기 생략",
+  "n": 3,
+  "kind": "e5_org_one_team",
+  "requests": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "품질관리팀",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "members",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "품질관리팀 인원이 몇 명인지 물음(‘팀원 몇 명’·‘사람 몇이야’ 등)",
+   "부서별·팀별·각 부서 같은 말은 쓰지 않음",
+   "정답: org, org_target members, output count, team 품질관리팀"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G040",
+  "style": "짧게 한 줄(바쁜 실무자, 반말 가능)",
+  "n": 3,
+  "kind": "e5_org_one_team",
+  "requests": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "솔루션개발 2팀",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "members",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "솔루션개발 2팀 인원이 몇 명인지 물음(‘팀원 몇 명’·‘사람 몇이야’ 등)",
+   "부서별·팀별·각 부서 같은 말은 쓰지 않음",
+   "정답: org, org_target members, output count, team 솔루션개발 2팀"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G041",
+  "style": "공손한 존댓말",
+  "n": 3,
+  "kind": "e5_org_one_team",
+  "requests": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "members",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "우리 팀 인원이 몇 명인지 물음(‘팀원 몇 명’·‘사람 몇이야’ 등)",
+   "부서별·팀별·각 부서 같은 말은 쓰지 않음",
+   "정답: org, org_target members, output count"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G042",
+  "style": "공손한 존댓말",
+  "n": 3,
+  "kind": "e5_org_one_team",
+  "requests": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "기술영업 1팀",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "members",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "기술영업 1팀 인원이 몇 명인지 물음(‘팀원 몇 명’·‘사람 몇이야’ 등)",
+   "부서별·팀별·각 부서 같은 말은 쓰지 않음",
+   "정답: org, org_target members, output count, team 기술영업 1팀"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G043",
+  "style": "공손한 존댓말",
+  "n": 3,
+  "kind": "e5_org_one_team",
+  "requests": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "members",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "우리 팀 인원이 몇 명인지 물음(‘팀원 몇 명’·‘사람 몇이야’ 등)",
+   "부서별·팀별·각 부서 같은 말은 쓰지 않음",
+   "정답: org, org_target members, output count"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G044",
+  "style": "짧게 한 줄(바쁜 실무자, 반말 가능)",
+  "n": 3,
+  "kind": "e5_org_one_team",
+  "requests": [
+   {
+    "action": "org",
+    "scope": "my_team",
+    "team": "기술영업 1팀",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [],
+    "exclude_companies": [],
+    "keyword": "",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "members",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "기술영업 1팀 인원이 몇 명인지 물음(‘팀원 몇 명’·‘사람 몇이야’ 등)",
+   "부서별·팀별·각 부서 같은 말은 쓰지 않음",
+   "정답: org, org_target members, output count, team 기술영업 1팀"
+  ],
+  "companies": [],
+  "people": [],
+  "said": []
+ },
+ {
+  "id": "G045",
+  "style": "짧게 한 줄(바쁜 실무자, 반말 가능)",
+  "n": 3,
+  "kind": "e5_company_keyword",
+  "companies": [
+   "CJ제일제당"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [
+     "CJ제일제당"
+    ],
+    "exclude_companies": [],
+    "keyword": "후속 일정 정리",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "업체 CJ제일제당의 ‘후속 일정 정리’ 업무를 ‘CJ제일제당 후속 일정 정리’처럼 업체 이름을 주제 앞에 붙여 부름",
+   "아직 안 끝난 것(진행 중과 대기를 모두 포함. ‘진행 중’이라고 쓰지 않음)",
+   "keyword는 주제어만 그대로(업체 이름 빼고)",
+   "정답: include_companies에 업체, keyword는 주제어만"
+  ],
+  "people": [],
+  "said": [
+   "CJ제일제당"
+  ]
+ },
+ {
+  "id": "G046",
+  "style": "배경 설명을 먼저 한 문장 하고 요청은 끝에",
+  "n": 3,
+  "kind": "e5_company_keyword",
+  "companies": [
+   "네이버"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [
+     "네이버"
+    ],
+    "exclude_companies": [],
+    "keyword": "후속 일정 정리",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "업체 네이버(질문에는 ‘NAVER’라고 부름)의 ‘후속 일정 정리’ 업무를 ‘NAVER 후속 일정 정리’처럼 업체 이름을 주제 앞에 붙여 부름",
+   "상태 말 없음",
+   "keyword는 주제어만 그대로(업체 이름 빼고)",
+   "정답: include_companies에 업체, keyword는 주제어만"
+  ],
+  "people": [],
+  "said": [
+   "NAVER"
+  ]
+ },
+ {
+  "id": "G047",
+  "style": "구어체·줄임말·띄어쓰기 생략",
+  "n": 3,
+  "kind": "e5_company_keyword",
+  "companies": [
+   "blue파트너스"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [
+     "blue파트너스"
+    ],
+    "exclude_companies": [],
+    "keyword": "대시보드 개선",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "업체 blue파트너스의 ‘대시보드 개선’ 업무를 ‘blue파트너스 대시보드 개선’처럼 업체 이름을 주제 앞에 붙여 부름",
+   "아직 안 끝난 것(진행 중과 대기를 모두 포함. ‘진행 중’이라고 쓰지 않음)",
+   "keyword는 주제어만 그대로(업체 이름 빼고)",
+   "정답: include_companies에 업체, keyword는 주제어만"
+  ],
+  "people": [],
+  "said": [
+   "blue파트너스"
+  ]
+ },
+ {
+  "id": "G048",
+  "style": "배경 설명을 먼저 한 문장 하고 요청은 끝에",
+  "n": 3,
+  "kind": "e5_company_keyword",
+  "companies": [
+   "대한항공"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [
+     "대한항공"
+    ],
+    "exclude_companies": [],
+    "keyword": "기능 검증",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "업체 대한항공의 ‘기능 검증’ 업무를 ‘대한항공 기능 검증’처럼 업체 이름을 주제 앞에 붙여 부름",
+   "아직 안 끝난 것(진행 중과 대기를 모두 포함. ‘진행 중’이라고 쓰지 않음)",
+   "keyword는 주제어만 그대로(업체 이름 빼고)",
+   "정답: include_companies에 업체, keyword는 주제어만"
+  ],
+  "people": [],
+  "said": [
+   "대한항공"
+  ]
+ },
+ {
+  "id": "G049",
+  "style": "돌려 말하기(~좀 볼 수 있을까요, ~궁금한데)",
+  "n": 3,
+  "kind": "e5_company_keyword",
+  "companies": [
+   "신한은행"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [
+     "신한은행"
+    ],
+    "exclude_companies": [],
+    "keyword": "제안서",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "업체 신한은행의 ‘제안서’ 업무를 ‘신한은행 제안서’처럼 업체 이름을 주제 앞에 붙여 부름",
+   "상태 말 없음",
+   "keyword는 주제어만 그대로(업체 이름 빼고)",
+   "정답: include_companies에 업체, keyword는 주제어만"
+  ],
+  "people": [],
+  "said": [
+   "신한은행"
+  ]
+ },
+ {
+  "id": "G050",
+  "style": "짧게 한 줄(바쁜 실무자, 반말 가능)",
+  "n": 3,
+  "kind": "e5_company_keyword",
+  "companies": [
+   "태성정밀"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [
+     "태성정밀"
+    ],
+    "exclude_companies": [],
+    "keyword": "대시보드 개선",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "업체 태성정밀의 ‘대시보드 개선’ 업무를 ‘태성정밀 대시보드 개선’처럼 업체 이름을 주제 앞에 붙여 부름",
+   "아직 안 끝난 것(진행 중과 대기를 모두 포함. ‘진행 중’이라고 쓰지 않음)",
+   "keyword는 주제어만 그대로(업체 이름 빼고)",
+   "정답: include_companies에 업체, keyword는 주제어만"
+  ],
+  "people": [],
+  "said": [
+   "태성정밀"
+  ]
+ },
+ {
+  "id": "G051",
+  "style": "돌려 말하기(~좀 볼 수 있을까요, ~궁금한데)",
+  "n": 3,
+  "kind": "e5_company_keyword",
+  "companies": [
+   "SK텔레콤"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "all",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [
+     "SK텔레콤"
+    ],
+    "exclude_companies": [],
+    "keyword": "기능 검증",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "업체 SK텔레콤(질문에는 ‘SKT’라고 부름)의 ‘기능 검증’ 업무를 ‘SKT 기능 검증’처럼 업체 이름을 주제 앞에 붙여 부름",
+   "상태 말 없음",
+   "keyword는 주제어만 그대로(업체 이름 빼고)",
+   "정답: include_companies에 업체, keyword는 주제어만"
+  ],
+  "people": [],
+  "said": [
+   "SKT"
+  ]
+ },
+ {
+  "id": "G052",
+  "style": "구어체·줄임말·띄어쓰기 생략",
+  "n": 3,
+  "kind": "e5_company_keyword",
+  "companies": [
+   "CJ제일제당"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "done",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "count",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [
+     "CJ제일제당"
+    ],
+    "exclude_companies": [],
+    "keyword": "견적",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "업체 CJ제일제당의 ‘견적’ 업무를 ‘CJ제일제당 견적’처럼 업체 이름을 주제 앞에 붙여 부름",
+   "완료된 것",
+   "keyword는 주제어만 그대로(업체 이름 빼고)",
+   "정답: include_companies에 업체, keyword는 주제어만"
+  ],
+  "people": [],
+  "said": [
+   "CJ제일제당"
+  ]
+ },
+ {
+  "id": "G053",
+  "style": "돌려 말하기(~좀 볼 수 있을까요, ~궁금한데)",
+  "n": 3,
+  "kind": "e5_company_keyword",
+  "companies": [
+   "삼성전자"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "open",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [
+     "삼성전자"
+    ],
+    "exclude_companies": [],
+    "keyword": "대시보드 개선",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "업체 삼성전자의 ‘대시보드 개선’ 업무를 ‘삼성전자 대시보드 개선’처럼 업체 이름을 주제 앞에 붙여 부름",
+   "아직 안 끝난 것(진행 중과 대기를 모두 포함. ‘진행 중’이라고 쓰지 않음)",
+   "keyword는 주제어만 그대로(업체 이름 빼고)",
+   "정답: include_companies에 업체, keyword는 주제어만"
+  ],
+  "people": [],
+  "said": [
+   "삼성전자"
+  ]
+ },
+ {
+  "id": "G054",
+  "style": "배경 설명을 먼저 한 문장 하고 요청은 끝에",
+  "n": 3,
+  "kind": "e5_company_keyword",
+  "companies": [
+   "대한항공"
+  ],
+  "requests": [
+   {
+    "action": "work",
+    "scope": "my_team",
+    "team": "",
+    "person": "",
+    "status_text": "",
+    "status": "done",
+    "overdue": false,
+    "period_text": "",
+    "period": "none",
+    "days": 0,
+    "date_field": "overlap",
+    "output": "list",
+    "group_by": "none",
+    "sort": "none",
+    "include_companies": [
+     "대한항공"
+    ],
+    "exclude_companies": [],
+    "keyword": "대시보드 개선",
+    "meeting_kind": "any",
+    "approval": "any",
+    "report_target": "none",
+    "org_target": "none",
+    "clarify": ""
+   }
+  ],
+  "describe": [
+   "업체 대한항공의 ‘대시보드 개선’ 업무를 ‘대한항공 대시보드 개선’처럼 업체 이름을 주제 앞에 붙여 부름",
+   "완료된 것",
+   "keyword는 주제어만 그대로(업체 이름 빼고)",
+   "정답: include_companies에 업체, keyword는 주제어만"
+  ],
+  "people": [],
+  "said": [
+   "대한항공"
+  ]
+ }
+]
