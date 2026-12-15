@@ -38,7 +38,9 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
   const showOwner = space?.current !== 'personal'
   const move = (direction: number) => setCursor(calendarStep(cursor, mode, direction))
   const selectedTasks = tasks.filter(task => overlaps(task, cursor))
-  const dayClass = (date: string) => `sw-day${date === cursor ? ' sw-day-selected' : ''}${date === today ? ' sw-day-today' : ''}${date.slice(0, 7) !== cursor.slice(0, 7) ? ' sw-other-month' : ''}`
+  // 주말(2026-12-15): 일요일 빨강·토요일 파랑 글자와 옅은 바탕.
+  const weekend = (date: string) => { const day = new Date(date + 'T00:00:00Z').getUTCDay(); return day === 0 ? ' sw-sun' : day === 6 ? ' sw-sat' : '' }
+  const dayClass = (date: string) => `sw-day${weekend(date)}${date === cursor ? ' sw-day-selected' : ''}${date === today ? ' sw-day-today' : ''}${date.slice(0, 7) !== cursor.slice(0, 7) ? ' sw-other-month' : ''}`
   // 휴대폰 월 보기(2026-12-14): 날짜를 누르면 그날 업무가 아래에서 올라오는 목록으로 뜬다(페이지 아래 목록은 탭 바·안내 띠에 가려 끝까지 안 보일 수 있음).
   const [sheetDate, setSheetDate] = useState<string>()
   const sheetTasks = sheetDate ? tasks.filter(task => overlaps(task, sheetDate)) : []
@@ -56,10 +58,27 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
     return <button className={`sw-event sw-event-${done ? 'done' : task.category}${late > 0 ? ' sw-event-overdue' : ''}`} key={task.id} type="button" style={style}
       onClick={() => open(task)} title={`${label} · ${task.company || task.title}${showOwner && task.assigneeName ? ' · 담당자 ' + task.assigneeName : ''}${done ? ' · 완료' : ''}`}>
       <span className="sw-event-cat">{late > 0 ? <CircleAlert size={13} aria-hidden="true" /> : done ? <CircleCheck size={13} aria-hidden="true" /> : <i aria-hidden="true" />}{done ? '완료' : label}</span>
-      <span className="sw-event-name">{task.company || task.title}{late > 0 && ` (D+${late})`}</span>
+      <span className="sw-event-name">{task.company || task.title}{late > 0 && <b className="sw-event-late">D+{late}</b>}</span>
       {showOwner && task.assigneeName && <span className="sw-event-owner">담당자 {shortName(task.assigneeName)}</span>}
     </button>
   }
+
+  // 보이는 기간 요약(2026-12-15): 상태별 건수를 한 줄 막대로. 색 옆에 늘 숫자를 적는다.
+  const rangeEnd = shiftDate(firstKey, count - 1)
+  const inRange = tasks.filter(task => overlaps(task, firstKey, rangeEnd))
+  const lateCount = inRange.filter(task => overdueDays(task, today) > 0).length
+  const parts = [
+    { key: 'wait', label: '대기', count: inRange.filter(task => task.status === '대기').length },
+    { key: 'doing', label: '진행 중', count: inRange.filter(task => task.status === '진행 중').length },
+    { key: 'done', label: '완료', count: inRange.filter(task => task.status === '완료').length },
+  ]
+  const summary = inRange.length > 0 && <div className="sw-cal-summary">
+    <p><b>{mode === 'week' ? '이 주' : `${first.getUTCMonth() + 1}월`} 업무 {inRange.length}건</b>
+      {parts.map(part => <span key={part.key} className={'sw-cal-key is-' + part.key}><i aria-hidden="true" />{part.label} {part.count}</span>)}
+      {lateCount > 0 && <span className="sw-cal-key is-late"><CircleAlert size={13} aria-hidden="true" />지연 {lateCount}</span>}</p>
+    <div className="sw-cal-stack" role="img" aria-label={parts.map(part => `${part.label} ${part.count}건`).join(', ')}>
+      {parts.filter(part => part.count).map(part => <i key={part.key} className={'is-' + part.key} style={{ flexGrow: part.count }} />)}</div>
+  </div>
 
   return <section className="sw-card sw-calendar" aria-label="영업 캘린더">
     <header className="sw-calendar-tools">
@@ -81,8 +100,9 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
         {!readOnly && <button className="sw-primary sw-create" type="button" onClick={() => create(cursor)}><Plus size={16} /><span>새 업무 등록</span></button>}
       </div>
     </header>
+    {mode !== 'day' && summary}
     <div className={`sw-days sw-days-${mode}`}>
-      {(mode === 'day' ? [weekdays[new Date(cursor).getUTCDay()]] : weekdays).map(day => <div className="sw-weekday" key={day}>{day}</div>)}
+      {(mode === 'day' ? [weekdays[new Date(cursor).getUTCDay()]] : weekdays).map(day => <div className={'sw-weekday' + (day === '일' ? ' sw-sun' : day === '토' ? ' sw-sat' : '')} key={day}>{day}</div>)}
       {mode === 'day' ? <div className={dayClass(cursor)}>
         {dateButton(cursor, selectedTasks.length)}
         <div className="sw-events">{selectedTasks.map(task => eventButton(task))}</div>

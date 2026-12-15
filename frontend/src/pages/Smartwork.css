@@ -1601,3 +1601,42 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
   .sw-insight-wide { grid-column: auto; }
 }
 .sw-timeline-dot.is-many { top: 8px; width: 24px; height: 24px; margin-left: -12px; display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 750; font-style: normal; }
+
+/* 캘린더 꾸미기(2026-12-15): 주말 색, 오늘 날짜 동그라미, 업무 막대 왼쪽 색 띠, 지연은 굵은 테두리 대신 D+ 알약, 위에 이번 달 상태 막대. */
+.sw-weekday.sw-sun, .sw-sun .sw-date { color: var(--tf-e11d48); }
+.sw-weekday.sw-sat, .sw-sat .sw-date { color: var(--tf-1d4ed8); }
+.sw-day.sw-sun, .sw-day.sw-sat { background: var(--tb-fbfcfe, var(--tb-f8fafc)); }
+.sw-other-month.sw-sun .sw-date, .sw-other-month.sw-sat .sw-date { opacity: .45; }
+.sw-day.sw-day-today { background: var(--tb-f5f9ff); box-shadow: inset 0 2px 0 var(--tb-1d4ed8); }
+.sw-day-today .sw-date > span:first-child { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 4px; border-radius: 999px; background: var(--tb-1d4ed8); color: var(--tf-ffffff); }
+.sw-day-today .sw-date small { display: none; }
+.sw-event { position: relative; padding-left: 11px; border-radius: 7px; overflow: hidden; }
+.sw-event::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--ev-fg); opacity: .85; }
+.sw-event-overdue { border: 1px solid transparent; padding: 5px 9px 5px 11px; --ev-fg: var(--tf-be123c); }
+.sw-event-overdue .sw-event-name { color: var(--tf-334155); font-weight: 600; }
+.sw-event-late { margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--tb-e11d48); color: var(--tf-ffffff); font-size: 11px; font-weight: 750; vertical-align: 1px; }
+.sw-week-row .sw-event-overdue { padding: 3px 5px 3px 11px; }
+.sw-event-done { opacity: .78; }
+.sw-event-done .sw-event-name { text-decoration: line-through; text-decoration-color: var(--tf-94a3b8); }
+.sw-cal-summary { display: grid; gap: 8px; padding: 10px 16px 12px; border-bottom: 1px solid var(--tb-e5e9f0); }
+.sw-cal-summary p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; color: var(--tf-475569); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.sw-cal-summary p b { color: var(--tf-0f172a); font-size: 14.5px; }
+.sw-cal-key { display: inline-flex; align-items: center; gap: 5px; }
+.sw-cal-key i { width: 10px; height: 10px; border-radius: 3px; }
+.sw-cal-key.is-late { color: var(--tf-be123c); font-weight: 700; }
+.sw-cal-key.is-wait i, .sw-cal-stack .is-wait { background: var(--chart-wait); }
+.sw-cal-key.is-doing i, .sw-cal-stack .is-doing { background: var(--chart-doing); }
+.sw-cal-key.is-done i, .sw-cal-stack .is-done { background: var(--chart-done); }
+.sw-cal-stack { display: flex; gap: 2px; height: 8px; border-radius: 999px; overflow: hidden; background: var(--tb-f1f5f9); }
+.sw-cal-stack i { display: block; min-width: 3px; }
+.sw-date-list strong { padding-right: 4px; }
+.sw-date-list button { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border: 1px solid var(--tb-e2e8f0); border-radius: 999px; background: var(--tb-ffffff); }
+.sw-date-list button:hover { text-decoration: none; border-color: var(--tb-cbd5e1); background: var(--tb-f8fafc); }
+@media (max-width: 720px) {
+  .sw-cal-summary { display: none; }
+  .sw-event-late { display: none; }
+  .sw-day-today .sw-date > span:first-child { min-width: 0; height: auto; padding: 0; background: none; color: inherit; }
+  .sw-day.sw-day-today { box-shadow: none; }
+  .sw-date-list button { border-radius: 8px; }
+}
+@media (min-width: 721px) { .sw-week-row .sw-event { padding-left: 11px; } }
