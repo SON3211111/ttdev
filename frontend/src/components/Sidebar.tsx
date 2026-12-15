@@ -28,7 +28,7 @@ export default function Sidebar({ view, navigate, alerts, overdue, todayCount = 
       <p className="sw-space-name"><i aria-hidden="true" />{personal ? '개인 캘린더 (' + (userName ?? '나') + ')' : teamName ?? '팀'}</p>
       {teams && teams.length > 1 && <label className="sw-team-select"><span>팀 선택</span>
         <select aria-label="팀 공간 선택" value={personal ? '' : currentTeamId ?? ''} onChange={event => selectTeam(Number(event.target.value))}>
-          {personal && <option value="" disabled>팀을 고르세요</option>}
+          {(personal || currentTeamId === undefined) && <option value="" disabled>팀을 고르세요</option>}
           {own && <optgroup label="내 팀"><option value={own.id}>{own.name}</option></optgroup>}
           <optgroup label="다른 팀 (조회 전용)">{others.map(team => <option key={team.id} value={team.id}>{team.name}</option>)}</optgroup>
         </select></label>}

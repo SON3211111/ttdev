@@ -324,7 +324,8 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
       readOnly={readOnly} teams={viewAll ? teams : undefined} ownTeamId={user.teamId ?? undefined} selectTeam={viewTeamCalendar} />)
   }
   // 팀이 없는 사람(대표·본부장 등)은 팀을 고르기 전까지 캘린더·업무 메뉴를 개인 캘린더로 씁니다. 캘린더의 '팀' 버튼으로 팀(조회 전용)을 봅니다.
-  const noTeamPersonal = !!user && !user.teamId && selectedTeam === undefined && !meetingLink && !portal
+  // 관리자는 개인 업무가 없으므로(계정 관리 + 전체 읽기 전용) 팀 목록을 받으면 첫 팀을 읽기 전용으로 바로 보여 줍니다(왼쪽 '팀 선택'으로 바꿈).
+  const noTeamPersonal = !!user && !user.teamId && selectedTeam === undefined && !meetingLink && !portal && !(isAdmin && teams.length > 0)
     && smartViews.has(smartView) && !['portal', 'reports', 'settings', 'workspace', 'dashboard'].includes(smartView)
   if (smartViews.has(smartView) && (portal || user) && !noTeamPersonal) {
     // 다른 팀으로 바꾸면 이전 팀 업무가 남지 않도록 화면을 새로 그립니다.
