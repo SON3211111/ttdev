@@ -25,6 +25,28 @@ if [ "$stage" != "$dir" ] && [ "$EUID" -eq 0 ]; then
   exec setpriv --reuid=mssql --regid=mssql --clear-groups bash "$0" "$@"
 fi
 
+# 알림 폴더에 지금 시각(서울)을 남긴다: last-failure.txt(실패) 또는 last-success.txt(성공). 서버가 읽어 관리자에게 알린다.
+mark() {
+  local tmp
+  if mkdir -p "$dir/alerts" && tmp=$(mktemp "$dir/alerts/.mark.XXXXXX"); then
+    TZ=Asia/Seoul date +%F-%H%M%S > "$tmp" && chmod a+r "$tmp" && mv -f "$tmp" "$dir/alerts/$1" || echo "[db-backup] 알림 파일 저장 실패: $1" >&2
+  else
+    echo "[db-backup] 알림 파일 생성 실패: $1" >&2
+  fi
+}
+
+# 마지막 성공 시각(epoch). last-success.txt가 없으면(이 기능 전 백업) 가장 새 .bak 파일 시각, 그것도 없으면 0.
+last_success() {
+  local s
+  s=$(cat "$dir/alerts/last-success.txt" 2>/dev/null)
+  if [[ "$s" =~ ^([0-9]{4}-[0-9]{2}-[0-9]{2})-([0-9]{2})([0-9]{2})([0-9]{2})$ ]]; then
+    TZ=Asia/Seoul date -d "${BASH_REMATCH[1]} ${BASH_REMATCH[2]}:${BASH_REMATCH[3]}:${BASH_REMATCH[4]}" +%s && return
+  fi
+  s=$(find "$dir" -maxdepth 1 -name "$db-*.bak" -printf '%T@\n' | sort -n | tail -1)
+  s=${s%%.*}
+  echo "${s:-0}"
+}
+
 backup() {
   local stamp file staged
   stamp=$(TZ=Asia/Seoul date +%Y%m%d-%H%M%S-%N)
@@ -40,6 +62,8 @@ backup() {
   } 2>&1 >/dev/null); then
     if [ "$staged" != "$file" ]; then rm -f -- "$staged"; fi
     echo "$(TZ=Asia/Seoul date '+%F %T') OK $(basename "$file") $(du -h "$file" 2>/dev/null | cut -f1)" | tee "$dir/last-backup.txt" || return 1
+    # 서버가 '하루 넘게 성공 없음'을 알릴 수 있게 성공 시각도 남긴다(2026-12-15).
+    mark last-success.txt
   else
     # 확인에 실패한 파일은 이름을 바꿔, 복구할 때 최신 정상 백업으로 착각하지 않게 한다.
     if [ -f "$file.partial" ]; then mv -f -- "$file.partial" "$file.failed"; fi
@@ -49,12 +73,7 @@ backup() {
       mv -f -- "$file" "$file.failed"
     fi
     # 성공한 다음 실행과 무관하게 마지막 실패를 관리자가 확인할 수 있게 남긴다.
-    local alert
-    if mkdir -p "$dir/alerts" && alert=$(mktemp "$dir/alerts/.failure.XXXXXX"); then
-      TZ=Asia/Seoul date +%F-%H%M%S > "$alert" && chmod a+r "$alert" && mv -f "$alert" "$dir/alerts/last-failure.txt" || echo '[db-backup] 알림 파일 저장 실패' >&2
-    else
-      echo '[db-backup] 알림 파일 생성 실패' >&2
-    fi
+    mark last-failure.txt
     echo "$(TZ=Asia/Seoul date '+%F %T') FAILED $db: $(echo "$errors" | tr '\n' ' ' | cut -c1-300)" | tee "$dir/last-backup.txt"
     return 1
   fi
@@ -64,6 +83,17 @@ backup() {
 if [ "${1:-}" = now ]; then backup; exit $?; fi
 
 echo "[db-backup] $db: 매일 $at(서울)에 $dir로 백업, ${keep}일 보관"
+# 운영 PC가 꺼져 있어 예약 시각을 놓쳤으면(마지막 성공이 가장 최근 예약 시각보다 이르면) 켜지자마자 한 번 백업한다(2026-12-15).
+now=$(date +%s)
+slot=$(TZ=Asia/Seoul date -d "today $at" +%s) || { echo "[db-backup] 예약 시각을 구하지 못했습니다"; exit 1; }
+[ "$slot" -gt "$now" ] && slot=$((slot - 86400))
+last=$(last_success)
+if [ "$last" -lt "$slot" ]; then
+  echo "[db-backup] 놓친 백업이 있어 지금 백업합니다(마지막 성공: $([ "$last" -gt 0 ] && TZ=Asia/Seoul date -d "@$last" '+%F %T' || echo 없음))"
+  backup || true
+else
+  echo "[db-backup] 놓친 백업 없음(마지막 성공: $(TZ=Asia/Seoul date -d "@$last" '+%F %T'))"
+fi
 while true; do
   now=$(date +%s)
   next=$(TZ=Asia/Seoul date -d "today $at" +%s) || { echo "[db-backup] 다음 백업 시각을 구하지 못했습니다"; exit 1; }
