@@ -60,7 +60,9 @@ backup() {
   # 진행 메시지는 버리고(stdout), 오류는 그대로 로그와 last-backup.txt에 남긴다(-r1: 오류를 stderr로).
   local errors
   if errors=$({
-    "$sqlcmd" -S "${SQLSERVER_HOST:-sqlserver}" -U sa -C -b -r1 -Q "SET NOCOUNT ON;
+    # 먼저 DB 손상 검사(2026-12-15): 손상된 DB를 정상 백업처럼 남기지 않게, 오류가 있으면 백업 실패로 알린다.
+    "$sqlcmd" -S "${SQLSERVER_HOST:-sqlserver}" -U sa -C -b -r1 -I -Q "SET NOCOUNT ON;
+      DBCC CHECKDB([$db]) WITH NO_INFOMSGS, ALL_ERRORMSGS;
       BACKUP DATABASE [$db] TO DISK = N'$staged' WITH INIT, CHECKSUM, NAME = N'$db daily';
       RESTORE VERIFYONLY FROM DISK = N'$staged' WITH CHECKSUM;" &&
     { [ "$staged" = "$file" ] || { cp -- "$staged" "$file.partial" && mv -- "$file.partial" "$file"; }; }
@@ -82,7 +84,7 @@ backup() {
     echo "$(TZ=Asia/Seoul date '+%F %T') FAILED $db: $(echo "$errors" | tr '\n' ' ' | cut -c1-300)" | tee "$dir/last-backup.txt"
     return 1
   fi
-  find "$dir" -maxdepth 1 -name "$db-*.bak" -mtime +"$keep" -print -delete | sed 's/^/[db-backup] 오래된 백업 삭제 /'
+  find "$dir" -maxdepth 1 \( -name "$db-*.bak" -o -name "$db-*.bak.failed" \) -mtime +"$keep" -print -delete | sed 's/^/[db-backup] 오래된 백업 삭제 /'
 }
 
 if [ "${1:-}" = now ]; then backup; exit $?; fi

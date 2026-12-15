@@ -20,7 +20,9 @@ AI 검색 색인(qdrant)과 모델(ollama)은 DB에서 다시 만들거나 다�
 
 ## 매일 자동 백업
 
-`db-backup` 서비스가 매일 02:30(서울)에 운영 DB를 Docker의 Linux 볼륨에 백업한다. `RESTORE VERIFYONLY`로 확인한 파일을 Windows 백업 폴더에 복사하고, 복사가 끝나면 `.bak` 이름으로 옮긴다. 14일이 지난 `.bak`은 지운다.
+`db-backup` 서비스가 매일 정해진 시각(서울)에 먼저 DB 손상 검사(`DBCC CHECKDB`)를 하고, 운영 DB를 Docker의 Linux 볼륨에 백업한다. 손상이 있으면 백업하지 않고 실패로 알린다. `RESTORE VERIFYONLY`로 확인한 파일을 Windows 백업 폴더에 복사하고, 복사가 끝나면 `.bak` 이름으로 옮긴다. 14일이 지난 `.bak`·`.bak.failed`는 지운다.
+
+운영 DB의 복구 모델은 SIMPLE이다(db-init이 배포할 때마다 맞춘다, 2026-12-15). 전체 백업만 하므로 FULL이면 로그 파일이 끝없이 커진다. 되돌릴 수 있는 시점은 마지막 전체 백업이다.
 
 - 백업 폴더: 저장소의 `backups\` (바꾸려면 `.env.production.local`에 `TTECH_BACKUP_DIR=E:\ttech-backups`처럼 적는다)
 - 시각·보관 일수: `TTECH_BACKUP_AT=02:30`, `TTECH_BACKUP_KEEP_DAYS=14`. **운영 PC를 밤에 끄면 PC가 켜져 있는 시각으로 바꾼다**(쉼표로 여러 번 적을 수 있다. 지금 운영 PC는 `TTECH_BACKUP_AT=12:30,17:30`: 점심과 퇴근 전, 2026-12-15).

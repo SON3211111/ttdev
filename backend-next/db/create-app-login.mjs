@@ -76,6 +76,23 @@ try {
     SELECT @created AS created;
   `)
   console.log(`[db-init] ${database}: 앱 로그인 ${login} ${result.recordset[0].created ? '생성' : '확인'}(읽기·쓰기만, 표 구조 변경·서버 권한 없음)`)
+
+  // 3) 복구 모델은 SIMPLE(2026-12-15). 백업은 하루 두 번 전체 백업(deploy/db-backup.sh)만 하므로,
+  //    FULL이면 로그 백업을 기다리며 로그 파일이 끝없이 커진다. 되살린 DB도 다음 실행에서 맞춰진다.
+  const recovery = pool.request()
+  recovery.input('db', sql.NVarChar(128), database)
+  const changed = await recovery.query(`
+    SET NOCOUNT ON;
+    DECLARE @q nvarchar(max), @changed bit = 0;
+    IF (SELECT recovery_model_desc FROM sys.databases WHERE name = @db) <> N'SIMPLE'
+    BEGIN
+      SET @q = N'ALTER DATABASE ' + QUOTENAME(@db) + N' SET RECOVERY SIMPLE'; EXEC (@q);
+      SET @q = N'USE ' + QUOTENAME(@db) + N'; CHECKPOINT;'; EXEC (@q);
+      SET @changed = 1;
+    END;
+    SELECT @changed AS changed;
+  `)
+  console.log(`[db-init] ${database}: 복구 모델 SIMPLE ${changed.recordset[0].changed ? '으로 바꿈(로그 비움)' : '확인'}`)
 } catch (error) {
   fail(`앱 로그인을 만들지 못했습니다: ${error.message}`)
 } finally {
