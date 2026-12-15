@@ -74,6 +74,13 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   const [assignee, setAssignee] = useState('')
   const [filters, setFilters] = useState(emptyFilters)
   const [filterOpen, setFilterOpen] = useState(false)
+  // 업체 관리 ↔ 칸반 연결(2026-12-15): 업체 관리에서 '칸반에서 보기'로 온 업체(칸반만 그 업체로 거름), 칸반 '업체 정보'로 열 업체 상세.
+  const [boardCompany, setBoardCompany] = useState<string>()
+  const [clientOpen, setClientOpen] = useState<string>()
+  // '칸반에서 보기'로 오면 위의 이번 주 현황을 건너뛰고 거른 칸반으로 내려간다.
+  useEffect(() => {
+    if (currentView === 'board' && boardCompany) document.querySelector('.sw-board-page')?.scrollIntoView({ block: 'start' })
+  }, [currentView, boardCompany])
   const [cursor, setCursor] = useState(seoulDate)
   // 처음 보기는 설정의 '캘린더 기본 보기'를 따릅니다.
   const [mode, setMode] = useState<CalendarMode>(() => getPreferences().calendarView)
@@ -161,7 +168,8 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
         paths.forEach((path, index) => listCache.set(userId + ':' + path, lists[index].map(fromWork)))
         setError('')
         if (companiesPath) teamGet<CompanyRow[]>(companiesPath, current.signal).then(rows => setCompanies({ path: companiesPath, rows: rows.map(row => ({ ...row,
-          openCategories: row.openCategories.map(category => categories[category as unknown as keyof typeof categories]).filter(Boolean) })) })).catch(() => undefined)
+          openCategories: row.openCategories.map(category => categories[category as unknown as keyof typeof categories]).filter(Boolean),
+          categories: Object.fromEntries(Object.entries(row.categories ?? {}).map(([category, count]) => [categories[category as keyof typeof categories], count]).filter(([category]) => category)) })) })).catch(() => undefined)
         for (const path of otherPaths.split('|').filter(Boolean)) {
           teamGet<ApiWork[]>(path, current.signal).then(rows => listCache.set(userId + ':' + path, rows.map(fromWork))).catch(() => undefined)
         }
@@ -230,6 +238,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   // 칸반: 보이는 달의 업무. 이번 달을 볼 때는 지난달 이전부터 밀린 미완료 업무도 함께(지연 업무와 같은 기준).
   const boardTasks = currentMonth ? [...monthTasks, ...overdue.filter(task => !monthTasks.some(item => item.id === task.id))] : monthTasks
   // 칸반 위 '이번 주 현황'을 다시 읽을 신호: 업무의 상태·마감·담당·완료일이 바뀌면(내가 옮겼거나 1분마다 다시 읽은 목록이 달라지면) 문자열이 바뀐다.
+  const kanbanTasks = boardCompany ? boardTasks.filter(task => (task.company ?? '').trim() === boardCompany) : boardTasks
   const dashboardKey = boardTasks.map(task => `${task.id}:${task.status}:${task.end}:${task.assigneeId ?? ''}:${task.completedDate ?? ''}`).sort().join('|')
   const focusDay = currentMonth ? todayDate : cursor
   const focusWeek = currentMonth ? [todayDate, weekEnd] : [shiftDate(cursor, -new Date(cursor).getUTCDay()), shiftDate(cursor, 6 - new Date(cursor).getUTCDay())]
@@ -517,8 +526,10 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
                 </div>
                 {!viewOnly && <button className="sw-primary sw-create" type="button" onClick={() => setDrawer({ date: currentMonth ? todayDate : cursor })}><Plus size={16} /><span>새 업무 등록</span></button>}
               </header>
-              {viewTasks ? <KanbanBoard tasks={boardTasks} today={todayDate} open={open} canEdit={canEdit} changeStatus={changeStatus} pendingId={pendingTask}
-                groupable={!personal} myId={user?.id} />
+              {boardCompany && <p className="sw-board-focus" role="status"><b>{boardCompany}</b> 업무만 보는 중 · {shownNumber}월{currentMonth ? '과 밀린 업무' : ''}
+                <button type="button" className="sw-secondary" onClick={() => setBoardCompany(undefined)}>전체 보기</button></p>}
+              {viewTasks ? <KanbanBoard tasks={kanbanTasks} today={todayDate} open={open} canEdit={canEdit} changeStatus={changeStatus} pendingId={pendingTask}
+                groupable={!personal} myId={user?.id} openCompany={sales && currentSpace === 'team' ? name => { setClientOpen(name); changeView('clients') } : undefined} />
                 : <p className="sw-empty" role="status">업무를 불러오는 중…</p>}
             </section>}
           </>}
@@ -526,7 +537,9 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
             openWork={id => openDetail(`work/${id}${teamId ? '?team=' + teamId : ''}`)}
             showMember={id => { setAssignee(String(id)); changeView('calendar') }}
             openTeam={id => { selectTeam?.(id); changeView('board') }} />}
-          {currentView === 'clients' && sales && <ClientsView companies={companies?.path === companiesPath ? companies.rows : undefined} search={search} loadHistory={loadHistory} />}
+          {currentView === 'clients' && sales && <ClientsView companies={companies?.path === companiesPath ? companies.rows : undefined} search={search} today={todayDate} loadHistory={loadHistory}
+            openWork={id => openDetail(`work/${id}${teamId ? '?team=' + teamId : ''}`)} openName={clientOpen} setOpenName={setClientOpen}
+            showOnBoard={name => { setClientOpen(undefined); setBoardCompany(name); setBoardTab('board'); changeView('board') }} />}
           {currentView === 'reports' && !personal && reports}
           {currentView === 'workspace' && workspacePanel}
           {currentView === 'settings' && <section className="sw-card sw-module">{settingsPanel}</section>}

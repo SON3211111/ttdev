@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { usePhone } from './use-phone'
-import { ArrowRightLeft, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown } from 'lucide-react'
+import { ArrowRightLeft, Building2, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown } from 'lucide-react'
 import { CategoryBadge } from './SharedBadges'
 import { overdueDays, workCode, type Task, type WorkStatus } from './smartwork-data'
 
@@ -42,10 +42,12 @@ const stored = <T extends string>(key: string, values: readonly T[], fallback: T
   return values.includes(value as T) ? value as T : fallback
 }
 
-export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus, pendingId, groupable, myId }: {
+export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus, pendingId, groupable, myId, openCompany }: {
   tasks: Task[]; today: string; open: (task: Task) => void
   canEdit: (task: Task) => boolean; changeStatus: (task: Task, status: WorkStatus) => void; pendingId?: string
   groupable: boolean; myId?: number
+  // 업체별 보기에서 업체 줄의 '업체 정보'(업체 관리 상세). 업체 관리가 있는 영업팀에서만 준다(2026-12-15).
+  openCompany?: (name: string) => void
 }) {
   const [layoutChoice, setLayoutChoice] = useState<Layout>(() => stored('ttech-board-layout', ['status', 'person', 'company'] as const, 'status'))
   const [density, setDensityState] = useState<Density>(() => stored('ttech-board-density', ['card', 'line', 'count'] as const, 'card'))
@@ -246,6 +248,8 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
               <span>대기 {count('대기')} · 진행 {count('진행 중')} · 완료 {count('완료')}</span>
               {lane.overdue > 0 && <b className="sw-overdue-badge">지연 {lane.overdue}</b>}
             </button>
+            {layout === 'company' && openCompany && !lane.last && <button type="button" className="sw-board-lane-info" onClick={() => openCompany(lane.name)}
+              aria-label={`${lane.name} 업체 정보`}><Building2 size={13} aria-hidden="true" />업체 정보</button>}
             {!closed && <div className={`sw-board${phone ? ' sw-board-phone' : ''}`} role="list">{shown.map(status => column(lane.tasks, status, columns.indexOf(status), lane))}</div>}
           </section>
         })}

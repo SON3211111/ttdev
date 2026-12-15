@@ -67,9 +67,13 @@ function captureDb(recordset) {
 }
 
 test('company list is aggregated per company inside the team scope', async () => {
-  const { db, seen } = captureDb([{ name: 'KT', total: 3, openCount: 1, recentMeeting: '2026-12-01', ownerName: '김영업', openCategories: 'QUOTE,DELIVERY' }])
+  const { db, seen } = captureDb([{ name: 'KT', total: 3, openCount: 1, waiting: 1, inProgress: 0, done: 2, overdue: 1, quotesDone: 1, quotesDelivered: 1,
+    recentMeeting: '2026-12-01', nextMeeting: '2026-12-20', lastStart: '2026-12-01', lastDone: '2026-12-09', ownerName: '김영업', openCategories: 'QUOTE,DELIVERY', categoryCounts: 'QUOTE:1,MEETING:1,DELIVERY:1' }])
   const response = await teamWork(db, new Request('http://localhost/work/companies'), ['companies'], new URLSearchParams(), { id: 1 }, { team: 2 })
-  assert.deepEqual(await response.json(), [{ name: 'KT', total: 3, openCount: 1, recentMeeting: '2026-12-01', ownerName: '김영업', openCategories: ['QUOTE', 'DELIVERY'] }])
+  assert.deepEqual(await response.json(), [{ name: 'KT', total: 3, openCount: 1, waiting: 1, inProgress: 0, done: 2, overdue: 1, quotesDone: 1, quotesDelivered: 1,
+    recentMeeting: '2026-12-01', nextMeeting: '2026-12-20', ownerName: '김영업', openCategories: ['QUOTE', 'DELIVERY'], categories: { QUOTE: 1, MEETING: 1, DELIVERY: 1 }, lastActivity: '2026-12-09' }])
+  assert.match(seen.statement, /source_quote_id=w\.id/)
+  assert.match(seen.bindings.companyToday, /^\d{4}-\d{2}-\d{2}$/)
   assert.match(seen.statement, /w\.team_id=@workspaceTeam AND w\.personal_owner_id IS NULL/)
   assert.match(seen.statement, /GROUP BY s\.company/)
   assert.equal(seen.bindings.workspaceTeam, 2)

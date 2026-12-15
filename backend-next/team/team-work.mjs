@@ -187,21 +187,40 @@ function rangeCondition(params, bindings) {
 }
 
 // 업체 관리 목록: 업체마다 한 줄(업무 전체를 내려보내지 않고 서버에서 센다).
-// 담당자는 가장 최근에 시작한 업무의 담당자, 최근 미팅일은 업무협의(MEETING) 업무의 가장 늦은 시작일,
+// 담당자는 가장 최근에 시작한 업무의 담당자, 최근 미팅일은 오늘까지의 업무협의(MEETING) 중 가장 늦은 날, 다음 미팅은 내일부터 가장 이른 날,
 // 진행 업무 구분은 아직 안 끝난 업무의 구분이다. 업체의 업무 이력은 열 때 work?scope=all&company=로 따로 읽는다.
-async function companies(db, scope) {
+// 업체 대시보드(2026-12-15): 상태별 건수, 기한 초과(미완료인데 마감일이 오늘 전), 마지막 활동일(오늘까지 시작한 업무의 시작일·완료일 중 늦은 날),
+// 업무 구분별 건수, 완료한 견적과 그중 납품으로 이어진 견적 수(source_quote_id)도 함께 센다.
+async function companies(db, scope, today = seoulToday()) {
   const { condition, bindings } = scopeCondition(scope, {})
+  bindings.companyToday = today
   const rows = await query(db, `WITH s AS (
-      SELECT w.company,w.status,w.category,w.start_date,u.name AS assigneeName,
+      SELECT w.company,w.status,w.category,w.start_date,w.due_date,w.completed_date,u.name AS assigneeName,
+        CASE WHEN w.category='QUOTE' AND w.status='DONE' AND EXISTS(SELECT 1 FROM team_work d WHERE d.source_quote_id=w.id) THEN 1 ELSE 0 END AS delivered,
         ROW_NUMBER() OVER(PARTITION BY w.company ORDER BY w.start_date DESC,w.id DESC) AS position
       FROM team_work w JOIN team_users u ON u.id=w.assignee_id
       WHERE LEN(LTRIM(RTRIM(ISNULL(w.company,N''))))>0 AND ${condition})
     SELECT s.company AS name,COUNT(*) AS total,SUM(CASE WHEN s.status<>'DONE' THEN 1 ELSE 0 END) AS openCount,
-      CONVERT(char(10),MAX(CASE WHEN s.category='MEETING' THEN s.start_date END),23) AS recentMeeting,
+      SUM(CASE WHEN s.status='WAITING' THEN 1 ELSE 0 END) AS waiting,
+      SUM(CASE WHEN s.status='IN_PROGRESS' THEN 1 ELSE 0 END) AS inProgress,
+      SUM(CASE WHEN s.status='DONE' THEN 1 ELSE 0 END) AS done,
+      SUM(CASE WHEN s.status<>'DONE' AND s.due_date<@companyToday THEN 1 ELSE 0 END) AS overdue,
+      SUM(CASE WHEN s.category='QUOTE' AND s.status='DONE' THEN 1 ELSE 0 END) AS quotesDone,
+      SUM(s.delivered) AS quotesDelivered,
+      CONVERT(char(10),MAX(CASE WHEN s.category='MEETING' AND s.start_date<=@companyToday THEN s.start_date END),23) AS recentMeeting,
+      CONVERT(char(10),MIN(CASE WHEN s.category='MEETING' AND s.start_date>@companyToday THEN s.start_date END),23) AS nextMeeting,
+      CONVERT(char(10),MAX(CASE WHEN s.start_date<=@companyToday THEN s.start_date END),23) AS lastStart,
+      CONVERT(char(10),MAX(s.completed_date),23) AS lastDone,
       MAX(CASE WHEN s.position=1 THEN s.assigneeName END) AS ownerName,
-      (SELECT STRING_AGG(d.category,',') FROM (SELECT DISTINCT o.category FROM s o WHERE o.company=s.company AND o.status<>'DONE') d) AS openCategories
+      (SELECT STRING_AGG(d.category,',') FROM (SELECT DISTINCT o.category FROM s o WHERE o.company=s.company AND o.status<>'DONE') d) AS openCategories,
+      (SELECT STRING_AGG(c.category+':'+CAST(c.n AS varchar(10)),',') FROM (SELECT o.category,COUNT(*) AS n FROM s o WHERE o.company=s.company GROUP BY o.category) c) AS categoryCounts
     FROM s GROUP BY s.company ORDER BY s.company`, bindings)
-  return Response.json(rows.map(({ openCategories, ...row }) => ({ ...row, openCategories: openCategories ? openCategories.split(',') : [] })))
+  return Response.json(rows.map(({ openCategories, categoryCounts, lastStart, lastDone, ...row }) => ({
+    ...row,
+    openCategories: openCategories ? openCategories.split(',') : [],
+    categories: Object.fromEntries((categoryCounts ? categoryCounts.split(',') : []).map(pair => { const [key, count] = pair.split(':'); return [key, Number(count)] })),
+    lastActivity: [lastStart, lastDone].filter(Boolean).sort().at(-1) ?? null,
+  })))
 }
 
 async function list(db, params, scope) {
