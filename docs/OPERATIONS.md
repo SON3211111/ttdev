@@ -23,7 +23,7 @@ AI 검색 색인(qdrant)과 모델(ollama)은 DB에서 다시 만들거나 다�
 `db-backup` 서비스가 매일 02:30(서울)에 운영 DB를 Docker의 Linux 볼륨에 백업한다. `RESTORE VERIFYONLY`로 확인한 파일을 Windows 백업 폴더에 복사하고, 복사가 끝나면 `.bak` 이름으로 옮긴다. 14일이 지난 `.bak`은 지운다.
 
 - 백업 폴더: 저장소의 `backups\` (바꾸려면 `.env.production.local`에 `TTECH_BACKUP_DIR=E:\ttech-backups`처럼 적는다)
-- 시각·보관 일수: `TTECH_BACKUP_AT=02:30`, `TTECH_BACKUP_KEEP_DAYS=14`. **운영 PC를 밤에 끄면 PC가 켜져 있는 시각으로 바꾼다**(지금 운영 PC는 `TTECH_BACKUP_AT=12:30`, 2026-12-15).
+- 시각·보관 일수: `TTECH_BACKUP_AT=02:30`, `TTECH_BACKUP_KEEP_DAYS=14`. **운영 PC를 밤에 끄면 PC가 켜져 있는 시각으로 바꾼다**(쉼표로 여러 번 적을 수 있다. 지금 운영 PC는 `TTECH_BACKUP_AT=12:30,17:30`: 점심과 퇴근 전, 2026-12-15).
 - 놓친 백업: 서비스가 켜질 때 마지막 성공이 가장 최근 예약 시각보다 이르면(PC가 꺼져 있어 놓쳤으면) 바로 한 번 백업한다. 로그 첫 줄 다음에 `놓친 백업이 있어 지금 백업합니다` 또는 `놓친 백업 없음`이 나온다.
 - 마지막 결과: `backups\last-backup.txt` 한 줄(`OK 파일이름 크기` 또는 `FAILED 원인`). 복사가 중단된 파일은 `.partial` 또는 `.failed`로 남을 수 있다. 복구에는 `.bak`만 사용한다.
 - 알림(회사 관리자의 종 버튼·알림 센터):

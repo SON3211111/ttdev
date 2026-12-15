@@ -1,6 +1,6 @@
 #!/bin/bash
 # 운영 DB 자동 백업(compose.production.yml의 db-backup 서비스가 실행한다).
-# 매일 BACKUP_AT(서울 시각, 기본 02:30)에 BACKUP DATABASE로 .bak 파일을 만들고, 바로 RESTORE VERIFYONLY로 파일이 온전한지 확인한다.
+# 매일 BACKUP_AT(서울 시각, 기본 02:30, 쉼표로 여러 번)에 BACKUP DATABASE로 .bak 파일을 만들고, 바로 RESTORE VERIFYONLY로 파일이 온전한지 확인한다.
 # BACKUP_KEEP_DAYS(기본 14)일이 지난 백업은 지운다. 결과는 BACKUP_DIR/last-backup.txt에 한 줄로 남는다.
 # 지금 한 번만: docker compose @prod run --rm db-backup now
 #
@@ -17,7 +17,12 @@ sqlcmd=/opt/mssql-tools18/bin/sqlcmd
 
 case "$db" in *[!a-z0-9_]*|'') echo "[db-backup] DB 이름이 올바르지 않습니다: $db"; exit 1 ;; esac
 # 시각이 잘못되면(예: 25:30) 다음 시각을 못 구해 쉬지 않고 백업만 반복할 수 있으므로 처음에 막는다.
-if ! [[ "$at" =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]]; then echo "[db-backup] BACKUP_AT은 HH:MM(00:00~23:59)이어야 합니다: $at"; exit 1; fi
+# 하루 여러 번은 쉼표로 적는다(예: 12:30,17:30, 2026-12-15).
+IFS=',' read -ra times <<< "${at// /}"
+[ "${#times[@]}" -gt 0 ] || { echo "[db-backup] BACKUP_AT이 비어 있습니다"; exit 1; }
+for t in "${times[@]}"; do
+  if ! [[ "$t" =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]]; then echo "[db-backup] BACKUP_AT은 HH:MM(00:00~23:59)을 쉼표로 적어야 합니다: $at"; exit 1; fi
+done
 case "$keep" in ''|*[!0-9]*) echo "[db-backup] BACKUP_KEEP_DAYS는 숫자여야 합니다: $keep"; exit 1 ;; esac
 
 if [ "$stage" != "$dir" ] && [ "$EUID" -eq 0 ]; then
@@ -82,11 +87,31 @@ backup() {
 
 if [ "${1:-}" = now ]; then backup; exit $?; fi
 
-echo "[db-backup] $db: 매일 $at(서울)에 $dir로 백업, ${keep}일 보관"
+# 예약 시각(서울) 중 지금 이전의 가장 최근 시각 / 지금 이후의 가장 가까운 시각(epoch).
+latest_slot() {
+  local now best=0 t s
+  now=$(date +%s)
+  for t in "${times[@]}"; do
+    s=$(TZ=Asia/Seoul date -d "today $t" +%s) || return 1
+    [ "$s" -gt "$now" ] && s=$((s - 86400))
+    [ "$s" -gt "$best" ] && best=$s
+  done
+  echo "$best"
+}
+next_slot() {
+  local now best=0 t s
+  now=$(date +%s)
+  for t in "${times[@]}"; do
+    s=$(TZ=Asia/Seoul date -d "today $t" +%s) || return 1
+    [ "$s" -le "$now" ] && s=$((s + 86400))
+    { [ "$best" -eq 0 ] || [ "$s" -lt "$best" ]; } && best=$s
+  done
+  echo "$best"
+}
+
+echo "[db-backup] $db: 매일 ${times[*]}(서울)에 $dir로 백업, ${keep}일 보관"
 # 운영 PC가 꺼져 있어 예약 시각을 놓쳤으면(마지막 성공이 가장 최근 예약 시각보다 이르면) 켜지자마자 한 번 백업한다(2026-12-15).
-now=$(date +%s)
-slot=$(TZ=Asia/Seoul date -d "today $at" +%s) || { echo "[db-backup] 예약 시각을 구하지 못했습니다"; exit 1; }
-[ "$slot" -gt "$now" ] && slot=$((slot - 86400))
+slot=$(latest_slot) || { echo "[db-backup] 예약 시각을 구하지 못했습니다"; exit 1; }
 last=$(last_success)
 if [ "$last" -lt "$slot" ]; then
   echo "[db-backup] 놓친 백업이 있어 지금 백업합니다(마지막 성공: $([ "$last" -gt 0 ] && TZ=Asia/Seoul date -d "@$last" '+%F %T' || echo 없음))"
@@ -95,9 +120,7 @@ else
   echo "[db-backup] 놓친 백업 없음(마지막 성공: $(TZ=Asia/Seoul date -d "@$last" '+%F %T'))"
 fi
 while true; do
-  now=$(date +%s)
-  next=$(TZ=Asia/Seoul date -d "today $at" +%s) || { echo "[db-backup] 다음 백업 시각을 구하지 못했습니다"; exit 1; }
-  [ "$next" -le "$now" ] && next=$((next + 86400))
-  sleep $((next - now))
+  next=$(next_slot) || { echo "[db-backup] 다음 백업 시각을 구하지 못했습니다"; exit 1; }
+  sleep $((next - $(date +%s)))
   backup || true
 done
