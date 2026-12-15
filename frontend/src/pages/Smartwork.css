@@ -1518,3 +1518,12 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
   .sw-donut-legend li { grid-template-columns: 10px minmax(max-content,1fr) auto 34px; gap: 6px; }
 }
 @media (max-width: 900px) { .sw-client-table td:first-child { min-width: 0; } }
+
+/* 업무 현황 탭(2026-12-15): 칸반 · 오늘 · 지연 · 완료. 사이드바 메뉴를 줄이면서 업무 목록 세 화면을 업무 현황 안으로 모았다. */
+.sw-work-tabs { display: flex; gap: 4px; margin: 0 0 12px; border-bottom: 1px solid var(--tb-e2e8f0); overflow-x: auto; scrollbar-width: none; }
+.sw-work-tabs::-webkit-scrollbar { display: none; }
+.sw-work-tabs button { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--tf-64748b); font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.sw-work-tabs button:hover { color: var(--tf-0f172a); }
+.sw-work-tabs button[aria-current="page"] { border-bottom-color: var(--tf-1d4ed8); color: var(--tf-1d4ed8); }
+.sw-work-tabs b { min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--tb-eff6ff); color: var(--tf-1d4ed8); font-size: 12px; text-align: center; }
+.sw-work-tabs .is-danger b { background: var(--tb-fef2f2); color: var(--tf-b91c1c); }

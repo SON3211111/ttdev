@@ -133,7 +133,7 @@ export function WorkPage({ kind, title, tasks, loading, today, month, setMonth, 
   return <>
     <header className={`sw-page-head sw-page-head-${kind}`}>
       <span className="sw-page-icon" aria-hidden="true"><Icon size={22} /></span>
-      <div><h1 className="sw-page-title">{title} {!loading && <span className="sw-page-count">{shown.length}건</span>}</h1>
+      <div><h2 className="sw-page-title">{title} {!loading && <span className="sw-page-count">{shown.length}건</span>}</h2>
         <p>{kind === 'completed' ? (month ? `${+month.slice(0, 4)}년 ${+month.slice(5, 7)}월에 완료한 업무` : '전체 기간에 완료한 업무') : dayLabel(today) + ' 기준'}</p></div>
       {kind === 'completed' && setMonth && <label className="sw-done-filter">완료 월
         <select value={month} onChange={event => setMonth(event.target.value)}>

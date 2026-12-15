@@ -1,18 +1,20 @@
-import { Bell, Building2, CalendarDays, CircleAlert, CircleCheck, ClipboardList, Clock3, Columns3, Gauge, LayoutGrid, Settings } from 'lucide-react'
+import { Building2, CalendarDays, ClipboardList, Columns3, Gauge, House, Settings } from 'lucide-react'
 import { Brand } from './TopHeader'
-import type { View } from './smartwork-data'
+import { workTabViews, type View } from './smartwork-data'
 import type { Team } from '../api/team'
 
+// 메뉴 정리(2026-12-15): 11개 → 홈·캘린더·업무 현황·업체 관리·회의·보고서·설정.
+// 오늘·지연·완료 업무는 업무 현황 안의 탭(workTabViews)으로, 알림은 위쪽 알림 종으로, 워크스페이스는 프로필 메뉴 '내 워크스페이스'로 갑니다.
+// 대시보드는 팀을 고르기 전 회사 관리자의 전사 현황에만 남습니다.
 const links = [
-  ['workspace', '워크스페이스', LayoutGrid], ['calendar', '캘린더', CalendarDays], ['board', '업무 현황', Columns3], ['dashboard', '대시보드', Gauge], ['today', '오늘의 업무', Clock3], ['notifications', '알림', Bell],
-  ['overdue', '지연 업무', CircleAlert], ['completed', '완료 업무', CircleCheck], ['clients', '업체 관리', Building2],
-  ['reports', '회의·보고서', ClipboardList], ['settings', '설정', Settings],
+  ['portal', '홈', House], ['calendar', '캘린더', CalendarDays], ['board', '업무 현황', Columns3], ['dashboard', '대시보드', Gauge],
+  ['clients', '업체 관리', Building2], ['reports', '회의·보고서', ClipboardList], ['settings', '설정', Settings],
 ] as const
 
 // 와이어프레임처럼 사이드바 맨 위에서 팀 공간과 개인 공간을 전환합니다. 업체 관리는 영업형 팀에만, 보고서는 팀 공간에만 있습니다.
-export default function Sidebar({ view, navigate, alerts, overdue, todayCount = 0, completedCount = 0, open, close, personal, teamName, userName, showClients, showDashboard,
+export default function Sidebar({ view, navigate, overdue, open, close, personal, teamName, userName, showClients, showDashboard,
   teams, currentTeamId, ownTeamId, selectTeam }: {
-  view: View; navigate: (view: View) => void; alerts: number; overdue: number; todayCount?: number; completedCount?: number; open: boolean; close: () => void
+  view: View; navigate: (view: View) => void; overdue: number; open: boolean; close: () => void
   personal: boolean; teamName?: string; userName?: string; showClients: boolean; showDashboard: boolean
   teams?: Team[]; currentTeamId?: number; ownTeamId?: number; selectTeam: (id: number) => void
 }) {
@@ -34,10 +36,11 @@ export default function Sidebar({ view, navigate, alerts, overdue, todayCount = 
         </select></label>}
     </div>
     <nav aria-label="업무 메뉴">{visible.map(([id, label, Icon]) => {
-      const count = { today: todayCount, notifications: alerts, overdue, completed: completedCount }[id as string] ?? 0
-      const tone = id === 'overdue' ? 'sw-nav-danger' : id === 'today' ? 'sw-nav-info' : id === 'completed' ? 'sw-nav-done' : ''
-      return <button type="button" key={id} aria-current={view === id ? 'page' : undefined} onClick={() => { navigate(id); close() }}>
-        <Icon size={17} aria-hidden="true" /><span>{label}</span>{count > 0 && <b className={tone}>{count}</b>}
+      // 업무 현황에는 지연 건수만 붉게 붙입니다(오늘·완료 건수는 업무 현황 안의 탭에 있음).
+      const count = id === 'board' ? overdue : 0
+      const current = id === 'board' ? workTabViews.includes(view) : view === id
+      return <button type="button" key={id} aria-current={current ? 'page' : undefined} onClick={() => { navigate(id); close() }}>
+        <Icon size={17} aria-hidden="true" /><span>{label}</span>{count > 0 && <b className="sw-nav-danger" title={`지연 ${count}건`}>{count}</b>}
       </button>
     })}</nav>
   </aside>{open && <button className="sw-sidebar-overlay" type="button" onClick={close} aria-label="메뉴 닫기" />}</>

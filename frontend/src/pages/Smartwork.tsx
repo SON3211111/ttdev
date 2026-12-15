@@ -420,8 +420,22 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
         setFeedback('업무를 삭제했습니다.')
       }} />
   }
+  // 업무 현황 탭(2026-12-15): 칸반과 오늘·지연·완료 업무 목록을 한 메뉴 안에서 오간다.
+  // 휴대폰 팀 공간에서는 칸반과 '이번 주 현황'(전사 권한이면 '전사')도 같은 탭 줄에 둔다(두 줄 탭이 겹치지 않게).
+  const boardSplit = phone && hasTeam
+  const tabItems: { key: string; label: string; count?: number; danger?: boolean; current: boolean; go: () => void }[] = [
+    { key: 'board', label: '칸반', current: currentView === 'board' && (!boardSplit || boardTab === 'board'), go: () => { setBoardTab('board'); changeView('board') } },
+    ...(boardSplit ? [{ key: 'stats', label: '이번 주', current: currentView === 'board' && boardTab === 'stats', go: () => { setBoardTab('stats'); changeView('board') } },
+      ...(canViewAll(user) ? [{ key: 'company', label: '전사', current: currentView === 'board' && boardTab === 'company', go: () => { setBoardTab('company'); changeView('board') } }] : [])] : []),
+    { key: 'today', label: '오늘', count: today.length, current: currentView === 'today', go: () => changeView('today') },
+    { key: 'overdue', label: '지연', count: overdue.length, danger: true, current: currentView === 'overdue', go: () => changeView('overdue') },
+    { key: 'completed', label: '완료', current: currentView === 'completed', go: () => changeView('completed') },
+  ]
+  const workTabs = <nav className="sw-work-tabs" aria-label="업무 현황 보기">{tabItems.map(item =>
+    <button type="button" key={item.key} aria-current={item.current ? 'page' : undefined} onClick={item.go}
+      className={item.danger && item.count ? 'is-danger' : undefined}>{item.label}{!!item.count && <b>{item.count}</b>}</button>)}</nav>
   // 업무 목록 화면(오늘의 업무·알림 업무·지연·완료). 알림 화면에서는 ‘오늘 알림 업무’ 탭 안에 들어갑니다.
-  const workPage = <section className="sw-card sw-module sw-work-page">
+  const workPage = <>{currentView !== 'notifications' && <><div className="sw-page-intro"><h1 className="sw-page-title">업무 현황</h1><span>{companySpace ? spaceName : personal ? '개인 캘린더' : teamName ?? '팀'}</span></div>{workTabs}</>}<section className="sw-card sw-module sw-work-page">
     {/* 불러오는 동안에는 0건으로 보이지 않게 loading을 넘깁니다(완료 업무는 고른 달 목록, 나머지는 이번 달 현황 목록). */}
     <WorkPage kind={currentView as WorkPageKind} title={labels[currentView as WorkPageKind]}
       tasks={currentView === 'completed' ? viewFiltered : groups[currentView as keyof typeof groups]}
@@ -429,14 +443,14 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
       month={doneMonth} setMonth={setDoneMonth} previousCount={previousDone}
       open={open} toggle={toggle} canEdit={canEdit} pendingId={pendingTask}
       create={viewOnly ? undefined : () => setDrawer({ date: todayDate })} navigate={changeView} />
-  </section>
+  </section></>
 
   return <KindContext.Provider value={teamKind}>
     <div className={`sw-system ${portal ? 'sw-system-portal' : 'sw-system-workspace'}${drawer ? ' sw-panel-open' : ''}`}>
       {(!portal || menu) && <Sidebar personal={personal} teamName={companySpace ? spaceName : teamName} userName={user?.name} showClients={sales && !companySpace} showDashboard={showDashboard}
         teams={teams} currentTeamId={personal ? ownTeamId : teamId ?? ownTeamId} ownTeamId={ownTeamId} selectTeam={id => { setMenu(false); selectTeam?.(id) }}
         view={currentView} navigate={changeView}
-        alerts={notices.unread} overdue={overdue.length} todayCount={today.length} completedCount={completed.length} open={menu} close={() => setMenu(false)} />}
+        overdue={overdue.length} open={menu} close={() => setMenu(false)} />}
       <div className="sw-shell">
         {user && <MobileTabBar view={currentView} navigate={changeView} openMenu={() => setMenu(value => !value)} menuOpen={menu} badge={overdue.length} />}
         <TopHeader portal={portal} view={currentView} navigate={changeView} openWorkspace={openWorkspace} search={search} setSearch={setSearch}
@@ -504,11 +518,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
                 {members.filter(member => member.id !== user?.id).map(member => <option key={member.id} value={member.id}>{member.name}</option>)}
               </select></label>}
             </div>
-            {phone && hasTeam && <div className="sw-segment" role="tablist" aria-label="업무 현황 보기">
-              <button type="button" role="tab" aria-selected={boardTab === 'board'} onClick={() => setBoardTab('board')}>칸반</button>
-              <button type="button" role="tab" aria-selected={boardTab === 'stats'} onClick={() => setBoardTab('stats')}>이번 주 현황</button>
-              {canViewAll(user) && <button type="button" role="tab" aria-selected={boardTab === 'company'} onClick={() => setBoardTab('company')}>전사 현황</button>}
-            </div>}
+            {workTabs}
             {hasTeam && (!phone || boardTab !== 'board') && <TeamDashboard key={phone ? boardTab : 'all'} embedded pinned={!phone ? undefined : boardTab === 'company' ? 'company' : 'team'} refreshKey={dashboardKey} teamId={teamId} teamName={teamName} hasTeam showCompany={canViewAll(user)} navigate={changeView}
               openWork={id => openDetail(`work/${id}${teamId ? '?team=' + teamId : ''}`)}
               showMember={id => { setAssignee(String(id)); changeView('calendar') }}
