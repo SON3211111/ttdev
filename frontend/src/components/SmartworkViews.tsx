@@ -160,10 +160,9 @@ export function ClientsView({ companies, search, today, loadHistory, openWork, s
     {!companies ? <p className="sw-empty" role="status">불러오는 중…</p> : <>
       <section className="sw-card sw-module sw-crm-care-card" aria-labelledby="crm-care">
         <h2 id="crm-care" className="sw-dash-title">챙겨야 할 거래처 <small>기한 초과 · {IDLE_DAYS}일 넘게 활동 없음</small></h2>
-        {care.length ? <ul className="sw-crm-care">{care.slice(0, 6).map(({ row, reasons }) => <li key={row.name}>
+        {care.length ? <ul className="sw-crm-care">{care.map(({ row, reasons }) => <li key={row.name}>
           <button type="button" onClick={() => setOpenName(row.name)}><strong>{row.name}</strong><span>{reasons.join(' · ')}</span><small>{shortName(row.ownerName)}</small></button>
         </li>)}</ul> : <p className="sw-empty">지금 챙겨야 할 거래처가 없어요.</p>}
-        {care.length > 6 && <p className="sw-crm-more">외 {care.length - 6}곳 · 아래 표에서 '오래 연락 없는 순'으로 볼 수 있어요</p>}
       </section>
       <div className="sw-crm-grid">
         <section className="sw-card sw-module" aria-labelledby="crm-bars">

@@ -1057,6 +1057,7 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-crm-kpis { grid-template-columns: repeat(4,minmax(0,1fr)); }
 .sw-crm-grid { display: grid; grid-template-columns: minmax(0,3fr) minmax(300px,2fr); gap: 12px; margin-bottom: 12px; align-items: stretch; }
 .sw-crm-care-card { margin-bottom: 12px; }
+.sw-crm-care-card .sw-dash-title { margin-bottom: 10px; }
 .sw-crm-side { display: grid; gap: 12px; }
 .sw-crm-grid .sw-module, .sw-crm-side .sw-module { margin: 0; }
 .sw-crm-bars button { grid-template-columns: minmax(80px, 150px) minmax(0, 1fr) 48px; }
@@ -1083,11 +1084,11 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-donut-legend small { color: var(--tf-64748b); text-align: right; font-variant-numeric: tabular-nums; }
 .sw-crm-convert { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--tb-f8fafc); color: var(--tf-334155); font-size: 14px; }
 .sw-crm-convert small { color: var(--tf-64748b); }
-.sw-crm-care { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.sw-crm-care button { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 8px; width: 100%; padding: 8px 10px; border: 1px solid var(--tb-e2e8f0); border-radius: 10px; background: var(--tb-ffffff); font: inherit; text-align: left; cursor: pointer; }
+.sw-crm-care { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.sw-crm-care button { display: inline-flex; align-items: baseline; gap: 8px; padding: 6px 12px; border: 1px solid var(--tb-e2e8f0); border-radius: 10px; background: var(--tb-ffffff); font: inherit; text-align: left; cursor: pointer; }
 .sw-crm-care button:hover { border-color: var(--tb-cbd5e1); background: var(--tb-f8fafc); }
-.sw-crm-care span { grid-column: 1; color: var(--tf-b91c1c); font-size: 13px; font-weight: 650; }
-.sw-crm-care small { grid-row: 1; grid-column: 2; color: var(--tf-64748b); font-size: 12px; }
+.sw-crm-care span { color: var(--tf-b91c1c); font-size: 13px; font-weight: 650; }
+.sw-crm-care small { color: var(--tf-64748b); font-size: 12px; }
 .sw-crm-more { margin: 8px 0 0; color: var(--tf-64748b); font-size: 12px; }
 .sw-crm-counts { display: block; margin-top: 4px; color: var(--tf-64748b); font-size: 12px; font-variant-numeric: tabular-nums; }
 .sw-client-table td .sw-buttons { margin-top: 4px; }
