@@ -39,7 +39,8 @@ test('an administrator is told when no backup has succeeded for more than 26 hou
     const notice = await backupStaleNotice(dir, admin, lastSuccess + 48 * hour, 7200)
     assert.equal(notice.kind, 'BACKUP_STALE')
     assert.equal(notice.key, 'backup-stale:2026-12-12-123000')
-    assert.match(notice.body, /2026-12-12 12:30:00/)
+    assert.equal(notice.title, '최근 백업이 없어요')
+    assert.equal(notice.body, '마지막 백업: 12월 12일 12:30 · 운영 PC가 켜져 있는지 확인해 주세요.')
   } finally {
     await rm(dir, { recursive: true, force: true })
   }

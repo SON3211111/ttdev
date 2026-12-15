@@ -4,7 +4,7 @@ import { join } from 'node:path'
 // 백업 알림(회사 관리자만). deploy/db-backup.sh가 알림 폴더에 남긴 시각(서울, YYYY-MM-DD-HHMMSS)을 읽는다.
 // - last-failure.txt: 백업·검증·복사 실패. 30일 동안 한 번 알린다.
 // - last-success.txt: 마지막 성공(2026-12-15). 26시간 넘게 새 성공이 없으면 알린다.
-//   PC가 꺼져 백업이 아예 돌지 않은 경우는 실패 기록이 남지 않아서, 이것으로 잡는다.
+//   (알림 제목 '최근 백업이 없어요') PC가 꺼져 백업이 아예 돌지 않은 경우는 실패 기록이 남지 않아서, 이것으로 잡는다.
 //   백업 서비스는 켜질 때 놓친 백업을 바로 하므로, 서버가 켜진 지 30분이 지난 뒤에만 본다(아침에 켜자마자 잘못 알리지 않게).
 const STALE_AFTER = 26 * 3600000
 const STARTUP_GRACE_SECONDS = 1800
@@ -35,6 +35,7 @@ export async function backupStaleNotice(dir, user, now = Date.now(), uptimeSecon
   if (!dir || !user.isAdmin || uptimeSeconds < STARTUP_GRACE_SECONDS) return
   const success = await readStamp(dir, 'last-success.txt')
   if (!success || now - success.at < STALE_AFTER) return
+  const [, month, date] = success.day.split('-').map(Number)
   return { userId: user.id, kind: 'BACKUP_STALE', key: `backup-stale:${success.stamp}`,
-    title: '운영 DB 백업이 하루 넘게 없어요', body: `마지막 성공 ${success.day} ${success.time} (서울) · 운영 PC의 백업 서비스를 확인해 주세요.` }
+    title: '최근 백업이 없어요', body: `마지막 백업: ${month}월 ${date}일 ${success.time.slice(0, 5)} · 운영 PC가 켜져 있는지 확인해 주세요.` }
 }
