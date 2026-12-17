@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, Clock3, FileText, Link2, ListChecks, Plus, UserRound } from 'lucide-react'
 import { teamGet, withTeam } from '../api/team'
+import { watchTeamChanges } from '../api/team-changes'
 import { koreanDay } from './report-dates'
 
 type Status = 'DRAFT' | 'PENDING' | 'APPROVED'
@@ -52,12 +53,12 @@ export default function MeetingList({ kind, teamId, readOnly, open }: {
 
   useEffect(() => {
     sessionStorage.setItem(memory, month)
-    const controller = new AbortController()
-    teamGet<Item[]>(withTeam(`meetings/${kind}?month=${month}`, teamId), controller.signal)
-      .then(list => setResult({ key: `${kind}/${month}/${teamId ?? ''}`, items: list }))
-      .catch(reason => { if (!controller.signal.aborted) setError({ key: `${kind}/${month}/${teamId ?? ''}`, message: reason instanceof Error ? reason.message : '목록을 불러오지 못했습니다.' }) })
-    return () => controller.abort()
-  }, [kind, month, teamId, memory])
+    return watchTeamChanges(withTeam(`events?view=meeting&kind=${kind}&month=${month}`, teamId), signal => {
+      teamGet<Item[]>(withTeam(`meetings/${kind}?month=${month}`, teamId), signal)
+        .then(list => { if (!signal.aborted) { setResult({ key, items: list }); setError(undefined) } })
+        .catch(reason => { if (!signal.aborted) setError({ key, message: reason instanceof Error ? reason.message : '목록을 불러오지 못했습니다.' }) })
+    })
+  }, [kind, month, teamId, memory, key])
 
   // 결재 단계는 없앴습니다(2026-12-11). 저장된 회의록을 날짜순으로 보여 줍니다.
   const shown = items ?? []

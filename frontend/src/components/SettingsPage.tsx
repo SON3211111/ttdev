@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react'
 import { Bell, Building2, CalendarDays, Check, CircleHelp, LayoutGrid, ListChecks, Monitor, Moon, Palette, ShieldCheck, Sun, Type, UserRound } from 'lucide-react'
 import { titleLabel, type TeamUser } from '../api/team'
-import { alertOptions } from './smartwork-data'
+import { alertOptions, todayOpenLabel } from './smartwork-data'
 import { savePreferences, usePreferences, type CalendarStart, type FontSize, type StartPage, type ThemeChoice } from './preferences'
 
 type Section = 'admin' | 'profile' | 'display' | 'alerts' | 'security' | 'help'
@@ -93,7 +93,7 @@ export default function SettingsPage({ user, orgAdmin, profile, password, assist
           </Row>
           <Row title="로그인 후 첫 화면" text="포털에서 로그인했을 때 처음 열 화면입니다.">
             <Choice<StartPage> label="로그인 후 첫 화면" value={preferences.startPage} onChange={startPage => savePreferences({ startPage })}
-              options={[{ value: 'workspaces', label: '워크스페이스', icon: <LayoutGrid size={15} /> }, { value: 'calendar', label: '캘린더', icon: <CalendarDays size={15} /> }, { value: 'today', label: '오늘의 업무', icon: <ListChecks size={15} /> }]} />
+              options={[{ value: 'workspaces', label: '워크스페이스', icon: <LayoutGrid size={15} /> }, { value: 'calendar', label: '캘린더', icon: <CalendarDays size={15} /> }, { value: 'today', label: todayOpenLabel, icon: <ListChecks size={15} /> }]} />
           </Row>
           <Row title="캘린더 기본 보기" text="캘린더를 열 때 처음 보일 형식입니다.">
             <Choice<CalendarStart> label="캘린더 기본 보기" value={preferences.calendarView} onChange={calendarView => savePreferences({ calendarView })}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { CalendarCheck, ChevronDown, CircleAlert, CircleCheck, Clock3, Hourglass, Building } from 'lucide-react'
 import { teamGet, withTeam } from '../api/team'
+import { watchTeamChanges } from '../api/team-changes'
 import type { View } from './smartwork-data'
 
 // 대시보드(2026-12-11): 서버가 센 숫자만 받는다(GET dashboard/overview, 회사 관리자는 dashboard/company도).
@@ -78,13 +79,11 @@ const shiftWeekEnd = (start: string) => {
   return date.toISOString().slice(0, 10)
 }
 
-export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, navigate, openWork, showMember, openTeam, embedded = false, refreshKey = '', pinned }: {
+export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, navigate, openWork, showMember, openTeam, embedded = false, pinned }: {
   teamId?: number; teamName?: string; hasTeam: boolean; showCompany: boolean
   navigate: (view: View) => void; openWork: (id: number) => void; showMember: (id: number) => void; openTeam: (id: number) => void
   // 칸반 보드 위에 '이번 주 현황'으로 끼워 넣을 때: 페이지 제목 대신 접을 수 있는 머리줄.
   embedded?: boolean
-  // 칸반에서 업무 상태·마감·담당을 바꾸면 이 값이 바뀌어 숫자를 다시 읽는다(새로고침 없이 지연 업무 등이 바로 반영).
-  refreshKey?: string
   // 휴대폰의 '이번 주 현황' 탭: 접는 머리줄 없이 늘 펼친다.
   // 'team'이면 팀 현황만, 'company'면 전사 현황만.
   pinned?: 'team' | 'company'
@@ -117,34 +116,28 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
 
   // 화면에 돌아오면 다시 읽어, 다른 팀원이 바꾼 업무가 숫자에 반영되게 합니다.
   useEffect(() => {
-    let controller = new AbortController()
-    const load = () => {
-      controller.abort()
-      const current = controller = new AbortController()
-      if (path) teamGet<Overview>(path, current.signal).then(data => { setOverview({ path, data }); setError('') })
-        .catch(reason => { if (!current.signal.aborted) setError(reason instanceof Error ? reason.message : '대시보드를 불러오지 못했습니다.') })
-      if (showCompany) teamGet<Company>('dashboard/company', current.signal).then(setCompany).catch(() => undefined)
-    }
-    const onVisible = () => { if (document.visibilityState === 'visible') load() }
-    load()
-    window.addEventListener('focus', onVisible)
-    document.addEventListener('visibilitychange', onVisible)
+    const unwatchTeam = path && watchTeamChanges(withTeam('events?view=overview', teamId), signal => {
+      teamGet<Overview>(path, signal).then(data => { if (!signal.aborted) { setOverview({ path, data }); setError('') } })
+        .catch(reason => { if (!signal.aborted) setError(reason instanceof Error ? reason.message : '대시보드를 불러오지 못했습니다.') })
+    })
+    const unwatchCompany = showCompany && watchTeamChanges('events?view=company', signal => {
+      teamGet<Company>('dashboard/company', signal).then(data => { if (!signal.aborted) setCompany(data) }).catch(() => undefined)
+    })
     return () => {
-      controller.abort()
-      window.removeEventListener('focus', onVisible)
-      document.removeEventListener('visibilitychange', onVisible)
+      if (unwatchTeam) unwatchTeam()
+      if (unwatchCompany) unwatchCompany()
     }
-  }, [path, showCompany, refreshKey])
+  }, [path, showCompany, teamId])
 
   const data = overview?.path === path ? overview.data : undefined
   const companySection = showCompany && company && <section className="sw-card sw-module" aria-labelledby="dash-company">
-    <h2 id="dash-company" className="sw-dash-title"><Building size={17} />전사 현황 <small>{company.teams.length}개 팀 · 팀 이름을 누르면 그 팀 업무 현황</small></h2>
+    <h2 id="dash-company" className="sw-dash-title"><Building size={17} />전사 현황 <small>{company.teams.length}개 팀 · 팀 이름을 누르면 그 팀 대시보드</small></h2>
     <div className="sw-table-scroll" role="region" aria-label="전사 현황" tabIndex={0}><table className="sw-table sw-dash-table sw-company-table">
-      <thead><tr><th scope="col">팀</th><th scope="col" className="sw-dash-text">팀장</th><th scope="col">인원</th><th scope="col">진행 중</th><th scope="col">대기</th><th scope="col">기한 초과</th><th scope="col">이번 주 마감</th><th scope="col">이번 주 완료</th><th scope="col">주간보고 제출</th></tr></thead>
+      <thead><tr><th scope="col">팀</th><th scope="col" className="sw-dash-text">팀장</th><th scope="col">인원</th><th scope="col">진행 중</th><th scope="col">대기</th><th scope="col">기한 초과</th><th scope="col">이번 주 끝낼 업무</th><th scope="col">이번 주 완료</th><th scope="col">주간보고 제출</th></tr></thead>
       <tbody>{company.teams.map(row => <tr key={row.id} className={hasTeam && row.id === teamId ? 'sw-dash-current' : undefined}>
         <th scope="row"><button type="button" className="sw-dash-team" onClick={() => openTeam(row.id)}>{row.name}</button></th>
         <td className="sw-dash-text" data-label="팀장">{row.leadName ? shortName(row.leadName) : '미지정'}</td><td data-label="인원">{row.memberCount}</td>
-        {cell(row.inProgress, false, '진행 중')}{cell(row.waiting, false, '대기')}{cell(row.overdue, true, '기한 초과')}{cell(row.dueThisWeek, false, '주 마감')}{cell(row.doneThisWeek, false, '주 완료')}
+        {cell(row.inProgress, false, '진행 중')}{cell(row.waiting, false, '대기')}{cell(row.overdue, true, '기한 초과')}{cell(row.dueThisWeek, false, '끝낼 업무')}{cell(row.doneThisWeek, false, '주 완료')}
         <td data-label="주간보고">{row.reportsSubmitted}/{row.memberCount}</td>
       </tr>)}</tbody>
     </table></div>
@@ -161,7 +154,7 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
     { name: '진행 중', count: totals.inProgress, icon: Clock3, color: 'blue', onClick: () => navigate('calendar') },
     { name: '대기', count: totals.waiting, icon: Hourglass, color: 'slate', onClick: () => navigate('calendar') },
     { name: '기한 초과', count: totals.overdue, icon: CircleAlert, color: 'red', onClick: () => navigate('overdue') },
-    { name: '이번 주 남은 마감', count: totals.dueThisWeek, icon: CalendarCheck, color: 'green', onClick: () => navigate('calendar') },
+    { name: '이번 주 끝낼 업무', count: totals.dueThisWeek, icon: CalendarCheck, color: 'green', onClick: () => navigate('calendar') },
     { name: '이번 주 완료', count: totals.doneThisWeek, icon: CircleCheck, color: 'slate', onClick: () => navigate('completed') },
   ]
   const reports = data.reports
@@ -171,7 +164,7 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
   if (embedded && closed && !pinned) return <section className="sw-card sw-board-dash" aria-label="이번 주 현황">
     <button type="button" className="sw-board-dash-head" aria-expanded={false} onClick={() => setClosed(false)}>
       <ChevronDown size={16} className="sw-board-fold" aria-hidden="true" /><strong>이번 주 현황</strong>
-      <span>진행 중 {totals.inProgress} · 대기 {totals.waiting} · 이번 주 마감 {totals.dueThisWeek} · 완료 {totals.doneThisWeek}</span>
+      <span>진행 중 {totals.inProgress} · 대기 {totals.waiting} · 이번 주 끝낼 업무 {totals.dueThisWeek} · 완료 {totals.doneThisWeek}</span>
       {totals.overdue > 0 && <b className="sw-overdue-badge">기한 초과 {totals.overdue}</b>}
     </button>
   </section>
@@ -205,10 +198,10 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
         </div>
         {memberView === 'bars' ? data.members.length > 0 && <OverdueBars members={data.members} showMember={showMember} />
         : <div className="sw-table-scroll" role="region" aria-label="팀원별 현황" tabIndex={0}><table className="sw-table sw-dash-table sw-member-table">
-          <thead><tr><th scope="col">이름</th><th scope="col">진행 중</th><th scope="col">대기</th><th scope="col">기한 초과</th><th scope="col">이번 주 마감</th><th scope="col">이번 주 완료</th><th scope="col"><span className="sr-only">보기</span></th></tr></thead>
+          <thead><tr><th scope="col">이름</th><th scope="col">진행 중</th><th scope="col">대기</th><th scope="col">기한 초과</th><th scope="col">이번 주 끝낼 업무</th><th scope="col">이번 주 완료</th><th scope="col"><span className="sr-only">보기</span></th></tr></thead>
           <tbody>{data.members.map(member => <tr key={member.id}>
             <th scope="row">{shortName(member.name)}{member.lead && <b className="sw-dash-chip">팀장</b>}{member.former && <b className="sw-dash-chip">이전 구성원</b>}</th>
-            {cell(member.inProgress, false, '진행 중')}{cell(member.waiting, false, '대기')}{cell(member.overdue, true, '기한 초과')}{cell(member.dueThisWeek, false, '주 마감')}{cell(member.doneThisWeek, false, '주 완료')}
+            {cell(member.inProgress, false, '진행 중')}{cell(member.waiting, false, '대기')}{cell(member.overdue, true, '기한 초과')}{cell(member.dueThisWeek, false, '끝낼 업무')}{cell(member.doneThisWeek, false, '주 완료')}
             <td className="sw-member-link">{!member.former && <button type="button" className="sw-secondary sw-dash-link" onClick={() => showMember(member.id)}>캘린더에서 보기</button>}</td>
           </tr>)}</tbody>
         </table></div>}

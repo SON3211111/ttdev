@@ -1,12 +1,10 @@
-import type { TeamKind } from '../api/team'
-
-// 팀 유형별 업무 구분. meeting은 영업형에서 '업무협의', 다른 유형에서 '회의'로 표시합니다.
 export type Category = 'estimate' | 'meeting' | 'delivery' | 'etc' | 'develop' | 'test' | 'field' | 'purchase' | 'approval' | 'hr' | 'accounting'
 export type WorkStatus = '대기' | '진행 중' | '완료'
 export const visibilityLabels = { personal: '개인', team: '팀원', company: '전체' }
+export const todayOpenLabel = '오늘 미완료 업무'
 export type Task = {
   companyVisible?: boolean
-  id: string; category: Category; company: string; start: string; end: string; notes: string
+  id: string; category: Category; categories: Category[]; company: string; start: string; end: string; notes: string
   alerts: string[]; repeat: string; status: WorkStatus; time?: string; title?: string
   assigneeId?: number; assigneeName?: string; completedDate?: string
   endTime?: string; createdAt?: string; createdByName?: string
@@ -21,18 +19,22 @@ export const workDetailRoute = /^(work|personal-work|company-work)\/(\d+)(?:\?te
 export type WorkDetailLocation = `work/${string}` | `personal-work/${string}` | `company-work/${string}`
 export const reportDetailRoute = /^team-reports\?kind=(daily|weekly|personal)&date=(\d{4}-\d{2}-\d{2})(?:&team=(\d+))?$/
 export const workCode = (id: string) => 'TSK-' + id.padStart(4, '0')
-export const categoriesByKind: Record<TeamKind, Category[]> = {
-  SALES: ['estimate', 'meeting', 'delivery', 'etc'],
-  DEV: ['develop', 'test', 'field', 'meeting', 'etc'],
-  TECH: ['develop', 'test', 'field', 'meeting', 'etc'],
-  SUPPORT: ['purchase', 'approval', 'hr', 'accounting', 'etc'],
-}
+// 업무 구분(2026-12-17 통합): 팀 유형과 상관없이 모두 같은 목록에서 여러 개 고른다.
+// Task.category는 처음 고른 대표(캘린더 색), Task.categories는 고른 순서대로 전부(집계·검색에 모두 포함).
+export const allCategories: Category[] = ['estimate', 'delivery', 'meeting', 'develop', 'test', 'field', 'purchase', 'approval', 'hr', 'accounting', 'etc']
+// 업무 등록 화면에서 구분을 찾기 쉽게 묶어 보여 주는 단위(고를 수 있는 범위는 팀과 상관없이 전부).
+export const categoryGroups: { label: string; items: Category[] }[] = [
+  { label: '영업', items: ['estimate', 'delivery'] },
+  { label: '개발·기술', items: ['develop', 'test', 'field'] },
+  { label: '지원', items: ['purchase', 'approval', 'hr', 'accounting'] },
+  { label: '공통', items: ['meeting', 'etc'] },
+]
 const labels: Record<Category, string> = {
-  estimate: '견적', meeting: '업무협의', delivery: '납품', etc: '기타', develop: '개발', test: '테스트', field: '현장지원',
+  estimate: '견적', meeting: '회의·협의', delivery: '납품', etc: '기타', develop: '개발', test: '테스트', field: '현장지원',
   purchase: '구매', approval: '결재', hr: '인사', accounting: '회계',
 }
-export function categoryLabel(category: Category, kind: TeamKind = 'SALES') {
-  return category === 'meeting' && kind !== 'SALES' ? '회의' : labels[category]
+export function categoryLabel(category: Category) {
+  return labels[category]
 }
 // 알림 시점과 시작일 기준 며칠 전인지. 90일 전은 3개월 뒤 견적 같은 장기 일정용입니다.
 export const alertOffsets: Record<string, number> = { '90일 전': 90, '30일 전': 30, '7일 전': 7, '3일 전': 3, '1일 전': 1, '당일': 0 }

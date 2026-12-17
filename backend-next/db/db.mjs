@@ -196,6 +196,10 @@ async function connect() {
         ALTER TABLE dbo.team_reports ALTER COLUMN team_id int NOT NULL;
         ALTER TABLE dbo.team_reports ADD CONSTRAINT team_reports_team_pk PRIMARY KEY (team_id, week_start, user_id, kind);
       END`)
+      // 업무 구분 여러 개(2026-12-17): 고른 구분 전부를 순서대로 쉼표로 잇는다(category는 첫 번째 = 대표). 예전 행은 대표 하나로 채운다.
+      await tx.request().batch(`IF COL_LENGTH('dbo.team_work','categories') IS NULL
+        ALTER TABLE dbo.team_work ADD categories varchar(200) NULL`)
+      await tx.request().batch(`UPDATE dbo.team_work SET categories=category WHERE categories IS NULL`)
     })
     return pool
   } catch (error) {

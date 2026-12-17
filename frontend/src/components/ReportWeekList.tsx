@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, FileText, Megaphone, PenLine, UserRoundX } from 'lucide-react'
 import { teamGet, withTeam } from '../api/team'
+import { watchTeamChanges } from '../api/team-changes'
 
 type Week = { week: string; current: boolean; mine?: { submittedAt: string | null } | null; team: 'PUBLISHED' | 'DRAFT' | null
   submitted?: number; total?: number; missing?: string[] }
@@ -44,12 +45,12 @@ export default function ReportWeekList({ teamId, readOnly, manager, open }: {
 
   useEffect(() => {
     sessionStorage.setItem(memory, month)
-    const controller = new AbortController()
-    teamGet<Week[]>(withTeam(`reports?month=${month}`, teamId), controller.signal)
-      .then(list => setResult({ key: `${month}/${teamId ?? ''}`, items: list }))
-      .catch(reason => { if (!controller.signal.aborted) setError({ key: `${month}/${teamId ?? ''}`, message: reason instanceof Error ? reason.message : '목록을 불러오지 못했습니다.' }) })
-    return () => controller.abort()
-  }, [month, teamId])
+    return watchTeamChanges(withTeam(`events?view=report&month=${month}`, teamId), signal => {
+      teamGet<Week[]>(withTeam(`reports?month=${month}`, teamId), signal)
+        .then(list => { if (!signal.aborted) { setResult({ key, items: list }); setError(undefined) } })
+        .catch(reason => { if (!signal.aborted) setError({ key, message: reason instanceof Error ? reason.message : '목록을 불러오지 못했습니다.' }) })
+    })
+  }, [month, teamId, key])
 
   const [year, monthNumber] = month.split('-').map(Number)
   const currentWeek = monday(today)

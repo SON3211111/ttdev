@@ -2,9 +2,9 @@ import { CalendarDays, ClipboardList, Columns3, House, LayoutList } from 'lucide
 import { workTabViews, type View } from './smartwork-data'
 
 // 휴대폰 아래 탭 바(720px 이하에서만 보임, Smartwork.css). 앱처럼 자주 쓰는 화면을 엄지로 바로 오가고,
-// 나머지 메뉴(업체·설정 등)는 '전체'에서 메뉴 서랍으로 엽니다. 오늘·지연·완료 업무는 업무 현황 안의 탭입니다.
+// 나머지 메뉴(업체·설정 등)는 '전체'에서 메뉴 서랍으로 엽니다. 오늘·지연·완료 업무는 '업무' 안의 탭이고, 대시보드는 '전체' 메뉴에 있습니다.
 const tabs = [
-  ['portal', '홈', House], ['calendar', '캘린더', CalendarDays], ['board', '업무 현황', Columns3], ['reports', '회의·보고', ClipboardList],
+  ['portal', '홈', House], ['calendar', '캘린더', CalendarDays], ['board', '업무', Columns3], ['reports', '회의·보고', ClipboardList],
 ] as const
 
 export default function MobileTabBar({ view, navigate, openMenu, menuOpen, badge }: {

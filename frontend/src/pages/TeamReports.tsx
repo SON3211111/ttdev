@@ -1,5 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { teamGet, teamWrite, withTeam } from '../api/team'
+import { watchTeamChanges } from '../api/team-changes'
 import type { TeamMember } from '../api/team'
 import { canGoBack } from '../navigation'
 import { ArrowLeft, CalendarClock, CheckCircle2, ChevronDown, Target, Trophy } from 'lucide-react'
@@ -14,6 +15,8 @@ type Report = {
   submittedAt: string | null; work: WorkSummary | null; version: string
 }
 type Reports = WorkSummary & { personal: Report | null; team: Report | null; submissions: Report[]; submittedBy?: { userId: number; name: string; submittedAt: string }[] }
+type ReportKind = 'personal' | 'team'
+const reportVersions = (reports: Reports) => ({ personal: reports.personal?.version ?? null, team: reports.team?.version ?? null })
 // 회사 주간보고 양식(2026-12-10): 금주·차주 두 칸. 업무마다 ‘- 업무명 (진행률)’ 한 줄과 아래에 한두 줄 설명.
 // 이슈·지원 요청 칸은 뺐습니다(사용자 결정 2026-12-10). 저장 칸 issues는 남아 있고, 예전에 적은 값은 저장할 때 그대로 보냅니다.
 const fields = { accomplishments: '금주', nextPlan: '차주' } as const
@@ -60,13 +63,13 @@ function ReadReport({ report }: { report: Report }) {
   </>
 }
 
-function ReportForm({ report, work = null, publishLabel, busy, onSave }: {
+function ReportForm({ report, work = null, publishLabel, busy, onSave, onEdit }: {
   report: Report | null; work?: WorkSummary | null; publishLabel: string; busy: boolean
-  onSave: (input: object) => void
+  onSave: (input: object) => void; onEdit: () => void
 }) {
   if (report?.submittedAt) return <ReadReport report={report} />
   const initial = report ?? draftFrom(work)
-  return <form className="sw-rp-form" onSubmit={(event: FormEvent<HTMLFormElement>) => {
+  return <form className="sw-rp-form" onChange={onEdit} onSubmit={(event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
     onSave({ ...Object.fromEntries(new FormData(event.currentTarget)), submit: submitter?.value === 'submit' })
@@ -93,21 +96,43 @@ export default function TeamReports({ members, teamId, readOnly = false, initial
   const [error, setError] = useState('')
   const [feedback, setFeedback] = useState('')
   const [busy, setBusy] = useState(false)
-  const [conflict, setConflict] = useState(false)
+  const [conflict, setConflict] = useState<ReportKind | null>(null)
   const [reloadCount, setReloadCount] = useState(0)
+  const editing = useRef<ReportKind | null>(null)
+  const operation = useRef(0)
+  const versions = useRef<ReturnType<typeof reportVersions> | undefined>(undefined)
   // 팀 보고는 같은 팀 누구나 함께 고치는 한 장입니다. 다른 팀을 볼 때는 관리자도 읽기 전용.
   const lead = !readOnly
 
   useEffect(() => {
-    const controller = new AbortController()
-    teamGet<Reports>(withTeam('reports/' + week, teamId), controller.signal).then(setReports).catch(error => {
-      if (!controller.signal.aborted) setError(error.message)
+    if (busy) return
+    return watchTeamChanges(withTeam(`events?view=report&day=${week}`, teamId), signal => {
+      const generation = operation.current
+      teamGet<Reports>(withTeam('reports/' + week, teamId), signal).then(latest => {
+        if (signal.aborted || generation !== operation.current) return
+        const nextVersions = reportVersions(latest)
+        const previous = versions.current
+        const dirty = editing.current
+        if (dirty && previous && previous[dirty] !== nextVersions[dirty]) {
+          setConflict(dirty)
+          nextVersions[dirty] = previous[dirty]
+        }
+        if (!dirty && previous && (previous.personal !== nextVersions.personal || previous.team !== nextVersions.team)) {
+          setReloadCount(count => count + 1)
+          setConflict(null)
+        }
+        versions.current = nextVersions
+        // 편집 중인 폼의 원문과 저장 기준 버전을 유지한다.
+        setReports(current => dirty && current ? { ...latest, [dirty]: current[dirty] } : latest)
+      }).catch(error => {
+        if (!signal.aborted && generation === operation.current) setError(error.message)
+      })
     })
-    return () => controller.abort()
-  }, [week, teamId])
+  }, [week, teamId, busy, mode])
 
-  async function save(kind: 'personal' | 'team', input: object) {
+  async function save(kind: ReportKind, input: object) {
     if (readOnly || !reports) return
+    operation.current++
     setBusy(true)
     setError('')
     setFeedback('')
@@ -115,15 +140,20 @@ export default function TeamReports({ members, teamId, readOnly = false, initial
       const path = 'reports/' + week
       if (kind === 'team') {
         const { report } = await teamWrite<{ report: Report }>(path + '/team', 'PUT', { ...input, baseVersion: reports.team?.version ?? null })
-        setReports({ ...reports, team: report })
-        setConflict(false)
+        const latest = { ...reports, team: report }
+        versions.current = reportVersions(latest)
+        setReports(latest)
       } else {
-        await teamWrite(path + '/personal', 'PUT', input)
-        setReports(await teamGet<Reports>(path))
+        await teamWrite(path + '/personal', 'PUT', { ...input, baseVersion: reports.personal?.version ?? null })
+        const latest = await teamGet<Reports>(path)
+        versions.current = reportVersions(latest)
+        setReports(latest)
       }
+      editing.current = null
+      setConflict(null)
       setFeedback('저장했습니다.')
     } catch (error) {
-      if (error instanceof ApiRequestError && error.code === 'EDIT_CONFLICT') setConflict(true)
+      if (error instanceof ApiRequestError && ['EDIT_CONFLICT', 'REPORT_SUBMITTED'].includes(error.code ?? '')) setConflict(kind)
       else setError(error instanceof Error ? error.message : '보고서를 저장하지 못했습니다.')
     } finally {
       setBusy(false)
@@ -131,17 +161,27 @@ export default function TeamReports({ members, teamId, readOnly = false, initial
   }
 
   async function reload() {
+    operation.current++
     setBusy(true)
     setError('')
     try {
-      setReports(await teamGet<Reports>(withTeam('reports/' + week, teamId)))
+      const latest = await teamGet<Reports>(withTeam('reports/' + week, teamId))
+      versions.current = reportVersions(latest)
+      editing.current = null
+      setReports(latest)
       setReloadCount(count => count + 1)
-      setConflict(false)
+      setConflict(null)
     } catch (error) {
       setError(error instanceof Error ? error.message : '최신 보고서를 불러오지 못했습니다.')
     } finally {
       setBusy(false)
     }
+  }
+
+  function changeMode(value: typeof mode) {
+    if (value === mode) return
+    editing.current = null
+    setMode(value)
   }
 
   const submitted = reports ? reports.submittedBy ?? reports.submissions.map(({ userId, name, submittedAt }) => ({ userId, name, submittedAt: submittedAt ?? '' })) : []
@@ -157,31 +197,36 @@ export default function TeamReports({ members, teamId, readOnly = false, initial
         <h2 id="ttech-report-title">주간보고</h2>
         <p className="sw-rp-intro">이번 주에 한 일을 각자 보고합니다. 제출 현황과 팀원 보고는 같은 팀 누구나 보고, 팀 보고는 함께 써서 게시합니다.</p>
         <DateStepper label="보고 주간(월요일)" value={week} step={7} unit="주" disabled={busy} current={currentWeek()} onChange={value => {
+          const monday = offsetDay(value, -((new Date(value).getUTCDay() + 6) % 7))
+          if (monday === week) return
+          operation.current++
+          editing.current = null
+          versions.current = undefined
           setReports(undefined)
           setError('')
           setFeedback('')
-          setConflict(false)
+          setConflict(null)
           // 날짜 칸에서 다른 요일을 골라도 그 주 월요일로 맞춥니다.
-          setWeek(offsetDay(value, -((new Date(value).getUTCDay() + 6) % 7)))
+          setWeek(monday)
         }}>{koreanDay(week, false)} ~ {koreanDay(offsetDay(week, 6), false).replace(/^\d+년 /, '')}</DateStepper>
       </div>
       {badge && reports && <span className={`sw-rp-badge ${shown?.submittedAt ? 'is-stage-3' : shown ? 'is-stage-1' : 'is-stage-0'}`}>{badge}</span>}
     </header>
     <div className="sw-rp-tabs" role="group" aria-label="보고 종류">
-      {!readOnly && <button type="button" disabled={busy} aria-pressed={mode === 'personal'} onClick={() => setMode('personal')}>내 보고</button>}
-      <button type="button" disabled={busy} aria-pressed={mode === 'team'} onClick={() => setMode('team')}>팀 보고</button>
-      <button type="button" disabled={busy} aria-pressed={mode === 'submissions'} onClick={() => setMode('submissions')}>제출 현황{reports && <small>{submitted.length}/{total}</small>}</button>
+      {!readOnly && <button type="button" disabled={busy} aria-pressed={mode === 'personal'} onClick={() => changeMode('personal')}>내 보고</button>}
+      <button type="button" disabled={busy} aria-pressed={mode === 'team'} onClick={() => changeMode('team')}>팀 보고</button>
+      <button type="button" disabled={busy} aria-pressed={mode === 'submissions'} onClick={() => changeMode('submissions')}>제출 현황{reports && <small>{submitted.length}/{total}</small>}</button>
     </div>
     {error && <p role="alert" className="ttech-error">{error}</p>}
-    {conflict && mode === 'team' && <EditConflictNotice busy={busy} onReload={() => void reload()} />}
+    {conflict && mode === conflict && <EditConflictNotice busy={busy} onReload={() => void reload()} />}
     {feedback && <p role="status" className="sw-rp-saved">{feedback}</p>}
     {!reports && !error && <div className="sw-page-loading" role="status" aria-label="보고서를 불러오는 중입니다."><i /><i /></div>}
     {reports && mode === 'personal' && <>
       {!reports.personal?.submittedAt && <Summary work={reports} />}
-      <ReportForm key={week + '/personal'} report={reports.personal} work={reports} publishLabel="보고 제출" busy={busy} onSave={input => void save('personal', input)} />
+      <ReportForm key={`${week}/personal/${reloadCount}`} report={reports.personal} work={reports} publishLabel="보고 제출" busy={busy} onEdit={() => { editing.current = 'personal' }} onSave={input => void save('personal', input)} />
     </>}
     {reports && mode === 'team' && (lead
-      ? <ReportForm key={`${week}/team/${reloadCount}`} report={reports.team} publishLabel="팀 보고 게시" busy={busy} onSave={input => void save('team', input)} />
+      ? <ReportForm key={`${week}/team/${reloadCount}`} report={reports.team} publishLabel="팀 보고 게시" busy={busy} onEdit={() => { editing.current = 'team' }} onSave={input => void save('team', input)} />
       : reports.team ? <ReadReport report={reports.team} /> : <p className="sw-rp-empty-text">게시된 팀 보고가 없습니다.</p>)}
     {reports && mode === 'submissions' && <div className="sw-rp-submissions">
       <div className="sw-page-progress">

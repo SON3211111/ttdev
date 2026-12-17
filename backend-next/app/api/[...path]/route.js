@@ -6,6 +6,7 @@ import { teamReports } from '../../../team/team-reports.mjs'
 import { companyOverview, teamOverview } from '../../../team/team-dashboard.mjs'
 import { teamMeetings } from '../../../team/team-meetings.mjs'
 import { teamNotifications } from '../../../team/team-notifications.mjs'
+import { teamEvents } from '../../../team/team-events.mjs'
 import { teams, users as orgUsers } from '../../../team/team-org.mjs'
 import { assistant, assistantConversationEnd, assistantFeedback, assistantOptions, assistantRun } from '../../../team/team-assistant.mjs'
 import { nluStatus, warmNlu } from '../../../nlu/runtime/analyze.mjs'
@@ -66,11 +67,11 @@ async function teamRequest(db, request, [resource, ...path], search) {
   if (resource === 'company' && path[0] === 'work') {
     const value = search.get('team')
     if (value === null) return teamWork(db, request, path.slice(1), search, user, { company: true })
-    if (request.method !== 'GET' || path.length !== 1) throw new ApiError(403, 'FORBIDDEN', '다른 부서 캘린더는 조회만 할 수 있습니다.')
+    if (request.method !== 'GET' || (path.length !== 1 && !(path.length === 2 && path[1] === 'events'))) throw new ApiError(403, 'FORBIDDEN', '다른 부서 캘린더는 조회만 할 수 있습니다.')
     if (!/^\d+$/.test(value) || +value < 1 || +value > 2147483647) throw new ApiError(400, 'INVALID_REQUEST', '팀을 확인해 주세요.', 'team')
     const params = new URLSearchParams(search)
     params.delete('team')
-    return teamWork(db, request, [], params, user, { company: true, companyTeam: +value })
+    return teamWork(db, request, path.slice(1), params, user, { company: true, companyTeam: +value })
   }
   // 전사 대시보드는 팀을 고르지 않는다(회사 관리자는 소속 팀이 없을 수 있음).
   if (resource === 'dashboard' && path.length === 1 && path[0] === 'company' && request.method === 'GET') {
@@ -84,6 +85,17 @@ async function teamRequest(db, request, [resource, ...path], search) {
   }
   if (resource === 'teams') return teams(db, request, path, user)
   if (resource === 'users') return orgUsers(db, request, path, user)
+  if (resource === 'events' && !path.length && request.method === 'GET') {
+    if (search.get('view') === 'portal') return teamEvents(db, request, user, user.teamId, search)
+    if (search.get('view') === 'company') {
+      if (!canViewAll(user)) throw new ApiError(403, 'FORBIDDEN', '전사 현황은 회사 관리자만 조회할 수 있습니다.')
+      return teamEvents(db, request, user, null, search)
+    }
+    const team = await teamScope(db, request, user, search)
+    const params = new URLSearchParams(search)
+    params.delete('team')
+    return teamEvents(db, request, user, team, params)
+  }
   if (!['work', 'reports', 'meetings', 'dashboard', 'members'].includes(resource)) return
   const team = await teamScope(db, request, user, search)
   const params = new URLSearchParams(search)
@@ -111,7 +123,7 @@ async function handle(request, { params }) {
       checkOrigin(request)
       const response = await teamRequest(await database(), request, path, search)
       if (response) {
-        response.headers.set('Cache-Control', 'no-store')
+        if (!response.headers.has('Cache-Control')) response.headers.set('Cache-Control', 'no-store')
         return response
       }
     }

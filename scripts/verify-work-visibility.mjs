@@ -22,26 +22,31 @@ async function verifyBrowser(title, teammate) {
     await page.goto(`${base}/#personal-calendar`, { waitUntil: 'networkidle' })
     await page.getByText(title, { exact: true }).first().click()
     const drawer = page.getByRole('dialog')
+    // 2026-12-17: 저장된 업무는 읽기 화면으로 열리고 '수정'을 눌러야 입력 칸이 열린다.
+    await drawer.getByRole('button', { name: '수정', exact: true }).click()
     const group = drawer.getByRole('group', { name: '공개 범위', exact: true })
     assert.equal(await group.getByRole('button', { name: '개인' }).getAttribute('aria-pressed'), 'true', '패널에서 현재 범위 선택')
     step = '캘린더 패널 저장'
     await group.getByRole('button', { name: '팀원' }).click()
     const saveResponse = page.waitForResponse(response => response.request().method() === 'PUT' && response.url().endsWith(`/${id}`))
-    await drawer.getByRole('button', { name: '업무 저장' }).click()
+    await drawer.getByRole('button', { name: '저장', exact: true }).click()
     assert.equal((await saveResponse).status(), 200, '캘린더 패널에서 공개 범위 저장')
     scope = 'team'
     await drawer.waitFor({ state: 'hidden' })
 
     step = '전체 상세 저장'
     await page.goto(`${base}/#work/${id}`, { waitUntil: 'networkidle' })
+    await page.getByRole('button', { name: '수정', exact: true }).click()
     const detail = page.getByRole('group', { name: '공개 범위', exact: true })
     const titleInput = page.getByRole('textbox', { name: '업무 제목' })
     await titleInput.fill('저장되지 않은 초안')
-    step = '동료가 상태 변경한 뒤 충돌 확인'
-    const updated = await request(`work/${id}/status`, 'PUT', teammate, { status: 'DONE' })
-    assert.equal(updated.status, 200, '동료의 칸반 상태 변경')
+    // 2026-12-17부터 팀 업무는 담당자만 바꿀 수 있어, 충돌은 담당자가 다른 창(API)에서 상태를 바꾼 경우로 만든다.
+    step = '다른 창에서 상태 변경한 뒤 충돌 확인'
+    assert.equal((await request(`work/${id}/status`, 'PUT', teammate, { status: 'DONE' })).status, 403, '동료는 상태 변경 불가')
+    const updated = await request(`work/${id}/status`, 'PUT', owner, { status: 'DONE' })
+    assert.equal(updated.status, 200, '다른 창의 칸반 상태 변경')
     const conflict = page.waitForResponse(response => response.request().method() === 'PUT' && response.url().endsWith(`/${id}`))
-    await page.getByRole('button', { name: '업무 저장' }).click()
+    await page.getByRole('button', { name: '저장', exact: true }).click()
     assert.equal((await conflict).status(), 409, '오래된 편집 화면 저장 차단')
     const reload = page.getByRole('button', { name: '최신 내용 불러오기' })
     await reload.waitFor()
@@ -52,19 +57,19 @@ async function verifyBrowser(title, teammate) {
     page.once('dialog', dialog => dialog.accept())
     await reload.click()
     await reload.waitFor({ state: 'hidden' })
-    assert.equal(await titleInput.inputValue(), title, '서버 최신 제목 불러오기')
-    assert.equal(await page.locator('select[name="status"]').inputValue(), '완료', '동료의 상태 유지')
+    assert.equal(await titleInput.inputValue(), title, '서버 최신 제목 불러오기(수정 화면 유지)')
+    assert.equal(await page.locator('input[name="status"]:checked').inputValue(), '완료', '다른 창에서 바꾼 상태 유지')
     await titleInput.fill(`${title} 수정`)
     step = '최신 버전에서 재저장'
     await detail.getByRole('button', { name: '전체' }).click()
     const moved = page.waitForResponse(response => response.request().method() === 'PUT' && response.url().endsWith(`/${id}`))
-    await page.getByRole('button', { name: '업무 저장' }).click()
+    await page.getByRole('button', { name: '저장', exact: true }).click()
     assert.equal((await moved).status(), 200, '전체 상세에서 공개 범위 저장')
     scope = 'company'
     step = '변경된 상세 주소'
     await page.waitForURL(`**/#company-work/${id}`)
-    step = '변경된 상세의 공개 범위'
-    await detail.getByRole('button', { name: '전체', pressed: true }).waitFor()
+    step = '변경된 상세의 공개 범위(저장 뒤 읽기 화면)'
+    await page.locator('.sw-read-facts .sw-detail-fact', { hasText: '공개 범위' }).filter({ hasText: '전체' }).waitFor()
     step = '변경 이력 열기'
     await page.getByText('변경 이력', { exact: true }).click()
     step = '공개 범위 변경 이력 표시'

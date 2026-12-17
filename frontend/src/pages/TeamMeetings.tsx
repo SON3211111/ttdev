@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, CheckSquare, ClipboardList, Clock3, Link2, ListChecks, ListTodo, Lightbulb, MapPin, Plus, Printer, UserRound, Users } from 'lucide-react'
 import { teamGet, teamWrite, withTeam, type TeamMember, type TeamUser } from '../api/team'
+import { watchTeamChanges } from '../api/team-changes'
 import { canGoBack } from '../navigation'
 import { DateStepper, EditConflictNotice, FieldCard, ReadField } from '../components/ReportParts'
 import { ApiRequestError } from '../api/request'
@@ -47,6 +48,10 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
   const [members, setMembers] = useState<TeamMember[]>([])
   const [membersReady, setMembersReady] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [checked, setChecked] = useState<number>()
+  const editing = useRef(false)
+  const operation = useRef(0)
+  const version = useRef<string | null | undefined>(undefined)
   const path = `meetings/${kind}/${day}`
   const ready = result?.day === day
   const meeting = ready ? result.value : null
@@ -55,14 +60,32 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
   const editable = !readOnly
 
   useEffect(() => {
-    if (!day) return
-    const controller = new AbortController()
-    Promise.all([teamGet<Meeting | null>(withTeam(path, teamId), controller.signal), teamGet<LinkedWork[]>(withTeam(path + '/work', teamId), controller.signal)])
-      .then(([value, work]) => setResult({ day, value, work })).catch(error => {
-      if (!controller.signal.aborted) setError(error.message)
+    if (!day || pending) return
+    return watchTeamChanges(withTeam(`events?view=meeting&kind=${kind}&day=${day}`, teamId), signal => {
+      const generation = operation.current
+      Promise.all([teamGet<Meeting | null>(withTeam(path, teamId), signal), teamGet<LinkedWork[]>(withTeam(path + '/work', teamId), signal)])
+        .then(([value, work]) => {
+          if (signal.aborted || generation !== operation.current) return
+          const nextVersion = value?.version ?? null
+          if (editing.current) {
+            if (version.current !== nextVersion) setConflict(true)
+            if (value) setResult(current => current?.value && current.day === day ? { ...current, value: {
+              ...current.value, followupWork: value.followupWork, followupProgress: value.followupProgress,
+            } } : current)
+            return
+          }
+          if (version.current !== nextVersion) {
+            version.current = nextVersion
+            setReloadCount(count => count + 1)
+            setChecked(undefined)
+            setConflict(false)
+          }
+          setResult({ day, value, work })
+        }).catch(error => {
+          if (!signal.aborted && generation === operation.current) setError(error.message)
+        })
     })
-    return () => controller.abort()
-  }, [day, path, teamId])
+  }, [day, kind, path, teamId, pending])
 
   // 참석자 고르기·후속 업무 담당자에 쓰는 팀 구성원 목록
   useEffect(() => {
@@ -75,6 +98,7 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
   // 후속 업무 등록: 캘린더 업무로 만들고 이 회의에 잇는다(서버가 회의록을 새로 돌려준다).
   async function addFollowup(form: HTMLFormElement) {
     const data = new FormData(form)
+    operation.current++
     setPending(true)
     setError('')
     setSaved(false)
@@ -99,11 +123,14 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
 
   async function save(input: object) {
     if (readOnly) return
+    operation.current++
     setPending(true)
     setError('')
     setSaved(false)
     try {
       const value = await teamWrite<Meeting>(withTeam(path, teamId), 'PUT', { ...input, baseVersion: meeting?.version ?? null })
+      version.current = value.version
+      editing.current = false
       setResult({ day, value, work })
       setConflict(false)
       setSaved(true)
@@ -116,16 +143,18 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
   }
 
   const current = period(kind)
-  const [checked, setChecked] = useState<number>()
   const checkedCount = checked ?? meeting?.workIds.filter(id => work.some(item => item.id === id)).length ?? 0
 
   async function reload() {
+    operation.current++
     setPending(true)
     setError('')
     try {
       const [value, latestWork] = await Promise.all([
         teamGet<Meeting | null>(withTeam(path, teamId)), teamGet<LinkedWork[]>(withTeam(path + '/work', teamId)),
       ])
+      version.current = value?.version ?? null
+      editing.current = false
       setResult({ day, value, work: latestWork })
       setChecked(undefined)
       setReloadCount(count => count + 1)
@@ -140,6 +169,10 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
   function changeDay(value: string) {
     // 주간회의는 월요일 기준이라, 날짜 칸에서 다른 요일을 골라도 그 주 월요일로 맞춥니다(주간보고와 같음).
     if (kind === 'weekly') value = shiftDay(value, -((new Date(value + 'T00:00:00Z').getUTCDay() + 6) % 7))
+    if (day === value) return
+    operation.current++
+    version.current = undefined
+    editing.current = false
     setDay(value)
     setError('')
     setSaved(false)
@@ -176,7 +209,7 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
     {conflict && <EditConflictNotice busy={pending} onReload={() => void reload()} />}
     {saved && <p role="status" className="sw-rp-saved">저장했습니다.</p>}
     {!ready && day && !error && <div className="sw-page-loading" role="status" aria-label="보고서를 불러오는 중입니다."><i /><i /></div>}
-    {ready && (editable ? <form className="sw-rp-form" key={`${path}/${reloadCount}`} onSubmit={(event: FormEvent<HTMLFormElement>) => {
+    {ready && (editable ? <form className="sw-rp-form" key={`${path}/${reloadCount}`} onChange={() => { editing.current = true }} onSubmit={(event: FormEvent<HTMLFormElement>) => {
       event.preventDefault()
       const data = new FormData(event.currentTarget)
       void save({ ...Object.fromEntries(keys.map(key => [key, data.get(key)])), time: data.get('time'), place: data.get('place'),
@@ -244,7 +277,7 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
         <input name="dueDate" type="date" required min={day} aria-label="마감일" />
         <button type="submit" className="sw-primary" disabled={pending}><Plus size={15} />업무로 등록</button>
       </form> : <p className="sw-rp-help">회의록을 저장하면 여기서 후속 업무를 캘린더 업무로 바로 등록할 수 있어요.</p>)}
-      {!readOnly && meeting && <p className="sw-rp-help">등록한 업무는 캘린더·업무 현황에 생기고, 완료하면 여기 진행률이 올라가요. </p>}
+      {!readOnly && meeting && <p className="sw-rp-help">등록한 업무는 캘린더·업무에 생기고, 완료하면 여기 진행률이 올라가요. </p>}
     </section>}
   </section>
 }

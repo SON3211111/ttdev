@@ -1,6 +1,88 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { teamWork } from './team-work.mjs'
+import { calendarTransaction } from './calendar-events.mjs'
+
+const dateRange = 'from=2026-12-01&to=2026-12-31'
+const listWork = (db, scope, params = dateRange, user = { id: 1 }) =>
+  teamWork(db, new Request('http://localhost/work'), [], new URLSearchParams(params), user, scope)
+
+function pendingLists() {
+  const queries = []
+  const db = {
+    request: () => ({
+      input() {},
+      query() {
+        const gate = Promise.withResolvers()
+        queries.push(gate)
+        return gate.promise
+      },
+    }),
+    transaction: () => ({ begin: async () => {}, commit: async () => {}, rollback: async () => {} }),
+  }
+  const finish = (index, id) => queries[index].resolve({ recordset: [{ id, dueDate: '2026-12-31', alertJson: '[]' }] })
+  return { db, queries, finish }
+}
+
+test('concurrent work lists share identical authorized SQL and bindings only', async () => {
+  const { db, queries, finish } = pendingLists()
+  const sameTeam = Array.from({ length: 30 }, (_, i) => listWork(db, { team: 2 },
+    i % 2 ? `${dateRange}&status=WAITING&includeCompany=1` : `includeCompany=1&status=WAITING&${dateRange}`, { id: i + 1 }))
+  assert.equal(queries.length, 1)
+  const otherLists = [
+    listWork(db, { team: 3 }, `${dateRange}&status=WAITING&includeCompany=1`),
+    listWork(db, { team: 2, otherTeam: true }, `${dateRange}&status=WAITING&includeCompany=1`),
+    listWork(db, { team: 2 }, `${dateRange}&status=WAITING`),
+    listWork(db, { team: 2 }, `${dateRange}&status=DONE&includeCompany=1`),
+    listWork(db, { team: 2 }, 'from=2027-01-01&to=2027-01-31&status=WAITING&includeCompany=1'),
+    listWork(db, { owner: 1 }),
+    listWork(db, { owner: 2 }),
+    listWork(db, { company: true, companyTeam: 2 }),
+    listWork(db, { company: true, companyTeam: 3 }),
+  ]
+  assert.equal(queries.length, 10)
+  queries.forEach((_, index) => finish(index, index + 1))
+  const ids = requests => Promise.all(requests.map(async request => (await (await request).json())[0].id))
+  assert.deepEqual(await ids(sameTeam), Array(30).fill(1))
+  assert.deepEqual(await ids(otherLists), [2, 3, 4, 5, 6, 7, 8, 9, 10])
+  const later = listWork(db, { team: 2 }, `${dateRange}&status=WAITING&includeCompany=1`)
+  assert.equal(queries.length, 11)
+  finish(10, 11)
+  assert.deepEqual(await ids([later]), [11])
+})
+
+test('committed writes prevent new work lists from joining an older query', async () => {
+  const { db, queries, finish } = pendingLists()
+  const before = listWork(db, { team: 2 })
+  await assert.rejects(calendarTransaction(db, async (_tx, changed) => {
+    changed({ team: 2 }, { id: 2 })
+    throw new Error('rollback')
+  }), /rollback/)
+  const duringRollback = listWork(db, { team: 2 })
+  assert.equal(queries.length, 1)
+  await calendarTransaction(db, async (_tx, changed) => changed({ team: 2 }, { id: 2 }))
+  const after = listWork(db, { team: 2 })
+  assert.equal(queries.length, 2)
+  finish(0, 1)
+  await Promise.all([before, duringRollback])
+  const alsoAfter = listWork(db, { team: 2 })
+  assert.equal(queries.length, 2)
+  finish(1, 2)
+  for (const request of [after, alsoAfter]) assert.equal((await (await request).json())[0].id, 2)
+})
+
+test('work list failures clear the shared request so the next read can retry', async () => {
+  const { db, queries, finish } = pendingLists()
+  const failing = [listWork(db, { team: 2 }), listWork(db, { team: 2 })]
+  assert.equal(queries.length, 1)
+  const settled = Promise.allSettled(failing)
+  queries[0].reject(new Error('database unavailable'))
+  assert.deepEqual((await settled).map(result => result.status), ['rejected', 'rejected'])
+  const retry = listWork(db, { team: 2 })
+  assert.equal(queries.length, 2)
+  finish(1, 1)
+  assert.equal((await retry).status, 200)
+})
 
 test('shared department calendars query only public work from the requested department', async () => {
   const bindings = {}
@@ -127,13 +209,55 @@ test('work detail refuses missing or stale revisions after a teammate changes on
   assert.match(statements.find(sql => sql.includes('SET title=')), /edit_version=NEWID\(\)/u)
 })
 
-test('a teammate may change status; outsiders, unknown statuses and extra fields are refused', async () => {
-  const teammate = await teamWork(notesDb(2).db, putStatus({ status: 'DONE' }), ['5', 'status'], new URLSearchParams(), { id: 1, teamId: 3 }, { team: 3 })
-  assert.equal(teammate.status, 200)
+// 2026-12-17: 팀 업무도 담당자 본인만 고친다. 같은 팀 동료의 상태·메모·수정·삭제는 막힌다.
+test('only the assignee may change team work; teammates, outsiders, unknown statuses and extra fields are refused', async () => {
+  const own = await teamWork(notesDb(1).db, putStatus({ status: 'DONE' }), ['5', 'status'], new URLSearchParams(), { id: 1, teamId: 3 }, { team: 3 })
+  assert.equal(own.status, 200)
+  await assert.rejects(teamWork(notesDb(2).db, putStatus({ status: 'DONE' }), ['5', 'status'], new URLSearchParams(), { id: 1, teamId: 3 }, { team: 3 }),
+    error => error.status === 403)
+  await assert.rejects(teamWork(notesDb(2).db, put({ notes: 'x' }), ['5', 'notes'], new URLSearchParams(), { id: 1, teamId: 3 }, { team: 3 }),
+    error => error.status === 403)
+  await assert.rejects(teamWork(notesDb(2).db, new Request('http://localhost/work/5', { method: 'DELETE' }), ['5'], new URLSearchParams(), { id: 1, teamId: 3 }, { team: 3 }),
+    error => error.status === 403)
   await assert.rejects(teamWork(notesDb(2).db, putStatus({ status: 'DONE' }), ['5', 'status'], new URLSearchParams(), { id: 1, isAdmin: true, teamId: null }, { team: 3 }),
     error => error.status === 403)
   await assert.rejects(teamWork(notesDb(1).db, putStatus({ status: 'LOST' }), ['5', 'status'], new URLSearchParams(), { id: 1 }, { owner: 1 }),
     error => error.status === 400)
   await assert.rejects(teamWork(notesDb(1).db, putStatus({ status: 'DONE', title: 'x' }), ['5', 'status'], new URLSearchParams(), { id: 1 }, { owner: 1 }),
     error => error.status === 400)
+})
+
+// 업무 구분 통합·여러 개(2026-12-17): 첫 번째가 대표(category), 전부는 categories(쉼표). 대표만 보내는 예전 요청은 추가 구분을 지우지 않는다.
+const putWork = value => new Request('http://localhost/work/5', { method: 'PUT', body: JSON.stringify({ title: '구분 시험', startDate: '2026-12-01', dueDate: '2026-12-31', status: 'WAITING', baseVersion: originalVersion, ...value }) })
+
+test('work keeps every picked category in order, the first one is the primary', async () => {
+  const { db, bindings } = notesDb(1)
+  const response = await teamWork(db, putWork({ categories: ['DEVELOP', 'QUOTE', 'DEVELOP'] }), ['5'], new URLSearchParams(), { id: 1 }, { owner: 1 })
+  assert.equal(response.status, 200)
+  assert.equal(bindings.category, 'DEVELOP')
+  assert.equal(bindings.categories, 'DEVELOP,QUOTE')
+})
+
+test('any team may pick any category; empty or unknown categories are refused', async () => {
+  const { db, bindings } = notesDb(1)
+  await teamWork(db, putWork({ categories: ['HR', 'MEETING'] }), ['5'], new URLSearchParams(), { id: 1, teamId: 3 }, { team: 3 })
+  assert.equal(bindings.categories, 'HR,MEETING')
+  for (const categories of [[], ['LOST'], 'QUOTE']) {
+    await assert.rejects(teamWork(notesDb(1).db, putWork({ categories }), ['5'], new URLSearchParams(), { id: 1 }, { owner: 1 }), { status: 400 })
+  }
+})
+
+test('an old client sending only the same primary category keeps the extra categories', async () => {
+  const { db, bindings } = notesDb(1)
+  await teamWork(db, putWork({ category: 'MEETING' }), ['5'], new URLSearchParams(), { id: 1 }, { owner: 1 })
+  assert.equal(bindings.categories, 'MEETING')
+  const changed = notesDb(1)
+  await teamWork(changed.db, putWork({ category: 'QUOTE' }), ['5'], new URLSearchParams(), { id: 1 }, { owner: 1 })
+  assert.equal(changed.bindings.categories, 'QUOTE')
+})
+
+test('category filter matches any picked category, not only the primary', async () => {
+  const { db, seen } = captureDb([])
+  await teamWork(db, new Request('http://localhost/work'), [], new URLSearchParams('category=QUOTE'), { id: 1 }, { team: 2 })
+  assert.match(seen.statement, /CHARINDEX\(',QUOTE,',','\+COALESCE\(w\.categories,w\.category\)\+','\)>0/)
 })

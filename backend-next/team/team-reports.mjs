@@ -1,4 +1,5 @@
-import { query, transaction } from '../db/db.mjs'
+import { query } from '../db/db.mjs'
+import { changeTransaction } from './change-events.mjs'
 import { canManageTeam } from './team-auth.mjs'
 import { readWork } from './team-work.mjs'
 import { ApiError, assertSameVersion, body, date, seoulToday, shiftDay, text, validate } from '../lib/validation.mjs'
@@ -59,20 +60,20 @@ async function readReports(db, week, user, team) {
 
 async function saveReport(db, request, week, kind, user, team) {
   if (kind === 'team' && !canManageTeam(user, team)) throw new ApiError(403, 'FORBIDDEN', '팀 보고는 그 팀 구성원만 작성할 수 있습니다.')
-  const input = await body(request, [...fields, 'submit', ...(kind === 'team' ? ['baseVersion'] : [])])
+  const input = await body(request, [...fields, 'submit', 'baseVersion'])
   if (typeof input.submit !== 'boolean') validate('submit')
   const [accomplishments, issues, nextPlan] = fields.map(field => text(input[field], field, 4000) ?? '')
   if (input.submit && ![accomplishments, issues, nextPlan].some(Boolean)) validate('accomplishments', '보고 내용을 입력해 주세요.')
   // 팀 보고는 팀·주마다 한 장을 같이 고친다(처음 쓴 사람이 작성자로 남는다). 개인 보고는 사람마다 한 장.
   const parameters = { week, userId: user.id, kind, team }
-  return transaction(db, async tx => {
+  return changeTransaction(db, async (tx, emit) => {
     // 예전 팀장별 팀 보고가 한 주에 여러 장이면 읽기(reportData)·목록(reportWeeks)과 같은 줄을 고른다: 게시된 최신 > 이름순 첫 초안.
     const [existing] = await query(tx, `SELECT TOP (1) r.submitted_at AS submittedAt,r.user_id AS userId,r.edit_version AS version FROM team_reports r WITH (UPDLOCK,HOLDLOCK)
       JOIN team_users u ON u.id=r.user_id
       WHERE r.team_id=@team AND r.week_start=@week AND r.kind=@kind AND (@kind='team' OR r.user_id=@userId)
       ORDER BY CASE WHEN r.submitted_at IS NULL THEN 1 ELSE 0 END,r.submitted_at DESC,u.name,u.id`, parameters)
     if (existing) parameters.userId = existing.userId
-    if (kind === 'team') assertSameVersion(input.baseVersion, existing?.version)
+    if (kind === 'team' || input.baseVersion !== undefined) assertSameVersion(input.baseVersion, existing?.version)
     if (existing?.submittedAt) throw new ApiError(409, 'REPORT_SUBMITTED', '제출한 보고는 수정할 수 없습니다.')
     const work = kind === 'personal' ? await weekWork(tx, week, user.id, team) : { completed: [], upcoming: [] }
     const snapshot = input.submit && kind === 'personal' ? JSON.stringify(work) : null
@@ -87,6 +88,7 @@ async function saveReport(db, request, week, kind, user, team) {
     }
     const [row] = await query(tx, `SELECT ${columns} FROM team_reports r JOIN team_users u ON u.id=r.user_id
       WHERE r.team_id=@team AND r.week_start=@week AND r.user_id=@userId AND r.kind=@kind`, parameters)
+    emit({ type: 'report', team, week, kind, userId: user.id, submitted: input.submit })
     return Response.json({ report: reportView(row), ...work })
   })
 }

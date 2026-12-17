@@ -1,19 +1,23 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { Paperclip } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Download, FileText, Image as ImageIcon, Paperclip, Trash2, UploadCloud } from 'lucide-react'
 import { teamGet, teamWrite, withTeam } from '../api/team'
 
 type FileItem = { id: number; filename: string; size: number }
+
+const size = (bytes: number) => bytes < 1024 * 1024 ? Math.max(1, Math.ceil(bytes / 1024)) + 'KB' : (bytes / 1024 / 1024).toFixed(1) + 'MB'
 
 function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : '첨부 파일을 처리하지 못했습니다.'
 }
 
-export default function WorkAttachments({ path, teamId, canEdit }: { path: string; teamId?: number; canEdit: boolean }) {
+export default function WorkAttachments({ path, teamId, canEdit, onCount }: { path: string; teamId?: number; canEdit: boolean; onCount?: (count: number) => void }) {
   const [files, setFiles] = useState<FileItem[]>()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
-  const [chosen, setChosen] = useState('')
+  const [uploading, setUploading] = useState('')
+  const [dragging, setDragging] = useState(false)
   const base = withTeam(path, teamId)
+  useEffect(() => { if (files) onCount?.(files.length) }, [files, onCount])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -23,17 +27,20 @@ export default function WorkAttachments({ path, teamId, canEdit }: { path: strin
     return () => controller.abort()
   }, [base])
 
-  async function upload(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const form = event.currentTarget
-    const file = new FormData(form).get('attachment')
-    if (!(file instanceof File) || !file.size) return
+  // 첨부(2026-12-17): 파일을 고르거나 상자에 끌어다 놓으면 바로 올린다(따로 '첨부' 버튼 없음).
+  async function upload(file: File | null | undefined, input?: HTMLInputElement) {
+    if (!file || !file.size) return
     setError('')
+    if (!/^(application\/pdf|image\/png|image\/jpeg)$/.test(file.type)) {
+      setError('PDF, PNG, JPEG 파일만 올릴 수 있습니다.')
+      return
+    }
     if (file.size > 5 * 1024 * 1024) {
       setError('첨부 파일은 5MB까지 올릴 수 있습니다.')
       return
     }
     setPending(true)
+    setUploading(file.name)
     try {
       const url = new URL('/api/team/' + base, location.origin)
       url.searchParams.set('name', file.name)
@@ -47,12 +54,12 @@ export default function WorkAttachments({ path, teamId, canEdit }: { path: strin
       }
       const item: FileItem = await response.json()
       setFiles(previous => [item, ...(previous ?? [])])
-      form.reset()
-      setChosen('')
     } catch (error) {
       setError(errorMessage(error))
     } finally {
+      if (input) input.value = ''
       setPending(false)
+      setUploading('')
     }
   }
 
@@ -69,24 +76,29 @@ export default function WorkAttachments({ path, teamId, canEdit }: { path: strin
     }
   }
 
-  return <section className="sw-work-files" aria-label="첨부 파일">
-    <h3>첨부 파일</h3>
+  const href = (file: FileItem) => '/api/team/' + withTeam(path + '/' + file.id, teamId)
+  return <section className="sw-work-files sw-files" aria-labelledby="sw-files-title">
+    <h3 id="sw-files-title"><Paperclip size={16} aria-hidden="true" />첨부 파일{!!files?.length && <span className="sw-files-count">{files.length}</span>}</h3>
     {error && <p role="alert" className="sw-error">{error}</p>}
-    {files?.length === 0 && <p>첨부된 파일이 없습니다.</p>}
-    {!!files?.length && <ul>{files.map(file => <li key={file.id}>
-      <a href={'/api/team/' + withTeam(path + '/' + file.id, teamId)} download>{file.filename}</a>
-      <small>{Math.ceil(file.size / 1024)}KB</small>
-      {canEdit && <button className="sw-secondary" type="button" disabled={pending}
-        aria-label={file.filename + ' 삭제'} onClick={() => { if (window.confirm('이 첨부 파일을 삭제할까요?')) void remove(file) }}>삭제</button>}
-    </li>)}</ul>}
-    {canEdit && files && <form onSubmit={upload}>
-      {/* 기본 파일 입력은 숨기고(키보드·화면 읽기 프로그램으로는 그대로 쓸 수 있음) 버튼 모양의 label로 엽니다. */}
-      <label className="sw-secondary sw-file-pick"><Paperclip size={15} aria-hidden="true" />파일 선택
-        <input className="sr-only" type="file" name="attachment" accept="application/pdf,image/png,image/jpeg" required disabled={pending}
-          onChange={event => setChosen(event.target.files?.[0]?.name ?? '')} /></label>
-      <span className={'sw-file-name' + (chosen ? '' : ' sw-file-none')}>{chosen || '선택된 파일 없음'}</span>
-      <button className="sw-primary" type="submit" disabled={pending || !chosen}>{pending ? '올리는 중…' : '첨부'}</button>
-      <small className="sw-file-note">PDF·PNG·JPEG, 파일당 최대 5MB</small>
-    </form>}
+    {!!files?.length && <ul className="sw-files-list">{files.map(file => {
+      const image = /\.(png|jpe?g)$/i.test(file.filename)
+      return <li key={file.id}>
+        <span className={'sw-files-icon' + (image ? ' is-image' : '')} aria-hidden="true">{image ? <ImageIcon size={17} /> : <FileText size={17} />}</span>
+        <span className="sw-files-meta"><a href={href(file)} download title={file.filename}>{file.filename}</a><small>{size(file.size)}</small></span>
+        <a className="sw-files-action" href={href(file)} download aria-label={file.filename + ' 내려받기'} title="내려받기"><Download size={16} aria-hidden="true" /></a>
+        {canEdit && <button className="sw-files-action is-danger" type="button" disabled={pending} title="삭제"
+          aria-label={file.filename + ' 삭제'} onClick={() => { if (window.confirm('이 첨부 파일을 삭제할까요?')) void remove(file) }}><Trash2 size={16} aria-hidden="true" /></button>}
+      </li>
+    })}</ul>}
+    {files?.length === 0 && !canEdit && <p className="sw-files-empty">첨부된 파일이 없습니다.</p>}
+    {canEdit && files && <label className={'sw-files-drop' + (dragging ? ' is-over' : '') + (pending ? ' is-busy' : '')}
+      onDragOver={event => { event.preventDefault(); setDragging(true) }} onDragLeave={() => setDragging(false)}
+      onDrop={event => { event.preventDefault(); setDragging(false); if (!pending) void upload(event.dataTransfer.files[0]) }}>
+      <UploadCloud size={22} aria-hidden="true" />
+      <span><b>{uploading ? uploading + ' 올리는 중…' : '파일 선택'}</b>{!uploading && <> 또는 여기로 끌어다 놓기</>}</span>
+      <small>PDF·PNG·JPEG, 파일당 최대 5MB</small>
+      <input className="sr-only" type="file" name="attachment" accept="application/pdf,image/png,image/jpeg" disabled={pending}
+        onChange={event => void upload(event.target.files?.[0], event.target)} />
+    </label>}
   </section>
 }

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { BellRing, CalendarDays, CircleAlert, CircleCheck, ClipboardList, PartyPopper, Plus } from 'lucide-react'
-import { CategoryBadge } from './SharedBadges'
+import { CategoryBadges } from './SharedBadges'
 import { overdueDays, plainMemo, workCode, type Task, type View } from './smartwork-data'
 
 // 오늘의 업무·알림·지연 업무·완료 업무 페이지(2026-12-10): 맨 위 요약 → 묶음별 목록 → 읽기 쉬운 한 줄. 데이터는 화면이 이미 가진 목록만 씁니다.
@@ -190,7 +190,7 @@ function Row({ task, kind, today, open, toggle, canEdit, pending }: { task: Task
       {lead}
       <span className="sw-row-body">
         <strong>{task.title || task.company}</strong>
-        <span className="sw-row-tags"><CategoryBadge category={task.category} />{task.company && task.title && <span className="sw-row-company">{task.company}</span>}
+        <span className="sw-row-tags"><CategoryBadges categories={task.categories} />{task.company && task.title && <span className="sw-row-company">{task.company}</span>}
           <span>{workCode(task.id)}</span><span>{task.start === task.end ? task.start : `${task.start} ~ ${task.end}`}</span>
           {kind === 'completed' && task.completedDate && <span>{task.completedDate} 완료</span>}</span>
         {sub && <small>{sub}</small>}
@@ -206,7 +206,7 @@ function Row({ task, kind, today, open, toggle, canEdit, pending }: { task: Task
 }
 
 const empties: Record<WorkPageKind, { icon: typeof ClipboardList; title: string; text: string }> = {
-  today: { icon: ClipboardList, title: '오늘 잡힌 업무가 없어요', text: '새 업무를 등록하거나 캘린더에서 이번 주 일정을 확인해 보세요.' },
+  today: { icon: ClipboardList, title: '오늘 미완료 업무가 없어요', text: '새 업무를 등록하거나 캘린더에서 이번 주 일정을 확인해 보세요.' },
   notifications: { icon: BellRing, title: '오늘 울릴 알림이 없어요', text: '업무에 알림을 켜 두면 시작 전에 여기에 모입니다.' },
   overdue: { icon: PartyPopper, title: '밀린 업무가 없어요', text: '마감이 지난 미완료 업무가 하나도 없습니다.' },
   completed: { icon: CircleCheck, title: '이 기간에 완료한 업무가 없어요', text: '완료 월을 바꿔 다른 달을 볼 수 있습니다.' },
@@ -217,7 +217,8 @@ export function WorkPage({ kind, title, tasks, loading, today, month, setMonth, 
   kind: WorkPageKind; title: string; tasks: Task[]; loading: boolean; today: string; month?: string; setMonth?: (month: string) => void; previousCount?: number
   open: (task: Task) => void; toggle: (task: Task) => void; canEdit: (task: Task) => boolean; pendingId?: string; create?: () => void; navigate: (view: View) => void
 }) {
-  const shown = kind === 'completed' ? tasks.filter(task => task.status === '완료' && task.completedDate && (!month || task.completedDate.startsWith(month))) : tasks
+  const shown = kind === 'completed' ? tasks.filter(task => task.status === '완료' && task.completedDate && (!month || task.completedDate.startsWith(month)))
+    : kind === 'today' ? tasks.filter(task => task.status !== '완료') : tasks
   const thisMonth = today.slice(0, 7)
   const [year, number] = thisMonth.split('-').map(Number)
   const months = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(year, number - 1 - i, 1)).toISOString().slice(0, 7))
@@ -235,6 +236,7 @@ export function WorkPage({ kind, title, tasks, loading, today, month, setMonth, 
           <option value="">전체 기간</option>
         </select></label>}
     </header>
+    {!loading && kind === 'today' && tasks.length > 0 && <Summary kind={kind} tasks={tasks} today={today} />}
     {loading ? <div className="sw-page-loading" role="status"><span className="sr-only">업무를 불러오는 중입니다.</span>{[0, 1, 2].map(i => <i key={i} />)}</div>
       : !shown.length ? <div className={`sw-page-empty sw-page-empty-${kind}`}>
         <span aria-hidden="true"><EmptyIcon size={30} /></span><strong>{empty.title}</strong><p>{empty.text}</p>
@@ -242,7 +244,7 @@ export function WorkPage({ kind, title, tasks, loading, today, month, setMonth, 
           <button type="button" className="sw-secondary" onClick={() => navigate('calendar')}><CalendarDays size={16} />캘린더 보기</button></div>
       </div>
       : <>
-        <Summary kind={kind} tasks={shown} today={today} previousCount={previousCount} month={month} />
+        {kind !== 'today' && <Summary kind={kind} tasks={shown} today={today} previousCount={previousCount} month={month} />}
         {groupsOf(kind, shown, today).map(group => <section key={group.key} className={'sw-page-group' + (group.tone ? ' is-' + group.tone : '')} aria-labelledby={'sw-group-' + group.key}>
           <h2 id={'sw-group-' + group.key}>{group.title}<span>{group.tasks.length}건</span>{group.note && <small>{group.note}</small>}</h2>
           <ul className={`sw-rows sw-rows-${kind}`}>{group.tasks.map(task => <Row key={task.id} task={task} kind={kind} today={today} open={open} toggle={toggle}

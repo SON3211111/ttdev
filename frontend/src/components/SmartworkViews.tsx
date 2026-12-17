@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Building2, CalendarClock, CircleAlert, Clock3, SquareKanban, X } from 'lucide-react'
-import { CategoryBadge } from './SharedBadges'
+import { CategoryBadge, CategoryBadges } from './SharedBadges'
 import { MemoText } from './MemoText'
-import { categoryLabel, type Category, type Task } from './smartwork-data'
+import { allCategories, categoryLabel, type Category, type Task } from './smartwork-data'
 
 // 업체 한 줄(서버가 업체마다 센 값, GET work/companies). 업무 이력은 상세를 열 때 따로 읽는다.
 // 2026-12-15: 상태별 건수·기한 초과·마지막 활동·다음 미팅·구분별 건수·견적→납품을 더했다(예전 서버는 보내지 않아 0으로 본다).
@@ -35,8 +35,8 @@ function StatusStack({ row, width }: { row: CompanyRow; width: number }) {
 }
 const statusLegend = <p className="sw-legend" aria-hidden="true">{['대기', '진행 중', '완료'].map((status, index) => <span key={status}><i className={'sw-stack-' + index} />{status}</span>)}</p>
 
-// 업무 구분 도넛: 조각 사이 2px 틈, 범례에 건수·비율을 항상 적는다(라이트의 자홍은 바탕 대비가 낮아 숫자로 보완). 화면 읽기용 표를 함께 둔다.
-const donutOrder: Category[] = ['estimate', 'meeting', 'delivery', 'etc']
+// 업무 구분 도넛(2026-12-17: 통합 구분 전부, 여러 구분을 고른 업무는 구분마다 1건씩 센다): 조각 사이 2px 틈, 범례에 건수·비율을 항상 적는다(라이트의 자홍은 바탕 대비가 낮아 숫자로 보완). 화면 읽기용 표를 함께 둔다.
+const donutOrder: Category[] = allCategories
 function CategoryDonut({ counts }: { counts: Partial<Record<Category, number>> }) {
   const [active, setActive] = useState<Category>()
   const parts = donutOrder.map(category => ({ category, count: counts[category] ?? 0 })).filter(part => part.count > 0)
@@ -56,7 +56,7 @@ function CategoryDonut({ counts }: { counts: Partial<Record<Category, number>> }
           <title>{`${categoryLabel(part.category)} ${part.count}건 (${Math.round(part.count / total * 100)}%)`}</title>
         </circle>)}
       <text x="50" y="47" className="sw-donut-total">{pick ? pick.count : total}</text>
-      <text x="50" y="61" className="sw-donut-caption">{pick ? categoryLabel(pick.category) : '전체 업무'}</text>
+      <text x="50" y="61" className="sw-donut-caption">{pick ? categoryLabel(pick.category) : '구분 합계'}</text>
     </svg>
     <ul className="sw-donut-legend">{parts.map(part => <li key={part.category} onMouseEnter={() => setActive(part.category)} onMouseLeave={() => setActive(undefined)}>
       <i className={`sw-cat-${part.category}`} aria-hidden="true" /><span>{categoryLabel(part.category)}</span>
@@ -102,7 +102,7 @@ function ClientDrawer({ row, today, close, loadHistory, openWork, showOnBoard }:
       {history.error ? <p className="sw-empty">업무 이력을 불러오지 못했습니다.</p> : !tasks ? <p className="sw-empty">불러오는 중…</p> : !tasks.length ? <p className="sw-empty">업무가 없습니다.</p> : null}
       <ol className="sw-timeline sw-crm-history">{(tasks ?? []).map(task => <li key={task.id}>
         <button type="button" onClick={() => openWork(task.id)} title="업무 상세 열기">
-          <time>{task.start}</time><CategoryBadge category={task.category} /><strong>{task.title || task.company}</strong><small>{task.status}</small>
+          <time>{task.start}</time><CategoryBadges categories={task.categories} /><strong>{task.title || task.company}</strong><small>{task.status}</small>
         </button>
         <MemoText text={task.notes} empty="기록 없음" />
       </li>)}</ol>
@@ -184,6 +184,7 @@ export function ClientsView({ companies, search, today, loadHistory, openWork, s
         <section className="sw-card sw-module" aria-labelledby="crm-donut">
             <h2 id="crm-donut" className="sw-dash-title">업무 구분</h2>
             <CategoryDonut counts={counts} />
+            <p className="sw-hint sw-donut-note">구분을 여러 개 고른 업무는 구분마다 1건씩 셉니다.</p>
             {quotesDone > 0 && <p className="sw-crm-convert">완료한 견적 <b>{quotesDone}건</b> 중 <b>{quotesDelivered}건</b>이 납품으로 이어졌어요 <small>({Math.round(quotesDelivered / quotesDone * 100)}%)</small></p>}
             <table className="sr-only"><caption>업무 구분별 건수</caption><tbody>{donutOrder.map(category => <tr key={category}><th scope="row">{categoryLabel(category)}</th><td>{counts[category] ?? 0}</td></tr>)}</tbody></table>
         </section>

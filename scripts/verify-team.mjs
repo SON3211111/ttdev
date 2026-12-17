@@ -305,10 +305,15 @@ const devLead = await post('auth/accept', 200, { token: devInvite.data.token, na
 assert.equal(devLead.data.user.teamKind, 'DEV')
 const devWork = (await post('work', 201, { ...workInput, category: 'DEVELOP', company: null }, devLead.cookie)).data
 assert.equal(devWork.category, 'DEVELOP')
-await post('work', 400, { ...workInput, category: 'QUOTE' }, devLead.cookie)
-await post('work', 400, { ...workInput, category: 'DEVELOP' }, lead.cookie)
+// 2026-12-17: 구분은 모든 팀 공통이라 다른 유형의 구분도 고를 수 있고, 여러 개를 고르면 첫 번째가 대표다.
+await post('work', 201, { ...workInput, category: 'QUOTE' }, devLead.cookie)
+await post('work', 201, { ...workInput, category: 'DEVELOP' }, lead.cookie)
 await post('personal/work', 201, { ...workInput, category: 'TEST' }, devLead.cookie)
-await post('personal/work', 400, { ...workInput, category: 'TEST' }, member.cookie)
+await post('personal/work', 201, { ...workInput, category: 'TEST' }, member.cookie)
+const multiWork = (await post('work', 201, { ...workInput, categories: ['DEVELOP', 'QUOTE'] }, devLead.cookie)).data
+assert.equal(multiWork.category, 'DEVELOP')
+assert.deepEqual(multiWork.categories, ['DEVELOP', 'QUOTE'])
+await post('work', 400, { ...workInput, categories: [] }, devLead.cookie)
 // 기업부설연구소는 기술 유형이며 업무 구분은 개발 유형과 같습니다.
 const researchTeam = teamList.find(team => team.name === '기업부설연구소')
 assert.equal(researchTeam.kind, 'TECH')
@@ -316,8 +321,8 @@ const researchInvite = await post('auth/invite', 201, { email: 'research-lead@ex
 const researchLead = await post('auth/accept', 200, { token: researchInvite.data.token, name: '연구소 팀장', password })
 assert.equal(researchLead.data.user.teamKind, 'TECH')
 await post('work', 201, { ...workInput, category: 'TEST', company: null }, researchLead.cookie)
-await post('work', 400, { ...workInput, category: 'QUOTE' }, researchLead.cookie)
-console.log('PASS team kind categories for team and personal work')
+await post('work', 201, { ...workInput, category: 'QUOTE' }, researchLead.cookie)
+console.log('PASS shared categories (any team, several per work) for team and personal work')
 
 // 알림 시점은 90일 전(장기 일정)부터 당일까지 고를 수 있습니다.
 const longAlerts = ['90일 전', '30일 전', '7일 전', '3일 전', '1일 전', '당일']

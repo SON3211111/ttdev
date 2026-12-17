@@ -3,6 +3,7 @@ import { promisify } from 'node:util'
 import { query, transaction } from '../db/db.mjs'
 import { clientAddress, loginLimiter } from './login-limit.mjs'
 import { assistantEnabled } from './assistant-switch.mjs'
+import { invalidateWorkLists } from './work-list-queries.mjs'
 import { ApiError, body, text, validate } from '../lib/validation.mjs'
 
 const derive = promisify(scrypt)
@@ -172,6 +173,7 @@ export async function auth(db, request, action) {
     const user = await requireUser(db, request)
     const { name } = await body(request, ['name'])
     await query(db, 'UPDATE team_users SET name=@name WHERE id=@id', { name: text(name, 'name', 80, true), id: user.id })
+    invalidateWorkLists(db)
     return Response.json({ user: await userById(db, user.id) })
   }
   if (action === 'logout') {

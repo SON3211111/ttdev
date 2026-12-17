@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Box, ChevronDown, ChevronRight, Menu, Search, X } from 'lucide-react'
-import type { View } from './smartwork-data'
+import { todayOpenLabel, type View } from './smartwork-data'
 import { NotificationMenu } from './NotificationCenter'
 import type { Notices } from './notifications'
 import { titleLabel, type TeamUser } from '../api/team'
@@ -12,7 +12,7 @@ export function Brand({ short = false }: { short?: boolean }) {
 }
 
 // 휴대폰 윗줄에 보이는 화면 이름(본문 큰 제목은 휴대폰에서 숨김).
-const pageTitles: Partial<Record<View, string>> = { workspace: '워크스페이스', calendar: '캘린더', board: '업무 현황', dashboard: '대시보드', today: '오늘의 업무',
+const pageTitles: Partial<Record<View, string>> = { workspace: '워크스페이스', calendar: '캘린더', board: '업무', dashboard: '대시보드', today: todayOpenLabel,
   notifications: '알림', overdue: '지연 업무', completed: '완료 업무', clients: '업체 관리', reports: '회의·보고서', settings: '설정' }
 
 export default function TopHeader({ portal, view, navigate, openWorkspace, search, setSearch, notices, onMenu, user, logout, spaceName }: {
@@ -23,11 +23,11 @@ export default function TopHeader({ portal, view, navigate, openWorkspace, searc
   // 휴대폰: 검색창 대신 공간 이름과 검색 아이콘을 보여 주고, 아이콘을 누르면 검색창이 윗줄 전체로 열립니다(Smartwork.css 720px).
   const [searching, setSearching] = useState(false)
   return <header className={`sw-top ${portal ? 'sw-portal-top' : ''}${searching ? ' sw-top-searching' : ''}`}>
+    <button className="sw-icon-button sw-mobile-menu" type="button" aria-label="메뉴 열기" onClick={onMenu}><Menu size={20} /></button>
     {portal ? <>
       <button className="sw-brand-button" type="button" onClick={() => navigate('portal')} aria-label="홈"><Brand /></button>
       {/* 캘린더·워크스페이스·회의·보고서는 아래 바로가기 카드와 겹쳐 상단 메뉴에서는 뺐습니다. */}
     </> : <>
-      <button className="sw-icon-button sw-mobile-menu" type="button" aria-label="메뉴 열기" onClick={onMenu}><Menu size={20} /></button>
       <p className="sw-top-title"><strong>{pageTitles[view] ?? 'T&T'}</strong>{spaceName && <small>{spaceName}</small>}</p>
       {spaceName && <p className="sw-breadcrumb"><span>{spaceName}</span><ChevronRight size={14} aria-hidden="true" /><strong><i aria-hidden="true" />스케줄 관리</strong></p>}
       <form className="sw-search" onSubmit={event => { event.preventDefault(); navigate('calendar') }}>

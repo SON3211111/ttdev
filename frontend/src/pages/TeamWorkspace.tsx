@@ -336,7 +336,11 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
       }}
       reports={reportsPanel} workspacePanel={workspacePanel} settingsPanel={settingsPanel} openDetail={navigate}
       teamName={viewTeamName} teamId={viewTeam} teamKind={viewTeamKind} readOnly={!!viewTeam}
-      teams={viewAll ? teams : undefined} ownTeamId={user?.teamId ?? undefined} selectTeam={id => setSelectedTeam(id === user?.teamId ? undefined : id)} />)
+      teams={viewAll ? teams : undefined} ownTeamId={user?.teamId ?? undefined} selectTeam={id => {
+        const team = id === user?.teamId ? undefined : id
+        if (portal) viewTeamCalendar(team)
+        else setSelectedTeam(team)
+      }} />)
   }
   // 개인 워크스페이스도 같은 캘린더 화면을 쓰고, 데이터는 본인만 접근하는 personal API에서 읽습니다. 보고서는 팀 공간에만 있습니다.
   const companyView = noTeamPersonal && smartView === 'calendar' ? 'calendar' : view.startsWith('company-') && view !== 'company-calendar' ? view.slice(8) : ''

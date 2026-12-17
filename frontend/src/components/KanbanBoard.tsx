@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { usePhone } from './use-phone'
 import { ArrowRightLeft, Building2, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown } from 'lucide-react'
-import { CategoryBadge } from './SharedBadges'
+import { CategoryBadges } from './SharedBadges'
 import { overdueDays, workCode, type Task, type WorkStatus } from './smartwork-data'
 
 // 칸반 보드(2026-12-11): 고른 달의 업무를 상태별 칸 3개로 보여 준다.
@@ -123,7 +123,7 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
           <strong>{name}</strong>
           {showOwner && task.assigneeName && <small>{shortName(task.assigneeName)}</small>}
         </> : <>
-          <span className="sw-board-meta"><CategoryBadge category={task.category} /><small>{workCode(task.id)}</small>{late > 0 && <b className="sw-overdue-badge">D+{late}</b>}</span>
+          <span className="sw-board-meta"><CategoryBadges categories={task.categories} /><small>{workCode(task.id)}</small>{late > 0 && <b className="sw-overdue-badge">D+{late}</b>}</span>
           <strong>{name}</strong>
           <small>{detail}</small>
         </>}

@@ -40,10 +40,13 @@ async function verifyBrowser(id) {
     assert.ok((await memo.textContent()).includes('<script>alert(1)</script>'), '태그는 글자로 표시')
     assert.equal(await page.locator('.sw-memo script').count(), 0, '태그를 실행하지 않음')
 
+    step = '읽기 화면(2026-12-17: 저장된 업무는 읽기로 열고 수정 버튼으로 입력)'
+    assert.equal(await page.locator('.sw-memo-field textarea').count(), 0, '읽기 화면에는 입력란 없음')
+
     step = '메모 자동 저장'
-    await memo.getByRole('button', { name: '작성' }).click()
+    await page.getByRole('button', { name: '수정', exact: true }).click()
     const saved = page.waitForResponse(response => response.request().method() === 'PUT' && response.url().endsWith(`/${id}/notes`))
-    await memo.getByRole('textbox').fill('## 자동 저장 확인\n- 첫 줄')
+    await memo.getByRole('textbox', { name: '업무 내용 / 비고' }).fill('## 자동 저장 확인\n- 첫 줄')
     assert.equal((await saved).status(), 200, '입력을 멈추면 메모 저장')
     await memo.getByText(/메모 자동 저장됨/u).waitFor()
 
@@ -51,14 +54,13 @@ async function verifyBrowser(id) {
     await page.reload({ waitUntil: 'networkidle' })
     await page.locator('.sw-memo-field').getByRole('heading', { name: '자동 저장 확인' }).waitFor()
 
-    step = 'ERP 업체정보 비활성'
-    assert.ok(await page.getByRole('button', { name: 'ERP 업체정보' }).isDisabled(), 'ERP 버튼은 연동 전 비활성')
-    await page.getByText('연동 준비 중', { exact: true }).waitFor()
+    step = 'ERP 업체정보 없음'
+    assert.equal(await page.getByRole('button', { name: 'ERP 업체정보' }).count(), 0, 'ERP 업체정보 버튼은 2026-12-17 제거')
 
-    step = '인쇄(작성 모드에서도 메모 서식 적용본)'
-    await page.locator('.sw-memo-field').getByRole('button', { name: '작성' }).click()
+    step = '인쇄(수정 화면에서도 메모 서식 적용본)'
+    await page.getByRole('button', { name: '수정', exact: true }).click()
     await page.emulateMedia({ media: 'print' })
-    for (const name of ['업무 저장', '인쇄', '링크 복사', 'ERP 업체정보', '테크 열기']) assert.equal(await page.getByRole('button', { name, exact: true }).isVisible(), false, `인쇄에서 '${name}' 숨김`)
+    for (const name of ['저장', '취소', '인쇄', '링크 복사', '테크 열기']) assert.equal(await page.getByRole('button', { name, exact: true }).isVisible(), false, `인쇄에서 '${name}' 숨김`)
     assert.equal(await page.locator('.sw-memo-field textarea').isVisible(), false, '인쇄에서 입력란 숨김')
     await page.locator('.sw-memo-field .sw-print-only').getByRole('heading', { name: '자동 저장 확인' }).waitFor()
     await page.emulateMedia({ media: 'screen' })
@@ -67,12 +69,12 @@ async function verifyBrowser(id) {
     await page.goto(`${base}/#personal-calendar`, { waitUntil: 'networkidle' })
     await page.getByRole('button', { name: '새 업무 등록' }).click()
     await page.getByRole('dialog').getByRole('textbox', { name: '업무 내용 / 비고' }).fill('임시 메모 검증')
-    await page.getByRole('dialog').getByRole('button', { name: '닫기', exact: true }).click()
+    await page.getByRole('dialog').getByRole('button', { name: '업무 패널 닫기', exact: true }).click()
     await page.getByRole('button', { name: '새 업무 등록' }).click()
     assert.equal(await page.getByRole('dialog').getByRole('textbox', { name: '업무 내용 / 비고' }).inputValue(), '임시 메모 검증', '닫았다 열어도 메모 유지')
     await page.getByRole('dialog').getByText('작성 중이던 메모를 불러왔습니다.').waitFor()
     await page.getByRole('dialog').getByRole('textbox', { name: '업무 내용 / 비고' }).fill('')
-    console.log('Edge: 메모 서식 표시(제목·할 일·굵게·링크, 태그는 글자), 자동 저장 후 새로고침 유지, ERP 비활성, 인쇄 화면, 새 업무 메모 임시 보관 확인')
+    console.log('Edge: 메모 서식 표시(제목·할 일·굵게·링크, 태그는 글자), 자동 저장 후 새로고침 유지, ERP 버튼 없음, 인쇄 화면, 새 업무 메모 임시 보관 확인')
   } catch (error) {
     console.error('브라우저 검증 실패 단계', step)
     throw error

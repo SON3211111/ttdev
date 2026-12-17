@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { CalendarCheck, CalendarDays, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Plus, SlidersHorizontal } from 'lucide-react'
+import { usePhone } from '../components/use-phone'
+import { ChevronLeft, ChevronRight, Paperclip, Plus, SlidersHorizontal, Users } from 'lucide-react'
 import PortalHome from '../components/PortalHome'
 import Sidebar from '../components/Sidebar'
 import MobileTabBar from '../components/MobileTabBar'
@@ -8,6 +9,7 @@ import CalendarView, { type CalendarMode } from '../components/CalendarView'
 import TaskDrawer, { type DrawerState, type SaveTarget } from '../components/TaskDrawer'
 import WorkAttachments from '../components/WorkAttachments'
 import LinkedMeetings from '../components/LinkedMeetings'
+import HeaderPopover from '../components/HeaderPopover'
 import BottomWidgets from '../components/BottomWidgets'
 import { WorkPage, type WorkPageKind } from '../components/WorkPages'
 import { getPreferences } from '../components/preferences'
@@ -17,13 +19,12 @@ import KanbanBoard from '../components/KanbanBoard'
 import { NotificationPage } from '../components/NotificationCenter'
 import { useNotifications } from '../components/notifications'
 import { KindContext } from '../components/kind-context'
-import { calendarGrid, calendarStep, categoriesByKind, categoryLabel, overdueDays, overlaps, reminderDue, seoulDate, shiftDate, visibilityLabels, type Task, type View, type Category, type WorkStatus, type WorkDetailLocation } from '../components/smartwork-data'
+import { allCategories, calendarGrid, calendarStep, categoryLabel, overdueDays, overlaps, reminderDue, seoulDate, todayOpenLabel, visibilityLabels, type Task, type View, type Category, type WorkStatus, type WorkDetailLocation } from '../components/smartwork-data'
 import { canViewAll, teamGet, teamWrite, withTeam, type Team, type TeamKind, type TeamUser } from '../api/team'
-import { usePhone } from '../components/use-phone'
 import { goBack } from '../navigation'
 import './Smartwork.css'
 
-const labels = { today: '오늘의 업무', notifications: '오늘 알림 업무', overdue: '지연 업무', completed: '완료 업무' }
+const labels = { today: todayOpenLabel, notifications: '오늘 알림 업무', overdue: '지연 업무', completed: '완료 업무' }
 const categories = {
   QUOTE: 'estimate', MEETING: 'meeting', DELIVERY: 'delivery', OTHER: 'etc', DEVELOP: 'develop', TEST: 'test', FIELD: 'field',
   PURCHASE: 'purchase', APPROVAL: 'approval', HR: 'hr', ACCOUNTING: 'accounting',
@@ -31,7 +32,7 @@ const categories = {
 const statuses = { WAITING: '대기', IN_PROGRESS: '진행 중', DONE: '완료' } as const
 type ApiWork = {
   companyVisible?: boolean
-  id: number; category: keyof typeof categories; status: keyof typeof statuses; company: string | null
+  id: number; category: keyof typeof categories; categories?: (keyof typeof categories)[]; status: keyof typeof statuses; company: string | null
   startDate: string; dueDate: string; notes: string | null; alerts: string[]; repeat: string; time: string | null
   title: string; assigneeId: number; assigneeName: string; completedDate: string | null
   endTime: string | null; createdAt: string | null; createdByName: string
@@ -39,7 +40,8 @@ type ApiWork = {
   version: string
 }
 function fromWork(row: ApiWork): Task {
-  return { id: String(row.id), companyVisible: row.companyVisible, category: categories[row.category], status: statuses[row.status], company: row.company ?? '',
+  return { id: String(row.id), companyVisible: row.companyVisible, category: categories[row.category],
+    categories: (row.categories?.length ? row.categories : [row.category]).map(code => categories[code]).filter(Boolean), status: statuses[row.status], company: row.company ?? '',
     start: row.startDate, end: row.dueDate, notes: row.notes ?? '', alerts: row.alerts, repeat: row.repeat,
     time: row.time ?? undefined, title: row.title, assigneeId: row.assigneeId, assigneeName: row.assigneeName,
     endTime: row.endTime ?? undefined, createdAt: row.createdAt ?? undefined, createdByName: row.createdByName,
@@ -57,7 +59,7 @@ const detailPaths = { team: 'work', personal: 'personal-work', company: 'company
 const spaceLabels = { team: '팀', personal: '개인', company: '전체' }
 
 // 기본은 내 팀(teamName)입니다. 관리자·대표·본부장이 다른 팀을 고르면 teamId(?team=)로 그 팀을 읽기 전용(readOnly)으로 봅니다.
-// teams·ownTeamId·selectTeam은 사이드바의 팀 공간 전환에 씁니다. teamKind는 업무 구분 선택지와 라벨, 업체 관리 메뉴 표시를 정합니다.
+// teams·ownTeamId·selectTeam은 사이드바의 팀 공간 전환에 씁니다. teamKind는 새 업무의 처음 구분과 업체 칸 이름, 업체 관리 메뉴 표시를 정합니다(구분 목록은 모든 팀 공통, 2026-12-17).
 export default function Smartwork({ currentView, navigate, openWorkspace, switchWorkspace, user, members, logout, reports, personal = false, companySpace = false,
   teamName, teamId, teamKind = 'SALES', teams, ownTeamId, selectTeam, readOnly = false, workspacePanel, settingsPanel, detailWorkId, openDetail }: {
   currentView: View; navigate: (view: View) => void; openWorkspace: () => void; switchWorkspace: (space: SaveTarget) => void; user?: TeamUser | null
@@ -71,16 +73,20 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   const [viewCache, setViewCache] = useState<Record<string, Task[]>>({})
   const [companies, setCompanies] = useState<{ path: string; rows: CompanyRow[] }>()
   const [search, setSearch] = useState('')
-  const [assignee, setAssignee] = useState('')
+  // 담당자 거르기(2026-12-17): 메뉴를 옮겨 화면이 새로 그려져도 이 탭에서는 유지(사용자·팀 공간마다 따로). 팀 공간에서만 쓴다.
+  const assigneeKey = !personal && !companySpace ? `ttech:assignee:${user?.id ?? 0}:${teamId ?? 'own'}` : ''
+  const [assignee, setAssigneeState] = useState(() => assigneeKey ? sessionStorage.getItem(assigneeKey) ?? '' : '')
+  const setAssignee = (value: string) => {
+    setAssigneeState(value)
+    if (!assigneeKey) return
+    if (value) sessionStorage.setItem(assigneeKey, value)
+    else sessionStorage.removeItem(assigneeKey)
+  }
   const [filters, setFilters] = useState(emptyFilters)
   const [filterOpen, setFilterOpen] = useState(false)
   // 업체 관리 ↔ 칸반 연결(2026-12-15): 업체 관리에서 '칸반에서 보기'로 온 업체(칸반만 그 업체로 거름), 칸반 '업체 정보'로 열 업체 상세.
   const [boardCompany, setBoardCompany] = useState<string>()
   const [clientOpen, setClientOpen] = useState<string>()
-  // '칸반에서 보기'로 오면 위의 이번 주 현황을 건너뛰고 거른 칸반으로 내려간다.
-  useEffect(() => {
-    if (currentView === 'board' && boardCompany) document.querySelector('.sw-board-page')?.scrollIntoView({ block: 'start' })
-  }, [currentView, boardCompany])
   const [cursor, setCursor] = useState(seoulDate)
   // 처음 보기는 설정의 '캘린더 기본 보기'를 따릅니다.
   const [mode, setMode] = useState<CalendarMode>(() => getPreferences().calendarView)
@@ -89,10 +95,12 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   const [drawer, setDrawer] = useState<DrawerState>()
   const [detailTask, setDetailTask] = useState<Task>()
   const [detailVersion, setDetailVersion] = useState(0)
+  // 수정 중 '최신 내용 불러오기'로 다시 그린 업무 창은 수정 화면 그대로 연다(그 창의 key로만 맞춘다).
+  const [editAfterReload, setEditAfterReload] = useState<string>()
+  const [fileCount, setFileCount] = useState(0)
+  const [meetingCount, setMeetingCount] = useState(0)
   const [menu, setMenu] = useState(false)
-  // 휴대폰에서는 업무 현황 안의 칸반과 이번 주 현황을 위쪽 탭으로 하나씩 본다(아래로 길게 쌓지 않음).
   const phone = usePhone()
-  const [boardTab, setBoardTab] = useState<'board' | 'stats' | 'company'>('board')
   // 휴대폰 메뉴는 알림·링크로 주소가 바뀌어도 닫습니다(메뉴 항목을 누를 때는 changeView가 닫음).
   useEffect(() => {
     const close = () => setMenu(false)
@@ -130,6 +138,10 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   const loadHistory = useCallback((name: string, signal: AbortSignal) =>
     teamGet<ApiWork[]>(withTeam(workPath + '?scope=all&company=' + encodeURIComponent(name), teamOfPath), signal).then(rows => rows.map(fromWork)), [workPath, teamOfPath])
   const viewPath = viewQuery && pathOf(viewQuery)
+  const [briefingRevision, setBriefingRevision] = useState(0)
+  const eventsPath = portal ? 'events?view=portal' : (currentView === 'calendar' || currentView === 'board') && !detailWorkId
+    ? withTeam(`${workPath}/events?from=${grid.firstKey}&to=${grid.lastKey}`, teamOfPath)
+    : ''
   const monthStep = (value: string, direction: number) => new Date(Date.UTC(+value.slice(0, 4), +value.slice(5, 7) - 1 + direction, 1)).toISOString().slice(0, 7)
   const neighborPaths = currentView === 'calendar' || currentView === 'board' ? [-1, 1].map(direction => {
     const near = calendarGrid(calendarStep(cursor, gridMode, direction), gridMode)
@@ -145,17 +157,18 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   const sales = teamKind === 'SALES'
   // 대시보드는 팀 공간(내 팀 또는 관리자가 고른 팀)에 있습니다. 회사 관리자는 팀을 고르기 전에도 전사 현황을 봅니다.
   const hasTeam = !personal && !companySpace && !!(teamId ?? user?.teamId)
-  // 대시보드는 업무 현황(칸반 보드) 위 '이번 주 현황'으로 합쳤습니다(2026-12-14). 따로 남은 대시보드 메뉴는 팀을 고르기 전 회사 관리자의 전사 현황뿐이고,
-  // 팀 공간에서 예전 대시보드 주소로 오면 업무 현황으로 보냅니다.
-  const showDashboard = !companySpace && !hasTeam && canViewAll(user)
-  useEffect(() => { if (currentView === 'dashboard' && hasTeam) navigate('board') }, [currentView, hasTeam, navigate])
+  // 메뉴 분리(2026-12-17): '업무'(칸반·오늘·지연·완료 탭)와 '대시보드'(이번 주 현황·팀원별·추이·주간보고, 전사 권한이면 전사 현황)를 따로 둔다.
+  // 대시보드는 팀 공간에 있고, 팀이 없는 회사 관리자는 전사 현황만 본다.
+  const showDashboard = !companySpace && (hasTeam || canViewAll(user))
   const workViews = currentView === 'calendar' || currentView === 'board' || currentView === 'clients' || currentView in labels
 
-  // 다른 팀원이 바꾼 업무가 보이도록 화면에 돌아올 때와 1분마다 다시 읽습니다.
+  // 캘린더는 서버 알림을 받으면 보이는 기간을 다시 읽습니다. 연결이 끊긴 동안에는 기존 주기 조회를 사용합니다.
   // 새 요청은 이전 요청을 취소하므로, 저장 직후 늦게 도착한 이전 목록이 저장 결과를 덮어쓰지 않습니다.
   useEffect(() => {
     if (!userId || detailWorkId || (currentSpace === 'team' && !workspaceTeam)) return
     let controller = new AbortController()
+    let calendarStale = false
+    let hasLoaded = false
     const load = () => {
       controller.abort()
       const current = controller = new AbortController()
@@ -166,6 +179,8 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
         // 이번에 읽은 기간만 남겨, 오래된 기간 목록이 다시 보이지 않게 합니다.
         setViewCache(Object.fromEntries(paths.map((path, index) => [path, lists[index].map(fromWork)])))
         paths.forEach((path, index) => listCache.set(userId + ':' + path, lists[index].map(fromWork)))
+        hasLoaded = true
+        calendarStale = false
         setError('')
         if (companiesPath) teamGet<CompanyRow[]>(companiesPath, current.signal).then(rows => setCompanies({ path: companiesPath, rows: rows.map(row => ({ ...row,
           openCategories: row.openCategories.map(category => categories[category as unknown as keyof typeof categories]).filter(Boolean),
@@ -174,23 +189,55 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
           teamGet<ApiWork[]>(path, current.signal).then(rows => listCache.set(userId + ':' + path, rows.map(fromWork))).catch(() => undefined)
         }
       }).catch(error => {
-        if (!current.signal.aborted) setError(error.message)
+        if (!current.signal.aborted) {
+          calendarStale = true
+          setError(error.message)
+        }
       })
     }
-    const onVisible = () => { if (document.visibilityState === 'visible') load() }
+    const loadCalendar = () => {
+      if (document.visibilityState !== 'visible') return
+      if (!hasLoaded || currentView === 'board') return load()
+      controller.abort()
+      const current = controller = new AbortController()
+      teamGet<ApiWork[]>(viewPath, current.signal).then(rows => {
+        const calendar = rows.map(fromWork)
+        setViewCache(cache => ({ ...cache, [viewPath]: calendar }))
+        listCache.set(userId + ':' + viewPath, calendar)
+        calendarStale = false
+        setError('')
+      }).catch(error => {
+        if (!current.signal.aborted) {
+          calendarStale = true
+          setError(error.message)
+        }
+      })
+    }
+    const stream = eventsPath && typeof EventSource !== 'undefined' ? new EventSource('/api/team/' + eventsPath) : undefined
+    // 재연결 사이에 놓친 변경까지 반영한다.
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return
+      load()
+      if (portal) setBriefingRevision(revision => revision + 1)
+    }
+    stream?.addEventListener('open', portal ? onVisible : loadCalendar)
+    stream?.addEventListener(portal ? 'data-changed' : 'work-changed', portal ? onVisible : loadCalendar)
     refresh.current = load
     load()
-    const timer = window.setInterval(onVisible, refreshInterval)
+    const timer = window.setInterval(() => {
+      if (currentView === 'board' || !stream || stream.readyState !== EventSource.OPEN || calendarStale) onVisible()
+    }, refreshInterval)
     document.addEventListener('visibilitychange', onVisible)
     window.addEventListener('focus', onVisible)
     return () => {
+      stream?.close()
       controller.abort()
       refresh.current = undefined
       window.clearInterval(timer)
       document.removeEventListener('visibilitychange', onVisible)
       window.removeEventListener('focus', onVisible)
     }
-  }, [userId, listPath, viewPath, prefetchKey, otherPaths, viewOnly, teamId, detailWorkId, currentSpace, workspaceTeam, companiesPath])
+  }, [userId, listPath, viewPath, eventsPath, prefetchKey, otherPaths, viewOnly, teamId, detailWorkId, currentSpace, workspaceTeam, companiesPath, currentView, portal])
 
   useEffect(() => {
     if (!detailWorkId) return
@@ -202,33 +249,25 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
     return () => controller.abort()
   }, [detailWorkId, workPath, teamId])
 
-  // 같은 화면 틀 안에서 메뉴(캘린더·워크스페이스·설정 등)를 옮길 때도 최신 업무를 다시 읽습니다.
-  useEffect(() => {
-    refresh.current?.()
-  }, [currentView])
-
   // 상단 검색어와 상세 검색(기간·업체·구분·상태·담당자)을 함께 적용합니다. 기간은 업무 기간이 겹치는지로 판단합니다.
   const term = search.trim().toLowerCase()
   const company = filters.company.trim().toLowerCase()
   const matches = (task: Task) => (!assignee || String(task.assigneeId) === assignee)
     && [task.company, task.title ?? '', task.notes].some(value => value.toLowerCase().includes(term))
     && (!company || task.company.toLowerCase().includes(company))
-    && (!filters.category || task.category === filters.category)
+    && (!filters.category || task.categories.includes(filters.category as Category))
     && (!filters.status || task.status === filters.status)
     && (!filters.from || task.end >= filters.from) && (!filters.to || task.start <= filters.to)
   const filtered = (user ? shownTasks ?? [] : []).filter(matches)
   const viewFiltered = (user ? viewTasks ?? [] : []).filter(matches)
   const filterCount = Object.values(filters).filter(Boolean).length + (assignee ? 1 : 0)
   const today = filtered.filter(task => overlaps(task, todayDate)).sort((a, b) => (a.time ?? '99:99').localeCompare(b.time ?? '99:99'))
+  const todayOpen = today.filter(task => task.status !== '완료')
   const notifications = filtered.filter(task => reminderDue(task, todayDate))
   // 알림 센터(서버): 종 버튼·사이드바 알림 수는 안 읽은 알림 수입니다.
   const notices = useNotifications(!!user)
   const overdue = filtered.filter(task => overdueDays(task, todayDate) > 0)
   const completed = filtered.filter(task => task.status === '완료' && task.completedDate?.slice(0, 7) === todayDate.slice(0, 7))
-  const weekEnd = shiftDate(todayDate, (7 - new Date(todayDate).getUTCDay()) % 7)
-  // 사이드바 숫자와 오늘의 업무·알림 페이지는 이번 달 업무(scope=summary)만 셉니다. 지연 업무는 달과 상관없이 안 끝난 것 모두입니다(2026-12-11).
-  // 캘린더 화면의 KPI는 캘린더에 보이는 달의 업무만 셉니다(달을 옮기면 숫자도 바뀜). 기한 초과 카드는 지연 업무 페이지와 같은 수입니다.
-  // 이번 달이면 오늘·이번 주 기준, 다른 달이면 선택한 날짜(달을 옮기면 1일)와 그 주 기준입니다. 기한 초과·알림은 오늘 기준입니다.
   const shownMonth = cursor.slice(0, 7)
   const [shownYear, shownNumber] = shownMonth.split('-').map(Number)
   const monthStart = shownMonth + '-01', monthEnd = new Date(Date.UTC(shownYear, shownNumber, 0)).toISOString().slice(0, 10)
@@ -237,30 +276,28 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   const monthTasks = viewFiltered.filter(inMonth)
   // 칸반: 보이는 달의 업무. 이번 달을 볼 때는 지난달 이전부터 밀린 미완료 업무도 함께(지연 업무와 같은 기준).
   const boardTasks = currentMonth ? [...monthTasks, ...overdue.filter(task => !monthTasks.some(item => item.id === task.id))] : monthTasks
-  // 칸반 위 '이번 주 현황'을 다시 읽을 신호: 업무의 상태·마감·담당·완료일이 바뀌면(내가 옮겼거나 1분마다 다시 읽은 목록이 달라지면) 문자열이 바뀐다.
   const kanbanTasks = boardCompany ? boardTasks.filter(task => (task.company ?? '').trim() === boardCompany) : boardTasks
-  const dashboardKey = boardTasks.map(task => `${task.id}:${task.status}:${task.end}:${task.assigneeId ?? ''}:${task.completedDate ?? ''}`).sort().join('|')
-  const focusDay = currentMonth ? todayDate : cursor
-  const focusWeek = currentMonth ? [todayDate, weekEnd] : [shiftDate(cursor, -new Date(cursor).getUTCDay()), shiftDate(cursor, 6 - new Date(cursor).getUTCDay())]
-  const [, focusMonth, focusDate] = focusDay.split('-').map(Number)
-  const dayTitle = currentMonth ? '오늘의 업무' : `${focusMonth}/${focusDate} 업무`
-  const monthToday = monthTasks.filter(task => overlaps(task, focusDay))
-  const kpis = [
-    { name: dayTitle, count: monthToday.filter(task => task.status !== '완료').length, icon: CalendarDays, color: 'blue', onClick: () => currentMonth ? navigate('today') : setMode('day') },
-    { name: currentMonth ? '이번 주 예정' : '선택 주 예정', count: monthTasks.filter(task => task.status !== '완료' && overlaps(task, focusWeek[0], focusWeek[1])).length,
-      icon: CalendarCheck, color: 'green', onClick: () => { setCursor(focusDay); setMode('week') } },
-    { name: '기한 초과', count: overdue.length, icon: CircleAlert, color: 'red', onClick: () => navigate('overdue') },
-    { name: `완료 (${shownNumber}월)`, count: monthTasks.filter(task => task.status === '완료' && task.completedDate?.startsWith(shownMonth)).length,
-      icon: CircleCheck, color: 'slate', onClick: () => { navigate('completed'); setDoneMonth(shownMonth) } },
-  ]
   const groups = { today, notifications, overdue, completed }
   // 완료 업무의 지난달 대비: 이웃 달 목록을 미리 읽어 둔 캐시가 있을 때만 셉니다.
   const previousMonthTasks = currentView === 'completed' && doneMonth ? listCache.get(userId + ':' + pathOf('completed=' + monthStep(doneMonth, -1))) : undefined
   const previousDone = previousMonthTasks?.filter(matches).filter(task => task.status === '완료' && task.completedDate?.startsWith(monthStep(doneMonth, -1))).length
   const open = (task: Task) => setDrawer({ date: task.start, task })
+  // 원본 견적 열기(2026-12-17): 지금 보이는 목록(이 달·필터)에 없으면 서버에서 읽는다. 납품 뒤 공개 범위가 바뀌었을 수 있어 다른 범위도 차례로 찾는다.
+  async function openQuote(id: string, scope: SaveTarget) {
+    const loaded = [...shownTasks ?? [], ...viewTasks ?? []].find(item => item.id === id)
+    if (loaded) return open(loaded)
+    for (const space of [scope, ...(['team', 'company', 'personal'] as const).filter(value => value !== scope)]) {
+      if (space === 'team' && !teamId && !ownTeam) continue
+      try {
+        return open(fromWork(await teamGet<ApiWork>(withTeam(workPaths[space] + '/' + id, space === 'team' ? teamId : undefined))))
+      } catch { /* 이 범위에 없으면 다음 범위 */ }
+    }
+    setFeedback('원본 견적을 열 수 없습니다. 삭제됐거나 볼 수 없는 범위로 바뀌었습니다.')
+  }
   const taskSpace = (task?: Task): SaveTarget => task?.companyVisible ? 'company' : currentSpace
-  // 같은 팀이면 누구나 팀 업무를 고칩니다(2026-12-11). 다른 팀 조회(viewOnly)는 관리자도 읽기 전용.
-  const canEdit = (task: Task) => !viewOnly && (personal || taskSpace(task) === 'team' || user?.id === task.assigneeId)
+  // 다른 팀 조회(viewOnly)는 관리자도 읽기 전용.
+  // 2026-12-17: 팀 업무도 담당자 본인만 수정·삭제한다(서버 team-work.mjs canEdit과 같은 기준).
+  const canEdit = (task: Task) => !viewOnly && (personal || user?.id === task.assigneeId)
   const visibleHere = (space: SaveTarget) => space === currentSpace || (space === 'company' && currentSpace === 'team' && (currentView === 'calendar' || currentView === 'board'))
   const toggle = async (task: Task) => {
     if (pendingTask || !canEdit(task)) return
@@ -292,7 +329,8 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   const changeView = (view: View) => {
     setDrawer(undefined)
     setMenu(false)
-    navigate(view)
+    if (view === 'workspace') openWorkspace()
+    else navigate(view)
   }
   const setFilter = (key: keyof typeof emptyFilters, value: string) => setFilters(current => ({ ...current, [key]: value }))
 
@@ -304,7 +342,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
     const common = { title: task.title || task.company, startDate: task.start, dueDate: task.end, time: task.time || null,
       endTime: task.endTime || null,
       alerts: task.alerts, repeat: task.repeat, assigneeId: destination === 'team' ? task.assigneeId : undefined }
-    const payload = source ? common : { ...common, company: task.company || null, category: categoryToApi[task.category],
+    const payload = source ? common : { ...common, company: task.company || null, categories: task.categories.map(value => categoryToApi[value]),
       status: statusToApi[task.status], notes: task.notes, ...(task.id && { baseVersion: task.version }), ...(moving && { visibility: destination }) }
     const saved = fromWork(await teamWrite<ApiWork>(source ? `${path}/${source.id}/delivery` : task.id ? path + '/' + task.id : path,
       task.id ? 'PUT' : 'POST', payload))
@@ -366,7 +404,8 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
     }
     setCursor(task.start)
     setSearch('')
-    setAssignee('')
+    // 저장한 업무가 지금 고른 담당자 것이면 담당자 거르기는 그대로 둔다.
+    if (assignee && String(saved.assigneeId) !== assignee) setAssignee('')
     setFilters(emptyFilters)
     setDrawer(undefined)
     setFeedback((task.company || task.title) + ' 업무를 저장했습니다.')
@@ -376,20 +415,34 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   const saveTargets = (Object.keys(visibilityLabels) as SaveTarget[])
     .filter(value => value !== 'team' || ownTeam).map(value => ({ value, label: visibilityLabels[value] }))
   const spaceName = companySpace ? (teamName ? teamName + ' 캘린더' : '팀 캘린더') : personal ? '개인 캘린더' : (teamName ?? '팀 공간') + (viewOnly ? ' (조회)' : '')
-  function renderTask(state: DrawerState, inline = false) {
+  // 전체 상세 머리 아이콘: 첨부 파일·연계 회의(개수 표시, 누르면 작은 창).
+  const detailTools = detailTask && <>
+    <HeaderPopover icon={<Paperclip size={16} aria-hidden="true" />} label="첨부 파일" count={fileCount}>
+      <WorkAttachments path={workPath + '/' + detailTask.id + '/attachments'} teamId={teamId} canEdit={canEdit(detailTask)} onCount={setFileCount} />
+    </HeaderPopover>
+    {currentSpace === 'team' && <HeaderPopover icon={<Users size={16} aria-hidden="true" />} label="연계 회의" count={meetingCount}>
+      <LinkedMeetings workId={detailTask.id} teamId={teamId} onCount={setMeetingCount} />
+    </HeaderPopover>}
+    <span className="sw-head-sep" aria-hidden="true" />
+          </>
+  function renderTask(state: DrawerState, inline = false, headerTools?: ReactNode) {
     const task = state.task
     const scope = taskSpace(task ?? state.source)
     const path = workPaths[scope]
     const detailRoute = (id: string): WorkDetailLocation => `${detailPaths[scope]}/${id}${scope === 'team' && teamId ? '?team=' + teamId : ''}`
-    return <TaskDrawer key={(task?.id ?? (state.source ? 'delivery-' + state.source.id : state.date)) + ':' + detailVersion}
-      state={state} inline={inline} dismiss={() => inline ? goBack(() => navigate('calendar')) : setDrawer(undefined)} save={save}
+    const drawerKey = (task?.id ?? (state.source ? 'delivery-' + state.source.id : state.date)) + ':' + detailVersion
+    return <TaskDrawer key={drawerKey} startEditing={editAfterReload === drawerKey} headerTools={headerTools}
+      state={state} inline={inline} currentUserName={user?.name} dismiss={() => inline ? goBack(() => navigate('calendar')) : setDrawer(undefined)} save={save}
       targets={!task || (!viewOnly && user?.id === task.assigneeId) ? saveTargets : undefined} initialTarget={scope}
       historyPath={task && withTeam(path + '/' + task.id + '/history', scope === 'team' ? teamId : undefined)}
       reload={task ? async () => {
         const fresh = fromWork(await teamGet<ApiWork>(withTeam(path + '/' + task.id, scope === 'team' ? teamId : undefined)))
+        // '최신 내용 불러오기'를 눌렀을 때만 도는 비동기 처리라 렌더 중에 ref를 읽지 않는다(react-hooks/refs 오탐).
+        // eslint-disable-next-line react-hooks/refs
         showSaved(fresh, scope)
         if (inline) setDetailTask(fresh)
         else setDrawer({ ...state, task: fresh })
+        setEditAfterReload(task.id + ':' + (detailVersion + 1))
         setDetailVersion(value => value + 1)
       } : undefined}
       saveNotes={task && canEdit(task) ? async (notes, baseVersion) => {
@@ -408,7 +461,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
       openFull={task && !inline ? () => openDetail(detailRoute(task.id)) : undefined}
       openDelivery={inline ? undefined : source => setDrawer({ source, date: todayDate })}
       openQuote={inline ? id => openDetail(detailRoute(String(id)))
-        : id => { const quote = [...shownTasks ?? [], ...viewTasks ?? []].find(item => item.id === String(id)); if (quote) open(quote) }}
+        : id => void openQuote(String(id), scope)}
       remove={async id => {
         await teamWrite(path + '/' + id, 'DELETE')
         // 지운 업무가 돌아간 목록에 잠깐 남아 보이지 않게 목록 캐시에서도 뺀다.
@@ -420,22 +473,18 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
         setFeedback('업무를 삭제했습니다.')
       }} />
   }
-  // 업무 현황 탭(2026-12-15): 칸반과 오늘·지연·완료 업무 목록을 한 메뉴 안에서 오간다.
-  // 휴대폰 팀 공간에서는 칸반과 '이번 주 현황'(전사 권한이면 '전사')도 같은 탭 줄에 둔다(두 줄 탭이 겹치지 않게).
-  const boardSplit = phone && hasTeam
+  // 업무 탭(2026-12-15): 칸반과 오늘·지연·완료 업무 목록을 한 메뉴 안에서 오간다. 이번 주 현황은 대시보드 메뉴로 옮겼다(2026-12-17).
   const tabItems: { key: string; label: string; count?: number; danger?: boolean; current: boolean; go: () => void }[] = [
-    { key: 'board', label: '칸반', current: currentView === 'board' && (!boardSplit || boardTab === 'board'), go: () => { setBoardTab('board'); changeView('board') } },
-    ...(boardSplit ? [{ key: 'stats', label: '이번 주', current: currentView === 'board' && boardTab === 'stats', go: () => { setBoardTab('stats'); changeView('board') } },
-      ...(canViewAll(user) ? [{ key: 'company', label: '전사', current: currentView === 'board' && boardTab === 'company', go: () => { setBoardTab('company'); changeView('board') } }] : [])] : []),
-    { key: 'today', label: '오늘', count: today.length, current: currentView === 'today', go: () => changeView('today') },
+    { key: 'board', label: '칸반', current: currentView === 'board', go: () => changeView('board') },
+    { key: 'today', label: todayOpenLabel, count: todayOpen.length, current: currentView === 'today', go: () => changeView('today') },
     { key: 'overdue', label: '지연', count: overdue.length, danger: true, current: currentView === 'overdue', go: () => changeView('overdue') },
     { key: 'completed', label: '완료', current: currentView === 'completed', go: () => changeView('completed') },
   ]
-  const workTabs = <nav className="sw-work-tabs" aria-label="업무 현황 보기">{tabItems.map(item =>
+  const workTabs = <nav className="sw-work-tabs" aria-label="업무 보기">{tabItems.map(item =>
     <button type="button" key={item.key} aria-current={item.current ? 'page' : undefined} onClick={item.go}
       className={item.danger && item.count ? 'is-danger' : undefined}>{item.label}{!!item.count && <b>{item.count}</b>}</button>)}</nav>
   // 업무 목록 화면(오늘의 업무·알림 업무·지연·완료). 알림 화면에서는 ‘오늘 알림 업무’ 탭 안에 들어갑니다.
-  const workPage = <>{currentView !== 'notifications' && <><div className="sw-page-intro"><h1 className="sw-page-title">업무 현황</h1><span>{companySpace ? spaceName : personal ? '개인 캘린더' : teamName ?? '팀'}</span></div>{workTabs}</>}<section className="sw-card sw-module sw-work-page">
+  const workPage = <>{currentView !== 'notifications' && <><div className="sw-page-intro"><h1 className="sw-page-title">업무</h1><span>{companySpace ? spaceName : personal ? '개인 캘린더' : teamName ?? '팀'}</span></div>{workTabs}</>}<section className="sw-card sw-module sw-work-page">
     {/* 불러오는 동안에는 0건으로 보이지 않게 loading을 넘깁니다(완료 업무는 고른 달 목록, 나머지는 이번 달 현황 목록). */}
     <WorkPage kind={currentView as WorkPageKind} title={labels[currentView as WorkPageKind]}
       tasks={currentView === 'completed' ? viewFiltered : groups[currentView as keyof typeof groups]}
@@ -446,20 +495,20 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   </section></>
 
   return <KindContext.Provider value={teamKind}>
-    <div className={`sw-system ${portal ? 'sw-system-portal' : 'sw-system-workspace'}${drawer ? ' sw-panel-open' : ''}`}>
-      {(!portal || menu) && <Sidebar personal={personal} teamName={companySpace ? spaceName : teamName} userName={user?.name} showClients={sales && !companySpace} showDashboard={showDashboard}
+    <div className={`sw-system sw-system-workspace${portal ? ' sw-system-portal' : ''}${drawer ? ' sw-panel-open' : ''}`}>
+      <Sidebar signedIn={!!user} personal={personal} teamName={companySpace ? spaceName : teamName} userName={user?.name} showClients={sales && !companySpace} showDashboard={showDashboard}
         teams={teams} currentTeamId={personal ? ownTeamId : teamId ?? ownTeamId} ownTeamId={ownTeamId} selectTeam={id => { setMenu(false); selectTeam?.(id) }}
         view={currentView} navigate={changeView}
-        overdue={overdue.length} open={menu} close={() => setMenu(false)} />}
+        overdue={overdue.length} open={menu} close={() => setMenu(false)} />
       <div className="sw-shell">
         {user && <MobileTabBar view={currentView} navigate={changeView} openMenu={() => setMenu(value => !value)} menuOpen={menu} badge={overdue.length} />}
         <TopHeader portal={portal} view={currentView} navigate={changeView} openWorkspace={openWorkspace} search={search} setSearch={setSearch}
           notices={notices} onMenu={() => setMenu(value => !value)} user={user} logout={logout} spaceName={spaceName} />
-        {portal ? <PortalHome navigate={changeView} openWorkspace={openWorkspace} user={user} members={members} teamCount={teams?.length ?? 0} sales={sales}
+        {portal ? <PortalHome navigate={changeView} openWorkspace={openWorkspace} user={user} members={members} teamCount={teams?.length ?? 0} sales={sales} briefingRevision={briefingRevision}
           work={shownTasks} briefing={<>
             <span className="sr-only" role="status">{feedback}</span>
             {error && <p className="sw-error" role="alert">{error}</p>}
-            {shownTasks ? <BottomWidgets today={today} notifications={notifications} overdue={overdue} open={open} toggle={toggle}
+            {shownTasks ? <BottomWidgets today={todayOpen} notifications={notifications} overdue={overdue} open={open} toggle={toggle}
               navigate={changeView} canEdit={canEdit} pendingId={pendingTask} />
               : !error && <p role="status">브리핑을 불러오는 중입니다.</p>}
           </>} /> : <main className={'sw-workspace-main' + (currentView === 'calendar' && !detailWorkId ? ' sw-calendar-page' : '')}>
@@ -468,18 +517,12 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
           {(detailWorkId ? !detailTask : workViews && !shownTasks) && !error && <p role="status" className="sr-only">업무를 불러오는 중입니다…</p>}
           {viewOnly && currentView !== 'workspace' && <p className="sw-readonly-banner"><b>읽기 전용</b>{teamName}을(를) 보고 있습니다.
             {ownTeamId && <button type="button" className="sw-secondary" onClick={() => selectTeam?.(ownTeamId)}>내 팀으로 돌아가기</button>}</p>}
-          {detailWorkId && (detailTask ? <>
-            {renderTask({ date: detailTask.start, task: detailTask }, true)}
-            <div className="sw-detail-extras">
-              <WorkAttachments path={workPath + '/' + detailTask.id + '/attachments'} teamId={teamId} canEdit={canEdit(detailTask)} />
-              {currentSpace === 'team' && <LinkedMeetings workId={detailTask.id} teamId={teamId} />}
-            </div>
-          </>
+          {/* 전체 상세(2026-12-17): 첨부 파일·연계 회의는 머리 오른쪽 아이콘(개수 표시)을 누르면 열리는 작은 창에서 다룬다. */}
+          {detailWorkId && (detailTask ? renderTask({ date: detailTask.start, task: detailTask }, true, detailTools)
             : <button type="button" className="sw-secondary" onClick={() => goBack(() => navigate('calendar'))}>돌아가기</button>)}
           {currentView === 'calendar' && !detailWorkId && <>
-            <div className="sw-page-intro">{companySpace ? <><h1 className="sw-page-title">{spaceName}</h1><span>전체 공개 업무 · {todayDate}</span></>
-              : personal ? <><h1 className="sw-page-title">개인 캘린더</h1><span>{user?.name}님만 보는 업무 캘린더 · {todayDate}</span></>
-              : <><h1 className="sw-page-title">{sales ? '영업 캘린더' : '업무 캘린더'}</h1><span>{teamName ?? '팀 워크스페이스'} · {todayDate}</span></>}
+            <h1 className="sr-only">{spaceName}</h1>
+            <div className="sw-page-intro">
               {currentSpace === 'team' && <label className="sw-assignee-filter">담당자 <select aria-label="담당자" value={assignee} onChange={event => setAssignee(event.target.value)}>
                 <option value="">팀 전체</option>{user && <option value={user.id}>내 업무</option>}
                 {members.filter(member => member.id !== user?.id).map(member => <option key={member.id} value={member.id}>{member.name}</option>)}
@@ -492,7 +535,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
               <label>기간 끝<input type="date" value={filters.to} onChange={event => setFilter('to', event.target.value)} /></label>
               <label>업체<input value={filters.company} placeholder="업체명" onChange={event => setFilter('company', event.target.value)} /></label>
               <label>업무구분<select aria-label="업무구분" value={filters.category} onChange={event => setFilter('category', event.target.value)}>
-                <option value="">전체</option>{categoriesByKind[teamKind].map(value => <option key={value} value={value}>{categoryLabel(value, teamKind)}</option>)}
+                <option value="">전체</option>{allCategories.map(value => <option key={value} value={value}>{categoryLabel(value)}</option>)}
               </select></label>
               <label>상태<select aria-label="상태" value={filters.status} onChange={event => setFilter('status', event.target.value)}>
                 <option value="">전체</option>{Object.values(statuses).map(value => <option key={value}>{value}</option>)}
@@ -500,10 +543,6 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
               <button type="button" className="sw-secondary" onClick={() => { setFilters(emptyFilters); setAssignee('') }}>초기화</button>
               <p className="sw-search-result" role="status">캘린더 기간({grid.firstKey} ~ {grid.lastKey}) 검색 결과 {viewFiltered.length}건</p>
             </form>}
-            <div className="sw-kpis">{kpis.map(({ name, count, icon: Icon, color, onClick }) => <button type="button" className="sw-card sw-stat" key={name} onClick={onClick}>
-              <span className={`sw-stat-icon sw-stat-${color}`}><Icon size={21} /></span>
-              <span><span className="sw-stat-label">{name}</span><strong>{count}<small>건</small></strong><span className="sw-stat-link">자세히 보기 ›</span></span>
-            </button>)}</div>
             {/* 업무 목록을 불러오는 중에도 새 업무 등록은 바로 열립니다(저장하면 목록에 추가되고 다시 읽음). */}
             <CalendarView space={{ current: currentSpace, switchTo: space => { if (space !== currentSpace) switchWorkspace(space) } }} cursor={cursor} setCursor={setCursor} mode={mode} setMode={setMode} tasks={viewFiltered} open={open} today={todayDate} readOnly={viewOnly} create={date => {
               if (!viewOnly) setDrawer({ date })
@@ -511,7 +550,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
           </>}
           {currentView === 'board' && !detailWorkId && <>
             <div className="sw-page-intro">
-              <h1 className="sw-page-title">업무 현황</h1>
+              <h1 className="sw-page-title">업무</h1>
               <span>{companySpace ? spaceName : personal ? '개인 캘린더' : teamName ?? '팀'} · 상태를 바꾸려면 카드를 다른 칸으로 끌거나 ‹ › 버튼</span>
               {currentSpace === 'team' && <label className="sw-assignee-filter">담당자 <select aria-label="담당자" value={assignee} onChange={event => setAssignee(event.target.value)}>
                 <option value="">팀 전체</option>{user && <option value={user.id}>내 업무</option>}
@@ -519,11 +558,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
               </select></label>}
             </div>
             {workTabs}
-            {hasTeam && (!phone || boardTab !== 'board') && <TeamDashboard key={phone ? boardTab : 'all'} embedded pinned={!phone ? undefined : boardTab === 'company' ? 'company' : 'team'} refreshKey={dashboardKey} teamId={teamId} teamName={teamName} hasTeam showCompany={canViewAll(user)} navigate={changeView}
-              openWork={id => openDetail(`work/${id}${teamId ? '?team=' + teamId : ''}`)}
-              showMember={id => { setAssignee(String(id)); changeView('calendar') }}
-              openTeam={id => { selectTeam?.(id); changeView('board') }} />}
-            {(!phone || !hasTeam || boardTab === 'board') && <section className="sw-card sw-board-page" aria-label="칸반">
+            <section className="sw-card sw-board-page" aria-label="칸반">
               <header className="sw-calendar-tools">
                 <div className="sw-toolbar">
                   <button className="sw-secondary" type="button" onClick={() => setCursor(todayDate)}>이번 달</button>
@@ -541,15 +576,25 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
               {viewTasks ? <KanbanBoard tasks={kanbanTasks} today={todayDate} open={open} canEdit={canEdit} changeStatus={changeStatus} pendingId={pendingTask}
                 groupable={!personal} myId={user?.id} openCompany={sales && currentSpace === 'team' ? name => { setClientOpen(name); changeView('clients') } : undefined} />
                 : <p className="sw-empty" role="status">업무를 불러오는 중…</p>}
-            </section>}
+            </section>
           </>}
-          {currentView === 'dashboard' && showDashboard && <TeamDashboard teamId={teamId} teamName={teamName} hasTeam={hasTeam} showCompany={canViewAll(user)} navigate={changeView}
+          {/* 휴대폰은 카드를 한 장씩 넘기는 모양(pinned)으로, 전사 권한이면 아래에 전사 현황 표. */}
+          {currentView === 'dashboard' && showDashboard && phone && hasTeam && <>
+            <h1 className="sr-only">대시보드</h1>
+            <TeamDashboard embedded pinned="team" teamId={teamId} teamName={teamName} hasTeam showCompany={false} navigate={changeView}
+              openWork={id => openDetail(`work/${id}${teamId ? '?team=' + teamId : ''}`)}
+              showMember={id => { setAssignee(String(id)); changeView('calendar') }} openTeam={id => { selectTeam?.(id); changeView('dashboard') }} />
+            {canViewAll(user) && <TeamDashboard embedded pinned="company" teamId={teamId} teamName={teamName} hasTeam showCompany navigate={changeView}
+              openWork={id => openDetail(`work/${id}${teamId ? '?team=' + teamId : ''}`)}
+              showMember={id => { setAssignee(String(id)); changeView('calendar') }} openTeam={id => { selectTeam?.(id); changeView('dashboard') }} />}
+          </>}
+          {currentView === 'dashboard' && showDashboard && !(phone && hasTeam) && <TeamDashboard teamId={teamId} teamName={teamName} hasTeam={hasTeam} showCompany={canViewAll(user)} navigate={changeView}
             openWork={id => openDetail(`work/${id}${teamId ? '?team=' + teamId : ''}`)}
             showMember={id => { setAssignee(String(id)); changeView('calendar') }}
-            openTeam={id => { selectTeam?.(id); changeView('board') }} />}
+            openTeam={id => { selectTeam?.(id); changeView('dashboard') }} />}
           {currentView === 'clients' && sales && <ClientsView companies={companies?.path === companiesPath ? companies.rows : undefined} search={search} today={todayDate} loadHistory={loadHistory}
             openWork={id => openDetail(`work/${id}${teamId ? '?team=' + teamId : ''}`)} openName={clientOpen} setOpenName={setClientOpen}
-            showOnBoard={name => { setClientOpen(undefined); setBoardCompany(name); setBoardTab('board'); changeView('board') }} />}
+            showOnBoard={name => { setClientOpen(undefined); setBoardCompany(name); changeView('board') }} />}
           {currentView === 'reports' && !personal && reports}
           {currentView === 'workspace' && workspacePanel}
           {currentView === 'settings' && <section className="sw-card sw-module">{settingsPanel}</section>}

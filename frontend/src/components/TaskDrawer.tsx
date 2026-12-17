@@ -1,12 +1,12 @@
-import { useContext, useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowLeft, ChevronRight, Plus, Search, X } from 'lucide-react'
-import { teamGet } from '../api/team'
+import { useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { ArrowLeft, Bell, CalendarDays, Check, ChevronDown, Clock, Eye, FileText, Link2, Maximize2, Plus, Printer, Search, Trash2, UserRound, X } from 'lucide-react'
+import { teamGet, type TeamKind } from '../api/team'
 import { ApiRequestError } from '../api/request'
 import { CategoryBadge } from './SharedBadges'
 import { MemoText } from './MemoText'
 import { KindContext } from './kind-context'
 import { getPreferences } from './preferences'
-import { alertOptions, categoriesByKind, visibilityLabels, workCode, type Category, type Task, type WorkStatus } from './smartwork-data'
+import { alertOptions, categoryGroups, categoryLabel, visibilityLabels, workCode, type Category, type Task, type WorkStatus } from './smartwork-data'
 
 export type DrawerState = { date: string; task?: Task; source?: Task }
 export type SaveTarget = keyof typeof visibilityLabels
@@ -19,6 +19,11 @@ const localDateTime = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', ti
 const localTime = new Intl.DateTimeFormat('ko-KR', { timeStyle: 'short', timeZone: 'Asia/Seoul' })
 // 새 업무의 작성 중 메모: 패널을 닫거나 새로고침해도 이 탭에서는 남깁니다(탭을 닫으면 사라짐, 같은 PC의 다른 계정과 섞이지 않게 sessionStorage).
 const NEW_NOTE_DRAFT = 'ttech:new-work-note'
+// 새 업무의 처음 구분: 구분 목록은 모든 팀이 같고, 처음 켜 둘 구분만 팀 유형에 흔한 것으로.
+const defaultCategory: Record<TeamKind, Category> = { SALES: 'estimate', DEV: 'develop', TECH: 'develop', SUPPORT: 'purchase' }
+// 구분 묶음은 내 팀 유형의 묶음을 맨 위에, 공통은 맨 아래에 둔다.
+const ownGroup: Record<TeamKind, string> = { SALES: '영업', DEV: '개발·기술', TECH: '개발·기술', SUPPORT: '지원' }
+const groupsFor = (kind: TeamKind) => [...categoryGroups].sort((a, b) => Number(b.label === ownGroup[kind]) - Number(a.label === ownGroup[kind]) || Number(a.label === '공통') - Number(b.label === '공통'))
 const AUTOSAVE_MS = 1200
 type WorkChange = { id: number; actorName: string; changedAt: string; changes: Record<string, { before: string | null; after: string | null }> }
 
@@ -51,33 +56,46 @@ function WorkHistory({ path }: { path: string }) {
   </details>
 }
 
-export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, remove, canEdit, members, openDelivery, openQuote, historyPath, inline = false, openFull, targets, initialTarget = 'team' }: {
+export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, remove, canEdit, members, currentUserName, openDelivery, openQuote, historyPath, inline = false, openFull, targets, initialTarget = 'team', startEditing = false, headerTools }: {
   state: DrawerState; dismiss: () => void; save: (task: Task, target: SaveTarget) => Promise<void>; saveNotes?: (notes: string, baseVersion: string | undefined) => Promise<string>; reload?: () => Promise<void>; targets?: { value: SaveTarget; label: string }[]; initialTarget?: SaveTarget; remove: (id: string) => Promise<void>
-  canEdit: boolean; members: { id: number; name: string }[]
+  canEdit: boolean; members: { id: number; name: string }[]; currentUserName?: string
   openDelivery?: (task: Task) => void; openQuote: (id: number) => void; historyPath?: string
-  inline?: boolean; openFull?: () => void
+  inline?: boolean; openFull?: () => void; startEditing?: boolean; headerTools?: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const { task, date, source } = state
   const kind = useContext(KindContext)
   // 팀 유형의 구분을 보여주고, 팀 유형이 바뀌기 전에 저장된 구분이면 그 구분도 함께 보여줍니다.
-  const choices = [...new Set([...categoriesByKind[kind], ...(task ? [task.category] : [])])]
-  const [category, setCategory] = useState<Category>(source ? 'delivery' : task?.category ?? categoriesByKind[kind][0])
+  // 구분 여러 개(2026-12-17): 누른 순서대로 쌓고 첫 번째가 대표(캘린더 색). 마지막 하나는 끌 수 없다. 새 업무는 팀 유형에 흔한 구분 하나로 시작.
+  const initialPicked = (): Category[] => source ? ['delivery'] : task?.categories?.length ? task.categories : task ? [task.category] : [defaultCategory[kind]]
+  const [picked, setPicked] = useState<Category[]>(initialPicked)
+  // 구분 고르기는 평소엔 고른 구분 한 줄만, '변경'을 눌러야 전체 목록이 펼쳐진다(2026-12-17).
+  const [catOpen, setCatOpen] = useState(false)
+  // 저장된 업무는 먼저 읽기 화면으로 열고 '수정'을 눌러야 입력 칸이 열린다(2026-12-17). 새 업무·납품 등록은 바로 입력.
+  const [editing, setEditing] = useState(!task || startEditing)
+  const editable = canEdit && editing
+  const reading = !!task && !editable
+  const FieldsTag = reading ? 'div' : 'fieldset'
+  const togglePick = (value: Category) => setPicked(list => list.includes(value) ? (list.length > 1 ? list.filter(item => item !== value) : list) : [...list, value])
   // 새 업무는 설정의 '새 업무 기본 알림'으로 시작합니다(비워 두었으면 알림 꺼짐).
   const [enabled, setEnabled] = useState(() => task ? !!task.alerts.length : getPreferences().alerts.length > 0)
   const [alerts, setAlerts] = useState(() => task?.alerts.length ? task.alerts : getPreferences().alerts.length ? getPreferences().alerts : ['3일 전'])
+  const [repeat, setRepeat] = useState(task?.repeat || '없음')
+  // 정리(2026-12-17): 시각은 '시간 지정'을 켤 때만, 알림은 한 줄 요약을 눌러야 세부 설정이 펼쳐진다.
+  const [timed, setTimed] = useState(() => !!(task?.time || task?.endTime))
+  const [alertsOpen, setAlertsOpen] = useState(false)
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
   const [copied, setCopied] = useState(false)
   const choosing = !source && !!targets?.length
   const [target, setTarget] = useState<SaveTarget>(initialTarget)
   const people = !choosing || target === 'team' ? members : []
-  // 메모: 작성/미리보기. 저장된 업무는 입력을 멈추면 메모만 자동 저장하고, 새 업무는 이 탭에 임시 보관합니다.
+  // 저장된 업무는 입력을 멈추면 메모만 자동 저장하고, 새 업무는 이 탭에 임시 보관합니다.
   const [draft] = useState(() => !task && !source ? sessionStorage.getItem(NEW_NOTE_DRAFT) : null)
   const [notes, setNotes] = useState(source?.notes ?? task?.notes ?? draft ?? '')
-  const [preview, setPreview] = useState(!!task?.notes)
+  const editMemo = editable && !source
   const [noteStatus, setNoteStatus] = useState(draft ? '작성 중이던 메모를 불러왔습니다.' : '')
-  const autosave = !!task && !source && canEdit && !!saveNotes
+  const autosave = !!task && !source && editable && !!saveNotes
   const [conflict, setConflict] = useState(false)
   const editVersion = useRef(task?.version)
   const conflicted = useRef(false)
@@ -132,11 +150,25 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    if (window.matchMedia('(min-width: 1280px)').matches) {
-      dialog.show()
-      dialog.querySelector<HTMLElement>('header button, input, select, textarea')?.focus()
-    } else dialog.showModal()
-    return () => dialog.close()
+    const wideScreen = window.matchMedia('(min-width: 1280px)')
+    const update = () => {
+      const modal = !wideScreen.matches
+      if (dialog.open && dialog.matches(':modal') === modal) return
+      const focused = document.activeElement
+      const scrollTop = dialog.scrollTop
+      if (dialog.open) dialog.close()
+      if (modal) dialog.showModal()
+      else dialog.show()
+      if (focused instanceof HTMLElement && dialog.contains(focused)) focused.focus({ preventScroll: true })
+      else if (!modal) dialog.querySelector<HTMLElement>('header button, input, select, textarea')?.focus()
+      dialog.scrollTop = scrollTop
+    }
+    update()
+    wideScreen.addEventListener('change', update)
+    return () => {
+      wideScreen.removeEventListener('change', update)
+      dialog.close()
+    }
   }, [])
 
   async function run(action: () => Promise<void>) {
@@ -155,7 +187,7 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!canEdit || pending || conflicted.current) return
+    if (!editable || pending || conflicted.current) return
     const data = new FormData(event.currentTarget)
     const company = source?.company ?? String(data.get('company')).trim()
     const start = String(data.get('start'))
@@ -173,10 +205,10 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
         await savingNotes.current
         if (conflicted.current) return
         await save({
-          ...task, id: task?.id ?? '', version: editVersion.current, category, company, start, end,
-          alerts: enabled ? [...new Set(alerts)] : [], repeat: enabled ? String(data.get('repeat')) : '없음',
-          notes: source?.notes ?? notes.trim(), status, time: String(data.get('time') ?? ''),
-          endTime: String(data.get('endTime') ?? ''),
+          ...task, id: task?.id ?? '', version: editVersion.current, category: picked[0], categories: picked, company, start, end,
+          alerts: enabled ? [...new Set(alerts)] : [], repeat: enabled ? repeat : '없음',
+          notes: source?.notes ?? notes.trim(), status, time: timed ? String(data.get('time') ?? '') : '',
+          endTime: timed ? String(data.get('endTime') ?? '') : '',
           title, assigneeId: Number(data.get('assignee')) || task?.assigneeId,
         }, choosing ? target : initialTarget)
         savedNotes.current = latestNotes.current
@@ -187,72 +219,166 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
     })
   }
 
-  // 화면 배치: 맨 위 요약(제목·상태·구분·번호·기간) → 본문(기본 정보·일정·메모) + 곁칸(진행·알림·공개 범위·기록).
+  // 기본 정보, 일정, 담당자와 공개 범위, 메모 순으로 작성한다. 알림과 기록은 전체 상세의 곁칸에 둔다.
   // 넓은 전체 상세에서는 본문과 곁칸을 두 칸으로, 패널에서는 차례로 쌓습니다(Smartwork.css의 .sw-detail-*).
   const days = task ? Math.round((Date.parse(task.end) - Date.parse(task.start)) / 86_400_000) + 1 : 0
-  const period = task ? (task.start === task.end ? task.start : `${task.start} ~ ${task.end}`) + (task.time ? ` · ${task.time}${task.endTime ? `~${task.endTime}` : ''}` : '') : ''
-  const statusClass = { '대기': 'waiting', '진행 중': 'progress', '완료': 'done' } as const
+  // 머리·요약(2026-12-17): 날짜는 '12월 1일(화)'처럼, 올해가 아니면 연도도. 마감까지 남은 날은 D-n/오늘/D+n.
+  const thisYear = new Date().getFullYear()
+  const niceDate = (value: string) => { const day = new Date(value + 'T00:00:00'); return (day.getFullYear() !== thisYear ? day.getFullYear() + '년 ' : '') + `${day.getMonth() + 1}월 ${day.getDate()}일(${'일월화수목금토'[day.getDay()]})` }
+  const period = task ? (task.start === task.end ? niceDate(task.start) : `${niceDate(task.start)} – ${niceDate(task.end)}`) : ''
+  const today = new Date(); today.setHours(0, 0, 0, 0)
+  const left = task ? Math.round((Date.parse(task.end + 'T00:00:00') - today.getTime()) / 86_400_000) : 0
+  const dday = !task ? undefined : task.status === '완료' ? { text: '완료한 업무', tone: 'done' } : left === 0 ? { text: '오늘 마감', tone: 'today' } : left > 0 ? { text: `${left}일 남음`, tone: left <= 3 ? 'soon' : 'later' } : { text: `${-left}일 지남`, tone: 'late' }
+  const ownerName = task ? task.assigneeName : currentUserName
+  const [ownerShort, ownerTeam] = [ownerName?.replace(/\s*\(.*\)$/, '') ?? '', ownerName?.match(/\(([^)]*)\)$/)?.[1] ?? '']
+  const alertText = enabled ? [...new Set(alerts)].join(', ') + (repeat !== '없음' ? ` · ${repeat} 반복` : '') : '끔'
+  // 수정 취소: 입력 칸은 읽기 화면으로 바뀌며 사라지므로, 칸 밖에 둔 상태만 처음 값으로 되돌린다(메모는 자동 저장된 그대로).
+  function cancelEdit() {
+    setPicked(initialPicked()); setCatOpen(false)
+    setTimed(!!(task?.time || task?.endTime)); setEnabled(!!task?.alerts.length)
+    setAlerts(task?.alerts.length ? task.alerts : ['3일 전']); setRepeat(task?.repeat || '없음')
+    setAlertsOpen(false); setError(''); setEditing(false)
+  }
+  // 기록은 한 줄로(업무 번호는 요약 첫 줄에 있다): '김지우 등록 · 2026. 12. 7. 오전 9:34', 그 아래 변경 이력.
+  const record = task && <section className="sw-detail-section sw-record" aria-labelledby="sw-sec-record"><h3 id="sw-sec-record">기록</h3>
+    <p className="sw-record-line"><b>{(task.createdByName || '미정').replace(/\s*\(.*\)$/, '')}</b> 등록{task.createdAt && <> · <time dateTime={task.createdAt}>{localDateTime.format(new Date(task.createdAt))}</time></>}</p>
+    {/* 변경 이력은 전체 상세에서만(2026-12-17): 업무 창에서는 메모가 길면 아래로 밀려 잘렸다. */}
+    {inline && historyPath && <WorkHistory key={historyPath} path={historyPath} />}
+  </section>
   const content = <>
-    <header>{inline ? <button className="sw-icon-button" type="button" aria-label="뒤로" title="뒤로" disabled={pending} onClick={dismiss}><ArrowLeft size={20} /></button> : <ChevronRight size={19} />}<h2 id="sw-drawer-title">{source ? '납품 등록' : task ? canEdit ? '업무 상세 · 수정' : '업무 상세' : '새 업무 등록'}</h2>
-      {openFull && <button className="sw-secondary" type="button" onClick={openFull}>전체 상세</button>}
-      {!inline && <button className="sw-icon-button" type="button" aria-label="업무 패널 닫기" disabled={pending} onClick={dismiss}><X size={20} /></button>}
+    <header>{inline && <button className="sw-icon-button" type="button" aria-label="뒤로" title="뒤로" disabled={pending} onClick={dismiss}><ArrowLeft size={20} /></button>}
+      {task && !editable && ownerShort ? <div className="sw-head-owner"><span className="sw-head-avatar" aria-hidden="true">{ownerShort.slice(0, 1)}</span>
+        <span><h2 id="sw-drawer-title">{ownerShort}</h2><small>{ownerTeam ? ownerTeam + ' · ' : ''}담당</small></span></div>
+        : <h2 id="sw-drawer-title">{source ? '납품 등록' : task ? (editable ? '업무 수정' : '업무 상세') : '새 업무 등록'}</h2>}
+      {/* 창 조작은 오른쪽 위 한 묶음: 크게 보기(전체 상세)와 닫기(2026-12-17). */}
+      {(openFull || !inline || task) && <div className="sw-head-actions">
+        {inline && task && headerTools}
+        {/* 전체 상세 화면: 링크 복사·인쇄는 머리 오른쪽 아이콘으로(2026-12-17). 돌아가기는 왼쪽 화살표가 한다. */}
+        {inline && task && !editable && <>
+          <button className="sw-head-icon" type="button" aria-label={copied ? '링크 복사됨' : '링크 복사'} title={copied ? '링크를 복사했어요' : '링크 복사'} disabled={pending} onClick={() => void run(async () => {
+            await navigator.clipboard.writeText(location.href)
+            setCopied(true)
+            window.setTimeout(() => setCopied(false), 2000)
+          })}>{copied ? <Check size={16} aria-hidden="true" /> : <Link2 size={17} aria-hidden="true" />}</button>
+          <button className="sw-head-icon" type="button" aria-label="인쇄" title="인쇄" onClick={() => window.print()}><Printer size={16} aria-hidden="true" /></button>
+        </>}
+        {openFull && <button className="sw-head-icon" type="button" onClick={openFull} aria-label="전체 상세" title="전체 상세로 크게 보기"><Maximize2 size={16} aria-hidden="true" /></button>}
+        {!inline && <button className="sw-head-icon" type="button" aria-label="업무 패널 닫기" title="닫기" disabled={pending} onClick={dismiss}><X size={18} /></button>}
+      </div>}
     </header>
     <form onSubmit={submit}>
-      <fieldset className="sw-drawer-fields" disabled={!canEdit || pending}>
+      {/* 읽기 화면은 입력 칸이 없어 div로 감싼다: fieldset은 안쪽 상자가 남는 높이를 채우지 못해 전체 상세에서 아래가 비었다(2026-12-17). */}
+      <FieldsTag className="sw-drawer-fields" {...(reading ? {} : { disabled: !editable || pending })}>
         {error && <p role="alert" className="sw-error">{error}</p>}
         {conflict && reload && <button type="button" className="sw-secondary" onClick={() => {
           if (window.confirm('저장하지 않은 변경이 사라집니다. 최신 내용을 불러올까요?')) void run(reload)
         }}>최신 내용 불러오기</button>}
-        {task && <div className="sw-detail-summary">
-          <p className="sw-detail-chips"><span className={`sw-status-pill sw-status-${statusClass[task.status]}`}>{task.status}</span>
-            <CategoryBadge category={task.category} /><span className="sw-detail-code">{workCode(task.id)}</span></p>
+        {task && !editable && <div className="sw-detail-summary">
+          {/* 요약(2026-12-17): 구분 → 제목·업체, 그 아래 상태와 마감을 두 칸 카드 하나로(칩을 한 줄로 늘어놓지 않는다). 업무 번호는 아래 기록 줄. */}
+          {/* 업무구분은 배지 대신 제목 위 작은 색 글자(색 점 + 이름, 가운뎃점으로 이어서). 첫 번째가 대표. */}
+          <p className="sw-cat-eyebrow" aria-label={'업무구분: ' + task.categories.map(categoryLabel).join(', ')}>{task.categories.map(value =>
+            <span key={value} className={`sw-badge-${value}`}><i className="sw-badge-dot" aria-hidden="true" />{categoryLabel(value)}</span>)}</p>
           <p className="sw-detail-title">{task.title || task.company || '제목 없음'}</p>
-          <p className="sw-detail-period">{period} · 총 {days}일간</p>
-          {!canEdit && <p className="sw-hint">조회 전용이라 수정할 수 없습니다.</p>}
+          {task.title && task.company && <p className="sw-detail-company">{task.company}</p>}
+          {/* 날짜·시각이 가장 눈에 띄게(왼쪽, 굵게). 남은 날과 상태는 오른쪽에 작은 표시로. */}
+          {/* 상태는 대기→진행 중→완료 단계 막대로, 마감 임박·지남은 카드 왼쪽 선과 날짜 색으로(2026-12-17). */}
+          <div className={`sw-state-card sw-due-${dday?.tone}`}>
+            <div className="sw-state-when">
+              <b><CalendarDays size={15} aria-hidden="true" />{period}{dday && dday.tone !== 'later' && dday.tone !== 'done' && <small className="sw-due-note">{dday.text}</small>}</b>
+              {(task.time || days > 1) && <span><Clock size={14} aria-hidden="true" />{task.time ? task.time + (task.endTime ? ` – ${task.endTime}` : '') : '하루 종일'}{days > 1 ? ` · ${days}일간` : ''}</span>}
+            </div>
+            <ol className="sw-steps" aria-label={`진행 단계: ${task.status}`}>{statuses.map((step, index) => {
+              const current = statuses.indexOf(task.status)
+              return <li key={step} className={index <= current ? 'is-on' : undefined} aria-current={index === current ? 'step' : undefined}><span aria-hidden="true" />{step}</li>
+            })}</ol>
+          </div>
+          {!canEdit && <p className="sw-hint">담당자만 수정할 수 있어 읽기 전용으로 보여요.</p>}
         </div>}
+        {task && !editable ? <>
         <div className="sw-detail-main">
-          <section className="sw-detail-section" aria-labelledby="sw-sec-basic"><h3 id="sw-sec-basic">기본 정보</h3>
-            <fieldset><legend>업무구분</legend><div className="sw-categories">{choices.map(value =>
-              <button type="button" key={value} disabled={!!source} aria-pressed={value === category} onClick={() => setCategory(value)}><CategoryBadge category={value} /></button>)}</div></fieldset>
-            <label>{kind === 'SALES' ? '업체명' : '관련 업체'}<span className="sw-input-icon"><Search size={16} /><input name="company" placeholder="업체명을 입력하세요…" defaultValue={source?.company ?? task?.company} maxLength={160} readOnly={!!source} /></span></label>
-            {/* ERP 업체정보: 사내 ERP API가 준비되면 연결합니다. 그 전에는 누를 수 없게 표시만 합니다. */}
-            {task?.company && <p className="sw-erp"><button type="button" className="sw-secondary" disabled aria-describedby="sw-erp-note">ERP 업체정보</button>
-              <span id="sw-erp-note" className="sw-hint">연동 준비 중</span></p>}
-            <label>업무 제목<input name="title" defaultValue={source ? (source.title || source.company) + ' 납품' : task?.title} maxLength={100} /></label>
+          <section className="sw-detail-section sw-read-facts" aria-label="업무 정보">
+            {/* 업체는 요약의 제목 아래, 담당자는 창 머리에 있다. 제목이 없어 업체가 제목 자리에 오면 여기서도 생략. */}
+            {!ownerShort && <p className="sw-detail-fact sw-fact-tile"><UserRound size={16} aria-hidden="true" /><span>담당자</span><b>미정</b></p>}
+            <p className="sw-detail-fact sw-fact-tile"><Eye size={16} aria-hidden="true" /><span>공개 범위</span><b>{visibilityLabels[initialTarget]}</b></p>
+            <p className="sw-detail-fact sw-fact-tile"><Bell size={16} aria-hidden="true" /><span>알림</span><b>{alertText}</b></p>
           </section>
-          <section className="sw-detail-section" aria-labelledby="sw-sec-schedule"><h3 id="sw-sec-schedule">일정</h3>
+          <section className="sw-detail-section sw-memo-field" aria-labelledby="sw-sec-memo">
+            <h3 id="sw-sec-memo" className="sw-read-head"><FileText size={15} aria-hidden="true" />업무 내용 / 비고</h3>
+            {notes ? <MemoText text={notes} /> : <p className="sw-memo-empty">적힌 내용이 없습니다.</p>}
+          </section>
+        </div>
+        {inline && <div className="sw-detail-side">{record}</div>}
+        </> : <>
+        <div className="sw-detail-main">
+          <section className="sw-detail-section sw-sec-basic" aria-label="기본 정보">
+            <label className="sw-title-field"><span className="sr-only">업무 제목</span><input name="title" placeholder="업무 제목" defaultValue={source ? (source.title || source.company) + ' 납품' : task?.title} maxLength={100} /></label>
+            <div className="sw-cat-current"><span className="sw-field-label">업무구분</span>
+              <span className="sw-badges">{picked.map((value, index) => <CategoryBadge key={value} category={value}>{index === 0 && picked.length > 1 && <span className="sw-cat-primary">대표</span>}</CategoryBadge>)}</span>
+              {!source && <button type="button" className="sw-cat-toggle" aria-expanded={catOpen} aria-controls="sw-cat-picker" onClick={() => setCatOpen(open => !open)}>{catOpen ? '접기' : '변경'}<ChevronDown size={14} aria-hidden="true" /></button>}
+            </div>
+            {catOpen && <fieldset className="sw-cat-picker" id="sw-cat-picker"><legend className="sr-only">업무구분 고르기</legend>
+              {groupsFor(kind).map(group => <div className="sw-cat-group" key={group.label} role="group" aria-label={group.label}>
+                <span className="sw-cat-group-label">{group.label}</span>
+                <div className="sw-cat-chips">{group.items.map(value => {
+                  const on = picked.includes(value), primary = picked[0] === value && picked.length > 1
+                  return <button type="button" key={value} className={'sw-cat-chip' + (on ? ' is-on' : '')} disabled={!!source} aria-pressed={on}
+                    onClick={() => togglePick(value)} title={primary ? '대표 구분(캘린더 색)' : undefined}>
+                    <CategoryBadge category={value}>{primary && <span className="sw-cat-primary">대표</span>}</CategoryBadge>
+                  </button>
+                })}</div>
+              </div>)}
+              <p className="sw-cat-hint">여러 개 고를 수 있어요. 처음 고른 구분이 캘린더 색이 됩니다.</p>
+            </fieldset>}
+            {/* 진행 단계(2026-12-17): 읽기 화면의 단계 막대와 같은 모양의 세 칸 고르기. */}
+            {task && <fieldset className="sw-status-seg"><legend className="sw-field-label">진행 단계</legend>
+              <div>{statuses.map(status => <label key={status}><input type="radio" name="status" value={status} defaultChecked={task.status === status} /><span>{status}</span></label>)}</div>
+            </fieldset>}
+            <label>{kind === 'SALES' ? '업체명' : '관련 업체'}<span className="sw-input-icon"><Search size={16} /><input name="company" placeholder="업체명을 입력하세요…" defaultValue={source?.company ?? task?.company} maxLength={160} readOnly={!!source} /></span></label>
+          </section>
+          <section className="sw-detail-section" aria-labelledby="sw-sec-schedule"><h3 id="sw-sec-schedule" className="sw-read-head"><CalendarDays size={15} aria-hidden="true" />일정</h3>
             <div className="sw-date-inputs">
               <label>시작일<input name="start" type="date" required defaultValue={task?.start ?? date} /></label>
               <label>종료일<input name="end" type="date" required defaultValue={task?.end ?? date} /></label>
+            </div>
+            {editable && <label className="sw-switch"><input type="checkbox" role="switch" checked={timed} onChange={event => setTimed(event.target.checked)} />시간 지정</label>}
+            {timed && <div className="sw-date-inputs">
               <label>시작 시각<input name="time" type="time" defaultValue={task?.time} /></label>
               <label>종료 시각<input name="endTime" type="time" defaultValue={task?.endTime} /></label>
+            </div>}
+          </section>
+          <section className="sw-detail-section" aria-labelledby="sw-sec-scope"><h3 id="sw-sec-scope" className="sw-read-head"><UserRound size={15} aria-hidden="true" />담당·공개</h3>
+            <div className="sw-scope-grid">
+              {choosing ? <div className="sw-scope-item"><span className="sw-field-label" id="sw-scope-label">공개 범위</span>
+                <div className="sw-mode sw-save-target" role="group" aria-labelledby="sw-scope-label">{targets!.map(item =>
+                  <button type="button" key={item.value} aria-pressed={target === item.value} onClick={() => setTarget(item.value)}
+                    title={item.value === 'team' ? '소속 팀원이 팀 캘린더에서 봅니다' : item.value === 'company' ? '모든 회사원이 팀 캘린더에서 봅니다' : '본인만 개인 캘린더에서 봅니다'}>{item.label}</button>)}</div></div>
+                : <p className="sw-detail-fact"><span>공개 범위</span>{visibilityLabels[initialTarget]}</p>}
+              {people.length > 0 ? <label>담당자<select name="assignee" defaultValue={task?.assigneeId ?? ''}>
+                {task?.assigneeId && !people.some(member => member.id === task.assigneeId) && <option value={task.assigneeId}>{task.assigneeName} (기존 담당자)</option>}
+                {!task && <option value="">{ownerName ? `${ownerName.replace(/\s*\(.*\)$/, "")} (나)` : '내 업무로 등록'}</option>}
+                {people.map(member => <option key={member.id} value={member.id}>{member.name}</option>)}
+              </select></label> : ownerName && <p className="sw-detail-fact"><span>담당자</span>{ownerName}</p>}
             </div>
+            {choosing && <p className="sw-hint sw-scope-hint">{target === 'team' ? '소속 팀원이 팀 캘린더에서 볼 수 있어요.' : target === 'company' ? '모든 회사원이 팀 캘린더에서 볼 수 있어요.' : '본인만 개인 캘린더에서 볼 수 있어요.'}</p>}
           </section>
           <section className="sw-detail-section sw-memo-field" aria-labelledby="sw-sec-memo">
-            <div className="sw-detail-section-head"><h3 id="sw-sec-memo">업무 내용 / 비고</h3>
-              {canEdit && !source && <div className="sw-mode" role="group" aria-label="메모 보기 방식">
-                <button type="button" aria-pressed={!preview} onClick={() => setPreview(false)}>작성</button>
-                <button type="button" aria-pressed={preview} onClick={() => setPreview(true)}>미리보기</button>
-              </div>}
-            </div>
-            {canEdit && !source && !preview
-              ? <textarea aria-label="업무 내용 / 비고" rows={inline ? 10 : 6} maxLength={2000} value={notes} onChange={event => changeNotes(event.target.value)} onBlur={() => void flushNotes.current()}
+            <h3 id="sw-sec-memo" className="sw-read-head"><FileText size={15} aria-hidden="true" />업무 내용 / 비고</h3>
+            {editMemo ? <>
+              <textarea aria-label="업무 내용 / 비고" rows={inline ? 10 : task ? 6 : 4} maxLength={2000} value={notes} onChange={event => changeNotes(event.target.value)} onBlur={() => void flushNotes.current()}
                 placeholder="업무 내용과 참고 사항을 입력하세요…" />
-              : <MemoText text={notes} />}
-            {canEdit && !source && !preview && <div className="sw-print-only"><MemoText text={notes} /></div>}
-            <p className="sw-hint" role="status">{noteStatus || (canEdit && !source ? '서식: # 제목 · - 목록 · - [ ] 할 일 · **굵게** · [링크](주소)' : '')}</p>
+              {inline && <div className="sw-print-only"><MemoText text={notes} /></div>}
+            </> : <MemoText text={notes} />}
+            <p className="sw-hint" role="status">{noteStatus}</p>
           </section>
         </div>
         <div className="sw-detail-side">
-          {(task || people.length > 0) && <section className="sw-detail-section" aria-labelledby="sw-sec-progress"><h3 id="sw-sec-progress">진행</h3>
-            {task && <label>상태<select name="status" defaultValue={task.status}>{statuses.map(status => <option key={status}>{status}</option>)}</select></label>}
-            {people.length > 0 && <label>담당자<select name="assignee" defaultValue={task?.assigneeId ?? ''}>
-              {task?.assigneeId && !people.some(member => member.id === task.assigneeId) && <option value={task.assigneeId}>{task.assigneeName} (기존 담당자)</option>}
-              {!task && <option value="">내 업무로 등록</option>}{people.map(member => <option key={member.id} value={member.id}>{member.name}</option>)}
-            </select></label>}
-            {!!task?.assigneeName && people.length === 0 && <p className="sw-detail-fact"><span>담당자</span>{task.assigneeName}</p>}
-          </section>}
-          <section className="sw-detail-section" aria-labelledby="sw-sec-alert"><h3 id="sw-sec-alert">알림</h3>
+          <section className="sw-detail-section sw-alert-section" aria-labelledby="sw-sec-alert">
+            <button type="button" className="sw-alert-summary" aria-expanded={alertsOpen} aria-controls="sw-alert-body" onClick={() => setAlertsOpen(open => !open)}>
+              <h3 id="sw-sec-alert" className="sw-read-head"><Bell size={15} aria-hidden="true" />알림</h3>
+              <span hidden={alertsOpen}>{alertText}</span>
+              <ChevronDown size={16} aria-hidden="true" />
+            </button>
+            <div id="sw-alert-body" className="sw-alert-body" hidden={!alertsOpen}>
             <label className="sw-switch"><input type="checkbox" role="switch" checked={enabled} onChange={event => setEnabled(event.target.checked)} />알림 사용</label>
             {enabled && <>
               {alerts.map((alert, index) => <div className="sw-alert-setting" key={index}>
@@ -263,44 +389,30 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
               </div>)}
               {alerts.length < alertOptions.length && <button className="sw-secondary sw-add-alert" type="button" onClick={() => setAlerts(values => [...values, alertOptions.find(value => !values.includes(value)) ?? '당일'])}><Plus size={15} />알림 추가</button>}
             </>}
-            {enabled && <label>반복 알림<select name="repeat" defaultValue={task?.repeat ?? '없음'}><option>없음</option><option>매일</option><option>매주</option></select></label>}
+            {enabled && <label>반복 알림<select name="repeat" value={repeat} onChange={event => setRepeat(event.target.value)}><option>없음</option><option>매일</option><option>매주</option></select></label>}
+            </div>
           </section>
-          {(choosing || task) && <section className="sw-detail-section" aria-labelledby="sw-sec-scope"><h3 id="sw-sec-scope">공개 범위</h3>
-            {choosing ? <><div className="sw-mode sw-save-target" role="group" aria-label="공개 범위">{targets!.map(item =>
-              <button type="button" key={item.value} aria-pressed={target === item.value} onClick={() => setTarget(item.value)}>{item.label}</button>)}</div>
-              <p className="sw-hint">{target === 'team' ? '소속 팀원이 팀 캘린더에서 볼 수 있습니다.' : target === 'company' ? '모든 회사원이 팀 캘린더에서 볼 수 있습니다.' : '본인만 개인 캘린더에서 볼 수 있습니다.'}</p></>
-              : <p className="sw-detail-fact"><span>현재</span>{visibilityLabels[initialTarget]}</p>}
-          </section>}
-          {task && <section className="sw-detail-section" aria-labelledby="sw-sec-record"><h3 id="sw-sec-record">기록</h3>
-            <p className="sw-detail-fact"><span>업무 번호</span>{workCode(task.id)}</p>
-            <p className="sw-detail-fact"><span>등록자</span>{task.createdByName || '미정'}</p>
-            {task.createdAt && <p className="sw-detail-fact"><span>등록일</span><time dateTime={task.createdAt}>{localDateTime.format(new Date(task.createdAt))}</time></p>}
-            {historyPath && <WorkHistory key={historyPath} path={historyPath} />}
-          </section>}
+          {inline && record}
         </div>
-      </fieldset>
-      <footer>{task && canEdit && <button className="sw-danger" type="button" disabled={pending} onClick={() => { if (window.confirm('이 업무를 삭제할까요?')) void run(() => remove(task.id)) }}>삭제</button>}
-        <span className="sw-footer-gap" />
-        {inline && <>
-          <button className="sw-secondary" type="button" disabled={pending} onClick={() => void run(async () => {
-            await navigator.clipboard.writeText(location.href)
-            setCopied(true)
-          })}>{copied ? '링크 복사됨' : '링크 복사'}</button>
-          <button className="sw-secondary" type="button" onClick={() => window.print()}>인쇄</button>
         </>}
-        {task?.sourceQuoteId && <button className="sw-secondary" type="button" disabled={pending} onClick={() => openQuote(task.sourceQuoteId!)}>원본 견적</button>}
-        {task && canEdit && openDelivery && task.category === 'estimate' && task.status === '완료' && <button className="sw-secondary" type="button" disabled={pending} onClick={() => openDelivery(task)}>납품 등록</button>}
-        <button className="sw-secondary" type="button" disabled={pending} onClick={dismiss}>{inline ? '돌아가기' : '닫기'}</button>
-        {canEdit && <button className="sw-primary" type="submit" disabled={pending || conflict}>업무 저장</button>}</footer>
+      </FieldsTag>
+      <footer>{!inline && task && !editable && <p className="sw-record-line sw-record-dock"><span className="sw-record-code">{workCode(task.id)}</span><b>{(task.createdByName || '미정').replace(/\s*\(.*\)$/, '')}</b> 등록{task.createdAt && <> · <time dateTime={task.createdAt}>{localDateTime.format(new Date(task.createdAt))}</time></>}</p>}
+        {task && canEdit && !editing && <button className="sw-danger sw-delete-ghost" type="button" aria-label="삭제" title="삭제" disabled={pending} onClick={() => { if (window.confirm('이 업무를 삭제할까요?')) void run(() => remove(task.id)) }}><Trash2 size={18} aria-hidden="true" /></button>}
+        <span className="sw-footer-gap" />
+        {!editable && task?.sourceQuoteId && <button className="sw-secondary" type="button" disabled={pending} onClick={() => openQuote(task.sourceQuoteId!)}>원본 견적</button>}
+        {task && canEdit && !editing && openDelivery && task.categories.includes('estimate') && task.status === '완료' && <button className="sw-secondary" type="button" disabled={pending} onClick={() => openDelivery(task)}>납품 등록</button>}
+        {task && canEdit && !editing && <button className="sw-primary sw-edit-button" type="button" onClick={() => setEditing(true)}>수정</button>}
+        {task && editable && <button className="sw-secondary" type="button" disabled={pending} onClick={cancelEdit}>취소</button>}
+        {editable && <button className="sw-primary" type="submit" disabled={pending || conflict}>{task ? '저장' : '업무 저장'}</button>}</footer>
     </form>
   </>
-  if (inline) return <section className="sw-drawer sw-inline-detail" aria-labelledby="sw-drawer-title" onKeyDown={event => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's' && canEdit) {
+  if (inline) return <section className={"sw-drawer sw-inline-detail" + (task && !editable ? " sw-detail-reading" : "")} aria-labelledby="sw-drawer-title" onKeyDown={event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's' && editable) {
       event.preventDefault()
       event.currentTarget.querySelector('form')?.requestSubmit()
     }
   }}>{content}</section>
-  return <dialog ref={ref} className="sw-drawer" aria-labelledby="sw-drawer-title" onCancel={event => { event.preventDefault(); if (!pending) dismiss() }}
+  return <dialog ref={ref} className={'sw-drawer' + (!task ? ' sw-drawer-create' : '') + (task && !editable ? ' sw-drawer-read' : '')} aria-labelledby="sw-drawer-title" onCancel={event => { event.preventDefault(); if (!pending) dismiss() }}
     onKeyDown={event => { if (event.key === 'Escape' && !ref.current?.matches(':modal') && !pending) dismiss() }}>
     {content}
   </dialog>

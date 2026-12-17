@@ -18,6 +18,9 @@ services:
       SQLSERVER_AUTO_MIGRATE: "false"
       TEAM_ORIGIN: http://localhost:15174
       TEAM_SECURE_COOKIE: "false"
+      # AI 비서 스위치(2026-12-16): 개발 서버도 기본으로 끈다. WSL 8GB에서 7B(e3)가 올라오면 메모리가 넘쳐 PC 전체가 멈췄다.
+      # 켜려면 PowerShell에서 $env:TTECH_DEV_ASSISTANT='on' 후 docker compose up -d backend (또는 이 값을 on으로). 7B는 WSL 12GB 필요.
+      TEAM_ASSISTANT: "${TTECH_DEV_ASSISTANT:-off}"
       ASSISTANT_QUERY_LOG: "false"
       ASSISTANT_MEETING_COUNT_V1: "true"
       ASSISTANT_MEETING_LIST_V1: "true"

@@ -1,6 +1,7 @@
-import { query, transaction } from '../db/db.mjs'
+import { query } from '../db/db.mjs'
 import { assertSameVersion, body, date, seoulToday, shiftDay, text, validate } from '../lib/validation.mjs'
 import { create as createWork, readWork } from './team-work.mjs'
+import { changeTransaction } from './change-events.mjs'
 
 const fields = ['agenda', 'decisions', 'followups']
 const detailFields = ['time', 'place', 'attendeeIds']
@@ -72,14 +73,15 @@ export async function teamMeetings(db, request, [kind, value, ...extra], user, t
   // 후속 업무 연결은 본문 저장과 독립적이므로 편집 버전을 유지한다.
   if (extra[0] === 'followups' && request.method === 'POST') {
     const input = await body(request, followupFields)
-    return transaction(db, async tx => {
+    return changeTransaction(db, async (tx, emit) => {
       const current = await meeting(tx, params, true)
       if (!current) validate('meetingDate', '회의 보고서를 먼저 저장해 주세요.')
       if (current.followupIds.length >= 100) validate('followups', '후속 업무는 회의마다 100건까지입니다.')
       const created = await (await createWork(tx, { ...input, category: input.category ?? 'OTHER', startDate: seoulToday() > day ? seoulToday() : day, status: 'WAITING',
-        notes: `${kindLabel} ${day} 후속 업무` }, user, { team })).json()
+        notes: `${kindLabel} ${day} 후속 업무` }, user, { team }, (scope, work) => emit({ type: 'work', scope, work }))).json()
       const ids = [...current.followupIds, created.id]
       await query(tx, 'UPDATE team_meetings SET followup_work_ids=@ids WHERE team_id=@team AND meeting_date=@day AND kind=@kind', { ...params, ids: JSON.stringify(ids) })
+      emit({ type: 'meeting', team, kind, day })
       return Response.json(await meeting(tx, params), { status: 201 })
     })
   }
@@ -88,7 +90,7 @@ export async function teamMeetings(db, request, [kind, value, ...extra], user, t
   // 저장한 회의록은 approval_status='APPROVED'(확정 기록)로 남겨, AI 비서의 회의·결정 조회가 그대로 읽게 한다.
   if (extra.length) return
   const input = await body(request, [...fields, ...detailFields, 'workIds', 'baseVersion'])
-  return transaction(db, async tx => {
+  return changeTransaction(db, async (tx, emit) => {
     const current = await meeting(tx, params, true)
     assertSameVersion(input.baseVersion, current?.version)
     const [agenda, decisions, followups] = fields.map(field => text(input[field], field, 4000) ?? '')
@@ -119,6 +121,7 @@ export async function teamMeetings(db, request, [kind, value, ...extra], user, t
       : `INSERT INTO team_meetings (team_id,meeting_date,kind,author_id,agenda,decisions,followups,work_ids,approval_status,meeting_time,place,attendee_ids)
           VALUES (@team,@day,@kind,@authorId,@agenda,@decisions,@followups,@workJson,@approval,@time,@place,@attendeeJson)`
     await query(tx, statement, { ...params, agenda, decisions, followups, authorId: user.id, workJson, approval, time, place, attendeeJson: JSON.stringify(attendeeIds) })
+    emit({ type: 'meeting', team, kind, day })
     return Response.json(await meeting(tx, params))
   })
 }
