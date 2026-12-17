@@ -53,6 +53,8 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
   const [density, setDensityState] = useState<Density>(() => stored('ttech-board-density', ['card', 'line', 'count'] as const, 'card'))
   const [folded, setFolded] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('ttech-board-folded') ?? '[]') } catch { return [] } })
   const [dragging, setDragging] = useState<Task>()
+  // PC 담당자별·업체별(2026-12-17): 왼쪽 목록에서 고른 줄 하나만 오른쪽에 화면 높이로 보여 준다(페이지 스크롤 최소화).
+  const [picked, setPicked] = useState<string>()
   const [over, setOver] = useState<string>()
   const phone = usePhone()
   const [phoneStatus, setPhoneStatus] = useState<WorkStatus>('대기')
@@ -151,7 +153,7 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
         setDragging(undefined)
         if (task && accepts && task.status !== status && canEdit(task)) changeStatus(task, status)
       }}>
-      {lane === undefined ? <h3>{status} <small>{list.length}건</small></h3> : <h4 className="sr-only">{status} {list.length}건</h4>}
+      {lane === undefined ? <h3>{status} <small>{list.length}건</small></h3> : <h4 className="sw-lane-col-head"><i className={'sw-stack-' + index} aria-hidden="true" />{status} <small>{list.length}</small></h4>}
       <ul ref={watchFade}>{list.map(task => card(task, index, groupable && layout !== 'person', layout !== 'company'))}</ul>
       {!list.length && <p className="sw-empty">{lane === undefined ? '업무가 없습니다.' : '—'}</p>}
     </section>
@@ -186,8 +188,11 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
   const showLane = (key: string) => {
     const next = folded.filter(item => item !== key)
     localStorage.setItem('ttech-board-folded', JSON.stringify(next)); setFolded(next)
+    setPicked(key)
     setDensity('line')
   }
+  const split = !phone && layout !== 'status' && density !== 'count'
+  const current = lanes.find(lane => lane.key === picked) ?? lanes[0]
 
   return <div className="sw-board-wrap">
     <div className="sw-board-options">
@@ -202,7 +207,7 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
         <button type="button" aria-pressed={density === 'count'} onClick={() => setDensity('count')}>요약</button>
       </div>
       {/* 모두 접기·펼치기: 줄이 여러 개인 담당자별·업체별 카드 보기에서만, 옵션 줄 오른쪽 끝에 작게. */}
-      {density !== 'count' && lanes.length > 1 && <button type="button" className="sw-board-foldall"
+      {density !== 'count' && !split && lanes.length > 1 && <button type="button" className="sw-board-foldall"
         onClick={() => {
           const keys = lanes.map(lane => lane.key), all = keys.every(key => folded.includes(key))
           const next = all ? folded.filter(key => !keys.includes(key)) : [...new Set([...folded, ...keys])]
@@ -236,16 +241,35 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
       {!tasks.length && <p className="sw-empty">업무가 없습니다.</p>}
     </div>
     : layout === 'status' ? <div className={`sw-board${phone ? ' sw-board-phone' : ''}`} role="list" aria-label="칸반">{shown.map(status => column(tasks, status, columns.indexOf(status)))}</div>
+      : split ? <div className="sw-board-split">
+        <div className="sw-board-picker-side">
+        <header className="sw-board-picker-head"><strong>{layout === 'company' ? '업체' : '담당자'}</strong><span>{lanes.length}{layout === 'company' ? '곳' : '명'}</span></header>
+        <nav className="sw-board-picker" aria-label={layout === 'company' ? '업체 목록' : '담당자 목록'}>
+          {lanes.map(lane => <button type="button" key={lane.key} aria-current={lane.key === current?.key || undefined} onClick={() => setPicked(lane.key)}>
+            <strong>{lane.name}{lane.mine && <b className="sw-dash-chip">나</b>}</strong>
+            <small>미완료 {lane.open} · 전체 {lane.tasks.length}</small>
+            {lane.overdue > 0 && <b className="sw-overdue-badge">지연 {lane.overdue}</b>}
+          </button>)}
+          {!lanes.length && <p className="sw-empty">업무가 없습니다.</p>}
+        </nav>
+        </div>
+        {current && <section className="sw-board-picked" aria-label={current.name + ' 업무'}>
+          <header><strong>{current.name}</strong><span>{current.tasks.length}건</span>
+            {current.overdue > 0 && <b className="sw-overdue-badge">지연 {current.overdue}</b>}
+            {layout === 'company' && openCompany && !current.last && <button type="button" className="sw-board-picked-info" onClick={() => openCompany(current.name)}
+              aria-label={`${current.name} 업체 정보`}><Building2 size={13} aria-hidden="true" />업체 정보</button>}
+          </header>
+          <div className="sw-board" role="list">{columns.map((status, index) => column(current.tasks, status, index, current))}</div>
+        </section>}
+      </div>
       : <div className="sw-board-lanes">
-        <div className="sw-board-lane-head" aria-hidden="true">{columns.map(status => <span key={status}>{status} <small>{tasks.filter(task => task.status === status).length}</small></span>)}</div>
         {lanes.map(lane => {
           const closed = folded.includes(lane.key)
-          const count = (status: WorkStatus) => lane.tasks.filter(task => task.status === status).length
           return <section key={lane.key} className={`sw-board-lane${lane.mine ? ' sw-board-lane-mine' : ''}`} aria-label={lane.name + ' 업무'}>
             <button type="button" className="sw-board-lane-title" aria-expanded={!closed} onClick={() => toggleFold(lane.key)}>
               <ChevronDown size={16} className={closed ? 'sw-board-fold' : undefined} aria-hidden="true" />
               <strong>{lane.name}{lane.mine && <b className="sw-dash-chip">나</b>}</strong>
-              <span>대기 {count('대기')} · 진행 {count('진행 중')} · 완료 {count('완료')}</span>
+              <span>{lane.tasks.length}건</span>
               {lane.overdue > 0 && <b className="sw-overdue-badge">지연 {lane.overdue}</b>}
             </button>
             {layout === 'company' && openCompany && !lane.last && <button type="button" className="sw-board-lane-info" onClick={() => openCompany(lane.name)}

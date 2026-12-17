@@ -484,7 +484,9 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
     <button type="button" key={item.key} aria-current={item.current ? 'page' : undefined} onClick={item.go}
       className={item.danger && item.count ? 'is-danger' : undefined}>{item.label}{!!item.count && <b>{item.count}</b>}</button>)}</nav>
   // 업무 목록 화면(오늘의 업무·알림 업무·지연·완료). 알림 화면에서는 ‘오늘 알림 업무’ 탭 안에 들어갑니다.
-  const workPage = <>{currentView !== 'notifications' && <><div className="sw-page-intro"><h1 className="sw-page-title">업무</h1><span>{companySpace ? spaceName : personal ? '개인 캘린더' : teamName ?? '팀'}</span></div>{workTabs}</>}<section className="sw-card sw-module sw-work-page">
+  const workPage = <>{currentView !== 'notifications' && <><div className="sw-page-intro"><h1 className="sw-page-title">업무</h1><span>{companySpace ? spaceName : personal ? '개인 캘린더' : teamName ?? '팀'}</span></div></>}<section className="sw-card sw-module sw-work-page">
+    {/* 업무 탭은 카드 맨 위에 둔다(2026-12-17). */}
+    {currentView !== 'notifications' && workTabs}
     {/* 불러오는 동안에는 0건으로 보이지 않게 loading을 넘깁니다(완료 업무는 고른 달 목록, 나머지는 이번 달 현황 목록). */}
     <WorkPage kind={currentView as WorkPageKind} title={labels[currentView as WorkPageKind]}
       tasks={currentView === 'completed' ? viewFiltered : groups[currentView as keyof typeof groups]}
@@ -557,8 +559,8 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
                 {members.filter(member => member.id !== user?.id).map(member => <option key={member.id} value={member.id}>{member.name}</option>)}
               </select></label>}
             </div>
-            {workTabs}
             <section className="sw-card sw-board-page" aria-label="칸반">
+              {workTabs}
               <header className="sw-calendar-tools">
                 <div className="sw-toolbar">
                   <button className="sw-secondary" type="button" onClick={() => setCursor(todayDate)}>이번 달</button>

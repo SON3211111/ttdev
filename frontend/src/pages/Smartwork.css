@@ -996,8 +996,6 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 /* 칸반: 보기 선택, 담당자별 줄, 한 줄 카드 */
 .sw-board-options { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px 0; }
 .sw-board-lanes { display: grid; gap: 8px; padding: 12px; }
-.sw-board-lane-head { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; padding: 0 10px; color: var(--tf-475569); font-size: 14px; font-weight: 650; }
-.sw-board-lane-head small { color: var(--tf-94a3b8); font-weight: 500; }
 .sw-board-lane { border: 1px solid var(--tb-e2e8f0); border-radius: 10px; background: var(--tb-ffffff); }
 .sw-board-lane-mine { border-color: var(--tb-bfdbfe); }
 .sw-board-lane-title { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border: 0; background: none; text-align: left; font: inherit; cursor: pointer; }
@@ -1015,7 +1013,6 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-board-line .sw-overdue-badge { flex: none; font-size: 11px; padding: 1px 6px; }
 .sw-board-line .sw-board-move { flex-direction: row; }
 .sw-board-line .sw-board-move button { width: 22px; height: 20px; }
-@media (max-width: 900px) { .sw-board-lane-head { display: none; } }
 /* 칸반: 요약 보기 */
 .sw-board-counts { margin: 12px; border: 1px solid var(--tb-e2e8f0); border-radius: 10px; background: var(--tb-ffffff); }
 .sw-board-counts td { font-variant-numeric: tabular-nums; }
@@ -1479,7 +1476,6 @@ body:has(.sw-day-sheet:modal) { overflow: hidden; }
   .sw-board-ghost { position: fixed; z-index: 30; display: grid; gap: 2px; max-width: 70vw; padding: 10px 14px; border: 2px solid var(--sw-primary); border-radius: 12px; background: var(--tb-ffffff); color: var(--sw-title); font-size: 14px; font-weight: 700; box-shadow: 0 10px 28px var(--tb-0f172a24); transform: translate(-50%, -120%); pointer-events: none; }
   .sw-board-ghost small { color: var(--sw-primary); font-size: 12px; }
   /* 담당자별·업체별 줄 머리 */
-  .sw-board-lane-head { display: none; }
 }
 @media (max-width: 720px) {
   /* 칸반 보기 옵션: 한 줄로, 넘치면 옆으로 */
@@ -1926,3 +1922,58 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
   .sw-detail-reading .sw-detail-main { padding-bottom: 16px; }
 }
 @media print { .sw-detail-reading .sw-memo-field > .sw-memo { flex: none; } }
+
+/* 업무 탭을 카드 안 맨 위로(2026-12-17): 카드 가장자리까지 밑줄을 긋고, 아래 내용과는 카드 간격으로 띄운다. */
+.sw-card > .sw-work-tabs { margin: 0; padding: 4px 12px 0; }
+.sw-board-page > .sw-work-tabs { margin-bottom: 4px; }
+.sw-work-page > .sw-work-tabs { margin: -12px -16px 0; padding: 0 16px; }
+
+/* 담당자별·업체별(2026-12-17): 맨 위에 따로 뜬 대기·진행 중·완료 줄을 없애고 묶음마다 칸 머리에 상태를 붙인다. */
+.sw-lane-col-head { display: flex; align-items: center; gap: 6px; margin: 2px 2px 8px; color: var(--tf-475569); font-size: 13px; font-weight: 650; }
+.sw-lane-col-head i { width: 8px; height: 8px; border-radius: 50%; }
+.sw-lane-col-head small { color: var(--tf-94a3b8); font-weight: 500; }
+
+/* PC 담당자별·업체별(2026-12-17): 왼쪽 목록 + 오른쪽 고른 줄의 대기·진행 중·완료.
+   보드 높이를 화면에 맞춰 페이지는 거의 스크롤하지 않고, 목록과 칸만 각자 안에서 스크롤한다. */
+.sw-board-split { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 12px; margin-top: 4px; padding: 0 12px 12px; height: max(380px, calc(var(--vh100) - 334px)); }
+.sw-board-picker { display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow-y: auto; padding: 6px; border: 1px solid var(--tb-e2e8f0); border-radius: 10px; background: var(--tb-f8fafc); scrollbar-width: thin; }
+.sw-board-picker > button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 8px; padding: 9px 10px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--tf-334155); font: inherit; text-align: left; cursor: pointer; }
+.sw-board-picker > button:hover { background: var(--tb-ffffff); }
+.sw-board-picker > button[aria-current] { border-color: var(--tb-bfdbfe); background: var(--tb-ffffff); box-shadow: 0 1px 2px var(--tb-0f172a10); }
+.sw-board-picker > button[aria-current] strong { color: var(--tf-1d4ed8); }
+.sw-board-picker strong { overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.sw-board-picker small { grid-column: 1; color: var(--tf-94a3b8); font-size: 12px; }
+.sw-board-picker .sw-overdue-badge { grid-row: 1 / span 2; grid-column: 2; }
+.sw-board-picked { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.sw-board-picked > header { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 4px 8px; }
+.sw-board-picked > header strong { font-size: 16px; }
+.sw-board-picked > header span { color: var(--tf-64748b); font-size: 13px; }
+.sw-board-picked-info { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 4px 8px; border: 1px solid var(--tb-e2e8f0); border-radius: 8px; background: var(--tb-ffffff); color: var(--tf-334155); font: inherit; font-size: 12px; cursor: pointer; }
+.sw-board-picked-info:hover { background: var(--tb-eff6ff); }
+.sw-board-picked > header .sw-overdue-badge + .sw-board-picked-info { margin-left: 8px; }
+.sw-board-picked > header .sw-overdue-badge { margin-left: auto; }
+.sw-board-picked > .sw-board { flex: 1; min-height: 0; padding: 0; }
+.sw-board-picked .sw-board-column { display: flex; flex-direction: column; min-height: 0; padding: 8px; }
+.sw-board-picked .sw-board-column ul { flex: 1; min-height: 0; max-height: none; align-content: start; grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1360px) { .sw-board-split { grid-template-columns: 190px minmax(0, 1fr); } }
+/* 왼쪽에도 오른쪽 이름 줄과 같은 높이의 머리줄을 둬 두 상자의 위·아래 끝을 맞춘다. */
+.sw-board-picker-side { display: flex; flex-direction: column; min-height: 0; }
+.sw-board-picker-side > .sw-board-picker { flex: 1; }
+.sw-board-picker-head, .sw-board-picked > header { box-sizing: border-box; height: 36px; min-height: 36px; padding: 0 4px 8px; }
+.sw-board-picker-head { display: flex; align-items: center; gap: 8px; }
+.sw-board-picker-head strong { font-size: 16px; }
+.sw-board-picker-head span { color: var(--tf-64748b); font-size: 13px; }
+
+/* 대시보드 배치(2026-12-17): 숫자 카드 6개(넓으면 한 줄, 좁으면 3개씩 두 줄). 아래는 왼쪽(팀원별·주별 추이)과
+   오른쪽(오래된 지연 업무)의 아래 끝을 맞추고, '모두 보기'는 카드 맨 아래에. */
+.sw-dashboard .sw-dash-kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.sw-dashboard .sw-stat { min-width: 0; padding: 12px 14px; gap: 10px; }
+.sw-dashboard .sw-stat-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.sw-stat-body { min-width: 0; }
+.sw-stat-note { display: block; overflow: hidden; color: var(--tf-64748b); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.sw-dashboard .sw-dash-grid { align-items: stretch; }
+.sw-dashboard .sw-dash-side { align-content: start; }
+.sw-dashboard .sw-dash-side:last-child { display: flex; flex-direction: column; }
+.sw-dashboard .sw-dash-overdue { display: flex; flex: 1; flex-direction: column; }
+.sw-dashboard .sw-dash-overdue > .sw-dash-link { align-self: flex-start; margin-top: auto; }
+@media (max-width: 1360px) { .sw-dashboard .sw-dash-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

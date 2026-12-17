@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CalendarCheck, ChevronDown, CircleAlert, CircleCheck, Clock3, Hourglass, Building } from 'lucide-react'
+import { CalendarCheck, ChevronDown, CircleAlert, CircleCheck, Clock3, Hourglass, Building, NotebookPen } from 'lucide-react'
 import { teamGet, withTeam } from '../api/team'
 import { watchTeamChanges } from '../api/team-changes'
 import type { View } from './smartwork-data'
@@ -150,15 +150,18 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
   if (error && !data) return <p className="sw-error" role="alert">{error}</p>
   if (!data) return <p className="sw-empty" role="status">대시보드를 불러오는 중…</p>
   const { totals } = data
-  const cards = [
+  const reports = data.reports
+  const reportTotal = reports ? reports.submitted.length + reports.missing.length : 0
+  // 숫자 카드(2026-12-17): 주간보고 제출도 따로 상자 대신 여섯 번째 카드로(미제출 이름은 카드 아래 작은 글씨).
+  const cards: { name: string; count: number | string; unit?: string; note?: string; icon: typeof Clock3; color: string; onClick: () => void }[] = [
     { name: '진행 중', count: totals.inProgress, icon: Clock3, color: 'blue', onClick: () => navigate('calendar') },
     { name: '대기', count: totals.waiting, icon: Hourglass, color: 'slate', onClick: () => navigate('calendar') },
     { name: '기한 초과', count: totals.overdue, icon: CircleAlert, color: 'red', onClick: () => navigate('overdue') },
     { name: '이번 주 끝낼 업무', count: totals.dueThisWeek, icon: CalendarCheck, color: 'green', onClick: () => navigate('calendar') },
     { name: '이번 주 완료', count: totals.doneThisWeek, icon: CircleCheck, color: 'slate', onClick: () => navigate('completed') },
+    ...(reports ? [{ name: '주간보고 제출', count: `${reports.submitted.length}/${reportTotal}`, unit: '명', icon: NotebookPen, color: 'green',
+      note: reports.missing.length ? '미제출 ' + reports.missing.map(shortName).join(', ') : '모두 제출', onClick: () => navigate('reports') }] : []),
   ]
-  const reports = data.reports
-  const reportTotal = reports ? reports.submitted.length + reports.missing.length : 0
 
   const period = `이번 주 ${short(data.weekStart)}~${short(data.weekEnd)} · ${short(data.today)} 기준`
   if (embedded && closed && !pinned) return <section className="sw-card sw-board-dash" aria-label="이번 주 현황">
@@ -177,10 +180,10 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
       <p>{teamName ?? '팀'} · {period}</p>
     </header>}
 
-    <div className="sw-kpis sw-dash-kpis">{cards.map(({ name, count, icon: Icon, color, onClick }) =>
-      <button type="button" className="sw-card sw-stat" key={name} onClick={onClick}>
+    <div className="sw-kpis sw-dash-kpis">{cards.map(({ name, count, unit, note, icon: Icon, color, onClick }) =>
+      <button type="button" className="sw-card sw-stat" key={name} onClick={onClick} title={note}>
         <span className={`sw-stat-icon sw-stat-${color}`}><Icon size={21} /></span>
-        <span><span className="sw-stat-label">{name}</span><strong>{count}<small>건</small></strong></span>
+        <span className="sw-stat-body"><span className="sw-stat-label">{name}</span><strong>{count}<small>{unit ?? '건'}</small></strong>{note && <small className="sw-stat-note">{note}</small>}</span>
       </button>)}</div>
 
     {/* 왼쪽(넓은 칸): 팀원별 기한 초과, 주별 추이. 오른쪽: 주간보고 제출 현황, 오래된 지연 업무. 휴대폰에서는 이 순서로 한 줄씩. */}
@@ -214,17 +217,7 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
       </div>
 
       <div className="sw-dash-side">
-        {reports && <section className="sw-card sw-module" aria-labelledby="dash-todo">
-          <h2 id="dash-todo" className="sw-dash-title">주간보고</h2>
-          <ul className="sw-dash-list">
-            {reports && <li><button type="button" onClick={() => navigate('reports')}>
-              <span className="sw-stat-icon sw-stat-green"><CalendarCheck size={18} /></span>
-              <span><strong>이번 주 제출 {reports.submitted.length}/{reportTotal}명</strong>
-                <small>{reports.missing.length ? '미제출: ' + reports.missing.map(shortName).join(', ') : '모두 제출했습니다'}</small></span>
-            </button></li>}
-          </ul>
-        </section>}
-        <section className="sw-card sw-module" aria-labelledby="dash-overdue">
+        <section className="sw-card sw-module sw-dash-overdue" aria-labelledby="dash-overdue">
           <h2 id="dash-overdue" className="sw-dash-title">오래된 지연 업무 <small>{totals.overdue}건 중 {data.oldestOverdue.length}건</small></h2>
           {data.oldestOverdue.length ? <ul className="sw-dash-list">{data.oldestOverdue.map(item => <li key={item.id}>
             <button type="button" onClick={() => openWork(item.id)}>
