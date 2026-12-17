@@ -3,7 +3,7 @@ import { Brand } from './TopHeader'
 import { workTabViews, type View } from './smartwork-data'
 import type { Team } from '../api/team'
 
-// 오늘·지연·완료 업무는 '업무' 안의 탭(workTabViews)으로, 알림은 위쪽 알림 종으로 갑니다.
+// 오늘·지연·완료 업무와 알림은 '업무' 안의 탭(workTabViews)입니다. 위쪽 알림 종의 '알림 전체 보기'도 그 탭으로 갑니다.
 // 대시보드(2026-12-17 다시 분리)는 팀 공간의 이번 주 현황, 팀이 없는 회사 관리자는 전사 현황.
 const links = [
   ['portal', '홈', House], ['workspace', '워크스페이스', LayoutGrid], ['calendar', '캘린더', CalendarDays], ['board', '업무', Columns3], ['dashboard', '대시보드', Gauge],

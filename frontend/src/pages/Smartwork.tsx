@@ -479,14 +479,16 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
     { key: 'today', label: todayOpenLabel, count: todayOpen.length, current: currentView === 'today', go: () => changeView('today') },
     { key: 'overdue', label: '지연', count: overdue.length, danger: true, current: currentView === 'overdue', go: () => changeView('overdue') },
     { key: 'completed', label: '완료', current: currentView === 'completed', go: () => changeView('completed') },
+    ...(user ? [{ key: 'notifications', label: '알림', count: notices.unread, danger: true, current: currentView === 'notifications', go: () => changeView('notifications') }] : []),
   ]
   const workTabs = <nav className="sw-work-tabs" aria-label="업무 보기">{tabItems.map(item =>
     <button type="button" key={item.key} aria-current={item.current ? 'page' : undefined} onClick={item.go}
+      // 휴대폰처럼 탭 줄이 넘치면 고른 탭이 보이게 가로로 옮긴다(페이지는 움직이지 않음).
+      ref={button => { const nav = button?.parentElement; if (button && nav && item.current && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = button.offsetLeft - (nav.clientWidth - button.offsetWidth) / 2 }}
       className={item.danger && item.count ? 'is-danger' : undefined}>{item.label}{!!item.count && <b>{item.count}</b>}</button>)}</nav>
   // 업무 목록 화면(오늘의 업무·알림 업무·지연·완료). 알림 화면에서는 ‘오늘 알림 업무’ 탭 안에 들어갑니다.
-  const workPage = <>{currentView !== 'notifications' && <><div className="sw-page-intro"><h1 className="sw-page-title">업무</h1><span>{companySpace ? spaceName : personal ? '개인 캘린더' : teamName ?? '팀'}</span></div></>}<section className="sw-card sw-module sw-work-page">
-    {/* 업무 탭은 카드 맨 위에 둔다(2026-12-17). */}
-    {currentView !== 'notifications' && workTabs}
+  // 알림(2026-12-17)도 업무 탭 하나로: 카드 안에서 '알림 센터 | 오늘 알림 업무'를 고른다.
+  const workBody = <>
     {/* 불러오는 동안에는 0건으로 보이지 않게 loading을 넘깁니다(완료 업무는 고른 달 목록, 나머지는 이번 달 현황 목록). */}
     <WorkPage kind={currentView as WorkPageKind} title={labels[currentView as WorkPageKind]}
       tasks={currentView === 'completed' ? viewFiltered : groups[currentView as keyof typeof groups]}
@@ -494,7 +496,13 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
       month={doneMonth} setMonth={setDoneMonth} previousCount={previousDone}
       open={open} toggle={toggle} canEdit={canEdit} pendingId={pendingTask}
       create={viewOnly ? undefined : () => setDrawer({ date: todayDate })} navigate={changeView} />
-  </section></>
+  </>
+  const workPage = <><div className="sw-page-intro"><h1 className="sw-page-title">업무</h1><span>{companySpace ? spaceName : personal ? '개인 캘린더' : teamName ?? '팀'}</span></div>
+    <section className="sw-card sw-module sw-work-page">
+      {/* 업무 탭은 카드 맨 위에 둔다(2026-12-17). */}
+      {workTabs}
+      {currentView === 'notifications' ? <NotificationPage notices={notices} taskCount={notifications.length} tasks={workBody} /> : workBody}
+    </section></>
 
   return <KindContext.Provider value={teamKind}>
     <div className={`sw-system sw-system-workspace${portal ? ' sw-system-portal' : ''}${drawer ? ' sw-panel-open' : ''}`}>
@@ -600,7 +608,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
           {currentView === 'reports' && !personal && reports}
           {currentView === 'workspace' && workspacePanel}
           {currentView === 'settings' && <section className="sw-card sw-module">{settingsPanel}</section>}
-          {currentView in labels && (currentView === 'notifications' ? <NotificationPage notices={notices} taskCount={notifications.length} tasks={workPage} /> : workPage)}
+          {currentView in labels && workPage}
         </main>}
       </div>
       {drawer && renderTask(drawer)}

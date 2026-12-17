@@ -13,7 +13,7 @@ export type Task = {
 }
 export type View = 'portal' | 'dashboard' | 'calendar' | 'board' | 'clients' | 'reports' | 'settings' | 'today' | 'notifications' | 'overdue' | 'completed' | 'workspace'
 // 업무 현황 메뉴에 묶인 화면(칸반 + 오늘·지연·완료 업무 탭, 2026-12-15).
-export const workTabViews: readonly View[] = ['board', 'today', 'overdue', 'completed']
+export const workTabViews: readonly View[] = ['board', 'today', 'overdue', 'completed', 'notifications']
 export const smartViews = new Set<string>(['portal', 'dashboard', 'calendar', 'board', 'clients', 'reports', 'settings', 'today', 'notifications', 'overdue', 'completed', 'workspace'])
 export const workDetailRoute = /^(work|personal-work|company-work)\/(\d+)(?:\?team=(\d+))?$/
 export type WorkDetailLocation = `work/${string}` | `personal-work/${string}` | `company-work/${string}`

@@ -70,21 +70,43 @@ export function NotificationPage({ notices, taskCount, tasks }: { notices: Notic
   </>
 }
 
+// 알림 센터 화면(2026-12-17 다듬음): 종류 칩(업무 변경·지연·업무 알림·주간보고·기타)과 안 읽음만 보기로 거르고,
+// 오늘·어제·이번 주·이전으로 묶어 보여 준다. 업무 카드 안(알림 탭)에 들어가므로 따로 카드 테두리는 없다.
+const kinds: { key: string; label: string; has: (kind: string) => boolean }[] = [
+  { key: 'work', label: '업무 변경', has: kind => kind === 'ASSIGNED' || kind === 'CHANGED' },
+  { key: 'overdue', label: '지연', has: kind => kind === 'OVERDUE' },
+  { key: 'reminder', label: '업무 알림', has: kind => kind === 'REMINDER' },
+  { key: 'report', label: '주간보고', has: kind => kind === 'REPORT' },
+  { key: 'etc', label: '기타', has: kind => !['ASSIGNED', 'CHANGED', 'OVERDUE', 'REMINDER', 'REPORT'].includes(kind) },
+]
+const seoulDay = (value: string | number) => new Date(value).toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })
+function dayGroup(value: string) {
+  const days = Math.round((Date.parse(seoulDay(Date.now())) - Date.parse(seoulDay(value))) / 86_400_000)
+  return days <= 0 ? '오늘' : days === 1 ? '어제' : days < 7 ? '이번 주' : '이전'
+}
+
 function NoticeCenter({ notices }: { notices: Notices }) {
   const [unreadOnly, setUnreadOnly] = useState(false)
-  const shown = unreadOnly ? notices.items.filter(item => !item.readAt) : notices.items
-  return <section className="sw-card sw-module sw-notice-page" aria-labelledby="notice-title">
-    <header className="sw-notice-head">
-      <div><h2 id="notice-title">알림</h2><p>업무 배정·변경, 주간보고, 업무 알림을 모아 봅니다. 30일이 지나면 지워져요.</p></div>
-      <div className="sw-board-options">
-        <div className="sw-mode" role="group" aria-label="알림 거르기">
-          <button type="button" aria-pressed={!unreadOnly} onClick={() => setUnreadOnly(false)}>전체 {notices.items.length}</button>
-          <button type="button" aria-pressed={unreadOnly} onClick={() => setUnreadOnly(true)}>안 읽음 {notices.unread}</button>
-        </div>
-        <button type="button" className="sw-secondary sw-dash-link" disabled={!notices.unread} onClick={() => notices.read()}><CheckCheck size={15} />모두 읽음</button>
+  const [kind, setKind] = useState('')
+  const ofKind = kind ? notices.items.filter(item => kinds.find(entry => entry.key === kind)?.has(item.kind)) : notices.items
+  const shown = unreadOnly ? ofKind.filter(item => !item.readAt) : ofKind
+  const groups = ['오늘', '어제', '이번 주', '이전'].map(name => ({ name, items: shown.filter(item => dayGroup(item.createdAt) === name) })).filter(group => group.items.length)
+  const present = kinds.map(entry => ({ ...entry, count: notices.items.filter(item => entry.has(item.kind)).length })).filter(entry => entry.count)
+  return <section className="sw-notice-page" aria-label="알림 센터">
+    <header className="sw-notice-bar">
+      <div className="sw-notice-kinds" role="group" aria-label="알림 종류">
+        <button type="button" aria-pressed={!kind} onClick={() => setKind('')}>전체 <small>{notices.items.length}</small></button>
+        {present.map(entry => <button type="button" key={entry.key} aria-pressed={kind === entry.key} className={'is-' + entry.key} onClick={() => setKind(entry.key)}>
+          <i aria-hidden="true" />{entry.label} <small>{entry.count}</small></button>)}
       </div>
+      <label className="sw-notice-unread"><input type="checkbox" checked={unreadOnly} onChange={event => setUnreadOnly(event.target.checked)} />안 읽은 것만 <small>{notices.unread}</small></label>
+      <button type="button" className="sw-notice-readall-page" disabled={!notices.unread} onClick={() => notices.read()}><CheckCheck size={15} aria-hidden="true" />모두 읽음</button>
     </header>
-    {shown.length ? <NoticeList items={shown} go={notices.go} />
-      : <p className="sw-empty" role="status">{!notices.loaded ? '알림을 불러오는 중…' : unreadOnly ? '안 읽은 알림이 없어요.' : '알림이 없어요.'}</p>}
+    {groups.length ? groups.map(group => <div key={group.name} className="sw-notice-group">
+      <h3>{group.name} <small>{group.items.length}</small></h3>
+      <NoticeList items={group.items} go={notices.go} />
+    </div>)
+      : <p className="sw-notice-none" role="status"><Bell size={22} aria-hidden="true" />{!notices.loaded ? '알림을 불러오는 중…' : unreadOnly ? '안 읽은 알림이 없어요.' : '알림이 없어요.'}</p>}
+    <p className="sw-notice-foot">업무 배정·변경, 지연, 업무 알림, 주간보고를 모아 봅니다. 30일이 지나면 지워져요.</p>
   </section>
 }
