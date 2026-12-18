@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowRight, CalendarDays, FileCheck2, LayoutGrid, ListChecks, ShieldCheck } from 'lucide-react'
 import { teamGet, type TeamUser } from '../api/team'
 import { seoulDate, shiftDate, todayOpenLabel, type Task, type View } from './smartwork-data'
@@ -25,25 +25,36 @@ export default function PortalHome({ navigate, openWorkspace, user, members, tea
   const userId = user?.id, teamId = user?.teamId
   const briefingScope = `${userId ?? ''}:${teamId ?? ''}:${today}`
 
+  // 새로고침 신호(briefingRevision)는 첫 화면에서도 실시간 연결이 열리자마자 한 번 온다. 그때 진행 중인 첫 요청을 끊으면
+  // 금일 기한 업무·내일 일정이 연결이 열릴 때까지 늦게 뜬다. 그래서 요청을 끊지 않고 끝나게 두되,
+  // 더 나중에 시작한 요청 결과가 이미 반영됐으면 앞 요청 결과는 버린다. 다른 사용자·날짜 결과는 scope로 걸러 낸다.
+  const meetingOrder = useRef({ started: 0, applied: 0 })
+  const briefingOrder = useRef({ started: 0, applied: 0 })
+  const mounted = useRef(true)
   useEffect(() => {
-    if (!userId) return
-    const controller = new AbortController()
-    if (teamId) {
-      teamGet<Meeting>('meetings/daily/' + today, controller.signal).then(setDaily).catch(() => undefined)
-      teamGet<Meeting>('meetings/weekly/' + monday, controller.signal).then(setWeekly).catch(() => undefined)
-    }
-    return () => controller.abort()
+    mounted.current = true
+    return () => { mounted.current = false }
+  }, [])
+
+  useEffect(() => {
+    if (!userId || !teamId) return
+    const id = ++meetingOrder.current.started
+    Promise.all([teamGet<Meeting>('meetings/daily/' + today), teamGet<Meeting>('meetings/weekly/' + monday)]).then(([daily, weekly]) => {
+      if (!mounted.current || id < meetingOrder.current.applied) return
+      meetingOrder.current.applied = id
+      setDaily(daily)
+      setWeekly(weekly)
+    }).catch(() => undefined)
   }, [userId, teamId, today, monday, briefingRevision])
 
   useEffect(() => {
     if (!userId) return
-    const controller = new AbortController()
-    teamGet<Briefing>('assistant/briefing', controller.signal).then(data => {
-      if (!controller.signal.aborted) setBriefing({ scope: briefingScope, data })
-    }).catch(() => {
-      if (!controller.signal.aborted) setBriefing({ scope: briefingScope, data: null })
+    const id = ++briefingOrder.current.started
+    teamGet<Briefing>('assistant/briefing').then(data => data, () => null).then(data => {
+      if (!mounted.current || id < briefingOrder.current.applied) return
+      briefingOrder.current.applied = id
+      setBriefing({ scope: briefingScope, data })
     })
-    return () => controller.abort()
   }, [userId, briefingScope, briefingRevision])
 
   const todayBriefing = dailyBriefing?.scope === briefingScope ? dailyBriefing.data : undefined

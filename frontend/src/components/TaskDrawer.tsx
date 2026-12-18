@@ -5,7 +5,6 @@ import { ApiRequestError } from '../api/request'
 import { CategoryBadge } from './SharedBadges'
 import { MemoText } from './MemoText'
 import { KindContext } from './kind-context'
-import { getPreferences } from './preferences'
 import { alertOptions, categoryGroups, categoryLabel, visibilityLabels, workCode, type Category, type Task, type WorkStatus } from './smartwork-data'
 
 export type DrawerState = { date: string; task?: Task; source?: Task }
@@ -77,9 +76,9 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
   const reading = !!task && !editable
   const FieldsTag = reading ? 'div' : 'fieldset'
   const togglePick = (value: Category) => setPicked(list => list.includes(value) ? (list.length > 1 ? list.filter(item => item !== value) : list) : [...list, value])
-  // 새 업무는 설정의 '새 업무 기본 알림'으로 시작합니다(비워 두었으면 알림 꺼짐).
-  const [enabled, setEnabled] = useState(() => task ? !!task.alerts.length : getPreferences().alerts.length > 0)
-  const [alerts, setAlerts] = useState(() => task?.alerts.length ? task.alerts : getPreferences().alerts.length ? getPreferences().alerts : ['3일 전'])
+  // 새 업무는 늘 알림 켜짐 · '3일 전'으로 시작합니다(설정의 기본 알림은 2026-12-18에 없앴습니다).
+  const [enabled, setEnabled] = useState(() => task ? !!task.alerts.length : true)
+  const [alerts, setAlerts] = useState(() => task?.alerts.length ? task.alerts : ['3일 전'])
   const [repeat, setRepeat] = useState(task?.repeat || '없음')
   // 정리(2026-12-17): 시각은 '시간 지정'을 켤 때만, 알림은 한 줄 요약을 눌러야 세부 설정이 펼쳐진다.
   const [timed, setTimed] = useState(() => !!(task?.time || task?.endTime))

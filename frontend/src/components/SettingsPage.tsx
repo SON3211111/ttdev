@@ -1,12 +1,13 @@
 // 설정 화면: 왼쪽 메뉴(내 정보·화면·알림·보안·도움말, 관리자는 조직 관리)와 오른쪽 내용.
 // 화면·알림 설정은 preferences.ts에 저장되어 이 브라우저에만 적용되고, 이름·비밀번호는 서버에 저장됩니다.
 import { useState, type ReactNode } from 'react'
-import { Bell, Building2, CalendarDays, Check, CircleHelp, LayoutGrid, ListChecks, Monitor, Moon, Palette, ShieldCheck, Sun, Type, UserRound } from 'lucide-react'
+import { Building2, CalendarDays, Check, CircleHelp, House, LayoutGrid, ListChecks, Monitor, Moon, Palette, ShieldCheck, Sun, Type, UserRound } from 'lucide-react'
 import { titleLabel, type TeamUser } from '../api/team'
-import { alertOptions, todayOpenLabel } from './smartwork-data'
+import { todayOpenLabel } from './smartwork-data'
 import { savePreferences, usePreferences, type CalendarStart, type FontSize, type StartPage, type ThemeChoice } from './preferences'
 
-type Section = 'admin' | 'profile' | 'display' | 'alerts' | 'security' | 'help'
+// 알림 탭은 2026-12-18에 뺐다: 알림은 업무 등록 창에서 업무마다 정하고, 새 업무는 늘 '3일 전'으로 시작한다.
+type Section = 'admin' | 'profile' | 'display' | 'security' | 'help'
 
 function Choice<T extends string>({ label, value, options, onChange }: {
   label: string; value: T; options: { value: T; label: string; icon?: ReactNode }[]; onChange: (value: T) => void
@@ -40,17 +41,15 @@ export default function SettingsPage({ user, orgAdmin, profile, password, assist
     ...(orgAdmin ? [{ id: 'admin' as const, label: '조직 관리', icon: <Building2 size={18} /> }] : []),
     { id: 'profile', label: '내 정보', icon: <UserRound size={18} /> },
     { id: 'display', label: '화면', icon: <Palette size={18} /> },
-    { id: 'alerts', label: '알림', icon: <Bell size={18} /> },
     { id: 'security', label: '보안', icon: <ShieldCheck size={18} /> },
     { id: 'help', label: '도움말', icon: <CircleHelp size={18} /> },
   ]
   const team = user.membershipTeamId ? user.membershipTeamName ?? user.teamName : user.title === '프로' ? '소속 없음' : '회사'
-  const alerts = preferences.alerts
 
   return <div className="sw-settings">
     <header className="sw-settings-head">
       <h1 className="sw-page-title">설정</h1>
-      <p>내 정보와 화면, 알림을 내게 맞게 바꿉니다.</p>
+      <p>내 정보와 화면을 내게 맞게 바꿉니다.</p>
     </header>
     <div className="sw-settings-body">
       <nav className="sw-settings-nav" aria-label="설정 메뉴">
@@ -93,27 +92,12 @@ export default function SettingsPage({ user, orgAdmin, profile, password, assist
           </Row>
           <Row title="로그인 후 첫 화면" text="포털에서 로그인했을 때 처음 열 화면입니다.">
             <Choice<StartPage> label="로그인 후 첫 화면" value={preferences.startPage} onChange={startPage => savePreferences({ startPage })}
-              options={[{ value: 'workspaces', label: '워크스페이스', icon: <LayoutGrid size={15} /> }, { value: 'calendar', label: '캘린더', icon: <CalendarDays size={15} /> }, { value: 'today', label: todayOpenLabel, icon: <ListChecks size={15} /> }]} />
+              options={[{ value: 'portal', label: '포털 홈', icon: <House size={15} /> }, { value: 'workspaces', label: '워크스페이스', icon: <LayoutGrid size={15} /> }, { value: 'calendar', label: '캘린더', icon: <CalendarDays size={15} /> }, { value: 'today', label: todayOpenLabel, icon: <ListChecks size={15} /> }]} />
           </Row>
           <Row title="캘린더 기본 보기" text="캘린더를 열 때 처음 보일 형식입니다.">
             <Choice<CalendarStart> label="캘린더 기본 보기" value={preferences.calendarView} onChange={calendarView => savePreferences({ calendarView })}
               options={[{ value: 'month', label: '월' }, { value: 'week', label: '주' }, { value: 'day', label: '일' }]} />
           </Row>
-        </section>}
-
-        {section === 'alerts' && <section className="sw-set-card">
-          <h2>새 업무 기본 알림</h2>
-          <p className="sw-set-help">새 업무를 등록할 때 미리 켜 둘 알림입니다. 알림은 업무 시작일을 기준으로 울리고, 업무마다 따로 바꿀 수 있습니다.</p>
-          <div className="sw-set-chips" role="group" aria-label="새 업무 기본 알림">
-            {alertOptions.map(option => {
-              const on = alerts.includes(option)
-              return <button key={option} type="button" aria-pressed={on}
-                onClick={() => savePreferences({ alerts: alertOptions.filter(value => value === option ? !on : alerts.includes(value)) })}>
-                {on && <Check size={14} />}{option}
-              </button>
-            })}
-          </div>
-          <p className="sw-set-note" role="status">{alerts.length ? `새 업무는 ${alerts.join(' · ')} 알림이 켜진 채로 열립니다.` : '새 업무는 알림이 꺼진 채로 열립니다.'}</p>
         </section>}
 
         {section === 'security' && <>

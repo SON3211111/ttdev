@@ -139,7 +139,10 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
 
   useEffect(() => {
     const controller = new AbortController()
-    teamGet<TeamSession>('auth/session', controller.signal).then(setSession).catch(error => {
+    // 화면을 옮길 때마다 로그인 상태를 다시 확인한다. 내용이 같으면 이전 객체를 그대로 둬야
+    // user에 걸린 팀·구성원 조회가 한 번 더 돌지 않는다(같은 요청이 화면 이동마다 두 번씩 나가던 원인).
+    teamGet<TeamSession>('auth/session', controller.signal).then(next => setSession(current =>
+      current && JSON.stringify(current) === JSON.stringify(next) ? current : next)).catch(error => {
       if (!controller.signal.aborted) setError(message(error))
     })
     return () => controller.abort()
@@ -195,7 +198,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
       const start = getPreferences().startPage
       if (['workspaces', 'team'].includes(view) && start !== 'workspaces') {
         const own = result.user.teamId ? 'team' : 'personal'
-        navigate(start === 'calendar' ? `${own}-calendar` : own === 'team' ? 'smart-today' : 'personal-today')
+        navigate(start === 'portal' ? 'portal' : start === 'calendar' ? `${own}-calendar` : own === 'team' ? 'smart-today' : 'personal-today')
       }
     })
   }

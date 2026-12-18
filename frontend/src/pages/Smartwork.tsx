@@ -220,7 +220,14 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
       load()
       if (portal) setBriefingRevision(revision => revision + 1)
     }
-    stream?.addEventListener('open', portal ? onVisible : loadCalendar)
+    // 첫 연결이 열렸을 때 처음 읽기가 아직 진행 중이면 그 요청이 연결과 거의 같은 시점의 데이터를 가져오므로 다시 읽지 않는다.
+    // (다시 읽으면 진행 중인 첫 요청을 취소해, 홈·캘린더 첫 표시가 연결이 열릴 때까지 늦어진다.) 재연결 때는 항상 다시 읽는다.
+    let firstOpen = true
+    stream?.addEventListener('open', () => {
+      const skip = firstOpen && !hasLoaded
+      firstOpen = false
+      if (!skip) (portal ? onVisible : loadCalendar)()
+    })
     stream?.addEventListener(portal ? 'data-changed' : 'work-changed', portal ? onVisible : loadCalendar)
     refresh.current = load
     load()

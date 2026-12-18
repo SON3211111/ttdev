@@ -83,26 +83,122 @@ body:has(.ttech-shell) { background: var(--sw-canvas); }
 
 .ttech-shell button:focus-visible, .ttech-shell a:focus-visible, .ttech-shell :is(input,select,textarea):focus-visible { outline-color: var(--sw-primary); }
 /* 관리자 조직 관리 */
-.ttech-org { display: grid; gap: 16px; }
+/* 2026-12-18: 요약 숫자 → 탭(사용자·팀·변경 이력) → 도구 줄 → 화면 높이 안에서만 스크롤하는 목록. 브라우저 스크롤을 거의 쓰지 않게 한다. */
+.ttech-org { display: grid; gap: 12px; min-width: 0; }
 .ttech-muted { color: var(--tf-64748b); font-size: 14px; }
-.ttech-feedback { color: var(--tf-047857); font-weight: 600; }
-.ttech-table-wrap { overflow-x: auto; }
-.ttech-table { width: 100%; border-collapse: collapse; font-size: 15px; }
-.ttech-table th, .ttech-table td { border-bottom: 1px solid var(--tb-e2e8f0); padding: 8px 10px; text-align: left; vertical-align: middle; }
-.ttech-table th { color: var(--tf-64748b); font-size: 13px; font-weight: 600; }
+.ttech-feedback { margin: 0; color: var(--tf-047857); font-weight: 600; }
+.ttech-org-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ttech-org-summary > span { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--tb-e2e8f0); border-radius: 12px; background: var(--tb-ffffff); color: var(--tf-64748b); font-size: 13px; font-weight: 600; }
+.ttech-org-summary i { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--tb-eff6ff); color: var(--tf-1d4ed8); }
+.ttech-org-summary b { color: var(--tf-0f172a); font-size: 22px; font-weight: 800; line-height: 1; }
+.ttech-org-summary-user i { background: var(--tb-f3e8ff); color: var(--tf-6d28d9); }
+.ttech-org-summary-on i { background: var(--tb-ecfdf5); color: var(--tf-047857); }
+.ttech-org-summary-on b { color: var(--tf-047857); }
+.ttech-org-summary-off i { background: var(--tb-f1f5f9); color: var(--tf-94a3b8); }
+.ttech-org-summary-off b { color: var(--tf-94a3b8); }
+.ttech-org-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--tb-f1f5f9); }
+.ttech-org-tabs button { display: inline-flex; flex: 1 1 0; align-items: center; justify-content: center; gap: 6px; min-height: 38px; border: 0; border-radius: 9px; background: transparent; color: var(--tf-64748b); font-size: 14.5px; font-weight: 700; white-space: nowrap; }
+.ttech-org-tabs button:hover { color: var(--tf-0f172a); }
+.ttech-org-tabs button[aria-selected="true"] { background: var(--tb-ffffff); color: var(--sw-primary); box-shadow: 0 1px 3px var(--tb-0f172a24); }
+.ttech-org-pane { display: grid; gap: 10px; min-width: 0; }
+.ttech-org-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ttech-org-toolbar select { min-height: 38px; border: 1px solid var(--tb-cbd5e1); border-radius: 9px; padding: 0 10px; background: var(--tb-ffffff); }
+.ttech-org-search { display: flex; flex: 1 1 220px; align-items: center; gap: 6px; min-height: 38px; padding: 0 10px; border: 1px solid var(--tb-cbd5e1); border-radius: 9px; background: var(--tb-ffffff); color: var(--tf-94a3b8); }
+.ttech-org-search:focus-within { border-color: var(--sw-primary); }
+.ttech-org-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--tf-0f172a); }
+.ttech-org-count { color: var(--tf-64748b); font-size: 13.5px; font-weight: 600; }
+.ttech-org-add { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; margin-left: auto; padding: 0 14px; border-radius: 9px; background: var(--sw-primary); color: var(--tf-ffffff); font-weight: 700; }
+/* 사용자 탭의 저장 묶음: 고친 카드가 있을 때만 저장이 켜진다. */
+.ttech-org-save { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.ttech-org-save + .ttech-org-add { margin-left: 0; }
+.ttech-org-save button { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; padding: 0 14px; border-radius: 9px; font-weight: 700; }
+.ttech-org-save button[type="submit"] { background: var(--sw-primary); color: var(--tf-ffffff); }
+.ttech-org-save button[type="submit"]:disabled { background: var(--tb-e2e8f0); color: var(--tf-94a3b8); }
+.ttech-org-save-note { color: var(--sw-primary); font-size: 13.5px; font-weight: 700; }
+.ttech-org-users-form { display: contents; }
+.ttech-org-card-changed { border-color: var(--sw-primary); background: var(--tb-f5f9ff); }
+.ttech-changed-mark { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--sw-primary); color: var(--tf-ffffff); font-size: 11px; font-weight: 700; vertical-align: 2px; }
+.ttech-org-add-open { border: 1px solid var(--tb-cbd5e1); background: var(--tb-ffffff); color: var(--tf-0f172a); }
+.ttech-org-create { margin: 0; padding: 12px; border: 1px dashed var(--tb-93c5fd); border-radius: 12px; background: var(--tb-f5f9ff); }
+.ttech-org-empty { margin: 0; padding: 24px; border-radius: 12px; background: var(--tb-f8fafc); color: var(--tf-64748b); text-align: center; }
+/* 목록은 화면 높이에 맞춘 상자 안에서만 스크롤한다(설정 머리·요약·탭·도구 줄 높이를 뺀 값). */
+.ttech-org-scroll { max-height: max(300px, calc(100vh - 425px)); overflow-y: auto; overscroll-behavior: contain; padding: 2px 6px 2px 2px; scrollbar-gutter: stable; }
+.ttech-org-grid { display: grid; align-content: start; gap: 10px; margin: 0; list-style: none; }
+.ttech-team-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.ttech-user-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.ttech-org-card { display: grid; align-content: start; gap: 10px; min-width: 0; border: 1px solid var(--tb-e2e8f0); border-radius: 14px; padding: 12px 14px; background: var(--tb-ffffff); transition: border-color .15s, box-shadow .15s; }
+.ttech-org-card:hover { border-color: var(--tb-bfdbfe); box-shadow: 0 2px 8px var(--tb-0f172a24); }
+.ttech-org-card-inactive { background: var(--tb-f8fafc); }
+.ttech-org-card-inactive :is(.ttech-card-title strong, .ttech-avatar) { color: var(--tf-94a3b8); }
+.ttech-org-card-inactive .ttech-avatar { background: var(--tb-f1f5f9); }
+.ttech-org-card-inactive .ttech-account-form { opacity: .6; }
+.ttech-org-card-editing { border-color: var(--tb-93c5fd); background: var(--tb-f5f9ff); }
+.ttech-card-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ttech-avatar { display: grid; flex: none; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--tb-eff6ff); color: var(--tf-1d4ed8); font-size: 15px; font-weight: 800; }
+.ttech-avatar-ceo { background: var(--tb-f3e8ff); color: var(--tf-6d28d9); }
+.ttech-avatar-director { background: var(--tb-f0fdfa); color: var(--tf-0f766e); }
+.ttech-avatar-lead { background: var(--tb-fff7ed); color: var(--tf-c2410c); }
+.ttech-avatar-pro { background: var(--tb-eff6ff); color: var(--tf-1d4ed8); }
+.ttech-card-title { display: grid; flex: 1; min-width: 0; }
+.ttech-card-title strong, .ttech-card-name { overflow: hidden; color: var(--tf-0f172a); font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+.ttech-card-name { flex: 1; min-width: 0; }
+.ttech-card-email { overflow: hidden; color: var(--tf-64748b); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.ttech-card-form { display: grid; margin-top: 0; }
+.ttech-card-form input, .ttech-card-form select { width: 100%; min-width: 0; }
+.ttech-card-actions { display: flex; gap: 8px; }
+.ttech-kind { flex: none; padding: 2px 8px; border-radius: 999px; background: var(--tb-f1f5f9); color: var(--tf-475569); font-size: 12px; font-weight: 700; }
+.ttech-team-card { border-top-width: 4px; }
+.ttech-team-card-sales { border-top-color: var(--tb-3b82f6); }
+.ttech-team-card-dev { border-top-color: var(--tb-0d9488); }
+.ttech-team-card-tech { border-top-color: var(--tb-9333ea); }
+.ttech-team-card-support { border-top-color: var(--tb-ea580c); }
+.ttech-kind-sales { background: var(--tb-eff6ff); color: var(--tf-1d4ed8); }
+.ttech-kind-dev { background: var(--tb-f0fdfa); color: var(--tf-0f766e); }
+.ttech-kind-tech { background: var(--tb-faf5ff); color: var(--tf-6d28d9); }
+.ttech-kind-support { background: var(--tb-fff7ed); color: var(--tf-c2410c); }
+.ttech-team-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; }
+.ttech-team-facts > div:first-child { grid-column: 1 / -1; }
+.ttech-team-facts > div { min-width: 0; padding: 6px 8px; border-radius: 8px; background: var(--tb-f8fafc); }
+.ttech-team-facts dt { color: var(--tf-94a3b8); font-size: 11.5px; font-weight: 600; }
+.ttech-team-facts dd { margin: 0; overflow: hidden; color: var(--tf-334155); font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ttech-team-members { justify-self: start; padding: 0; color: var(--sw-primary); font-size: 13px; font-weight: 600; }
+.ttech-team-members:hover { text-decoration: underline; }
+.ttech-org-history { display: grid; gap: 8px; margin: 0; padding: 2px 6px 2px 2px; list-style: none; }
+.ttech-org-history > li { padding: 10px 12px; border: 1px solid var(--tb-e2e8f0); border-left: 3px solid var(--tb-93c5fd); border-radius: 10px; background: var(--tb-ffffff); }
+.ttech-history-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.ttech-history-head time { color: var(--tf-94a3b8); font-size: 12.5px; }
+.ttech-org-history ul { margin: 6px 0 0; padding: 0; list-style: none; color: var(--tf-475569); font-size: 13.5px; }
+.ttech-org-history ul span { display: inline-block; min-width: 64px; color: var(--tf-94a3b8); }
 .ttech-inline-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-top: 10px; }
 .ttech-inline-form label { display: grid; gap: 4px; font-size: 13px; color: var(--tf-475569); }
 .ttech-inline-form input, .ttech-inline-form select { min-height: 34px; border: 1px solid var(--tb-cbd5e1); border-radius: 7px; padding: 5px 8px; background: var(--tb-ffffff); }
 .ttech-inline-form button { min-height: 34px; border-radius: 7px; padding: 6px 12px; background: var(--sw-primary); color: var(--tf-ffffff); font-weight: 600; }
 .ttech-inline-form button.ttech-secondary { border: 1px solid var(--tb-cbd5e1); background: var(--tb-ffffff); color: var(--tf-0f172a); }
-.ttech-table .ttech-inline-form { margin-top: 0; }
-/* 조회 행과 편집 행의 직급·소속 위치를 맞춥니다. */
-.ttech-account-form { display: grid; grid-template-columns: 110px minmax(160px, 220px) 56px; align-items: center; gap: 8px; }
-.ttech-account-form > span { padding-inline: 9px; color: var(--tf-475569); white-space: nowrap; }
-.ttech-account-form select { width: 100%; min-width: 0; }
-.ttech-own-account { display: block; margin-top: 2px; color: var(--tf-64748b); white-space: nowrap; }
-.ttech-account-status { width: 6rem; white-space: nowrap; }
-.ttech-account-status > button { display: block; margin-top: 2px; padding: 0; font-size: 13px; }
+/* 카드 안 직급·팀·저장 한 줄. 조회 전용 카드(내 계정·관리자)도 같은 위치에 맞춘다. */
+.ttech-account-form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px; margin: 0; padding-top: 10px; border-top: 1px solid var(--tb-eef2f6); }
+/* 카드 안 직급·팀 칸: 작은 제목 아래 값, 오른쪽에 펼침 화살표. 고친 칸은 파란 테두리. */
+.ttech-org-field { position: relative; display: grid; gap: 1px; min-width: 0; padding: 5px 28px 5px 10px; border: 1px solid var(--tb-e2e8f0); border-radius: 10px; background: var(--tb-f8fafc); cursor: pointer; transition: border-color .15s, background .15s; }
+.ttech-org-field:hover { border-color: var(--tb-bfdbfe); background: var(--tb-ffffff); }
+.ttech-org-field:focus-within { border-color: var(--sw-primary); background: var(--tb-ffffff); box-shadow: 0 0 0 3px var(--tb-1d4ed81f); }
+.ttech-org-field small { color: var(--tf-94a3b8); font-size: 11px; font-weight: 700; }
+.ttech-org-field select { width: 100%; min-width: 0; height: 22px; margin: 0; padding: 0; border: 0; outline: 0; background: transparent; color: var(--tf-0f172a); font-size: 14px; font-weight: 600; appearance: none; cursor: pointer; }
+.ttech-org-field > svg { position: absolute; right: 9px; bottom: 9px; color: var(--tf-94a3b8); pointer-events: none; }
+.ttech-org-field-changed { border-color: var(--sw-primary); background: var(--tb-ffffff); }
+.ttech-org-field-static { padding-right: 10px; border-color: transparent; cursor: default; }
+.ttech-org-field-static:hover { border-color: transparent; background: var(--tb-f8fafc); }
+.ttech-org-field-static > span { overflow: hidden; color: var(--tf-475569); font-size: 14px; font-weight: 600; line-height: 22px; text-overflow: ellipsis; white-space: nowrap; }
+/* 계정 켜기·끄기 스위치 */
+.ttech-switch { position: relative; flex: none; width: 34px; height: 20px; padding: 0; border-radius: 999px; background: var(--tb-cbd5e1); transition: background .15s; }
+.ttech-switch > span { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--tb-ffffff); box-shadow: 0 1px 2px var(--tb-0f172a33); transition: transform .15s; }
+.ttech-switch[aria-checked="true"] { background: var(--tb-059669); }
+.ttech-switch[aria-checked="true"] > span { transform: translateX(14px); }
+.ttech-switch:disabled { opacity: .5; }
+.ttech-own-account { margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: var(--tb-eff6ff); color: var(--tf-1d4ed8); font-size: 11px; font-weight: 700; }
+.ttech-account-status { display: inline-flex; flex: none; align-items: center; gap: 6px; font-size: 12.5px; white-space: nowrap; }
+.ttech-account-status > button { padding: 0; font-size: 12.5px; }
+.ttech-status-on, .ttech-status-off { padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+.ttech-status-on { background: var(--tb-ecfdf5); color: var(--tf-047857); }
+.ttech-status-off { background: var(--tb-f1f5f9); color: var(--tf-64748b); }
 .ttech-link { color: var(--sw-primary); font-weight: 600; }
 .ttech-link:hover { text-decoration: underline; }
 .ttech-inline-form label.ttech-check { display: inline-flex; flex-direction: row; align-items: center; gap: 4px; min-height: 34px; font-size: 14px; color: var(--tf-0f172a); }
@@ -111,46 +207,22 @@ body:has(.ttech-shell) { background: var(--sw-canvas); }
 @media (max-width: 680px) {
   .ttech-shell :is(.ttech-form, .ttech-inline-form) :is(input:not([type=checkbox]), select, textarea) { min-height: 44px; max-width: 100%; font-size: 16px; }
   .ttech-report-tabs > button { min-height: 44px; flex: 1 1 auto; }
-  .ttech-table-wrap { min-width: 0; max-width: 100%; }
   .ttech-org { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* 조직 관리 휴대폰(2026-12-14): 표를 카드로. 좁은 칸에 글자가 세로로 쪼개지지 않게 한다. */
+/* 조직 관리 휴대폰: 요약 2칸, 카드 한 열. 좁은 화면에서는 안쪽 스크롤 대신 페이지 스크롤로 넘긴다. */
 @media (max-width: 720px) {
-  .ttech-team-table, .ttech-team-table tbody, .ttech-user-table, .ttech-user-table tbody { display: block; }
-  .ttech-team-table thead, .ttech-user-table thead { display: none; }
-  .ttech-team-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; padding: 12px 2px; border-bottom: 1px solid var(--tb-e2e8f0); }
-  .ttech-team-table td { padding: 0; border: 0; color: var(--tf-64748b); font-size: 14px; }
-  .ttech-team-table td:nth-child(1) { order: 1; flex: 1 1 0; min-width: 0; color: var(--tf-0f172a); font-size: 16px; font-weight: 700; }
-  .ttech-team-table td:nth-child(6) { order: 2; flex: none; }
-  .ttech-team-table tr::after { content: ''; order: 3; flex-basis: 100%; height: 0; }
-  .ttech-team-table td:nth-child(2), .ttech-team-table td:nth-child(3), .ttech-team-table td:nth-child(5) { order: 4; flex: none; }
-  .ttech-team-table td:nth-child(3)::before, .ttech-team-table td:nth-child(5)::before { content: ' · '; white-space: pre; }
-  .ttech-team-table td:nth-child(4) { order: 5; flex-basis: 100%; }
-  .ttech-team-table td:nth-child(4)::before { content: '팀장 '; }
-  .ttech-team-table td[colspan] { flex-basis: 100%; color: inherit; font-size: inherit; font-weight: inherit; }
-  .ttech-team-table td[colspan]::before { content: none; }
-  .ttech-team-table .ttech-link { min-height: 40px; padding: 0 12px; }
-  .ttech-user-table tr { display: grid; gap: 4px; padding: 12px 2px; border-bottom: 1px solid var(--tb-e2e8f0); }
-  .ttech-user-table td { padding: 0; border: 0; }
-  .ttech-user-table td:nth-child(1) { color: var(--tf-0f172a); font-size: 16px; font-weight: 700; }
-  .ttech-user-table td:nth-child(2) { color: var(--tf-64748b); font-size: 13.5px; overflow-wrap: anywhere; }
-  .ttech-user-table td.ttech-account-status { display: block; }
+  .ttech-org-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ttech-org-tabs { position: sticky; z-index: 2; top: 60px; }
+  .ttech-team-grid, .ttech-user-grid { grid-template-columns: minmax(0, 1fr); }
+  .ttech-org-scroll { max-height: none; overflow: visible; padding: 0; }
+  .ttech-org-add { margin-left: 0; }
+  /* 휴대폰은 페이지가 스크롤되므로 고친 카드가 있으면 저장 묶음을 화면 아래에 띄운다. */
+  .ttech-org-save { margin-left: 0; }
+  .ttech-org-save:not(.ttech-org-save-dirty) { display: none; }
+  .ttech-org-toolbar .ttech-org-add { margin-left: auto; }
+  .ttech-org-save-dirty { position: fixed; z-index: 20; right: 12px; bottom: calc(var(--sw-tabbar-height, 0px) + 10px); left: 12px; justify-content: flex-end; padding: 8px 10px; border: 1px solid var(--tb-e2e8f0); border-radius: 12px; background: var(--tb-ffffff); box-shadow: 0 4px 16px var(--tb-0f172a24); }
+  .ttech-org-save-dirty .ttech-org-save-note { margin-right: auto; }
+  .ttech-org-pane:has(.ttech-org-save-dirty) { padding-bottom: 72px; }
+  .ttech-org-card .ttech-link, .ttech-team-members { min-height: 40px; padding: 0 8px; }
 }
-@media (max-width: 720px) {
-  /* 사용자 카드 안의 직급·팀·저장: 고정 폭 격자 대신 화면 폭에 맞춰 */
-  .ttech-user-table .ttech-account-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto; width: 100%; }
-  .ttech-user-table .ttech-account-form > span { padding-inline: 0; white-space: normal; }
-  .ttech-user-table td.ttech-account-status { display: flex; align-items: center; gap: 12px; width: auto; }
-  .ttech-user-table .ttech-account-status > button { display: inline-block; margin: 0; min-height: 40px; }
-  .ttech-shell .ttech-table-wrap:has(.ttech-user-table) { overflow: visible; }
-}
-@media (max-width: 720px) {
-  /* 사용자 카드: 이름 오른쪽에 계정 상태를 붙여 한 줄 줄이기 */
-  .ttech-user-table tr { grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; }
-  .ttech-user-table td:nth-child(1) { grid-column: 1; grid-row: 1; align-self: center; }
-  .ttech-user-table td.ttech-account-status { grid-column: 2; grid-row: 1; gap: 8px; font-size: 13px; }
-  .ttech-user-table td:nth-child(2), .ttech-user-table td:nth-child(3) { grid-column: 1 / -1; }
-  .ttech-user-table .ttech-own-account { margin-left: 6px; }
-}
-@media (max-width: 720px) { .ttech-pane-hidden { display: none !important; } .ttech-org-tabs { position: sticky; z-index: 2; top: 60px; } }

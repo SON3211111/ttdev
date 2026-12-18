@@ -1,32 +1,41 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { usePhone } from '../components/use-phone'
+import { Building2, ChevronDown, History, Plus, RotateCcw, Save, Search, UserCheck, UserX, Users, X } from 'lucide-react'
 import { teamGet, teamKindLabels, teamWrite, titleLabel, titles, uniqueTitles, type Team, type TeamKind, type TeamUser, type Title } from '../api/team'
 
 type Account = { id: number; name: string; email: string; isAdmin: boolean; isActive: boolean; title: Title | null; teamId: number | null; managedTeamId: number | null; teamName: string }
+type Draft = { title: Title | null; teamId: number | null }
 type OrgChange = { id: number; actor: string; target: string; changedAt: string; changes: Record<string, { before: string | number | boolean | null; after: string | number | boolean | null }> }
 const changeLabels: Record<string, string> = { title: '직급', teamId: '소속 팀', managedTeamId: '담당 팀', isAdmin: '회사 관리', isActive: '계정 상태' }
 const kinds = Object.keys(teamKindLabels) as TeamKind[]
+// 아바타 색은 직급으로 나눠 카드 목록에서 한눈에 구분되게 한다.
+const titleTone: Record<Title, string> = { 대표: 'ceo', 본부장: 'director', 팀장: 'lead', 프로: 'pro' }
 
 function message(error: unknown) {
   return error instanceof Error ? error.message : '다시 시도해 주세요.'
 }
 
 // 관리자 전용 팀과 계정 관리.
-type OrgPane = 'teams' | 'create' | 'users' | 'history'
-const orgPanes: [OrgPane, string][] = [['teams', '팀'], ['create', '계정 만들기'], ['users', '사용자'], ['history', '이력']]
+// 2026-12-18 화면 정리: PC·휴대폰 모두 위쪽 탭(사용자·팀·변경 이력)으로 한 목록씩 보고, 목록은 화면 높이 안에서만 스크롤한다.
+// 계정 만들기·팀 추가는 각 탭 도구 줄의 버튼으로 펼친다.
+// 사용자 카드의 직급·팀은 바로 저장하지 않고 고친 카드를 모아 두었다가 도구 줄의 저장 버튼 하나로 한꺼번에 저장한다.
+type OrgPane = 'users' | 'teams' | 'history'
+const orgPanes = [['users', '사용자', Users], ['teams', '팀', Building2], ['history', '변경 이력', History]] as const
 
 export default function OrgAdmin({ teams, reloadTeams, user }: {
   teams: Team[]; reloadTeams: () => Promise<void>; user: TeamUser
 }) {
   const [accounts, setAccounts] = useState<Account[]>()
   const [error, setError] = useState('')
-  const phone = usePhone()
-  const [orgPane, setOrgPane] = useState<OrgPane>('teams')
+  const [orgPane, setOrgPane] = useState<OrgPane>('users')
+  const [creating, setCreating] = useState(false)
+  const [addingTeam, setAddingTeam] = useState(false)
+  const [search, setSearch] = useState('')
+  const [teamFilter, setTeamFilter] = useState('')
   const [feedback, setFeedback] = useState('')
   const [pending, setPending] = useState(false)
   const [editing, setEditing] = useState<number>()
   const [newTitle, setNewTitle] = useState<Title>('프로')
-  const [pickedTitles, setPickedTitles] = useState<Record<number, Title>>({})
+  const [drafts, setDrafts] = useState<Record<number, Draft>>({})
   const [history, setHistory] = useState<OrgChange[]>()
 
   function loadHistory() {
@@ -73,28 +82,94 @@ export default function OrgAdmin({ teams, reloadTeams, user }: {
       await teamWrite(id ? 'teams/' + id : 'teams', id ? 'PUT' : 'POST', input)
       await reloadTeams()
       setEditing(undefined)
-      if (!id) form.reset()
+      if (!id) {
+        form.reset()
+        setAddingTeam(false)
+      }
       return input.name + ' 팀을 저장했습니다.'
     })
   }
 
-  function saveAccount(event: FormEvent<HTMLFormElement>, account: Account) {
-    event.preventDefault()
-    const data = new FormData(event.currentTarget)
-    const title = pickedTitles[account.id] ?? account.title
-    const teamId = Number(data.get('teamId')) || null
-    const managedTeamId = title === '본부장' ? account.managedTeamId : null
-    const leadTeam = title === '팀장' ? teamId : managedTeamId
-    const currentLead = leadTeam && accounts?.find(other => other.id !== account.id && other.managedTeamId === leadTeam)
-    const replaceLead = !!currentLead && window.confirm(currentLead.name + '님을 대신해 ' + account.name + '님을 팀장으로 지정할까요?')
-    if (currentLead && !replaceLead) return
+  const draftOf = (account: Account): Draft => drafts[account.id] ?? { title: account.title, teamId: account.teamId }
+  // 저장 뒤 이 계정이 팀장으로 맡을 팀(본부장은 지금 맡은 팀을 그대로 둔다).
+  const leadTeamOf = (account: Account, draft = draftOf(account)) =>
+    draft.title === '팀장' ? draft.teamId : draft.title === '본부장' ? account.managedTeamId : null
+
+  function changeDraft(account: Account, patch: Partial<Draft>) {
+    setDrafts(current => {
+      const base = current[account.id] ?? { title: account.title, teamId: account.teamId }
+      const next = { ...base, ...patch }
+      // 본부장으로 바꾸면 회사 소속이 기본, 본부장에서 다시 내리면 원래 팀으로 돌린다.
+      if (patch.title && account.title !== '본부장') {
+        if (patch.title === '본부장') next.teamId = null
+        else if (base.title === '본부장') next.teamId = account.teamId
+      }
+      const copy = { ...current }
+      if (next.title === account.title && next.teamId === account.teamId) delete copy[account.id]
+      else copy[account.id] = next
+      return copy
+    })
+  }
+
+  function saveAccounts(event?: FormEvent<HTMLFormElement>) {
+    event?.preventDefault()
+    if (!accounts) return
+    const changed = accounts.filter(account => drafts[account.id])
+    if (!changed.length) return
+    const noTeam = changed.find(account => drafts[account.id].title === '팀장' && !drafts[account.id].teamId)
+    if (noTeam) {
+      setError(noTeam.name + '님은 팀장이므로 팀을 골라 주세요.')
+      return
+    }
+    const replace = new Set<number>()
+    for (const account of changed) {
+      const lead = leadTeamOf(account)
+      if (!lead) continue
+      const holder = accounts.find(other => other.id !== account.id && leadTeamOf(other) === lead)
+      if (holder && drafts[holder.id]) {
+        setError(account.name + '님과 ' + holder.name + '님이 같은 팀의 팀장으로 지정되어 있습니다.')
+        return
+      }
+      if (holder) {
+        if (!window.confirm(holder.name + '님을 대신해 ' + account.name + '님을 팀장으로 지정할까요?')) return
+        replace.add(account.id)
+      }
+      // 지금 팀장이 이번에 함께 다른 자리로 옮기는 경우도 교체로 보낸다.
+      if (accounts.some(other => other.id !== account.id && other.managedTeamId === lead && drafts[other.id])) replace.add(account.id)
+    }
+    // 자리를 비우는 변경(팀장·본부장·대표에서 내려오는 쪽)을 먼저 보내야 새로 맡는 쪽이 겹치지 않는다.
+    const claims = (account: Account) => {
+      const title = drafts[account.id].title
+      return !!leadTeamOf(account) || (!!title && uniqueTitles.includes(title)) ? 1 : 0
+    }
+    const ordered = [...changed].sort((a, b) => claims(a) - claims(b))
     void run(async () => {
-      await teamWrite('users/' + account.id, 'PUT', { teamId, title, managedTeamId, replaceLead })
-      setAccounts(await teamGet<Account[]>('users'))
-      setPickedTitles({})
-      if (history) loadHistory()
-      await reloadTeams()
-      return account.name + '님의 소속을 저장했습니다.'
+      const done: number[] = []
+      let failure: Error | undefined
+      for (const account of ordered) {
+        const { title, teamId } = drafts[account.id]
+        try {
+          await teamWrite('users/' + account.id, 'PUT', {
+            teamId, title, managedTeamId: title === '본부장' ? account.managedTeamId : null, replaceLead: replace.has(account.id),
+          })
+          done.push(account.id)
+        } catch (error) {
+          failure = new Error((done.length ? done.length + '명은 저장했고, ' : '') + account.name + '님은 저장하지 못했습니다. ' + message(error))
+          break
+        }
+      }
+      setDrafts(current => {
+        const copy = { ...current }
+        for (const id of done) delete copy[id]
+        return copy
+      })
+      if (done.length) {
+        setAccounts(await teamGet<Account[]>('users'))
+        if (history) loadHistory()
+        await reloadTeams()
+      }
+      if (failure) throw failure
+      return done.length + '명의 소속을 저장했습니다.'
     })
   }
 
@@ -109,6 +184,7 @@ export default function OrgAdmin({ teams, reloadTeams, user }: {
       })
       form.reset()
       setNewTitle('프로')
+      setCreating(false)
       setAccounts(await teamGet<Account[]>('users'))
       await reloadTeams()
       if (history) loadHistory()
@@ -126,46 +202,50 @@ export default function OrgAdmin({ teams, reloadTeams, user }: {
   }
 
   const teamOptions = teams.map(team => <option key={team.id} value={team.id}>{team.name}</option>)
+  const activeCount = accounts?.filter(account => account.isActive).length ?? 0
+  const keyword = search.trim().toLowerCase()
+  const shownAccounts = accounts?.filter(account =>
+    (!keyword || account.name.toLowerCase().includes(keyword) || account.email.toLowerCase().includes(keyword))
+    && (!teamFilter || (teamFilter === 'none' ? !account.teamId : String(account.teamId) === teamFilter)))
+  const changedCount = Object.keys(drafts).length
+  const openPane = (name: OrgPane) => {
+    setOrgPane(name)
+    if (name === 'history' && !history) loadHistory()
+  }
 
-  // 휴대폰에서는 팀·계정 만들기·사용자·이력을 위쪽 탭으로 하나씩 본다.
-  const pane = (name: OrgPane) => phone && orgPane !== name ? ' ttech-pane-hidden' : ''
   return <div className="ttech-org">
-    {phone && <div className="sw-segment ttech-org-tabs" role="tablist" aria-label="조직 관리">{orgPanes.map(([name, label]) =>
-      <button key={name} type="button" role="tab" aria-selected={orgPane === name} onClick={() => setOrgPane(name)}>{label}</button>)}</div>}
+    <div className="ttech-org-summary" aria-label="조직 요약">
+      <span className="ttech-org-summary-team"><i aria-hidden="true"><Building2 size={18} /></i><b>{teams.length}</b>팀</span>
+      <span className="ttech-org-summary-user"><i aria-hidden="true"><Users size={18} /></i><b>{accounts?.length ?? '-'}</b>사용자</span>
+      <span className="ttech-org-summary-on"><i aria-hidden="true"><UserCheck size={18} /></i><b>{accounts ? activeCount : '-'}</b>활성</span>
+      <span className="ttech-org-summary-off"><i aria-hidden="true"><UserX size={18} /></i><b>{accounts ? accounts.length - activeCount : '-'}</b>비활성</span>
+    </div>
+    <div className="ttech-org-tabs" role="tablist" aria-label="조직 관리">{orgPanes.map(([name, label, Icon]) =>
+      <button key={name} type="button" role="tab" id={'org-tab-' + name} aria-controls={'org-pane-' + name} aria-selected={orgPane === name}
+        onClick={() => openPane(name)}><Icon size={16} aria-hidden="true" />{label}</button>)}</div>
     {error && <p role="alert" className="ttech-error">{error}</p>}
     <p className="sr-only" role="status">{feedback}</p>
     {feedback && <p className="ttech-feedback" aria-hidden="true">{feedback}</p>}
 
-    <section className={'ttech-panel' + pane('teams')} aria-labelledby="org-teams-title">
-      <h2 id="org-teams-title">팀 ({teams.length})</h2>
-      <div className="ttech-table-wrap"><table className="ttech-table ttech-team-table">
-        <thead><tr><th>팀</th><th>유형</th><th>근무지</th><th>팀장</th><th>인원</th><th><span className="sr-only">수정</span></th></tr></thead>
-        <tbody>{teams.map(team => editing === team.id
-          ? <tr key={team.id}><td colSpan={6}>
-            <form className="ttech-inline-form" onSubmit={event => saveTeam(event, team.id)} aria-label={team.name + ' 수정'}>
-              <label>팀 이름<input name="name" required maxLength={60} defaultValue={team.name} /></label>
-              <label>유형<select name="kind" aria-label="유형" defaultValue={team.kind}>{kinds.map(kind => <option key={kind} value={kind}>{teamKindLabels[kind]}</option>)}</select></label>
-              <label>근무지<input name="location" required maxLength={20} defaultValue={team.location} /></label>
-              <button type="submit" disabled={pending}>저장</button>
-              <button type="button" className="ttech-secondary" onClick={() => setEditing(undefined)}>취소</button>
-            </form>
-          </td></tr>
-          : <tr key={team.id}><td>{team.name}</td><td>{teamKindLabels[team.kind]}</td><td>{team.location}</td>
-            <td>{team.leadName ?? <span className="ttech-muted">미지정</span>}</td><td>{team.memberCount}명</td>
-            <td><button type="button" className="ttech-link" onClick={() => setEditing(team.id)} aria-label={team.name + ' 수정'}>수정</button></td></tr>)}
-        </tbody>
-      </table></div>
-      <form className="ttech-inline-form" onSubmit={event => saveTeam(event)} aria-label="팀 추가">
-        <label>새 팀 이름<input name="name" required maxLength={60} /></label>
-        <label>유형<select name="kind" aria-label="유형" defaultValue="SALES">{kinds.map(kind => <option key={kind} value={kind}>{teamKindLabels[kind]}</option>)}</select></label>
-        <label>근무지<input name="location" required maxLength={20} defaultValue="대구 본사" /></label>
-        <button type="submit" disabled={pending}>팀 추가</button>
-      </form>
-    </section>
-
-    <section className={'ttech-panel' + pane('create')} aria-labelledby="org-create-account-title">
-      <h2 id="org-create-account-title">계정 생성</h2>
-      <form className="ttech-inline-form" onSubmit={createAccount} aria-labelledby="org-create-account-title">
+    {orgPane === 'users' && <section className="ttech-org-pane" id="org-pane-users" role="tabpanel" aria-labelledby="org-tab-users">
+      <div className="ttech-org-toolbar">
+        <label className="ttech-org-search"><Search size={16} aria-hidden="true" />
+          <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="이름·이메일 검색" aria-label="사용자 검색" /></label>
+        <select value={teamFilter} onChange={event => setTeamFilter(event.target.value)} aria-label="팀으로 거르기">
+          <option value="">전체 팀</option>{teamOptions}<option value="none">팀 없음(회사 소속)</option>
+        </select>
+        {accounts && <span className="ttech-org-count">{shownAccounts?.length}명</span>}
+        <span className={'ttech-org-save' + (changedCount ? ' ttech-org-save-dirty' : '')}>
+          {changedCount > 0 && <span className="ttech-org-save-note">{changedCount}명 변경됨</span>}
+          {changedCount > 0 && <button type="button" className="ttech-secondary" disabled={pending} onClick={() => setDrafts({})}>
+            <RotateCcw size={15} aria-hidden="true" />되돌리기</button>}
+          <button type="submit" form="org-users-form" disabled={pending || !changedCount}>
+            <Save size={15} aria-hidden="true" />저장</button>
+        </span>
+        <button type="button" className={'ttech-org-add' + (creating ? ' ttech-org-add-open' : '')} aria-expanded={creating} onClick={() => setCreating(value => !value)}>
+          {creating ? <X size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}{creating ? '닫기' : '계정 만들기'}</button>
+      </div>
+      {creating && <form className="ttech-inline-form ttech-org-create" onSubmit={createAccount} aria-label="계정 만들기">
         <label>이름<input name="name" required maxLength={80} /></label>
         <label>이메일<input name="email" type="email" required maxLength={254} /></label>
         <label>초기 비밀번호<input name="password" type="password" required maxLength={128} autoComplete="new-password" /></label>
@@ -176,59 +256,105 @@ export default function OrgAdmin({ teams, reloadTeams, user }: {
           <option value="" disabled={newTitle === '팀장'}>{newTitle === '팀장' ? '팀 선택' : '팀 미지정'}</option>
           {teamOptions}
         </select></label>
-        <button type="submit" disabled={pending}>계정 만들기</button>
-      </form>
-    </section>
-
-    <section className={'ttech-panel' + pane('users')} aria-labelledby="org-users-title">
-      <h2 id="org-users-title">사용자 {accounts && `(${accounts.length})`}</h2>
+        <button type="submit" disabled={pending}>만들기</button>
+      </form>}
       {!accounts && !error && <p role="status">사용자를 불러오는 중입니다.</p>}
-      {accounts && <div className="ttech-table-wrap"><table className="ttech-table ttech-user-table">
-        <thead><tr><th>이름</th><th>이메일</th><th>소속·권한·직급</th><th className="ttech-account-status">계정 상태</th></tr></thead>
-        <tbody>{accounts.map(account => {
-          const title = pickedTitles[account.id] ?? account.title
-          const ownAccount = account.id === user.id
-          const higherRank = account.isAdmin
-          const membershipKey = teams.some(team => team.id === account.teamId) ? account.teamId : 'no-membership-option'
-          const director = title === '본부장'
-          return <tr key={account.id}>
-          <td>{account.name}{ownAccount && <small className="ttech-own-account">내 계정</small>}</td><td>{account.email}</td>
-          <td>{ownAccount || higherRank ? <div className="ttech-account-form">
-              <span>{titleLabel(account)}</span>
-              <span>{account.teamName}</span>
+      {shownAccounts?.length === 0 && <p className="ttech-org-empty">조건에 맞는 사용자가 없습니다.</p>}
+      {!!shownAccounts?.length && <form id="org-users-form" className="ttech-org-users-form" onSubmit={saveAccounts} aria-label="사용자 소속 변경">
+        <ul className="ttech-org-grid ttech-user-grid ttech-org-scroll">{shownAccounts.map(account => {
+        const draft = draftOf(account)
+        const title = draft.title
+        const ownAccount = account.id === user.id
+        const higherRank = account.isAdmin
+        const director = title === '본부장'
+        const changed = !!drafts[account.id]
+        return <li key={account.id} className={'ttech-org-card' + (account.isActive ? '' : ' ttech-org-card-inactive') + (changed ? ' ttech-org-card-changed' : '')}>
+          <div className="ttech-card-head">
+            <span className={'ttech-avatar ttech-avatar-' + (title ? titleTone[title] : 'pro')} aria-hidden="true">{account.name.slice(0, 1)}</span>
+            <span className="ttech-card-title">
+              <strong>{account.name}{ownAccount && <small className="ttech-own-account">내 계정</small>}{changed && <small className="ttech-changed-mark">변경</small>}</strong>
+              <span className="ttech-card-email">{account.email}</span>
+            </span>
+            <span className="ttech-account-status">
+              <span className={account.isActive ? 'ttech-status-on' : 'ttech-status-off'}>{account.isActive ? '활성' : '비활성'}</span>
+              {!ownAccount && !higherRank && <button type="button" role="switch" aria-checked={account.isActive} className="ttech-switch" disabled={pending}
+                aria-label={account.name + ' 계정 사용'} title={account.isActive ? '계정 끄기' : '계정 켜기'}
+                onClick={() => changeAccess(account)}><span aria-hidden="true" /></button>}
+            </span>
+          </div>
+          {ownAccount || higherRank ? <div className="ttech-account-form">
+              <span className="ttech-org-field ttech-org-field-static"><small>직급</small><span>{titleLabel(account)}</span></span>
+              <span className="ttech-org-field ttech-org-field-static"><small>소속 팀</small><span>{account.teamName}</span></span>
             </div>
-            : <form className="ttech-inline-form ttech-account-form" onSubmit={event => saveAccount(event, account)} aria-label={account.name + ' 소속 변경'}>
-              <select name="title" aria-label={account.name + ' 직급'} value={title ?? ''}
-                onChange={event => setPickedTitles(current => ({ ...current, [account.id]: event.target.value as Title }))}>{titles.map(title => {
-                const holder = uniqueTitles.includes(title) && accounts.find(other => other.title === title && other.id !== account.id)
+            : <div className="ttech-account-form">
+              <label className={'ttech-org-field' + (changed && title !== account.title ? ' ttech-org-field-changed' : '')}><small>직급</small>
+              <select aria-label={account.name + ' 직급'} value={title ?? ''}
+                onChange={event => changeDraft(account, { title: event.target.value as Title })}>{titles.map(title => {
+                const holder = uniqueTitles.includes(title) && accounts?.find(other => other.id !== account.id && draftOf(other).title === title)
                 return <option key={title} value={title} disabled={!!holder}>{title}{holder ? ` (${holder.name})` : ''}</option>
-              })}</select>
-              <select key={`${director}:${membershipKey}`} name="teamId" aria-label={account.name + ' 팀'} required={title === '팀장'}
-                    defaultValue={director && account.title !== '본부장' ? '' : account.teamId ?? ''}>
-                  <option value="" disabled={title === '팀장'}>{director ? '회사 소속' : title === '팀장' ? '팀 선택' : '팀 미지정'}</option>
-                  {teamOptions}
-                </select>
-              <button type="submit" disabled={pending || teams.length === 0}>저장</button>
-            </form>}</td>
-          <td className="ttech-account-status">
-            <strong>{account.isActive ? '활성' : '비활성'}</strong>
-            {!ownAccount && !higherRank && <button type="button" className="ttech-link" disabled={pending}
-              aria-label={account.name + (account.isActive ? ' 계정 비활성화' : ' 계정 활성화')}
-              onClick={() => changeAccess(account)}>{account.isActive ? '비활성화' : '활성화'}</button>}
-          </td>
-        </tr>})}</tbody>
-      </table></div>}
-    </section>
-    <section className={'ttech-panel' + pane('history')}>
-      <h2>조직 변경 이력</h2>
-      {!history && <button type="button" className="ttech-secondary" onClick={loadHistory}>변경 이력 보기</button>}
-      {history?.length === 0 && <p>기록된 변경이 없습니다.</p>}
-      {!!history?.length && <ul>{history.map(entry => <li key={entry.id}>
-        <strong>{entry.actor} → {entry.target}</strong> · {new Date(entry.changedAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}
+              })}</select><ChevronDown size={15} aria-hidden="true" /></label>
+              <label className={'ttech-org-field' + (changed && draft.teamId !== account.teamId ? ' ttech-org-field-changed' : '')}><small>소속 팀</small>
+              <select aria-label={account.name + ' 팀'} required={title === '팀장'} value={draft.teamId ?? ''}
+                onChange={event => changeDraft(account, { teamId: Number(event.target.value) || null })}>
+                <option value="" disabled={title === '팀장'}>{director ? '회사 소속' : title === '팀장' ? '팀 선택' : '팀 미지정'}</option>
+                {teamOptions}
+              </select><ChevronDown size={15} aria-hidden="true" /></label>
+            </div>}
+        </li>
+      })}</ul>
+      </form>}
+    </section>}
+
+    {orgPane === 'teams' && <section className="ttech-org-pane" id="org-pane-teams" role="tabpanel" aria-labelledby="org-tab-teams">
+      <div className="ttech-org-toolbar">
+        <span className="ttech-org-count">{teams.length}개 팀 · {teams.reduce((sum, team) => sum + team.memberCount, 0)}명</span>
+        <button type="button" className={'ttech-org-add' + (addingTeam ? ' ttech-org-add-open' : '')} aria-expanded={addingTeam} onClick={() => setAddingTeam(value => !value)}>
+          {addingTeam ? <X size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}{addingTeam ? '닫기' : '팀 추가'}</button>
+      </div>
+      {addingTeam && <form className="ttech-inline-form ttech-org-create" onSubmit={event => saveTeam(event)} aria-label="팀 추가">
+        <label>새 팀 이름<input name="name" required maxLength={60} /></label>
+        <label>유형<select name="kind" aria-label="유형" defaultValue="SALES">{kinds.map(kind => <option key={kind} value={kind}>{teamKindLabels[kind]}</option>)}</select></label>
+        <label>근무지<input name="location" required maxLength={20} defaultValue="대구 본사" /></label>
+        <button type="submit" disabled={pending}>추가</button>
+      </form>}
+      <ul className="ttech-org-grid ttech-team-grid ttech-org-scroll">{teams.map(team => editing === team.id
+        ? <li key={team.id} className="ttech-org-card ttech-org-card-editing">
+          <form className="ttech-inline-form ttech-card-form" onSubmit={event => saveTeam(event, team.id)} aria-label={team.name + ' 수정'}>
+            <label>팀 이름<input name="name" required maxLength={60} defaultValue={team.name} /></label>
+            <label>유형<select name="kind" aria-label="유형" defaultValue={team.kind}>{kinds.map(kind => <option key={kind} value={kind}>{teamKindLabels[kind]}</option>)}</select></label>
+            <label>근무지<input name="location" required maxLength={20} defaultValue={team.location} /></label>
+            <div className="ttech-card-actions">
+              <button type="submit" disabled={pending}>저장</button>
+              <button type="button" className="ttech-secondary" onClick={() => setEditing(undefined)}>취소</button>
+            </div>
+          </form>
+        </li>
+        : <li key={team.id} className={'ttech-org-card ttech-team-card ttech-team-card-' + team.kind.toLowerCase()}>
+          <div className="ttech-card-head">
+            <span className={'ttech-kind ttech-kind-' + team.kind.toLowerCase()}>{teamKindLabels[team.kind]}</span>
+            <strong className="ttech-card-name">{team.name}</strong>
+            <button type="button" className="ttech-link" onClick={() => setEditing(team.id)} aria-label={team.name + ' 수정'}>수정</button>
+          </div>
+          <dl className="ttech-team-facts">
+            <div><dt>팀장</dt><dd>{team.leadName ?? <span className="ttech-muted">미지정</span>}</dd></div>
+            <div><dt>인원</dt><dd>{team.memberCount}명</dd></div>
+            <div><dt>근무지</dt><dd>{team.location}</dd></div>
+          </dl>
+          <button type="button" className="ttech-team-members" onClick={() => { setTeamFilter(String(team.id)); setSearch(''); setOrgPane('users') }}>구성원 보기</button>
+        </li>)}
+      </ul>
+    </section>}
+
+    {orgPane === 'history' && <section className="ttech-org-pane" id="org-pane-history" role="tabpanel" aria-labelledby="org-tab-history">
+      {!history && !error && <p role="status">변경 이력을 불러오는 중입니다.</p>}
+      {history?.length === 0 && <p className="ttech-org-empty">기록된 변경이 없습니다.</p>}
+      {!!history?.length && <ol className="ttech-org-history ttech-org-scroll">{history.map(entry => <li key={entry.id}>
+        <div className="ttech-history-head"><strong>{entry.actor} → {entry.target}</strong>
+          <time dateTime={entry.changedAt}>{new Date(entry.changedAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}</time></div>
         <ul>{Object.entries(entry.changes).map(([field, change]) => <li key={field}>
-          {changeLabels[field]} {historyValue(field, change.before)} → {historyValue(field, change.after)}
+          <span>{changeLabels[field]}</span> {historyValue(field, change.before)} → <b>{historyValue(field, change.after)}</b>
         </li>)}</ul>
-      </li>)}</ul>}
-    </section>
+      </li>)}</ol>}
+    </section>}
   </div>
 }

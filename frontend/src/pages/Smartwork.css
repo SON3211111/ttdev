@@ -785,9 +785,6 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-set-choice { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 10px; background: var(--tb-f1f5f9); }
 .sw-set-choice button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 14px; border-radius: 8px; color: var(--tf-475569); font-weight: 600; }
 .sw-set-choice button[aria-checked="true"] { background: var(--tb-ffffff); color: var(--tf-1d4ed8); box-shadow: 0 1px 3px var(--tb-0f172a24); }
-.sw-set-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.sw-set-chips button { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 4px 14px; border: 1px solid var(--tb-cbd5e1); border-radius: 999px; color: var(--tf-475569); font-weight: 600; }
-.sw-set-chips button[aria-pressed="true"] { border-color: var(--tb-1d4ed8); background: var(--tb-eff6ff); color: var(--tf-1d4ed8); }
 .sw-set-note { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--tb-f8fafc); color: var(--tf-475569); font-size: 14px; }
 .sw-set-policy ul { display: grid; gap: 6px; margin: 0; padding-left: 20px; color: var(--tf-475569); }
 .sw-set-help-card dl { display: grid; gap: 14px; margin: 0; }
