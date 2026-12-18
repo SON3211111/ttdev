@@ -55,8 +55,13 @@
 .sw-profile strong { font-size: 13px; white-space: nowrap; }
 .sw-avatar { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 50%; background: var(--tb-dbeafe); color: var(--tf-1d4ed8); font-weight: 750; }
 .sw-profile > div { position: absolute; right: 0; top: 42px; display: grid; gap: 2px; min-width: 150px; padding: 5px; border-radius: 10px; border: 1px solid var(--tb-e2e8f0); background: var(--tb-ffffff); box-shadow: 0 4px 14px var(--tb-0f172a12); }
-.sw-profile > div button { text-align: left; padding: 6px; border-radius: 5px; white-space: nowrap; }
+/* 프로필 메뉴: 내 정보·화면 설정·보안·도움말 / 내 워크스페이스·로그아웃 (2026-12-18) */
+.sw-profile > div button { display: flex; align-items: center; gap: 9px; text-align: left; padding: 8px 10px; border-radius: 7px; color: var(--tf-334155); font-weight: 600; white-space: nowrap; }
+.sw-profile > div button svg { flex: none; color: var(--tf-64748b); }
+.sw-profile > div hr { width: 100%; height: 1px; margin: 3px 0; border: 0; background: var(--tb-e2e8f0); }
 .sw-profile > div button:hover { background: var(--tb-eff6ff); }
+.sw-profile > div button[aria-current="page"] { background: var(--tb-eff6ff); color: var(--tf-1d4ed8); }
+.sw-profile > div button[aria-current="page"] svg { color: var(--tf-1d4ed8); }
 .sw-portal-top { justify-content: flex-start; padding-inline: max(20px, calc((100% - 1360px) / 2)); }
 .sw-portal-top .sw-top-actions { margin-inline-start: auto; }
 .sw-portal { max-width: 1400px; padding: 38px 20px 40px; margin-inline: auto; }
@@ -749,11 +754,7 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 /* 설정(SettingsPage.tsx): 왼쪽 메뉴 + 오른쪽 내용 */
 .sw-settings { display: grid; gap: 18px; }
 .sw-settings-head p { margin: 4px 0 0; color: var(--tf-64748b); }
-.sw-settings-body { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; align-items: start; }
-.sw-settings-nav { position: sticky; top: 84px; display: grid; gap: 4px; }
-.sw-settings-nav button { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; color: var(--tf-475569); font-weight: 600; text-align: left; }
-.sw-settings-nav button:hover { background: var(--tb-f1f5f9); color: var(--tf-0f172a); }
-.sw-settings-nav button[aria-current="page"] { background: var(--tb-eff6ff); color: var(--tf-1d4ed8); }
+.sw-settings-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
 .sw-settings-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 .sw-settings-content > .ttech-panel { margin: 0; }
 .sw-set-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px 22px; border: 1px solid var(--tb-e2e8f0); border-radius: 16px; background: var(--tb-ffffff); }
@@ -791,9 +792,6 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-set-help-card dt { color: var(--tf-0f172a); font-weight: 700; }
 .sw-set-help-card dd { margin: 2px 0 0; color: var(--tf-475569); }
 @media (max-width: 860px) {
-  .sw-settings-body { grid-template-columns: minmax(0, 1fr); }
-  .sw-settings-nav { position: static; display: flex; overflow-x: auto; }
-  .sw-settings-nav button { flex: 0 0 auto; }
   .sw-set-theme { grid-template-columns: 1fr; }
 }
 
@@ -1329,9 +1327,6 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
   .sw-client-table td:nth-child(6)::before { content: '다음 미팅 '; color: var(--tf-64748b); }
 
   /* 설정 메뉴: 가로로 넘겨 보기 */
-  .sw-settings-nav { position: static; display: flex; overflow-x: auto; scrollbar-width: none; gap: 4px; }
-  .sw-settings-nav::-webkit-scrollbar { display: none; }
-  .sw-settings-nav button { flex: none; white-space: nowrap; }
 }
 /* 아주 좁은 폰(360px 안팎): 여백·글자 조금 더 줄이기 */
 @media (max-width: 380px) {

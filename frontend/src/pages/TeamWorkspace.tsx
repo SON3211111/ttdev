@@ -4,6 +4,7 @@ import { canViewAll, teamGet, teamWrite, titleLabel, withTeam, type Team, type T
 import TeamReports from './TeamReports'
 import OrgAdmin from './OrgAdmin'
 import SettingsPage from '../components/SettingsPage'
+import { setSettingsSection } from '../components/settings-section'
 import MeetingList from '../components/MeetingList'
 import ReportWeekList from '../components/ReportWeekList'
 import WorkAssistant, { AssistantLauncher } from './WorkAssistant'
@@ -273,7 +274,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
 
   const workspacePanel = user && <WorkspaceHome user={user} teams={teams} calendarDepartments={calendarDepartments} members={viewTeam ? [] : members}
     openTeam={id => viewTeamCalendar(id)} openCalendar={id => navigate(`company-calendar/${id}`)}
-    openPersonal={() => navigate('personal-calendar')} openSettings={() => navigate('team-settings')} />
+    openPersonal={() => navigate('personal-calendar')} openSettings={() => { setSettingsSection('admin'); navigate('team-settings') }} />
 
   function switchWorkspace(space: SaveTarget) {
     if (space === 'team') viewTeamCalendar(user?.teamId ? undefined : selectedTeam ?? teams[0]?.id)

@@ -122,8 +122,27 @@ body:has(.ttech-shell) { background: var(--sw-canvas); }
 .ttech-org-create { margin: 0; padding: 12px; border: 1px dashed var(--tb-93c5fd); border-radius: 12px; background: var(--tb-f5f9ff); }
 .ttech-org-empty { margin: 0; padding: 24px; border-radius: 12px; background: var(--tb-f8fafc); color: var(--tf-64748b); text-align: center; }
 /* 목록은 화면 높이에 맞춘 상자 안에서만 스크롤한다(설정 머리·요약·탭·도구 줄 높이를 뺀 값). */
-.ttech-org-scroll { max-height: max(300px, calc(100vh - 425px)); overflow-y: auto; overscroll-behavior: contain; padding: 2px 6px 2px 2px; scrollbar-gutter: stable; }
-.ttech-org-grid { display: grid; align-content: start; gap: 10px; margin: 0; list-style: none; }
+.ttech-org-scroll { max-height: max(300px, calc(100vh - 470px)); overflow-y: auto; overscroll-behavior: contain; padding: 2px 6px 2px 2px; scrollbar-gutter: stable; }
+/* 팀 칩: 드롭다운 대신 한 줄로 팀과 인원을 보여 주고 눌러서 거른다. */
+.ttech-org-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.ttech-org-chips button { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid var(--tb-e2e8f0); border-radius: 999px; background: var(--tb-ffffff); color: var(--tf-475569); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.ttech-org-chips button:hover { border-color: var(--tb-bfdbfe); color: var(--tf-0f172a); }
+.ttech-org-chips button b { min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--tb-f1f5f9); color: var(--tf-64748b); font-size: 12px; text-align: center; }
+.ttech-org-chips button[aria-pressed="true"] { border-color: var(--sw-primary); background: var(--sw-primary); color: var(--tf-ffffff); }
+.ttech-org-chips button[aria-pressed="true"] b { background: var(--tb-ffffffb3); color: var(--tf-1d4ed8); }
+/* 사용자 목록은 회사·팀별 묶음. 묶음 제목은 스크롤해도 위에 붙어 있다. */
+.ttech-org-groups { display: grid; align-content: start; gap: 18px; }
+.ttech-org-group { display: grid; gap: 8px; }
+.ttech-org-group-head { position: sticky; z-index: 1; top: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; padding: 6px 2px 6px; border-bottom: 1px solid var(--tb-e2e8f0); background: var(--tb-ffffff); font-size: 15px; }
+.ttech-org-group-head strong { color: var(--tf-0f172a); font-weight: 800; }
+.ttech-org-group-head small { color: var(--tf-94a3b8); font-size: 12.5px; font-weight: 500; }
+.ttech-group-count { padding: 1px 8px; border-radius: 999px; background: var(--tb-f1f5f9); color: var(--tf-475569); font-size: 12px; font-weight: 700; }
+.ttech-group-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--tb-64748b); }
+.ttech-group-dot-sales { background: var(--tb-3b82f6); }
+.ttech-group-dot-dev { background: var(--tb-0d9488); }
+.ttech-group-dot-tech { background: var(--tb-9333ea); }
+.ttech-group-dot-support { background: var(--tb-ea580c); }
+.ttech-org-grid { display: grid; align-content: start; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .ttech-team-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
 .ttech-user-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
 .ttech-org-card { display: grid; align-content: start; gap: 10px; min-width: 0; border: 1px solid var(--tb-e2e8f0); border-radius: 14px; padding: 12px 14px; background: var(--tb-ffffff); transition: border-color .15s, box-shadow .15s; }
@@ -216,6 +235,7 @@ body:has(.ttech-shell) { background: var(--sw-canvas); }
   .ttech-org-tabs { position: sticky; z-index: 2; top: 60px; }
   .ttech-team-grid, .ttech-user-grid { grid-template-columns: minmax(0, 1fr); }
   .ttech-org-scroll { max-height: none; overflow: visible; padding: 0; }
+  .ttech-org-group-head { position: static; }
   .ttech-org-add { margin-left: 0; }
   /* 휴대폰은 페이지가 스크롤되므로 고친 카드가 있으면 저장 묶음을 화면 아래에 띄운다. */
   .ttech-org-save { margin-left: 0; }

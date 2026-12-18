@@ -17,17 +17,21 @@ export type Preferences = {
 
 export const defaultPreferences: Preferences = { theme: 'system', fontSize: 'normal', startPage: 'portal', calendarView: 'month' }
 const key = 'ttech-preferences'
+// 저장 형식 판. 1판(판 표시 없음)은 기본 첫 화면이 '워크스페이스'여서, 다른 설정만 바꿔도 'workspaces'가 함께 저장됐다.
+// 2판(2026-12-18)부터 기본이 '포털 홈'이므로 1판에 남은 'workspaces'는 고른 값이 아니라 옛 기본값으로 보고 포털 홈으로 연다.
+const version = 2
 const listeners = new Set<() => void>()
 const darkQuery = typeof window !== 'undefined' ? window.matchMedia('(prefers-color-scheme: dark)') : undefined
 
 function read(): Preferences {
   try {
-    const saved = JSON.parse(localStorage.getItem(key) ?? '{}') as Partial<Preferences>
+    const saved = JSON.parse(localStorage.getItem(key) ?? '{}') as Partial<Preferences> & { version?: number }
+    const oldDefault = (saved.version ?? 1) < version && saved.startPage === 'workspaces'
     const pick = <T,>(value: unknown, choices: readonly T[], fallback: T) => choices.includes(value as T) ? value as T : fallback
     return {
       theme: pick(saved.theme, ['system', 'light', 'dark'], defaultPreferences.theme),
       fontSize: pick(saved.fontSize, ['normal', 'large'], defaultPreferences.fontSize),
-      startPage: pick(saved.startPage, ['portal', 'workspaces', 'calendar', 'today'], defaultPreferences.startPage),
+      startPage: oldDefault ? 'portal' : pick(saved.startPage, ['portal', 'workspaces', 'calendar', 'today'], defaultPreferences.startPage),
       calendarView: pick(saved.calendarView, ['month', 'week', 'day'], defaultPreferences.calendarView),
     }
   } catch {
@@ -55,7 +59,7 @@ export function getPreferences() {
 export function savePreferences(change: Partial<Preferences>) {
   current = { ...current, ...change }
   try {
-    localStorage.setItem(key, JSON.stringify(current))
+    localStorage.setItem(key, JSON.stringify({ ...current, version }))
   } catch {
     // 저장소를 쓸 수 없으면 이번 창에서만 적용합니다.
   }

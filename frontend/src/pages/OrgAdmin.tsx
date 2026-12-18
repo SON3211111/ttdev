@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Building2, ChevronDown, History, Plus, RotateCcw, Save, Search, UserCheck, UserX, Users, X } from 'lucide-react'
+import { Building2, ChevronDown, History, Plus, RotateCcw, Search, UserCheck, UserX, Users, X } from 'lucide-react'
 import { teamGet, teamKindLabels, teamWrite, titleLabel, titles, uniqueTitles, type Team, type TeamKind, type TeamUser, type Title } from '../api/team'
 
 type Account = { id: number; name: string; email: string; isAdmin: boolean; isActive: boolean; title: Title | null; teamId: number | null; managedTeamId: number | null; teamName: string }
@@ -9,6 +9,7 @@ const changeLabels: Record<string, string> = { title: '직급', teamId: '소속 
 const kinds = Object.keys(teamKindLabels) as TeamKind[]
 // 아바타 색은 직급으로 나눠 카드 목록에서 한눈에 구분되게 한다.
 const titleTone: Record<Title, string> = { 대표: 'ceo', 본부장: 'director', 팀장: 'lead', 프로: 'pro' }
+const titleRank = (title: Title | null) => title ? titles.indexOf(title) : titles.length
 
 function message(error: unknown) {
   return error instanceof Error ? error.message : '다시 시도해 주세요.'
@@ -206,62 +207,15 @@ export default function OrgAdmin({ teams, reloadTeams, user }: {
   const keyword = search.trim().toLowerCase()
   const shownAccounts = accounts?.filter(account =>
     (!keyword || account.name.toLowerCase().includes(keyword) || account.email.toLowerCase().includes(keyword))
-    && (!teamFilter || (teamFilter === 'none' ? !account.teamId : String(account.teamId) === teamFilter)))
+    && (!teamFilter || (teamFilter === 'none' ? !account.teamId || !teams.some(team => team.id === account.teamId) : String(account.teamId) === teamFilter)))
   const changedCount = Object.keys(drafts).length
   const openPane = (name: OrgPane) => {
     setOrgPane(name)
     if (name === 'history' && !history) loadHistory()
   }
 
-  return <div className="ttech-org">
-    <div className="ttech-org-summary" aria-label="조직 요약">
-      <span className="ttech-org-summary-team"><i aria-hidden="true"><Building2 size={18} /></i><b>{teams.length}</b>팀</span>
-      <span className="ttech-org-summary-user"><i aria-hidden="true"><Users size={18} /></i><b>{accounts?.length ?? '-'}</b>사용자</span>
-      <span className="ttech-org-summary-on"><i aria-hidden="true"><UserCheck size={18} /></i><b>{accounts ? activeCount : '-'}</b>활성</span>
-      <span className="ttech-org-summary-off"><i aria-hidden="true"><UserX size={18} /></i><b>{accounts ? accounts.length - activeCount : '-'}</b>비활성</span>
-    </div>
-    <div className="ttech-org-tabs" role="tablist" aria-label="조직 관리">{orgPanes.map(([name, label, Icon]) =>
-      <button key={name} type="button" role="tab" id={'org-tab-' + name} aria-controls={'org-pane-' + name} aria-selected={orgPane === name}
-        onClick={() => openPane(name)}><Icon size={16} aria-hidden="true" />{label}</button>)}</div>
-    {error && <p role="alert" className="ttech-error">{error}</p>}
-    <p className="sr-only" role="status">{feedback}</p>
-    {feedback && <p className="ttech-feedback" aria-hidden="true">{feedback}</p>}
-
-    {orgPane === 'users' && <section className="ttech-org-pane" id="org-pane-users" role="tabpanel" aria-labelledby="org-tab-users">
-      <div className="ttech-org-toolbar">
-        <label className="ttech-org-search"><Search size={16} aria-hidden="true" />
-          <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="이름·이메일 검색" aria-label="사용자 검색" /></label>
-        <select value={teamFilter} onChange={event => setTeamFilter(event.target.value)} aria-label="팀으로 거르기">
-          <option value="">전체 팀</option>{teamOptions}<option value="none">팀 없음(회사 소속)</option>
-        </select>
-        {accounts && <span className="ttech-org-count">{shownAccounts?.length}명</span>}
-        <span className={'ttech-org-save' + (changedCount ? ' ttech-org-save-dirty' : '')}>
-          {changedCount > 0 && <span className="ttech-org-save-note">{changedCount}명 변경됨</span>}
-          {changedCount > 0 && <button type="button" className="ttech-secondary" disabled={pending} onClick={() => setDrafts({})}>
-            <RotateCcw size={15} aria-hidden="true" />되돌리기</button>}
-          <button type="submit" form="org-users-form" disabled={pending || !changedCount}>
-            <Save size={15} aria-hidden="true" />저장</button>
-        </span>
-        <button type="button" className={'ttech-org-add' + (creating ? ' ttech-org-add-open' : '')} aria-expanded={creating} onClick={() => setCreating(value => !value)}>
-          {creating ? <X size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}{creating ? '닫기' : '계정 만들기'}</button>
-      </div>
-      {creating && <form className="ttech-inline-form ttech-org-create" onSubmit={createAccount} aria-label="계정 만들기">
-        <label>이름<input name="name" required maxLength={80} /></label>
-        <label>이메일<input name="email" type="email" required maxLength={254} /></label>
-        <label>초기 비밀번호<input name="password" type="password" required maxLength={128} autoComplete="new-password" /></label>
-        <label>직급<select name="title" value={newTitle} onChange={event => setNewTitle(event.target.value as Title)}>
-          {titles.map(title => <option key={title} value={title} disabled={uniqueTitles.includes(title) && accounts?.some(account => account.title === title)}>{title}</option>)}
-        </select></label>
-        <label>부서<select name="teamId" required={newTitle === '팀장'} defaultValue="">
-          <option value="" disabled={newTitle === '팀장'}>{newTitle === '팀장' ? '팀 선택' : '팀 미지정'}</option>
-          {teamOptions}
-        </select></label>
-        <button type="submit" disabled={pending}>만들기</button>
-      </form>}
-      {!accounts && !error && <p role="status">사용자를 불러오는 중입니다.</p>}
-      {shownAccounts?.length === 0 && <p className="ttech-org-empty">조건에 맞는 사용자가 없습니다.</p>}
-      {!!shownAccounts?.length && <form id="org-users-form" className="ttech-org-users-form" onSubmit={saveAccounts} aria-label="사용자 소속 변경">
-        <ul className="ttech-org-grid ttech-user-grid ttech-org-scroll">{shownAccounts.map(account => {
+  // 사용자 카드 하나(직급·팀 고르기, 계정 켜기·끄기).
+  const userCard = (account: Account) => {
         const draft = draftOf(account)
         const title = draft.title
         const ownAccount = account.id === user.id
@@ -301,7 +255,81 @@ export default function OrgAdmin({ teams, reloadTeams, user }: {
               </select><ChevronDown size={15} aria-hidden="true" /></label>
             </div>}
         </li>
-      })}</ul>
+  }
+  // 사용자 목록은 회사(팀 없음) → 팀 순서로 묶고, 묶음 안에서는 직급(대표·본부장·팀장·프로) → 이름 순.
+  const known = new Set(teams.map(team => team.id))
+  const byRank = (a: Account, b: Account) => (a.isAdmin ? -1 : 0) - (b.isAdmin ? -1 : 0)
+    || titleRank(a.title) - titleRank(b.title) || a.name.localeCompare(b.name, 'ko')
+  const userGroups = [
+    { key: 'company', name: '회사', tone: 'company', note: '대표·본부장·관리자와 팀이 없는 사용자',
+      items: (shownAccounts ?? []).filter(account => !account.teamId || !known.has(account.teamId)) },
+    ...teams.map(team => ({ key: String(team.id), name: team.name, tone: team.kind.toLowerCase(),
+      note: [teamKindLabels[team.kind], team.leadName ? '팀장 ' + team.leadName : '팀장 없음', team.location].join(' · '),
+      items: (shownAccounts ?? []).filter(account => account.teamId === team.id) })),
+  ].filter(group => group.items.length).map(group => ({ ...group, items: [...group.items].sort(byRank) }))
+  const chipCount = (filter: string) => accounts?.filter(account => !filter ? true
+    : filter === 'none' ? !account.teamId || !known.has(account.teamId) : String(account.teamId) === filter).length ?? 0
+
+  return <div className="ttech-org">
+    <div className="ttech-org-summary" aria-label="조직 요약">
+      <span className="ttech-org-summary-team"><i aria-hidden="true"><Building2 size={18} /></i><b>{teams.length}</b>팀</span>
+      <span className="ttech-org-summary-user"><i aria-hidden="true"><Users size={18} /></i><b>{accounts?.length ?? '-'}</b>사용자</span>
+      <span className="ttech-org-summary-on"><i aria-hidden="true"><UserCheck size={18} /></i><b>{accounts ? activeCount : '-'}</b>활성</span>
+      <span className="ttech-org-summary-off"><i aria-hidden="true"><UserX size={18} /></i><b>{accounts ? accounts.length - activeCount : '-'}</b>비활성</span>
+    </div>
+    <div className="ttech-org-tabs" role="tablist" aria-label="조직 관리">{orgPanes.map(([name, label, Icon]) =>
+      <button key={name} type="button" role="tab" id={'org-tab-' + name} aria-controls={'org-pane-' + name} aria-selected={orgPane === name}
+        onClick={() => openPane(name)}><Icon size={16} aria-hidden="true" />{label}</button>)}</div>
+    {error && <p role="alert" className="ttech-error">{error}</p>}
+    <p className="sr-only" role="status">{feedback}</p>
+    {feedback && <p className="ttech-feedback" aria-hidden="true">{feedback}</p>}
+
+    {orgPane === 'users' && <section className="ttech-org-pane" id="org-pane-users" role="tabpanel" aria-labelledby="org-tab-users">
+      <div className="ttech-org-toolbar">
+        <label className="ttech-org-search"><Search size={16} aria-hidden="true" />
+          <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="이름·이메일 검색" aria-label="사용자 검색" /></label>
+        {accounts && <span className="ttech-org-count">{shownAccounts?.length}명</span>}
+        <span className={'ttech-org-save' + (changedCount ? ' ttech-org-save-dirty' : '')}>
+          {changedCount > 0 && <span className="ttech-org-save-note">{changedCount}명 변경됨</span>}
+          {changedCount > 0 && <button type="button" className="ttech-secondary" disabled={pending} onClick={() => setDrafts({})}>
+            <RotateCcw size={15} aria-hidden="true" />되돌리기</button>}
+          <button type="submit" form="org-users-form" disabled={pending || !changedCount}>
+            저장</button>
+        </span>
+        <button type="button" className={'ttech-org-add' + (creating ? ' ttech-org-add-open' : '')} aria-expanded={creating} onClick={() => setCreating(value => !value)}>
+          {creating ? <X size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}{creating ? '닫기' : '계정 만들기'}</button>
+      </div>
+      <div className="ttech-org-chips" role="group" aria-label="팀으로 거르기">
+        {[['', '전체'], ['none', '회사'], ...teams.map(team => [String(team.id), team.name])].map(([value, label]) =>
+          <button key={value || 'all'} type="button" aria-pressed={teamFilter === value} onClick={() => setTeamFilter(value)}>
+            {label}<b>{chipCount(value)}</b></button>)}
+      </div>
+      {creating && <form className="ttech-inline-form ttech-org-create" onSubmit={createAccount} aria-label="계정 만들기">
+        <label>이름<input name="name" required maxLength={80} /></label>
+        <label>이메일<input name="email" type="email" required maxLength={254} /></label>
+        <label>초기 비밀번호<input name="password" type="password" required maxLength={128} autoComplete="new-password" /></label>
+        <label>직급<select name="title" value={newTitle} onChange={event => setNewTitle(event.target.value as Title)}>
+          {titles.map(title => <option key={title} value={title} disabled={uniqueTitles.includes(title) && accounts?.some(account => account.title === title)}>{title}</option>)}
+        </select></label>
+        <label>부서<select name="teamId" required={newTitle === '팀장'} defaultValue="">
+          <option value="" disabled={newTitle === '팀장'}>{newTitle === '팀장' ? '팀 선택' : '팀 미지정'}</option>
+          {teamOptions}
+        </select></label>
+        <button type="submit" disabled={pending}>만들기</button>
+      </form>}
+      {!accounts && !error && <p role="status">사용자를 불러오는 중입니다.</p>}
+      {shownAccounts?.length === 0 && <p className="ttech-org-empty">조건에 맞는 사용자가 없습니다.</p>}
+      {!!shownAccounts?.length && <form id="org-users-form" className="ttech-org-users-form" onSubmit={saveAccounts} aria-label="사용자 소속 변경">
+        <div className="ttech-org-scroll ttech-org-groups">{userGroups.map(group =>
+          <section key={group.key} className="ttech-org-group" aria-label={group.name + ' ' + group.items.length + '명'}>
+            <h3 className="ttech-org-group-head">
+              <span className={'ttech-group-dot ttech-group-dot-' + group.tone} aria-hidden="true" />
+              <strong>{group.name}</strong><span className="ttech-group-count">{group.items.length}명</span>
+              {group.note && <small>{group.note}</small>}
+            </h3>
+            <ul className="ttech-org-grid ttech-user-grid">{group.items.map(userCard)}</ul>
+          </section>)}
+        </div>
       </form>}
     </section>}
 

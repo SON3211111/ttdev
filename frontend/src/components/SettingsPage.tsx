@@ -1,13 +1,19 @@
-// 설정 화면: 왼쪽 메뉴(내 정보·화면·알림·보안·도움말, 관리자는 조직 관리)와 오른쪽 내용.
-// 화면·알림 설정은 preferences.ts에 저장되어 이 브라우저에만 적용되고, 이름·비밀번호는 서버에 저장됩니다.
-import { useState, type ReactNode } from 'react'
-import { Building2, CalendarDays, Check, CircleHelp, House, LayoutGrid, ListChecks, Monitor, Moon, Palette, ShieldCheck, Sun, Type, UserRound } from 'lucide-react'
+// 설정 화면: 내 정보·화면 설정·보안·도움말, 관리자는 조직 관리.
+// 2026-12-18부터 설정 안의 탭 목록은 없다. 머리글 프로필 메뉴(내 정보·화면 설정·보안·도움말)와 사이드바 '조직 관리'가
+// 열 부분을 정하고(settings-section.ts) 이 화면은 그 부분만 보여 준다.
+// 화면 설정은 preferences.ts에 저장되어 이 브라우저에만 적용되고, 이름·비밀번호는 서버에 저장됩니다.
+import { type ReactNode } from 'react'
+import { CalendarDays, Check, House, LayoutGrid, ListChecks, Monitor, Moon, Sun, Type } from 'lucide-react'
 import { titleLabel, type TeamUser } from '../api/team'
 import { todayOpenLabel } from './smartwork-data'
 import { savePreferences, usePreferences, type CalendarStart, type FontSize, type StartPage, type ThemeChoice } from './preferences'
+import { settingsTitles, useSettingsSection, type SettingsSection } from './settings-section'
 
 // 알림 탭은 2026-12-18에 뺐다: 알림은 업무 등록 창에서 업무마다 정하고, 새 업무는 늘 '3일 전'으로 시작한다.
-type Section = 'admin' | 'profile' | 'display' | 'security' | 'help'
+const settingsNotes: Record<SettingsSection, string> = {
+  admin: '팀과 사용자 계정, 변경 이력을 관리합니다.', profile: '이름과 소속을 확인하고 바꿉니다.', display: '이 브라우저에서 보이는 화면을 내게 맞게 바꿉니다.',
+  security: '비밀번호를 바꾸고 사내 보안 지침을 확인합니다.', help: '자주 쓰는 기능 사용법입니다.',
+}
 
 function Choice<T extends string>({ label, value, options, onChange }: {
   label: string; value: T; options: { value: T; label: string; icon?: ReactNode }[]; onChange: (value: T) => void
@@ -36,27 +42,17 @@ export default function SettingsPage({ user, orgAdmin, profile, password, assist
   user: TeamUser; orgAdmin?: ReactNode; profile: ReactNode; password: ReactNode; assistant?: boolean
 }) {
   const preferences = usePreferences()
-  const [section, setSection] = useState<Section>(orgAdmin ? 'admin' : 'profile')
-  const menu: { id: Section; label: string; icon: ReactNode }[] = [
-    ...(orgAdmin ? [{ id: 'admin' as const, label: '조직 관리', icon: <Building2 size={18} /> }] : []),
-    { id: 'profile', label: '내 정보', icon: <UserRound size={18} /> },
-    { id: 'display', label: '화면', icon: <Palette size={18} /> },
-    { id: 'security', label: '보안', icon: <ShieldCheck size={18} /> },
-    { id: 'help', label: '도움말', icon: <CircleHelp size={18} /> },
-  ]
+  const picked = useSettingsSection()
+  // 정해 둔 부분이 없거나 관리자가 아닌데 조직 관리가 남아 있으면 관리자는 조직 관리, 나머지는 내 정보를 연다.
+  const section: SettingsSection = picked && (picked !== 'admin' || orgAdmin) ? picked : orgAdmin ? 'admin' : 'profile'
   const team = user.membershipTeamId ? user.membershipTeamName ?? user.teamName : user.title === '프로' ? '소속 없음' : '회사'
 
   return <div className="sw-settings">
     <header className="sw-settings-head">
-      <h1 className="sw-page-title">설정</h1>
-      <p>내 정보와 화면을 내게 맞게 바꿉니다.</p>
+      <h1 className="sw-page-title">{settingsTitles[section]}</h1>
+      <p>{settingsNotes[section]}</p>
     </header>
     <div className="sw-settings-body">
-      <nav className="sw-settings-nav" aria-label="설정 메뉴">
-        {menu.map(item => <button key={item.id} type="button" aria-current={section === item.id ? 'page' : undefined} onClick={() => setSection(item.id)}>
-          {item.icon}<span>{item.label}</span>
-        </button>)}
-      </nav>
       <div className="sw-settings-content">
         {section === 'admin' && orgAdmin}
 
@@ -117,7 +113,6 @@ export default function SettingsPage({ user, orgAdmin, profile, password, assist
         </>}
 
         {section === 'help' && <section className="sw-set-card sw-set-help-card">
-          <h2>도움말</h2>
           <dl>
             {assistant && <div><dt>업무 비서 ‘테크’</dt><dd>오른쪽 아래 ‘테크’ 버튼을 눌러 “오늘 할 일 알려줘”, “다음 주 견적 업무 보여줘”처럼 물어보세요.</dd></div>}
             <div><dt>새 업무 등록</dt><dd>캘린더에서 날짜를 누르거나 ‘새 업무 등록’ 버튼을 누릅니다.</dd></div>

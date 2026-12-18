@@ -514,7 +514,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   return <KindContext.Provider value={teamKind}>
     <div className={`sw-system sw-system-workspace${portal ? ' sw-system-portal' : ''}${drawer ? ' sw-panel-open' : ''}`}>
       <Sidebar signedIn={!!user} personal={personal} teamName={companySpace ? spaceName : teamName} userName={user?.name} showClients={sales && !companySpace} showDashboard={showDashboard}
-        teams={teams} currentTeamId={personal ? ownTeamId : teamId ?? ownTeamId} ownTeamId={ownTeamId} selectTeam={id => { setMenu(false); selectTeam?.(id) }}
+        teams={teams} currentTeamId={personal ? ownTeamId : teamId ?? ownTeamId} ownTeamId={ownTeamId} selectTeam={id => { setMenu(false); selectTeam?.(id) }} orgAdmin={!!user?.isAdmin}
         view={currentView} navigate={changeView}
         overdue={overdue.length} open={menu} close={() => setMenu(false)} />
       <div className="sw-shell">

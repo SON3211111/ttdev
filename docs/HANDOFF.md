@@ -273,6 +273,7 @@
 ## 설정 화면 개편과 다크 모드 (2026-12-10)
 
 - 설정(`components/SettingsPage.tsx`): 왼쪽 메뉴(관리자는 조직 관리 먼저) + 오른쪽 내용. 내 정보(프로필 카드·이름), 화면, 알림, 보안(비밀번호·사내 보안 지침), 도움말.
+  - 2026-12-18 변경: 설정 안 왼쪽 메뉴와 사이드바 ‘설정’을 없앴다. 머리글 프로필 메뉴에서 내 정보·화면 설정·보안·도움말을 바로 열고, 관리자는 사이드바 ‘조직 관리’로 연다. 열 부분은 `components/settings-section.ts`(탭별 sessionStorage)에 두고 주소는 그대로 `#smart-settings`다. 알림 탭은 없앴다. 로그인 후 첫 화면 기본값은 포털 홈이고, 판 표시 없이 저장된 옛 기본값 'workspaces'는 포털 홈으로 읽는다(`preferences.ts` version 2).
 - 화면·알림 설정은 `components/preferences.ts`가 localStorage(`ttech-preferences`)에 저장한다. 이 브라우저에만 적용(서버 저장 없음, 사용자 선택).
   - 테마: 라이트·다크·시스템 설정. `<html data-theme>`. index.html의 작은 스크립트가 첫 화면 전에 붙여 깜빡임을 막는다.
   - 글자 크기: 보통·크게(`data-font-size=large` → body zoom 1.12). 확대하면 100dvh도 커지므로 CSS의 화면 높이는 `var(--vh100)`로 적는다.
