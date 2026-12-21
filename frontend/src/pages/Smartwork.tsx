@@ -75,6 +75,8 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   const [viewCache, setViewCache] = useState<Record<string, Task[]>>({})
   const [companies, setCompanies] = useState<{ path: string; rows: CompanyRow[] }>()
   const [search, setSearch] = useState('')
+  // 휴대폰 대시보드의 팀·전사 현황이 함께 쓰는 기간(2026-12-21, 기본 이번 달).
+  const [dashPeriod, setDashPeriod] = useState(() => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' }).slice(0, 7))
   // 담당자 거르기(2026-12-17): 메뉴를 옮겨 화면이 새로 그려져도 이 탭에서는 유지(사용자·팀 공간마다 따로). 팀 공간에서만 쓴다.
   const assigneeKey = !personal && !companySpace ? `ttech:assignee:${user?.id ?? 0}:${teamId ?? 'own'}` : ''
   const [assignee, setAssigneeState] = useState(() => assigneeKey ? sessionStorage.getItem(assigneeKey) ?? '' : '')
@@ -623,10 +625,10 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
           {/* 휴대폰은 카드를 한 장씩 넘기는 모양(pinned)으로, 전사 권한이면 아래에 전사 현황 표. */}
           {currentView === 'dashboard' && showDashboard && phone && hasTeam && <>
             <h1 className="sr-only">대시보드</h1>
-            <TeamDashboard embedded pinned="team" teamId={teamId} teamName={teamName} hasTeam showCompany={false} navigate={changeView}
+            <TeamDashboard embedded pinned="team" period={dashPeriod} setPeriod={setDashPeriod} teamId={teamId} teamName={teamName} hasTeam showCompany={false} navigate={changeView}
               openWork={id => openDetail(`work/${id}${teamId ? '?team=' + teamId : ''}`)}
               showMember={id => { setAssignee(String(id)); changeView('calendar') }} openTeam={id => { selectTeam?.(id); changeView('dashboard') }} />
-            {canViewAll(user) && <TeamDashboard embedded pinned="company" teamId={teamId} teamName={teamName} hasTeam showCompany navigate={changeView}
+            {canViewAll(user) && <TeamDashboard embedded pinned="company" period={dashPeriod} setPeriod={setDashPeriod} teamId={teamId} teamName={teamName} hasTeam showCompany navigate={changeView}
               openWork={id => openDetail(`work/${id}${teamId ? '?team=' + teamId : ''}`)}
               showMember={id => { setAssignee(String(id)); changeView('calendar') }} openTeam={id => { selectTeam?.(id); changeView('dashboard') }} />}
           </>}

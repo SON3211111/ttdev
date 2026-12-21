@@ -2364,3 +2364,12 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
   .sw-spaces-head { align-items: flex-start; }
   .sw-spaces { gap: 12px; }
 }
+
+/* 휴대폰(2026-12-21): 제목·팀 이름은 위 헤더에 이미 있으므로, 그것만 든 머리 줄은 숨겨 빈 공간을 없앤다. 대시보드는 팀 이름 + 달 고르기 한 줄. */
+@media (max-width: 720px) {
+  .sw-page-intro:not(:has(> :not(.sw-page-title, span))) { display: none; }
+  .sw-spaces-head > .sw-page-intro { display: none; }
+  .sw-dash-period-row { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+  .sw-dash-period-row > span { color: var(--tf-64748b); font-size: 13px; }
+  .sw-dash-period-row .sw-dash-period { margin-left: auto; }
+}

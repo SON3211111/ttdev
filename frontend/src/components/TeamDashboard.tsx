@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { CalendarCheck, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Clock3, Hourglass, Building, NotebookPen } from 'lucide-react'
 import { teamGet, withTeam } from '../api/team'
 import { watchTeamChanges } from '../api/team-changes'
@@ -136,7 +136,7 @@ const shiftWeekEnd = (start: string) => {
   return date.toISOString().slice(0, 10)
 }
 
-export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, navigate, openWork, showMember, openTeam, embedded = false, pinned }: {
+export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, navigate, openWork, showMember, openTeam, embedded = false, pinned, period: periodProp, setPeriod: setPeriodProp }: {
   teamId?: number; teamName?: string; hasTeam: boolean; showCompany: boolean
   navigate: (view: View) => void; openWork: (id: number) => void; showMember: (id: number) => void; openTeam: (id: number) => void
   // 칸반 보드 위에 '이번 주 현황'으로 끼워 넣을 때: 페이지 제목 대신 접을 수 있는 머리줄.
@@ -144,6 +144,8 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
   // 휴대폰의 '이번 주 현황' 탭: 접는 머리줄 없이 늘 펼친다.
   // 'team'이면 팀 현황만, 'company'면 전사 현황만.
   pinned?: 'team' | 'company'
+  // 휴대폰에서 팀·전사 두 덩어리가 같은 달을 보도록 밖에서 기간을 넘길 수 있다(없으면 각자 이번 달부터).
+  period?: string; setPeriod?: Dispatch<SetStateAction<string>>
 }) {
   const [memberView, setMemberViewState] = useState<'bars' | 'table'>(() => localStorage.getItem('ttech-dash-members') === 'table' ? 'table' : 'bars')
   const setMemberView = (value: 'bars' | 'table') => { localStorage.setItem('ttech-dash-members', value); setMemberViewState(value) }
@@ -167,8 +169,11 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
   const setClosed = (value: boolean) => { localStorage.setItem('ttech-board-summary', value ? 'closed' : 'open'); setClosedState(value) }
   // 소속 팀이 없는 회사 관리자가 팀을 고르기 전이면 팀 현황 없이 전사 현황만 보입니다.
   // 대시보드 화면은 월 기준(기본 이번 달), 칸반 위·휴대폰 '이번 주 현황'(embedded·pinned)은 예전처럼 주 기준.
-  const monthly = !embedded && !pinned
-  const [period, setPeriod] = useState(seoulMonth)
+  // 휴대폰 대시보드(pinned)도 월 기준(2026-12-21). 칸반 위 접는 '이번 주 현황'(embedded만)은 주 기준.
+  const monthly = !embedded || !!pinned
+  const [ownPeriod, setOwnPeriod] = useState(seoulMonth)
+  const period = periodProp ?? ownPeriod
+  const setPeriod = setPeriodProp ?? setOwnPeriod
   // 기간 고르기(2026-12-21): ‹ 달 › 사이 이름을 누르면 '전체 기간'과 최근 12개월 목록이 펼쳐진다(따로 버튼을 두지 않음).
   const [periodOpen, setPeriodOpen] = useState(false)
   const periodBox = useRef<HTMLDivElement>(null)
@@ -267,7 +272,7 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
   </section>
 
   return <div className={embedded ? 'sw-card sw-board-dash' : 'sw-dashboard'}>
-    {pinned ? <p className="sw-board-dash-period">{weekText}</p> : embedded ? <button type="button" className="sw-board-dash-head" aria-expanded onClick={() => setClosed(true)}>
+    {pinned ? pinned === 'team' && <div className="sw-board-dash-period sw-dash-period-row">{periodPicker}</div> : embedded ? <button type="button" className="sw-board-dash-head" aria-expanded onClick={() => setClosed(true)}>
       <ChevronDown size={16} aria-hidden="true" /><strong>이번 주 현황</strong><span>{weekText}</span>
     </button> : <header className="sw-page-intro">
       <h1 className="sw-page-title">대시보드</h1>
