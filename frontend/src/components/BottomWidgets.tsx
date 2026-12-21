@@ -1,6 +1,6 @@
 import { ArrowRight, Bell, CircleAlert, ClipboardList, CircleCheck } from 'lucide-react'
 import { CategoryBadge, CategoryBadges, OverdueBadge } from './SharedBadges'
-import { overdueDays, plainMemo, todayOpenLabel, workCode, type Task, type View } from './smartwork-data'
+import { overdueDays, plainMemo, todayOpenLabel, type Task, type View } from './smartwork-data'
 
 export function WorkList({ tasks, open, toggle, kind, canEdit, pendingId, full = false }: {
   tasks: Task[]; open: (task: Task) => void; toggle: (task: Task) => void; kind: 'today' | 'notifications' | 'overdue' | 'completed'
@@ -15,7 +15,8 @@ export function WorkList({ tasks, open, toggle, kind, canEdit, pendingId, full =
         <strong>{task.company || task.title}</strong>
         <span className="sw-work-subline">
           {!full && <CategoryBadge category={task.category} plain />}
-          <small>{workCode(task.id)} · {kind === 'notifications' ? task.alerts.join(' · ') : task.title || plainMemo(task.notes) || task.end}</small>
+          {/* 업무 번호(TSK-…)는 보이지 않는다(2026-12-21 사용자 요청). */}
+          <small>{kind === 'notifications' ? task.alerts.join(' · ') : task.title || plainMemo(task.notes) || task.end}</small>
         </span>
         {full && <small className="sw-work-meta">{period(task)}{task.assigneeName && ' · 담당 ' + task.assigneeName} · {kind === 'completed' && task.completedDate ? task.completedDate + ' 완료' : task.status}</small>}
       </span>
