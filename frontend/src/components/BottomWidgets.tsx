@@ -23,7 +23,8 @@ export function WorkList({ tasks, open, toggle, kind, canEdit, pendingId, full =
       {!full && kind !== 'overdue' && <time>{task.time ?? '—'}</time>}
       {kind === 'overdue' && <OverdueBadge days={overdueDays(task)} />}
     </button>
-    {kind === 'today' && canEdit(task) && <button type="button" className="sw-icon-button" aria-label={`${task.company || task.title} 완료 상태 전환`} disabled={pendingId === task.id} aria-pressed={task.status === '완료'} onClick={() => toggle(task)}><CircleCheck size={full ? 20 : 17} /></button>}
+    {/* 포털 브리핑(full이 아닐 때)에서는 완료 체크 버튼을 두지 않는다(2026-12-21 사용자 요청). */}
+    {kind === 'today' && full && canEdit(task) && <button type="button" className="sw-icon-button" aria-label={`${task.company || task.title} 완료 상태 전환`} disabled={pendingId === task.id} aria-pressed={task.status === '완료'} onClick={() => toggle(task)}><CircleCheck size={full ? 20 : 17} /></button>}
   </li>)}</ul>
 }
 
