@@ -1,6 +1,6 @@
 // 회의·보고서 화면(TeamMeetings·TeamReports)이 함께 쓰는 조각: 날짜 이동, 제출 단계, 작성 칸, 읽기 칸.
-import type { ReactNode } from 'react'
-import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Check, ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react'
 import { shiftDay } from './report-dates'
 
 // 앞뒤 화살표와 날짜 칸. 날짜 칸을 직접 바꿀 수도 있습니다(input은 화면에 보이되 글자로 날짜를 함께 보여 줌).
@@ -51,5 +51,37 @@ export function EditConflictNotice({ busy, onReload }: { busy: boolean; onReload
     <button type="button" className="sw-secondary" disabled={busy} onClick={() => {
       if (window.confirm('최신 내용을 불러오면 지금 입력한 내용이 사라집니다. 불러올까요?')) onReload()
     }}>최신 내용 불러오기</button>
+  </div>
+}
+
+// 보고서 상세의 날짜(2026-12-21 사용자 요청: 버튼이 너무 많음): 화살표·오늘 버튼 없이 날짜 글자 하나. 누르면 달력이 열린다.
+export function DatePick({ label, value, disabled, onChange, children }: {
+  label: string; value: string; disabled?: boolean; onChange: (value: string) => void; children: ReactNode
+}) {
+  return <label className="sw-rp-date sw-rp-date-pick" title="날짜 바꾸기">
+    <span className="sr-only">{label}</span>
+    <strong>{children}</strong>
+    <input type="date" disabled={disabled} value={value} onClick={event => { try { event.currentTarget.showPicker() } catch { /* 지원하지 않으면 기본 동작 */ } }}
+      onChange={event => event.target.value && onChange(event.target.value)} />
+  </label>
+}
+
+// 자주 안 쓰는 동작(링크 복사·인쇄)을 묶는 '⋯' 메뉴.
+export function MoreMenu({ items }: { items: { label: string; icon: ReactNode; run: () => void }[] }) {
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const close = (event: PointerEvent) => { if (!box.current?.contains(event.target as Node)) setOpen(false) }
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }
+    document.addEventListener('pointerdown', close)
+    document.addEventListener('keydown', escape)
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', escape) }
+  }, [open])
+  return <div className="sw-rp-more" ref={box}>
+    <button type="button" className="sw-rp-icon" aria-label="더 보기" title="더 보기" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen(state => !state)}><MoreHorizontal size={18} /></button>
+    {open && <div className="sw-rp-more-menu" role="menu">
+      {items.map(item => <button key={item.label} type="button" role="menuitem" onClick={() => { item.run(); setOpen(false) }}>{item.icon}{item.label}</button>)}
+    </div>}
   </div>
 }

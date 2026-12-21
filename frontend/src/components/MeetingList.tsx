@@ -1,7 +1,7 @@
 // 회의 보고서 목록: 한 달 단위로 회의록을 최근 날짜부터 보여 주고, 줄을 누르면 그 회의록(작성·상세 화면)을 엽니다.
 // 그달 회의록을 날짜순으로 보여 줍니다(결재 단계 없음, 2026-12-11). 서버: GET meetings/{daily|weekly}?month=YYYY-MM
 import { useEffect, useState } from 'react'
-import { ChevronLeft, ChevronRight, Clock3, FileText, Link2, ListChecks, Plus, UserRound } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Clock3, FileText, Link2, Plus, UserRound } from 'lucide-react'
 import { teamGet, withTeam } from '../api/team'
 import { watchTeamChanges } from '../api/team-changes'
 import { koreanDay } from './report-dates'
@@ -68,11 +68,11 @@ export default function MeetingList({ kind, teamId, readOnly, open }: {
   const unit = kind === 'daily' ? '오늘' : '이번 주'
   const [year, monthNumber] = month.split('-').map(Number)
 
-  return <section className="sw-rp" aria-labelledby="meeting-list-title">
+  return <section className="sw-rp is-list" aria-labelledby="meeting-list-title">
     <header className="sw-rp-head">
       <div>
-        <h2 id="meeting-list-title">{kind === 'daily' ? '일일회의 보고서' : '주간회의 보고서'}</h2>
-        <p className="sw-rp-intro">{kind === 'daily' ? '그날' : '그 주'} 팀 회의 내용을 기록합니다. 팀에 한 장씩 쓰고, 팀원 누구나 고칠 수 있어요.</p>
+        {/* 종류는 위 탭이 알려 주므로 제목·설명은 화면에서 뺐다(2026-12-21). */}
+        <h2 id="meeting-list-title" className="sr-only">{kind === 'daily' ? '일일회의 보고서' : '주간회의 보고서'}</h2>
         <div className="sw-rp-stepper">
           <button type="button" className="sw-icon-button" aria-label="이전 달" onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft size={18} /></button>
           <span className="sw-rp-date"><strong>{year}년 {monthNumber}월</strong></span>
@@ -96,7 +96,7 @@ export default function MeetingList({ kind, teamId, readOnly, open }: {
               <b>{item.preview.split('\n')[0] || '안건 없이 저장된 회의록'}</b>
               <small><UserRound size={13} />{item.author}{!!item.workCount && <><Link2 size={13} />업무 {item.workCount}건</>}
                 {(item.time || item.place) && <><Clock3 size={13} />{[item.time, item.place].filter(Boolean).join(' · ')}</>}
-                {!!item.followupTotal && <><ListChecks size={13} />후속 {item.followupDone}/{item.followupTotal} 완료</>}</small>
+                {/* 후속 업무 표시는 뺐다(2026-12-21 사용자 요청). */}</small>
             </span>
           </button>
         </li>)}

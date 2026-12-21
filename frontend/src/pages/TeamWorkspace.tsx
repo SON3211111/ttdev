@@ -241,10 +241,11 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
     <header className="sw-page-intro sw-page-head-reports">
       <h1 className="sw-page-title">회의·보고서</h1>{viewTeamName && <span>{viewTeamName}</span>}
     </header>
+    {/* 종류 고르기는 얇은 탭 한 줄(2026-12-21 보고서 화면 정리: 큰 카드 세 개 대신). */}
     <div className="sw-rp-kinds" role="group" aria-label="보고서 종류">
-      {([['daily', '일일회의 보고서', '팀 회의록', <CalendarDays size={18} />], ['weekly', '주간회의 보고서', '주간 팀 회의록', <CalendarRange size={18} />], ['personal', '주간 업무보고', '내가 한 일 보고', <ClipboardCheck size={18} />]] as const)
+      {([['daily', '일일회의 보고서', '일일회의', <CalendarDays size={16} />], ['weekly', '주간회의 보고서', '주간회의', <CalendarRange size={16} />], ['personal', '주간 업무보고', '주간 업무보고', <ClipboardCheck size={16} />]] as const)
         .map(([value, label, text, icon]) => <button key={value} type="button" aria-label={label} aria-pressed={currentReport === value} onClick={() => chooseReport(value)}>
-          <span aria-hidden="true">{icon}</span><b>{label}</b><small>{text}</small>
+          <span aria-hidden="true">{icon}</span>{text}
         </button>)}
     </div>
     {currentReport === 'personal' ? (meetingLink

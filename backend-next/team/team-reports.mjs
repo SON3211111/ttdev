@@ -28,8 +28,26 @@ async function weekWork(db, week, userId, team) {
   const nextEnd = shiftDay(week, 13)
   const completed = await readWork(db, "w.assignee_id=@userId AND w.status='DONE' AND w.completed_date BETWEEN @week AND @end", { userId, week, end }, false, scope)
   const upcoming = await readWork(db, "w.assignee_id=@userId AND w.status<>'DONE' AND w.start_date<=@nextEnd AND w.due_date>=@next", { userId, next, nextEnd }, false, scope)
-  const summary = ({ id, title, startDate, dueDate, status }) => ({ id, title, startDate, dueDate, status })
   return { completed: completed.map(summary), upcoming: upcoming.map(summary) }
+}
+
+const summary = ({ id, title, startDate, dueDate, status }) => ({ id, title, startDate, dueDate, status })
+
+// 주간보고의 '완료 업무'·'다음 주 예정'을 본인이 고른다(2026-12-21 사용자 요청). 고를 수 있는 것:
+// 완료 = 내가 담당인 완료 업무 전부(최근 마감부터), 예정 = 내가 담당인 미완료 업무 전부(마감 빠른 순). 처음 기본값은 weekWork(자동 목록).
+async function workChoices(db, userId, team) {
+  const scope = { team }
+  const done = await readWork(db, "w.assignee_id=@userId AND w.status='DONE'", { userId }, false, scope)
+  const open = await readWork(db, "w.assignee_id=@userId AND w.status<>'DONE'", { userId }, false, scope)
+  return { completed: done.map(summary).sort((left, right) => right.dueDate.localeCompare(left.dueDate) || right.id - left.id), upcoming: open.map(summary) }
+}
+
+function pickWork(ids, choices, field) {
+  if (!Array.isArray(ids) || ids.length > 200 || ids.some(id => !Number.isSafeInteger(id) || id < 1)) validate(field)
+  const wanted = new Set(ids)
+  const picked = choices.filter(item => wanted.has(item.id))
+  if (picked.length !== wanted.size) validate(field, '내 업무 중에서 골라 주세요.')
+  return picked
 }
 
 // 보고서는 팀 단위입니다. 다른 팀을 조회(관리자·대표·본부장)할 때는 그 팀의 게시된 팀 보고만 읽습니다.
@@ -51,7 +69,9 @@ export async function reportData(db, week, user, team) {
   const submittedBy = await query(db, `SELECT r.user_id AS userId,u.name,r.submitted_at AS submittedAt FROM team_reports r JOIN team_users u ON u.id=r.user_id
     WHERE r.week_start=@week AND r.team_id=@team AND r.kind='personal' AND r.submitted_at IS NOT NULL ORDER BY u.name,u.id`, { week, team })
   const work = personal?.work ?? (own ? await weekWork(db, week, self, team) : { completed: [], upcoming: [] })
-  return { personal, team: teamReport, submissions, submittedBy, ...work }
+  // 아직 제출 전인 내 보고면 고를 수 있는 업무 목록도 함께 준다.
+  const choices = own && !personal?.submittedAt ? await workChoices(db, self, team) : undefined
+  return { personal, team: teamReport, submissions, submittedBy, ...work, ...(choices && { choices }) }
 }
 
 async function readReports(db, week, user, team) {
@@ -60,7 +80,7 @@ async function readReports(db, week, user, team) {
 
 async function saveReport(db, request, week, kind, user, team) {
   if (kind === 'team' && !canManageTeam(user, team)) throw new ApiError(403, 'FORBIDDEN', '팀 보고는 그 팀 구성원만 작성할 수 있습니다.')
-  const input = await body(request, [...fields, 'submit', 'baseVersion'])
+  const input = await body(request, [...fields, 'submit', 'baseVersion', 'completedIds', 'upcomingIds'])
   if (typeof input.submit !== 'boolean') validate('submit')
   const [accomplishments, issues, nextPlan] = fields.map(field => text(input[field], field, 4000) ?? '')
   if (input.submit && ![accomplishments, issues, nextPlan].some(Boolean)) validate('accomplishments', '보고 내용을 입력해 주세요.')
@@ -75,8 +95,15 @@ async function saveReport(db, request, week, kind, user, team) {
     if (existing) parameters.userId = existing.userId
     if (kind === 'team' || input.baseVersion !== undefined) assertSameVersion(input.baseVersion, existing?.version)
     if (existing?.submittedAt) throw new ApiError(409, 'REPORT_SUBMITTED', '제출한 보고는 수정할 수 없습니다.')
-    const work = kind === 'personal' ? await weekWork(tx, week, user.id, team) : { completed: [], upcoming: [] }
-    const snapshot = input.submit && kind === 'personal' ? JSON.stringify(work) : null
+    // 고른 목록이 오면 그대로(본인 업무인지 확인), 안 오면(예전 화면) 자동 목록. 고른 목록은 초안 저장 때도 남긴다.
+    let work = { completed: [], upcoming: [] }
+    if (kind === 'personal') {
+      if (input.completedIds !== undefined || input.upcomingIds !== undefined) {
+        const choices = await workChoices(tx, user.id, team)
+        work = { completed: pickWork(input.completedIds ?? [], choices.completed, 'completedIds'), upcoming: pickWork(input.upcomingIds ?? [], choices.upcoming, 'upcomingIds') }
+      } else work = await weekWork(tx, week, user.id, team)
+    }
+    const snapshot = kind === 'personal' && (input.submit || input.completedIds !== undefined || input.upcomingIds !== undefined) ? JSON.stringify(work) : null
     const values = { ...parameters, accomplishments, issues, nextPlan, snapshot, submit: input.submit ? 1 : 0 }
     if (existing) {
       await query(tx, `UPDATE team_reports SET accomplishments=@accomplishments,issues=@issues,next_plan=@nextPlan,

@@ -48,7 +48,7 @@ export function NotificationMenu({ notices, showAll, current }: { notices: Notic
     </button>
     {open && <div className="sw-alert-panel sw-notice-panel" role="dialog" aria-label="알림 목록">
       <header><strong>알림</strong><span>안 읽음 {notices.unread}건</span>
-        {notices.unread > 0 && <button type="button" className="sw-notice-readall" onClick={() => notices.read()}><CheckCheck size={14} />모두 읽음</button>}</header>
+        {notices.unread > 0 && <button type="button" className="sw-notice-readall" onClick={() => notices.read()}>모두 읽음</button>}</header>
       {notices.items.length ? <NoticeList items={notices.items} limit={8} go={notice => { setOpen(false); notices.go(notice) }} />
         : <p className="sw-alert-empty">{notices.loaded ? '알림이 없습니다.' : '알림을 불러오는 중…'}</p>}
       <footer><button type="button" onClick={() => { setOpen(false); showAll() }}>알림 전체 보기</button></footer>

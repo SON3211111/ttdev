@@ -1,9 +1,13 @@
 import { query } from '../db/db.mjs'
-import { assertSameVersion, body, date, seoulToday, shiftDay, text, validate } from '../lib/validation.mjs'
+import { ApiError, assertSameVersion, body, date, seoulToday, text, validate } from '../lib/validation.mjs'
 import { create as createWork, readWork } from './team-work.mjs'
 import { changeTransaction } from './change-events.mjs'
 
 const fields = ['agenda', 'decisions', 'followups']
+// 회의록은 처음 작성한 사람만 고친다(2026-12-21 사용자 결정, 이전에는 같은 팀 누구나). 다른 팀원은 읽기만 한다.
+function assertAuthor(current, user) {
+  if (current && current.authorId !== user.id) throw new ApiError(403, 'MEETING_AUTHOR_ONLY', '회의록은 처음 작성한 사람만 고칠 수 있습니다.')
+}
 const detailFields = ['time', 'place', 'attendeeIds']
 const followupFields = ['title', 'assigneeId', 'dueDate', 'category', 'company']
 
@@ -27,8 +31,8 @@ async function meeting(db, params, lock = false) {
   if (!row) return null
   const { workJson, attendeeJson, followupJson, ...report } = row
   const attendeeIds = JSON.parse(attendeeJson), followupIds = JSON.parse(followupJson)
-  const attendees = attendeeIds.length ? await query(db, `SELECT id,name FROM team_users
-    WHERE id IN (SELECT TRY_CONVERT(int,value) FROM OPENJSON(@ids)) ORDER BY name,id`, { ids: attendeeJson }) : []
+  const attendees = attendeeIds.length ? await query(db, `SELECT u.id,u.name,t.name AS teamName FROM team_users u LEFT JOIN teams t ON t.id=u.team_id
+    WHERE u.id IN (SELECT TRY_CONVERT(int,value) FROM OPENJSON(@ids)) ORDER BY u.name,u.id`, { ids: attendeeJson }) : []
   const followupItems = await followupWork(db, followupIds, params.team)
   return { ...report, workIds: JSON.parse(workJson), attendeeIds, attendees, followupIds, followupWork: followupItems, followupProgress: progressOf(followupItems) }
 }
@@ -62,8 +66,9 @@ export async function teamMeetings(db, request, [kind, value, ...extra], user, t
   if (kind === 'weekly' && new Date(day).getUTCDay() !== 1) validate('meetingDate', '주간회의는 월요일 기준으로 기록합니다.')
   const params = { kind, day, team }
   const kindLabel = kind === 'daily' ? '일일회의' : '주간회의'
-  const end = kind === 'weekly' ? shiftDay(day, 6) : day
-  const available = source => readWork(source, 'w.start_date<=@end AND w.due_date>=@day', { day, end }, false, { team })
+  // 회의에서 다룬 업무로 고를 수 있는 것: 이 팀의 업무 전부(2026-12-21 사용자 결정, 전에는 회의 기간과 겹치는 업무만).
+  // 팀 범위는 팀 캘린더와 같다(팀 업무 + 우리 팀 사람이 멤버인 업무, 개인 공간 제외).
+  const available = source => readWork(source, '1=1', {}, false, { team })
   if (extra[0] === 'work') {
     if (request.method === 'GET') return Response.json(await available(db))
     return
@@ -76,6 +81,7 @@ export async function teamMeetings(db, request, [kind, value, ...extra], user, t
     return changeTransaction(db, async (tx, emit) => {
       const current = await meeting(tx, params, true)
       if (!current) validate('meetingDate', '회의 보고서를 먼저 저장해 주세요.')
+      assertAuthor(current, user)
       if (current.followupIds.length >= 100) validate('followups', '후속 업무는 회의마다 100건까지입니다.')
       const created = await (await createWork(tx, { ...input, category: input.category ?? 'OTHER', startDate: seoulToday() > day ? seoulToday() : day, status: 'WAITING',
         notes: `${kindLabel} ${day} 후속 업무` }, user, { team }, (scope, work) => emit({ type: 'work', scope, work }))).json()
@@ -86,12 +92,13 @@ export async function teamMeetings(db, request, [kind, value, ...extra], user, t
     })
   }
   if (request.method !== 'PUT') return
-  // 결재 단계는 없앴다(2026-12-11 사용자 결정): 같은 팀 구성원이면 누구나 언제든 고친다.
+  // 결재 단계는 없앴다(2026-12-11 사용자 결정). 첫 저장은 같은 팀 누구나, 이후 수정은 작성자만(2026-12-21).
   // 저장한 회의록은 approval_status='APPROVED'(확정 기록)로 남겨, AI 비서의 회의·결정 조회가 그대로 읽게 한다.
   if (extra.length) return
   const input = await body(request, [...fields, ...detailFields, 'workIds', 'baseVersion'])
   return changeTransaction(db, async (tx, emit) => {
     const current = await meeting(tx, params, true)
+    assertAuthor(current, user)
     assertSameVersion(input.baseVersion, current?.version)
     const [agenda, decisions, followups] = fields.map(field => text(input[field], field, 4000) ?? '')
     if (![agenda, decisions, followups].some(Boolean)) validate('agenda', '회의 내용을 입력해 주세요.')
@@ -99,10 +106,10 @@ export async function teamMeetings(db, request, [kind, value, ...extra], user, t
     if (!Array.isArray(workIds) || workIds.length > 100 || workIds.some(id => !Number.isSafeInteger(id) || id < 1)) validate('workIds')
     if (workIds.length) {
       const allowed = new Set((await available(tx)).map(item => item.id))
-      if (workIds.some(id => !allowed.has(id))) validate('workIds', '해당 기간에 있는 팀 업무를 선택해 주세요.')
+      if (workIds.some(id => !allowed.has(id))) validate('workIds', '이 팀의 업무 중에서 선택해 주세요.')
     }
     const workJson = JSON.stringify([...new Set(workIds)])
-    // 회의 시간·장소·참석자(참석자는 이 팀의 활성 구성원만). 보내지 않으면 저장된 값을 유지한다.
+    // 회의 시간·장소·참석자. 참석자는 회사의 재직자 누구나(2026-12-21: 멤버처럼 팀별 목록에서 다른 팀 사람도 고름). 보내지 않으면 저장된 값을 유지한다.
     const time = input.time === undefined ? current?.time ?? null : text(input.time, 'time', 5) || null
     if (time && !/^([01]\d|2[0-3]):[0-5]\d$/u.test(time)) validate('time', '회의 시간을 확인해 주세요.')
     const place = input.place === undefined ? current?.place ?? '' : text(input.place, 'place', 100) ?? ''
@@ -110,9 +117,9 @@ export async function teamMeetings(db, request, [kind, value, ...extra], user, t
     const attendeeIds = [...new Set(input.attendeeIds ?? current?.attendeeIds ?? [])]
     if (attendeeIds.length > 100 || attendeeIds.some(id => !Number.isSafeInteger(id) || id < 1)) validate('attendeeIds')
     if (attendeeIds.length) {
-      const members = await query(tx, `SELECT id FROM team_users WHERE is_active=1 AND (team_id=@team OR managed_team_id=@team)
-        AND id IN (SELECT TRY_CONVERT(int,value) FROM OPENJSON(@ids))`, { team, ids: JSON.stringify(attendeeIds) })
-      if (members.length !== attendeeIds.length) validate('attendeeIds', '참석자는 이 팀의 구성원 중에서 골라 주세요.')
+      const members = await query(tx, `SELECT id FROM team_users WHERE is_active=1
+        AND id IN (SELECT TRY_CONVERT(int,value) FROM OPENJSON(@ids))`, { ids: JSON.stringify(attendeeIds) })
+      if (members.length !== attendeeIds.length) validate('attendeeIds', '참석자를 다시 골라 주세요. 퇴사했거나 없는 사람이 있습니다.')
     }
     const approval = 'APPROVED'
     const statement = current

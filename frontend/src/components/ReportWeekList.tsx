@@ -62,11 +62,10 @@ export default function ReportWeekList({ teamId, readOnly, manager, open }: {
     return item.team === 'PUBLISHED' ? ['팀 보고 게시', 3] : item.team === 'DRAFT' ? ['팀 보고 초안', 1] : [readOnly ? '팀 보고 없음' : '팀 보고 미작성', 0]
   }
 
-  return <section className="sw-rp" aria-labelledby="report-list-title">
+  return <section className="sw-rp is-list" aria-labelledby="report-list-title">
     <header className="sw-rp-head">
       <div>
-        <h2 id="report-list-title">주간 업무보고</h2>
-        <p className="sw-rp-intro">{manager ? '주마다 누가 보고를 냈는지 보고, 줄을 눌러 내용과 팀 보고를 확인합니다.' : '주마다 내가 한 일을 보고하고, 누가 냈는지 함께 봅니다. 줄을 누르면 그 주 보고를 열어요.'}</p>
+        <h2 id="report-list-title" className="sr-only">주간 업무보고</h2>
         <div className="sw-rp-stepper">
           <button type="button" className="sw-icon-button" aria-label="이전 달" onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft size={18} /></button>
           <span className="sw-rp-date"><strong>{year}년 {monthNumber}월</strong></span>
