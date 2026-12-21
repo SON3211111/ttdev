@@ -28,7 +28,9 @@ export default function TopHeader({ portal, view, navigate, openWorkspace, searc
   const [searching, setSearching] = useState(false)
   const section = useSettingsSection()
   const openSettings = (next: SettingsSection) => { setSettingsSection(next); navigate('settings') }
-  const title = view === 'settings' ? settingsTitles[section ?? (user?.isAdmin ? 'admin' : 'profile')] : pageTitles[view]
+  // 설정 화면은 조직 관리(관리자)와 '설정' 한 화면(내 정보·화면 설정·보안·도움말, 2026-12-21) 둘뿐입니다.
+  const orgAdminPart = !!user?.isAdmin && (section ?? 'admin') === 'admin'
+  const title = view === 'settings' ? (orgAdminPart ? settingsTitles.admin : '설정') : pageTitles[view]
   return <header className={`sw-top ${portal ? 'sw-portal-top' : ''}${searching ? ' sw-top-searching' : ''}`}>
     <button className="sw-icon-button sw-mobile-menu" type="button" aria-label="메뉴 열기" onClick={onMenu}><Menu size={20} /></button>
     {portal ? <>

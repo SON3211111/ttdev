@@ -1,4 +1,4 @@
-import { Building2, CalendarDays, ClipboardList, Columns3, Gauge, House, LayoutGrid, Network } from 'lucide-react'
+import { Building2, CalendarDays, ClipboardList, Columns3, Gauge, House, LayoutGrid, Network, Settings } from 'lucide-react'
 import { Brand } from './TopHeader'
 import { workTabViews, type View } from './smartwork-data'
 import type { Team } from '../api/team'
@@ -6,11 +6,15 @@ import { setSettingsSection, useSettingsSection } from './settings-section'
 
 // 오늘·지연·완료 업무와 알림은 '업무' 안의 탭(workTabViews)입니다. 위쪽 알림 종의 '알림 전체 보기'도 그 탭으로 갑니다.
 // 대시보드(2026-12-17 다시 분리)는 팀 공간의 이번 주 현황, 팀이 없는 회사 관리자는 전사 현황.
+// 메뉴마다 [키, 화면, 이름, 아이콘]. '조직 관리'와 '설정'은 같은 설정 화면(settings)의 다른 부분을 엽니다.
 const links = [
-  ['portal', '홈', House], ['workspace', '워크스페이스', LayoutGrid], ['calendar', '캘린더', CalendarDays], ['board', '업무', Columns3], ['dashboard', '대시보드', Gauge],
-  ['clients', '업체 관리', Building2], ['reports', '회의·보고서', ClipboardList], ['settings', '조직 관리', Network],
+  ['portal', 'portal', '홈', House], ['workspace', 'workspace', '워크스페이스', LayoutGrid], ['calendar', 'calendar', '캘린더', CalendarDays],
+  ['board', 'board', '업무', Columns3], ['dashboard', 'dashboard', '대시보드', Gauge],
+  ['clients', 'clients', '업체 관리', Building2], ['reports', 'reports', '회의·보고서', ClipboardList],
+  ['admin', 'settings', '조직 관리', Network], ['settings', 'settings', '설정', Settings],
 ] as const
-// 설정 메뉴는 2026-12-18에 머리글 프로필 메뉴(내 정보·화면 설정·보안·도움말)로 옮겼고, 사이드바에는 관리자용 '조직 관리'만 남깁니다.
+// 2026-12-18에 사이드바 '설정'을 빼고 프로필 메뉴로 옮겼다가 2026-12-21에 다시 넣었습니다(모든 사용자).
+// '설정'은 내 정보·화면 설정·보안·도움말을 한 화면에 함께 보여 주고, '조직 관리'는 관리자만 봅니다.
 
 // 와이어프레임처럼 사이드바 맨 위에서 팀 공간과 개인 공간을 전환합니다. 업체 관리는 영업형 팀에만, 보고서는 팀 공간에만 있습니다.
 export default function Sidebar({ view, navigate, overdue, open, close, signedIn, personal, teamName, userName, showClients, showDashboard,
@@ -24,8 +28,10 @@ export default function Sidebar({ view, navigate, overdue, open, close, signedIn
   const others = teams?.filter(team => team.id !== ownTeamId) ?? []
   // 대시보드는 팀 공간에만 있습니다(팀 업무·팀원별 현황).
   const visible = links.filter(([id]) => signedIn
-    ? (showClients || id !== 'clients') && (showDashboard || id !== 'dashboard') && (orgAdmin || id !== 'settings')
+    ? (showClients || id !== 'clients') && (showDashboard || id !== 'dashboard') && (orgAdmin || id !== 'admin')
     : id === 'portal' || id === 'workspace' || id === 'calendar' || id === 'reports')
+  // 설정 화면에서 지금 보이는 부분. 관리자가 아니면 조직 관리는 열리지 않습니다(SettingsPage와 같은 규칙).
+  const part = section && (section !== 'admin' || orgAdmin) ? section : orgAdmin ? 'admin' : 'profile'
   return <><aside className={`sw-sidebar ${open ? 'sw-sidebar-open' : ''}`} aria-label="워크스페이스 메뉴">
     <div className="sw-sidebar-brand"><button type="button" onClick={() => { navigate('portal'); close() }}><Brand short /></button>
     </div>
@@ -39,13 +45,18 @@ export default function Sidebar({ view, navigate, overdue, open, close, signedIn
           <optgroup label="다른 팀 (조회 전용)">{others.map(team => <option key={team.id} value={team.id}>{team.name}</option>)}</optgroup>
         </select></label>}
     </div>}
-    <nav aria-label="업무 메뉴">{visible.map(([id, label, Icon]) => {
+    <nav aria-label="업무 메뉴">{visible.map(([id, target, label, Icon]) => {
       // 업무에는 지연 건수만 붉게 붙입니다(오늘·완료 건수는 업무 안의 탭에 있음).
       const count = id === 'board' ? overdue : 0
-      const current = id === 'board' ? workTabViews.includes(view) : id === 'settings' ? view === id && (section ?? 'admin') === 'admin' : view === id
+      const current = id === 'board' ? workTabViews.includes(view)
+        : id === 'admin' ? view === 'settings' && part === 'admin'
+        : id === 'settings' ? view === 'settings' && part !== 'admin'
+        : view === target
       return <button type="button" key={id} aria-current={current ? 'page' : undefined} onClick={() => {
-        if (id === 'settings') setSettingsSection('admin')
-        navigate(id); close()
+        if (id === 'admin') setSettingsSection('admin')
+        // 설정은 한 화면이라 늘 맨 위(내 정보)부터 엽니다.
+        if (id === 'settings') setSettingsSection('profile')
+        navigate(target); close()
       }}>
         <Icon size={17} aria-hidden="true" /><span>{label}</span>{count > 0 && <b className="sw-nav-danger" title={`지연 ${count}건`}>{count}</b>}
       </button>

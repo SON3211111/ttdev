@@ -6,7 +6,7 @@ import type { Notice, Notices } from './notifications'
 
 
 const icons: Record<string, ReactNode> = {
-  ASSIGNED: <UserPlus size={16} />, CHANGED: <PencilLine size={16} />, APPROVAL: <FileSignature size={16} />, APPROVED: <BadgeCheck size={16} />,
+  ASSIGNED: <UserPlus size={16} />, COLLAB: <UserPlus size={16} />, CHANGED: <PencilLine size={16} />, APPROVAL: <FileSignature size={16} />, APPROVED: <BadgeCheck size={16} />,
   REPORT: <ClipboardList size={16} />, OVERDUE: <CircleAlert size={16} />, REMINDER: <Bell size={16} />, BACKUP_FAILED: <CircleAlert size={16} />, BACKUP_STALE: <CircleAlert size={16} />,
 }
 
@@ -73,11 +73,11 @@ export function NotificationPage({ notices, taskCount, tasks }: { notices: Notic
 // 알림 센터 화면(2026-12-17 다듬음): 종류 칩(업무 변경·지연·업무 알림·주간보고·기타)과 안 읽음만 보기로 거르고,
 // 오늘·어제·이번 주·이전으로 묶어 보여 준다. 업무 카드 안(알림 탭)에 들어가므로 따로 카드 테두리는 없다.
 const kinds: { key: string; label: string; has: (kind: string) => boolean }[] = [
-  { key: 'work', label: '업무 변경', has: kind => kind === 'ASSIGNED' || kind === 'CHANGED' },
+  { key: 'work', label: '업무 변경', has: kind => kind === 'ASSIGNED' || kind === 'CHANGED' || kind === 'COLLAB' },
   { key: 'overdue', label: '지연', has: kind => kind === 'OVERDUE' },
   { key: 'reminder', label: '업무 알림', has: kind => kind === 'REMINDER' },
   { key: 'report', label: '주간보고', has: kind => kind === 'REPORT' },
-  { key: 'etc', label: '기타', has: kind => !['ASSIGNED', 'CHANGED', 'OVERDUE', 'REMINDER', 'REPORT'].includes(kind) },
+  { key: 'etc', label: '기타', has: kind => !['ASSIGNED', 'CHANGED', 'COLLAB', 'OVERDUE', 'REMINDER', 'REPORT'].includes(kind) },
 ]
 const seoulDay = (value: string | number) => new Date(value).toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })
 function dayGroup(value: string) {

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { usePhone } from './use-phone'
-import { ArrowRightLeft, Building2, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown } from 'lucide-react'
+import { ArrowRightLeft, Building2, Check, Users, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown } from 'lucide-react'
 import { CategoryBadges } from './SharedBadges'
-import { overdueDays, workCode, type Task, type WorkStatus } from './smartwork-data'
+import { collabText, overdueDays, workCode, type Task, type WorkStatus } from './smartwork-data'
 
 // 칸반 보드(2026-12-11): 고른 달의 업무를 상태별 칸 3개로 보여 준다.
 // 카드를 다른 칸으로 끌어 놓거나 카드의 화살표 버튼으로 상태를 바꾼다(저장은 업무 수정과 같은 API라 권한·변경 이력이 그대로 적용됨).
@@ -59,6 +59,17 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
   const phone = usePhone()
   const [phoneStatus, setPhoneStatus] = useState<WorkStatus>('대기')
   const [moving, setMoving] = useState<Task>()
+  // 상태별 왼쪽 목록에서 누른 칸을 잠깐 강조(바로가기). 칸 3개는 그대로 다 보인다.
+  const [flash, setFlash] = useState<WorkStatus>()
+  const statusBoard = useRef<HTMLDivElement>(null)
+  const jumpTo = (status: WorkStatus) => {
+    const target = statusBoard.current?.querySelector<HTMLElement>(`[data-status="${status}"]`)
+    target?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
+    target?.querySelector('ul')?.scrollTo({ top: 0, behavior: 'smooth' })
+    target?.focus({ preventScroll: true })
+    setFlash(status)
+    window.setTimeout(() => setFlash(current => current === status ? undefined : current), 1600)
+  }
   const press = useRef<{ timer: number; x: number; y: number }>(undefined)
   // 손가락 끌기: 카드를 0.45초 누르면 집어 들고, 위 상태 탭에 놓으면 그 상태로. 움직이지 않고 떼면 옮기기 선택창.
   const [touchDrag, setTouchDrag] = useState<{ task: Task; x: number; y: number; moved: boolean; target?: WorkStatus }>()
@@ -122,10 +133,10 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
       <button type="button" className="sw-board-open" onClick={() => open(task)} title={density === 'line' ? `${name} · ${detail}` : undefined}>
         {density === 'line' ? <>
           {late > 0 && <b className="sw-overdue-badge">D+{late}</b>}
-          <strong>{name}</strong>
+          <strong>{!!task.collaborators?.length && <Users className="sw-collab-mark" size={12} aria-label="멤버가 있는 업무" />}{name}</strong>
           {showOwner && task.assigneeName && <small>{shortName(task.assigneeName)}</small>}
         </> : <>
-          <span className="sw-board-meta"><CategoryBadges categories={task.categories} /><small>{workCode(task.id)}</small>{late > 0 && <b className="sw-overdue-badge">D+{late}</b>}</span>
+          <span className="sw-board-meta"><CategoryBadges categories={task.categories} /><small>{workCode(task.id)}</small>{!!task.collaborators?.length && <span className="sw-collab-tag" title={collabText(task)}><Users size={11} aria-hidden="true" />멤버 {task.collaborators.length}</span>}{late > 0 && <b className="sw-overdue-badge">D+{late}</b>}</span>
           <strong>{name}</strong>
           <small>{detail}</small>
         </>}
@@ -144,7 +155,8 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
     const key = (lane?.key ?? 'all') + ':' + status
     const accepts = !!dragging && (lane === undefined || lane.has(dragging))
     const list = sorted(items, status)
-    return <section key={key} role="listitem" className={`sw-board-column${accepts && over === key ? ' sw-board-over' : ''}`} aria-label={status}
+    return <section key={key} role="listitem" className={`sw-board-column${accepts && over === key ? ' sw-board-over' : ''}${lane === undefined && flash === status ? ' sw-board-column-flash' : ''}`} aria-label={status}
+      data-status={status} tabIndex={lane === undefined ? -1 : undefined}
       onDragOver={event => { if (accepts) { event.preventDefault(); setOver(key) } }} onDragLeave={() => setOver(current => current === key ? undefined : current)}
       onDrop={event => {
         event.preventDefault()
@@ -240,7 +252,26 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
       </table>
       {!tasks.length && <p className="sw-empty">업무가 없습니다.</p>}
     </div>
-    : layout === 'status' ? <div className={`sw-board${phone ? ' sw-board-phone' : ''}`} role="list" aria-label="칸반">{shown.map(status => column(tasks, status, columns.indexOf(status)))}</div>
+    : layout === 'status' && phone ? <div className="sw-board sw-board-phone" role="list" aria-label="칸반">{shown.map(status => column(tasks, status, columns.indexOf(status)))}</div>
+    // 상태별(2026-12-21 사용자 요청): 담당자별·업체별처럼 왼쪽 목록. 오른쪽은 칸 3개 그대로, 왼쪽은 건수 요약과 그 칸으로 가는 바로가기.
+    : layout === 'status' ? <div className="sw-board-split">
+        <div className="sw-board-picker-side">
+          <header className="sw-board-picker-head"><strong>상태</strong><span>{columns.length}칸</span></header>
+          <nav className="sw-board-picker sw-board-picker-status" aria-label="상태 바로가기">{columns.map((status, index) => {
+            const own = tasks.filter(task => task.status === status), late = own.filter(task => overdueDays(task, today) > 0).length
+            return <button type="button" key={status} aria-current={flash === status || undefined} onClick={() => jumpTo(status)} title={status + ' 칸으로 이동'}>
+              <strong><i className={'sw-stack-' + index} aria-hidden="true" />{status}</strong>
+              <small>{own.length}건</small>
+              {late > 0 && <b className="sw-overdue-badge">지연 {late}</b>}
+            </button>
+          })}</nav>
+        </div>
+        <section className="sw-board-picked" aria-label="전체 업무">
+          <header><strong>전체</strong><span>{tasks.length}건</span>
+            {(() => { const late = tasks.filter(task => overdueDays(task, today) > 0).length; return late > 0 && <b className="sw-overdue-badge">지연 {late}</b> })()}</header>
+          <div className="sw-board" role="list" aria-label="칸반" ref={statusBoard}>{columns.map((status, index) => column(tasks, status, index))}</div>
+        </section>
+      </div>
       : split ? <div className="sw-board-split">
         <div className="sw-board-picker-side">
         <header className="sw-board-picker-head"><strong>{layout === 'company' ? '업체' : '담당자'}</strong><span>{lanes.length}{layout === 'company' ? '곳' : '명'}</span></header>

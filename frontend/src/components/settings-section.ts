@@ -19,9 +19,13 @@ function read(): SettingsSection | null {
 }
 
 let current = typeof window !== 'undefined' ? read() : null
+// 2026-12-21부터 내 정보·화면 설정·보안·도움말은 한 화면에 함께 보인다. 메뉴를 누를 때마다 이 수가 늘고,
+// 설정 화면은 그때 고른 부분으로 스크롤한다(같은 부분을 다시 눌러도 다시 간다).
+let jumps = 0
 
 export function setSettingsSection(section: SettingsSection) {
   current = section
+  jumps += 1
   try {
     sessionStorage.setItem(key, section)
   } catch {
@@ -30,9 +34,15 @@ export function setSettingsSection(section: SettingsSection) {
   listeners.forEach(listener => listener())
 }
 
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  return () => { listeners.delete(listener) }
+}
+
 export function useSettingsSection() {
-  return useSyncExternalStore(listener => {
-    listeners.add(listener)
-    return () => { listeners.delete(listener) }
-  }, () => current)
+  return useSyncExternalStore(subscribe, () => current)
+}
+
+export function useSettingsJump() {
+  return useSyncExternalStore(subscribe, () => jumps)
 }

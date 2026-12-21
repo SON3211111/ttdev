@@ -3,7 +3,7 @@ import { ApiError } from '../../../lib/validation.mjs'
 import { auth, canViewAll, checkOrigin, requireUser } from '../../../team/team-auth.mjs'
 import { teamBriefing, teamDashboard, teamWork } from '../../../team/team-work.mjs'
 import { teamReports } from '../../../team/team-reports.mjs'
-import { companyOverview, teamOverview } from '../../../team/team-dashboard.mjs'
+import { companyOverview, dashboardPeriod, teamOverview } from '../../../team/team-dashboard.mjs'
 import { teamMeetings } from '../../../team/team-meetings.mjs'
 import { teamNotifications } from '../../../team/team-notifications.mjs'
 import { teamEvents } from '../../../team/team-events.mjs'
@@ -71,17 +71,24 @@ async function teamRequest(db, request, [resource, ...path], search) {
     if (!/^\d+$/.test(value) || +value < 1 || +value > 2147483647) throw new ApiError(400, 'INVALID_REQUEST', '팀을 확인해 주세요.', 'team')
     const params = new URLSearchParams(search)
     params.delete('team')
-    return teamWork(db, request, path.slice(1), params, user, { company: true, companyTeam: +value })
+    return teamWork(db, request, path.slice(1), params, user, { company: true, companyTeam: +value, viewer: user.id })
   }
   // 전사 대시보드는 팀을 고르지 않는다(회사 관리자는 소속 팀이 없을 수 있음).
   if (resource === 'dashboard' && path.length === 1 && path[0] === 'company' && request.method === 'GET') {
-    if ([...search.keys()].length) throw new ApiError(400, 'INVALID_REQUEST', '잘못된 요청입니다.')
-    return companyOverview(db, user)
+    // 기간(month=YYYY-MM|all, 2026-12-21)만 받는다. 없으면 이번 주 기준.
+    return companyOverview(db, user, undefined, dashboardPeriod(search))
   }
   // 알림 센터는 사람마다(팀과 무관). 팀을 고르는 질의는 받지 않는다.
   if (resource === 'notifications') {
     if ([...search.keys()].length) throw new ApiError(400, 'INVALID_REQUEST', '잘못된 요청입니다.')
     return teamNotifications(db, request, path, user)
+  }
+  // 협업자 고르기(2026-12-21): 로그인한 사람 누구나 회사의 활성 사용자 이름·팀을 본다(이메일 등은 내려보내지 않음).
+  if (resource === 'people' && !path.length && request.method === 'GET') {
+    if ([...search.keys()].length) throw new ApiError(400, 'INVALID_REQUEST', '잘못된 요청입니다.')
+    return Response.json(await query(db, `SELECT u.id,u.name,u.title,COALESCE(u.managed_team_id,u.team_id) AS teamId,t.name AS teamName
+      FROM team_users u LEFT JOIN teams t ON t.id=COALESCE(u.managed_team_id,u.team_id)
+      WHERE u.is_active=1 ORDER BY CASE WHEN t.id IS NULL THEN 1 ELSE 0 END,t.id,u.name,u.id`))
   }
   if (resource === 'teams') return teams(db, request, path, user)
   if (resource === 'users') return orgUsers(db, request, path, user)
@@ -105,8 +112,7 @@ async function teamRequest(db, request, [resource, ...path], search) {
   if (resource === 'meetings') return teamMeetings(db, request, path, user, team)
   if (resource === 'dashboard' && !path.length && request.method === 'GET') return teamDashboard(db, { team })
   if (resource === 'dashboard' && path.length === 1 && path[0] === 'overview' && request.method === 'GET') {
-    if ([...params.keys()].length) throw new ApiError(400, 'INVALID_REQUEST', '잘못된 요청입니다.')
-    return teamOverview(db, user, team)
+    return teamOverview(db, user, team, undefined, dashboardPeriod(params))
   }
   if (resource === 'members' && !path.length && request.method === 'GET') {
     return Response.json(await query(db, `SELECT id,name,email,title,is_admin AS isAdmin,

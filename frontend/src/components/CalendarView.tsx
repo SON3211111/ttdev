@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { CalendarDays, ChevronLeft, ChevronRight, CircleCheck, Clock, Plus, X } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight, CircleCheck, Clock, Plus, Users, X } from 'lucide-react'
 import { CategoryBadges, OverdueBadge } from './SharedBadges'
 import type { SaveTarget } from './TaskDrawer'
-import { calendarGrid, calendarStep, categoryLabel, overdueDays, overlaps, shiftDate, type Task } from './smartwork-data'
+import { calendarGrid, calendarStep, categoryLabel, collabText, overdueDays, overlaps, shiftDate, type Task } from './smartwork-data'
 
 export type CalendarMode = 'month' | 'week' | 'day'
 const modes = { month: '월', week: '주', day: '일' }
@@ -82,9 +82,9 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
   const eventButton = (task: Task, style?: CSSProperties) => {
     const done = task.status === '완료', label = task.categories.map(categoryLabel).join('·')
     return <button className={`sw-event sw-event-${done ? 'done' : task.category}`} key={task.id} type="button" style={style}
-      onClick={() => open(task)} title={`${label} · ${task.company || task.title}${showOwner && task.assigneeName ? ' · 담당자 ' + task.assigneeName : ''}${done ? ' · 완료' : ''}`}>
+      onClick={() => open(task)} title={`${label} · ${task.company || task.title}${showOwner && task.assigneeName ? ' · 담당자 ' + task.assigneeName : ''}${done ? ' · 완료' : ''}${task.collaborators?.length ? ' · ' + collabText(task) : ''}`}>
       <span className="sw-event-cat">{done ? <CircleCheck size={13} aria-hidden="true" /> : <i aria-hidden="true" />}{done ? '완료' : label}</span>
-      <span className="sw-event-name">{task.company || task.title}</span>
+      <span className="sw-event-name">{!!task.collaborators?.length && <Users className="sw-collab-mark" size={12} aria-label="멤버가 있는 업무" />}{task.company || task.title}</span>
       {showOwner && task.assigneeName && <span className="sw-event-owner"><span className="sw-event-owner-label">담당자 </span>{shortName(task.assigneeName)}</span>}
     </button>
   }

@@ -20,6 +20,9 @@ export function teamEvents(db, request, user, team, params) {
       return event.type === 'meeting' && event.team === team
     }
     if (event.type === 'work') {
+      // 멤버(2026-12-21): 다른 팀 업무라도 이 팀 사람이 멤버면 팀원별 숫자가 바뀌므로 대시보드를 갱신한다.
+      if (view === 'overview' && !!team && !event.scope.owner &&
+        (event.work?.workTeamId === team || !!event.work?.collaborators?.some(person => person.teamId === team))) return true
       if (!event.scope.team || (view !== 'company' && event.scope.team !== team)) return false
       if (view === 'report') return !!day && event.work.assigneeId === current.id && team === current.teamId
       return view === 'meeting' || view === 'overview' || view === 'company'

@@ -28,10 +28,11 @@ test('concurrent work lists share identical authorized SQL and bindings only', a
   const { db, queries, finish } = pendingLists()
   const sameTeam = Array.from({ length: 30 }, (_, i) => listWork(db, { team: 2 },
     i % 2 ? `${dateRange}&status=WAITING&includeCompany=1` : `includeCompany=1&status=WAITING&${dateRange}`, { id: i + 1 }))
+  // 다른 팀을 골라 보는 조회(관리자)도 그 팀 직원과 같은 조건이라 같은 쿼리를 나눠 쓴다.
+  const otherTeamView = listWork(db, { team: 2, otherTeam: true }, `${dateRange}&status=WAITING&includeCompany=1`)
   assert.equal(queries.length, 1)
   const otherLists = [
     listWork(db, { team: 3 }, `${dateRange}&status=WAITING&includeCompany=1`),
-    listWork(db, { team: 2, otherTeam: true }, `${dateRange}&status=WAITING&includeCompany=1`),
     listWork(db, { team: 2 }, `${dateRange}&status=WAITING`),
     listWork(db, { team: 2 }, `${dateRange}&status=DONE&includeCompany=1`),
     listWork(db, { team: 2 }, 'from=2027-01-01&to=2027-01-31&status=WAITING&includeCompany=1'),
@@ -40,15 +41,15 @@ test('concurrent work lists share identical authorized SQL and bindings only', a
     listWork(db, { company: true, companyTeam: 2 }),
     listWork(db, { company: true, companyTeam: 3 }),
   ]
-  assert.equal(queries.length, 10)
+  assert.equal(queries.length, 9)
   queries.forEach((_, index) => finish(index, index + 1))
   const ids = requests => Promise.all(requests.map(async request => (await (await request).json())[0].id))
-  assert.deepEqual(await ids(sameTeam), Array(30).fill(1))
-  assert.deepEqual(await ids(otherLists), [2, 3, 4, 5, 6, 7, 8, 9, 10])
+  assert.deepEqual(await ids([...sameTeam, otherTeamView]), Array(31).fill(1))
+  assert.deepEqual(await ids(otherLists), [2, 3, 4, 5, 6, 7, 8, 9])
   const later = listWork(db, { team: 2 }, `${dateRange}&status=WAITING&includeCompany=1`)
-  assert.equal(queries.length, 11)
-  finish(10, 11)
-  assert.deepEqual(await ids([later]), [11])
+  assert.equal(queries.length, 10)
+  finish(9, 10)
+  assert.deepEqual(await ids([later]), [10])
 })
 
 test('committed writes prevent new work lists from joining an older query', async () => {

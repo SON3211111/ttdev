@@ -72,6 +72,13 @@ export default function PortalHome({ navigate, openWorkspace, user, members, tea
     { title: '팀 워크스페이스', text: workspaceText, icon: LayoutGrid, open: openWorkspace },
     { title: '회의 및 업무보고', text: reportText, icon: FileCheck2, open: () => navigate('reports') },
   ]
+  // 바로가기 3개는 '오늘의 브리핑' 박스 맨 아래에 넣는다(2026-12-21 사용자 요청). 로그인 전에는 브리핑이 없어 따로 둔다.
+  const quick = <nav className={`sw-quick sw-quick-box${user ? ' sw-quick-in-briefing' : ' sw-card'}`} aria-label="업무 바로가기">{cards.map(({ title, text, icon: Icon, open }) =>
+    <button type="button" className="sw-card sw-quick-card" key={title} onClick={open}>
+      <span className="sw-quick-icon"><Icon size={26} /></span><ArrowRight className="sw-quick-arrow" size={20} aria-hidden="true" />
+      <h2>{title}</h2><p>{text}</p>
+    </button>
+  )}</nav>
   return <main className="sw-portal">
     <section className="sw-hero">
       <div className="sw-hero-decoration" aria-hidden="true"><CalendarDays size={180} strokeWidth={.8} /></div>
@@ -87,12 +94,8 @@ export default function PortalHome({ navigate, openWorkspace, user, members, tea
           {todayBriefing[key].items.length > 0 && <ul>{todayBriefing[key].items.map(item =>
             <li key={item.route}><a href={'#' + item.route} title={item.title}>{item.title}</a></li>)}</ul>}
         </section>)}</div>}
+      {quick}
     </section>}
-    <section className="sw-quick" aria-label="업무 바로가기">{cards.map(({ title, text, icon: Icon, open }) =>
-      <button type="button" className="sw-card sw-quick-card" key={title} onClick={open}>
-        <span className="sw-quick-icon"><Icon size={26} /></span><ArrowRight className="sw-quick-arrow" size={20} aria-hidden="true" />
-        <h2>{title}</h2><p>{text}</p>
-      </button>
-    )}</section>
+    {!user && quick}
   </main>
 }

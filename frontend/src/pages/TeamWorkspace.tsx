@@ -1,4 +1,4 @@
-import { CalendarDays, CalendarRange, ClipboardCheck, FileText } from 'lucide-react'
+import { CalendarDays, CalendarRange, ClipboardCheck } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { canViewAll, teamGet, teamWrite, titleLabel, withTeam, type Team, type TeamMember, type TeamSession, type TeamUser } from '../api/team'
 import TeamReports from './TeamReports'
@@ -238,12 +238,8 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
   }
 
   const reportsPanel = user && <>
-    <header className="sw-page-head sw-page-head-reports">
-      <span className="sw-page-icon" aria-hidden="true"><FileText size={22} /></span>
-      <div>
-        <h1 className="sw-page-title">회의·보고서</h1>
-        <p>{viewTeam ? `${viewTeamName} 보고서 조회` : '회의 내용을 남기고, 한 주의 업무를 보고합니다.'}</p>
-      </div>
+    <header className="sw-page-intro sw-page-head-reports">
+      <h1 className="sw-page-title">회의·보고서</h1>{viewTeamName && <span>{viewTeamName}</span>}
     </header>
     <div className="sw-rp-kinds" role="group" aria-label="보고서 종류">
       {([['daily', '일일회의 보고서', '팀 회의록', <CalendarDays size={18} />], ['weekly', '주간회의 보고서', '주간 팀 회의록', <CalendarRange size={18} />], ['personal', '주간 업무보고', '내가 한 일 보고', <ClipboardCheck size={18} />]] as const)

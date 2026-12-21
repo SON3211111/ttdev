@@ -2,7 +2,9 @@ import { transaction } from '../db/db.mjs'
 import { requireUser } from './team-auth.mjs'
 import { invalidateWorkLists } from './work-list-queries.mjs'
 
-const subscribers = new Set()
+// 개발 서버가 코드를 다시 불러와도 명단을 유지한다(2026-12-21). 모듈마다 새 Set을 만들면 이미 열린 연결은
+// 예전 명단에만 남아, 연결은 살아 있는데 알림을 못 받는다(창을 클릭해야 갱신되던 원인).
+const subscribers = globalThis.__ttechChangeSubscribers ??= new Set()
 const encoder = new TextEncoder()
 
 export async function changeTransaction(db, mutate) {

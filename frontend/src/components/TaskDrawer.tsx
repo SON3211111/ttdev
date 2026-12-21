@@ -1,17 +1,18 @@
 import { useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { ArrowLeft, Bell, CalendarDays, Check, ChevronDown, Clock, Eye, FileText, Link2, Maximize2, Plus, Printer, Search, Trash2, UserRound, X } from 'lucide-react'
+import { ArrowLeft, Bell, CalendarDays, Check, ChevronDown, Clock, Eye, FileText, Link2, Maximize2, Plus, Printer, Search, Trash2, UserRound, Users, X } from 'lucide-react'
 import { teamGet, type TeamKind } from '../api/team'
 import { ApiRequestError } from '../api/request'
 import { CategoryBadge } from './SharedBadges'
 import { MemoText } from './MemoText'
 import { KindContext } from './kind-context'
-import { alertOptions, categoryGroups, categoryLabel, visibilityLabels, workCode, type Category, type Task, type WorkStatus } from './smartwork-data'
+import CollaboratorPicker, { CollaboratorChips } from './CollaboratorPicker'
+import { alertOptions, categoryGroups, categoryLabel, visibilityLabels, workCode, type Category, type Person, type Task, type WorkStatus } from './smartwork-data'
 
 export type DrawerState = { date: string; task?: Task; source?: Task }
 export type SaveTarget = keyof typeof visibilityLabels
 const statuses: WorkStatus[] = ['대기', '진행 중', '완료']
 const historyLabels: Record<string, string> = {
-  startDate: '시작일', dueDate: '종료일', time: '시작 시각', endTime: '종료 시각', status: '상태', assigneeId: '담당자', visibility: '공개 범위',
+  startDate: '시작일', dueDate: '종료일', time: '시작 시각', endTime: '종료 시각', status: '상태', assigneeId: '담당자', visibility: '공개 범위', collaborators: '멤버',
 }
 const historyStatuses: Record<string, WorkStatus> = { WAITING: '대기', IN_PROGRESS: '진행 중', DONE: '완료' }
 const localDateTime = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Seoul' })
@@ -55,9 +56,9 @@ function WorkHistory({ path }: { path: string }) {
   </details>
 }
 
-export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, remove, canEdit, members, currentUserName, openDelivery, openQuote, historyPath, inline = false, openFull, targets, initialTarget = 'team', startEditing = false, headerTools }: {
+export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, remove, canEdit, canManage = canEdit, currentUserId, members, currentUserName, openDelivery, openQuote, historyPath, inline = false, openFull, targets, initialTarget = 'team', startEditing = false, headerTools }: {
   state: DrawerState; dismiss: () => void; save: (task: Task, target: SaveTarget) => Promise<void>; saveNotes?: (notes: string, baseVersion: string | undefined) => Promise<string>; reload?: () => Promise<void>; targets?: { value: SaveTarget; label: string }[]; initialTarget?: SaveTarget; remove: (id: string) => Promise<void>
-  canEdit: boolean; members: { id: number; name: string }[]; currentUserName?: string
+  canEdit: boolean; canManage?: boolean; currentUserId?: number; members: { id: number; name: string }[]; currentUserName?: string
   openDelivery?: (task: Task) => void; openQuote: (id: number) => void; historyPath?: string
   inline?: boolean; openFull?: () => void; startEditing?: boolean; headerTools?: ReactNode
 }) {
@@ -89,6 +90,9 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
   const choosing = !source && !!targets?.length
   const [target, setTarget] = useState<SaveTarget>(initialTarget)
   const people = !choosing || target === 'team' ? members : []
+  // 협업자(2026-12-21): 개인 공간 업무에는 두지 않는다. 고르기는 주담당자(또는 새 업무 작성자)만, 협업자는 목록만 본다.
+  const [collaborators, setCollaborators] = useState<Person[]>(() => task?.collaborators ?? [])
+  const spaceTarget = choosing ? target : initialTarget
   // 저장된 업무는 입력을 멈추면 메모만 자동 저장하고, 새 업무는 이 탭에 임시 보관합니다.
   const [draft] = useState(() => !task && !source ? sessionStorage.getItem(NEW_NOTE_DRAFT) : null)
   const [notes, setNotes] = useState(source?.notes ?? task?.notes ?? draft ?? '')
@@ -209,6 +213,7 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
           notes: source?.notes ?? notes.trim(), status, time: timed ? String(data.get('time') ?? '') : '',
           endTime: timed ? String(data.get('endTime') ?? '') : '',
           title, assigneeId: Number(data.get('assignee')) || task?.assigneeId,
+          collaborators: spaceTarget === 'personal' ? [] : collaborators,
         }, choosing ? target : initialTarget)
         savedNotes.current = latestNotes.current
         if (!task && !source) sessionStorage.removeItem(NEW_NOTE_DRAFT)
@@ -301,6 +306,10 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
             <p className="sw-detail-fact sw-fact-tile"><Eye size={16} aria-hidden="true" /><span>공개 범위</span><b>{visibilityLabels[initialTarget]}</b></p>
             <p className="sw-detail-fact sw-fact-tile"><Bell size={16} aria-hidden="true" /><span>알림</span><b>{alertText}</b></p>
           </section>
+          {collaborators.length > 0 && <section className="sw-detail-section sw-member-section" aria-labelledby="sw-sec-member">
+            <h3 id="sw-sec-member" className="sw-read-head"><Users size={15} aria-hidden="true" />멤버 {collaborators.length}명</h3>
+            <CollaboratorChips people={collaborators} />
+          </section>}
           <section className="sw-detail-section sw-memo-field" aria-labelledby="sw-sec-memo">
             <h3 id="sw-sec-memo" className="sw-read-head"><FileText size={15} aria-hidden="true" />업무 내용 / 비고</h3>
             {notes ? <MemoText text={notes} /> : <p className="sw-memo-empty">적힌 내용이 없습니다.</p>}
@@ -359,6 +368,11 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
               </select></label> : ownerName && <p className="sw-detail-fact"><span>담당자</span>{ownerName}</p>}
             </div>
             {choosing && <p className="sw-hint sw-scope-hint">{target === 'team' ? '소속 팀원이 팀 캘린더에서 볼 수 있어요.' : target === 'company' ? '모든 회사원이 팀 캘린더에서 볼 수 있어요.' : '본인만 개인 캘린더에서 볼 수 있어요.'}</p>}
+            {!source && spaceTarget !== 'personal' && (editable || collaborators.length > 0) && <div className="sw-collab-field">
+              {editable && canManage ? <CollaboratorPicker value={collaborators} onChange={setCollaborators} exclude={task?.assigneeId ?? currentUserId} />
+                : <><span className="sw-field-label">멤버</span><CollaboratorChips people={collaborators} /></>}
+              {editable && canManage && <p className="sw-hint sw-scope-hint">멤버의 팀 캘린더에도 함께 보이고, 멤버도 수정할 수 있어요.</p>}
+            </div>}
           </section>
           <section className="sw-detail-section sw-memo-field" aria-labelledby="sw-sec-memo">
             <h3 id="sw-sec-memo" className="sw-read-head"><FileText size={15} aria-hidden="true" />업무 내용 / 비고</h3>
@@ -396,10 +410,10 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
         </>}
       </FieldsTag>
       <footer>{!inline && task && !editable && <p className="sw-record-line sw-record-dock"><span className="sw-record-code">{workCode(task.id)}</span><b>{(task.createdByName || '미정').replace(/\s*\(.*\)$/, '')}</b> 등록{task.createdAt && <> · <time dateTime={task.createdAt}>{localDateTime.format(new Date(task.createdAt))}</time></>}</p>}
-        {task && canEdit && !editing && <button className="sw-danger sw-delete-ghost" type="button" aria-label="삭제" title="삭제" disabled={pending} onClick={() => { if (window.confirm('이 업무를 삭제할까요?')) void run(() => remove(task.id)) }}><Trash2 size={18} aria-hidden="true" /></button>}
+        {task && canEdit && canManage && !editing && <button className="sw-danger sw-delete-ghost" type="button" aria-label="삭제" title="삭제" disabled={pending} onClick={() => { if (window.confirm('이 업무를 삭제할까요?')) void run(() => remove(task.id)) }}><Trash2 size={18} aria-hidden="true" /></button>}
         <span className="sw-footer-gap" />
         {!editable && task?.sourceQuoteId && <button className="sw-secondary" type="button" disabled={pending} onClick={() => openQuote(task.sourceQuoteId!)}>원본 견적</button>}
-        {task && canEdit && !editing && openDelivery && task.categories.includes('estimate') && task.status === '완료' && <button className="sw-secondary" type="button" disabled={pending} onClick={() => openDelivery(task)}>납품 등록</button>}
+        {task && canEdit && canManage && !editing && openDelivery && task.categories.includes('estimate') && task.status === '완료' && <button className="sw-secondary" type="button" disabled={pending} onClick={() => openDelivery(task)}>납품 등록</button>}
         {task && canEdit && !editing && <button className="sw-primary sw-edit-button" type="button" onClick={() => setEditing(true)}>수정</button>}
         {task && editable && <button className="sw-secondary" type="button" disabled={pending} onClick={cancelEdit}>취소</button>}
         {editable && <button className="sw-primary" type="submit" disabled={pending || conflict}>{task ? '저장' : '업무 저장'}</button>}</footer>

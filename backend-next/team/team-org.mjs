@@ -130,7 +130,7 @@ async function createAccount(db, request, user) {
     requireAdmin(admin ?? {})
     await assertTeamExists(tx, teamId)
     const [existing] = await query(tx, 'SELECT id FROM team_users WITH (UPDLOCK,HOLDLOCK) WHERE email=@email', { email })
-    if (existing) throw new ApiError(409, 'ALREADY_MEMBER', '이미 사용 중인 이메일입니다.', 'email')
+    if (existing) throw new ApiError(409, 'ALREADY_MEMBER', '이미 사용 중이거나 삭제한 계정이 쓰던 이메일입니다.', 'email')
     await assertTitleAvailable(tx, title)
     if (managedTeamId) {
       const [lead] = await query(tx, 'SELECT id FROM team_users WITH (UPDLOCK,HOLDLOCK) WHERE managed_team_id=@teamId', { teamId })
@@ -150,7 +150,7 @@ export async function users(db, request, path, user) {
   if (!path.length && request.method === 'POST') return createAccount(db, request, user)
   if (!path.length && request.method === 'GET') {
     return Response.json(await query(db, `SELECT ${accountColumns}
-      FROM team_users u LEFT JOIN teams t ON t.id=u.team_id ORDER BY CASE WHEN u.team_id IS NULL THEN 0 ELSE 1 END,t.sort_order,
+      FROM team_users u LEFT JOIN teams t ON t.id=u.team_id WHERE u.is_active=1 ORDER BY CASE WHEN u.team_id IS NULL THEN 0 ELSE 1 END,t.sort_order,
         CASE u.title WHEN N'대표' THEN 0 WHEN N'본부장' THEN 1 WHEN N'팀장' THEN 2 ELSE 3 END,
         CASE WHEN u.role='LEAD' THEN 0 ELSE 1 END,u.name,u.id`))
   }
@@ -158,6 +158,21 @@ export async function users(db, request, path, user) {
     const rows = await query(db, `SELECT TOP (100) h.id,a.name AS actor,b.name AS target,h.changed_at AS changedAt,h.changes
       FROM team_org_history h JOIN team_users a ON a.id=h.actor_id JOIN team_users b ON b.id=h.target_id ORDER BY h.id DESC`)
     return Response.json(rows.map(row => ({ ...row, changes: JSON.parse(row.changes) })))
+  }
+  // 계정 삭제(2026-12-21): 업무·보고서·변경 이력이 이 사용자를 가리키므로 행은 지우지 않는다.
+  // 로그인을 막고(is_active=0, 세션 삭제) 목록에서 숨긴다. 대표·본부장·팀장 자리는 다른 사람이 맡을 수 있게
+  // 직급을 '프로'로 내리고 담당 팀을 비운다(관리자 아닌 계정은 직급이 꼭 있어야 하는 DB 제약 team_users_membership_by_title).
+  if (path.length === 1 && request.method === 'DELETE') {
+    const id = idOf(path[0])
+    if (id === user.id) throw new ApiError(403, 'SELF_MANAGEMENT', '본인 계정은 삭제할 수 없습니다.')
+    return transaction(db, async tx => {
+      const target = await organizationTarget(tx, user.id, id)
+      if (!target.isActive) throw new ApiError(404, 'USER_NOT_FOUND', '이미 삭제한 계정입니다.')
+      await query(tx, "UPDATE team_users SET is_active=0,title=N'프로',managed_team_id=NULL,role='MEMBER' WHERE id=@id", { id })
+      await query(tx, 'DELETE FROM team_sessions WHERE user_id=@id', { id })
+      await recordChange(tx, user.id, target, { isActive: false, title: '프로', managedTeamId: null })
+      return new Response(null, { status: 204 })
+    })
   }
   if (request.method !== 'PUT' || !(path.length === 1 || (path.length === 2 && path[1] === 'access'))) return
   const id = idOf(path[0])

@@ -10,7 +10,13 @@ export type Task = {
   endTime?: string; createdAt?: string; createdByName?: string
   sourceQuoteId?: number
   version?: string
+  // 협업자(2026-12-21): 사람 단위. 협업자의 팀 캘린더에도 같은 업무 1개가 보이고, 협업자도 수정할 수 있다(삭제·담당 변경은 주담당자만).
+  collaborators?: Person[]
 }
+// 캘린더·칸반의 협업 표시 문구: '협업 · 김철수(솔루션개발 2팀), 이영희'.
+export const collabText = (task: Task) => task.collaborators?.length
+  ? '멤버 · ' + task.collaborators.map(person => person.name.replace(/\s*\(.*\)$/u, '') + (person.teamName ? `(${person.teamName})` : '')).join(', ') : ''
+export type Person = { id: number; name: string; teamId?: number | null; teamName?: string | null; title?: string | null }
 export type View = 'portal' | 'dashboard' | 'calendar' | 'board' | 'clients' | 'reports' | 'settings' | 'today' | 'notifications' | 'overdue' | 'completed' | 'workspace'
 // 업무 현황 메뉴에 묶인 화면(칸반 + 오늘·지연·완료 업무 탭, 2026-12-15).
 export const workTabViews: readonly View[] = ['board', 'today', 'overdue', 'completed', 'notifications']

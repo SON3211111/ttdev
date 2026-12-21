@@ -28,6 +28,12 @@ export async function notify(db, items) {
 // 업무를 다른 사람에게 맡겼거나, 남의 업무의 날짜·상태를 바꿨을 때(team-work.mjs).
 export async function notifyWork(db, actor, before, after) {
   const link = `work/${after.id}`
+  // 협업자로 새로 들어간 사람에게 알린다(2026-12-21).
+  const added = (after.collaborators ?? []).filter(person => !(before?.collaborators ?? []).some(old => old.id === person.id))
+  if (added.length) {
+    await notify(db, added.map(person => ({ userId: person.id, actorId: actor.id, kind: 'COLLAB', link,
+      title: `${shortName(actor.name)}님이 업무 멤버로 넣었어요`, body: `${after.title} · 마감 ${after.dueDate}` })))
+  }
   if (after.assigneeId !== actor.id && (!before || before.assigneeId !== after.assigneeId)) {
     return notify(db, [{ userId: after.assigneeId, actorId: actor.id, kind: 'ASSIGNED', link,
       title: `${shortName(actor.name)}님이 업무를 맡겼어요`, body: `${after.title} · 마감 ${after.dueDate}` }])

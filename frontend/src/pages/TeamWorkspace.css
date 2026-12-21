@@ -87,15 +87,6 @@ body:has(.ttech-shell) { background: var(--sw-canvas); }
 .ttech-org { display: grid; gap: 12px; min-width: 0; }
 .ttech-muted { color: var(--tf-64748b); font-size: 14px; }
 .ttech-feedback { margin: 0; color: var(--tf-047857); font-weight: 600; }
-.ttech-org-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.ttech-org-summary > span { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--tb-e2e8f0); border-radius: 12px; background: var(--tb-ffffff); color: var(--tf-64748b); font-size: 13px; font-weight: 600; }
-.ttech-org-summary i { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--tb-eff6ff); color: var(--tf-1d4ed8); }
-.ttech-org-summary b { color: var(--tf-0f172a); font-size: 22px; font-weight: 800; line-height: 1; }
-.ttech-org-summary-user i { background: var(--tb-f3e8ff); color: var(--tf-6d28d9); }
-.ttech-org-summary-on i { background: var(--tb-ecfdf5); color: var(--tf-047857); }
-.ttech-org-summary-on b { color: var(--tf-047857); }
-.ttech-org-summary-off i { background: var(--tb-f1f5f9); color: var(--tf-94a3b8); }
-.ttech-org-summary-off b { color: var(--tf-94a3b8); }
 .ttech-org-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--tb-f1f5f9); }
 .ttech-org-tabs button { display: inline-flex; flex: 1 1 0; align-items: center; justify-content: center; gap: 6px; min-height: 38px; border: 0; border-radius: 9px; background: transparent; color: var(--tf-64748b); font-size: 14.5px; font-weight: 700; white-space: nowrap; }
 .ttech-org-tabs button:hover { color: var(--tf-0f172a); }
@@ -116,20 +107,13 @@ body:has(.ttech-shell) { background: var(--sw-canvas); }
 .ttech-org-save button[type="submit"]:disabled { background: var(--tb-e2e8f0); color: var(--tf-94a3b8); }
 .ttech-org-save-note { color: var(--sw-primary); font-size: 13.5px; font-weight: 700; }
 .ttech-org-users-form { display: contents; }
-.ttech-org-card-changed { border-color: var(--sw-primary); background: var(--tb-f5f9ff); }
 .ttech-changed-mark { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--sw-primary); color: var(--tf-ffffff); font-size: 11px; font-weight: 700; vertical-align: 2px; }
 .ttech-org-add-open { border: 1px solid var(--tb-cbd5e1); background: var(--tb-ffffff); color: var(--tf-0f172a); }
 .ttech-org-create { margin: 0; padding: 12px; border: 1px dashed var(--tb-93c5fd); border-radius: 12px; background: var(--tb-f5f9ff); }
 .ttech-org-empty { margin: 0; padding: 24px; border-radius: 12px; background: var(--tb-f8fafc); color: var(--tf-64748b); text-align: center; }
 /* 목록은 화면 높이에 맞춘 상자 안에서만 스크롤한다(설정 머리·요약·탭·도구 줄 높이를 뺀 값). */
-.ttech-org-scroll { max-height: max(300px, calc(100vh - 470px)); overflow-y: auto; overscroll-behavior: contain; padding: 2px 6px 2px 2px; scrollbar-gutter: stable; }
+.ttech-org-scroll { max-height: max(300px, calc(var(--vh100, 100vh) - 380px)); overflow-y: auto; overscroll-behavior: contain; padding: 2px 6px 2px 2px; scrollbar-gutter: stable; }
 /* 팀 칩: 드롭다운 대신 한 줄로 팀과 인원을 보여 주고 눌러서 거른다. */
-.ttech-org-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
-.ttech-org-chips button { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid var(--tb-e2e8f0); border-radius: 999px; background: var(--tb-ffffff); color: var(--tf-475569); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
-.ttech-org-chips button:hover { border-color: var(--tb-bfdbfe); color: var(--tf-0f172a); }
-.ttech-org-chips button b { min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--tb-f1f5f9); color: var(--tf-64748b); font-size: 12px; text-align: center; }
-.ttech-org-chips button[aria-pressed="true"] { border-color: var(--sw-primary); background: var(--sw-primary); color: var(--tf-ffffff); }
-.ttech-org-chips button[aria-pressed="true"] b { background: var(--tb-ffffffb3); color: var(--tf-1d4ed8); }
 /* 사용자 목록은 회사·팀별 묶음. 묶음 제목은 스크롤해도 위에 붙어 있다. */
 .ttech-org-groups { display: grid; align-content: start; gap: 18px; }
 .ttech-org-group { display: grid; gap: 8px; }
@@ -143,15 +127,6 @@ body:has(.ttech-shell) { background: var(--sw-canvas); }
 .ttech-group-dot-tech { background: var(--tb-9333ea); }
 .ttech-group-dot-support { background: var(--tb-ea580c); }
 .ttech-org-grid { display: grid; align-content: start; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.ttech-team-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
-.ttech-user-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
-.ttech-org-card { display: grid; align-content: start; gap: 10px; min-width: 0; border: 1px solid var(--tb-e2e8f0); border-radius: 14px; padding: 12px 14px; background: var(--tb-ffffff); transition: border-color .15s, box-shadow .15s; }
-.ttech-org-card:hover { border-color: var(--tb-bfdbfe); box-shadow: 0 2px 8px var(--tb-0f172a24); }
-.ttech-org-card-inactive { background: var(--tb-f8fafc); }
-.ttech-org-card-inactive :is(.ttech-card-title strong, .ttech-avatar) { color: var(--tf-94a3b8); }
-.ttech-org-card-inactive .ttech-avatar { background: var(--tb-f1f5f9); }
-.ttech-org-card-inactive .ttech-account-form { opacity: .6; }
-.ttech-org-card-editing { border-color: var(--tb-93c5fd); background: var(--tb-f5f9ff); }
 .ttech-card-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .ttech-avatar { display: grid; flex: none; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--tb-eff6ff); color: var(--tf-1d4ed8); font-size: 15px; font-weight: 800; }
 .ttech-avatar-ceo { background: var(--tb-f3e8ff); color: var(--tf-6d28d9); }
@@ -166,26 +141,15 @@ body:has(.ttech-shell) { background: var(--sw-canvas); }
 .ttech-card-form input, .ttech-card-form select { width: 100%; min-width: 0; }
 .ttech-card-actions { display: flex; gap: 8px; }
 .ttech-kind { flex: none; padding: 2px 8px; border-radius: 999px; background: var(--tb-f1f5f9); color: var(--tf-475569); font-size: 12px; font-weight: 700; }
-.ttech-team-card { border-top-width: 4px; }
-.ttech-team-card-sales { border-top-color: var(--tb-3b82f6); }
-.ttech-team-card-dev { border-top-color: var(--tb-0d9488); }
-.ttech-team-card-tech { border-top-color: var(--tb-9333ea); }
-.ttech-team-card-support { border-top-color: var(--tb-ea580c); }
 .ttech-kind-sales { background: var(--tb-eff6ff); color: var(--tf-1d4ed8); }
 .ttech-kind-dev { background: var(--tb-f0fdfa); color: var(--tf-0f766e); }
 .ttech-kind-tech { background: var(--tb-faf5ff); color: var(--tf-6d28d9); }
 .ttech-kind-support { background: var(--tb-fff7ed); color: var(--tf-c2410c); }
-.ttech-team-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; }
-.ttech-team-facts > div:first-child { grid-column: 1 / -1; }
-.ttech-team-facts > div { min-width: 0; padding: 6px 8px; border-radius: 8px; background: var(--tb-f8fafc); }
-.ttech-team-facts dt { color: var(--tf-94a3b8); font-size: 11.5px; font-weight: 600; }
-.ttech-team-facts dd { margin: 0; overflow: hidden; color: var(--tf-334155); font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.ttech-team-members { justify-self: start; padding: 0; color: var(--sw-primary); font-size: 13px; font-weight: 600; }
-.ttech-team-members:hover { text-decoration: underline; }
 .ttech-org-history { display: grid; gap: 8px; margin: 0; padding: 2px 6px 2px 2px; list-style: none; }
 .ttech-org-history > li { padding: 10px 12px; border: 1px solid var(--tb-e2e8f0); border-left: 3px solid var(--tb-93c5fd); border-radius: 10px; background: var(--tb-ffffff); }
 .ttech-history-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
 .ttech-history-head time { color: var(--tf-94a3b8); font-size: 12.5px; }
+.ttech-history-deleted { color: var(--tf-dc2626); }
 .ttech-org-history ul { margin: 6px 0 0; padding: 0; list-style: none; color: var(--tf-475569); font-size: 13.5px; }
 .ttech-org-history ul span { display: inline-block; min-width: 64px; color: var(--tf-94a3b8); }
 .ttech-inline-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-top: 10px; }
@@ -194,31 +158,90 @@ body:has(.ttech-shell) { background: var(--sw-canvas); }
 .ttech-inline-form button { min-height: 34px; border-radius: 7px; padding: 6px 12px; background: var(--sw-primary); color: var(--tf-ffffff); font-weight: 600; }
 .ttech-inline-form button.ttech-secondary { border: 1px solid var(--tb-cbd5e1); background: var(--tb-ffffff); color: var(--tf-0f172a); }
 /* 카드 안 직급·팀·저장 한 줄. 조회 전용 카드(내 계정·관리자)도 같은 위치에 맞춘다. */
-.ttech-account-form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px; margin: 0; padding-top: 10px; border-top: 1px solid var(--tb-eef2f6); }
 /* 카드 안 직급·팀 칸: 작은 제목 아래 값, 오른쪽에 펼침 화살표. 고친 칸은 파란 테두리. */
 .ttech-org-field { position: relative; display: grid; gap: 1px; min-width: 0; padding: 5px 28px 5px 10px; border: 1px solid var(--tb-e2e8f0); border-radius: 10px; background: var(--tb-f8fafc); cursor: pointer; transition: border-color .15s, background .15s; }
 .ttech-org-field:hover { border-color: var(--tb-bfdbfe); background: var(--tb-ffffff); }
 .ttech-org-field:focus-within { border-color: var(--sw-primary); background: var(--tb-ffffff); box-shadow: 0 0 0 3px var(--tb-1d4ed81f); }
-.ttech-org-field small { color: var(--tf-94a3b8); font-size: 11px; font-weight: 700; }
 .ttech-org-field select { width: 100%; min-width: 0; height: 22px; margin: 0; padding: 0; border: 0; outline: 0; background: transparent; color: var(--tf-0f172a); font-size: 14px; font-weight: 600; appearance: none; cursor: pointer; }
 .ttech-org-field > svg { position: absolute; right: 9px; bottom: 9px; color: var(--tf-94a3b8); pointer-events: none; }
 .ttech-org-field-changed { border-color: var(--sw-primary); background: var(--tb-ffffff); }
-.ttech-org-field-static { padding-right: 10px; border-color: transparent; cursor: default; }
-.ttech-org-field-static:hover { border-color: transparent; background: var(--tb-f8fafc); }
-.ttech-org-field-static > span { overflow: hidden; color: var(--tf-475569); font-size: 14px; font-weight: 600; line-height: 22px; text-overflow: ellipsis; white-space: nowrap; }
 /* 계정 켜기·끄기 스위치 */
-.ttech-switch { position: relative; flex: none; width: 34px; height: 20px; padding: 0; border-radius: 999px; background: var(--tb-cbd5e1); transition: background .15s; }
-.ttech-switch > span { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--tb-ffffff); box-shadow: 0 1px 2px var(--tb-0f172a33); transition: transform .15s; }
-.ttech-switch[aria-checked="true"] { background: var(--tb-059669); }
-.ttech-switch[aria-checked="true"] > span { transform: translateX(14px); }
-.ttech-switch:disabled { opacity: .5; }
 .ttech-own-account { margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: var(--tb-eff6ff); color: var(--tf-1d4ed8); font-size: 11px; font-weight: 700; }
-.ttech-account-status { display: inline-flex; flex: none; align-items: center; gap: 6px; font-size: 12.5px; white-space: nowrap; }
-.ttech-account-status > button { padding: 0; font-size: 12.5px; }
-.ttech-status-on, .ttech-status-off { padding: 2px 8px; border-radius: 999px; font-weight: 700; }
-.ttech-status-on { background: var(--tb-ecfdf5); color: var(--tf-047857); }
-.ttech-status-off { background: var(--tb-f1f5f9); color: var(--tf-64748b); }
 .ttech-link { color: var(--sw-primary); font-weight: 600; }
+/* 조직 관리 한 줄 목록(2026-12-21): 표 머리 + 줄. 사용자는 이름 | 직급 | 소속 팀 | 계정, 팀은 팀 | 팀장 | 인원 | 근무지 | 동작 */
+.ttech-org-tabs b { min-width: 22px; padding: 0 6px; border-radius: 999px; background: var(--tb-e2e8f0); color: var(--tf-475569); font-size: 12px; }
+.ttech-org-tabs button[aria-selected="true"] b { background: var(--tb-dbeafe); color: var(--tf-1d4ed8); }
+.ttech-org-team-filter { max-width: 220px; }
+.ttech-org-rows { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.ttech-org-row { display: grid; align-items: center; gap: 12px; min-width: 0; padding: 7px 10px; border-bottom: 1px solid var(--tb-eef2f6); }
+.ttech-org-rows > .ttech-org-row:hover { background: var(--tb-f8fafc); }
+.ttech-user-row { grid-template-columns: 18px minmax(0, 2fr) minmax(110px, 1fr) minmax(140px, 1.4fr); }
+/* 삭제할 계정 고르기 체크(2026-12-21): 기본 체크박스 대신 둥근 칸. 평소엔 숨기고 줄에 올리거나 하나라도 고르면 보인다(터치 화면은 늘 보임). */
+.ttech-row-check { appearance: none; display: grid; place-content: center; width: 18px; height: 18px; margin: 0; border: 1.5px solid var(--tb-cbd5e1); border-radius: 6px; background: var(--tb-ffffff); cursor: pointer; opacity: 0; transition: opacity .15s, background .15s, border-color .15s; }
+.ttech-row-check::before { content: ''; width: 9px; height: 5px; margin-top: -2px; border-bottom: 2px solid var(--tb-ffffff); border-left: 2px solid var(--tb-ffffff); transform: rotate(-45deg) scale(0); transition: transform .12s ease-out; }
+.ttech-row-check:hover { border-color: var(--tb-94a3b8); }
+.ttech-row-check:checked { border-color: var(--tb-dc2626); background: var(--tb-dc2626); }
+.ttech-row-check:checked::before { transform: rotate(-45deg) scale(1); }
+.ttech-row-check:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--tb-fecaca); opacity: 1; }
+.ttech-row-check:disabled { cursor: default; }
+.ttech-org-row:hover .ttech-row-check, .ttech-row-check:checked, .ttech-org-groups:has(.ttech-row-check:checked) .ttech-row-check { opacity: 1; }
+.ttech-org-row-head .ttech-row-check { opacity: 1; }
+.ttech-row-check:indeterminate { border-color: var(--tb-dc2626); background: var(--tb-dc2626); }
+.ttech-row-check:indeterminate::before { width: 8px; height: 0; margin-top: 0; border-left: 0; transform: none; }
+@media (hover: none) { .ttech-row-check { opacity: 1; } }
+.ttech-org-row-picked { background: var(--tb-fff7f7); box-shadow: inset 2px 0 0 var(--tb-f87171); }
+.ttech-org-rows > .ttech-org-row-picked:hover { background: var(--tb-fef2f2); }
+/* 삭제: 저장 옆. 고른 계정이 있을 때만 붉게 */
+.ttech-org-save .ttech-org-delete { border: 1px solid var(--tb-fecaca); background: var(--tb-ffffff); color: var(--tf-dc2626); }
+.ttech-org-save .ttech-org-delete:disabled { border-color: var(--tb-e2e8f0); color: var(--tf-94a3b8); }
+.ttech-org-save .ttech-org-delete:not(:disabled):hover { background: var(--tb-fef2f2); }
+.ttech-team-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1.6fr) 64px minmax(0, 1fr) 110px; }
+/* 표 머리 줄(2026-12-21): 머리 줄과 아래 목록 전체를 한 장의 옅은 회색 판(.ttech-org-table)으로 잇는다. 머리 아래 구분선 없음.
+   목록을 내려도 머리 줄은 판 맨 위에 붙어 있고 묶음 제목은 그 아래에 붙는다. 입력칸·마우스 올린 줄은 흰색으로 띄운다. */
+.ttech-org-table { padding: 0 6px 8px 0; border-radius: 12px; background: var(--tb-f8fafc); }
+.ttech-org-table.ttech-org-groups { gap: 12px; }
+.ttech-org-row.ttech-org-row-head { position: sticky; z-index: 2; top: 0; min-height: 40px; padding-block: 8px; border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--tb-f8fafc); }
+.ttech-org-table .ttech-org-group-head { padding-inline: 12px; border-bottom-color: var(--tb-eef2f6); background: var(--tb-f8fafc); }
+.ttech-org-table .ttech-org-row { padding-inline: 12px; }
+.ttech-org-table .ttech-org-rows > .ttech-org-row:hover { background: var(--tb-ffffff); }
+/* 줄 안의 직급·소속 팀 고르기(2026-12-21): 큰 흰 상자·▾ 아이콘 없이 글자 폭만큼의 꼬리표·글자. 마우스를 올리면 테두리가 생긴다. */
+.ttech-org-table .ttech-org-field { justify-self: start; max-width: 100%; padding: 3px 10px; border-color: transparent; border-radius: 999px; background: transparent; }
+.ttech-org-table .ttech-org-field select { field-sizing: content; height: 22px; font-size: 13.5px; }
+.ttech-org-table .ttech-org-field:hover { border-color: var(--tb-cbd5e1); background: var(--tb-ffffff); }
+.ttech-org-table .ttech-org-field:focus-within { border-color: var(--sw-primary); background: var(--tb-ffffff); }
+.ttech-org-table .ttech-org-field-team select { color: var(--tf-334155); font-weight: 500; }
+/* 직급 꼬리표: 대표 보라, 본부장 청록, 팀장 주황, 프로 회색 */
+.ttech-org-table .ttech-org-field-title select { font-size: 13px; font-weight: 700; }
+.ttech-org-table .ttech-title-ceo { background: var(--tb-f3e8ff); } .ttech-org-table .ttech-title-ceo select { color: var(--tf-6d28d9); }
+.ttech-org-table .ttech-title-director { background: var(--tb-ccfbf1); } .ttech-org-table .ttech-title-director select { color: var(--tf-0f766e); }
+.ttech-org-table .ttech-title-lead { background: var(--tb-ffedd5); } .ttech-org-table .ttech-title-lead select { color: var(--tf-c2410c); }
+.ttech-org-table .ttech-title-pro { background: var(--tb-eef2f6); } .ttech-org-table .ttech-title-pro select { color: var(--tf-475569); }
+.ttech-org-table .ttech-org-field.ttech-org-field-changed { border-color: var(--sw-primary); box-shadow: 0 0 0 2px var(--tb-dbeafe); }
+.ttech-org-table .ttech-row-static { padding-left: 11px; font-size: 13.5px; font-weight: 500; color: var(--tf-64748b); }
+.ttech-org-row.ttech-org-row-head > span { color: var(--tf-64748b); font-size: 12.5px; font-weight: 650; letter-spacing: .01em; }
+.ttech-org-row-head .ttech-head-all { display: none; }
+/* 직급·소속 팀 머리 글자를 아래 꼬리표·글자의 시작선(안쪽 여백 10px + 테두리 1px)에 맞춘다 */
+.ttech-user-row.ttech-org-row-head > span:nth-child(3), .ttech-user-row.ttech-org-row-head > span:nth-child(4) { padding-left: 11px; }
+.ttech-org-row.ttech-org-row-head-picking { background: var(--tb-fef2f2); }
+.ttech-head-picking { display: flex; grid-column: 2 / -1; align-items: center; gap: 12px; }
+.ttech-head-picking b { color: var(--tf-b91c1c); font-size: 13px; }
+.ttech-head-picking .ttech-link { padding: 0; font-size: 13px; }
+.ttech-org-groups .ttech-org-group-head { top: 40px; }
+/* 머리 줄과 첫 묶음 사이는 묶음끼리 간격보다 좁게 붙인다 */
+.ttech-org-groups > .ttech-org-row-head { margin-bottom: -8px; }
+.ttech-org-row-changed { background: var(--tb-f5f9ff); box-shadow: inset 3px 0 0 var(--sw-primary); }
+.ttech-org-row-editing { display: block; background: var(--tb-f5f9ff); }
+.ttech-row-person, .ttech-row-team { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ttech-org-row .ttech-avatar { width: 32px; height: 32px; border-radius: 10px; font-size: 13.5px; }
+.ttech-org-row .ttech-card-title strong { font-size: 14px; }
+.ttech-org-row .ttech-card-email { font-size: 12px; }
+.ttech-row-static { overflow: hidden; padding: 0 10px; color: var(--tf-475569); font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ttech-team-row > span { min-width: 0; overflow: hidden; color: var(--tf-334155); font-size: 13.5px; text-overflow: ellipsis; white-space: nowrap; }
+.ttech-team-row .ttech-card-name { font-size: 14px; }
+.ttech-row-actions { display: flex; justify-content: flex-end; gap: 12px; }
+.ttech-row-actions .ttech-link { padding: 0; font-size: 13px; }
+.ttech-team-edit { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+.ttech-team-edit .ttech-card-actions { align-self: end; }
 .ttech-link:hover { text-decoration: underline; }
 .ttech-inline-form label.ttech-check { display: inline-flex; flex-direction: row; align-items: center; gap: 4px; min-height: 34px; font-size: 14px; color: var(--tf-0f172a); }
 .ttech-invite-info { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--tb-eff6ff); color: var(--tf-1e3a8a); font-size: 15px; }
@@ -229,11 +252,10 @@ body:has(.ttech-shell) { background: var(--sw-canvas); }
   .ttech-org { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* 조직 관리 휴대폰: 요약 2칸, 카드 한 열. 좁은 화면에서는 안쪽 스크롤 대신 페이지 스크롤로 넘긴다. */
+/* 조직 관리 휴대폰: 한 줄 목록을 두 줄 카드처럼 접는다. 좁은 화면에서는 안쪽 스크롤 대신 페이지 스크롤로 넘긴다. */
 @media (max-width: 720px) {
   .ttech-org-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ttech-org-tabs { position: sticky; z-index: 2; top: 60px; }
-  .ttech-team-grid, .ttech-user-grid { grid-template-columns: minmax(0, 1fr); }
   .ttech-org-scroll { max-height: none; overflow: visible; padding: 0; }
   .ttech-org-group-head { position: static; }
   .ttech-org-add { margin-left: 0; }
@@ -244,5 +266,24 @@ body:has(.ttech-shell) { background: var(--sw-canvas); }
   .ttech-org-save-dirty { position: fixed; z-index: 20; right: 12px; bottom: calc(var(--sw-tabbar-height, 0px) + 10px); left: 12px; justify-content: flex-end; padding: 8px 10px; border: 1px solid var(--tb-e2e8f0); border-radius: 12px; background: var(--tb-ffffff); box-shadow: 0 4px 16px var(--tb-0f172a24); }
   .ttech-org-save-dirty .ttech-org-save-note { margin-right: auto; }
   .ttech-org-pane:has(.ttech-org-save-dirty) { padding-bottom: 72px; }
-  .ttech-org-card .ttech-link, .ttech-team-members { min-height: 40px; padding: 0 8px; }
+  .ttech-team-row.ttech-org-row-head { display: none; }
+  .ttech-user-row.ttech-org-row-head { position: static; }
+  .ttech-user-row.ttech-org-row-head > span:not(.ttech-head-all):not(.ttech-head-picking) { display: none; }
+  .ttech-org-row-head .ttech-head-all { display: block; grid-column: 2 / -1; }
+  /* 사용자: 첫 줄 체크 + 이름, 둘째 줄 직급·소속 팀 */
+  .ttech-user-row { grid-template-columns: 18px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 10px 12px; }
+  .ttech-user-row .ttech-row-person { grid-column: 2 / -1; }
+  .ttech-user-row > :nth-child(3) { grid-column: 2; }
+  .ttech-user-row .ttech-row-check { width: 20px; height: 20px; opacity: 1; }
+  /* 팀: 첫 줄 팀 이름 + 구성원·수정, 둘째 줄 팀장(넓게)·인원·근무지 */
+  .ttech-team-row { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'team team actions' 'lead count loc'; gap: 4px 12px; padding: 8px 12px; }
+  .ttech-team-row .ttech-row-team { grid-area: team; }
+  .ttech-team-row .ttech-row-actions { grid-area: actions; }
+  .ttech-team-row [data-label='팀장'] { grid-area: lead; }
+  .ttech-team-row [data-label='인원'] { grid-area: count; }
+  .ttech-team-row [data-label='근무지'] { grid-area: loc; }
+  .ttech-team-row [data-label]::before { content: attr(data-label) ' '; color: var(--tf-94a3b8); font-size: 12px; }
+  .ttech-row-actions .ttech-link { min-height: 40px; padding: 0 8px; }
+  .ttech-team-edit { grid-template-columns: minmax(0, 1fr); }
 }
+

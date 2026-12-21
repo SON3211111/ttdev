@@ -110,11 +110,12 @@ function ClientDrawer({ row, today, close, loadHistory, openWork, showOnBoard }:
   </dialog>
 }
 
-type Sort = 'open' | 'recent' | 'idle' | 'name'
-const sorts: Record<Sort, string> = { open: '미완료 많은 순', recent: '최근 활동 순', idle: '오래 연락 없는 순', name: '이름 순' }
+// 정렬(2026-12-21 사용자 요청으로 '오래 연락 없는 순' 뺌. 30일 넘게 활동 없는 업체는 '챙겨야 할 거래처'에 따로 나온다).
+type Sort = 'open' | 'recent' | 'name'
+const sorts: Record<Sort, string> = { open: '미완료 많은 순', recent: '최근 활동 순', name: '이름 순' }
 
-export function ClientsView({ companies, search, today, loadHistory, openWork, showOnBoard, openName, setOpenName }: {
-  companies?: CompanyRow[]; search: string; today: string; loadHistory: (name: string, signal: AbortSignal) => Promise<Task[]>
+export function ClientsView({ teamName, companies, search, today, loadHistory, openWork, showOnBoard, openName, setOpenName }: {
+  teamName?: string; companies?: CompanyRow[]; search: string; today: string; loadHistory: (name: string, signal: AbortSignal) => Promise<Task[]>
   openWork: (id: string) => void; showOnBoard: (name: string) => void; openName?: string; setOpenName: (name?: string) => void
 }) {
   const [find, setFind] = useState('')
@@ -127,8 +128,7 @@ export function ClientsView({ companies, search, today, loadHistory, openWork, s
   const shown = rows.filter(row => terms.every(term => row.name.toLowerCase().includes(term))).sort((left, right) =>
     sort === 'name' ? left.name.localeCompare(right.name, 'ko')
       : sort === 'recent' ? lastOf(right).localeCompare(lastOf(left))
-        : sort === 'idle' ? (lastOf(left) || '9').localeCompare(lastOf(right) || '9')
-          : right.openCount - left.openCount || (right.overdue ?? 0) - (left.overdue ?? 0) || right.total - left.total)
+        : right.openCount - left.openCount || (right.overdue ?? 0) - (left.overdue ?? 0) || right.total - left.total)
   const active = rows.filter(row => row.openCount > 0).length
   const late = rows.filter(row => (row.overdue ?? 0) > 0).length
   const idle = rows.filter(row => { const days = idleDays(row, today); return days !== undefined && days >= IDLE_DAYS }).length
@@ -151,22 +151,23 @@ export function ClientsView({ companies, search, today, loadHistory, openWork, s
     .sort((left, right) => (right.row.overdue ?? 0) - (left.row.overdue ?? 0) || lastOf(left.row).localeCompare(lastOf(right.row)))
 
   return <>
-    <header className="sw-page-intro"><h1 className="sw-page-title">업체 관리</h1><span>업무에 적힌 업체 기준 · {today} 기준</span></header>
+    <header className="sw-page-intro"><h1 className="sw-page-title">업체 관리</h1>{teamName && <span>{teamName}</span>}</header>
     <div className="sw-kpis sw-crm-kpis">{kpis.map(({ label, count, icon: Icon, color }) =>
       <section className="sw-card sw-stat" key={label}>
         <span className={`sw-stat-icon sw-stat-${color}`}><Icon size={21} /></span>
         <span><span className="sw-stat-label">{label}</span><strong>{count}<small>곳</small></strong></span>
       </section>)}</div>
-    {!companies ? <p className="sw-empty" role="status">불러오는 중…</p> : <>
+    {/* 넓은 화면(2026-12-21): 왼쪽 챙길 거래처·업체 표, 오른쪽 그래프 둘. 창 높이에 맞추고 표만 안에서 스크롤. 좁으면 차례로 쌓는다. */}
+    {!companies ? <p className="sw-empty" role="status">불러오는 중…</p> : <div className="sw-crm-body">
       <section className="sw-card sw-module sw-crm-care-card" aria-labelledby="crm-care">
-        <h2 id="crm-care" className="sw-dash-title">챙겨야 할 거래처 <small>기한 초과 · {IDLE_DAYS}일 넘게 활동 없음</small></h2>
+        <h2 id="crm-care" className="sw-dash-title">챙겨야 할 거래처</h2>
         {care.length ? <ul className="sw-crm-care">{care.map(({ row, reasons }) => <li key={row.name}>
           <button type="button" onClick={() => setOpenName(row.name)}><strong>{row.name}</strong><span>{reasons.join(' · ')}</span><small>{shortName(row.ownerName)}</small></button>
         </li>)}</ul> : <p className="sw-empty">지금 챙겨야 할 거래처가 없어요.</p>}
       </section>
       <div className="sw-crm-grid">
-        <section className="sw-card sw-module" aria-labelledby="crm-bars">
-          <h2 id="crm-bars" className="sw-dash-title">업체별 업무 <small>미완료가 많은 순 · 막대를 누르면 업체 상세</small></h2>
+        <section className="sw-card sw-module sw-crm-bars-card" aria-labelledby="crm-bars">
+          <h2 id="crm-bars" className="sw-dash-title">업체별 업무</h2>
           {statusLegend}
           {rows.length ? <ul className="sw-bars sw-crm-bars" aria-label="업체별 업무 상태">{bars.map(row => <li key={row.name}>
             <button type="button" onClick={() => setOpenName(row.name)} title={`${row.name} · 대기 ${row.waiting ?? 0} · 진행 중 ${row.inProgress ?? 0} · 완료 ${row.done ?? 0}${(row.overdue ?? 0) > 0 ? ` · 지연 ${row.overdue}` : ''}`}>
@@ -176,20 +177,23 @@ export function ClientsView({ companies, search, today, loadHistory, openWork, s
             </button>
           </li>)}</ul> : <p className="sw-empty">업체가 적힌 업무가 없습니다.</p>}
           {byWork.length > 8 && <button type="button" className="sw-link-button" onClick={() => setAllBars(value => !value)}>{allBars ? '상위 8곳만 보기' : `전체 ${byWork.length}곳 보기`}</button>}
-          <table className="sr-only"><caption>업체별 업무 상태 건수</caption>
+          {/* 화면 읽기용 표. 표는 sr-only의 1px 높이가 안 걸려 페이지를 늘리므로 div로 감싼다. */}
+          <div className="sr-only"><table><caption>업체별 업무 상태 건수</caption>
             <thead><tr><th scope="col">업체</th><th scope="col">대기</th><th scope="col">진행 중</th><th scope="col">완료</th><th scope="col">지연</th></tr></thead>
             <tbody>{byWork.map(row => <tr key={row.name}><th scope="row">{row.name}</th><td>{row.waiting ?? 0}</td><td>{row.inProgress ?? 0}</td><td>{row.done ?? 0}</td><td>{row.overdue ?? 0}</td></tr>)}</tbody>
-          </table>
+          </table></div>
         </section>
         <section className="sw-card sw-module" aria-labelledby="crm-donut">
             <h2 id="crm-donut" className="sw-dash-title">업무 구분</h2>
             <CategoryDonut counts={counts} />
             <p className="sw-hint sw-donut-note">구분을 여러 개 고른 업무는 구분마다 1건씩 셉니다.</p>
-            {quotesDone > 0 && <p className="sw-crm-convert">완료한 견적 <b>{quotesDone}건</b> 중 <b>{quotesDelivered}건</b>이 납품으로 이어졌어요 <small>({Math.round(quotesDelivered / quotesDone * 100)}%)</small></p>}
-            <table className="sr-only"><caption>업무 구분별 건수</caption><tbody>{donutOrder.map(category => <tr key={category}><th scope="row">{categoryLabel(category)}</th><td>{counts[category] ?? 0}</td></tr>)}</tbody></table>
+            {/* 비율은 오른쪽에 따로(2026-12-21): 문장이 줄바꿈돼도 '(0%)'만 아랫줄에 떨어지지 않게 */}
+            {quotesDone > 0 && <p className="sw-crm-convert"><span>완료한 견적 <b>{quotesDone}건</b> 중 <b>{quotesDelivered}건</b>이 납품으로 이어졌어요</span>
+              <strong aria-label={`납품 전환율 ${Math.round(quotesDelivered / quotesDone * 100)}%`}>{Math.round(quotesDelivered / quotesDone * 100)}%</strong></p>}
+            <div className="sr-only"><table><caption>업무 구분별 건수</caption><tbody>{donutOrder.map(category => <tr key={category}><th scope="row">{categoryLabel(category)}</th><td>{counts[category] ?? 0}</td></tr>)}</tbody></table></div>
         </section>
       </div>
-      <section className="sw-card sw-module">
+      <section className="sw-card sw-module sw-crm-table-card">
         <div className="sw-filter">
           <label>업체 검색<input value={find} onChange={event => setFind(event.target.value)} placeholder="업체명을 입력하세요…" /></label>
           <label>정렬<select value={sort} onChange={event => setSort(event.target.value as Sort)}>{(Object.keys(sorts) as Sort[]).map(value => <option key={value} value={value}>{sorts[value]}</option>)}</select></label>
@@ -215,7 +219,7 @@ export function ClientsView({ companies, search, today, loadHistory, openWork, s
         </table></div>
         {!shown.length && <p className="sw-empty">검색 조건에 맞는 업체가 없습니다.</p>}
       </section>
-    </>}
+    </div>}
     {selected && <ClientDrawer row={selected} today={today} close={() => setOpenName(undefined)} loadHistory={loadHistory} openWork={openWork} showOnBoard={showOnBoard} />}
   </>
 }

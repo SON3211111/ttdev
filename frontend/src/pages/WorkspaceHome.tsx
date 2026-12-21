@@ -41,10 +41,8 @@ export default function WorkspaceHome({ user, teams, calendarDepartments, member
   const count = (value?: unknown[]) => value ? value.length + '건' : '—'
   return <div className="sw-spaces">
     <header className="sw-spaces-head">
-      <div>
-        <p className="sw-spaces-tag"><i aria-hidden="true" />{user.title} <span>T&amp;T Workspace</span></p>
-        <h1 className="sw-page-title">접속할 워크스페이스를 선택하세요</h1>
-        <p>팀 캘린더에 팀 업무와 전체 공개 업무가 함께 표시됩니다.</p>
+      <div className="sw-page-intro">
+        <h1 className="sw-page-title">워크스페이스</h1>{user.teamName && <span>{user.teamName}</span>}
       </div>
       <div className="sw-spaces-actions">
         <span className="sw-role-chip"><ShieldCheck size={15} />{user.name} {titleLabel(user)}</span>
@@ -57,6 +55,12 @@ export default function WorkspaceHome({ user, teams, calendarDepartments, member
         <header><span className="sw-space-icon"><Globe size={22} /></span>
           <div><h2>팀 캘린더</h2><p>모든 회사원에게 공개된 업무</p></div>
         </header>
+        <p className="sw-space-desc">전체 공개 업무를 팀 캘린더에서 봅니다. 특정 팀의 업무는 아래 전체 팀 현황이나 왼쪽 위 '팀 선택'에서 골라 조회 전용으로 볼 수 있어요.</p>
+        <dl className="sw-space-stats">
+          <div><dt>팀</dt><dd>{teams.length}개</dd></div>
+          <div><dt>오늘(팀 합계)</dt><dd className="sw-blue">{teams.reduce((sum, item) => sum + (item.todayCount ?? 0), 0)}건</dd></div>
+          <div><dt>지연(팀 합계)</dt><dd>{teams.reduce((sum, item) => sum + (item.overdueCount ?? 0), 0)}건</dd></div>
+        </dl>
       </article>}
       {!user.teamId && <article className="sw-card sw-space-card sw-space-personal sw-clickable" {...cardAction('개인 캘린더 열기', openPersonal)}>
         <header><span className="sw-space-icon"><CalendarDays size={22} /></span>
@@ -84,6 +88,15 @@ export default function WorkspaceHome({ user, teams, calendarDepartments, member
         <footer><span className="sw-avatars" aria-hidden="true">{members.slice(0, 3).map(member => <i key={member.id}>{member.name[0]}</i>)}
           {members.length > 3 && <i>+{members.length - 3}</i>}</span></footer>
       </article>}
+      {/* 구성원은 팀 카드 옆 칸에 둔다(2026-12-21 배치 정리). 칸 높이는 팀 카드에 맞추고 넘치면 안에서 스크롤. */}
+      {user.teamId && <section className="sw-card sw-members" aria-labelledby="space-members-title">
+        <h2 id="space-members-title"><Users size={18} />{user.teamName} 구성원 ({members.length}명)</h2>
+        <ul>{members.map(member => <li key={member.id} className={member.role === 'LEAD' ? 'sw-member-lead' : ''}>
+          <span className="sw-avatar">{member.name[0]}</span>
+          <span><strong>{member.name} <b>{titleLabel(member)}</b></strong><small>{member.email}</small></span>
+        </li>)}</ul>
+        {members.length === 0 && <p className="ttech-muted">아직 구성원이 없습니다.</p>}
+      </section>}
     </div>
 
     {allTeams.length > 0 && <section className="sw-card sw-all-teams" aria-labelledby="all-teams-title">
@@ -104,15 +117,5 @@ export default function WorkspaceHome({ user, teams, calendarDepartments, member
       </li>)}</ul>
     </section>}
 
-    <div className="sw-space-bottom">
-      {user.teamId && <section className="sw-card sw-members" aria-labelledby="space-members-title">
-        <h2 id="space-members-title"><Users size={18} />{user.teamName} 구성원 ({members.length}명)</h2>
-        <ul>{members.map(member => <li key={member.id} className={member.role === 'LEAD' ? 'sw-member-lead' : ''}>
-          <span className="sw-avatar">{member.name[0]}</span>
-          <span><strong>{member.name} <b>{titleLabel(member)}</b></strong><small>{member.email}</small></span>
-        </li>)}</ul>
-        {members.length === 0 && <p className="ttech-muted">아직 구성원이 없습니다.</p>}
-      </section>}
-    </div>
   </div>
 }

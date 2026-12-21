@@ -165,6 +165,7 @@ async function connect() {
       await migrateSingleAdmin(tx)
       // AI 비서 결과 집합 보관(로드맵 3단계): 사용자×대화×턴×하위 요청. 원문 내용은 저장하지 않는다(team/assistant-result-store.mjs).
       await migrateAssistantResultSets(tx)
+      await migrateWorkCollaborators(tx)
       await tx.request().batch(`IF COL_LENGTH('dbo.team_work','edit_version') IS NULL
         ALTER TABLE dbo.team_work ADD edit_version uniqueidentifier NOT NULL CONSTRAINT team_work_edit_version_default DEFAULT NEWID()`)
       await tx.request().batch(`IF COL_LENGTH('dbo.team_meetings','edit_version') IS NULL
@@ -382,6 +383,20 @@ async function migrateOrganization(tx) {
     );
     CREATE INDEX assistant_query_log_time ON dbo.assistant_query_log(asked_at);
     CREATE INDEX assistant_query_log_user ON dbo.assistant_query_log(user_id, asked_at);
+  END`)
+}
+
+// 협업자(2026-12-21): 업무 1개에 사람 여러 명. 협업자의 팀 캘린더에도 그 업무가 보인다. 사용자 행은 지우지 않으므로(비활성) 사용자 쪽은 지우기 연쇄가 없다.
+export async function migrateWorkCollaborators(tx) {
+  await tx.request().batch(`IF OBJECT_ID(N'dbo.team_work_collaborators', N'U') IS NULL
+  BEGIN
+    CREATE TABLE dbo.team_work_collaborators (
+      work_id int NOT NULL REFERENCES dbo.team_work(id) ON DELETE CASCADE,
+      user_id int NOT NULL REFERENCES dbo.team_users(id),
+      added_at datetime2 NOT NULL CONSTRAINT team_work_collaborators_added DEFAULT SYSUTCDATETIME(),
+      CONSTRAINT team_work_collaborators_pk PRIMARY KEY (work_id, user_id)
+    );
+    CREATE INDEX team_work_collaborators_user ON dbo.team_work_collaborators(user_id, work_id);
   END`)
 }
 

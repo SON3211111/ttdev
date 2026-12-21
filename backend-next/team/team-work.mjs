@@ -16,14 +16,17 @@ const categoryList = 'COALESCE(w.categories,w.category)'
 const hasCategory = (column, code) => `CHARINDEX(',${code},',','+${column}+',')>0`
 export const alertOptions = ['90일 전', '30일 전', '7일 전', '3일 전', '1일 전', '당일']
 const statuses = ['WAITING', 'IN_PROGRESS', 'DONE']
-const fields = ['title', 'company', 'category', 'categories', 'startDate', 'dueDate', 'notes', 'status', 'assigneeId', 'time', 'endTime', 'alerts', 'repeat']
+const fields = ['title', 'company', 'category', 'categories', 'startDate', 'dueDate', 'notes', 'status', 'assigneeId', 'collaboratorIds', 'time', 'endTime', 'alerts', 'repeat']
 const deliveryFields = ['title', 'startDate', 'dueDate', 'assigneeId', 'time', 'endTime', 'alerts', 'repeat']
 const projection = `w.id,w.title,w.company,w.category,${categoryList} AS categoryList,w.notes,w.status,w.company_visible AS companyVisible,w.company_team_id AS companyTeamId,w.assignee_id AS assigneeId,
   w.created_by AS createdBy,creator.name AS createdByName,w.created_at AS createdAt,
   u.name AS assigneeName,w.source_quote_id AS sourceQuoteId,CONVERT(char(10),w.start_date,23) AS startDate,
   CONVERT(char(10),w.due_date,23) AS dueDate,CONVERT(char(10),w.completed_date,23) AS completedDate,
   CONVERT(char(5),w.work_time,108) AS time,CONVERT(char(5),w.end_time,108) AS endTime,
-  w.reminder_offsets AS alertJson,w.reminder_repeat AS repeat,w.edit_version AS version`
+  w.reminder_offsets AS alertJson,w.reminder_repeat AS repeat,w.edit_version AS version,w.team_id AS workTeamId,
+  (SELECT c.user_id AS id,cu.name,COALESCE(cu.managed_team_id,cu.team_id) AS teamId,ct.name AS teamName
+    FROM team_work_collaborators c JOIN team_users cu ON cu.id=c.user_id LEFT JOIN teams ct ON ct.id=COALESCE(cu.managed_team_id,cu.team_id)
+    WHERE c.work_id=w.id ORDER BY cu.name,c.user_id FOR JSON PATH) AS collaboratorJson`
 const forbidden = () => new ApiError(403, 'FORBIDDEN', '업무를 변경할 권한이 없습니다.')
 
 export async function teamDashboard(db, scope) {
@@ -70,11 +73,20 @@ export async function teamBriefing(db, user, today = seoulToday()) {
 // 이 공간(팀·개인·전체 공개)에서 볼 수 있는 업무만 고르는 조건. 목록·업체 집계가 같은 조건을 쓴다.
 function scopeCondition(scope, parameters) {
   if (!scope?.team && !scope?.owner && !scope?.company) throw new Error('Work scope is required')
-  const sharedCondition = scope.otherTeam ? ' OR (w.company_visible=1 AND w.company_team_id=@workspaceTeam)' : ' OR w.company_visible=1'
-  const condition = scope.companyTeam ? 'w.company_visible=1 AND w.company_team_id=@companyTeam'
+  // 전사 공개 업무는 팀 캘린더에 모두 함께 보인다. 관리자처럼 다른 팀을 골라 볼 때도 그 팀 직원이 보는 것과 같다
+  // (2026-12-21 사용자 결정: 전에는 다른 팀 조회 때 그 팀이 등록한 공개 업무만 보여, 관리자가 만든 소속 없는 공개 업무가 어느 팀에서도 안 보였다).
+  const sharedCondition = ' OR w.company_visible=1'
+  // 협업(2026-12-21 사용자 결정): 업무는 1개이고, 협업자로 들어간 사람의 팀 캘린더·업무 목록에도 함께 보인다(사람 단위, 그 사람의 지금 팀).
+  const collaboratorCondition = ` OR w.personal_owner_id IS NULL AND EXISTS (SELECT 1 FROM team_work_collaborators c JOIN team_users cu ON cu.id=c.user_id
+      WHERE c.work_id=w.id AND COALESCE(cu.managed_team_id,cu.team_id)=@workspaceTeam)`
+  // 다른 부서 캘린더(티앤테크 > 부서)는 그 부서의 전체 공개 업무만 보인다. 다만 내가 주담당자·멤버인 그 부서 업무는 함께 보인다(2026-12-21 사용자 요청).
+  // 그 부서가 주담당 팀이거나 그 부서 사람이 멤버로 들어간 업무 중, 보는 사람이 주담당자·멤버인 것.
+  const mine = `w.personal_owner_id IS NULL AND (w.assignee_id=@viewer OR EXISTS (SELECT 1 FROM team_work_collaborators c WHERE c.work_id=w.id AND c.user_id=@viewer))
+    AND (w.team_id=@companyTeam OR EXISTS (SELECT 1 FROM team_work_collaborators c JOIN team_users cu ON cu.id=c.user_id WHERE c.work_id=w.id AND COALESCE(cu.managed_team_id,cu.team_id)=@companyTeam))`
+  const condition = scope.companyTeam ? `(w.company_visible=1 AND w.company_team_id=@companyTeam${scope.viewer ? ' OR ' + mine : ''})`
     : scope.company ? 'w.company_visible=1' : scope.owner ? 'w.personal_owner_id=@workspaceOwner'
-    : `(w.team_id=@workspaceTeam AND w.personal_owner_id IS NULL${scope.includeCompany ? sharedCondition : ''})`
-  const bindings = scope.companyTeam ? { ...parameters, companyTeam: scope.companyTeam }
+    : `(w.team_id=@workspaceTeam AND w.personal_owner_id IS NULL${collaboratorCondition}${scope.includeCompany ? sharedCondition : ''})`
+  const bindings = scope.companyTeam ? { ...parameters, companyTeam: scope.companyTeam, ...(scope.viewer && { viewer: scope.viewer }) }
     : scope.company ? parameters : scope.owner ? { ...parameters, workspaceOwner: scope.owner } : { ...parameters, workspaceTeam: scope.team }
   return { condition, bindings }
 }
@@ -86,7 +98,8 @@ export async function readWork(db, where, parameters, lock, scope, { share = fal
     WHERE (${where}) AND ${condition} ORDER BY w.due_date,w.id`
   const rows = await (share ? queryWorkList : query)(db, statement, bindings)
   const today = seoulToday()
-  return rows.map(({ alertJson, categoryList, ...row }) => ({ ...row, categories: String(categoryList || row.category).split(',').filter(Boolean),
+  return rows.map(({ alertJson, categoryList, collaboratorJson, ...row }) => ({ ...row, categories: String(categoryList || row.category).split(',').filter(Boolean),
+    collaborators: collaboratorJson ? JSON.parse(collaboratorJson) : [],
     alerts: JSON.parse(alertJson), overdue: row.status !== 'DONE' && row.dueDate < today }))
 }
 
@@ -105,6 +118,28 @@ async function assignee(db, user, value, fallback, scope) {
   if (!member) validate('assigneeId', '팀원을 선택해 주세요.')
   return id
 }
+
+// 협업자(2026-12-21 사용자 결정): 사람 단위로 회사의 누구나(같은 팀 동료 포함) 넣는다. 주담당자는 빼고 최대 20명.
+// 개인 공간 업무에는 두지 않는다. 이미 들어 있는 사람은 그사이 비활성이 되어도 그대로 둘 수 있고, 새로 넣는 사람만 활성인지 본다.
+async function collaboratorValues(db, value, assigneeId, scope, current = []) {
+  if (value === undefined) return undefined
+  if (!Array.isArray(value) || value.length > 20) validate('collaboratorIds', '멤버는 20명까지 넣을 수 있어요.')
+  const ids = [...new Set(value.map(workId))].filter(id => id !== assigneeId)
+  if (ids.length && scope.owner) validate('collaboratorIds', '개인 업무에는 멤버를 넣을 수 없어요.')
+  const added = ids.filter(id => !current.includes(id))
+  if (added.length) {
+    const rows = await query(db, 'SELECT id FROM team_users WHERE is_active=1 AND id IN (SELECT CAST(value AS int) FROM OPENJSON(@ids))', { ids: JSON.stringify(added) })
+    if (rows.length !== added.length) validate('collaboratorIds', '멤버를 다시 골라 주세요.')
+  }
+  return ids
+}
+
+async function saveCollaborators(db, id, ids) {
+  await query(db, `DELETE FROM team_work_collaborators WHERE work_id=@id;
+    INSERT INTO team_work_collaborators(work_id,user_id) SELECT @id,CAST(value AS int) FROM OPENJSON(@ids)`, { id, ids: JSON.stringify(ids) })
+}
+
+const sameIds = (a, b) => a.length === b.length && a.every(id => b.includes(id))
 
 // 구분: categories(배열, 고른 순서) 또는 예전 방식의 category 하나. 둘 다 없으면 수정 때는 기존 값을 유지한다.
 function categoryValues(input, current) {
@@ -147,11 +182,13 @@ function workValues(input, current) {
 export async function create(db, input, user, scope, changed, sourceQuoteId = null) {
   const value = workValues(input, null)
   const assigneeId = await assignee(db, user, input.assigneeId, user.id, scope)
+  const collaboratorIds = await collaboratorValues(db, input.collaboratorIds, assigneeId, scope) ?? []
   const [{ id }] = await query(db, `INSERT INTO team_work(title,company,notes,category,categories,start_date,due_date,status,assignee_id,created_by,source_quote_id,completed_date,personal_owner_id,team_id,work_time,end_time,reminder_offsets,reminder_repeat,company_visible,company_team_id)
     OUTPUT inserted.id VALUES (@title,@company,@notes,@category,@categories,@startDate,@dueDate,@status,@assigneeId,@createdBy,@sourceQuoteId,
     CASE WHEN @status='DONE' THEN CONVERT(date,@today) END,@owner,@team,@time,@endTime,@alertJson,@repeat,@companyVisible,@companyTeam)`,
   { ...value, assigneeId, createdBy: user.id, sourceQuoteId, owner: scope.owner ?? null, team: scope.team ?? null,
     companyVisible: scope.company ? 1 : 0, companyTeam: scope.company ? user.teamId ?? null : null })
+  if (collaboratorIds.length) await saveCollaborators(db, id, collaboratorIds)
   const [saved] = await readWork(db, 'w.id=@id', { id }, false, scope)
   await notifyWork(db, user, null, saved)
   changed(scope, saved)
@@ -263,11 +300,13 @@ async function list(db, params, scope) {
 export async function teamWork(db, request, path, params, user, scope) {
   if (!path.length && request.method === 'GET') return list(db, params, scope)
   if (path.length === 1 && path[0] === 'events' && request.method === 'GET') {
-    queryKeys(params, ['from', 'to'])
-    if (!params.has('from') || !params.has('to')) invalid()
+    queryKeys(params, ['from', 'to', 'overdue'])
+    if (!params.has('from') || !params.has('to') || params.has('overdue') && params.get('overdue') !== '1') invalid()
+    const overdue = params.has('overdue')
+    params.delete('overdue')
     const range = {}
     rangeCondition(params, range)
-    return calendarEvents(db, request, user, scope, range)
+    return calendarEvents(db, request, user, scope, range, overdue)
   }
   if (path.length === 1 && path[0] === 'companies' && request.method === 'GET') {
     queryKeys(params, [])
@@ -280,8 +319,10 @@ export async function teamWork(db, request, path, params, user, scope) {
   if (![1, 2, 3].includes(path.length)) return
   const id = workId(path[0])
   const read = async (source, lock) => found((await readWork(source, 'w.id=@id', { id }, lock, scope))[0], 'WORK')
-  // 2026-12-17: 팀 업무도 담당자 본인만 고친다(수정·삭제·상태·메모·첨부·납품 잇기). 같은 팀 동료는 조회만.
-  const canEdit = work => work.assigneeId === user.id
+  // 2026-12-17: 팀 업무도 담당자 본인만 고친다. 같은 팀 동료는 조회만.
+  // 2026-12-21 협업: 협업자도 내용·상태·메모·첨부를 고친다. 삭제·공개 범위 옮기기·주담당자/협업자 바꾸기·납품 잇기는 주담당자만.
+  const canManage = work => work.assigneeId === user.id
+  const canEdit = work => canManage(work) || work.collaborators.some(person => person.id === user.id)
   if (path[1] === 'attachments') {
     return workAttachments(db, request, params, id, path[2] ? workId(path[2]) : undefined, user.id, read, canEdit)
   }
@@ -320,7 +361,7 @@ export async function teamWork(db, request, path, params, user, scope) {
     const input = await body(request, deliveryFields)
     return calendarTransaction(db, async (tx, changed) => {
       const source = await read(tx, true)
-      if (!canEdit(source)) throw forbidden()
+      if (!canManage(source)) throw forbidden()
       if (!source.categories.includes('QUOTE') || source.status !== 'DONE') validate('sourceQuoteId', '완료된 견적만 납품으로 이을 수 있습니다.')
       return create(tx, { ...input, company: source.company, notes: source.notes, category: 'DELIVERY', status: 'WAITING' }, user, scope, changed, id)
     })
@@ -350,6 +391,7 @@ export async function teamWork(db, request, path, params, user, scope) {
   return calendarTransaction(db, async (tx, changed) => {
     const current = await read(tx, true)
     if (!canEdit(current)) throw forbidden()
+    if (!input && !canManage(current)) throw forbidden()
     if (!input) {
       await query(tx, 'UPDATE team_work SET source_quote_id=NULL WHERE source_quote_id=@id; DELETE FROM team_work WHERE id=@id;', { id })
       changed(scope, current)
@@ -364,7 +406,13 @@ export async function teamWork(db, request, path, params, user, scope) {
     if (moving && visibility === 'team' && !user.teamId) validate('visibility', '소속 팀이 있어야 팀원에게 공개할 수 있습니다.')
     const destination = !moving ? scope : visibility === 'personal' ? { owner: user.id }
       : visibility === 'company' ? { company: true } : { team: user.teamId }
+    if (!canManage(current) && input.assigneeId !== undefined && workId(input.assigneeId) !== current.assigneeId) throw forbidden()
     const assigneeId = await assignee(tx, user, input.assigneeId, current.assigneeId, destination)
+    const before = current.collaborators.map(person => person.id)
+    const collaboratorIds = destination.owner ? []
+      : await collaboratorValues(tx, input.collaboratorIds, assigneeId, destination, before) ?? before.filter(id => id !== assigneeId)
+    const collaboratorsChanged = !sameIds(before, collaboratorIds)
+    if (collaboratorsChanged && !canManage(current) && input.collaboratorIds !== undefined) throw forbidden()
     const value = workValues(input, current)
     const scopeUpdate = moving ? ',personal_owner_id=@owner,team_id=@team,company_visible=@companyVisible,company_team_id=@companyTeam' : ''
     const scopeParams = moving ? { owner: destination.owner ?? null, team: destination.team ?? null,
@@ -373,6 +421,7 @@ export async function teamWork(db, request, path, params, user, scope) {
       start_date=@startDate,due_date=@dueDate,status=@status,assignee_id=@assigneeId,work_time=@time,end_time=@endTime,reminder_offsets=@alertJson,reminder_repeat=@repeat,edit_version=NEWID(),
       completed_date=CASE WHEN @status='DONE' THEN COALESCE(completed_date,CONVERT(date,@today)) END${scopeUpdate} WHERE id=@id`,
     { ...value, id, assigneeId, ...scopeParams })
+    if (collaboratorsChanged) await saveCollaborators(tx, id, collaboratorIds)
     const [saved] = await readWork(tx, 'w.id=@id', { id }, false, destination)
     const changes = moving ? { visibility: { before: previousVisibility, after: visibility } } : {}
     for (const field of ['startDate', 'dueDate', 'time', 'endTime', 'status', 'assigneeId']) {
@@ -380,6 +429,10 @@ export async function teamWork(db, request, path, params, user, scope) {
         const displayField = field === 'assigneeId' ? 'assigneeName' : field
         changes[field] = { before: current[displayField], after: saved[displayField] }
       }
+    }
+    if (collaboratorsChanged) {
+      const names = work => work.collaborators.map(person => person.name).join(', ') || '없음'
+      changes.collaborators = { before: names(current), after: names(saved) }
     }
     if (Object.keys(changes).length) {
       await query(tx, 'INSERT INTO team_work_history(work_id,actor_id,changes) VALUES (@id,@actor,@changes)',
