@@ -112,14 +112,15 @@ function ClientDrawer({ row, today, close, loadHistory, openWork, showOnBoard }:
 
 // 정렬(2026-12-21 사용자 요청으로 '오래 연락 없는 순' 뺌. 30일 넘게 활동 없는 업체는 '챙겨야 할 거래처'에 따로 나온다).
 type Sort = 'open' | 'recent' | 'name'
-const sorts: Record<Sort, string> = { open: '미완료 많은 순', recent: '최근 활동 순', name: '이름 순' }
+// 목록 순서: 기본은 이름 순(2026-12-21 사용자 요청), 선택 목록도 이름 순을 맨 앞에.
+const sorts: Record<Sort, string> = { name: '이름 순', open: '미완료 많은 순', recent: '최근 활동 순' }
 
 export function ClientsView({ teamName, companies, search, today, loadHistory, openWork, showOnBoard, openName, setOpenName }: {
   teamName?: string; companies?: CompanyRow[]; search: string; today: string; loadHistory: (name: string, signal: AbortSignal) => Promise<Task[]>
   openWork: (id: string) => void; showOnBoard: (name: string) => void; openName?: string; setOpenName: (name?: string) => void
 }) {
   const [find, setFind] = useState('')
-  const [sort, setSort] = useState<Sort>('open')
+  const [sort, setSort] = useState<Sort>('name')
   const [allBars, setAllBars] = useState(false)
   const rows = companies ?? []
   const selected = rows.find(row => row.name === openName)
