@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { teamGet, teamWrite } from '../api/team'
 
-export type Notice = { id: number; kind: string; title: string; body: string; link: string; createdAt: string; readAt: string | null }
+export type Notice = { id: number; kind: string; title: string; body: string; link: string; createdAt: string; readAt: string | null; gone?: boolean }
 export type Notices = { items: Notice[]; unread: number; loaded: boolean; read: (ids?: number[]) => void; go: (notice: Notice) => void }
 
 export function useNotifications(enabled: boolean): Notices {

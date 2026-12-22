@@ -20,7 +20,7 @@ const fields = ['title', 'company', 'category', 'categories', 'startDate', 'dueD
 const deliveryFields = ['title', 'startDate', 'dueDate', 'assigneeId', 'time', 'endTime', 'alerts', 'repeat']
 const projection = `w.id,w.title,w.company,w.category,${categoryList} AS categoryList,w.notes,w.status,w.company_visible AS companyVisible,w.company_team_id AS companyTeamId,w.assignee_id AS assigneeId,
   w.created_by AS createdBy,creator.name AS createdByName,w.created_at AS createdAt,
-  u.name AS assigneeName,w.source_quote_id AS sourceQuoteId,CONVERT(char(10),w.start_date,23) AS startDate,
+  u.name AS assigneeName,(SELECT q.id FROM team_work q WHERE q.id=w.source_quote_id AND q.deleted_at IS NULL) AS sourceQuoteId,CONVERT(char(10),w.start_date,23) AS startDate,
   CONVERT(char(10),w.due_date,23) AS dueDate,CONVERT(char(10),w.completed_date,23) AS completedDate,
   CONVERT(char(5),w.work_time,108) AS time,CONVERT(char(5),w.end_time,108) AS endTime,
   w.reminder_offsets AS alertJson,w.reminder_repeat AS repeat,w.edit_version AS version,w.team_id AS workTeamId,
@@ -52,7 +52,7 @@ export async function teamBriefing(db, user, today = seoulToday()) {
            ELSE CONCAT('personal-work/',w.id) END AS route,
       CASE WHEN w.due_date<@today THEN 'overdue' WHEN w.due_date=@today THEN 'dueToday' ELSE 'tomorrow' END AS groupName
     FROM team_work w
-    WHERE w.status<>'DONE'
+    WHERE w.status<>'DONE' AND w.deleted_at IS NULL
       AND (w.personal_owner_id=@owner OR (w.personal_owner_id IS NULL AND w.team_id=@team))
       AND (w.due_date<=@today OR w.start_date=@tomorrow OR w.due_date=@tomorrow)
   ), ranked AS (
@@ -95,7 +95,7 @@ export async function readWork(db, where, parameters, lock, scope, { share = fal
   const { condition, bindings } = scopeCondition(scope, parameters)
   const statement = `SELECT ${projection} FROM team_work w ${lock ? 'WITH (UPDLOCK,HOLDLOCK)' : ''}
     JOIN team_users u ON u.id=w.assignee_id JOIN team_users creator ON creator.id=w.created_by
-    WHERE (${where}) AND ${condition} ORDER BY w.due_date,w.id`
+    WHERE (${where}) AND w.deleted_at IS NULL AND ${condition} ORDER BY w.due_date,w.id`
   const rows = await (share ? queryWorkList : query)(db, statement, bindings)
   const today = seoulToday()
   return rows.map(({ alertJson, categoryList, collaboratorJson, ...row }) => ({ ...row, categories: String(categoryList || row.category).split(',').filter(Boolean),
@@ -239,10 +239,10 @@ async function companies(db, scope, today = seoulToday()) {
   bindings.companyToday = today
   const rows = await query(db, `WITH s AS (
       SELECT w.company,w.status,${categoryList} AS cats,w.start_date,w.due_date,w.completed_date,u.name AS assigneeName,
-        CASE WHEN ${hasCategory(categoryList, 'QUOTE')} AND w.status='DONE' AND EXISTS(SELECT 1 FROM team_work d WHERE d.source_quote_id=w.id) THEN 1 ELSE 0 END AS delivered,
+        CASE WHEN ${hasCategory(categoryList, 'QUOTE')} AND w.status='DONE' AND EXISTS(SELECT 1 FROM team_work d WHERE d.source_quote_id=w.id AND d.deleted_at IS NULL) THEN 1 ELSE 0 END AS delivered,
         ROW_NUMBER() OVER(PARTITION BY w.company ORDER BY w.start_date DESC,w.id DESC) AS position
       FROM team_work w JOIN team_users u ON u.id=w.assignee_id
-      WHERE LEN(LTRIM(RTRIM(ISNULL(w.company,N''))))>0 AND ${condition})
+      WHERE LEN(LTRIM(RTRIM(ISNULL(w.company,N''))))>0 AND w.deleted_at IS NULL AND ${condition})
     SELECT s.company AS name,COUNT(*) AS total,SUM(CASE WHEN s.status<>'DONE' THEN 1 ELSE 0 END) AS openCount,
       SUM(CASE WHEN s.status='WAITING' THEN 1 ELSE 0 END) AS waiting,
       SUM(CASE WHEN s.status='IN_PROGRESS' THEN 1 ELSE 0 END) AS inProgress,
@@ -393,7 +393,10 @@ export async function teamWork(db, request, path, params, user, scope) {
     if (!canEdit(current)) throw forbidden()
     if (!input && !canManage(current)) throw forbidden()
     if (!input) {
-      await query(tx, 'UPDATE team_work SET source_quote_id=NULL WHERE source_quote_id=@id; DELETE FROM team_work WHERE id=@id;', { id })
+      // 휴지통(2026-12-22): 바로 지우지 않고 표시만 한다. 30일 뒤 완전 삭제·복원은 team-trash.mjs.
+      await query(tx, `UPDATE team_work SET deleted_at=SYSUTCDATETIME(),deleted_by=@actor,edit_version=NEWID() WHERE id=@id;
+        INSERT INTO team_work_history(work_id,actor_id,changes) VALUES (@id,@actor,@changes);`,
+      { id, actor: user.id, changes: JSON.stringify({ trash: { before: '업무 목록', after: '휴지통' } }) })
       changed(scope, current)
       return new Response(null, { status: 204 })
     }

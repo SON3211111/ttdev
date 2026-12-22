@@ -125,24 +125,24 @@ export async function teamOverview(db, user, team, today = seoulToday(), period)
     query(db, `SELECT id,name,CASE WHEN managed_team_id=@team THEN 1 ELSE 0 END AS lead FROM team_users
       WHERE is_active=1 AND (team_id=@team OR managed_team_id=@team) ORDER BY lead DESC,name,id`, params),
     query(db, `SELECT w.assignee_id AS userId,u.name,${counts} FROM team_work w JOIN team_users u ON u.id=w.assignee_id
-      WHERE w.team_id=@team AND w.personal_owner_id IS NULL GROUP BY w.assignee_id,u.name`, params),
+      WHERE w.team_id=@team AND w.personal_owner_id IS NULL AND w.deleted_at IS NULL GROUP BY w.assignee_id,u.name`, params),
     query(db, `SELECT TOP (5) w.id,w.title,w.company,CONVERT(char(10),w.due_date,23) AS dueDate,u.name AS assigneeName,
         DATEDIFF(day,w.due_date,@today) AS days
       FROM team_work w JOIN team_users u ON u.id=w.assignee_id
-      WHERE w.team_id=@team AND w.personal_owner_id IS NULL AND ${plan.overdue}
+      WHERE w.team_id=@team AND w.personal_owner_id IS NULL AND w.deleted_at IS NULL AND ${plan.overdue}
       ORDER BY w.due_date,w.id`, params),
     plan.reports ? query(db, `SELECT user_id AS userId FROM team_reports
       WHERE kind='personal' AND week_start=@weekStart AND team_id=@team AND submitted_at IS NOT NULL`, params) : [],
     query(db, `SELECT k.kind,${plan.bucketOf('k.day')} AS week,COUNT(*) AS n
       FROM team_work w CROSS APPLY (VALUES ('due',w.due_date),('done',CASE WHEN w.status='DONE' THEN w.completed_date END)) k(kind,day)
-      WHERE w.team_id=@team AND w.personal_owner_id IS NULL AND k.day BETWEEN @trendStart AND @trendEnd
+      WHERE w.team_id=@team AND w.personal_owner_id IS NULL AND w.deleted_at IS NULL AND k.day BETWEEN @trendStart AND @trendEnd
       GROUP BY k.kind,${plan.bucketOf('k.day')}`, params),
     query(db, `SELECT c.user_id AS userId,${counts},SUM(CASE WHEN w.status<>'DONE' THEN 1 ELSE 0 END) AS memberOpen
       FROM team_work w JOIN team_work_collaborators c ON c.work_id=w.id JOIN team_users cu ON cu.id=c.user_id
-      WHERE w.personal_owner_id IS NULL AND cu.is_active=1 AND (cu.team_id=@team OR cu.managed_team_id=@team) GROUP BY c.user_id`, params),
+      WHERE w.personal_owner_id IS NULL AND w.deleted_at IS NULL AND cu.is_active=1 AND (cu.team_id=@team OR cu.managed_team_id=@team) GROUP BY c.user_id`, params),
     period ? query(db, `SELECT ${insightColumns(period.all ? '' : '@periodStart', '@periodEnd', '')}${period.all ? '' : ',' + insightColumns('@prevStart', '@prevEnd', 'prev')}
-      FROM team_work w WHERE w.team_id=@team AND w.personal_owner_id IS NULL`, { ...params, ...previousMonth(plan) }) : [],
-    query(db, `SELECT COUNT(*) AS n FROM team_work w WHERE w.personal_owner_id IS NULL AND w.status<>'DONE' AND (
+      FROM team_work w WHERE w.team_id=@team AND w.personal_owner_id IS NULL AND w.deleted_at IS NULL`, { ...params, ...previousMonth(plan) }) : [],
+    query(db, `SELECT COUNT(*) AS n FROM team_work w WHERE w.personal_owner_id IS NULL AND w.deleted_at IS NULL AND w.status<>'DONE' AND (
         w.team_id=@team AND EXISTS (SELECT 1 FROM team_work_collaborators c JOIN team_users cu ON cu.id=c.user_id
           WHERE c.work_id=w.id AND ISNULL(COALESCE(cu.managed_team_id,cu.team_id),0)<>@team)
         OR ISNULL(w.team_id,0)<>@team AND EXISTS (SELECT 1 FROM team_work_collaborators c JOIN team_users cu ON cu.id=c.user_id
@@ -192,7 +192,7 @@ export async function companyOverview(db, user, today = seoulToday(), period) {
         WHERE r.team_id=t.id AND r.kind='personal' AND r.week_start=@weekStart AND r.submitted_at IS NOT NULL
           AND ru.is_active=1 AND (ru.team_id=t.id OR ru.managed_team_id=t.id)) AS reportsSubmitted,
       ${plan.keys.map(key => 's.' + key).join(',')}
-    FROM teams t OUTER APPLY (SELECT ${plan.counts} FROM team_work w WHERE w.team_id=t.id AND w.personal_owner_id IS NULL) s
+    FROM teams t OUTER APPLY (SELECT ${plan.counts} FROM team_work w WHERE w.team_id=t.id AND w.personal_owner_id IS NULL AND w.deleted_at IS NULL) s
     ORDER BY t.sort_order,t.id`, plan.params)
   const week = weekBounds(today)
   return Response.json({ ...week, ...(period && { period: period.all ? 'all' : period.month }), reports: plan.reports,

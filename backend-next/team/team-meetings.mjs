@@ -48,9 +48,9 @@ async function meetingList(db, request, kind, team) {
   const rows = await query(db, `SELECT CONVERT(char(10),m.meeting_date,23) AS day,u.name AS author,m.approval_status AS approvalStatus,
     p.name AS approvedBy,LEFT(m.agenda,120) AS preview,m.work_ids AS workJson,CONVERT(char(5),m.meeting_time,108) AS time,m.place,
     (SELECT COUNT(*) FROM OPENJSON(m.attendee_ids)) AS attendeeCount,
-    (SELECT COUNT(*) FROM team_work w WHERE w.team_id=m.team_id AND w.personal_owner_id IS NULL
+    (SELECT COUNT(*) FROM team_work w WHERE w.team_id=m.team_id AND w.personal_owner_id IS NULL AND w.deleted_at IS NULL
       AND w.id IN (SELECT TRY_CONVERT(int,value) FROM OPENJSON(m.followup_work_ids))) AS followupTotal,
-    (SELECT COUNT(*) FROM team_work w WHERE w.team_id=m.team_id AND w.personal_owner_id IS NULL AND w.status='DONE'
+    (SELECT COUNT(*) FROM team_work w WHERE w.team_id=m.team_id AND w.personal_owner_id IS NULL AND w.deleted_at IS NULL AND w.status='DONE'
       AND w.id IN (SELECT TRY_CONVERT(int,value) FROM OPENJSON(m.followup_work_ids))) AS followupDone
     FROM team_meetings m JOIN team_users u ON u.id=m.author_id LEFT JOIN team_users p ON p.id=m.approved_by
     WHERE m.team_id=@team AND m.kind=@kind AND m.meeting_date>=@start AND m.meeting_date<@end
@@ -102,11 +102,15 @@ export async function teamMeetings(db, request, [kind, value, ...extra], user, t
     assertSameVersion(input.baseVersion, current?.version)
     const [agenda, decisions, followups] = fields.map(field => text(input[field], field, 4000) ?? '')
     if (![agenda, decisions, followups].some(Boolean)) validate('agenda', '회의 내용을 입력해 주세요.')
-    const workIds = input.workIds ?? current?.workIds ?? []
+    const previous = current?.workIds ?? []
+    let workIds = input.workIds ?? previous
     if (!Array.isArray(workIds) || workIds.length > 100 || workIds.some(id => !Number.isSafeInteger(id) || id < 1)) validate('workIds')
-    if (workIds.length) {
+    if (workIds.length || previous.length) {
       const allowed = new Set((await available(tx)).map(item => item.id))
-      if (workIds.some(id => !allowed.has(id))) validate('workIds', '이 팀의 업무 중에서 선택해 주세요.')
+      // 새로 고른 업무만 이 팀 업무인지 본다. 이미 연결돼 있던 업무가 휴지통에 있거나 지워져 목록에 없으면(화면에서 고를 수 없음)
+      // 연결을 그대로 남겨, 휴지통에서 되살리면 회의록 연결도 돌아온다(2026-12-22).
+      if (workIds.some(id => !allowed.has(id) && !previous.includes(id))) validate('workIds', '이 팀의 업무 중에서 선택해 주세요.')
+      workIds = [...workIds, ...previous.filter(id => !allowed.has(id))]
     }
     const workJson = JSON.stringify([...new Set(workIds)])
     // 회의 시간·장소·참석자. 참석자는 회사의 재직자 누구나(2026-12-21: 멤버처럼 팀별 목록에서 다른 팀 사람도 고름). 보내지 않으면 저장된 값을 유지한다.

@@ -1287,6 +1287,8 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-notice-text { flex: 1; min-width: 0; }
 .sw-notice-text strong { display: block; color: var(--tf-0f172a); font-size: 14px; font-weight: 650; }
 .sw-notice-list li.is-unread .sw-notice-text strong { font-weight: 750; }
+.sw-notice-gone { display: inline-block; margin-top: 4px; padding: 1px 6px; border-radius: 4px; background: var(--tb-f1f5f9); color: var(--tf-64748b); font-size: 11.5px; font-style: normal; }
+.sw-notice-list li.is-gone .sw-notice-text strong { color: var(--tf-64748b); text-decoration: line-through; text-decoration-color: var(--tf-94a3b8, #94a3b8); }
 .sw-notice-text small { display: block; margin-top: 2px; color: var(--tf-64748b); font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; }
 .sw-notice-list time { flex: none; color: var(--tf-94a3b8); font-size: 12px; white-space: nowrap; }
 .sw-notice-dot { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--tb-1d4ed8); }
@@ -2596,3 +2598,74 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 .sw-rp-pick-list input { flex: none; width: 15px; height: 15px; margin: 0; accent-color: var(--tb-1d4ed8); }
 .sw-rp-pick-list span { flex: 1; overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
 .sw-rp-pick-list small { flex: none; color: var(--tf-94a3b8); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* 업무 휴지통(2026-12-22): 위쪽 휴지통 아이콘 → 팝업. 한 줄에 제목·정보 | 삭제일·남은 기간 | 되살리기·영구 삭제. */
+.sw-trash-dialog { word-break: keep-all; font: 400 15px/1.5 'Pretendard Variable', 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums; width: min(760px, calc(100vw - 32px)); max-height: min(640px, calc(100vh - 64px)); margin: auto; padding: 0; border: 0; border-radius: 16px; background: var(--tb-ffffff); color: var(--tf-0f172a); box-shadow: 0 20px 50px rgb(15 23 42 / .25); overflow: hidden; }
+.sw-trash-dialog[open] { display: flex; flex-direction: column; }
+.sw-trash-dialog::backdrop { background: rgb(15 23 42 / .4); }
+.sw-trash-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid var(--tb-f1f5f9); }
+.sw-trash-head h2 { margin: 0; color: var(--sw-title); font-size: 17px; font-weight: 750; }
+.sw-trash-head p { margin: 4px 0 0; color: var(--tf-64748b); font-size: 13px; }
+.sw-trash-dialog .sw-trash { flex: 1; min-height: 0; overflow-y: auto; }
+.sw-trash { padding: 6px 0; }
+.sw-trash-list { margin: 0; padding: 0; list-style: none; }
+.sw-trash-list li { display: grid; grid-template-columns: minmax(0, 1fr) 190px auto; align-items: center; gap: 8px 20px; padding: 14px 20px; border-top: 1px solid var(--tb-f1f5f9); }
+.sw-trash-list li:first-child { border-top: 0; }
+.sw-trash-main { min-width: 0; }
+.sw-trash-main strong { display: block; overflow: hidden; color: var(--tf-0f172a); font-size: 14.5px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.sw-trash-main small { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; color: var(--tf-64748b); font-size: 12.5px; }
+.sw-trash-space { border-radius: 4px; padding: 0 6px; background: var(--tb-eff6ff); color: var(--tf-1d4ed8); font-weight: 650; }
+.sw-trash-space.is-personal { background: var(--tb-f1f5f9); color: var(--tf-475569); }
+.sw-trash-space.is-company { background: var(--tb-ecfdf5); color: var(--tf-047857); }
+.sw-trash-when { display: grid; justify-items: end; gap: 2px; color: var(--tf-64748b); font-size: 12.5px; white-space: nowrap; }
+.sw-trash-when b { color: var(--tf-475569); font-weight: 600; }
+.sw-trash-when b.is-soon { color: var(--tf-b45309); }
+.sw-trash-actions { display: flex; align-items: center; gap: 2px; }
+.sw-trash-restore { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; color: var(--tf-1d4ed8); }
+.sw-trash-restore:hover { background: var(--tb-eff6ff); }
+.sw-trash-purge { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; color: var(--tf-94a3b8); }
+.sw-trash-purge:hover { background: var(--tb-fff1f2); color: var(--tf-be123c); }
+.sw-trash-actions button:disabled { opacity: .55; cursor: default; }
+.sw-trash-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0; padding: 48px 20px; color: var(--tf-64748b); }
+.sw-trash-empty svg { color: var(--tf-94a3b8); }
+.sw-trash-done { display: flex; align-items: center; gap: 10px; margin: 8px 16px; border-radius: 10px; padding: 10px 14px; background: var(--tb-ecfdf5); color: var(--tf-047857); font-size: 13.5px; }
+.sw-trash-done button { margin-left: auto; color: var(--tf-047857); font-weight: 700; text-decoration: underline; }
+.sw-trash .sw-error { margin: 8px 16px; }
+@media (max-width: 720px) {
+  .sw-trash-list li { grid-template-columns: minmax(0, 1fr) auto; padding: 12px 14px; }
+  .sw-trash-when { grid-column: 1; grid-row: 2; justify-items: start; display: flex; gap: 10px; }
+  .sw-trash-actions { grid-column: 2; grid-row: 1 / span 2; }
+}
+/* 프로필 메뉴의 휴지통 항목: 지운 업무가 있으면 오른쪽에 건수. */
+.sw-profile > div .sw-menu-trash b { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--tb-f1f5f9); color: var(--tf-475569); font-size: 11.5px; font-weight: 700; text-align: center; }
+/* 업무를 지운 직후 8초 동안 뜨는 되돌리기 띠(휴대폰은 아래 탭 막대 위). */
+.sw-undo-bar { position: fixed; z-index: 30; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; max-width: calc(100vw - 24px); padding: 8px 8px 8px 16px; border-radius: 12px; background: #1e293b; color: #f1f5f9; font: 500 14px/1.4 'Pretendard Variable', 'Segoe UI', sans-serif; box-shadow: 0 10px 30px rgb(15 23 42 / .3); animation: sw-undo-in .18s ease-out; }
+.sw-undo-bar > span { display: inline-flex; align-items: center; gap: 8px; min-width: 0; margin-right: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sw-undo-bar > span svg { flex: none; color: #94a3b8; }
+.sw-undo-bar button { display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 6px 10px; border-radius: 8px; color: #cbd5e1; font-weight: 650; }
+.sw-undo-bar button:hover { background: rgb(255 255 255 / .08); color: #ffffff; }
+.sw-undo-bar button.is-main { color: #93c5fd; }
+.sw-undo-bar button:disabled { opacity: .6; }
+.sw-undo-bar .sw-undo-close { padding: 6px; color: #94a3b8; }
+@keyframes sw-undo-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+@media (max-width: 720px) {
+  .sw-undo-bar { bottom: calc(var(--sw-tabbar-height, 64px) + 12px); width: calc(100vw - 24px); padding-left: 12px; font-size: 13px; }
+  .sw-undo-bar > span { flex: 1; }
+}
+.sw-undo-bar em { font-style: normal; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 720px) {
+  /* 휴대폰: 띠는 제목 없이 짧게, 휴지통 목록 제목은 두 줄까지. */
+  .sw-undo-bar em { display: none; }
+  .sw-trash-main strong { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+}
+/* 휴지통 확인 팝업(되살리기·영구 삭제). 아이콘·취소 버튼 없이 글자와 버튼 모두 가운데. */
+.sw-trash-confirm { width: min(420px, calc(100vw - 40px)); margin: auto; padding: 22px 22px 18px; border: 0; border-radius: 14px; background: var(--tb-ffffff); color: var(--sw-body); font: 400 14px/1.55 'Pretendard Variable', 'Segoe UI', sans-serif; word-break: keep-all; overflow-wrap: anywhere; text-align: center; box-shadow: 0 20px 50px rgb(15 23 42 / .3); }
+.sw-trash-confirm::backdrop { background: rgb(15 23 42 / .25); }
+.sw-trash-confirm h3 { margin: 0 0 8px; color: var(--sw-title); font-size: 16px; font-weight: 750; line-height: 1.3; }
+.sw-trash-confirm p { margin: 0; color: var(--tf-64748b); font-size: 13.5px; }
+.sw-trash-confirm .sw-trash-confirm-name { margin-bottom: 4px; color: var(--sw-title); font-weight: 650; }
+.sw-trash-confirm-actions { display: flex; justify-content: center; gap: 8px; margin-top: 18px; }
+.sw-trash-confirm-actions button { min-width: 140px; }
+.sw-trash-confirm-danger { display: inline-flex; justify-content: center; align-items: center; gap: 7px; min-height: 34px; padding: 7px 12px; border-radius: 9px; background: var(--tf-be123c); color: #ffffff; font-weight: 650; }
+.sw-trash-confirm-danger:hover { filter: brightness(.92); }
+.sw-trash-done.is-purged { background: var(--tb-f1f5f9); color: var(--tf-475569); }

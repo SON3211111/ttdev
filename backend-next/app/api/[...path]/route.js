@@ -6,6 +6,7 @@ import { teamReports } from '../../../team/team-reports.mjs'
 import { companyOverview, dashboardPeriod, teamOverview } from '../../../team/team-dashboard.mjs'
 import { teamMeetings } from '../../../team/team-meetings.mjs'
 import { teamNotifications } from '../../../team/team-notifications.mjs'
+import { purgeExpiredWork, teamTrash } from '../../../team/team-trash.mjs'
 import { teamEvents } from '../../../team/team-events.mjs'
 import { teams, users as orgUsers } from '../../../team/team-org.mjs'
 import { assistant, assistantConversationEnd, assistantFeedback, assistantOptions, assistantRun } from '../../../team/team-assistant.mjs'
@@ -81,7 +82,14 @@ async function teamRequest(db, request, [resource, ...path], search) {
   // 알림 센터는 사람마다(팀과 무관). 팀을 고르는 질의는 받지 않는다.
   if (resource === 'notifications') {
     if ([...search.keys()].length) throw new ApiError(400, 'INVALID_REQUEST', '잘못된 요청입니다.')
+    // 알림은 1분마다 읽으므로 이때 30일 지난 휴지통 업무도 정리한다(1분에 한 번만 돈다).
+    await purgeExpiredWork(db).catch(() => {})
     return teamNotifications(db, request, path, user)
+  }
+  // 업무 휴지통(2026-12-22): 사람마다(내가 주담당자인 지운 업무). 팀을 고르는 질의는 받지 않는다.
+  if (resource === 'trash') {
+    if ([...search.keys()].length) throw new ApiError(400, 'INVALID_REQUEST', '잘못된 요청입니다.')
+    return teamTrash(db, request, path, user)
   }
   // 협업자 고르기(2026-12-21): 로그인한 사람 누구나 회사의 활성 사용자 이름·팀을 본다(이메일 등은 내려보내지 않음).
   if (resource === 'people' && !path.length && request.method === 'GET') {

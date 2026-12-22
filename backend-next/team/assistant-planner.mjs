@@ -7,7 +7,7 @@ import { canViewAll } from './team-auth.mjs'
 import { resolveTeam } from './assistant-entities.mjs'
 import { shiftDay } from '../lib/validation.mjs'
 
-const visible = `(w.personal_owner_id=@owner OR (w.personal_owner_id IS NULL AND ((@allTeams=1 AND w.team_id IS NOT NULL) OR w.team_id=@team)))`
+const visible = `(w.deleted_at IS NULL AND (w.personal_owner_id=@owner OR (w.personal_owner_id IS NULL AND ((@allTeams=1 AND w.team_id IS NOT NULL) OR w.team_id=@team))))`
 const scopeParams = user => ({ owner: user.id, team: user.teamId ?? -1, allTeams: canViewAll(user) ? 1 : 0 })
 const route = `CASE WHEN w.personal_owner_id IS NULL THEN CONCAT('work/',w.id,'?team=',w.team_id) ELSE CONCAT('personal-work/',w.id) END`
 const rowFields = `w.id, w.title, ${route} AS route, CONVERT(char(10),w.start_date,23) AS startDate, CONVERT(char(10),w.due_date,23) AS dueDate,
@@ -383,7 +383,7 @@ export async function assignCandidates(db, user, { target = { kind: 'team' }, co
       SUM(CASE WHEN w.status<>'DONE' THEN 1 ELSE 0 END) AS [open], SUM(CASE WHEN w.status<>'DONE' AND w.due_date<@today THEN 1 ELSE 0 END) AS overdue,
       SUM(CASE WHEN w.status<>'DONE' AND w.due_date BETWEEN @today AND @soon THEN 1 ELSE 0 END) AS soon,
       SUM(CASE WHEN @company IS NOT NULL AND REPLACE(w.company,N' ',N'')=REPLACE(@company,N' ',N'') THEN 1 ELSE 0 END) AS sameCompany
-    FROM team_users u LEFT JOIN team_work w ON w.assignee_id=u.id AND w.personal_owner_id IS NULL AND w.team_id=@scopeTeam
+    FROM team_users u LEFT JOIN team_work w ON w.assignee_id=u.id AND w.personal_owner_id IS NULL AND w.deleted_at IS NULL AND w.team_id=@scopeTeam
     WHERE u.team_id=@scopeTeam AND u.is_active=1 GROUP BY u.id, u.name ORDER BY [open], overdue, u.name`, { ...scope.params, today, soon, company })
   if (!people.length) return { kind: 'stats', unavailable: false, sources: [], answer: `${scope.label}에 배정할 수 있는 구성원을 찾지 못했습니다.` }
   const lines = [`${scope.label} 배정 참고${company ? ` (업체: ${company})` : ''} — 후보별 현재 업무 현황(추천 순위 아님)`,

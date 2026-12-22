@@ -201,6 +201,7 @@ async function connect() {
       await tx.request().batch(`IF COL_LENGTH('dbo.team_work','categories') IS NULL
         ALTER TABLE dbo.team_work ADD categories varchar(200) NULL`)
       await tx.request().batch(`UPDATE dbo.team_work SET categories=category WHERE categories IS NULL`)
+      await migrateWorkTrash(tx)
     })
     return pool
   } catch (error) {
@@ -398,6 +399,18 @@ export async function migrateWorkCollaborators(tx) {
     );
     CREATE INDEX team_work_collaborators_user ON dbo.team_work_collaborators(user_id, work_id);
   END`)
+}
+
+// 업무 휴지통(2026-12-22): 지우면 deleted_at·deleted_by만 채우고 행은 남긴다. 업무를 읽는 모든 쿼리는 w.deleted_at IS NULL로 거른다.
+// 휴지통은 주담당자만 보고 복원·영구 삭제한다. 30일이 지나면 서버가 완전히 지운다(team/team-trash.mjs).
+export async function migrateWorkTrash(tx) {
+  await tx.request().batch(`IF COL_LENGTH('dbo.team_work','deleted_at') IS NULL
+    ALTER TABLE dbo.team_work ADD deleted_at datetime2 NULL, deleted_by int NULL REFERENCES dbo.team_users(id);`)
+  // 필터 인덱스(WHERE …)는 쓰지 않는다: sqlcmd처럼 QUOTED_IDENTIFIER가 꺼진 도구로 team_work를 고치면 실패하기 때문이다.
+  await tx.request().batch(`IF EXISTS (SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.team_work') AND name=N'team_work_trash')
+    DROP INDEX team_work_trash ON dbo.team_work;
+  IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.team_work') AND name=N'team_work_deleted')
+    CREATE INDEX team_work_deleted ON dbo.team_work(deleted_at,assignee_id);`)
 }
 
 export async function database() {

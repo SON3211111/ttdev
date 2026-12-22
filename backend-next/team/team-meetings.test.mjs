@@ -39,7 +39,7 @@ test('meeting list also returns time, place and follow-up counts of the team onl
   const { db, sql } = listDb([{ day: '2026-12-09', author: '김지우', approvalStatus: 'DRAFT', approvedBy: null, preview: '', workJson: '[]', time: '09:30', place: '3층', attendeeCount: 3, followupTotal: 2, followupDone: 1 }])
   const [row] = await (await teamMeetings(db, new Request('http://localhost/meetings/daily?month=2026-12'), ['daily'], { id: 1 }, 7)).json()
   assert.deepEqual([row.time, row.place, row.attendeeCount, row.followupTotal, row.followupDone], ['09:30', '3층', 3, 2, 1])
-  assert.match(sql(), /w\.team_id=m\.team_id AND w\.personal_owner_id IS NULL AND w\.status='DONE'/u)
+  assert.match(sql(), /w\.team_id=m\.team_id AND w\.personal_owner_id IS NULL AND w\.deleted_at IS NULL AND w\.status='DONE'/u)
 })
 
 test('follow-up and meeting writes reject unknown sub paths', async () => {

@@ -20,10 +20,10 @@ function when(value: string) {
 }
 
 function NoticeList({ items, go, limit }: { items: Notice[]; go: (notice: Notice) => void; limit?: number }) {
-  return <ul className="sw-notice-list">{items.slice(0, limit).map(item => <li key={item.id} className={item.readAt ? undefined : 'is-unread'}>
-    <button type="button" onClick={() => go(item)}>
+  return <ul className="sw-notice-list">{items.slice(0, limit).map(item => <li key={item.id} className={[item.readAt ? '' : 'is-unread', item.gone ? 'is-gone' : ''].join(' ').trim() || undefined}>
+    <button type="button" onClick={() => go(item)} title={item.gone ? '지워졌거나 더는 볼 수 없는 업무라 열 수 없어요' : undefined}>
       <span className={`sw-notice-icon is-${item.kind.toLowerCase()}`} aria-hidden="true">{icons[item.kind] ?? <Bell size={16} />}</span>
-      <span className="sw-notice-text"><strong>{item.title}</strong>{item.body && <small>{item.body}</small>}</span>
+      <span className="sw-notice-text"><strong>{item.title}</strong>{item.body && <small>{item.body}</small>}{item.gone && <em className="sw-notice-gone">삭제됐거나 볼 수 없는 업무</em>}</span>
       <time dateTime={item.createdAt}>{when(item.createdAt)}</time>
       {!item.readAt && <i className="sw-notice-dot" aria-label="안 읽음" />}
     </button>

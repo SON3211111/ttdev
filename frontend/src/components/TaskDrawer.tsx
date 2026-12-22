@@ -12,7 +12,7 @@ export type DrawerState = { date: string; task?: Task; source?: Task }
 export type SaveTarget = keyof typeof visibilityLabels
 const statuses: WorkStatus[] = ['대기', '진행 중', '완료']
 const historyLabels: Record<string, string> = {
-  startDate: '시작일', dueDate: '종료일', time: '시작 시각', endTime: '종료 시각', status: '상태', assigneeId: '담당자', visibility: '공개 범위', collaborators: '멤버',
+  startDate: '시작일', dueDate: '종료일', time: '시작 시각', endTime: '종료 시각', status: '상태', assigneeId: '담당자', visibility: '공개 범위', collaborators: '멤버', trash: '위치',
 }
 const historyStatuses: Record<string, WorkStatus> = { WAITING: '대기', IN_PROGRESS: '진행 중', DONE: '완료' }
 const localDateTime = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Seoul' })
@@ -410,7 +410,7 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
         </>}
       </FieldsTag>
       <footer>{!inline && task && !editable && <p className="sw-record-line sw-record-dock"><span className="sw-record-code">{workCode(task.id)}</span><b>{(task.createdByName || '미정').replace(/\s*\(.*\)$/, '')}</b> 등록{task.createdAt && <> · <time dateTime={task.createdAt}>{localDateTime.format(new Date(task.createdAt))}</time></>}</p>}
-        {task && canEdit && canManage && !editing && <button className="sw-danger sw-delete-ghost" type="button" aria-label="삭제" title="삭제" disabled={pending} onClick={() => { if (window.confirm('이 업무를 삭제할까요?')) void run(() => remove(task.id)) }}><Trash2 size={18} aria-hidden="true" /></button>}
+        {task && canEdit && canManage && !editing && <button className="sw-danger sw-delete-ghost" type="button" aria-label="삭제" title="삭제" disabled={pending} onClick={() => { if (window.confirm('이 업무를 휴지통으로 옮길까요? 30일 안에는 위쪽 이름을 누르면 나오는 메뉴의 휴지통에서 되살릴 수 있어요.')) void run(() => remove(task.id)) }}><Trash2 size={18} aria-hidden="true" /></button>}
         <span className="sw-footer-gap" />
         {!editable && task?.sourceQuoteId && <button className="sw-secondary" type="button" disabled={pending} onClick={() => openQuote(task.sourceQuoteId!)}>원본 견적</button>}
         {task && canEdit && canManage && !editing && openDelivery && task.categories.includes('estimate') && task.status === '완료' && <button className="sw-secondary" type="button" disabled={pending} onClick={() => openDelivery(task)}>납품 등록</button>}

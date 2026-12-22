@@ -15,6 +15,8 @@ import { WorkPage, type WorkPageKind } from '../components/WorkPages'
 import { getPreferences } from '../components/preferences'
 import { ClientsView, type CompanyRow } from '../components/SmartworkViews'
 import TeamDashboard from '../components/TeamDashboard'
+import { TrashUndoBar } from '../components/TrashDialog'
+import { noteTrashed } from '../components/trash-store'
 import KanbanBoard from '../components/KanbanBoard'
 import { NotificationPage } from '../components/NotificationCenter'
 import { useNotifications } from '../components/notifications'
@@ -496,13 +498,15 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
         : id => void openQuote(String(id), scope)}
       remove={async id => {
         await teamWrite(path + '/' + id, 'DELETE')
+        // 휴지통(2026-12-22): 아래에 '되돌리기' 띠를 띄운다(상세 화면에서 지워 화면이 바뀌어도 남는다).
+        noteTrashed(Number(id), task?.title ?? '업무')
         // 지운 업무가 돌아간 목록에 잠깐 남아 보이지 않게 목록 캐시에서도 뺀다.
         if (inline) { for (const [key, items] of listCache) listCache.set(key, items.filter(item => item.id !== id)); goBack(() => navigate('calendar')); return }
         setTasks(items => items?.filter(item => item.id !== id))
         setViewCache(cache => Object.fromEntries(Object.entries(cache).map(([path, items]) => [path, items.filter(item => item.id !== id)])))
         refresh.current?.()
         setDrawer(undefined)
-        setFeedback('업무를 삭제했습니다.')
+        setFeedback('업무를 휴지통으로 옮겼습니다.')
       }} />
   }
   // 업무 탭(2026-12-15): 칸반과 오늘·지연·완료 업무 목록을 한 메뉴 안에서 오간다. 이번 주 현황은 대시보드 메뉴로 옮겼다(2026-12-17).
@@ -547,7 +551,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
       <div className="sw-shell">
         {user && <MobileTabBar view={currentView} navigate={changeView} openMenu={() => setMenu(value => !value)} menuOpen={menu} badge={overdue.length} />}
         <TopHeader portal={portal} view={currentView} navigate={changeView} openWorkspace={openWorkspace} search={search} setSearch={setSearch}
-          notices={notices} onMenu={() => setMenu(value => !value)} user={user} logout={logout} spaceName={spaceName} />
+          notices={notices} onMenu={() => setMenu(value => !value)} user={user} logout={logout} spaceName={spaceName} openWork={openDetail} />
         {portal ? <PortalHome navigate={changeView} openWorkspace={openWorkspace} user={user} members={members} teamCount={teams?.length ?? 0} sales={sales} briefingRevision={briefingRevision}
           work={shownTasks} briefing={<>
             <span className="sr-only" role="status">{feedback}</span>
@@ -653,6 +657,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
         </main>}
       </div>
       {drawer && renderTask(drawer)}
+      {user && !user.isAdmin && <TrashUndoBar />}
     </div>
   </KindContext.Provider>
 }

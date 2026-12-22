@@ -63,12 +63,12 @@ async function refresh(db, user) {
   await query(db, 'DELETE FROM team_notifications WHERE user_id=@userId AND created_at<DATEADD(day,-30,SYSUTCDATETIME())', { userId: user.id })
   const works = await query(db, `SELECT id,title,CONVERT(char(10),start_date,23) AS startDate,CONVERT(char(10),due_date,23) AS dueDate,
     reminder_offsets AS alertJson,reminder_repeat AS repeat FROM team_work
-    WHERE assignee_id=@userId AND status<>'DONE' AND due_date>=@today AND reminder_offsets<>N'[]'`, { userId: user.id, today })
+    WHERE assignee_id=@userId AND deleted_at IS NULL AND status<>'DONE' AND due_date>=@today AND reminder_offsets<>N'[]'`, { userId: user.id, today })
   const items = works.map(work => ({ ...work, alerts: JSON.parse(work.alertJson) })).filter(work => reminderDue(work, today))
     .map(work => ({ userId: user.id, kind: 'REMINDER', key: `remind:${work.id}:${today}`, link: `work/${work.id}`,
       title: `업무 알림 · ${work.title}`, body: work.startDate === today ? '오늘 시작하는 업무예요.' : `${work.startDate} 시작 · 마감 ${work.dueDate}` }))
   const [{ overdue }] = await query(db, `SELECT COUNT(*) AS overdue FROM team_work
-    WHERE assignee_id=@userId AND status<>'DONE' AND due_date<@today`, { userId: user.id, today })
+    WHERE assignee_id=@userId AND deleted_at IS NULL AND status<>'DONE' AND due_date<@today`, { userId: user.id, today })
   if (overdue) items.push({ userId: user.id, kind: 'OVERDUE', key: `overdue:${today}`, link: user.teamId ? 'smart-overdue' : 'personal-overdue',
     title: `기한이 지난 내 업무 ${overdue}건`, body: '마감일을 넘긴 업무를 확인해 주세요.' })
   if (user.teamId) {
@@ -94,10 +94,20 @@ async function refresh(db, user) {
 export async function teamNotifications(db, request, path, user) {
   if (request.method === 'GET' && !path.length) {
     await refresh(db, user)
-    const items = await query(db, `SELECT TOP (100) id,kind,title,body,link,created_at AS createdAt,read_at AS readAt
-      FROM team_notifications WHERE user_id=@userId ORDER BY created_at DESC,id DESC`, { userId: user.id })
+    // 업무 알림의 링크는 읽을 때 지금 업무 상태로 다시 정한다(2026-12-22): 개인 업무는 personal-work/, 남의 팀 전사 공개 업무는 company-work/,
+    // 지워졌거나 더는 볼 수 없는 업무는 링크를 비우고 gone으로 알린다. 예전엔 모두 work/로 열어 "항목을 찾을 수 없습니다"가 떴다.
+    const items = await query(db, `SELECT TOP (100) n.id,n.kind,n.title,n.body,n.created_at AS createdAt,n.read_at AS readAt,
+      CASE WHEN n.link NOT LIKE 'work/%' THEN n.link
+        WHEN w.id IS NULL OR w.deleted_at IS NOT NULL THEN N''
+        WHEN w.personal_owner_id IS NOT NULL THEN CASE WHEN w.personal_owner_id=@userId THEN CONCAT('personal-work/',w.id) ELSE N'' END
+        WHEN w.team_id=@team OR w.assignee_id=@userId OR EXISTS (SELECT 1 FROM team_work_collaborators c WHERE c.work_id=w.id AND c.user_id=@userId) THEN CONCAT('work/',w.id)
+        WHEN w.company_visible=1 THEN CONCAT('company-work/',w.id)
+        ELSE N'' END AS link,
+      CASE WHEN n.link LIKE 'work/%' THEN 1 ELSE 0 END AS isWork
+      FROM team_notifications n LEFT JOIN team_work w ON n.link LIKE 'work/%' AND w.id=TRY_CAST(SUBSTRING(n.link,6,20) AS int)
+      WHERE n.user_id=@userId ORDER BY n.created_at DESC,n.id DESC`, { userId: user.id, team: user.teamId ?? null })
     // id는 bigint라 드라이버가 문자열로 준다. 화면이 그대로 돌려보낼 수 있게 숫자로 바꾼다.
-    return Response.json({ items: items.map(item => ({ ...item, id: Number(item.id) })), unread: items.filter(item => !item.readAt).length })
+    return Response.json({ items: items.map(({ isWork, ...item }) => ({ ...item, id: Number(item.id), gone: !!isWork && !item.link })), unread: items.filter(item => !item.readAt).length })
   }
   // 읽음 처리: { ids: [..] }는 그 알림만, ids가 없으면 모두.
   if (request.method === 'POST' && path.length === 1 && path[0] === 'read') {

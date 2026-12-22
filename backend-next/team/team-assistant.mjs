@@ -115,7 +115,7 @@ export const assistantSourceRows = `(
           NULLIF(w.notes,N'')) AS excerpt,
         CONCAT_WS(N' · ', NULLIF(w.company,N''), NULLIF(w.notes,N'')) AS body,w.assignee_id AS assigneeId
       FROM team_work w JOIN team_users a ON a.id=w.assignee_id LEFT JOIN teams t ON t.id=w.team_id
-      WHERE w.team_id IS NOT NULL OR w.personal_owner_id IS NOT NULL
+      WHERE w.deleted_at IS NULL AND (w.team_id IS NOT NULL OR w.personal_owner_id IS NOT NULL)
       UNION ALL
       SELECT CONCAT('team-reports?kind=',m.kind,'&date=',CONVERT(char(10),m.meeting_date,23),'&team=',m.team_id),
         NULL,NULL,m.team_id,NULL,NULL,NULL,NULL,m.approval_status,NULL,
@@ -360,7 +360,7 @@ function workFilter(user, filters, today, { ignoreStatus = false, dateFieldOverr
   const explicitCompanies = filters.companies?.length || filters.excludeCompanies?.length
   const matchKeyword = exact || explicitCompanies ? (keyword ? `AND ${containsKeywords}` : '')
     : entities.company ? "AND REPLACE(v.company,N' ',N'')=@companyKey" : keyword ? `AND (REPLACE(v.company,N' ',N'')=@companyKey OR (
-    NOT EXISTS (SELECT 1 FROM team_work c WHERE REPLACE(c.company,N' ',N'')=@companyKey
+    NOT EXISTS (SELECT 1 FROM team_work c WHERE c.deleted_at IS NULL AND REPLACE(c.company,N' ',N'')=@companyKey
       AND (c.personal_owner_id=@owner OR (c.personal_owner_id IS NULL AND ((@allTeams=1 AND c.team_id IS NOT NULL) OR c.team_id=@team))))
     AND ${containsKeywords}))` : ''
   const assignee = entities.person ? 'v.assigneeId=@assigneeId' : assigneeMatch
@@ -744,8 +744,8 @@ async function answerRequestSpec(db, request, user, spec, question, today) {
   const top = overdue.filter(row => row.date === overdue[0].date)
   const people = [...new Set(top.map(row => row.assigneeId))]
   // 독립 재계산: 원본 표에서 같은 팀의 가장 오래 지난 미완료 업무(동률 포함)를 따로 찾는다.
-  const truthTop = teamId ? await query(db, `SELECT w.id, CONVERT(char(10),w.due_date,23) AS due FROM team_work w WHERE w.personal_owner_id IS NULL AND w.team_id=@team
-    AND w.status<>'DONE' AND w.due_date<@today AND w.due_date=(SELECT MIN(x.due_date) FROM team_work x WHERE x.personal_owner_id IS NULL AND x.team_id=@team AND x.status<>'DONE' AND x.due_date<@today)`, { team: teamId, today }) : null
+  const truthTop = teamId ? await query(db, `SELECT w.id, CONVERT(char(10),w.due_date,23) AS due FROM team_work w WHERE w.personal_owner_id IS NULL AND w.deleted_at IS NULL AND w.team_id=@team
+    AND w.status<>'DONE' AND w.due_date<@today AND w.due_date=(SELECT MIN(x.due_date) FROM team_work x WHERE x.personal_owner_id IS NULL AND x.deleted_at IS NULL AND x.team_id=@team AND x.status<>'DONE' AND x.due_date<@today)`, { team: teamId, today }) : null
   const firstChecked = Boolean(truthTop) && JSON.stringify(truthTop.map(r => r.id).sort((a, b) => a - b)) === JSON.stringify(top.map(r => workIdOf(r.route)).sort((a, b) => a - b))
   const topLine = top.map(row => `‘${row.title}’(마감 ${row.date}, ${row.assigneeName} 담당)`).join(', ')
   if (people.length > 1) {
@@ -761,7 +761,7 @@ async function answerRequestSpec(db, request, user, spec, question, today) {
   const rows = (await query(db, `SELECT v.route,v.title,v.context,v.[date],v.excerpt FROM ${assistantSourceRows} v WHERE ${other.sql} ORDER BY v.[date],v.workId`, other.params))
     .filter(row => !excluded.has(row.route))
   const states = independentStates[typeof otherFilters.status === 'string' ? otherFilters.status : 'open'] ?? independentStates.open
-  const truthOther = teamId ? await query(db, `SELECT w.id FROM team_work w WHERE w.personal_owner_id IS NULL AND w.team_id=@team AND w.assignee_id=@person
+  const truthOther = teamId ? await query(db, `SELECT w.id FROM team_work w WHERE w.personal_owner_id IS NULL AND w.deleted_at IS NULL AND w.team_id=@team AND w.assignee_id=@person
     AND w.status IN (SELECT value FROM OPENJSON(@states)) AND w.id NOT IN (SELECT CAST(value AS int) FROM OPENJSON(@excluded))`,
   { team: teamId, person: assignee.id, states: JSON.stringify(states), excluded: JSON.stringify([...excluded].map(workIdOf)) }) : null
   const secondChecked = Boolean(truthOther) && JSON.stringify(truthOther.map(r => r.id).sort((a, b) => a - b)) === JSON.stringify(rows.map(r => workIdOf(r.route)).sort((a, b) => a - b))
@@ -1017,7 +1017,7 @@ async function headcountResult(db, user, countTarget, timing) {
 let companyCache = { at: 0, names: [] }
 async function knownCompanies(db) {
   if (Date.now() - companyCache.at < 300000) return companyCache.names
-  const rows = await query(db, `SELECT DISTINCT company FROM team_work WHERE company IS NOT NULL AND LEN(company)>=2`)
+  const rows = await query(db, `SELECT DISTINCT company FROM team_work WHERE deleted_at IS NULL AND company IS NOT NULL AND LEN(company)>=2`)
   companyCache = { at: Date.now(), names: rows.map(row => row.company).filter(name => typeof name === 'string') }
   return companyCache.names
 }
@@ -1622,7 +1622,7 @@ async function independentWorkCount(db, user, plan, today) {
   if (f.keyword || f.excludeKeywords?.length || f.role || f.recordId) return null
   const states = typeof f.status === 'string' ? independentStates[f.status] : f.status?.include?.flatMap(s => independentStates[s] ?? []) ?? independentStates.open
   if (!states?.length) return null
-  const where = ['(w.personal_owner_id=@me OR (w.personal_owner_id IS NULL AND w.team_id IS NOT NULL AND (@all=1 OR w.team_id=@myTeam)))',
+  const where = ['w.deleted_at IS NULL', '(w.personal_owner_id=@me OR (w.personal_owner_id IS NULL AND w.team_id IS NOT NULL AND (@all=1 OR w.team_id=@myTeam)))',
     'w.status IN (SELECT value FROM OPENJSON(@states))']
   const params = { me: user.id, all: canViewAll(user) ? 1 : 0, myTeam: user.teamId ?? -1, states: JSON.stringify(states), today }
   if (plan.scope === 'company') where.push('w.personal_owner_id IS NULL')
@@ -1673,7 +1673,7 @@ function sourceStatusCounts(sources = []) {
   return counts
 }
 // 독립 검산 공통: 업무 열람 조건과 대상 범위(본인·팀·회사)를 실행기 코드와 따로 적는다.
-const independentVisible = '(w.personal_owner_id=@me OR (w.personal_owner_id IS NULL AND w.team_id IS NOT NULL AND (@all=1 OR w.team_id=@myTeam)))'
+const independentVisible = '(w.deleted_at IS NULL AND (w.personal_owner_id=@me OR (w.personal_owner_id IS NULL AND w.team_id IS NOT NULL AND (@all=1 OR w.team_id=@myTeam))))'
 const independentScope = f => f.self ? '(w.assignee_id=@me OR w.personal_owner_id=@me)' : f.scopeTeamId ? 'w.personal_owner_id IS NULL AND w.team_id=@scopeTeam' : f.company ? 'w.personal_owner_id IS NULL' : '1=1'
 const independentParams = (user, f) => ({ me: user.id, all: canViewAll(user) ? 1 : 0, myTeam: user.teamId ?? -1, scopeTeam: f.scopeTeamId ?? -1 })
 // 확인 범위 표시(P0-SPEC-SPLIT-01 후속). 수치 검산(verified)을 세 가지로 나눈다.
@@ -1749,7 +1749,7 @@ async function verifyOutcome(db, user, { tool, plan, result, today }) {
       const { from, to, days, scopeTeamId, self } = result.facts
       const scopeSql = self ? '(w.assignee_id=@me OR w.personal_owner_id=@me)' : scopeTeamId ? 'w.personal_owner_id IS NULL AND w.team_id=@scopeTeam' : 'w.personal_owner_id IS NULL'
       const rows = await query(db, `SELECT d.day, SUM(CASE WHEN w.start_date=d.day THEN 1 ELSE 0 END) AS s, SUM(CASE WHEN w.due_date=d.day THEN 1 ELSE 0 END) AS e
-        FROM (SELECT CAST(value AS date) AS day FROM OPENJSON(@days)) d LEFT JOIN team_work w ON w.status<>'DONE' AND (w.start_date=d.day OR w.due_date=d.day)
+        FROM (SELECT CAST(value AS date) AS day FROM OPENJSON(@days)) d LEFT JOIN team_work w ON w.deleted_at IS NULL AND w.status<>'DONE' AND (w.start_date=d.day OR w.due_date=d.day)
           AND (w.personal_owner_id=@me OR (w.personal_owner_id IS NULL AND w.team_id IS NOT NULL AND (@all=1 OR w.team_id=@myTeam))) AND ${scopeSql}
         GROUP BY d.day`, { days: JSON.stringify(days.map(d => d.day)), me: user.id, all: canViewAll(user) ? 1 : 0, myTeam: user.teamId ?? -1, scopeTeam: scopeTeamId ?? -1 })
       const byDay = new Map(rows.map(r => [new Date(r.day).toISOString().slice(0, 10), r]))

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Box, ChevronDown, ChevronRight, CircleHelp, LayoutGrid, LogOut, Menu, Palette, Search, ShieldCheck, UserRound, X } from 'lucide-react'
-import { todayOpenLabel, type View } from './smartwork-data'
+import { todayOpenLabel, type View, type WorkDetailLocation } from './smartwork-data'
+import TrashButton from './TrashDialog'
 import { NotificationMenu } from './NotificationCenter'
 import type { Notices } from './notifications'
 import { titleLabel, type TeamUser } from '../api/team'
@@ -19,10 +20,11 @@ export function Brand({ short = false }: { short?: boolean }) {
 const pageTitles: Partial<Record<View, string>> = { workspace: '워크스페이스', calendar: '캘린더', board: '업무', dashboard: '대시보드', today: todayOpenLabel,
   notifications: '알림', overdue: '지연 업무', completed: '완료 업무', clients: '업체 관리', reports: '회의·보고서', settings: '설정' }
 
-export default function TopHeader({ portal, view, navigate, openWorkspace, search, setSearch, notices, onMenu, user, logout, spaceName }: {
+export default function TopHeader({ portal, view, navigate, openWorkspace, search, setSearch, notices, onMenu, user, logout, spaceName, openWork }: {
   portal: boolean; view: View; navigate: (view: View) => void; openWorkspace: () => void
   search: string; setSearch: (value: string) => void; notices: Notices; onMenu: () => void
   user?: TeamUser | null; logout: () => void; spaceName?: string
+  openWork?: (route: WorkDetailLocation) => void
 }) {
   // 휴대폰: 검색창 대신 공간 이름과 검색 아이콘을 보여 주고, 아이콘을 누르면 검색창이 윗줄 전체로 열립니다(Smartwork.css 720px).
   const [searching, setSearching] = useState(false)
@@ -54,6 +56,8 @@ export default function TopHeader({ portal, view, navigate, openWorkspace, searc
         <div onClick={event => event.currentTarget.closest('details')?.removeAttribute('open')}>
           {profileLinks.map(([id, Icon]) => <button key={id} type="button" aria-current={view === 'settings' && section === id ? 'page' : undefined}
             onClick={() => openSettings(id)}><Icon size={16} aria-hidden="true" />{settingsTitles[id]}</button>)}
+          {/* 휴지통(2026-12-22 사용자 결정): 내가 담당한 지운 업무를 팝업으로. 관리자는 업무를 맡지 않아 숨긴다. */}
+          {!user.isAdmin && openWork && <TrashButton openDetail={openWork} />}
           <hr />
           <button type="button" onClick={openWorkspace}><LayoutGrid size={16} aria-hidden="true" />내 워크스페이스</button>
           <button type="button" onClick={logout}><LogOut size={16} aria-hidden="true" />로그아웃</button>

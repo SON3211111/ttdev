@@ -6,8 +6,8 @@ const kinds = ['SALES', 'DEV', 'TECH', 'SUPPORT']
 const teamColumns = `t.id,t.name,t.kind,t.location,
   (SELECT name FROM team_users l WHERE l.managed_team_id=t.id AND l.is_active=1) AS leadName,
   (SELECT COUNT(*) FROM team_users m WHERE m.team_id=t.id AND m.is_active=1) AS memberCount,
-  (SELECT COUNT(*) FROM team_work w WHERE w.team_id=t.id AND w.status<>'DONE' AND w.start_date<=@today AND w.due_date>=@today) AS todayCount,
-  (SELECT COUNT(*) FROM team_work w WHERE w.team_id=t.id AND w.status<>'DONE' AND w.due_date<@today) AS overdueCount`
+  (SELECT COUNT(*) FROM team_work w WHERE w.team_id=t.id AND w.deleted_at IS NULL AND w.status<>'DONE' AND w.start_date<=@today AND w.due_date>=@today) AS todayCount,
+  (SELECT COUNT(*) FROM team_work w WHERE w.team_id=t.id AND w.deleted_at IS NULL AND w.status<>'DONE' AND w.due_date<@today) AS overdueCount`
 
 function idOf(value) {
   if (!/^\d+$/.test(String(value)) || +value < 1 || +value > 2147483647) invalid()
