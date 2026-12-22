@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { ArrowLeft, Bell, CalendarDays, Check, ChevronDown, Clock, Eye, FileText, Link2, Maximize2, Plus, Printer, Search, Trash2, UserRound, Users, X } from 'lucide-react'
 import { teamGet, type TeamKind } from '../api/team'
+import ConfirmPopup from './ConfirmPopup'
 import { ApiRequestError } from '../api/request'
 import { CategoryBadge } from './SharedBadges'
 import { MemoText } from './MemoText'
@@ -86,6 +87,8 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
   const [alertsOpen, setAlertsOpen] = useState(false)
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
+  // 삭제 확인 팝업(2026-12-22: 브라우저 확인창 대신 ConfirmPopup)
+  const [askDelete, setAskDelete] = useState(false)
   const [copied, setCopied] = useState(false)
   const choosing = !source && !!targets?.length
   const [target, setTarget] = useState<SaveTarget>(initialTarget)
@@ -410,7 +413,9 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
         </>}
       </FieldsTag>
       <footer>{!inline && task && !editable && <p className="sw-record-line sw-record-dock"><span className="sw-record-code">{workCode(task.id)}</span><b>{(task.createdByName || '미정').replace(/\s*\(.*\)$/, '')}</b> 등록{task.createdAt && <> · <time dateTime={task.createdAt}>{localDateTime.format(new Date(task.createdAt))}</time></>}</p>}
-        {task && canEdit && canManage && !editing && <button className="sw-danger sw-delete-ghost" type="button" aria-label="삭제" title="삭제" disabled={pending} onClick={() => { if (window.confirm('이 업무를 휴지통으로 옮길까요? 30일 안에는 위쪽 이름을 누르면 나오는 메뉴의 휴지통에서 되살릴 수 있어요.')) void run(() => remove(task.id)) }}><Trash2 size={18} aria-hidden="true" /></button>}
+        {task && canEdit && canManage && !editing && <button className="sw-danger sw-delete-ghost" type="button" aria-label="삭제" title="삭제" disabled={pending} onClick={() => setAskDelete(true)}><Trash2 size={18} aria-hidden="true" /></button>}
+        {askDelete && task && <ConfirmPopup title="휴지통으로 옮길까요?" name={task.title} text="30일 안에는 위쪽 이름을 누르면 나오는 메뉴의 휴지통에서 되살릴 수 있어요." action="휴지통으로 옮기기" tone="danger"
+          cancel={() => setAskDelete(false)} confirm={() => { setAskDelete(false); void run(() => remove(task.id)) }} />}
         <span className="sw-footer-gap" />
         {!editable && task?.sourceQuoteId && <button className="sw-secondary" type="button" disabled={pending} onClick={() => openQuote(task.sourceQuoteId!)}>원본 견적</button>}
         {task && canEdit && canManage && !editing && openDelivery && task.categories.includes('estimate') && task.status === '완료' && <button className="sw-secondary" type="button" disabled={pending} onClick={() => openDelivery(task)}>납품 등록</button>}

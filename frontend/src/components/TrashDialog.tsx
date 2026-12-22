@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom'
 import { RotateCcw, Trash2, X } from 'lucide-react'
 import { teamGet, teamWrite } from '../api/team'
 import type { WorkDetailLocation } from './smartwork-data'
+import ConfirmPopup from './ConfirmPopup'
 import { showTrashNotice, trashChanged, trashState, updateTrash, useTrashState } from './trash-store'
 
 type TrashItem = { id: number; title: string; company: string | null; status: 'WAITING' | 'IN_PROGRESS' | 'DONE'; startDate: string; dueDate: string
@@ -151,28 +152,12 @@ function TrashPanel({ openDetail, close }: { openDetail: (view: WorkDetailLocati
           </li>
         })}</ul>}
     </section>
-    {asking && <ConfirmTrash {...asking} cancel={() => setAsking(undefined)} confirm={() => void act(asking.item, asking.kind)} />}
+    {asking && (asking.kind === 'purge'
+      ? <ConfirmPopup title="영구 삭제할까요?" name={asking.item.title} text="멤버·변경 이력·첨부까지 모두 지워지고 다시 되살릴 수 없어요." action="영구 삭제" tone="danger"
+        cancel={() => setAsking(undefined)} confirm={() => void act(asking.item, asking.kind)} />
+      : <ConfirmPopup title="되살릴까요?" name={asking.item.title} text={`원래 있던 ${spaceText[asking.item.space]} 업무로 돌아가요. 멤버·변경 이력·첨부도 그대로 돌아와요.`} action="되살리기"
+        cancel={() => setAsking(undefined)} confirm={() => void act(asking.item, asking.kind)} />)}
   </>
 }
 
 type Kind = 'restore' | 'purge'
-
-// 휴지통 팝업 위에 뜨는 작은 확인 팝업(아이콘·취소 버튼 없이 가운데 정렬, 2026-12-22 사용자 요청). Esc·바깥 누르기로 이 팝업만 닫는다.
-function ConfirmTrash({ item, kind, cancel, confirm }: { item: TrashItem; kind: Kind; cancel: () => void; confirm: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => { ref.current?.showModal() }, [])
-  const purge = kind === 'purge'
-  return <dialog ref={ref} className="sw-trash-confirm" aria-labelledby="sw-trash-confirm-title"
-    onCancel={event => { event.preventDefault(); cancel() }} onClick={event => { if (event.target === event.currentTarget) cancel() }}>
-    <div className="sw-trash-confirm-body">
-      <div>
-        <h3 id="sw-trash-confirm-title">{purge ? '영구 삭제할까요?' : '되살릴까요?'}</h3>
-        <p className="sw-trash-confirm-name">{item.title}</p>
-        <p>{purge ? '멤버·변경 이력·첨부까지 모두 지워지고 다시 되살릴 수 없어요.' : `원래 있던 ${spaceText[item.space]} 업무로 돌아가요. 멤버·변경 이력·첨부도 그대로 돌아와요.`}</p>
-      </div>
-    </div>
-    <div className="sw-trash-confirm-actions">
-      <button type="button" className={purge ? 'sw-trash-confirm-danger' : 'sw-primary'} autoFocus onClick={confirm}>{purge ? '영구 삭제' : '되살리기'}</button>
-    </div>
-  </dialog>
-}

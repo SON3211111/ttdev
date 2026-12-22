@@ -1056,6 +1056,7 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-board-open > small { display: block; color: var(--tf-64748b); font-size: 12px; }
 .sw-board-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .sw-board-meta small { color: var(--tf-94a3b8); font-size: 12px; }
+/* 상태 옮기기 버튼은 2026-12-22 뺐다(KanbanBoard). */
 .sw-board-move { display: flex; flex-direction: column; gap: 2px; }
 .sw-board-move button { display: grid; place-items: center; width: 26px; height: 24px; padding: 0; border: 1px solid var(--tb-e2e8f0); border-radius: 6px; background: var(--tb-ffffff); color: var(--tf-475569); }
 .sw-board-move button:hover:not(:disabled) { background: var(--tb-f1f5f9); }

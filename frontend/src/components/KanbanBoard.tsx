@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { usePhone } from './use-phone'
-import { ArrowRightLeft, Building2, Check, Users, ChevronDown, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown } from 'lucide-react'
+import { Building2, Check, Users, ChevronDown, ChevronsDownUp, ChevronsUpDown } from 'lucide-react'
 import { CategoryBadges } from './SharedBadges'
 import { collabText, overdueDays, workCode, type Task, type WorkStatus } from './smartwork-data'
 
@@ -101,7 +101,7 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
     ? (right.completedDate ?? '').localeCompare(left.completedDate ?? '') || right.end.localeCompare(left.end)
     : overdueDays(right, today) - overdueDays(left, today) || left.end.localeCompare(right.end) || left.id.localeCompare(right.id))
 
-  const card = (task: Task, index: number, showOwner: boolean, showCompany: boolean) => {
+  const card = (task: Task, showOwner: boolean, showCompany: boolean) => {
     const late = overdueDays(task, today), editable = canEdit(task), busy = pendingId === task.id, done = task.status === '완료'
     const name = task.title || task.company
     const detail = [showCompany && task.company && task.title ? task.company : '', showOwner && task.assigneeName ? shortName(task.assigneeName) : '',
@@ -133,12 +133,7 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
           <small>{detail}</small>
         </>}
       </button>
-      {editable && phone && <button type="button" className="sw-board-sheet-open" disabled={busy} aria-label={`${name} 상태 옮기기`} onClick={() => setMoving(task)}>
-        <ArrowRightLeft size={16} aria-hidden="true" /></button>}
-      {editable && !phone && <span className="sw-board-move">
-        {index > 0 && <button type="button" disabled={busy} aria-label={`${name}을(를) ${columns[index - 1]}(으)로`} onClick={() => changeStatus(task, columns[index - 1])}><ChevronLeft size={15} /></button>}
-        {index < columns.length - 1 && <button type="button" disabled={busy} aria-label={`${name}을(를) ${columns[index + 1]}(으)로`} onClick={() => changeStatus(task, columns[index + 1])}><ChevronRight size={15} /></button>}
-      </span>}
+      {/* 상태 옮기기 버튼(PC > <, 휴대폰 ⇄)은 2026-12-22 사용자 요청으로 뺐다. PC는 끌어 놓기, 휴대폰은 길게 눌러 옮긴다. */}
     </li>
   }
 
@@ -158,7 +153,7 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
         if (task && accepts && task.status !== status && canEdit(task)) changeStatus(task, status)
       }}>
       {lane === undefined ? <h3>{status} <small>{list.length}건</small></h3> : <h4 className="sw-lane-col-head"><i className={'sw-stack-' + index} aria-hidden="true" />{status} <small>{list.length}</small></h4>}
-      <ul ref={watchFade}>{list.map(task => card(task, index, groupable && layout !== 'person', layout !== 'company'))}</ul>
+      <ul ref={watchFade}>{list.map(task => card(task, groupable && layout !== 'person', layout !== 'company'))}</ul>
       {!list.length && <p className="sw-empty">{lane === undefined ? '업무가 없습니다.' : '—'}</p>}
     </section>
   }
