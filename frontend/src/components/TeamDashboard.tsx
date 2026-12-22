@@ -49,8 +49,9 @@ function OverdueBars({ members, showMember }: { members: MemberRow[]; showMember
   return <ul className="sw-bars" aria-label="팀원별 기한 초과 건수">{rows.map(row => <li key={row.id}>
     <button type="button" disabled={row.former} onClick={() => showMember(row.id)} title={`${shortName(row.name)} · 기한 초과 ${row.overdue}건${row.memberOverdue ? ` (멤버로 참여한 업무 ${row.memberOverdue}건 포함)` : ''}${row.former ? '' : ' · 누르면 캘린더에서 보기'}`}>
       <span className="sw-bars-name">{shortName(row.name)}</span>
+      {/* 2026-12-22 사용자 결정: 멤버로 참여한 업무는 숫자에 포함하되 화면에 따로 표시하지 않는다(마우스를 올리면 풀이만). */}
       <span className="sw-bars-track">{row.overdue > 0 && <i className="sw-bars-late" style={{ width: `${row.overdue / max * 100}%` }} />}</span>
-      <span className="sw-bars-value">{row.overdue}{!!row.memberOverdue && <small className="sw-bars-member">멤버 {row.memberOverdue}</small>}</span>
+      <span className="sw-bars-value">{row.overdue}</span>
     </button>
   </li>)}</ul>
 }
@@ -302,7 +303,7 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
         : <div className="sw-table-scroll" role="region" aria-label="팀원별 현황" tabIndex={0}><table className="sw-table sw-dash-table sw-member-table">
           <thead><tr><th scope="col">이름</th><th scope="col">진행 중</th><th scope="col">대기</th><th scope="col">기한 초과</th><th scope="col">{dueLabel(data.period)}</th><th scope="col">{doneLabel(data.period)}</th><th scope="col"><span className="sr-only">보기</span></th></tr></thead>
           <tbody>{data.members.map(member => <tr key={member.id}>
-            <th scope="row">{shortName(member.name)}{member.lead && <b className="sw-dash-chip">팀장</b>}{member.former && <b className="sw-dash-chip">이전 구성원</b>}{!!member.memberOpen && <b className="sw-dash-chip sw-dash-chip-member" title="멤버로 참여한 안 끝난 업무(숫자에 포함)">멤버 {member.memberOpen}</b>}</th>
+            <th scope="row" title={member.memberOpen ? `멤버로 참여한 안 끝난 업무 ${member.memberOpen}건 포함` : undefined}>{shortName(member.name)}{member.lead && <b className="sw-dash-chip">팀장</b>}{member.former && <b className="sw-dash-chip">이전 구성원</b>}</th>
             {cell(member.inProgress, false, '진행 중')}{cell(member.waiting, false, '대기')}{cell(member.overdue, true, '기한 초과')}{cell(dueOf(member), false, dueLabel(data.period))}{cell(doneOf(member), false, doneLabel(data.period))}
             <td className="sw-member-link">{!member.former && <button type="button" className="sw-secondary sw-dash-link" onClick={() => showMember(member.id)}>캘린더에서 보기</button>}</td>
           </tr>)}</tbody>

@@ -2279,9 +2279,6 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 .sw-collab-people + .sw-collab-panel { margin-top: 8px; }
 .sw-collab-field > .sw-scope-hint { margin-top: 6px; }
 
-/* 대시보드 멤버 표시(2026-12-21): 팀원별 숫자에 멤버 참여 업무가 포함되었음을 알린다. */
-.sw-bars-value .sw-bars-member { margin-left: 4px; padding: 0 5px; border-radius: 999px; background: var(--tb-eef2ff); color: var(--tf-4338ca); font-size: 10.5px; font-weight: 600; }
-.sw-dash-chip.sw-dash-chip-member { background: var(--tb-eef2ff); color: var(--tf-4338ca); }
 
 /* 대시보드 기간 고르기(2026-12-21): ‹ 2026년 12월 › · 이번 달 · 전체 */
 .sw-dash-period { position: relative; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; align-self: center; }
