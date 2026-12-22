@@ -1,4 +1,4 @@
-import { Building2, ChevronRight, CircleHelp, Gauge, LayoutGrid, LogOut, Network, Palette, ShieldCheck, UserRound } from 'lucide-react'
+import { Building2, ChevronRight, CircleHelp, ClipboardList, Gauge, LogOut, Network, Palette, ShieldCheck, UserRound } from 'lucide-react'
 import TrashButton from './TrashDialog'
 import { titleLabel, type Team, type TeamUser } from '../api/team'
 import { setSettingsSection, settingsTitles, type SettingsSection } from './settings-section'
@@ -19,7 +19,7 @@ export default function MobileAllMenu({ user, view, navigate, close, logout, ope
   const others = teams?.filter(team => team.id !== ownTeamId) ?? []
   const openSettings = (section: SettingsSection) => { setSettingsSection(section); navigate('settings') }
   const menus: [string, string, typeof Gauge, () => void][] = [
-    ['workspace', '워크스페이스', LayoutGrid, () => navigate('workspace')],
+    ['reports', '회의·보고서', ClipboardList, () => navigate('reports')],
     ...showDashboard ? [['dashboard', '대시보드', Gauge, () => navigate('dashboard')] as [string, string, typeof Gauge, () => void]] : [],
     ...showClients ? [['clients', '업체 관리', Building2, () => navigate('clients')] as [string, string, typeof Gauge, () => void]] : [],
     ...user.isAdmin ? [['admin', '조직 관리', Network, () => openSettings('admin')] as [string, string, typeof Gauge, () => void]] : [],
