@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { usePhone } from '../components/use-phone'
+import { CHANGE_GATHER_MS } from '../api/team-changes'
 import { ChevronLeft, ChevronRight, Paperclip, Plus, RotateCcw, SlidersHorizontal, Users } from 'lucide-react'
 import PortalHome from '../components/PortalHome'
 import Sidebar from '../components/Sidebar'
@@ -247,7 +248,14 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
       firstOpen = false
       if (!skip) (portal ? onVisible : loadCalendar)()
     })
-    stream?.addEventListener(portal ? 'data-changed' : 'work-changed', portal ? onVisible : loadCalendar)
+    // 신호 모아 받기(2026-12-22): 변경 신호가 오면 바로 읽지 않고 잠깐 기다려, 그 사이 온 신호를 합쳐 한 번만 다시 읽는다.
+    // 한 사람이 카드 여러 장을 연달아 옮겨도 보고 있는 사람마다 DB 조회가 1~2번으로 줄어든다.
+    let gather: number | undefined
+    stream?.addEventListener(portal ? 'data-changed' : 'work-changed', () => {
+      // 첫 신호부터 잰다(신호가 계속 와도 다시 읽기가 끝없이 밀리지 않게).
+      if (gather !== undefined) return
+      gather = window.setTimeout(() => { gather = undefined; if (portal) onVisible(); else loadCalendar() }, CHANGE_GATHER_MS)
+    })
     refresh.current = load
     load()
     const timer = window.setInterval(() => {
@@ -258,6 +266,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
     window.addEventListener('focus', onVisible)
     return () => {
       stream?.close()
+      window.clearTimeout(gather)
       controller.abort()
       refresh.current = undefined
       window.clearInterval(timer)
