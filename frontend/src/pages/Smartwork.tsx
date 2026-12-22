@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Paperclip, Plus, RotateCcw, SlidersHorizonta
 import PortalHome from '../components/PortalHome'
 import Sidebar from '../components/Sidebar'
 import MobileTabBar from '../components/MobileTabBar'
+import MobileAllMenu from '../components/MobileAllMenu'
 import TopHeader from '../components/TopHeader'
 import CalendarView, { type CalendarMode } from '../components/CalendarView'
 import TaskDrawer, { type DrawerState, type SaveTarget } from '../components/TaskDrawer'
@@ -556,8 +557,12 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
       <Sidebar signedIn={!!user} personal={personal} teamName={companySpace ? spaceName : teamName} userName={user?.name} showClients={!companySpace} showDashboard={showDashboard}
         teams={teams} currentTeamId={personal ? ownTeamId : teamId ?? ownTeamId} ownTeamId={ownTeamId} selectTeam={id => { setMenu(false); selectTeam?.(id) }} orgAdmin={!!user?.isAdmin}
         view={currentView} navigate={changeView}
-        overdue={overdue.length} open={menu} close={() => setMenu(false)} />
+        overdue={overdue.length} open={menu && !phone} close={() => setMenu(false)} />
       <div className="sw-shell">
+        {/* 휴대폰 '전체'는 사이드바 서랍 대신 전체 화면(2026-12-22 사용자 결정 B안). */}
+        {user && phone && menu && <MobileAllMenu user={user} view={currentView} navigate={changeView} close={() => setMenu(false)} logout={logout} openWork={openDetail}
+          personal={personal} teamName={companySpace ? spaceName : teamName} teams={teams} currentTeamId={personal ? ownTeamId : teamId ?? ownTeamId} ownTeamId={ownTeamId}
+          selectTeam={id => { setMenu(false); selectTeam?.(id) }} showClients={!companySpace} showDashboard={showDashboard} />}
         {user && <MobileTabBar view={currentView} navigate={changeView} openMenu={() => setMenu(value => !value)} menuOpen={menu} badge={overdue.length} />}
         <TopHeader portal={portal} view={currentView} navigate={changeView} openWorkspace={openWorkspace} search={search} setSearch={setSearch}
           notices={notices} onMenu={() => setMenu(value => !value)} user={user} logout={logout} spaceName={spaceName} openWork={openDetail} />

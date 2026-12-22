@@ -2671,3 +2671,29 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 .sw-trash-confirm-danger { display: inline-flex; justify-content: center; align-items: center; gap: 7px; min-height: 34px; padding: 7px 12px; border-radius: 9px; background: var(--tf-be123c); color: #ffffff; font-weight: 650; }
 .sw-trash-confirm-danger:hover { filter: brightness(.92); }
 .sw-trash-done.is-purged { background: var(--tb-f1f5f9); color: var(--tf-475569); }
+
+/* 휴대폰 '전체' 화면(2026-12-22 B안, MobileAllMenu). 아래 탭 바 위를 모두 덮고, 탭 바는 위에 남아 '전체'를 다시 눌러 닫는다. */
+.sw-all { position: fixed; z-index: 6; inset: 0 0 var(--sw-tabbar-height) 0; overflow-y: auto; overscroll-behavior: contain; padding: max(16px, env(safe-area-inset-top)) 16px 24px; background: var(--tb-f8fafc); color: var(--sw-body); font: 400 15px/1.5 'Pretendard Variable', 'Segoe UI', sans-serif; }
+.sw-all-profile { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 16px; border-radius: 14px; background: var(--tb-ffffff); box-shadow: 0 1px 3px rgb(15 23 42 / .06); }
+.sw-all-profile .sw-avatar { width: 44px; height: 44px; font-size: 18px; }
+.sw-all-profile p { margin: 0; min-width: 0; }
+.sw-all-profile strong { display: block; color: var(--sw-title); font-size: 17px; font-weight: 750; }
+.sw-all-profile small { display: block; overflow: hidden; color: var(--tf-64748b); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.sw-all-team { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 0; padding: 12px 16px; border-radius: 14px; background: var(--tb-ffffff); box-shadow: 0 1px 3px rgb(15 23 42 / .06); }
+.sw-all-team span { flex: none; color: var(--tf-64748b); font-size: 13.5px; }
+.sw-all-team b { color: var(--sw-title); font-weight: 650; }
+.sw-all-team select { min-width: 0; max-width: 62%; min-height: 36px; border: 1px solid var(--tb-e2e8f0); border-radius: 8px; background: var(--tb-ffffff); color: var(--sw-title); font: inherit; font-weight: 650; }
+.sw-all h2 { margin: 22px 4px 8px; color: var(--tf-64748b); font-size: 13px; font-weight: 650; }
+.sw-all-list { margin: 0; padding: 0; border-radius: 14px; background: var(--tb-ffffff); box-shadow: 0 1px 3px rgb(15 23 42 / .06); list-style: none; overflow: hidden; }
+.sw-all-list li + li { border-top: 1px solid var(--tb-f1f5f9); }
+.sw-all-list button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 54px; padding: 0 16px; border: 0; background: transparent; color: var(--sw-title); font: inherit; font-size: 15.5px; font-weight: 600; text-align: left; }
+.sw-all-list button:active { background: var(--tb-f1f5f9); }
+.sw-all-list button > svg:first-child { flex: none; color: var(--tf-475569); }
+.sw-all-list button span { flex: 1; }
+.sw-all-list button > svg:last-child:not(:first-child) { color: var(--tf-94a3b8); }
+.sw-all-list button[aria-current="page"] { color: var(--sw-primary); }
+.sw-all-list button[aria-current="page"] > svg:first-child { color: var(--sw-primary); }
+.sw-all-list .sw-menu-trash b { margin-left: auto; min-width: 22px; padding: 0 7px; border-radius: 999px; background: var(--tb-f1f5f9); color: var(--tf-475569); font-size: 12px; font-weight: 700; text-align: center; }
+.sw-all-logout { margin-top: 22px; }
+.sw-all-logout button { color: var(--tf-be123c); }
+.sw-all-logout button > svg:first-child { color: var(--tf-be123c); }
