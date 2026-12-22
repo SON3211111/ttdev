@@ -59,17 +59,9 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
   const phone = usePhone()
   const [phoneStatus, setPhoneStatus] = useState<WorkStatus>('대기')
   const [moving, setMoving] = useState<Task>()
-  // 상태별 왼쪽 목록에서 누른 칸을 잠깐 강조(바로가기). 칸 3개는 그대로 다 보인다.
-  const [flash, setFlash] = useState<WorkStatus>()
-  const statusBoard = useRef<HTMLDivElement>(null)
-  const jumpTo = (status: WorkStatus) => {
-    const target = statusBoard.current?.querySelector<HTMLElement>(`[data-status="${status}"]`)
-    target?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
-    target?.querySelector('ul')?.scrollTo({ top: 0, behavior: 'smooth' })
-    target?.focus({ preventScroll: true })
-    setFlash(status)
-    window.setTimeout(() => setFlash(current => current === status ? undefined : current), 1600)
-  }
+  // PC 상태별: 왼쪽에서 고른 상태(전체 또는 하나). 이 브라우저에 기억한다.
+  const [statusPick, setStatusPickState] = useState<WorkStatus | 'all'>(() => stored('ttech-board-status', ['all', ...columns] as const, 'all'))
+  const setStatusPick = (value: WorkStatus | 'all') => { localStorage.setItem('ttech-board-status', value); setStatusPickState(value) }
   const press = useRef<{ timer: number; x: number; y: number }>(undefined)
   // 손가락 끌기: 카드를 0.45초 누르면 집어 들고, 위 상태 탭에 놓으면 그 상태로. 움직이지 않고 떼면 옮기기 선택창.
   const [touchDrag, setTouchDrag] = useState<{ task: Task; x: number; y: number; moved: boolean; target?: WorkStatus }>()
@@ -155,8 +147,8 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
     const key = (lane?.key ?? 'all') + ':' + status
     const accepts = !!dragging && (lane === undefined || lane.has(dragging))
     const list = sorted(items, status)
-    return <section key={key} role="listitem" className={`sw-board-column${accepts && over === key ? ' sw-board-over' : ''}${lane === undefined && flash === status ? ' sw-board-column-flash' : ''}`} aria-label={status}
-      data-status={status} tabIndex={lane === undefined ? -1 : undefined}
+    return <section key={key} role="listitem" className={`sw-board-column${accepts && over === key ? ' sw-board-over' : ''}`} aria-label={status}
+      data-status={status}
       onDragOver={event => { if (accepts) { event.preventDefault(); setOver(key) } }} onDragLeave={() => setOver(current => current === key ? undefined : current)}
       onDrop={event => {
         event.preventDefault()
@@ -253,24 +245,41 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
       {!tasks.length && <p className="sw-empty">업무가 없습니다.</p>}
     </div>
     : layout === 'status' && phone ? <div className="sw-board sw-board-phone" role="list" aria-label="칸반">{shown.map(status => column(tasks, status, columns.indexOf(status)))}</div>
-    // 상태별(2026-12-21 사용자 요청): 담당자별·업체별처럼 왼쪽 목록. 오른쪽은 칸 3개 그대로, 왼쪽은 건수 요약과 그 칸으로 가는 바로가기.
+    // 상태별(2026-12-22 사용자 요청): 담당자별처럼 왼쪽 목록에서 고른 상태 하나만 오른쪽에 넓게(카드를 여러 줄로) 보인다.
+    // '전체'는 칸 3개. 카드를 왼쪽 상태 버튼에 끌어 놓아도 그 상태로 옮긴다.
+    // 배치·모양은 담당자별·업체별과 같다(왼쪽 머리줄+목록, 오른쪽 머리줄+칸).
     : layout === 'status' ? <div className="sw-board-split">
         <div className="sw-board-picker-side">
-          <header className="sw-board-picker-head"><strong>상태</strong><span>{columns.length}칸</span></header>
-          <nav className="sw-board-picker sw-board-picker-status" aria-label="상태 바로가기">{columns.map((status, index) => {
-            const own = tasks.filter(task => task.status === status), late = own.filter(task => overdueDays(task, today) > 0).length
-            return <button type="button" key={status} aria-current={flash === status || undefined} onClick={() => jumpTo(status)} title={status + ' 칸으로 이동'}>
-              <strong><i className={'sw-stack-' + index} aria-hidden="true" />{status}</strong>
+        <header className="sw-board-picker-head"><strong>상태</strong><span>{columns.length}칸</span></header>
+        <nav className="sw-board-picker sw-board-picker-status" aria-label="상태 선택">
+          {(['all', ...columns] as const).map(status => {
+            const own = status === 'all' ? tasks : tasks.filter(task => task.status === status), late = own.filter(task => overdueDays(task, today) > 0).length
+            const drop = status !== 'all' && !!dragging && dragging.status !== status
+            return <button type="button" key={status} aria-current={statusPick === status || undefined} onClick={() => setStatusPick(status)}
+              className={drop && over === 'pick:' + status ? 'sw-board-over' : undefined}
+              onDragOver={event => { if (drop) { event.preventDefault(); setOver('pick:' + status) } }} onDragLeave={() => setOver(current => current === 'pick:' + status ? undefined : current)}
+              onDrop={event => {
+                event.preventDefault(); setOver(undefined); setDragging(undefined)
+                const task = tasks.find(item => item.id === event.dataTransfer.getData('text/plain'))
+                if (status !== 'all' && task && task.status !== status && canEdit(task)) changeStatus(task, status)
+              }}>
+              <strong>{status !== 'all' && <i className={'sw-stack-' + columns.indexOf(status)} aria-hidden="true" />}{status === 'all' ? '전체' : status}</strong>
               <small>{own.length}건</small>
               {late > 0 && <b className="sw-overdue-badge">지연 {late}</b>}
             </button>
-          })}</nav>
+          })}
+        </nav>
         </div>
-        <section className="sw-board-picked" aria-label="전체 업무">
-          <header><strong>전체</strong><span>{tasks.length}건</span>
-            {(() => { const late = tasks.filter(task => overdueDays(task, today) > 0).length; return late > 0 && <b className="sw-overdue-badge">지연 {late}</b> })()}</header>
-          <div className="sw-board" role="list" aria-label="칸반" ref={statusBoard}>{columns.map((status, index) => column(tasks, status, index))}</div>
-        </section>
+        {(() => {
+          const own = statusPick === 'all' ? tasks : tasks.filter(task => task.status === statusPick), late = own.filter(task => overdueDays(task, today) > 0).length
+          const all: Lane = { key: 'status', name: '전체', mine: false, last: false, has: () => true, tasks, overdue: late, open: 0 }
+          return <section className="sw-board-picked" aria-label={(statusPick === 'all' ? '전체' : statusPick) + ' 업무'}>
+            <header><strong>{statusPick === 'all' ? '전체' : statusPick}</strong><span>{own.length}건</span>
+              {late > 0 && <b className="sw-overdue-badge">지연 {late}</b>}</header>
+            {statusPick === 'all' ? <div className="sw-board" role="list" aria-label="칸반">{columns.map((status, index) => column(tasks, status, index, all))}</div>
+              : <div className="sw-board sw-board-single" role="list" aria-label="칸반">{column(tasks, statusPick, columns.indexOf(statusPick), all)}</div>}
+          </section>
+        })()}
       </div>
       : split ? <div className="sw-board-split">
         <div className="sw-board-picker-side">

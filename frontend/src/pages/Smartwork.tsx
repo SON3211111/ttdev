@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { usePhone } from '../components/use-phone'
-import { ChevronLeft, ChevronRight, Paperclip, Plus, SlidersHorizontal, Users } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Paperclip, Plus, RotateCcw, SlidersHorizontal, Users } from 'lucide-react'
 import PortalHome from '../components/PortalHome'
 import Sidebar from '../components/Sidebar'
 import MobileTabBar from '../components/MobileTabBar'
@@ -575,17 +575,23 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
                 <SlidersHorizontal size={15} />상세 검색{filterCount > 0 && <b>{filterCount}</b>}</button>
             </div>
             {filterOpen && <form className="sw-card sw-search-panel" aria-label="상세 검색" onSubmit={event => event.preventDefault()}>
-              <label>기간 시작<input type="date" value={filters.from} onChange={event => setFilter('from', event.target.value)} /></label>
-              <label>기간 끝<input type="date" value={filters.to} onChange={event => setFilter('to', event.target.value)} /></label>
-              <label>업체<input value={filters.company} placeholder="업체명" onChange={event => setFilter('company', event.target.value)} /></label>
+              {/* 2026-12-22 정리: 기간은 한 칸(시작 ~ 끝), 칸들은 같은 격자에 맞추고 결과 건수·초기화는 오른쪽 끝에 함께 둔다. */}
+              <fieldset className="sw-search-period"><legend>기간</legend>
+                <span><input type="date" aria-label="기간 시작" value={filters.from} max={filters.to || undefined} onChange={event => setFilter('from', event.target.value)} />
+                  <i aria-hidden="true">~</i>
+                  <input type="date" aria-label="기간 끝" value={filters.to} min={filters.from || undefined} onChange={event => setFilter('to', event.target.value)} /></span>
+              </fieldset>
+              <label>업체<input value={filters.company} placeholder="업체명 입력" onChange={event => setFilter('company', event.target.value)} /></label>
               <label>업무구분<select aria-label="업무구분" value={filters.category} onChange={event => setFilter('category', event.target.value)}>
                 <option value="">전체</option>{allCategories.map(value => <option key={value} value={value}>{categoryLabel(value)}</option>)}
               </select></label>
               <label>상태<select aria-label="상태" value={filters.status} onChange={event => setFilter('status', event.target.value)}>
                 <option value="">전체</option>{Object.values(statuses).map(value => <option key={value}>{value}</option>)}
               </select></label>
-              <button type="button" className="sw-secondary" onClick={() => { setFilters(emptyFilters); setAssignee('') }}>초기화</button>
-              <p className="sw-search-result" role="status">캘린더 기간({grid.firstKey} ~ {grid.lastKey}) 검색 결과 {viewFiltered.length}건</p>
+              <div className="sw-search-foot">
+                <p className="sw-search-result" role="status" title={`${grid.firstKey} ~ ${grid.lastKey}`}>{filterCount > 0 ? '검색 결과' : '이 화면 업무'} <b>{viewFiltered.length}건</b></p>
+                <button type="button" className="sw-secondary" disabled={filterCount === 0} onClick={() => { setFilters(emptyFilters); setAssignee('') }}><RotateCcw size={14} />초기화</button>
+              </div>
             </form>}
             {/* 업무 목록을 불러오는 중에도 새 업무 등록은 바로 열립니다(저장하면 목록에 추가되고 다시 읽음). */}
             <CalendarView space={{ current: currentSpace, switchTo: space => { if (space !== currentSpace) switchWorkspace(space) } }} cursor={cursor} setCursor={setCursor} mode={mode} setMode={setMode} tasks={viewFiltered} open={open} today={todayDate} readOnly={viewOnly} create={date => {
