@@ -65,9 +65,9 @@ function CategoryDonut({ counts }: { counts: Partial<Record<Category, number>> }
   </div>
 }
 
-function ClientDrawer({ row, today, close, loadHistory, openWork, showOnBoard }: {
+function ClientDrawer({ row, today, close, loadHistory, openWork }: {
   row: CompanyRow; today: string; close: () => void; loadHistory: (name: string, signal: AbortSignal) => Promise<Task[]>
-  openWork: (id: string) => void; showOnBoard: (name: string) => void
+  openWork: (id: string) => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const [history, setHistory] = useState<{ name: string; tasks?: Task[]; error?: boolean }>({ name: row.name })
@@ -97,7 +97,7 @@ function ClientDrawer({ row, today, close, loadHistory, openWork, showOnBoard }:
         <div><dt>미팅</dt><dd>최근 {row.recentMeeting ?? '—'} · 다음 {row.nextMeeting ?? '예정 없음'}</dd></div>
         {(row.quotesDone ?? 0) > 0 && <div><dt>견적→납품</dt><dd>완료 견적 {row.quotesDone}건 중 {row.quotesDelivered ?? 0}건 납품</dd></div>}
       </dl>
-      <p className="sw-crm-drawer-tools"><button type="button" className="sw-secondary" onClick={() => showOnBoard(row.name)}><SquareKanban size={16} />칸반에서 보기</button></p>
+      {/* '칸반에서 보기' 버튼은 2026-12-22 사용자 요청으로 뺐다(목록 줄의 칸반 아이콘은 그대로). */}
       <h3>업무 이력</h3>
       {history.error ? <p className="sw-empty">업무 이력을 불러오지 못했습니다.</p> : !tasks ? <p className="sw-empty">불러오는 중…</p> : !tasks.length ? <p className="sw-empty">업무가 없습니다.</p> : null}
       <ol className="sw-timeline sw-crm-history">{(tasks ?? []).map(task => <li key={task.id}>
@@ -221,6 +221,6 @@ export function ClientsView({ teamName, companies, search, today, loadHistory, o
         {!shown.length && <p className="sw-empty">검색 조건에 맞는 업체가 없습니다.</p>}
       </section>
     </div>}
-    {selected && <ClientDrawer row={selected} today={today} close={() => setOpenName(undefined)} loadHistory={loadHistory} openWork={openWork} showOnBoard={showOnBoard} />}
+    {selected && <ClientDrawer row={selected} today={today} close={() => setOpenName(undefined)} loadHistory={loadHistory} openWork={openWork} />}
   </>
 }

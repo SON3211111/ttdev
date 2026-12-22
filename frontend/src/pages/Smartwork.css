@@ -1201,13 +1201,14 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-crm-more { margin: 8px 0 0; color: var(--tf-64748b); font-size: 12px; }
 .sw-crm-counts { display: block; margin-top: 4px; color: var(--tf-64748b); font-size: 12px; font-variant-numeric: tabular-nums; }
 .sw-client-table td .sw-buttons { margin-top: 4px; }
+/* 업체명 칸: 구분 배지가 많으면 다음 줄로 넘겨 표가 가로로 밀리지 않게(2026-12-22). */
+.sw-client-table td:first-child { white-space: normal; min-width: 160px; }
+.sw-client-table td:first-child .sw-buttons { flex-wrap: wrap; }
 .sw-crm-reasons { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
 .sw-crm-facts { display: grid; gap: 6px; margin: 0 0 12px; }
 .sw-crm-facts div { display: grid; grid-template-columns: 84px minmax(0,1fr); gap: 8px; font-size: 14px; }
 .sw-crm-facts dt { color: var(--tf-64748b); }
 .sw-crm-facts dd { margin: 0; }
-.sw-crm-drawer-tools { margin: 0 0 12px; }
-.sw-crm-drawer-tools button { display: inline-flex; align-items: center; gap: 6px; }
 .sw-crm-history li > button { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; width: 100%; padding: 2px 4px; border: 0; border-radius: 6px; background: none; font: inherit; text-align: left; cursor: pointer; }
 .sw-crm-history li > button:hover { background: var(--tb-f8fafc); }
 .sw-crm-history li > button small { color: var(--tf-64748b); }
