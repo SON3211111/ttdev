@@ -1,7 +1,8 @@
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { usePhone } from './use-phone'
-import { ArrowRight, Building2, RotateCcw, Users, ChevronDown, ChevronsDownUp, ChevronsUpDown, X } from 'lucide-react'
+import { ArrowRight, Building2, Columns3, LayoutList, List, RotateCcw, Table2, UserRound, Users, ChevronDown, ChevronsDownUp, ChevronsUpDown, X } from 'lucide-react'
 import { UNDO_MS } from './trash-store'
+import PickMenu from './PickMenu'
 import { CategoryBadges } from './SharedBadges'
 import { collabText, overdueDays, workCode, type Task, type WorkStatus } from './smartwork-data'
 
@@ -235,7 +236,22 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
   const split = !phone && layout !== 'status' && density !== 'count'
   const current = lanes.find(lane => lane.key === picked) ?? lanes[0]
 
-  const modes = <div className="sw-board-options">
+  // 모두 접기·펼치기: 줄이 여러 개인 담당자별·업체별 카드 보기에서만(휴대폰).
+  const foldAll = density !== 'count' && !split && lanes.length > 1 && <button type="button" className="sw-board-foldall"
+    onClick={() => {
+      const keys = lanes.map(lane => lane.key), all = keys.every(key => folded.includes(key))
+      const next = all ? folded.filter(key => !keys.includes(key)) : [...new Set([...folded, ...keys])]
+      localStorage.setItem('ttech-board-folded', JSON.stringify(next)); setFolded(next)
+    }}>
+    {lanes.every(lane => folded.includes(lane.key)) ? <><ChevronsUpDown size={15} aria-hidden="true" />모두 펼치기</> : <><ChevronsDownUp size={15} aria-hidden="true" />모두 접기</>}</button>
+  // 휴대폰은 단추 여섯 개 대신 목록 두 개: 담당자 목록과 같은 폭으로 한 줄에 놓는다.
+  const modes = phone ? <>
+    <PickMenu name="보기 방식" className="sw-board-pick" current={layout} onPick={value => setLayout(value as Layout)} items={[
+      { value: 'status', name: '상태별', icon: Columns3 }, ...(groupable ? [{ value: 'person', name: '담당자별', icon: UserRound }] : []), { value: 'company', name: '업체별', icon: Building2 }]} />
+    <PickMenu name="카드 크기" className="sw-board-pick" current={density} onPick={value => setDensity(value as Density)} items={[
+      { value: 'card', name: '크게', icon: LayoutList }, { value: 'line', name: '한 줄', icon: List }, { value: 'count', name: '요약', note: '건수 표', icon: Table2 }]} />
+    {foldAll}
+  </> : <div className="sw-board-options">
     <div className="sw-mode" role="group" aria-label="칸반 보기 방식">
       <button type="button" aria-pressed={layout === 'status'} onClick={() => setLayout('status')}>상태별</button>
       {groupable && <button type="button" aria-pressed={layout === 'person'} onClick={() => setLayout('person')}>담당자별</button>}
@@ -250,14 +266,6 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
 
   if (loading) return <>{head(modes)}<p className="sw-empty" role="status">업무를 불러오는 중…</p></>
   return <>{head(modes)}<div className="sw-board-wrap">
-    {/* 모두 접기·펼치기: 줄이 여러 개인 담당자별·업체별 카드 보기에서만, 목록 위 오른쪽에 작게. */}
-    {density !== 'count' && !split && lanes.length > 1 && <button type="button" className="sw-board-foldall"
-      onClick={() => {
-        const keys = lanes.map(lane => lane.key), all = keys.every(key => folded.includes(key))
-        const next = all ? folded.filter(key => !keys.includes(key)) : [...new Set([...folded, ...keys])]
-        localStorage.setItem('ttech-board-folded', JSON.stringify(next)); setFolded(next)
-      }}>
-      {lanes.every(lane => folded.includes(lane.key)) ? <><ChevronsUpDown size={15} aria-hidden="true" />모두 펼치기</> : <><ChevronsDownUp size={15} aria-hidden="true" />모두 접기</>}</button>}
     {phone && density !== 'count' && <div className="sw-board-tabs" role="tablist" aria-label="상태">{columns.map((status, index) =>
       <button type="button" role="tab" key={status} className={'sw-board-tab-' + index}
         aria-selected={phoneStatus === status} onClick={() => setPhoneStatus(status)}><i aria-hidden="true" />{status}<small>{tasks.filter(task => task.status === status).length}</small></button>)}</div>}
@@ -313,8 +321,7 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
           const own = statusPick === 'all' ? tasks : tasks.filter(task => task.status === statusPick), late = own.filter(task => overdueDays(task, today) > 0).length
           const all: Lane = { key: 'status', name: '전체', mine: false, last: false, has: () => true, tasks, overdue: late, open: 0 }
           return <section className="sw-board-picked" aria-label={(statusPick === 'all' ? '전체' : statusPick) + ' 업무'}>
-            <header><strong>{statusPick === 'all' ? '전체' : statusPick}</strong><span>{own.length}건</span>
-              {late > 0 && <b className="sw-overdue-badge">지연 {late}</b>}</header>
+            <header><strong>{statusPick === 'all' ? '전체' : statusPick}</strong><span>{own.length}건</span></header>
             {statusPick === 'all' ? <div className="sw-board" role="list" aria-label="칸반">{columns.map((status, index) => column(tasks, status, index, all))}</div>
               : <div className="sw-board sw-board-single" role="list" aria-label="칸반">{column(tasks, statusPick, columns.indexOf(statusPick), all)}</div>}
           </section>
@@ -334,7 +341,6 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
         </div>
         {current && <section className="sw-board-picked" aria-label={current.name + ' 업무'}>
           <header><strong>{current.name}</strong><span>{current.tasks.length}건</span>
-            {current.overdue > 0 && <b className="sw-overdue-badge">지연 {current.overdue}</b>}
             {layout === 'company' && openCompany && !current.last && <button type="button" className="sw-board-picked-info" onClick={() => openCompany(current.name)}
               aria-label={`${current.name} 업체 정보`}><Building2 size={13} aria-hidden="true" />업체 정보</button>}
           </header>
