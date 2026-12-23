@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowLeft, Check, CheckSquare, Plus, Search, X, Clock3, Link2, MapPin, Printer, UserRound, Users } from 'lucide-react'
+import { Check, CheckSquare, Plus, Search, X, Clock3, MapPin, UserRound, Users, Trash2 } from 'lucide-react'
 import { teamGet, teamWrite, withTeam, type TeamMember, type TeamUser } from '../api/team'
 import { watchTeamChanges } from '../api/team-changes'
-import { canGoBack } from '../navigation'
-import { DatePick, EditConflictNotice, MoreMenu } from '../components/ReportParts'
+import { leaveSafely, type Leave } from '../navigation'
+import { useLeaveGuard } from '../components/use-leave-guard'
+import ConfirmPopup from '../components/ConfirmPopup'
+import { DatePick, EditConflictNotice, ShareIcons } from '../components/ReportParts'
 import { ApiRequestError } from '../api/request'
 import { koreanDay, shiftDay } from '../components/report-dates'
 import CollaboratorPicker from '../components/CollaboratorPicker'
@@ -84,7 +86,7 @@ function WorkPicker({ formId, work, initial, onEdit, emptyText }: { formId: stri
 
 // 관리자는 teamId로 고른 팀의 보고서를 읽기 전용(readOnly)으로 봅니다.
 export default function TeamMeetings({ user, kind, teamId, readOnly = false, initialDay, onBack }: {
-  user: TeamUser; kind: Kind; teamId?: number; readOnly?: boolean; initialDay?: string; onBack?: () => void
+  user: TeamUser; kind: Kind; teamId?: number; readOnly?: boolean; initialDay?: string; /** 지운 뒤 돌아갈 곳 */ onBack?: () => void
 }) {
   const [day, setDay] = useState(() => initialDay ?? period(kind))
   const [result, setResult] = useState<{ day: string; value: Meeting | null; work: LinkedWork[] }>()
@@ -95,8 +97,13 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
   const [reloadCount, setReloadCount] = useState(0)
   const [members, setMembers] = useState<TeamMember[]>([])
   const [membersReady, setMembersReady] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const [removing, setRemoving] = useState(false)
+  // 저장된 회의록을 고치는 중(2026-12-23). 주간보고처럼 읽기 화면의 '수정'을 눌러야 입력 칸이 된다.
+  const [revising, setRevising] = useState(false)
   const editing = useRef(false)
+  const [leave, setLeave] = useLeaveGuard(() => editing.current)
+  // '저장'을 고르고 떠나는 중: 저장에 성공하면 떠나고, 실패하면 머문다.
+  const leaving = useRef<Leave>(undefined)
   const operation = useRef(0)
   const version = useRef<string | null | undefined>(undefined)
   const path = `meetings/${kind}/${day}`
@@ -104,7 +111,8 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
   const meeting = ready ? result.value : null
   const work = ready ? result.work : []
   // 결재 단계는 없습니다(2026-12-11). 처음 쓰는 건 같은 팀 누구나, 저장된 회의록은 작성자만 고칩니다(2026-12-21).
-  const editable = !readOnly && (!meeting || meeting.authorId === user.id)
+  const canEdit = !readOnly && (!meeting || meeting.authorId === user.id)
+  const editable = canEdit && (!meeting || revising)
 
   useEffect(() => {
     if (!day || pending) return
@@ -141,11 +149,6 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
     return () => controller.abort()
   }, [teamId])
 
-  function copyLink() {
-    const link = `${location.origin}${location.pathname}#team-reports?kind=${kind}&date=${day}${teamId ? '&team=' + teamId : ''}`
-    void navigator.clipboard?.writeText(link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000) })
-  }
-
   async function save(input: object) {
     if (readOnly) return
     operation.current++
@@ -157,9 +160,15 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
       version.current = value.version
       editing.current = false
       setResult({ day, value, work })
+      setRevising(false)
       setConflict(false)
       setSaved(true)
+      const next = leaving.current
+      leaving.current = undefined
+      next?.go()
     } catch (error) {
+      leaving.current?.stay()
+      leaving.current = undefined
       if (error instanceof ApiRequestError && error.code === 'EDIT_CONFLICT') setConflict(true)
       else setError(error instanceof Error ? error.message : '회의 보고서를 저장하지 못했습니다.')
     } finally {
@@ -167,6 +176,29 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
     }
   }
 
+  // 회의록 삭제(2026-12-23): 작성자만, 확인 팝업 뒤 바로 지우고 목록으로 돌아간다.
+  async function remove() {
+    setRemoving(false)
+    operation.current++
+    setPending(true)
+    setError('')
+    setSaved(false)
+    try {
+      await teamWrite(withTeam(path, teamId), 'DELETE', { baseVersion: meeting?.version ?? null })
+      version.current = null
+      editing.current = false
+      setRevising(false)
+      setConflict(false)
+      setResult({ day, value: null, work })
+      setReloadCount(count => count + 1)
+      onBack?.()
+    } catch (error) {
+      if (error instanceof ApiRequestError && error.code === 'EDIT_CONFLICT') setConflict(true)
+      else setError(error instanceof Error ? error.message : '회의록을 지우지 못했습니다.')
+    } finally {
+      setPending(false)
+    }
+  }
 
   async function reload() {
     operation.current++
@@ -192,22 +224,36 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
     // 주간회의는 월요일 기준이라, 날짜 칸에서 다른 요일을 골라도 그 주 월요일로 맞춥니다(주간보고와 같음).
     if (kind === 'weekly') value = shiftDay(value, -((new Date(value + 'T00:00:00Z').getUTCDay() + 6) % 7))
     if (day === value) return
-    operation.current++
-    version.current = undefined
-    editing.current = false
-    setDay(value)
-    setError('')
-    setSaved(false)
-    setConflict(false)
+    const next = value
+    leaveSafely(() => {
+      operation.current++
+      version.current = undefined
+      editing.current = false
+      setRevising(false)
+      setDay(next)
+      setError('')
+      setSaved(false)
+      setConflict(false)
+    })
+  }
+
+  // 쓰다가 떠날 때(2026-12-23): 회의록은 초안이 없어 '저장'하면 팀에 바로 보인다. 아니오는 저장하지 않고 떠나고, 바깥 누르기·Esc는 계속 쓰기.
+  function answerLeave(answer: 'save' | 'discard' | 'stay') {
+    if (!leave) return
+    setLeave(undefined)
+    if (answer === 'discard') { editing.current = false; leave.go(); return }
+    const form = document.getElementById(formId) as HTMLFormElement | null
+    if (answer === 'stay' || pending || !form || !form.reportValidity()) return leave.stay()
+    leaving.current = leave
+    form.requestSubmit()
   }
 
 
   const formId = `meeting-form-${kind}`
   const title = kind === 'daily' ? '일일회의' : '주간회의'
-  const backLabel = canGoBack() ? '뒤로' : '목록'
   const linkedWork = (meeting?.workIds ?? []).filter(id => work.some(item => item.id === id))
 
-  // 보고서 화면 정리(2026-12-21 사용자 요청): 위는 제목·날짜·'⋯'만, 아래 한 줄에 '← 목록'과 '저장'.
+  // 보고서 화면 정리(2026-12-21 사용자 요청): 위는 제목·날짜와 링크 복사·인쇄 아이콘, 아래 한 줄에 단추. 2026-12-23: 업무 상세처럼 휴지통은 왼쪽 아래, 수정(취소·저장)은 오른쪽 아래.
   // 본문은 한 칸: 속성 목록(시간·장소·참석자·다룬 업무) 아래에 회의 내용.
   return <section className="sw-rp sw-rp-meeting sw-rp-detail" aria-labelledby="meeting-title">
     <header className="sw-rp-bar">
@@ -217,9 +263,8 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
       </DatePick>
       <div className="sw-rp-bar-end">
         {ready && !meeting && <span className="sw-rp-bar-note">아직 작성 전</span>}
-        {meeting && !editable && <span className="sw-rp-bar-note" title="작성자만 고칠 수 있어요"><UserRound size={14} />{shortName(meeting.author)} 작성{!readOnly && ' · 읽기 전용'}</span>}
-        {copied && <span role="status" className="sw-rp-saved-text"><Check size={14} />링크를 복사했어요</span>}
-        {meeting && <MoreMenu items={[{ label: '링크 복사', icon: <Link2 size={15} />, run: copyLink }, { label: '인쇄', icon: <Printer size={15} />, run: () => window.print() }]} />}
+        {meeting && !canEdit && <span className="sw-rp-bar-note" title="작성자만 고칠 수 있어요"><UserRound size={14} />{shortName(meeting.author)} 작성{!readOnly && ' · 읽기 전용'}</span>}
+        {meeting && !revising && <ShareIcons route={`team-reports?kind=${kind}&date=${day}${teamId ? '&team=' + teamId : ''}`} />}
       </div>
     </header>
     {error && <p role="alert" className="ttech-error">{error}</p>}
@@ -265,12 +310,18 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
         </section>}
       </div>}
     </div>}
-    {ready && (onBack || editable) && <footer className="sw-rp-foot">
-      {onBack && <button type="button" className="sw-secondary sw-rp-foot-back" onClick={onBack}><ArrowLeft size={16} aria-hidden="true" />{backLabel}</button>}
+    {ready && canEdit && <footer className="sw-rp-foot">
+      {meeting && canEdit && !revising && <button type="button" className="sw-danger sw-delete-ghost sw-rp-trash" aria-label="삭제" title="삭제" disabled={pending} onClick={() => setRemoving(true)}><Trash2 size={18} aria-hidden="true" /></button>}
       <div className="sw-rp-foot-end">
         {saved && <span role="status" className="sw-rp-saved-text"><Check size={14} />저장했어요</span>}
+        {meeting && !revising && <button type="button" className="sw-primary sw-rp-save" disabled={pending} onClick={() => { setSaved(false); setRevising(true) }}>수정</button>}
+        {meeting && editable && <button type="button" className="sw-secondary sw-rp-save" disabled={pending} onClick={() => leaveSafely(() => { editing.current = false; setRevising(false) })}>취소</button>}
         {editable && <button type="submit" form={formId} className="sw-primary sw-rp-save" disabled={pending}>저장</button>}
       </div>
     </footer>}
+    {leave && <ConfirmPopup title={meeting ? '고친 내용을 저장할까요?' : '저장하고 나갈까요?'} text={`저장하지 않으면 지금 ${meeting ? '고친' : '쓴'} 내용이 사라져요.`} action="저장"
+      other={{ label: '아니오', run: () => answerLeave('discard') }} cancel={() => answerLeave('stay')} confirm={() => answerLeave('save')} />}
+    {removing && <ConfirmPopup title="회의록을 지울까요?" name={`${title} · ${koreanDay(day)}`} text="지우면 되살릴 수 없어요. 다룬 업무는 그대로 남아요." action="삭제" tone="danger"
+      cancel={() => setRemoving(false)} confirm={() => void remove()} />}
   </section>
 }

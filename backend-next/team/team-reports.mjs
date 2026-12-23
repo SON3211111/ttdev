@@ -52,6 +52,12 @@ function pickWork(ids, choices, field) {
 
 // 보고서는 팀 단위입니다. 다른 팀을 조회(관리자·대표·본부장)할 때는 그 팀의 게시된 팀 보고만 읽습니다.
 // 업무 비서(assistant-llm-v2-exec.mjs)도 같은 권한으로 내용을 읽도록 데이터만 돌려주는 함수를 export합니다.
+// 전에 고른 업무는 그 뒤 상태가 바뀌었어도(예정이던 일이 완료됨) 다시 저장할 때 빠지지 않게 고를 수 있는 목록에 남긴다.
+function withPicked(choices, work) {
+  const keep = (list, picked = []) => [...list, ...picked.filter(item => !list.some(row => row.id === item.id))]
+  return { completed: keep(choices.completed, work?.completed), upcoming: keep(choices.upcoming, work?.upcoming) }
+}
+
 export async function reportData(db, week, user, team) {
   const self = user.id
   const own = team === user.teamId
@@ -69,8 +75,8 @@ export async function reportData(db, week, user, team) {
   const submittedBy = await query(db, `SELECT r.user_id AS userId,u.name,r.submitted_at AS submittedAt FROM team_reports r JOIN team_users u ON u.id=r.user_id
     WHERE r.week_start=@week AND r.team_id=@team AND r.kind='personal' AND r.submitted_at IS NOT NULL ORDER BY u.name,u.id`, { week, team })
   const work = personal?.work ?? (own ? await weekWork(db, week, self, team) : { completed: [], upcoming: [] })
-  // 아직 제출 전인 내 보고면 고를 수 있는 업무 목록도 함께 준다.
-  const choices = own && !personal?.submittedAt ? await workChoices(db, self, team) : undefined
+  // 내 보고는 제출한 뒤에도 고칠 수 있으므로(2026-12-23) 고를 수 있는 업무 목록을 함께 준다.
+  const choices = own ? withPicked(await workChoices(db, self, team), personal?.work) : undefined
   return { personal, team: teamReport, submissions, submittedBy, ...work, ...(choices && { choices }) }
 }
 
@@ -80,34 +86,38 @@ async function readReports(db, week, user, team) {
 
 async function saveReport(db, request, week, kind, user, team) {
   if (kind === 'team' && !canManageTeam(user, team)) throw new ApiError(403, 'FORBIDDEN', '팀 보고는 그 팀 구성원만 작성할 수 있습니다.')
-  const input = await body(request, [...fields, 'submit', 'baseVersion', 'completedIds', 'upcomingIds'])
+  const input = await body(request, [...fields, 'submit', 'baseVersion', 'completedIds', 'upcomingIds', 'completedNote', 'upcomingNote'])
   if (typeof input.submit !== 'boolean') validate('submit')
   const [accomplishments, issues, nextPlan] = fields.map(field => text(input[field], field, 4000) ?? '')
-  if (input.submit && ![accomplishments, issues, nextPlan].some(Boolean)) validate('accomplishments', '보고 내용을 입력해 주세요.')
+  // 완료 업무·다음 주 예정 칸에 직접 쓴 글(2026-12-23). 고른 업무 목록과 함께 snapshot에 남긴다.
+  const [completedNote, upcomingNote] = ['completedNote', 'upcomingNote'].map(field => text(input[field], field, 2000) ?? '')
+  if (input.submit && ![accomplishments, issues, nextPlan, completedNote, upcomingNote].some(Boolean)) validate('accomplishments', '보고 내용을 입력해 주세요.')
   // 팀 보고는 팀·주마다 한 장을 같이 고친다(처음 쓴 사람이 작성자로 남는다). 개인 보고는 사람마다 한 장.
   const parameters = { week, userId: user.id, kind, team }
   return changeTransaction(db, async (tx, emit) => {
     // 예전 팀장별 팀 보고가 한 주에 여러 장이면 읽기(reportData)·목록(reportWeeks)과 같은 줄을 고른다: 게시된 최신 > 이름순 첫 초안.
-    const [existing] = await query(tx, `SELECT TOP (1) r.submitted_at AS submittedAt,r.user_id AS userId,r.edit_version AS version FROM team_reports r WITH (UPDLOCK,HOLDLOCK)
+    const [existing] = await query(tx, `SELECT TOP (1) r.submitted_at AS submittedAt,r.user_id AS userId,r.edit_version AS version,r.snapshot FROM team_reports r WITH (UPDLOCK,HOLDLOCK)
       JOIN team_users u ON u.id=r.user_id
       WHERE r.team_id=@team AND r.week_start=@week AND r.kind=@kind AND (@kind='team' OR r.user_id=@userId)
       ORDER BY CASE WHEN r.submitted_at IS NULL THEN 1 ELSE 0 END,r.submitted_at DESC,u.name,u.id`, parameters)
     if (existing) parameters.userId = existing.userId
-    if (kind === 'team' || input.baseVersion !== undefined) assertSameVersion(input.baseVersion, existing?.version)
-    if (existing?.submittedAt) throw new ApiError(409, 'REPORT_SUBMITTED', '제출한 보고는 수정할 수 없습니다.')
+    if (kind === 'team' || existing?.submittedAt || input.baseVersion !== undefined) assertSameVersion(input.baseVersion, existing?.version)
+    // 제출한 내 보고는 제출된 채로 고친다(2026-12-23 사용자 결정). 게시한 팀 보고는 잠긴다.
+    if (existing?.submittedAt && (kind === 'team' || !input.submit)) throw new ApiError(409, 'REPORT_SUBMITTED', kind === 'team' ? '게시한 팀 보고는 수정할 수 없습니다.' : '이미 제출한 보고입니다. 최신 내용을 불러온 뒤 수정해 주세요.')
     // 고른 목록이 오면 그대로(본인 업무인지 확인), 안 오면(예전 화면) 자동 목록. 고른 목록은 초안 저장 때도 남긴다.
     let work = { completed: [], upcoming: [] }
     if (kind === 'personal') {
       if (input.completedIds !== undefined || input.upcomingIds !== undefined) {
-        const choices = await workChoices(tx, user.id, team)
+        const choices = withPicked(await workChoices(tx, user.id, team), existing?.snapshot ? JSON.parse(existing.snapshot) : null)
         work = { completed: pickWork(input.completedIds ?? [], choices.completed, 'completedIds'), upcoming: pickWork(input.upcomingIds ?? [], choices.upcoming, 'upcomingIds') }
       } else work = await weekWork(tx, week, user.id, team)
+      work = { ...work, completedNote, upcomingNote }
     }
-    const snapshot = kind === 'personal' && (input.submit || input.completedIds !== undefined || input.upcomingIds !== undefined) ? JSON.stringify(work) : null
+    const snapshot = kind === 'personal' && (input.submit || input.completedIds !== undefined || input.upcomingIds !== undefined || completedNote || upcomingNote) ? JSON.stringify(work) : null
     const values = { ...parameters, accomplishments, issues, nextPlan, snapshot, submit: input.submit ? 1 : 0 }
     if (existing) {
       await query(tx, `UPDATE team_reports SET accomplishments=@accomplishments,issues=@issues,next_plan=@nextPlan,
-        snapshot=@snapshot,submitted_at=CASE WHEN @submit=1 THEN SYSUTCDATETIME() END,edit_version=NEWID()
+        snapshot=@snapshot,submitted_at=CASE WHEN @submit=1 THEN COALESCE(submitted_at,SYSUTCDATETIME()) END,edit_version=NEWID()
         WHERE team_id=@team AND week_start=@week AND user_id=@userId AND kind=@kind`, values)
     } else {
       await query(tx, `INSERT INTO team_reports (week_start,user_id,kind,accomplishments,issues,next_plan,snapshot,submitted_at,team_id)
@@ -117,6 +127,22 @@ async function saveReport(db, request, week, kind, user, team) {
       WHERE r.team_id=@team AND r.week_start=@week AND r.user_id=@userId AND r.kind=@kind`, parameters)
     emit({ type: 'report', team, week, kind, userId: user.id, submitted: input.submit })
     return Response.json({ report: reportView(row), ...work })
+  })
+}
+
+// 내 보고 삭제(2026-12-23 사용자 결정): 본인 것만, 초안이든 제출한 것이든 바로 지운다. 팀 보고는 여러 명이 함께 쓰는 한 장이라 없다.
+async function deletePersonal(db, request, week, user, team) {
+  const input = await body(request, ['baseVersion'])
+  const parameters = { week, userId: user.id, team }
+  const mine = "team_id=@team AND week_start=@week AND user_id=@userId AND kind='personal'"
+  return changeTransaction(db, async (tx, emit) => {
+    const [existing] = await query(tx, `SELECT submitted_at AS submittedAt,edit_version AS version FROM team_reports WITH (UPDLOCK,HOLDLOCK) WHERE ${mine}`, parameters)
+    if (!existing) throw new ApiError(404, 'NOT_FOUND', '작성한 보고가 없습니다.')
+    assertSameVersion(input.baseVersion, existing.version)
+    await query(tx, `DELETE FROM team_reports WHERE ${mine}`, parameters)
+    // 제출한 보고를 지우면 팀원의 제출 현황·대시보드도 바뀐다.
+    emit({ type: 'report', team, week, kind: 'personal', userId: user.id, submitted: !!existing.submittedAt })
+    return new Response(null, { status: 204 })
   })
 }
 
@@ -160,6 +186,7 @@ export async function teamReports(db, request, [value, kind, ...extra], user, te
   if (!value || extra.length) return
   const week = date(value, 'week')
   if (new Date(week).getUTCDay() !== 1) validate('week', '월요일을 선택해 주세요.')
+  if (kind === 'personal' && request.method === 'DELETE') return deletePersonal(db, request, week, user, team)
   if (!kind && request.method === 'GET') return readReports(db, week, user, team)
   if (['personal', 'team'].includes(kind) && request.method === 'PUT') return saveReport(db, request, week, kind, user, team)
 }

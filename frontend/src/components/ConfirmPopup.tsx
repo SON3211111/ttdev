@@ -1,11 +1,12 @@
 // 확인 팝업(2026-12-22 사용자 요청): 브라우저 확인창 대신 앱 안의 작은 팝업. 아이콘·취소 버튼 없이 가운데 정렬로
 // 제목 · 대상 이름 · 안내 문구 · 실행 버튼 하나. Esc·바깥 누르기로 닫으면 취소다. 다른 팝업 위에 떠도 이것만 닫힌다.
+// other: 실행 버튼 왼쪽에 놓는 다른 선택(예: 저장하지 않고 나가기의 '아니오').
 // 업무 삭제(TaskDrawer)와 휴지통의 되살리기·영구 삭제(TrashDialog)가 같이 쓴다.
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 
-export default function ConfirmPopup({ title, name, text, action, tone = 'primary', cancel, confirm }: {
-  title: string; name?: string; text: string; action: string; tone?: 'primary' | 'danger'; cancel: () => void; confirm: () => void
+export default function ConfirmPopup({ title, name, text, action, tone = 'primary', other, cancel, confirm }: {
+  title: string; name?: string; text: string; action: string; tone?: 'primary' | 'danger'; other?: { label: string; run: () => void }; cancel: () => void; confirm: () => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { ref.current?.showModal() }, [])
@@ -18,6 +19,7 @@ export default function ConfirmPopup({ title, name, text, action, tone = 'primar
     {name && <p className="sw-trash-confirm-name">{name}</p>}
     <p>{text}</p>
     <div className="sw-trash-confirm-actions">
+      {other && <button type="button" className="sw-secondary" onClick={other.run}>{other.label}</button>}
       <button type="button" className={tone === 'danger' ? 'sw-trash-confirm-danger' : 'sw-primary'} autoFocus onClick={confirm}>{action}</button>
     </div>
   </dialog>, document.body)

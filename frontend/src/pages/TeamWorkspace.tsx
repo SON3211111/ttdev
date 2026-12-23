@@ -14,7 +14,8 @@ import WorkspaceHome from './WorkspaceHome'
 import Smartwork from './Smartwork'
 import type { SaveTarget } from '../components/TaskDrawer'
 import { reportDetailRoute, smartViews, workDetailRoute, type View, type WorkDetailLocation } from '../components/smartwork-data'
-import { goBack } from '../navigation'
+import BackButton from '../components/BackButton'
+import { goBack, leaveSafely } from '../navigation'
 import { getPreferences } from '../components/preferences'
 import './TeamWorkspace.css'
 
@@ -209,12 +210,12 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
   const setup = !!session?.setupRequired
 
   function logout() {
-    void run(async () => {
+    leaveSafely(() => void run(async () => {
       await teamWrite<void>('auth/logout', 'POST')
       setSession(current => ({ ...current, user: null, setupRequired: false }))
       setSelectedTeam(undefined)
       navigate('portal')
-    })
+    }))
   }
 
   // 다른 팀을 고르면 팀 캘린더로 이동하고, 워크스페이스 선택 화면으로 가면 내 팀으로 돌아옵니다.
@@ -239,6 +240,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
 
   const reportsPanel = user && <>
     <header className="sw-page-intro sw-page-head-reports">
+      {meetingLink && <span className="sw-page-back"><BackButton onBack={() => backFromReport(currentReport)} fallback="목록" /></span>}
       <h1 className="sw-page-title">회의·보고서</h1>{viewTeamName && <span>{viewTeamName}</span>}
     </header>
     {/* 종류 고르기는 얇은 탭 한 줄(2026-12-21 보고서 화면 정리: 큰 카드 세 개 대신). */}
@@ -249,7 +251,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
         </button>)}
     </div>
     {currentReport === 'personal' ? (meetingLink
-      ? <TeamReports key={'reports-' + (viewTeam ?? 'own') + '-' + (linkedDay ?? '')} members={members} teamId={viewTeam} readOnly={!!viewTeam} initialWeek={linkedDay} onBack={() => backFromReport('personal')} />
+      ? <TeamReports key={'reports-' + (viewTeam ?? 'own') + '-' + (linkedDay ?? '')} members={members} teamId={viewTeam} readOnly={!!viewTeam} initialWeek={linkedDay} />
       // 주간 업무보고도 주차 목록이 먼저이고, 줄을 누르면 그 주 보고 화면(team-reports?kind=personal&date=)을 엽니다.
       : <ReportWeekList key={'weeks-' + (viewTeam ?? 'own')} teamId={viewTeam} readOnly={!!viewTeam} manager={!!user.isAdmin}
         open={week => navigate(`team-reports?kind=personal&date=${week}${viewTeam ? '&team=' + viewTeam : ''}`)} />)
@@ -336,6 +338,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
         navigate(next === 'portal' ? 'portal' : `smart-${next}`)
       }}
       reports={reportsPanel} workspacePanel={workspacePanel} settingsPanel={settingsPanel} openDetail={navigate}
+      onReportBack={meetingLink ? () => backFromReport(currentReport) : undefined}
       teamName={viewTeamName} teamId={viewTeam} teamKind={viewTeamKind} readOnly={!!viewTeam}
       teams={viewAll ? teams : undefined} ownTeamId={user?.teamId ?? undefined} selectTeam={id => {
         const team = id === user?.teamId ? undefined : id

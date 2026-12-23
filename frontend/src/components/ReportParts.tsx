@@ -1,6 +1,6 @@
 // 회의·보고서 화면(TeamMeetings·TeamReports)이 함께 쓰는 조각: 날짜 이동, 제출 단계, 작성 칸, 읽기 칸.
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Check, ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { Check, ChevronLeft, ChevronRight, Link2, Printer } from 'lucide-react'
 import { shiftDay } from './report-dates'
 
 // 앞뒤 화살표와 날짜 칸. 날짜 칸을 직접 바꿀 수도 있습니다(input은 화면에 보이되 글자로 날짜를 함께 보여 줌).
@@ -66,22 +66,13 @@ export function DatePick({ label, value, disabled, onChange, children }: {
   </label>
 }
 
-// 자주 안 쓰는 동작(링크 복사·인쇄)을 묶는 '⋯' 메뉴.
-export function MoreMenu({ items }: { items: { label: string; icon: ReactNode; run: () => void }[] }) {
-  const [open, setOpen] = useState(false)
-  const box = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!open) return
-    const close = (event: PointerEvent) => { if (!box.current?.contains(event.target as Node)) setOpen(false) }
-    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }
-    document.addEventListener('pointerdown', close)
-    document.addEventListener('keydown', escape)
-    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', escape) }
-  }, [open])
-  return <div className="sw-rp-more" ref={box}>
-    <button type="button" className="sw-rp-icon" aria-label="더 보기" title="더 보기" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen(state => !state)}><MoreHorizontal size={18} /></button>
-    {open && <div className="sw-rp-more-menu" role="menu">
-      {items.map(item => <button key={item.label} type="button" role="menuitem" onClick={() => { item.run(); setOpen(false) }}>{item.icon}{item.label}</button>)}
-    </div>}
+// 읽는 화면의 링크 복사·인쇄(2026-12-23 사용자 요청): 업무 상세처럼 오른쪽 위에 아이콘으로 바로 보인다. route는 # 뒤 주소.
+export function ShareIcons({ route }: { route: string }) {
+  const [copied, setCopied] = useState(false)
+  return <div className="sw-head-actions">
+    <button className="sw-head-icon" type="button" aria-label={copied ? '링크 복사됨' : '링크 복사'} title={copied ? '링크를 복사했어요' : '링크 복사'}
+      onClick={() => void navigator.clipboard?.writeText(`${location.origin}${location.pathname}#${route}`).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000) })}>
+      {copied ? <Check size={16} aria-hidden="true" /> : <Link2 size={17} aria-hidden="true" />}</button>
+    <button className="sw-head-icon" type="button" aria-label="인쇄" title="인쇄" onClick={() => window.print()}><Printer size={16} aria-hidden="true" /></button>
   </div>
 }

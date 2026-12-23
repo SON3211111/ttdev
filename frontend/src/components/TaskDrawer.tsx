@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { ArrowLeft, Bell, CalendarDays, Check, ChevronDown, Clock, Eye, FileText, Link2, Maximize2, Plus, Printer, Search, Trash2, UserRound, Users, X } from 'lucide-react'
+import { Bell, CalendarDays, Check, ChevronDown, Clock, Eye, FileText, Link2, Maximize2, Plus, Printer, Search, Trash2, UserRound, Users, X } from 'lucide-react'
 import { teamGet, type TeamKind } from '../api/team'
 import ConfirmPopup from './ConfirmPopup'
 import { ApiRequestError } from '../api/request'
@@ -253,14 +253,14 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
     {inline && historyPath && <WorkHistory key={historyPath} path={historyPath} />}
   </section>
   const content = <>
-    <header>{inline && <button className="sw-icon-button" type="button" aria-label="뒤로" title="뒤로" disabled={pending} onClick={dismiss}><ArrowLeft size={20} /></button>}
+    <header>
       {task && !editable && ownerShort ? <div className="sw-head-owner"><span className="sw-head-avatar" aria-hidden="true">{ownerShort.slice(0, 1)}</span>
         <span><h2 id="sw-drawer-title">{ownerShort}</h2><small>{ownerTeam ? ownerTeam + ' · ' : ''}담당</small></span></div>
         : <h2 id="sw-drawer-title">{source ? '납품 등록' : task ? (editable ? '업무 수정' : '업무 상세') : '새 업무 등록'}</h2>}
       {/* 창 조작은 오른쪽 위 한 묶음: 크게 보기(전체 상세)와 닫기(2026-12-17). */}
       {(openFull || !inline || task) && <div className="sw-head-actions">
         {inline && task && headerTools}
-        {/* 전체 상세 화면: 링크 복사·인쇄는 머리 오른쪽 아이콘으로(2026-12-17). 돌아가기는 왼쪽 화살표가 한다. */}
+        {/* 전체 상세 화면: 링크 복사·인쇄는 머리 오른쪽 아이콘으로(2026-12-17). 돌아가기는 카드 밖 페이지 제목 왼쪽(BackButton)이 한다. */}
         {inline && task && !editable && <>
           <button className="sw-head-icon" type="button" aria-label={copied ? '링크 복사됨' : '링크 복사'} title={copied ? '링크를 복사했어요' : '링크 복사'} disabled={pending} onClick={() => void run(async () => {
             await navigator.clipboard.writeText(location.href)

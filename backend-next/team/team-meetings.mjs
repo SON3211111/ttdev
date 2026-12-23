@@ -6,7 +6,7 @@ import { changeTransaction } from './change-events.mjs'
 const fields = ['agenda', 'decisions', 'followups']
 // 회의록은 처음 작성한 사람만 고친다(2026-12-21 사용자 결정, 이전에는 같은 팀 누구나). 다른 팀원은 읽기만 한다.
 function assertAuthor(current, user) {
-  if (current && current.authorId !== user.id) throw new ApiError(403, 'MEETING_AUTHOR_ONLY', '회의록은 처음 작성한 사람만 고칠 수 있습니다.')
+  if (current && current.authorId !== user.id) throw new ApiError(403, 'MEETING_AUTHOR_ONLY', '회의록은 처음 작성한 사람만 고치거나 지울 수 있습니다.')
 }
 const detailFields = ['time', 'place', 'attendeeIds']
 const followupFields = ['title', 'assigneeId', 'dueDate', 'category', 'company']
@@ -89,6 +89,19 @@ export async function teamMeetings(db, request, [kind, value, ...extra], user, t
       await query(tx, 'UPDATE team_meetings SET followup_work_ids=@ids WHERE team_id=@team AND meeting_date=@day AND kind=@kind', { ...params, ids: JSON.stringify(ids) })
       emit({ type: 'meeting', team, kind, day })
       return Response.json(await meeting(tx, params), { status: 201 })
+    })
+  }
+  // 회의록 삭제(2026-12-23 사용자 결정): 작성자만, 휴지통 없이 바로 지운다. 다룬 업무·후속 업무는 업무 목록에 그대로 남는다.
+  if (request.method === 'DELETE' && !extra.length) {
+    const input = await body(request, ['baseVersion'])
+    return changeTransaction(db, async (tx, emit) => {
+      const current = await meeting(tx, params, true)
+      if (!current) throw new ApiError(404, 'NOT_FOUND', '이미 지워졌거나 없는 회의록입니다.')
+      assertAuthor(current, user)
+      assertSameVersion(input.baseVersion, current.version)
+      await query(tx, 'DELETE FROM team_meetings WHERE team_id=@team AND meeting_date=@day AND kind=@kind', params)
+      emit({ type: 'meeting', team, kind, day })
+      return new Response(null, { status: 204 })
     })
   }
   if (request.method !== 'PUT') return

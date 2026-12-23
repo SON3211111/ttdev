@@ -5,6 +5,18 @@ type NavState = { inApp?: boolean } | null
 
 export const inAppState = { inApp: true }
 
+// 쓰던 글이 있을 때 화면을 떠나기 전에 묻기(2026-12-23). 작성 화면이 지킴이를 등록하면 화면 이동이 모두 여기를 거친다.
+// go: 떠난다, stay: 떠나지 않는다(뒤로가기로 이미 바뀐 주소를 되돌린다). 지킴이가 true를 주면 이동을 멈추고 둘 중 하나를 부를 때까지 기다린다.
+export type Leave = { go: () => void; stay: () => void }
+let guard: ((leave: Leave) => boolean) | undefined
+export function setLeaveGuard(next: (leave: Leave) => boolean) {
+  guard = next
+  return () => { if (guard === next) guard = undefined }
+}
+export function leaveSafely(go: () => void, stay: () => void = () => {}) {
+  if (!guard?.({ go, stay })) go()
+}
+
 export function canGoBack() {
   return !!(window.history.state as NavState)?.inApp
 }

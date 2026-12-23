@@ -7,6 +7,7 @@ import Sidebar from '../components/Sidebar'
 import MobileTabBar from '../components/MobileTabBar'
 import MobileAllMenu from '../components/MobileAllMenu'
 import TopHeader from '../components/TopHeader'
+import BackButton from '../components/BackButton'
 import CalendarView, { type CalendarMode } from '../components/CalendarView'
 import TaskDrawer, { type DrawerState, type SaveTarget } from '../components/TaskDrawer'
 import WorkAttachments from '../components/WorkAttachments'
@@ -67,12 +68,14 @@ const spaceLabels = { team: '팀', personal: '개인', company: '전체' }
 // 기본은 내 팀(teamName)입니다. 관리자·대표·본부장이 다른 팀을 고르면 teamId(?team=)로 그 팀을 읽기 전용(readOnly)으로 봅니다.
 // teams·ownTeamId·selectTeam은 사이드바의 팀 공간 전환에 씁니다. teamKind는 새 업무의 처음 구분과 업체 칸 이름, 업체 관리 메뉴 표시를 정합니다(구분 목록은 모든 팀 공통, 2026-12-17).
 export default function Smartwork({ currentView, navigate, openWorkspace, switchWorkspace, user, members, logout, reports, personal = false, companySpace = false,
-  teamName, teamId, teamKind = 'SALES', teams, ownTeamId, selectTeam, readOnly = false, workspacePanel, settingsPanel, detailWorkId, openDetail }: {
+  teamName, teamId, teamKind = 'SALES', teams, ownTeamId, selectTeam, readOnly = false, workspacePanel, settingsPanel, detailWorkId, openDetail, onReportBack }: {
   currentView: View; navigate: (view: View) => void; openWorkspace: () => void; switchWorkspace: (space: SaveTarget) => void; user?: TeamUser | null
   members: { id: number; name: string }[]; logout: () => void; reports: ReactNode; personal?: boolean; companySpace?: boolean
   teamName?: string; teamId?: number; teamKind?: TeamKind; teams?: Team[]; ownTeamId?: number; selectTeam?: (id: number) => void; readOnly?: boolean
   workspacePanel?: ReactNode; settingsPanel?: ReactNode
   detailWorkId?: string; openDetail: (view: WorkDetailLocation) => void
+  /** 회의록·주간보고 상세를 보고 있을 때의 '뒤로' */
+  onReportBack?: () => void
 }) {
   const [tasks, setTasks] = useState<Task[]>()
   // 화면별 목록을 경로(기간)마다 보관합니다. 지금 기간과 앞뒤 기간을 미리 읽어 두어, 달을 옮기면 기다리지 않고 바로 바뀝니다.
@@ -470,6 +473,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
     </HeaderPopover>}
     <span className="sw-head-sep" aria-hidden="true" />
           </>
+  const leaveDetail = () => goBack(() => navigate('calendar'))
   function renderTask(state: DrawerState, inline = false, headerTools?: ReactNode) {
     const task = state.task
     const scope = taskSpace(task ?? state.source)
@@ -477,7 +481,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
     const detailRoute = (id: string): WorkDetailLocation => `${detailPaths[scope]}/${id}${scope === 'team' && teamId ? '?team=' + teamId : ''}`
     const drawerKey = (task?.id ?? (state.source ? 'delivery-' + state.source.id : state.date)) + ':' + detailVersion
     return <TaskDrawer key={drawerKey} startEditing={editAfterReload === drawerKey} headerTools={headerTools}
-      state={state} inline={inline} currentUserName={user?.name} dismiss={() => inline ? goBack(() => navigate('calendar')) : setDrawer(undefined)} save={save}
+      state={state} inline={inline} currentUserName={user?.name} dismiss={() => inline ? leaveDetail() : setDrawer(undefined)} save={save}
       targets={!task || (!viewOnly && user?.id === task.assigneeId) ? saveTargets : undefined} initialTarget={scope}
       historyPath={task && withTeam(path + '/' + task.id + '/history', scope === 'team' ? teamId : undefined)}
       reload={task ? async () => {
@@ -567,7 +571,8 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
           selectTeam={id => { setMenu(false); selectTeam?.(id) }} showClients={!companySpace} showDashboard={showDashboard} />}
         {user && <MobileTabBar view={currentView} navigate={changeView} openMenu={() => setMenu(value => !value)} menuOpen={menu} badge={overdue.length} />}
         <TopHeader portal={portal} view={currentView} navigate={changeView} openWorkspace={openWorkspace} search={search} setSearch={setSearch}
-          notices={notices} onMenu={() => setMenu(value => !value)} user={user} logout={logout} spaceName={spaceName} openWork={openDetail} />
+          notices={notices} onMenu={() => setMenu(value => !value)} user={user} logout={logout} spaceName={spaceName} openWork={openDetail}
+          back={detailWorkId ? { run: leaveDetail, fallback: '캘린더로' } : onReportBack && { run: onReportBack, fallback: '목록' }} />
         {portal ? <PortalHome navigate={changeView} openWorkspace={openWorkspace} user={user} members={members} teamCount={teams?.length ?? 0} sales={sales} briefingRevision={briefingRevision}
           work={shownTasks} briefing={<>
             <span className="sr-only" role="status">{feedback}</span>
@@ -582,8 +587,11 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
           {viewOnly && currentView !== 'workspace' && <p className="sw-readonly-banner"><b>읽기 전용</b>{teamName}을(를) 보고 있습니다.
             {ownTeamId && <button type="button" className="sw-secondary" onClick={() => selectTeam?.(ownTeamId)}>내 팀으로 돌아가기</button>}</p>}
           {/* 전체 상세(2026-12-17): 첨부 파일·연계 회의는 머리 오른쪽 아이콘(개수 표시)을 누르면 열리는 작은 창에서 다룬다. */}
-          {detailWorkId && (detailTask ? renderTask({ date: detailTask.start, task: detailTask }, true, detailTools)
-            : <button type="button" className="sw-secondary" onClick={() => goBack(() => navigate('calendar'))}>돌아가기</button>)}
+          {detailWorkId && <div className="sw-page-intro sw-page-head-detail">
+            <span className="sw-page-back"><BackButton onBack={leaveDetail} fallback="캘린더로" /></span>
+            <h1 className="sw-page-title">업무 상세</h1><span>{spaceLabel}</span>
+          </div>}
+          {detailWorkId && detailTask && renderTask({ date: detailTask.start, task: detailTask }, true, detailTools)}
           {currentView === 'calendar' && !detailWorkId && <>
             <div className="sw-page-intro">
               <h1 className="sw-page-title">캘린더</h1><span>{spaceLabel}</span>

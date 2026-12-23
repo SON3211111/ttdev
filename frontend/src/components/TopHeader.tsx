@@ -4,6 +4,7 @@ import { todayOpenLabel, type View, type WorkDetailLocation } from './smartwork-
 import TrashButton from './TrashDialog'
 import { NotificationMenu } from './NotificationCenter'
 import type { Notices } from './notifications'
+import BackButton from './BackButton'
 import { titleLabel, type TeamUser } from '../api/team'
 import { setSettingsSection, settingsTitles, useSettingsSection, type SettingsSection } from './settings-section'
 
@@ -20,11 +21,12 @@ export function Brand({ short = false }: { short?: boolean }) {
 const pageTitles: Partial<Record<View, string>> = { workspace: '워크스페이스', calendar: '캘린더', board: '업무', dashboard: '대시보드', today: todayOpenLabel,
   notifications: '알림', overdue: '지연 업무', completed: '완료 업무', clients: '업체 관리', reports: '회의·보고서', settings: '설정' }
 
-export default function TopHeader({ portal, view, navigate, openWorkspace, search, setSearch, notices, onMenu, user, logout, spaceName, openWork }: {
+export default function TopHeader({ portal, view, navigate, openWorkspace, search, setSearch, notices, onMenu, user, logout, spaceName, openWork, back }: {
   portal: boolean; view: View; navigate: (view: View) => void; openWorkspace: () => void
   search: string; setSearch: (value: string) => void; notices: Notices; onMenu: () => void
   user?: TeamUser | null; logout: () => void; spaceName?: string
   openWork?: (route: WorkDetailLocation) => void
+  back?: { run: () => void; fallback: string }
 }) {
   // 휴대폰: 검색창 대신 공간 이름과 검색 아이콘을 보여 주고, 아이콘을 누르면 검색창이 윗줄 전체로 열립니다(Smartwork.css 720px).
   const [searching, setSearching] = useState(false)
@@ -52,6 +54,7 @@ export default function TopHeader({ portal, view, navigate, openWorkspace, searc
       <button className="sw-brand-button" type="button" onClick={() => navigate('portal')} aria-label="홈"><Brand /></button>
       {/* 캘린더·워크스페이스·회의·보고서는 아래 바로가기 카드와 겹쳐 상단 메뉴에서는 뺐습니다. */}
     </> : <>
+      {back && <span className="sw-top-back"><BackButton onBack={back.run} fallback={back.fallback} /></span>}
       <p className="sw-top-title"><strong>{title ?? 'T&T'}</strong>{spaceName && <small>{spaceName}</small>}</p>
       {spaceName && <p className="sw-breadcrumb"><span>{spaceName}</span><ChevronRight size={14} aria-hidden="true" /><strong><i aria-hidden="true" />스케줄 관리</strong></p>}
       <form className="sw-search" onSubmit={event => { event.preventDefault(); navigate('calendar') }}>

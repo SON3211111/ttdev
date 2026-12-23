@@ -1985,7 +1985,7 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 }
 /* 전체 상세 크기(2026-12-17): PC·태블릿에서는 본문 영역 폭과 화면 높이를 꽉 채우고, 삭제·수정 줄은 카드 맨 아래(내용이 길면 화면 아래에 붙음). */
 @media (min-width: 721px) {
-  .sw-drawer.sw-inline-detail { display: flex; flex-direction: column; width: 100%; min-height: calc(var(--vh100) - var(--sw-header-height) - 50px); }
+  .sw-drawer.sw-inline-detail { display: flex; flex-direction: column; width: 100%; min-height: calc(var(--vh100) - var(--sw-header-height) - 84px); }
   .sw-inline-detail form { display: flex; flex-direction: column; flex: 1; }
   .sw-inline-detail .sw-drawer-fields { flex: 1; align-content: start; }
   .sw-drawer.sw-inline-detail footer { position: sticky; bottom: 0; z-index: 2; border-radius: 0 0 16px 16px; }
@@ -2563,17 +2563,9 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 .sw-rp-date-pick { padding: 4px 12px; background: transparent; transition: background-color .15s; }
 .sw-rp-date-pick:hover { background: var(--tb-f1f5f9); }
 .sw-rp-date-pick strong { color: var(--tf-334155); font-size: 15px; font-weight: 650; }
-.sw-rp-more { position: relative; }
-.sw-rp-more > .sw-rp-icon { border-color: transparent; color: var(--tf-64748b); }
-.sw-rp-more > .sw-rp-icon:hover, .sw-rp-more > .sw-rp-icon[aria-expanded="true"] { border-color: var(--tb-e2e8f0); background: var(--tb-f1f5f9); color: var(--tf-0f172a); }
-.sw-rp-more-menu { position: absolute; z-index: 8; top: calc(100% + 6px); right: 0; display: grid; min-width: 150px; padding: 6px; border: 1px solid var(--tb-e2e8f0); border-radius: 12px; background: var(--tb-ffffff); box-shadow: 0 10px 28px var(--tb-0f172a1f); }
-.sw-rp-more-menu button { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--tf-1e293b); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
-.sw-rp-more-menu button:hover { background: var(--tb-f1f5f9); }
-.sw-rp-more-menu svg { color: var(--tf-64748b); }
 @media (max-width: 720px) {
   .sw-rp-bar .sw-rp-date-pick { order: 3; padding-left: 4px; }
 }
-@media print { .sw-rp-more { display: none !important; } }
 
 /* 회의 보고서 한 칸 본문 + 아래 버튼 줄(2026-12-21 사용자 요청: 다룬 업무 배치, 저장·뒤로 위치) */
 .sw-rp-meeting .sw-rp-body { grid-template-columns: minmax(0, 1fr); }
@@ -2587,7 +2579,9 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 .sw-rp-works .sw-collab-panel { position: absolute; z-index: 6; top: 100%; left: 8px; width: min(520px, calc(100vw - 48px)); }
 .sw-rp-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--tb-f1f5f9); }
 .sw-rp-foot-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-left: auto; }
-.sw-rp-foot-back { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 14px; border-radius: 10px; font-weight: 650; }
+/* 업무 상세(.sw-drawer footer)와 같은 크기의 단추: 왼쪽 휴지통 아이콘, 오른쪽 수정·취소·저장(2026-12-23). */
+.sw-rp-foot-end .sw-rp-save { height: 34px; min-height: 0; padding: 0 14px; border-radius: 9px; font-size: 13.5px; font-weight: 650; }
+.sw-rp-trash { justify-content: center; width: 34px; height: 34px; min-height: 0; margin: 0; padding: 0; border-radius: 9px; }
 @media print { .sw-rp-foot { display: none !important; } }
 @media (max-width: 720px) {
   .sw-rp-works .sw-collab-panel { position: static; width: auto; margin-top: 8px; }
@@ -2683,6 +2677,7 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 .sw-trash-confirm .sw-trash-confirm-name { margin-bottom: 4px; color: var(--sw-title); font-weight: 650; }
 .sw-trash-confirm-actions { display: flex; justify-content: center; gap: 8px; margin-top: 18px; }
 .sw-trash-confirm-actions button { min-width: 140px; }
+.sw-trash-confirm-actions button:not(:only-child) { flex: 1; min-width: 0; justify-content: center; }
 .sw-trash-confirm-danger { display: inline-flex; justify-content: center; align-items: center; gap: 7px; min-height: 34px; padding: 7px 12px; border-radius: 9px; background: var(--tf-be123c); color: #ffffff; font-weight: 650; }
 .sw-trash-confirm-danger:hover { filter: brightness(.92); }
 .sw-trash-done.is-purged { background: var(--tb-f1f5f9); color: var(--tf-475569); }
@@ -2712,3 +2707,72 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 .sw-all-logout { margin-top: 22px; }
 .sw-all-logout button { color: var(--tf-be123c); }
 .sw-all-logout button > svg:first-child { color: var(--tf-be123c); }
+
+/* 회의·보고서는 내용이 짧아도 카드가 화면 아래(휴대폰은 하단 탭 바로 위)까지 찬다(2026-12-23 사용자 요청). 인쇄에는 적용하지 않는다.
+   작성 화면은 입력칸이 남은 높이를 차지하고, 저장 줄은 카드 맨 아래에 놓인다. 내용이 길면 예전처럼 페이지가 스크롤된다. */
+@media screen {
+  .sw-workspace-main:has(> .sw-rp:is(.is-list, .sw-rp-detail)) { display: flex; flex-direction: column; min-height: calc(var(--vh100) - var(--sw-header-height) - var(--sw-tabbar-height, 0px)); padding-bottom: 16px; }
+  .sw-workspace-main > .sw-rp:is(.is-list, .sw-rp-detail) { display: flex; flex: 1 0 auto; flex-direction: column; }
+  .sw-rp.is-list > .sw-page-empty { flex: 1; align-content: center; }
+  .sw-rp-detail > .sw-rp-body { flex: 1 0 auto; }
+  /* 업무 상세처럼 단추 줄은 카드 맨 아래에 꽉 차고, 내용이 길면 화면 아래에 붙어 있다. */
+  .sw-rp-detail > .sw-rp-foot { position: sticky; bottom: 0; z-index: 2; margin: auto -20px -16px; padding: 12px 16px; border-top-color: var(--tb-e2e8f0); border-radius: 0 0 16px 16px; background: var(--tb-ffffff); box-shadow: 0 -4px 12px var(--tb-0f172a10); }
+  .sw-rp-meeting > .sw-rp-body { display: flex; flex-direction: column; align-items: stretch; }
+  .sw-rp-meeting > .sw-rp-body > .sw-rp-main { flex: 1 0 auto; }
+  .sw-rp-detail form.sw-rp-main { align-self: stretch; align-content: stretch; }
+  .sw-rp-detail form.sw-rp-main > .sw-rp-field:not(.sw-rp-content) { grid-template-rows: auto 1fr; }
+}
+@media (min-width: 901px) and (min-height: 600px) { .sw-workspace-main > .sw-rp.is-list { flex: 1; } }
+@media screen and (max-width: 720px) {
+  .sw-workspace-main:has(> .sw-rp:is(.is-list, .sw-rp-detail)) { padding-bottom: 10px; }
+  .sw-rp-detail > .sw-rp-foot { bottom: var(--sw-tabbar-height, 0px); margin: auto -14px -14px; padding: 12px 16px; }
+}
+
+/* 주간 업무보고(2026-12-23 사용자 요청): 네 칸을 한 격자에 놓아 금주↔완료 업무, 차주↔다음 주 예정의 높이가 늘 같다.
+   좁은 화면은 한 줄로 금주 → 완료 업무 → 차주 → 다음 주 예정 순서. */
+.sw-rp-body:has(> .sw-rp-side) { grid-template-rows: auto auto min-content; gap: 12px 14px; align-items: stretch; }
+.sw-rp-body:has(> .sw-rp-side) :is(.sw-rp-main, .sw-rp-side, .sw-rp-summary) { display: contents; }
+.sw-rp-body:has(> .sw-rp-side) .sw-rp-main > .sw-rp-field:nth-child(1) { grid-area: 1 / 1; }
+.sw-rp-body:has(> .sw-rp-side) .sw-rp-main > .sw-rp-field:nth-child(2) { grid-area: 2 / 1; }
+.sw-rp-body:has(> .sw-rp-side) .sw-rp-summary > .is-done { grid-area: 1 / 2; }
+.sw-rp-body:has(> .sw-rp-side) .sw-rp-summary > .is-next { grid-area: 2 / 2; }
+.sw-rp-body:has(> .sw-rp-side) .sw-rp-side > .sw-rp-help { grid-area: 3 / 1 / 4 / -1; }
+.sw-rp-body:has(> .sw-rp-side) .sw-rp-main > .sw-rp-field { grid-template-rows: auto 1fr; }
+@media (max-width: 1100px) {
+  .sw-rp-body:has(> .sw-rp-side) { grid-template-rows: repeat(4, auto) min-content; }
+  .sw-rp-body:has(> .sw-rp-side) .sw-rp-summary > .is-done { grid-area: 2 / 1; }
+  .sw-rp-body:has(> .sw-rp-side) .sw-rp-main > .sw-rp-field:nth-child(2) { grid-area: 3 / 1; }
+  .sw-rp-body:has(> .sw-rp-side) .sw-rp-summary > .is-next { grid-area: 4 / 1; }
+  .sw-rp-body:has(> .sw-rp-side) .sw-rp-side > .sw-rp-help { grid-area: 5 / 1; }
+}
+.sw-rp-pickbox { display: flex; flex-direction: column; min-width: 0; }
+.sw-rp-pickbox .sw-rp-pick-add { align-self: flex-start; }
+.sw-rp-pickbox > ul + .sw-rp-pick-add { margin-top: 8px; }
+.sw-rp-pickbox > h4 ~ .sw-rp-pick-add:not(ul ~ *) { margin-top: 0; }
+.sw-rp-pickbox textarea { flex: 1 0 auto; width: 100%; min-height: 4.8em; margin-top: 10px; padding: 9px 11px; border: 1px solid var(--tb-e2e8f0); border-radius: 10px; outline: 0; background: var(--tb-ffffff); color: var(--tf-0f172a); font: inherit; line-height: 1.6; field-sizing: content; resize: none; }
+.sw-rp-pickbox textarea:focus { border-color: var(--tb-93c5fd); box-shadow: 0 0 0 3px var(--tb-eff6ff); }
+.sw-rp-pickbox textarea::placeholder { color: var(--tf-94a3b8); }
+.sw-rp-summary .sw-rp-note { margin: 0; color: var(--tf-334155); white-space: pre-wrap; overflow-wrap: anywhere; }
+.sw-rp-summary ul + .sw-rp-note { margin-top: 8px; }
+
+/* 상세 화면의 뒤로(2026-12-23 사용자 요청): 카드 밖 페이지 제목 왼쪽. 휴대폰은 본문 제목이 없어 맨 위 헤더의 화면 이름 왼쪽. */
+.sw-back { display: grid; flex: none; place-items: center; width: 36px; height: 36px; padding: 0 2px 0 0; border: 1px solid var(--tb-e2e8f0); border-radius: 50%; background: var(--tb-ffffff); color: var(--tf-334155); cursor: pointer; }
+.sw-back:hover { background: var(--tb-f1f5f9); color: var(--tf-0f172a); }
+.sw-page-back { margin-right: 2px; }
+.sw-top-back { display: none; }
+@media (max-width: 720px) {
+  .sw-top-back { display: block; flex: none; margin-right: 4px; }
+  .sw-top-back .sw-back { width: 38px; height: 38px; }
+  .sw-top-searching .sw-top-back { display: none; }
+}
+@media print { .sw-page-back, .sw-page-head-detail { display: none !important; } }
+/* 업무 상세와 회의·보고서의 아래 단추 줄은 자리·모서리까지 같다(2026-12-23 사용자 요청). */
+@media screen and (min-width: 721px) { .sw-workspace-main:has(> .sw-inline-detail) { padding-bottom: 16px; } }
+@media screen and (max-width: 720px) { .sw-drawer.sw-inline-detail footer { border-radius: 0 0 16px 16px; } }
+/* 회의록·주간보고 인쇄(2026-12-23): 업무 상세처럼 메뉴·헤더·탭 없이 내용만 나온다. */
+@media print {
+  .sw-system:has(.sw-rp-detail) { display: block; }
+  .sw-system:has(.sw-rp-detail) :is(.sw-sidebar, .sw-top, .sw-tabbar, .sw-assistant-launcher, .sw-page-intro, .sw-rp-kinds, .sw-readonly-banner, .sw-rp-tabs) { display: none !important; }
+  .sw-workspace-main:has(> .sw-rp-detail) { margin: 0; padding: 0; }
+  .sw-rp.sw-rp-detail { padding: 0; border: 0; }
+}
