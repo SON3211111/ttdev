@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { CalendarDays, ChevronLeft, ChevronRight, CircleCheck, Clock, Plus, Users, X } from 'lucide-react'
-import { CategoryBadges, OverdueBadge } from './SharedBadges'
+import { CalendarDays, ChevronLeft, ChevronRight, CircleCheck, Plus, Users, X } from 'lucide-react'
 import DayAgenda from './DayAgenda'
+import DayTaskCard from './DayTaskCard'
 import { usePhone } from './use-phone'
 import type { SaveTarget } from './TaskDrawer'
-import { calendarGrid, calendarStep, categoryLabel, collabText, overdueDays, overlaps, shiftDate, type Task } from './smartwork-data'
+import { calendarGrid, calendarStep, categoryLabel, collabText, overlaps, shiftDate, type Task } from './smartwork-data'
 
 export type CalendarMode = 'month' | 'week' | 'day'
 const modes = { month: '월', week: '주', day: '일' }
@@ -65,7 +65,6 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
     setSheetDate(next)
     if (next.slice(0, 7) === cursor.slice(0, 7)) setCursor(next)
   }
-  const shortDate = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(-2))}`
   const pick = (date: string, opener: HTMLButtonElement) => {
     if (mode !== 'month' || date.slice(0, 7) === cursor.slice(0, 7)) setCursor(date)
     if (mode === 'month') {
@@ -158,24 +157,7 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
           <button type="button" className="sw-ds-close" onClick={dismissSheet} aria-label="닫기"><X size={18} /></button>
         </header>
         <ul className="sw-day-sheet-list">
-          {sheetTasks.map(task => {
-            const done = task.status === '완료', late = overdueDays(task, today)
-            const period = task.start !== task.end ? `${shortDate(task.start)} ~ ${shortDate(task.end)}` : ''
-            const time = task.time ? task.time + (task.endTime ? '–' + task.endTime : '') : ''
-            return <li key={task.id}>
-              <button type="button" className={`sw-ds-task sw-event-${task.category}${done ? ' sw-ds-done' : ''}`} onClick={() => { setSheetDate(undefined); open(task) }}>
-                <span className="sw-ds-main">
-                  <span className="sw-ds-top"><CategoryBadges categories={task.categories} />{time && <span className="sw-ds-time"><Clock size={12} aria-hidden="true" />{time}</span>}</span>
-                  <strong>{task.title || task.company}</strong>
-                  <small>{[task.title && task.company ? task.company : '', showOwner && task.assigneeName ? shortName(task.assigneeName) : '', period].filter(Boolean).join(' · ')}</small>
-                </span>
-                <span className="sw-ds-side">
-                  {late > 0 ? <OverdueBadge days={late} /> : <span className={`sw-status-pill sw-status-${done ? 'done' : task.status === '진행 중' ? 'progress' : 'waiting'}`}>{task.status}</span>}
-                  <ChevronRight size={16} aria-hidden="true" />
-                </span>
-              </button>
-            </li>
-          })}
+          {sheetTasks.map(task => <li key={task.id}><DayTaskCard task={task} today={today} showOwner={showOwner} open={() => { setSheetDate(undefined); open(task) }} /></li>)}
           {!sheetTasks.length && <li className="sw-ds-empty"><CalendarDays size={28} aria-hidden="true" /><strong>이 날은 등록된 업무가 없어요</strong>{!readOnly && <small>아래 버튼으로 바로 등록할 수 있어요.</small>}</li>}
         </ul>
         {!readOnly && <footer className="sw-ds-foot"><button type="button" className="sw-primary sw-sheet-add" onClick={() => { const date = sheetDate; setSheetDate(undefined); create(date) }}><Plus size={16} />이 날짜에 업무 등록</button></footer>}

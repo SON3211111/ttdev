@@ -1,14 +1,13 @@
 import { useRef, type PointerEvent } from 'react'
-import { Check, ChevronLeft, ChevronRight, Plus, X } from 'lucide-react'
-import { categoryLabel, overdueDays, type Task } from './smartwork-data'
+import { ChevronLeft, ChevronRight, Plus, X } from 'lucide-react'
+import DayTaskCard from './DayTaskCard'
+import { type Task } from './smartwork-data'
 
 const weekdays = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일']
-const shortName = (name: string) => name.replace(/\s*\(.*\)$/, '')
-const shortDate = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(-2))}`
 const CLOSE_DRAG = 90
 
-// 휴대폰 캘린더에서 날짜를 누르면 올라오는 하루 일정(2026-12-23 사용자 요청: 카드·배지를 걷어 내고 시간순 일정표로).
-// 왼쪽 시간, 가운데 구분 색 막대와 업무, 오른쪽 상태 한 마디. 완료는 아래에 따로 모은다. 머리를 끌어내리면 닫힌다. PC 창은 CalendarView에 있다.
+// 휴대폰 캘린더에서 날짜를 누르면 올라오는 하루 일정(2026-12-23 사용자 요청). 업무는 PC 창과 같은 카드, 창은 낮게.
+// 시간순으로 놓고 완료는 아래에 따로 모은다. 머리를 끌어내리면 닫힌다. PC 창은 CalendarView에 있다.
 export default function DayAgenda({ date, today, tasks, showOwner, step, close, open, create }: {
   date: string; today: string; tasks: Task[]; showOwner: boolean
   step: (direction: number) => void; close: () => void; open: (task: Task) => void; create?: () => void
@@ -38,18 +37,7 @@ export default function DayAgenda({ date, today, tasks, showOwner, step, close, 
     sheet.style.transform = ''
   }
 
-  const row = (task: Task) => {
-    const finished = task.status === '완료', late = overdueDays(task, today)
-    const detail = [categoryLabel(task.category), task.title && task.company, showOwner && task.assigneeName && shortName(task.assigneeName),
-      task.start !== task.end && `${shortDate(task.start)}~${shortDate(task.end)}`].filter(Boolean).join(' · ')
-    return <li key={task.id}><button type="button" className={`sw-da-task sw-event-${task.category}${finished ? ' is-done' : ''}`} onClick={() => open(task)}>
-      <span className="sw-da-time">{task.time ? <><b>{task.time}</b>{task.endTime && <small>{task.endTime}</small>}</> : <small>미정</small>}</span>
-      <i aria-hidden="true" />
-      <span className="sw-da-text"><strong>{task.title || task.company}</strong><small>{detail}</small></span>
-      {finished ? <Check className="sw-da-check" size={17} aria-label="완료" />
-        : <em className={late > 0 ? 'is-late' : task.status === '진행 중' ? 'is-progress' : undefined}>{late > 0 ? `${late}일 지남` : task.status}</em>}
-    </button></li>
-  }
+  const row = (task: Task) => <li key={task.id}><DayTaskCard task={task} today={today} showOwner={showOwner} open={() => open(task)} /></li>
 
   return <>
     <div className="sw-da-head" onPointerDown={event => { if (event.isPrimary) drag.current = { y: event.clientY, moved: false } }}
