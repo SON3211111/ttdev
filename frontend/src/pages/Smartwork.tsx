@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { usePhone } from '../components/use-phone'
 import { CHANGE_GATHER_MS } from '../api/team-changes'
-import { ChevronLeft, ChevronRight, Paperclip, Plus, RotateCcw, SlidersHorizontal, Users } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Paperclip, Plus, RotateCcw, SlidersHorizontal, Users, ChevronDown } from 'lucide-react'
 import PortalHome from '../components/PortalHome'
 import Sidebar from '../components/Sidebar'
 import MobileTabBar from '../components/MobileTabBar'
@@ -92,6 +92,15 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
     if (!assigneeKey) return
     if (value) sessionStorage.setItem(assigneeKey, value)
     else sessionStorage.removeItem(assigneeKey)
+  }
+  // 휴대폰 캘린더(2026-12-23): 팀 전체·팀원·개인 캘린더를 한 목록에서 고른다. 개인 화면에서 팀원을 고르면 그 사람으로 거른 팀 캘린더가 열린다.
+  const pickWho = (value: string) => {
+    if (value === 'personal' || value === 'company') { if (value === 'personal' && !personal) switchWorkspace('personal'); return }
+    if (!personal && !companySpace) { setAssignee(value); return }
+    const key = `ttech:assignee:${user?.id ?? 0}:own`
+    if (value) sessionStorage.setItem(key, value)
+    else sessionStorage.removeItem(key)
+    switchWorkspace('team')
   }
   const [filters, setFilters] = useState(emptyFilters)
   const [filterOpen, setFilterOpen] = useState(false)
@@ -595,7 +604,13 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
           {currentView === 'calendar' && !detailWorkId && <>
             <div className="sw-page-intro">
               <h1 className="sw-page-title">캘린더</h1><span>{spaceLabel}</span>
-              {currentSpace === 'team' && <label className="sw-assignee-filter">담당자 <select aria-label="담당자" value={assignee} onChange={event => setAssignee(event.target.value)}>
+              {phone && <label className="sw-calendar-who"><select aria-label="누구의 일정" value={currentSpace === 'team' ? assignee : currentSpace} onChange={event => pickWho(event.target.value)}>
+                {currentSpace === 'company' && <option value="company">{spaceLabel}</option>}
+                <option value="">팀 전체</option>{user && (currentSpace === 'team' || user.teamId) && <option value={user.id}>내 업무</option>}
+                {(currentSpace === 'team' || user?.teamId) && members.filter(member => member.id !== user?.id).map(member => <option key={member.id} value={member.id}>{member.name}</option>)}
+                <option value="personal">개인 캘린더</option>
+              </select><ChevronDown size={16} aria-hidden="true" /></label>}
+              {!phone && currentSpace === 'team' && <label className="sw-assignee-filter">담당자 <select aria-label="담당자" value={assignee} onChange={event => setAssignee(event.target.value)}>
                 <option value="">팀 전체</option>{user && <option value={user.id}>내 업무</option>}
                 {members.filter(member => member.id !== user?.id).map(member => <option key={member.id} value={member.id}>{member.name}</option>)}
               </select></label>}
@@ -647,7 +662,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
                   <h2>{shownYear}년 {shownNumber}월</h2>
                   {currentMonth && <small className="sw-board-note">지난달 이전부터 밀린 미완료 업무도 함께 보입니다</small>}
                 </div>
-                {!viewOnly && <button className="sw-primary sw-create" type="button" onClick={() => setDrawer({ date: currentMonth ? todayDate : cursor })}><Plus size={16} /><span>새 업무 등록</span></button>}
+                {!viewOnly && <button className="sw-primary sw-create" type="button" aria-label="새 업무 등록" title="새 업무 등록" onClick={() => setDrawer({ date: currentMonth ? todayDate : cursor })}><Plus size={20} aria-hidden="true" /></button>}
               </header>
               {boardCompany && <p className="sw-board-focus" role="status"><b>{boardCompany}</b> 업무만 보는 중 · {shownNumber}월{currentMonth ? '과 밀린 업무' : ''}
                 <button type="button" className="sw-secondary" onClick={() => setBoardCompany(undefined)}>전체 보기</button></p>}

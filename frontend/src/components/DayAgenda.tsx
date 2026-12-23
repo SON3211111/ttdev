@@ -56,6 +56,6 @@ export default function DayAgenda({ date, today, tasks, showOwner, step, close, 
       {!!done.length && <><h3>완료</h3><ul>{done.map(row)}</ul></>}
       {!tasks.length && <p>등록된 업무가 없어요</p>}
     </div>
-    {create && <button type="button" className="sw-da-add" onClick={create}><Plus size={17} aria-hidden="true" />업무 등록</button>}
+    {create && <button type="button" className="sw-da-add" aria-label="이 날짜에 업무 등록" onClick={create}><Plus size={22} aria-hidden="true" /></button>}
   </>
 }

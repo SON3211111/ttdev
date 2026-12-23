@@ -73,7 +73,7 @@ export default function ReportWeekList({ teamId, readOnly, manager, open }: {
         </div>
       </div>
       {!readOnly && <button type="button" className="sw-primary sw-rp-new" aria-label="이번 주 보고 작성" title="이번 주 보고 작성" onClick={() => open(currentWeek)}>
-        <Plus size={16} aria-hidden="true" />작성
+        <Plus size={20} aria-hidden="true" />
       </button>}
     </header>
 

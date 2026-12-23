@@ -102,13 +102,14 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
         <h2>{mode === 'day' ? cursor : monthLabel.format(first)}</h2>
       </div>
       <div className="sw-toolbar">
-        {space && <div className="sw-mode sw-space-mode" role="group" aria-label="캘린더 전환">
+        {/* 휴대폰은 담당자 목록에서 팀·개인까지 고른다(Smartwork의 sw-calendar-who). */}
+        {space && !phone && <div className="sw-mode sw-space-mode" role="group" aria-label="캘린더 전환">
           <button type="button" aria-pressed={space.current === 'team'} onClick={() => space.switchTo('team')}>팀</button>
           <button type="button" aria-pressed={space.current === 'personal'} onClick={() => space.switchTo('personal')}>개인</button>
         </div>}
         <div className="sw-mode" aria-label="캘린더 보기">{(Object.keys(modes) as CalendarMode[]).map(value =>
           <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)}>{modes[value]}</button>)}</div>
-        {!readOnly && <button className="sw-primary sw-create" type="button" onClick={() => create(cursor)}><Plus size={16} /><span>새 업무 등록</span></button>}
+        {!readOnly && <button className="sw-primary sw-create" type="button" aria-label="새 업무 등록" title="새 업무 등록" onClick={() => create(cursor)}><Plus size={20} aria-hidden="true" /></button>}
       </div>
     </header>
     <div className={`sw-days sw-days-${mode}`}>
@@ -160,7 +161,7 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
           {sheetTasks.map(task => <li key={task.id}><DayTaskCard task={task} today={today} showOwner={showOwner} open={() => { setSheetDate(undefined); open(task) }} /></li>)}
           {!sheetTasks.length && <li className="sw-ds-empty"><CalendarDays size={28} aria-hidden="true" /><strong>이 날은 등록된 업무가 없어요</strong>{!readOnly && <small>아래 버튼으로 바로 등록할 수 있어요.</small>}</li>}
         </ul>
-        {!readOnly && <footer className="sw-ds-foot"><button type="button" className="sw-primary sw-sheet-add" onClick={() => { const date = sheetDate; setSheetDate(undefined); create(date) }}><Plus size={16} />이 날짜에 업무 등록</button></footer>}
+        {!readOnly && <footer className="sw-ds-foot"><button type="button" className="sw-primary sw-sheet-add" aria-label="이 날짜에 업무 등록" title="이 날짜에 업무 등록" onClick={() => { const date = sheetDate; setSheetDate(undefined); create(date) }}><Plus size={22} aria-hidden="true" /></button></footer>}
         </>}
     </dialog>}
   </section>

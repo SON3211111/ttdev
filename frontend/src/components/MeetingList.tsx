@@ -79,7 +79,7 @@ export default function MeetingList({ kind, teamId, readOnly, open }: {
         </div>
       </div>
       {!readOnly && <button type="button" className="sw-primary sw-rp-new" aria-label={`${unit} 회의록 작성`} title={`${unit} 회의록 작성`} onClick={() => open(current)}>
-        <Plus size={16} aria-hidden="true" />작성
+        <Plus size={20} aria-hidden="true" />
       </button>}
     </header>
 
@@ -103,7 +103,7 @@ export default function MeetingList({ kind, teamId, readOnly, open }: {
         <strong>{monthNumber}월 회의록이 없어요</strong>
         <p>{readOnly ? '이 팀이 이 달에 쓴 회의록이 없습니다.' : `${unit} 회의 내용을 기록해 보세요.`}</p>
         {!readOnly && month === today.slice(0, 7) && <div className="sw-buttons">
-          <button type="button" className="sw-primary" aria-label={`${unit} 회의록 작성`} onClick={() => open(current)}><Plus size={16} aria-hidden="true" />작성</button>
+          <button type="button" className="sw-primary sw-plus" aria-label={`${unit} 회의록 작성`} title={`${unit} 회의록 작성`} onClick={() => open(current)}><Plus size={20} aria-hidden="true" /></button>
         </div>}
       </div>}
     </>}

@@ -113,7 +113,7 @@ export default function SettingsPage({ user, orgAdmin, profile, password, assist
         <Part id="help" icon={<CircleHelp size={17} aria-hidden="true" />} className="sw-set-help-card">
           <dl>
             {assistant && <div><dt>업무 비서 ‘테크’</dt><dd>오른쪽 아래 ‘테크’ 버튼을 눌러 “오늘 할 일 알려줘”, “다음 주 견적 업무 보여줘”처럼 물어보세요.</dd></div>}
-            <div><dt>새 업무 등록</dt><dd>캘린더에서 날짜를 누르거나 ‘새 업무 등록’ 버튼을 누릅니다.</dd></div>
+            <div><dt>새 업무 등록</dt><dd>캘린더에서 날짜를 누르거나 ‘+’ 버튼을 누릅니다.</dd></div>
             <div><dt>업무 상세</dt><dd>업무를 누르면 오른쪽에 요약이 열리고, ‘전체 상세’에서 메모·첨부·연계 회의를 봅니다.</dd></div>
             <div><dt>화면 설정</dt><dd>다크 모드·글자 크기 등은 이 브라우저에만 저장되므로 다른 PC에서는 다시 고릅니다.</dd></div>
           </dl>
