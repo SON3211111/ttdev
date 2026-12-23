@@ -130,7 +130,7 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
             return <div className={dayClass(date)} key={date} style={{ gridColumn: column + 1, gridRow: '1 / -1' }}>
               {dateButton(date, daily.length)}
               {hidden > 0 && <button className="sw-month-more" type="button" onClick={event => pick(date, event.currentTarget)}
-                aria-label={`${date} 업무 ${daily.length}건 전체 보기, ${hidden}건 더 있음`}>+{hidden}건</button>}
+                aria-label={`${date} 업무 ${daily.length}건 전체 보기, ${hidden}건 더 있음`}>+{hidden}<span>건</span></button>}
             </div>
           })}
           {shown.map(({ task, style }) => eventButton(task, style))}

@@ -1368,16 +1368,8 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
   /* 화면 제목은 조금 작게 */
   .sw-system h1 { font-size: 22px; }
 
-  /* 캘린더 월 보기: 칸 안 막대 대신 날짜 아래 건수만. 날짜를 누르면 아래 목록에 그날 업무가 나온다. */
-  .sw-days-month .sw-week-row { min-height: 0; grid-template-rows: auto !important; }
-  .sw-days-month .sw-week-row > .sw-event { display: none; }
-  .sw-days-month .sw-day { min-height: 54px; padding: 2px; }
-  .sw-days-month .sw-date { flex-direction: column; justify-content: center; gap: 2px; min-height: 50px; padding: 4px 0; font-size: 15px; text-align: center; }
-  .sw-days-month .sw-date > span:first-child { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; }
   .sw-days-month .sw-day-today .sw-date > span:first-child { background: var(--tb-dbeafe); color: var(--tf-1d4ed8); }
   .sw-days-month .sw-day-selected .sw-date > span:first-child { background: var(--sw-primary); color: var(--tf-ffffff); }
-  .sw-days-month .sw-mobile-count { display: block; min-height: 14px; color: var(--tf-1e40af); font-size: 11px; font-weight: 700; line-height: 14px; }
-  .sw-days-month .sw-mobile-count:empty { visibility: hidden; }
 
   /* 요약 숫자 카드: 작게 */
   .sw-stat { gap: 10px; padding: 12px; }
@@ -2795,3 +2787,26 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 .sw-da-add { display: flex; flex: none; align-items: center; justify-content: center; gap: 6px; min-height: 44px; margin: 10px 14px calc(12px + env(safe-area-inset-bottom)); border: 0; border-radius: 12px; background: var(--tb-eff6ff); color: var(--tf-1d4ed8); font-size: 15px; font-weight: 650; }
 .sw-da-add:active { background: var(--tb-dbeafe); }
 @media (prefers-reduced-motion: reduce) { .sw-day-agenda { transition: none; } .sw-da-body { animation: none; } }
+
+/* 휴대폰 월 보기를 PC 달력과 같게(2026-12-23 사용자 요청): 칸마다 업무 색 막대 3줄, 넘치면 '+n'. 막대는 손가락으로 누르기에 작아, 칸 어디를 눌러도 그날 창이 열린다. */
+@media (max-width: 720px) {
+  .sw-calendar-page { display: flex; flex-direction: column; min-height: calc(var(--vh100) - var(--sw-header-height) - var(--sw-tabbar-height, 0px)); }
+  .sw-calendar-page .sw-calendar { display: flex; flex: 1; flex-direction: column; }
+  .sw-calendar-page .sw-calendar-tools { grid-template-columns: minmax(0, 1fr); }
+  .sw-month-more span { display: none; }
+  .sw-days-week .sw-week-row .sw-event { padding-left: 7px; }
+  /* 새 업무 등록은 달력을 가리지 않게 PC처럼 도구 줄 오른쪽 끝에 둔다. */
+  .sw-calendar-page .sw-calendar-tools .sw-primary.sw-create { position: static; width: 44px; height: 44px; min-height: 44px; margin-left: auto; padding: 0; border-radius: 10px; box-shadow: none; }
+  .sw-calendar-page .sw-calendar-tools .sw-primary.sw-create svg { width: 22px; height: 22px; }
+  .sw-calendar-page .sw-days-month { flex: 1; grid-template-rows: max-content; }
+  .sw-days-month .sw-week-row { --sw-week-date-height: 28px; --sw-month-event-height: 18px; min-height: 84px; }
+  .sw-calendar-page .sw-days-month .sw-day { display: flex; align-items: flex-start; justify-content: space-between; min-height: 0; padding: 2px 1px; }
+  .sw-days-month .sw-date { width: auto; min-height: 24px; margin: 0; padding: 0; font-size: 13.5px; }
+  .sw-days-month .sw-date > span:first-child { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; }
+  .sw-days-month .sw-mobile-count { display: none; }
+  .sw-month-more { display: block; padding: 0 1px 0 0; color: var(--sw-primary); font-size: 10px; font-weight: 700; line-height: 24px; white-space: nowrap; }
+  .sw-days-month .sw-week-row .sw-event { display: block; min-height: 0; margin: 0 1px 2px; padding: 0 2px 0 6px; border: 0; border-radius: 4px; pointer-events: none; }
+  .sw-days-month .sw-event::before { width: 3px; }
+  .sw-days-month .sw-event :is(.sw-event-cat, .sw-event-owner, .sw-collab-mark) { display: none; }
+  .sw-days-month .sw-event-name { display: block; font-size: 10.5px; line-height: 16px; letter-spacing: -.03em; text-overflow: clip; }
+}
