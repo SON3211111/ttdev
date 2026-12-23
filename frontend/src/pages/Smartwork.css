@@ -2774,8 +2774,8 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
   .sw-rp.sw-rp-detail { padding: 0; border: 0; }
 }
 
-/* 휴대폰 하루 일정(2026-12-23 사용자 요청, DayAgenda): 흰 바탕에 시간순 줄. 날을 넘겨도 창 높이가 들썩이지 않게 최소 높이를 둔다. */
-.sw-day-agenda { min-height: 52dvh; transition: transform .16s ease-out; }
+/* 휴대폰 하루 일정(2026-12-23 사용자 요청, DayAgenda): 흰 바탕에 시간순 줄. 창은 화면의 38~66%만 덮어 달력이 보이게 한다. */
+.sw-day-agenda { min-height: 38dvh; max-height: 66dvh; transition: transform .16s ease-out; }
 .sw-da-head { display: flex; flex: none; position: relative; align-items: center; padding: 24px 10px 8px 20px; touch-action: none; user-select: none; }
 .sw-da-head > .sw-sheet-grip { position: absolute; top: 8px; left: calc(50% - 18px); width: 36px; margin: 0; background: var(--tb-cbd5e1); }
 .sw-da-title { display: grid; flex: 1; min-width: 0; gap: 1px; }
