@@ -553,6 +553,11 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
   // 화면 제목 옆에는 설명 대신 지금 보고 있는 팀(공간) 이름만 둔다(2026-12-21 사용자 요청).
   const calendarPicker = <PickMenu name="캘린더 선택" className="sw-calendar-picker" items={calendars} label={companySpace ? teamName ?? '팀 캘린더' : personal ? '개인 캘린더' : teamName ?? '팀'} onPick={value => openCalendar?.(value)}
     current={personal ? 'personal' : companySpace ? teamId ? 'dept:' + teamId : 'company' : viewOnly && teamId ? 'team:' + teamId : 'team'} />
+  // 팀 캘린더와 업무(칸반)가 같은 담당자 목록을 쓴다.
+  const memberPicker = (className: string) => currentSpace === 'team' && <PickMenu name="담당자 선택" className={className} current={assignee} onPick={setAssignee} items={[
+    { value: '', name: '팀 전체', icon: Users }, ...(user ? [{ value: String(user.id), name: '내 업무', icon: UserRound }] : []),
+    ...members.filter(member => member.id !== user?.id).map(member => ({ value: String(member.id), name: member.name.replace(/\s*\(.*\)$/, ''), group: '팀원' })),
+  ]} />
   const spaceLabel = companySpace ? spaceName : personal ? '개인 캘린더' : teamName ?? '팀'
   const workPage = <><div className="sw-page-intro"><h1 className="sw-page-title">업무</h1><span>{spaceLabel}</span></div>
     <section className="sw-card sw-module sw-work-page">
@@ -620,10 +625,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
             </form>}
             {/* 업무 목록을 불러오는 중에도 새 업무 등록은 바로 열립니다(저장하면 목록에 추가되고 다시 읽음). */}
             <CalendarView space={currentSpace} tools={<>
-              {currentSpace === 'team' && <PickMenu name="담당자 선택" className="sw-calendar-who" current={assignee} onPick={setAssignee} items={[
-                { value: '', name: '팀 전체', icon: Users }, ...(user ? [{ value: String(user.id), name: '내 업무', icon: UserRound }] : []),
-                ...members.filter(member => member.id !== user?.id).map(member => ({ value: String(member.id), name: member.name.replace(/\s*\(.*\)$/, ''), group: '팀원' })),
-              ]} />}
+              {memberPicker('sw-calendar-who')}
               <button type="button" className="sw-secondary sw-filter-toggle" aria-expanded={filterOpen} onClick={() => setFilterOpen(value => !value)}>
                 <SlidersHorizontal size={15} />상세 검색{filterCount > 0 && <b>{filterCount}</b>}</button>
             </>} cursor={cursor} setCursor={setCursor} mode={mode} setMode={setMode} tasks={viewFiltered} open={open} today={todayDate} readOnly={viewOnly} create={date => {
@@ -634,10 +636,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
             <div className="sw-page-intro">
               <h1 className="sw-page-title">업무</h1>
               <span>{spaceLabel}</span>
-              {currentSpace === 'team' && <label className="sw-assignee-filter">담당자 <select aria-label="담당자" value={assignee} onChange={event => setAssignee(event.target.value)}>
-                <option value="">팀 전체</option>{user && <option value={user.id}>내 업무</option>}
-                {members.filter(member => member.id !== user?.id).map(member => <option key={member.id} value={member.id}>{member.name}</option>)}
-              </select></label>}
+              {memberPicker('sw-board-who')}
             </div>
             <section className="sw-card sw-board-page" aria-label="칸반">
               {workTabs}

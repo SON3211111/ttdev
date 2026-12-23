@@ -113,8 +113,6 @@
 .sw-page-intro > span { color: var(--tf-64748b); font-size: 13px; }
 .sw-page-title { font-size: 24px; font-weight: 760; letter-spacing: -.04em; margin: 0 0 10px; }
 .sw-page-intro .sw-page-title { margin-bottom: 0; }
-.sw-assignee-filter { display: flex; align-items: center; gap: 6px; margin-left: auto; }
-.sw-assignee-filter select { max-width: 165px; padding: 4px 6px; background: var(--tb-ffffff); border: 1px solid var(--tb-e2e8f0); color: var(--sw-title); }
 .sw-kpis { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin-bottom: 12px; }
 .sw-crm-kpis { grid-template-columns: repeat(3,minmax(0,1fr)); }
 .sw-stat { display: flex; align-items: center; gap: 12px; padding: 14px 16px; text-align: left; }
@@ -517,8 +515,6 @@ dialog.sw-drawer form { min-height: calc(var(--vh100) - var(--sw-header-height) 
 /* 상세 검색·초기화 버튼은 담당자 선택·검색 입력과 같은 높이로 맞춥니다. 상세 검색은 팀/개인 모두 오른쪽 끝에 둡니다. */
 .sw-page-intro { align-items: center; min-height: 36px; }
 .sw-system .sw-filter-toggle { margin-left: auto; height: 34px; min-height: 34px; padding: 0 12px; font-size: 14px; }
-.sw-assignee-filter + .sw-filter-toggle { margin-left: 0; }
-.sw-system .sw-assignee-filter select { height: 34px; padding: 0 8px; border-radius: 8px; font-size: 14px; }
 .sw-system .sw-search-panel .sw-secondary { padding: 0 14px; font-size: 14px; }
 /* 포털 바로가기 카드: 카드 전체가 버튼이고, 마우스를 올리면 살짝 떠오르며 화살표가 오른쪽으로 움직입니다. */
 .sw-quick-card { position: relative; width: 100%; border: 1px solid var(--tb-e2e8f0); text-align: left; color: inherit; cursor: pointer;
@@ -2856,6 +2852,7 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 
 /* 고르는 목록(PickMenu, 2026-12-23): 캘린더 옮기기·담당자. PC는 버튼 아래 카드, 휴대폰은 아래에서 올라오는 창. */
 .sw-system .sw-pick { display: inline-flex; align-items: center; gap: 4px; min-width: 0; min-height: 0; border: 0; border-radius: 9px; background: none; color: var(--sw-title); font-weight: 700; text-align: left; cursor: pointer; }
+.sw-system .sw-board-who { max-width: 230px; height: 38px; margin-left: auto; padding: 0 10px 0 12px; font-size: 15px; }
 .sw-pick-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sw-pick > svg { flex: none; color: var(--tf-64748b); transition: transform .15s; }
 .sw-pick[aria-expanded="true"] > svg { transform: rotate(180deg); }
