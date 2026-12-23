@@ -636,27 +636,30 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
             <div className="sw-page-intro">
               <h1 className="sw-page-title">업무</h1>
               <span>{spaceLabel}</span>
-              {memberPicker('sw-board-who')}
             </div>
             <section className="sw-card sw-board-page" aria-label="칸반">
               {workTabs}
-              <header className="sw-calendar-tools">
-                <div className="sw-toolbar">
-                  <button className="sw-secondary" type="button" onClick={() => setCursor(todayDate)}>이번 달</button>
-                  <div className="sw-period-nav">
-                    <button type="button" onClick={() => setCursor(calendarStep(cursor, 'month', -1))} aria-label="이전 달"><ChevronLeft size={18} /></button>
-                    <button type="button" onClick={() => setCursor(calendarStep(cursor, 'month', 1))} aria-label="다음 달"><ChevronRight size={18} /></button>
+              <KanbanBoard loading={!viewTasks} tasks={kanbanTasks} today={todayDate} open={open} canEdit={canEdit} changeStatus={changeStatus} pendingId={pendingTask}
+                groupable={!personal} myId={user?.id} openCompany={currentSpace === 'team' ? name => { setClientOpen(name); changeView('clients') } : undefined} head={modes => <>
+                {/* 캘린더와 같은 도구 줄(2026-12-23): ‹ 월 › … 담당자·보기·추가 */}
+                <header className="sw-calendar-tools">
+                  <div className="sw-toolbar">
+                    <div className="sw-period-nav">
+                      <button type="button" onClick={() => setCursor(calendarStep(cursor, 'month', -1))} aria-label="이전 달" title="이전 달"><ChevronLeft size={20} /></button>
+                      <h2>{shownYear}년 {shownNumber}월</h2>
+                      <button type="button" onClick={() => setCursor(calendarStep(cursor, 'month', 1))} aria-label="다음 달" title="다음 달"><ChevronRight size={20} /></button>
+                    </div>
+                    {currentMonth && <small className="sw-board-note" title="지난달 이전부터 밀린 미완료 업무도 함께 보입니다">밀린 업무 포함</small>}
                   </div>
-                  <h2>{shownYear}년 {shownNumber}월</h2>
-                  {currentMonth && <small className="sw-board-note">지난달 이전부터 밀린 미완료 업무도 함께 보입니다</small>}
-                </div>
-                {!viewOnly && <button className="sw-primary sw-create" type="button" aria-label="새 업무 등록" title="새 업무 등록" onClick={() => setDrawer({ date: currentMonth ? todayDate : cursor })}><Plus size={20} aria-hidden="true" /></button>}
-              </header>
-              {boardCompany && <p className="sw-board-focus" role="status"><b>{boardCompany}</b> 업무만 보는 중 · {shownNumber}월{currentMonth ? '과 밀린 업무' : ''}
-                <button type="button" className="sw-secondary" onClick={() => setBoardCompany(undefined)}>전체 보기</button></p>}
-              {viewTasks ? <KanbanBoard tasks={kanbanTasks} today={todayDate} open={open} canEdit={canEdit} changeStatus={changeStatus} pendingId={pendingTask}
-                groupable={!personal} myId={user?.id} openCompany={currentSpace === 'team' ? name => { setClientOpen(name); changeView('clients') } : undefined} />
-                : <p className="sw-empty" role="status">업무를 불러오는 중…</p>}
+                  <div className="sw-toolbar">
+                    {memberPicker('sw-board-who')}
+                    {modes}
+                    {!viewOnly && <button className="sw-primary sw-create" type="button" aria-label="새 업무 등록" title="새 업무 등록" onClick={() => setDrawer({ date: currentMonth ? todayDate : cursor })}><Plus size={20} aria-hidden="true" /></button>}
+                  </div>
+                </header>
+                {boardCompany && <p className="sw-board-focus" role="status"><b>{boardCompany}</b> 업무만 보는 중 · {shownNumber}월{currentMonth ? '과 밀린 업무' : ''}
+                  <button type="button" className="sw-secondary" onClick={() => setBoardCompany(undefined)}>전체 보기</button></p>}
+              </>} />
             </section>
           </>}
           {/* 휴대폰은 카드를 한 장씩 넘기는 모양(pinned)으로, 전사 권한이면 아래에 전사 현황 표. */}

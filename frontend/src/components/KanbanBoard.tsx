@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { usePhone } from './use-phone'
 import { ArrowRight, Building2, RotateCcw, Users, ChevronDown, ChevronsDownUp, ChevronsUpDown, X } from 'lucide-react'
 import { UNDO_MS } from './trash-store'
@@ -47,12 +47,14 @@ const stored = <T extends string>(key: string, values: readonly T[], fallback: T
   return values.includes(value as T) ? value as T : fallback
 }
 
-export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus, pendingId, groupable, myId, openCompany }: {
+export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus, pendingId, groupable, myId, openCompany, loading, head }: {
   tasks: Task[]; today: string; open: (task: Task) => void
   canEdit: (task: Task) => boolean; changeStatus: (task: Task, status: WorkStatus) => Promise<boolean>; pendingId?: string
   groupable: boolean; myId?: number
   // 업체별 보기에서 업체 줄의 '업체 정보'(업체 관리 상세). 업체 관리가 있는 영업팀에서만 준다(2026-12-15).
   openCompany?: (name: string) => void
+  // 도구 줄(2026-12-23): 달 이동·담당자·보기 단추를 한 줄에 두려고 보기 단추(modes)를 넘겨 부르는 쪽이 줄을 만든다. 불러오는 동안에도 줄은 남는다.
+  loading?: boolean; head: (modes: ReactNode) => ReactNode
 }) {
   const [layoutChoice, setLayoutChoice] = useState<Layout>(() => stored('ttech-board-layout', ['status', 'person', 'company'] as const, 'status'))
   const [density, setDensityState] = useState<Density>(() => stored('ttech-board-density', ['card', 'line', 'count'] as const, 'card'))
@@ -233,28 +235,29 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
   const split = !phone && layout !== 'status' && density !== 'count'
   const current = lanes.find(lane => lane.key === picked) ?? lanes[0]
 
-  return <div className="sw-board-wrap">
-    <div className="sw-board-options">
-      <div className="sw-mode" role="group" aria-label="칸반 보기 방식">
-        <button type="button" aria-pressed={layout === 'status'} onClick={() => setLayout('status')}>상태별</button>
-        {groupable && <button type="button" aria-pressed={layout === 'person'} onClick={() => setLayout('person')}>담당자별</button>}
-        <button type="button" aria-pressed={layout === 'company'} onClick={() => setLayout('company')}>업체별</button>
-      </div>
-      <div className="sw-mode" role="group" aria-label="카드 표시 방식">
-        <button type="button" aria-pressed={density === 'card'} onClick={() => setDensity('card')}>크게</button>
-        <button type="button" aria-pressed={density === 'line'} onClick={() => setDensity('line')}>한 줄</button>
-        <button type="button" aria-pressed={density === 'count'} onClick={() => setDensity('count')}>요약</button>
-      </div>
-      {/* 모두 접기·펼치기: 줄이 여러 개인 담당자별·업체별 카드 보기에서만, 옵션 줄 오른쪽 끝에 작게. */}
-      {density !== 'count' && !split && lanes.length > 1 && <button type="button" className="sw-board-foldall"
-        onClick={() => {
-          const keys = lanes.map(lane => lane.key), all = keys.every(key => folded.includes(key))
-          const next = all ? folded.filter(key => !keys.includes(key)) : [...new Set([...folded, ...keys])]
-          localStorage.setItem('ttech-board-folded', JSON.stringify(next)); setFolded(next)
-        }}>
-        {lanes.every(lane => folded.includes(lane.key)) ? <><ChevronsUpDown size={15} aria-hidden="true" />모두 펼치기</> : <><ChevronsDownUp size={15} aria-hidden="true" />모두 접기</>}</button>}
+  const modes = <div className="sw-board-options">
+    <div className="sw-mode" role="group" aria-label="칸반 보기 방식">
+      <button type="button" aria-pressed={layout === 'status'} onClick={() => setLayout('status')}>상태별</button>
+      {groupable && <button type="button" aria-pressed={layout === 'person'} onClick={() => setLayout('person')}>담당자별</button>}
+      <button type="button" aria-pressed={layout === 'company'} onClick={() => setLayout('company')}>업체별</button>
     </div>
+    <div className="sw-mode" role="group" aria-label="카드 표시 방식">
+      <button type="button" aria-pressed={density === 'card'} onClick={() => setDensity('card')}>크게</button>
+      <button type="button" aria-pressed={density === 'line'} onClick={() => setDensity('line')}>한 줄</button>
+      <button type="button" aria-pressed={density === 'count'} onClick={() => setDensity('count')}>요약</button>
+    </div>
+  </div>
 
+  if (loading) return <>{head(modes)}<p className="sw-empty" role="status">업무를 불러오는 중…</p></>
+  return <>{head(modes)}<div className="sw-board-wrap">
+    {/* 모두 접기·펼치기: 줄이 여러 개인 담당자별·업체별 카드 보기에서만, 목록 위 오른쪽에 작게. */}
+    {density !== 'count' && !split && lanes.length > 1 && <button type="button" className="sw-board-foldall"
+      onClick={() => {
+        const keys = lanes.map(lane => lane.key), all = keys.every(key => folded.includes(key))
+        const next = all ? folded.filter(key => !keys.includes(key)) : [...new Set([...folded, ...keys])]
+        localStorage.setItem('ttech-board-folded', JSON.stringify(next)); setFolded(next)
+      }}>
+      {lanes.every(lane => folded.includes(lane.key)) ? <><ChevronsUpDown size={15} aria-hidden="true" />모두 펼치기</> : <><ChevronsDownUp size={15} aria-hidden="true" />모두 접기</>}</button>}
     {phone && density !== 'count' && <div className="sw-board-tabs" role="tablist" aria-label="상태">{columns.map((status, index) =>
       <button type="button" role="tab" key={status} className={'sw-board-tab-' + index}
         aria-selected={phoneStatus === status} onClick={() => setPhoneStatus(status)}><i aria-hidden="true" />{status}<small>{tasks.filter(task => task.status === status).length}</small></button>)}</div>}
@@ -372,5 +375,5 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
       <button type="button" className="is-main" disabled={!!pendingId} onClick={() => void undoMove()}><RotateCcw size={14} aria-hidden="true" />되돌리기</button>
       <button type="button" className="sw-undo-close" aria-label="닫기" onClick={() => setMoved(undefined)}><X size={15} /></button>
     </div>}
-  </div>
+  </div></>
 }
