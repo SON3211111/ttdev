@@ -2790,23 +2790,51 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 
 /* 휴대폰 월 보기를 PC 달력과 같게(2026-12-23 사용자 요청): 칸마다 업무 색 막대 3줄, 넘치면 '+n'. 막대는 손가락으로 누르기에 작아, 칸 어디를 눌러도 그날 창이 열린다. */
 @media (max-width: 720px) {
-  .sw-calendar-page { display: flex; flex-direction: column; min-height: calc(var(--vh100) - var(--sw-header-height) - var(--sw-tabbar-height, 0px)); }
-  .sw-calendar-page .sw-calendar { display: flex; flex: 1; flex-direction: column; }
-  .sw-calendar-page .sw-calendar-tools { grid-template-columns: minmax(0, 1fr); }
+  .sw-calendar-page { display: grid; grid-template-columns: 88px auto minmax(0, 1fr) 44px; grid-template-rows: repeat(5, auto) minmax(0, 1fr); column-gap: 6px; min-height: calc(var(--vh100) - var(--sw-header-height) - var(--sw-tabbar-height, 0px)); }
+  /* 위쪽 버튼 정리: 기간 이동·오늘·추가 한 줄, 보기 전환·담당자·검색 한 줄. 두 줄이 같은 네 칸을 쓰도록 감싼 상자들을 풀어 놓는다. */
+  .sw-calendar-page > .sw-page-intro, .sw-calendar-page .sw-calendar, .sw-calendar-page .sw-calendar-tools, .sw-calendar-page .sw-calendar-tools .sw-toolbar { display: contents; }
+  .sw-calendar-page > * { grid-column: 1 / -1; }
+  .sw-calendar-page > .sw-error { grid-row: 1; }
+  .sw-calendar-page > .sw-readonly-banner { grid-row: 2; }
+  .sw-calendar-page > .sw-search-panel { grid-row: 5; margin: 0 0 8px; }
+  .sw-calendar-page .sw-days { grid-area: 6 / 1 / 7 / -1; align-self: stretch; }
+  .sw-calendar-page .sw-days:not(.sw-days-month) { align-content: start; }
+  .sw-calendar-page .sw-period-nav { grid-area: 3 / 1; }
+  .sw-calendar-page .sw-calendar-tools h2 { grid-area: 3 / 2 / 4 / 4; align-self: center; margin: 0 0 8px; font-size: 18px; white-space: nowrap; }
+  .sw-calendar-page .sw-calendar-tools .sw-toolbar > .sw-secondary { grid-area: 3 / 3; justify-self: end; padding: 0 12px; font-size: 14px; white-space: nowrap; }
+  .sw-calendar-page .sw-calendar-tools .sw-space-mode { grid-area: 4 / 1; margin: 0; }
+  .sw-calendar-page .sw-calendar-tools .sw-mode:not(.sw-space-mode) { grid-area: 4 / 2; }
+  .sw-calendar-page .sw-assignee-filter { grid-area: 4 / 3; min-width: 0; margin: 0; font-size: 0; }
+  .sw-calendar-page .sw-assignee-filter select { width: 100%; max-width: none; }
+  .sw-calendar-page .sw-filter-toggle { position: relative; grid-area: 4 / 4; margin: 0; padding: 0; font-size: 0; gap: 0; }
+  .sw-calendar-page .sw-filter-toggle svg { width: 18px; height: 18px; }
+  .sw-calendar-page .sw-filter-toggle b { position: absolute; top: -5px; right: -5px; padding: 0 5px; font-size: 11px; line-height: 17px; }
+  .sw-calendar-page :is(.sw-period-nav, .sw-mode, .sw-assignee-filter, .sw-filter-toggle, .sw-create, .sw-toolbar > .sw-secondary) { box-sizing: border-box; height: 40px; min-height: 40px; margin-bottom: 8px !important; border-radius: 9px; }
+  .sw-calendar-page .sw-assignee-filter select { height: 40px; min-height: 40px; border-radius: 9px; }
+  .sw-calendar-page .sw-calendar-tools :is(.sw-period-nav, .sw-mode) { flex-wrap: nowrap; }
+  .sw-calendar-page .sw-calendar-tools :is(.sw-period-nav, .sw-mode) button { flex: 1; width: auto; min-width: 0; height: 38px; min-height: 38px; font-size: 14px; }
+  .sw-calendar-page .sw-calendar-tools .sw-mode:not(.sw-space-mode) button { min-width: 40px; }
   .sw-month-more span { display: none; }
   .sw-days-week .sw-week-row .sw-event { padding-left: 7px; }
   /* 새 업무 등록은 달력을 가리지 않게 PC처럼 도구 줄 오른쪽 끝에 둔다. */
-  .sw-calendar-page .sw-calendar-tools .sw-primary.sw-create { position: static; width: 44px; height: 44px; min-height: 44px; margin-left: auto; padding: 0; border-radius: 10px; box-shadow: none; }
+  .sw-calendar-page .sw-calendar-tools .sw-primary.sw-create { position: static; grid-area: 3 / 4; width: 44px; height: 40px; min-height: 40px; margin: 0; padding: 0; border-radius: 9px; box-shadow: none; }
   .sw-calendar-page .sw-calendar-tools .sw-primary.sw-create svg { width: 22px; height: 22px; }
   .sw-calendar-page .sw-days-month { flex: 1; grid-template-rows: max-content; }
-  .sw-days-month .sw-week-row { --sw-week-date-height: 28px; --sw-month-event-height: 18px; min-height: 84px; }
+  .sw-days-month .sw-week-row { --sw-week-date-height: 28px; --sw-month-event-height: 21px; min-height: 93px; }
   .sw-calendar-page .sw-days-month .sw-day { display: flex; align-items: flex-start; justify-content: space-between; min-height: 0; padding: 2px 1px; }
   .sw-days-month .sw-date { width: auto; min-height: 24px; margin: 0; padding: 0; font-size: 13.5px; }
   .sw-days-month .sw-date > span:first-child { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; }
   .sw-days-month .sw-mobile-count { display: none; }
   .sw-month-more { display: block; padding: 0 1px 0 0; color: var(--sw-primary); font-size: 10px; font-weight: 700; line-height: 24px; white-space: nowrap; }
-  .sw-days-month .sw-week-row .sw-event { display: block; min-height: 0; margin: 0 1px 2px; padding: 0 2px 0 6px; border: 0; border-radius: 4px; pointer-events: none; }
+  .sw-days-month .sw-week-row .sw-event { display: block; min-height: 0; margin: 0 1px 2px; padding: 0 0 0 5px; border: 0; border-radius: 4px; pointer-events: none; }
   .sw-days-month .sw-event::before { width: 3px; }
   .sw-days-month .sw-event :is(.sw-event-cat, .sw-event-owner, .sw-collab-mark) { display: none; }
-  .sw-days-month .sw-event-name { display: block; font-size: 10.5px; line-height: 16px; letter-spacing: -.03em; text-overflow: clip; }
+  .sw-days-month .sw-event-name { display: block; font-size: 12px; font-weight: 500; line-height: 19px; letter-spacing: -.05em; text-overflow: clip; }
+}
+@media (max-width: 350px) {
+  .sw-calendar-page { grid-template-columns: 78px auto minmax(0, 1fr) 40px; column-gap: 5px; }
+  .sw-calendar-page .sw-calendar-tools .sw-primary.sw-create { width: 40px; }
+  .sw-calendar-page .sw-calendar-tools .sw-mode button, .sw-calendar-page .sw-calendar-tools .sw-mode:not(.sw-space-mode) button { min-width: 32px; padding-inline: 4px; }
+  .sw-calendar-page .sw-calendar-tools h2 { font-size: 16px; }
+  .sw-calendar-page .sw-calendar-tools .sw-toolbar > .sw-secondary { padding: 0 8px; }
 }
