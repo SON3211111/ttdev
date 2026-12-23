@@ -2789,7 +2789,7 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 
 /* 휴대폰 월 보기를 PC 달력과 같게(2026-12-23 사용자 요청): 칸마다 업무 색 막대 3줄, 넘치면 '+n'. 막대는 손가락으로 누르기에 작아, 칸 어디를 눌러도 그날 창이 열린다. */
 @media (max-width: 720px) {
-  .sw-calendar-page { display: grid; grid-template-columns: 36px auto 36px minmax(0, 1fr) 42px 50px; grid-template-rows: repeat(5, auto) minmax(0, 1fr); min-height: calc(var(--vh100) - var(--sw-header-height) - var(--sw-tabbar-height, 0px)); }
+  .sw-calendar-page { display: grid; grid-template-columns: 36px auto 36px minmax(0, 1fr) 42px auto; grid-template-rows: repeat(5, auto) minmax(0, 1fr); min-height: calc(var(--vh100) - var(--sw-header-height) - var(--sw-tabbar-height, 0px)); }
   /* 위쪽 버튼: ‹ 월 › 오늘·검색·추가 한 줄, 누구의 일정·보기 전환 한 줄. 테두리 없이 두고 진한 색은 추가 버튼에만 쓴다. 감싼 상자들은 풀어 한 격자에 놓는다. */
   .sw-calendar-page > .sw-page-intro, .sw-calendar-page .sw-calendar, .sw-calendar-page .sw-calendar-tools, .sw-calendar-page .sw-calendar-tools .sw-toolbar { display: contents; }
   .sw-calendar-page > * { grid-column: 1 / -1; }
@@ -2816,7 +2816,7 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
   .sw-month-more span { display: none; }
   .sw-days-week .sw-week-row .sw-event { padding-left: 7px; }
   /* 새 업무 등록은 달력을 가리지 않게 PC처럼 도구 줄 오른쪽 끝에 둔다. */
-  .sw-calendar-page .sw-calendar-tools .sw-primary.sw-create { position: static; grid-area: 3 / 6; align-self: center; justify-self: end; width: 44px; height: 40px; min-height: 40px; margin: 0; padding: 0; border-radius: 9px; box-shadow: none; }
+  .sw-calendar-page .sw-calendar-tools .sw-primary.sw-create { position: static; grid-area: 3 / 6; align-self: center; justify-self: end; width: 44px; height: 40px; min-height: 40px; margin: 0 0 0 6px; padding: 0; border-radius: 9px; box-shadow: none; }
   .sw-calendar-page .sw-calendar-tools .sw-primary.sw-create svg { width: 22px; height: 22px; }
   .sw-calendar-page .sw-days-month { flex: 1; grid-template-rows: max-content; }
   .sw-days-month .sw-week-row { --sw-week-date-height: 28px; --sw-month-event-height: 21px; min-height: 93px; }
@@ -2831,7 +2831,7 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
   .sw-days-month .sw-event-name { display: block; font-size: 12px; font-weight: 500; line-height: 19px; letter-spacing: -.05em; text-overflow: clip; }
 }
 @media (max-width: 350px) {
-  .sw-calendar-page { grid-template-columns: 32px auto 32px minmax(0, 1fr) 38px 45px; }
+  .sw-calendar-page { grid-template-columns: 32px auto 32px minmax(0, 1fr) 38px auto; }
   .sw-calendar-page .sw-calendar-tools .sw-primary.sw-create { width: 40px; }
   .sw-calendar-page .sw-calendar-tools h2 { min-width: 96px; font-size: 16px; }
   .sw-calendar-page .sw-calendar-tools .sw-mode button { min-width: 40px; }
