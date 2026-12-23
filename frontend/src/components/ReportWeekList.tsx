@@ -1,7 +1,7 @@
 // 주간 업무보고 주차 목록(2026-12-11): 한 달의 주를 최근 주부터 보여 주고, 줄을 누르면 그 주의 보고 화면을 엽니다.
 // 팀원 누구나 제출 인원과 미제출자를 보고, 팀원은 내 보고 상태도 봅니다. 서버: GET reports?month=YYYY-MM
 import { useEffect, useState } from 'react'
-import { ChevronLeft, ChevronRight, FileText, Megaphone, PenLine, UserRoundX } from 'lucide-react'
+import { ChevronLeft, ChevronRight, FileText, Megaphone, Plus, UserRoundX } from 'lucide-react'
 import { teamGet, withTeam } from '../api/team'
 import { watchTeamChanges } from '../api/team-changes'
 
@@ -54,7 +54,6 @@ export default function ReportWeekList({ teamId, readOnly, manager, open }: {
 
   const [year, monthNumber] = month.split('-').map(Number)
   const currentWeek = monday(today)
-  const thisWeek = items?.find(item => item.current)
 
   // 팀원은 내 보고, 팀 밖 관리자는 팀 보고가 줄의 상태입니다. 제출 인원·미제출자는 누구나 봅니다.
   function badge(item: Week): [string, number] {
@@ -73,8 +72,8 @@ export default function ReportWeekList({ teamId, readOnly, manager, open }: {
           {month !== today.slice(0, 7) && <button type="button" className="sw-secondary sw-rp-today" onClick={() => setMonth(today.slice(0, 7))}>이번 달</button>}
         </div>
       </div>
-      {!readOnly && <button type="button" className="sw-primary sw-rp-new" onClick={() => open(currentWeek)}>
-        <PenLine size={16} />이번 주 보고 {thisWeek?.mine?.submittedAt ? '보기' : '쓰기'}
+      {!readOnly && <button type="button" className="sw-primary sw-rp-new" aria-label="이번 주 보고 작성" title="이번 주 보고 작성" onClick={() => open(currentWeek)}>
+        <Plus size={16} aria-hidden="true" />작성
       </button>}
     </header>
 

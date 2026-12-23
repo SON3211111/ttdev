@@ -62,9 +62,7 @@ export default function MeetingList({ kind, teamId, readOnly, open }: {
 
   // 결재 단계는 없앴습니다(2026-12-11). 저장된 회의록을 날짜순으로 보여 줍니다.
   const shown = items ?? []
-  // 오늘(이번 주) 회의록이 이 목록에 보이면 ‘열기’, 이번 달 목록인데 없으면 ‘작성’, 다른 달을 보는 중이면 알 수 없으므로 그냥 ‘회의록’.
-  const showsCurrent = month === current.slice(0, 7) && !!items
-  const hasCurrent = items?.some(item => item.day === current)
+  // 쓰기 버튼은 회의·보고 세 목록 모두 '+ 작성'(2026-12-23 사용자 요청). 이미 쓴 회의록이 있으면 그 회의록이 열린다.
   const unit = kind === 'daily' ? '오늘' : '이번 주'
   const [year, monthNumber] = month.split('-').map(Number)
 
@@ -80,8 +78,8 @@ export default function MeetingList({ kind, teamId, readOnly, open }: {
           {month !== today.slice(0, 7) && <button type="button" className="sw-secondary sw-rp-today" onClick={() => setMonth(today.slice(0, 7))}>이번 달</button>}
         </div>
       </div>
-      {!readOnly && <button type="button" className="sw-primary sw-rp-new" onClick={() => open(current)}>
-        <Plus size={16} />{hasCurrent ? `${unit} 회의록 열기` : showsCurrent ? `${unit} 회의록 작성` : `${unit} 회의록`}
+      {!readOnly && <button type="button" className="sw-primary sw-rp-new" aria-label={`${unit} 회의록 작성`} title={`${unit} 회의록 작성`} onClick={() => open(current)}>
+        <Plus size={16} aria-hidden="true" />작성
       </button>}
     </header>
 
@@ -105,7 +103,7 @@ export default function MeetingList({ kind, teamId, readOnly, open }: {
         <strong>{monthNumber}월 회의록이 없어요</strong>
         <p>{readOnly ? '이 팀이 이 달에 쓴 회의록이 없습니다.' : `${unit} 회의 내용을 기록해 보세요.`}</p>
         {!readOnly && month === today.slice(0, 7) && <div className="sw-buttons">
-          <button type="button" className="sw-primary" onClick={() => open(current)}><Plus size={16} />{unit} 회의록 작성</button>
+          <button type="button" className="sw-primary" aria-label={`${unit} 회의록 작성`} onClick={() => open(current)}><Plus size={16} aria-hidden="true" />작성</button>
         </div>}
       </div>}
     </>}
