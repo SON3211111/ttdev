@@ -2788,7 +2788,7 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 /* 휴대폰 월 보기를 PC 달력과 같게(2026-12-23 사용자 요청): 칸마다 업무 색 막대 3줄, 넘치면 '+n'. 막대는 손가락으로 누르기에 작아, 칸 어디를 눌러도 그날 창이 열린다. */
 @media (max-width: 720px) {
   .sw-calendar-page { display: grid; grid-template-columns: 36px auto 36px minmax(0, 1fr) 42px auto; grid-template-rows: repeat(5, auto) minmax(0, 1fr); min-height: calc(var(--vh100) - var(--sw-header-height) - var(--sw-tabbar-height, 0px)); }
-  /* 위쪽 버튼: ‹ 월 › 오늘·검색·추가 한 줄, 누구의 일정·보기 전환 한 줄. 테두리 없이 두고 진한 색은 추가 버튼에만 쓴다. 감싼 상자들은 풀어 한 격자에 놓는다. */
+  /* 위쪽 버튼: ‹ 월 › 검색·추가 한 줄, 담당자·보기 전환 한 줄. 테두리 없이 두고 진한 색은 추가 버튼에만 쓴다. 감싼 상자들은 풀어 한 격자에 놓는다. */
   .sw-calendar-page > .sw-page-intro, .sw-calendar-page .sw-calendar, .sw-calendar-page .sw-calendar-tools, .sw-calendar-page .sw-calendar-tools .sw-toolbar { display: contents; }
   .sw-calendar-page > * { grid-column: 1 / -1; }
   .sw-calendar-page > .sw-error { grid-row: 1; }
@@ -2800,14 +2800,11 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
   .sw-calendar-page .sw-calendar-tools .sw-period-nav button { grid-area: 3 / 1; place-items: center; width: 36px; min-width: 0; height: 42px; min-height: 42px; border: 0; border-radius: 9px; }
   .sw-calendar-page .sw-calendar-tools .sw-period-nav button:last-child { grid-area: 3 / 3; }
   .sw-calendar-page .sw-calendar-tools h2 { grid-area: 3 / 2; align-self: center; min-width: 108px; margin: 0; font-size: 18px; text-align: center; white-space: nowrap; }
-  .sw-system .sw-calendar-page .sw-calendar-tools .sw-calendar-today { grid-area: 3 / 4; justify-self: end; height: 42px; min-height: 42px; padding: 0 10px; border: 0; background: none; box-shadow: none; font-size: 15px; white-space: nowrap; }
   .sw-system .sw-calendar-page .sw-filter-toggle { position: relative; grid-area: 3 / 5; width: 42px; height: 42px; min-height: 42px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; font-size: 0; gap: 0; }
   .sw-system .sw-calendar-page .sw-filter-toggle[aria-expanded="true"] { background: var(--tb-eff6ff); }
   .sw-calendar-page .sw-filter-toggle svg { width: 20px; height: 20px; }
   .sw-calendar-page .sw-filter-toggle b { position: absolute; top: 1px; right: 0; padding: 0 5px; font-size: 11px; line-height: 17px; }
-  .sw-calendar-who { grid-area: 4 / 1 / 5 / 5; display: flex; align-items: center; min-width: 0; margin: 2px 0 8px; contain: inline-size; }
-  .sw-system .sw-calendar-who select { appearance: none; field-sizing: content; min-width: 0; max-width: 100%; height: 40px; min-height: 40px; padding: 0 26px 0 10px; border: 0; border-radius: 9px; background: none; color: var(--sw-title); font-size: 16px; font-weight: 700; text-overflow: ellipsis; }
-  .sw-calendar-who svg { flex: none; margin-left: -24px; color: var(--tf-64748b); pointer-events: none; }
+  .sw-system .sw-calendar-who { grid-area: 4 / 1 / 5 / 4; justify-self: start; max-width: 100%; height: 40px; margin: 2px 0 8px; padding: 0 10px; font-size: 16px; }
   .sw-calendar-page .sw-calendar-tools .sw-mode { grid-area: 4 / 4 / 5 / -1; justify-self: end; flex-wrap: nowrap; height: 40px; box-sizing: border-box; margin: 2px 0 8px; padding: 3px; border: 0; border-radius: 10px; background: var(--tb-e2e8f0); }
   .sw-calendar-page .sw-calendar-tools .sw-mode button { min-width: 44px; height: 34px; min-height: 34px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--tf-475569); font-size: 14px; }
   .sw-calendar-page .sw-calendar-tools .sw-mode button[aria-pressed="true"] { background: var(--tb-ffffff); color: var(--sw-title); box-shadow: 0 1px 2px rgb(15 23 42 / .16); }
@@ -2841,21 +2838,68 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
   .sw-system .sw-primary.sw-create { flex: none; justify-content: center; width: 44px; min-width: 0; padding: 0; }
 }
 
-/* PC 캘린더도 휴대폰과 같은 도구 줄(2026-12-23 사용자 요청): ‹ 월 › 오늘 … 누구의 일정·상세 검색·보기·추가를 한 줄에. 진한 색은 추가 버튼에만. */
+/* PC 캘린더도 휴대폰과 같은 도구 줄(2026-12-23 사용자 요청): ‹ 월 › … 담당자·상세 검색·보기·추가를 한 줄에. 진한 색은 추가 버튼에만. */
 @media (min-width: 721px) {
   .sw-calendar-page .sw-calendar-tools { padding: 10px 14px; }
   .sw-calendar-page .sw-calendar-tools .sw-toolbar { gap: 8px; }
   .sw-calendar-page .sw-period-nav { align-items: center; border: 0; background: none; overflow: visible; }
   .sw-calendar-page .sw-period-nav button { width: 38px; height: 38px; border: 0; border-radius: 9px; }
   .sw-calendar-page .sw-calendar-tools h2 { min-width: 142px; margin: 0; text-align: center; white-space: nowrap; }
-  .sw-system .sw-calendar-page .sw-calendar-tools :is(.sw-calendar-today, .sw-filter-toggle) { height: 38px; min-height: 38px; margin: 0; padding: 0 12px; border: 0; background: none; box-shadow: none; font-size: 15px; font-weight: 600; }
-  .sw-system .sw-calendar-page .sw-calendar-tools :is(.sw-calendar-today, .sw-filter-toggle):hover, .sw-calendar-who:hover { background: var(--tb-f1f5f9); }
+  .sw-system .sw-calendar-page .sw-calendar-tools .sw-filter-toggle { height: 38px; min-height: 38px; margin: 0; padding: 0 12px; border: 0; background: none; box-shadow: none; font-size: 15px; font-weight: 600; }
+  .sw-system .sw-calendar-page .sw-calendar-tools .sw-filter-toggle:hover, .sw-calendar-who:hover { background: var(--tb-f1f5f9); }
   .sw-system .sw-calendar-page .sw-calendar-tools .sw-filter-toggle[aria-expanded="true"] { background: var(--tb-eff6ff); }
-  .sw-calendar-who { display: flex; align-items: center; border-radius: 9px; }
-  .sw-system .sw-calendar-who select { appearance: none; field-sizing: content; max-width: 230px; height: 38px; min-height: 38px; padding: 0 30px 0 12px; border: 0; border-radius: 9px; background: none; color: var(--sw-title); font-size: 15px; font-weight: 700; text-overflow: ellipsis; cursor: pointer; }
-  .sw-calendar-who option { background: var(--tb-ffffff); color: var(--sw-title); font-weight: 500; }
-  .sw-calendar-who svg { flex: none; margin: 0 8px 0 -24px; color: var(--tf-64748b); pointer-events: none; }
+  .sw-system .sw-calendar-who { max-width: 230px; height: 38px; padding: 0 10px 0 12px; font-size: 15px; }
   .sw-calendar-page .sw-calendar-tools .sw-mode { box-sizing: border-box; height: 38px; padding: 3px; border: 0; border-radius: 10px; background: var(--tb-e2e8f0); }
   .sw-calendar-page .sw-calendar-tools .sw-mode button { min-width: 46px; height: 32px; min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: none; }
   .sw-calendar-page .sw-calendar-tools .sw-mode button[aria-pressed="true"] { background: var(--tb-ffffff); color: var(--sw-title); box-shadow: 0 1px 2px rgb(15 23 42 / .16); }
 }
+
+/* 고르는 목록(PickMenu, 2026-12-23): 캘린더 옮기기·담당자. PC는 버튼 아래 카드, 휴대폰은 아래에서 올라오는 창. */
+.sw-system .sw-pick { display: inline-flex; align-items: center; gap: 4px; min-width: 0; min-height: 0; border: 0; border-radius: 9px; background: none; color: var(--sw-title); font-weight: 700; text-align: left; cursor: pointer; }
+.sw-pick-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sw-pick > svg { flex: none; color: var(--tf-64748b); transition: transform .15s; }
+.sw-pick[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.sw-pick-menu { position: fixed; margin: 0; padding: 0; border: 1px solid var(--tb-cbd5e1); background: var(--tb-ffffff); color: var(--sw-title); font-size: 14.5px; font-weight: 500; line-height: 1.3; letter-spacing: normal; white-space: normal; }
+.sw-pick-box { display: flex; flex-direction: column; min-height: 0; }
+.sw-pick-box > header { display: flex; align-items: center; justify-content: space-between; }
+.sw-pick-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.sw-pick-list p { margin: 6px 0 2px; padding: 8px 10px 4px; border-top: 1px solid var(--tb-eef2f6); color: var(--tf-64748b); font-size: 12px; font-weight: 700; }
+.sw-system .sw-pick-list button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 5px 10px; border: 0; border-radius: 9px; background: none; color: var(--sw-title); font-size: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.sw-system .sw-pick-list button[aria-selected="true"] { background: var(--tb-eff6ff); color: var(--tf-1d4ed8); }
+.sw-pick-list button:focus-visible { outline: 2px solid var(--tb-1d4ed8); outline-offset: -2px; }
+.sw-pick-list i { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--tb-f1f5f9); color: var(--tf-475569); font-size: 13px; font-style: normal; font-weight: 700; }
+.sw-pick-list button[aria-selected="true"] i { background: var(--tb-dbeafe); color: var(--tf-1d4ed8); }
+.sw-pick-list button > span { display: flex; flex: 1; align-items: baseline; gap: 7px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sw-pick-list small { color: var(--tf-64748b); font-size: 12px; font-weight: 500; }
+.sw-pick-list button > svg { flex: none; }
+@media (min-width: 721px) {
+  .sw-system .sw-page-intro > .sw-calendar-picker { height: 36px; margin-left: -4px; padding: 0 10px; font-size: 15px; }
+  .sw-system .sw-pick:is(:hover, [aria-expanded="true"]) { background: var(--tb-e2e8f0); }
+  .sw-system .sw-calendar-who:is(:hover, [aria-expanded="true"]) { background: var(--tb-f1f5f9); }
+  .sw-pick-menu { inset: var(--pick-top) auto auto var(--pick-left); width: 280px; max-height: none; border-radius: 14px; box-shadow: 0 12px 32px rgb(15 23 42 / .18), 0 2px 6px rgb(15 23 42 / .08); overflow: hidden; animation: sw-pick-drop .13s ease-out; }
+  .sw-pick-menu::backdrop { background: transparent; }
+  .sw-pick-box { max-height: min(460px, calc(100vh - var(--pick-top) - 16px)); padding: 6px; }
+  .sw-pick-box > header { display: none; }
+  .sw-system .sw-pick-list button:not([aria-selected="true"]):hover { background: var(--tb-f1f5f9); }
+}
+@media (max-width: 720px) {
+  .sw-top-title:has(.sw-calendar-picker) { position: relative; }
+  .sw-system .sw-top-title .sw-calendar-picker { justify-self: start; max-width: 100%; padding: 0; gap: 2px; color: var(--tf-1d4ed8); font-size: 13px; line-height: 1.3; }
+  .sw-top-title .sw-calendar-picker > svg { color: inherit; }
+  .sw-top-title .sw-calendar-picker::after { content: ''; position: absolute; inset: 0; }
+  .sw-pick-menu { inset: auto 0 0; width: 100%; max-width: none; border: 0; border-radius: 20px 20px 0 0; font-size: 16px; animation: sw-pick-rise .2s ease-out; }
+  .sw-pick-menu::backdrop { background: rgb(15 23 42 / .4); }
+  .sw-pick-box { max-height: 70dvh; }
+  .sw-pick-box > header { padding: 14px 10px 6px 20px; font-size: 18px; }
+  .sw-system .sw-pick-box > header button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: var(--tf-64748b); }
+  .sw-pick-list { padding: 0 10px calc(14px + env(safe-area-inset-bottom)); }
+  .sw-system .sw-pick-list button { min-height: 50px; gap: 12px; }
+  .sw-pick-list i { width: 34px; height: 34px; }
+  .sw-pick-list small, .sw-pick-list p { font-size: 13px; }
+  /* 담당자 목록이 없는 캘린더(개인·다른 팀)는 월·주·일이 한 줄을 다 쓴다. */
+  .sw-calendar-page .sw-calendar-tools:not(:has(.sw-calendar-who)) .sw-mode { grid-column: 1 / -1; justify-self: stretch; }
+  .sw-calendar-page .sw-calendar-tools:not(:has(.sw-calendar-who)) .sw-mode button { flex: 1; }
+}
+@keyframes sw-pick-drop { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes sw-pick-rise { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .sw-pick-menu { animation: none; } }

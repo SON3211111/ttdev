@@ -100,7 +100,6 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
           <h2>{mode === 'day' ? cursor : monthLabel.format(first)}</h2>
           <button type="button" onClick={() => move(1)} aria-label="다음 기간" title="다음"><ChevronRight size={20} /></button>
         </div>
-        <button className="sw-secondary sw-calendar-today" type="button" onClick={() => setCursor(today)}>오늘</button>
       </div>
       <div className="sw-toolbar">
         {tools}

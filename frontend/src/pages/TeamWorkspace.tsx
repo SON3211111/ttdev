@@ -1,4 +1,4 @@
-import { CalendarDays, CalendarRange, ClipboardCheck } from 'lucide-react'
+import { Building2, CalendarDays, CalendarRange, ClipboardCheck, UserRound, Users } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { canViewAll, teamGet, teamWrite, titleLabel, withTeam, type Team, type TeamMember, type TeamSession, type TeamUser } from '../api/team'
 import TeamReports from './TeamReports'
@@ -11,8 +11,8 @@ import WorkAssistant, { AssistantLauncher } from './WorkAssistant'
 import { AssistantErrorBoundary } from '../components/AssistantErrorBoundary'
 import TeamMeetings from './TeamMeetings'
 import WorkspaceHome from './WorkspaceHome'
+import type { PickItem } from '../components/PickMenu'
 import Smartwork from './Smartwork'
-import type { SaveTarget } from '../components/TaskDrawer'
 import { reportDetailRoute, smartViews, workDetailRoute, type View, type WorkDetailLocation } from '../components/smartwork-data'
 import BackButton from '../components/BackButton'
 import { goBack, leaveSafely } from '../navigation'
@@ -131,7 +131,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
   const viewTeamKind = otherTeam?.kind ?? user?.teamKind ?? 'SALES'
 
   useEffect(() => {
-    if (!user || (view !== 'workspaces' && !calendarDepartmentId)) return
+    if (!user || (view !== 'workspaces' && !calendarDepartmentId && !/^(team|personal|smart|company)-calendar$/.test(view))) return
     const controller = new AbortController()
     teamGet<CalendarDepartment[]>('teams/calendars', controller.signal).then(setCalendarDepartments).catch(error => {
       if (!controller.signal.aborted) setError(message(error))
@@ -275,11 +275,20 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
     openTeam={id => viewTeamCalendar(id)} openCalendar={id => navigate(`company-calendar/${id}`)}
     openPersonal={() => navigate('personal-calendar')} openSettings={() => { setSettingsSection('admin'); navigate('team-settings') }} />
 
-  function switchWorkspace(space: SaveTarget) {
-    if (space === 'team') viewTeamCalendar(user?.teamId ? undefined : selectedTeam ?? teams[0]?.id)
-    else navigate('personal-calendar')
+  // 캘린더 제목 옆 목록(2026-12-23): 내 팀·개인, 그리고 볼 수 있는 다른 팀. 관리자는 팀 화면(읽기 전용), 그 밖에는 전체 공개 업무 캘린더로 간다.
+  const calendars: PickItem[] = !user ? [] : [
+    ...(user.teamId ? [{ value: 'team', name: user.teamName ?? '내 팀', note: '내 팀', icon: Users }] : []),
+    { value: 'personal', name: '개인 캘린더', note: '나만 보기', icon: UserRound },
+    ...(viewAll ? teams : calendarDepartments).filter(item => item.id !== user.teamId)
+      .map(item => ({ value: (viewAll ? 'team:' : 'dept:') + item.id, name: item.name, group: viewAll ? '팀 (읽기 전용)' : '다른 팀 (전체 공개 업무)', icon: Building2 })),
+  ]
+  function openCalendar(value: string) {
+    const [kind, id] = value.split(':')
+    if (kind === 'personal') navigate('personal-calendar')
+    else if (kind === 'dept') navigate(`company-calendar/${Number(id)}`)
+    else viewTeamCalendar(id ? Number(id) : undefined)
   }
-  const common = { user, logout, switchWorkspace, openWorkspace: () => { setSelectedTeam(undefined); navigate('workspaces') } }
+  const common = { user, logout, calendars, openCalendar, openWorkspace: () => { setSelectedTeam(undefined); navigate('workspaces') } }
   const routes: Record<string, View> = { 'team-calendar': 'calendar', 'team-reports': 'reports', 'team-settings': 'settings', workspaces: 'workspace' }
   const smartView = portal ? 'portal' : meetingLink ? 'reports' : routes[view] ?? (view.startsWith('smart-') ? view.slice(6) : '')
   const detail = user ? workDetailRoute.exec(view) : null

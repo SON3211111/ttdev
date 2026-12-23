@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { usePhone } from '../components/use-phone'
+import PickMenu, { type PickItem } from '../components/PickMenu'
 import { CHANGE_GATHER_MS } from '../api/team-changes'
-import { ChevronLeft, ChevronRight, Paperclip, Plus, RotateCcw, SlidersHorizontal, Users, ChevronDown } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Paperclip, Plus, RotateCcw, SlidersHorizontal, Users, UserRound } from 'lucide-react'
 import PortalHome from '../components/PortalHome'
 import Sidebar from '../components/Sidebar'
 import MobileTabBar from '../components/MobileTabBar'
@@ -67,9 +68,9 @@ const spaceLabels = { team: '팀', personal: '개인', company: '전체' }
 
 // 기본은 내 팀(teamName)입니다. 관리자·대표·본부장이 다른 팀을 고르면 teamId(?team=)로 그 팀을 읽기 전용(readOnly)으로 봅니다.
 // teams·ownTeamId·selectTeam은 사이드바의 팀 공간 전환에 씁니다. teamKind는 새 업무의 처음 구분과 업체 칸 이름, 업체 관리 메뉴 표시를 정합니다(구분 목록은 모든 팀 공통, 2026-12-17).
-export default function Smartwork({ currentView, navigate, openWorkspace, switchWorkspace, user, members, logout, reports, personal = false, companySpace = false,
+export default function Smartwork({ currentView, navigate, openWorkspace, calendars = [], openCalendar, user, members, logout, reports, personal = false, companySpace = false,
   teamName, teamId, teamKind = 'SALES', teams, ownTeamId, selectTeam, readOnly = false, workspacePanel, settingsPanel, detailWorkId, openDetail, onReportBack }: {
-  currentView: View; navigate: (view: View) => void; openWorkspace: () => void; switchWorkspace: (space: SaveTarget) => void; user?: TeamUser | null
+  currentView: View; navigate: (view: View) => void; openWorkspace: () => void; calendars?: PickItem[]; openCalendar?: (value: string) => void; user?: TeamUser | null
   members: { id: number; name: string }[]; logout: () => void; reports: ReactNode; personal?: boolean; companySpace?: boolean
   teamName?: string; teamId?: number; teamKind?: TeamKind; teams?: Team[]; ownTeamId?: number; selectTeam?: (id: number) => void; readOnly?: boolean
   workspacePanel?: ReactNode; settingsPanel?: ReactNode
@@ -92,15 +93,6 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
     if (!assigneeKey) return
     if (value) sessionStorage.setItem(assigneeKey, value)
     else sessionStorage.removeItem(assigneeKey)
-  }
-  // 캘린더(2026-12-23): 팀 전체·팀원·개인 캘린더를 한 목록에서 고른다. 개인 화면에서 팀원을 고르면 그 사람으로 거른 팀 캘린더가 열린다.
-  const pickWho = (value: string) => {
-    if (value === 'personal' || value === 'company') { if (value === 'personal' && !personal) switchWorkspace('personal'); return }
-    if (!personal && !companySpace) { setAssignee(value); return }
-    const key = `ttech:assignee:${user?.id ?? 0}:own`
-    if (value) sessionStorage.setItem(key, value)
-    else sessionStorage.removeItem(key)
-    switchWorkspace('team')
   }
   const [filters, setFilters] = useState(emptyFilters)
   const [filterOpen, setFilterOpen] = useState(false)
@@ -559,6 +551,8 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
       create={viewOnly ? undefined : () => setDrawer({ date: todayDate })} navigate={changeView} />
   </>
   // 화면 제목 옆에는 설명 대신 지금 보고 있는 팀(공간) 이름만 둔다(2026-12-21 사용자 요청).
+  const calendarPicker = <PickMenu name="캘린더 선택" className="sw-calendar-picker" items={calendars} label={companySpace ? teamName ?? '팀 캘린더' : personal ? '개인 캘린더' : teamName ?? '팀'} onPick={value => openCalendar?.(value)}
+    current={personal ? 'personal' : companySpace ? teamId ? 'dept:' + teamId : 'company' : viewOnly && teamId ? 'team:' + teamId : 'team'} />
   const spaceLabel = companySpace ? spaceName : personal ? '개인 캘린더' : teamName ?? '팀'
   const workPage = <><div className="sw-page-intro"><h1 className="sw-page-title">업무</h1><span>{spaceLabel}</span></div>
     <section className="sw-card sw-module sw-work-page">
@@ -580,7 +574,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
           selectTeam={id => { setMenu(false); selectTeam?.(id) }} showClients={!companySpace} showDashboard={showDashboard} />}
         {user && <MobileTabBar view={currentView} navigate={changeView} openMenu={() => setMenu(value => !value)} menuOpen={menu} badge={overdue.length} />}
         <TopHeader portal={portal} view={currentView} navigate={changeView} openWorkspace={openWorkspace} search={search} setSearch={setSearch}
-          notices={notices} onMenu={() => setMenu(value => !value)} user={user} logout={logout} spaceName={spaceName} openWork={openDetail}
+          notices={notices} onMenu={() => setMenu(value => !value)} user={user} logout={logout} spaceName={spaceName} openWork={openDetail} picker={phone && currentView === 'calendar' && !detailWorkId ? calendarPicker : undefined}
           back={detailWorkId ? { run: leaveDetail, fallback: '캘린더로' } : onReportBack && { run: onReportBack, fallback: '목록' }} />
         {portal ? <PortalHome navigate={changeView} openWorkspace={openWorkspace} user={user} members={members} teamCount={teams?.length ?? 0} sales={sales} briefingRevision={briefingRevision}
           work={shownTasks} briefing={<>
@@ -603,7 +597,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
           {detailWorkId && detailTask && renderTask({ date: detailTask.start, task: detailTask }, true, detailTools)}
           {currentView === 'calendar' && !detailWorkId && <>
             <div className="sw-page-intro">
-              <h1 className="sw-page-title">캘린더</h1><span>{spaceLabel}</span>
+              <h1 className="sw-page-title">캘린더</h1>{!phone && calendarPicker}
             </div>
             {filterOpen && <form className="sw-card sw-search-panel" aria-label="상세 검색" onSubmit={event => event.preventDefault()}>
               {/* 2026-12-22 정리: 기간은 한 칸(시작 ~ 끝), 칸들은 같은 격자에 맞추고 결과 건수·초기화는 오른쪽 끝에 함께 둔다. */}
@@ -626,12 +620,10 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
             </form>}
             {/* 업무 목록을 불러오는 중에도 새 업무 등록은 바로 열립니다(저장하면 목록에 추가되고 다시 읽음). */}
             <CalendarView space={currentSpace} tools={<>
-              <label className="sw-calendar-who"><select aria-label="누구의 일정" value={currentSpace === 'team' ? assignee : currentSpace} onChange={event => pickWho(event.target.value)}>
-                {currentSpace === 'company' && <option value="company">{spaceLabel}</option>}
-                <option value="">팀 전체</option>{user && (currentSpace === 'team' || user.teamId) && <option value={user.id}>내 업무</option>}
-                {(currentSpace === 'team' || user?.teamId) && members.filter(member => member.id !== user?.id).map(member => <option key={member.id} value={member.id}>{member.name}</option>)}
-                <option value="personal">개인 캘린더</option>
-              </select><ChevronDown size={16} aria-hidden="true" /></label>
+              {currentSpace === 'team' && <PickMenu name="담당자 선택" className="sw-calendar-who" current={assignee} onPick={setAssignee} items={[
+                { value: '', name: '팀 전체', icon: Users }, ...(user ? [{ value: String(user.id), name: '내 업무', icon: UserRound }] : []),
+                ...members.filter(member => member.id !== user?.id).map(member => ({ value: String(member.id), name: member.name.replace(/\s*\(.*\)$/, ''), group: '팀원' })),
+              ]} />}
               <button type="button" className="sw-secondary sw-filter-toggle" aria-expanded={filterOpen} onClick={() => setFilterOpen(value => !value)}>
                 <SlidersHorizontal size={15} />상세 검색{filterCount > 0 && <b>{filterCount}</b>}</button>
             </>} cursor={cursor} setCursor={setCursor} mode={mode} setMode={setMode} tasks={viewFiltered} open={open} today={todayDate} readOnly={viewOnly} create={date => {
