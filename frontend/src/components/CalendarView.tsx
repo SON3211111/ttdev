@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { CalendarDays, ChevronLeft, ChevronRight, CircleCheck, Clock, Plus, Users, X } from 'lucide-react'
 import { CategoryBadges, OverdueBadge } from './SharedBadges'
+import DayAgenda from './DayAgenda'
+import { usePhone } from './use-phone'
 import type { SaveTarget } from './TaskDrawer'
 import { calendarGrid, calendarStep, categoryLabel, collabText, overdueDays, overlaps, shiftDate, type Task } from './smartwork-data'
 
@@ -42,6 +44,7 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
   const dayClass = (date: string) => `sw-day${weekend(date)}${date === cursor ? ' sw-day-selected' : ''}${date === today ? ' sw-day-today' : ''}${date.slice(0, 7) !== cursor.slice(0, 7) ? ' sw-other-month' : ''}`
   // 월 보기에서는 날짜와 더 보기 버튼으로 그날의 전체 업무를 연다.
   const [sheetDate, setSheetDate] = useState<string>()
+  const phone = usePhone()
   const daySheet = useRef<HTMLDialogElement>(null)
   const sheetOpener = useRef<HTMLButtonElement>(null)
   // 날짜 창(2026-12-17): 안 끝난 업무 먼저, 그다음 시간·시작일 순.
@@ -135,13 +138,14 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
         </div>
       })}
     </div>
-    {sheetDate && <dialog ref={daySheet} className="sw-sheet sw-day-sheet" aria-label={sheetDate + ' 업무'}
+    {sheetDate && <dialog ref={daySheet} className={'sw-sheet sw-day-sheet' + (phone ? ' sw-day-agenda' : '')} aria-label={sheetDate + ' 업무'}
       onCancel={event => { event.preventDefault(); dismissSheet() }} onClick={event => {
         if (event.target !== event.currentTarget) return
         const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect()
         if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dismissSheet()
       }}>
-        <i className="sw-sheet-grip" aria-hidden="true" />
+        {phone ? <DayAgenda date={sheetDate} today={today} tasks={sheetTasks} showOwner={showOwner} step={stepSheet} close={dismissSheet}
+          open={task => { setSheetDate(undefined); open(task) }} create={readOnly ? undefined : () => { const date = sheetDate; setSheetDate(undefined); create(date) }} /> : <>
         <header className="sw-ds-head">
           <button type="button" className="sw-ds-step" onClick={() => stepSheet(-1)} aria-label="전날"><ChevronLeft size={18} /></button>
           <div className="sw-ds-title">
@@ -175,6 +179,7 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
           {!sheetTasks.length && <li className="sw-ds-empty"><CalendarDays size={28} aria-hidden="true" /><strong>이 날은 등록된 업무가 없어요</strong>{!readOnly && <small>아래 버튼으로 바로 등록할 수 있어요.</small>}</li>}
         </ul>
         {!readOnly && <footer className="sw-ds-foot"><button type="button" className="sw-primary sw-sheet-add" onClick={() => { const date = sheetDate; setSheetDate(undefined); create(date) }}><Plus size={16} />이 날짜에 업무 등록</button></footer>}
+        </>}
     </dialog>}
   </section>
 }
