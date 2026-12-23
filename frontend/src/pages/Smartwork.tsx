@@ -356,14 +356,16 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
   }
   // 칸반에서 상태 바꾸기: 상태만 보내므로 그사이 동료가 바꾼 다른 칸을 덮어쓰지 않습니다(서버가 권한 확인·변경 이력·알림).
   const changeStatus = async (task: Task, status: WorkStatus) => {
-    if (pendingTask || !canEdit(task) || task.status === status) return
+    if (pendingTask || !canEdit(task) || task.status === status) return false
     setPendingTask(task.id)
     try {
       await writeStatus(task, status)
       setFeedback(`${task.title || task.company} → ${status}`)
       setError('')
+      return true
     } catch (error) {
       setError(error instanceof Error ? error.message : '상태를 변경하지 못했습니다.')
+      return false
     } finally {
       setPendingTask(undefined)
     }

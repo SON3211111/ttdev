@@ -1493,7 +1493,7 @@ body:has(.sw-day-sheet:modal) { overflow: hidden; }
 .sw-sheet-add { justify-content: center; min-height: 48px; margin-top: 4px; border-radius: 12px; }
 @keyframes sw-rise { from { transform: translateY(40px); opacity: .4; } }
 @keyframes sw-fade { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .sw-sheet, .sw-sheet-backdrop { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sw-sheet, .sw-sheet-backdrop, .sw-drop { animation: none; } }
 
 @media (max-width: 720px) {
   /* 확대 막기(앱처럼): 두 손가락 확대·두 번 눌러 확대가 화면을 늘리지 않게. 글자 크기는 설정에서 키운다. */
@@ -1531,9 +1531,6 @@ body:has(.sw-day-sheet:modal) { overflow: hidden; }
   .sw-board-tabs button i { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--tab); }
   .sw-board-tabs button small { min-width: 22px; padding: 1px 6px; border-radius: 999px; background: var(--tb-f1f5f9); color: var(--tf-475569); font-size: 12px; }
   .sw-board-tabs button[aria-selected="true"] { border-color: var(--tab); box-shadow: inset 0 -3px 0 var(--tab); color: var(--sw-title); }
-  .sw-board-tabs-drop button { border-style: dashed; }
-  .sw-board-tabs .sw-board-tab-over { border-style: solid; background: var(--tab); color: var(--tf-ffffff); transform: scale(1.04); }
-  .sw-board-tabs .sw-board-tab-over small, .sw-board-tabs .sw-board-tab-over i { background: var(--tf-ffffff); color: var(--tf-0f172a); }
   .sw-board.sw-board-phone { display: block; overflow: visible; }
   .sw-board.sw-board-phone > .sw-board-column { padding: 0; border: 0; background: transparent; }
   .sw-board.sw-board-phone > .sw-board-column > h3 { display: none; }
@@ -1543,7 +1540,24 @@ body:has(.sw-day-sheet:modal) { overflow: hidden; }
   .sw-board-card .sw-board-open { padding-right: 48px; }
   .sw-board-lifted { opacity: .4; }
   .sw-board-ghost { position: fixed; z-index: 30; display: grid; gap: 2px; max-width: 70vw; padding: 10px 14px; border: 2px solid var(--sw-primary); border-radius: 12px; background: var(--tb-ffffff); color: var(--sw-title); font-size: 14px; font-weight: 700; box-shadow: 0 10px 28px var(--tb-0f172a24); transform: translate(-50%, -120%); pointer-events: none; }
-  .sw-board-ghost small { color: var(--sw-primary); font-size: 12px; }
+  /* 카드를 집으면 아래에 올라오는 상태 칸(2026-12-23). 하단 메뉴를 덮는다. */
+  .sw-drop-backdrop { touch-action: none; }
+  .sw-drop { width: 100%; padding: 14px 12px calc(16px + env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; background: var(--tb-ffffff); color: var(--sw-body); box-shadow: 0 -8px 30px var(--tb-0f172a24); animation: sw-rise .15s ease-out; }
+  .sw-drop-title { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding-left: 4px; }
+  .sw-drop-title > span { display: grid; flex: 1; min-width: 0; }
+  .sw-drop-title strong { overflow: hidden; color: var(--sw-title); font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+  .sw-drop-title small { color: var(--tf-64748b); font-size: 13px; }
+  .sw-drop-targets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .sw-drop-targets button { --tab: var(--chart-wait); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 96px; border: 2px dashed var(--tab); border-radius: 14px; background: var(--tb-ffffff); color: var(--sw-title); font-size: 16px; font-weight: 700; }
+  .sw-drop-targets .sw-drop-1 { --tab: var(--chart-doing); }
+  .sw-drop-targets .sw-drop-2 { --tab: var(--chart-done); }
+  .sw-drop-targets button i { width: 12px; height: 12px; border-radius: 50%; background: var(--tab); }
+  .sw-drop-targets button small { color: var(--tf-64748b); font-size: 12px; font-weight: 500; }
+  .sw-drop-targets button:disabled { border-color: var(--tb-e2e8f0); background: var(--tb-f1f5f9); color: var(--tf-64748b); opacity: 1; }
+  .sw-drop-targets button:is(.is-over, :active:not(:disabled)) { border-style: solid; background: var(--tab); color: #ffffff; }
+  .sw-drop-targets button:is(.is-over, :active:not(:disabled)) i { background: #ffffff; }
+  .sw-board-hint { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px; padding: 2px 4px 2px 12px; border-radius: 10px; background: var(--tb-eff6ff); color: var(--tf-1d4ed8); font-size: 13.5px; }
+  .sw-board-hint button { display: grid; place-items: center; width: 40px; height: 40px; border: 0; background: transparent; color: inherit; }
   /* 담당자별·업체별 줄 머리 */
 }
 @media (max-width: 720px) {

@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { usePhone } from './use-phone'
-import { Building2, Check, Users, ChevronDown, ChevronsDownUp, ChevronsUpDown } from 'lucide-react'
+import { ArrowRight, Building2, RotateCcw, Users, ChevronDown, ChevronsDownUp, ChevronsUpDown, X } from 'lucide-react'
+import { UNDO_MS } from './trash-store'
 import { CategoryBadges } from './SharedBadges'
 import { collabText, overdueDays, workCode, type Task, type WorkStatus } from './smartwork-data'
 
@@ -31,7 +32,11 @@ const watchFade = (list: HTMLUListElement | null) => {
   list.addEventListener('scroll', onScroll, { passive: true })
   return () => { resize.disconnect(); mutation.disconnect(); list.removeEventListener('scroll', onScroll) }
 }
-// 휴대폰(2026-12-14): 손가락으로는 끌어 놓기가 안 되므로, 상태 탭으로 한 칸씩 보고 카드의 '옮기기'(또는 길게 누르기)로 아래 선택창에서 상태를 고른다.
+// 휴대폰(2026-12-23 다시 배치): 상태 탭으로 한 칸씩 보고, 카드를 길게 누르면 아래(엄지 닿는 곳)에 상태 칸 3개가 올라온다.
+// 그대로 끌어다 놓거나, 손을 뗀 뒤 칸을 눌러 옮긴다. 옮기면 '되돌리기' 띠가 잠깐 뜬다.
+const HOLD_HINT = 'ttech-board-hold-hint'
+const toStatus: Record<WorkStatus, string> = { 대기: '대기로', '진행 중': '진행 중으로', 완료: '완료로' }
+const dropAt = (touch: Touch) => (document.elementFromPoint(touch.clientX, touch.clientY)?.closest('[data-drop-status]') as HTMLElement | null)?.dataset.dropStatus as WorkStatus | undefined
 const shortName = (name: string) => name.replace(/\s*\(.*\)$/u, '')
 type Layout = 'status' | 'person' | 'company'
 const noCompany = '업체 미지정'
@@ -44,7 +49,7 @@ const stored = <T extends string>(key: string, values: readonly T[], fallback: T
 
 export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus, pendingId, groupable, myId, openCompany }: {
   tasks: Task[]; today: string; open: (task: Task) => void
-  canEdit: (task: Task) => boolean; changeStatus: (task: Task, status: WorkStatus) => void; pendingId?: string
+  canEdit: (task: Task) => boolean; changeStatus: (task: Task, status: WorkStatus) => Promise<boolean>; pendingId?: string
   groupable: boolean; myId?: number
   // 업체별 보기에서 업체 줄의 '업체 정보'(업체 관리 상세). 업체 관리가 있는 영업팀에서만 준다(2026-12-15).
   openCompany?: (name: string) => void
@@ -63,30 +68,64 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
   const [statusPick, setStatusPickState] = useState<WorkStatus | 'all'>(() => stored('ttech-board-status', ['all', ...columns] as const, 'all'))
   const setStatusPick = (value: WorkStatus | 'all') => { localStorage.setItem('ttech-board-status', value); setStatusPickState(value) }
   const press = useRef<{ timer: number; x: number; y: number }>(undefined)
-  // 손가락 끌기: 카드를 0.45초 누르면 집어 들고, 위 상태 탭에 놓으면 그 상태로. 움직이지 않고 떼면 옮기기 선택창.
-  const [touchDrag, setTouchDrag] = useState<{ task: Task; x: number; y: number; moved: boolean; target?: WorkStatus }>()
+  // 손가락 끌기: 카드를 0.45초 누르면 집어 든다(held). 움직이면 drag, 움직이지 않고 떼면 칸을 눌러 고르게 남겨 둔다(moving).
+  const [held, setHeld] = useState<{ task: Task; x: number; y: number }>()
+  const [drag, setDrag] = useState<{ x: number; y: number; target?: WorkStatus }>()
+  const [moved, setMoved] = useState<{ task: Task; from: WorkStatus; to: WorkStatus }>()
+  const [hint, setHint] = useState(() => !localStorage.getItem(HOLD_HINT))
+  const hideHint = () => { localStorage.setItem(HOLD_HINT, '1'); setHint(false) }
   const shown = phone ? [phoneStatus] : columns
-  const dragTask = touchDrag?.task
+  const dropTask = held?.task ?? moving
+  const cancelMove = () => { setHeld(undefined); setDrag(undefined); setMoving(undefined) }
+  const moveTo = async (task: Task, status: WorkStatus) => {
+    cancelMove()
+    if (task.status === status) return
+    setMoved(undefined)
+    if (!await changeStatus(task, status)) return
+    setPhoneStatus(status)
+    setMoved({ task, from: task.status, to: status })
+  }
+  const undoMove = async () => {
+    if (!moved) return
+    const latest = tasks.find(item => item.id === moved.task.id) ?? { ...moved.task, status: moved.to }
+    setMoved(undefined)
+    if (await changeStatus(latest, moved.from)) setPhoneStatus(moved.from)
+  }
+  const release = useEffectEvent((task: Task, status: WorkStatus) => void moveTo(task, status))
   useEffect(() => {
-    if (!dragTask) return
-    const statusAt = (x: number, y: number) => (document.elementFromPoint(x, y)?.closest('[data-drop-status]') as HTMLElement | null)?.dataset.dropStatus as WorkStatus | undefined
+    if (!held) return
+    // 칸이 손가락 밑에 올라올 수 있어, 집은 자리에서 24px 넘게 움직여야 끌기로 본다.
+    const far = (touch: Touch) => Math.hypot(touch.clientX - held.x, touch.clientY - held.y) > 24
     const move = (event: TouchEvent) => {
       event.preventDefault()
-      const { clientX: x, clientY: y } = event.touches[0]
-      setTouchDrag(current => current && { ...current, x, y, moved: current.moved || Math.hypot(x - current.x, y - current.y) > 10, target: statusAt(x, y) })
+      const touch = event.touches[0]
+      setDrag(current => current || far(touch) ? { x: touch.clientX, y: touch.clientY, target: dropAt(touch) } : undefined)
     }
-    const end = () => setTouchDrag(current => {
-      if (current) {
-        if (current.target && current.target !== current.task.status) { changeStatus(current.task, current.target); setPhoneStatus(current.target) }
-        else if (!current.moved) setMoving(current.task)
-      }
-      return undefined
-    })
+    const end = (event: TouchEvent) => {
+      event.preventDefault() // 뗀 뒤 따라오는 클릭이 업무 상세나 칸을 누르지 않게.
+      const touch = event.changedTouches[0], target = dropAt(touch)
+      setHeld(undefined)
+      setDrag(undefined)
+      if (!far(touch)) setMoving(held.task)
+      else if (target) release(held.task, target)
+    }
+    const cancel = () => { setHeld(undefined); setDrag(undefined) }
     document.addEventListener('touchmove', move, { passive: false })
-    document.addEventListener('touchend', end)
-    document.addEventListener('touchcancel', end)
-    return () => { document.removeEventListener('touchmove', move); document.removeEventListener('touchend', end); document.removeEventListener('touchcancel', end) }
-  }, [dragTask, changeStatus])
+    document.addEventListener('touchend', end, { passive: false })
+    document.addEventListener('touchcancel', cancel)
+    return () => { document.removeEventListener('touchmove', move); document.removeEventListener('touchend', end); document.removeEventListener('touchcancel', cancel) }
+  }, [held])
+  useEffect(() => {
+    if (!moving) return
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMoving(undefined) }
+    document.addEventListener('keydown', escape)
+    return () => document.removeEventListener('keydown', escape)
+  }, [moving])
+  useEffect(() => {
+    if (!moved) return
+    const timer = window.setTimeout(() => setMoved(undefined), UNDO_MS)
+    return () => window.clearTimeout(timer)
+  }, [moved])
   const layout: Layout = !groupable && layoutChoice === 'person' ? 'status' : layoutChoice
   const setLayout = (value: Layout) => { localStorage.setItem('ttech-board-layout', value); setLayoutChoice(value) }
   const setDensity = (value: Density) => { localStorage.setItem('ttech-board-density', value); setDensityState(value) }
@@ -110,16 +149,17 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
     const hold = phone && editable && !busy ? {
       onTouchStart: (event: React.TouchEvent) => {
         const { clientX: x, clientY: y } = event.touches[0]
-        press.current = { x, y, timer: window.setTimeout(() => { navigator.vibrate?.(15); setTouchDrag({ task, x, y, moved: false }) }, 450) }
+        press.current = { x, y, timer: window.setTimeout(() => { navigator.vibrate?.(15); hideHint(); setMoved(undefined); setHeld({ task, x, y }) }, 450) }
       },
       onTouchMove: (event: React.TouchEvent) => {
         const start = press.current, { clientX: x, clientY: y } = event.touches[0]
         if (start && Math.hypot(x - start.x, y - start.y) > 8) window.clearTimeout(start.timer)
       },
       onTouchEnd: () => window.clearTimeout(press.current?.timer),
+      onTouchCancel: () => window.clearTimeout(press.current?.timer),
       onContextMenu: (event: React.MouseEvent) => event.preventDefault(),
     } : {}
-    return <li key={task.id} className={`sw-board-card${density === 'line' ? ' sw-board-line' : ''}${late > 0 ? ' sw-board-late' : ''}${busy ? ' sw-board-busy' : ''}${dragTask?.id === task.id ? ' sw-board-lifted' : ''}`} {...hold}
+    return <li key={task.id} className={`sw-board-card${density === 'line' ? ' sw-board-line' : ''}${late > 0 ? ' sw-board-late' : ''}${busy ? ' sw-board-busy' : ''}${dropTask?.id === task.id ? ' sw-board-lifted' : ''}`} {...hold}
       draggable={!phone && editable && !busy} onDragStart={event => { event.dataTransfer.setData('text/plain', task.id); event.dataTransfer.effectAllowed = 'move'; setDragging(task) }}
       onDragEnd={() => { setDragging(undefined); setOver(undefined) }}>
       <button type="button" className="sw-board-open" onClick={() => open(task)} title={density === 'line' ? `${name} · ${detail}` : undefined}>
@@ -150,7 +190,7 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
         setOver(undefined)
         const task = tasks.find(item => item.id === event.dataTransfer.getData('text/plain'))
         setDragging(undefined)
-        if (task && accepts && task.status !== status && canEdit(task)) changeStatus(task, status)
+        if (task && accepts && task.status !== status && canEdit(task)) void changeStatus(task, status)
       }}>
       {lane === undefined ? <h3>{status} <small>{list.length}건</small></h3> : <h4 className="sw-lane-col-head"><i className={'sw-stack-' + index} aria-hidden="true" />{status} <small>{list.length}</small></h4>}
       <ul ref={watchFade}>{list.map(task => card(task, groupable && layout !== 'person', layout !== 'company'))}</ul>
@@ -215,11 +255,12 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
         {lanes.every(lane => folded.includes(lane.key)) ? <><ChevronsUpDown size={15} aria-hidden="true" />모두 펼치기</> : <><ChevronsDownUp size={15} aria-hidden="true" />모두 접기</>}</button>}
     </div>
 
-    {phone && density !== 'count' && <div className={`sw-board-tabs${dragTask ? ' sw-board-tabs-drop' : ''}`} role="tablist" aria-label="상태">{columns.map((status, index) =>
-      <button type="button" role="tab" key={status} className={`sw-board-tab-${index}${touchDrag?.target === status ? ' sw-board-tab-over' : ''}`} data-drop-status={status}
+    {phone && density !== 'count' && <div className="sw-board-tabs" role="tablist" aria-label="상태">{columns.map((status, index) =>
+      <button type="button" role="tab" key={status} className={'sw-board-tab-' + index}
         aria-selected={phoneStatus === status} onClick={() => setPhoneStatus(status)}><i aria-hidden="true" />{status}<small>{tasks.filter(task => task.status === status).length}</small></button>)}</div>}
-    {touchDrag?.moved && <div className="sw-board-ghost" aria-hidden="true" style={{ left: touchDrag.x, top: touchDrag.y }}>
-      {touchDrag.task.title || touchDrag.task.company}<small>{touchDrag.target ? touchDrag.target + '(으)로 옮기기' : '위 탭에 놓으세요'}</small></div>}
+    {phone && hint && density !== 'count' && tasks.some(canEdit) && <p className="sw-board-hint">내 업무 카드를 길게 눌러 상태를 옮기세요
+      <button type="button" aria-label="안내 닫기" onClick={hideHint}><X size={16} aria-hidden="true" /></button></p>}
+    {drag && held && <div className="sw-board-ghost" aria-hidden="true" style={{ left: drag.x, top: drag.y }}>{held.task.title || held.task.company}</div>}
 
     {density === 'count' ? <div className="sw-table-scroll sw-board-counts">
       <p className="sw-legend" aria-hidden="true">{columns.map((status, index) => <span key={status}><i className={'sw-stack-' + index} />{status}</span>)}</p>
@@ -256,7 +297,7 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
               onDrop={event => {
                 event.preventDefault(); setOver(undefined); setDragging(undefined)
                 const task = tasks.find(item => item.id === event.dataTransfer.getData('text/plain'))
-                if (status !== 'all' && task && task.status !== status && canEdit(task)) changeStatus(task, status)
+                if (status !== 'all' && task && task.status !== status && canEdit(task)) void changeStatus(task, status)
               }}>
               <strong>{status !== 'all' && <i className={'sw-stack-' + columns.indexOf(status)} aria-hidden="true" />}{status === 'all' ? '전체' : status}</strong>
               <small>{own.length}건</small>
@@ -315,16 +356,21 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
         {!lanes.length && <p className="sw-empty">업무가 없습니다.</p>}
       </div>}
 
-    {moving && <div className="sw-sheet-backdrop" onClick={() => setMoving(undefined)}>
-      <div className="sw-sheet" role="dialog" aria-modal="true" aria-label="상태 옮기기" onClick={event => event.stopPropagation()}>
-        <i className="sw-sheet-grip" aria-hidden="true" />
-        <p className="sw-sheet-title"><strong>{moving.title || moving.company}</strong><small>어디로 옮길까요?</small></p>
-        {columns.map(status => <button type="button" key={status} className="sw-sheet-option" aria-current={moving.status === status || undefined}
-          onClick={() => { if (moving.status !== status) { changeStatus(moving, status); setPhoneStatus(status) } setMoving(undefined) }}>
-          <i className={'sw-stack-' + columns.indexOf(status)} aria-hidden="true" />{status}{moving.status === status && <Check size={18} aria-label="지금 상태" />}
-        </button>)}
-        <button type="button" className="sw-sheet-cancel" onClick={() => setMoving(undefined)}>취소</button>
+    {phone && dropTask && <div className="sw-sheet-backdrop sw-drop-backdrop" onClick={cancelMove}>
+      <div className="sw-drop" role="dialog" aria-modal="true" aria-label="상태 옮기기" onClick={event => event.stopPropagation()}>
+        <p className="sw-drop-title"><span><strong>{dropTask.title || dropTask.company}</strong><small>{held ? '칸에 끌어다 놓으세요' : '옮길 상태를 누르세요'}</small></span>
+          <button type="button" className="sw-icon-button" aria-label="취소" onClick={cancelMove}><X size={20} aria-hidden="true" /></button></p>
+        <div className="sw-drop-targets">{columns.map((status, index) => {
+          const now = dropTask.status === status
+          return <button type="button" key={status} className={`sw-drop-${index}${drag?.target === status && !now ? ' is-over' : ''}`} data-drop-status={status} disabled={now}
+            onClick={() => void moveTo(dropTask, status)}><i aria-hidden="true" />{status}{now && <small>지금 상태</small>}</button>
+        })}</div>
       </div>
+    </div>}
+    {phone && moved && <div className="sw-undo-bar" role="status">
+      <span><ArrowRight size={15} aria-hidden="true" /><em>‘{moved.task.title || moved.task.company}’ </em>{toStatus[moved.to]} 옮겼어요.</span>
+      <button type="button" className="is-main" disabled={!!pendingId} onClick={() => void undoMove()}><RotateCcw size={14} aria-hidden="true" />되돌리기</button>
+      <button type="button" className="sw-undo-close" aria-label="닫기" onClick={() => setMoved(undefined)}><X size={15} /></button>
     </div>}
   </div>
 }
