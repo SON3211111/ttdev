@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Box, ChevronDown, ChevronRight, CircleHelp, LayoutGrid, LogOut, Menu, Palette, Search, ShieldCheck, UserRound, X } from 'lucide-react'
 import { todayOpenLabel, type View, type WorkDetailLocation } from './smartwork-data'
 import TrashButton from './TrashDialog'
@@ -28,6 +28,19 @@ export default function TopHeader({ portal, view, navigate, openWorkspace, searc
 }) {
   // 휴대폰: 검색창 대신 공간 이름과 검색 아이콘을 보여 주고, 아이콘을 누르면 검색창이 윗줄 전체로 열립니다(Smartwork.css 720px).
   const [searching, setSearching] = useState(false)
+  // 프로필 메뉴는 바깥을 누르거나 Esc로도 닫습니다(details는 스스로 닫히지 않음). 누른 곳이 이벤트를 막아도 닫히게 capture로 듣습니다.
+  const profile = useRef<HTMLDetailsElement>(null)
+  useEffect(() => {
+    const outside = (event: PointerEvent) => { if (profile.current?.open && !profile.current.contains(event.target as Node)) profile.current.open = false }
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || !profile.current?.open) return
+      profile.current.open = false
+      profile.current.querySelector('summary')?.focus()
+    }
+    document.addEventListener('pointerdown', outside, true)
+    document.addEventListener('keydown', escape)
+    return () => { document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', escape) }
+  }, [])
   const section = useSettingsSection()
   const openSettings = (next: SettingsSection) => { setSettingsSection(next); navigate('settings') }
   // 설정 화면은 조직 관리(관리자)와 '설정' 한 화면(내 정보·화면 설정·보안·도움말, 2026-12-21) 둘뿐입니다.
@@ -50,7 +63,7 @@ export default function TopHeader({ portal, view, navigate, openWorkspace, searc
     </>}
     <div className="sw-top-actions">
       {user && <NotificationMenu notices={notices} showAll={() => navigate('notifications')} current={view === 'notifications'} />}
-      {user ? <details className="sw-profile">
+      {user ? <details className="sw-profile" ref={profile}>
         <summary aria-label={user.name + ' 프로필'}><span className="sw-avatar">{user.name[0]}</span><span><strong>{user.name}</strong><small>{user.membershipTeamId ? user.teamName : '회사'} · {titleLabel(user)}</small></span><ChevronDown size={14} /></summary>
         {/* 메뉴 항목을 고르면 드롭다운을 닫습니다. 같은 화면 틀 안에서 이동하면 열린 메뉴가 다음 화면을 가리기 때문입니다. */}
         <div onClick={event => event.currentTarget.closest('details')?.removeAttribute('open')}>

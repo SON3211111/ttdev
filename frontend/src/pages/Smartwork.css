@@ -2255,7 +2255,8 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 .sw-space-cards > .sw-members { display: flex; flex-direction: column; height: 0; min-height: 100%; }
 .sw-space-cards > .sw-members ul { flex: 1; min-height: 0; overflow-y: auto; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); align-content: start; }
 .sw-space-cards > .sw-members li { padding: 8px 10px; }
-@media (max-width: 900px) { .sw-space-cards > .sw-members { height: auto; min-height: 0; } }
+/* 카드가 한 줄로 쌓이는 1100px(.sw-space-cards)과 같은 지점이어야 한다. 다르면 그 사이 폭에서 목록 높이가 0이 된다. */
+@media (max-width: 1100px) { .sw-space-cards > .sw-members { height: auto; min-height: 0; } }
 @media (min-width: 901px) and (max-height: 820px) {
   .sw-space-cards > .sw-space-team > .sw-space-desc, .sw-space-cards > .sw-space-team > footer { display: none; }
   .sw-space-card { gap: 12px; padding: 18px 20px; }
