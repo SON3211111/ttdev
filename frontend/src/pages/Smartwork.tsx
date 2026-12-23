@@ -293,14 +293,15 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
   // 상단 검색어와 상세 검색(기간·업체·구분·상태·담당자)을 함께 적용합니다. 기간은 업무 기간이 겹치는지로 판단합니다.
   const term = search.trim().toLowerCase()
   const company = filters.company.trim().toLowerCase()
-  const matches = (task: Task) => (!assignee || String(task.assigneeId) === assignee)
-    && [task.company, task.title ?? '', task.notes].some(value => value.toLowerCase().includes(term))
+  const matches = (task: Task) => [task.company, task.title ?? '', task.notes].some(value => value.toLowerCase().includes(term))
     && (!company || task.company.toLowerCase().includes(company))
     && (!filters.category || task.categories.includes(filters.category as Category))
     && (!filters.status || task.status === filters.status)
     && (!filters.from || task.end >= filters.from) && (!filters.to || task.start <= filters.to)
   const filtered = (user ? shownTasks ?? [] : []).filter(matches)
   const viewFiltered = (user ? viewTasks ?? [] : []).filter(matches)
+    // 담당자 목록은 캘린더에만 있으므로 캘린더에서만 거른다(칸반은 담당자별 보기, 2026-12-23).
+    .filter(task => currentView !== 'calendar' || !assignee || String(task.assigneeId) === assignee)
   const filterCount = Object.values(filters).filter(Boolean).length + (assignee ? 1 : 0)
   const today = filtered.filter(task => overlaps(task, todayDate)).sort((a, b) => (a.time ?? '99:99').localeCompare(b.time ?? '99:99'))
   const todayOpen = today.filter(task => task.status !== '완료')
@@ -553,8 +554,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
   // 화면 제목 옆에는 설명 대신 지금 보고 있는 팀(공간) 이름만 둔다(2026-12-21 사용자 요청).
   const calendarPicker = <PickMenu name="캘린더 선택" className="sw-calendar-picker" items={calendars} label={companySpace ? teamName ?? '팀 캘린더' : personal ? '개인 캘린더' : teamName ?? '팀'} onPick={value => openCalendar?.(value)}
     current={personal ? 'personal' : companySpace ? teamId ? 'dept:' + teamId : 'company' : viewOnly && teamId ? 'team:' + teamId : 'team'} />
-  // 팀 캘린더와 업무(칸반)가 같은 담당자 목록을 쓴다.
-  const memberPicker = (className: string) => currentSpace === 'team' && <PickMenu name="담당자 선택" className={className} current={assignee} onPick={setAssignee} items={[
+  const memberPicker = currentSpace === 'team' && <PickMenu name="담당자 선택" className="sw-calendar-who" current={assignee} onPick={setAssignee} items={[
     { value: '', name: '팀 전체', icon: Users }, ...(user ? [{ value: String(user.id), name: '내 업무', icon: UserRound }] : []),
     ...members.filter(member => member.id !== user?.id).map(member => ({ value: String(member.id), name: member.name.replace(/\s*\(.*\)$/, ''), group: '팀원' })),
   ]} />
@@ -625,7 +625,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
             </form>}
             {/* 업무 목록을 불러오는 중에도 새 업무 등록은 바로 열립니다(저장하면 목록에 추가되고 다시 읽음). */}
             <CalendarView space={currentSpace} tools={<>
-              {memberPicker('sw-calendar-who')}
+              {memberPicker}
               <button type="button" className="sw-secondary sw-filter-toggle" aria-expanded={filterOpen} onClick={() => setFilterOpen(value => !value)}>
                 <SlidersHorizontal size={15} />상세 검색{filterCount > 0 && <b>{filterCount}</b>}</button>
             </>} cursor={cursor} setCursor={setCursor} mode={mode} setMode={setMode} tasks={viewFiltered} open={open} today={todayDate} readOnly={viewOnly} create={date => {
@@ -649,10 +649,8 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
                       <h2>{shownYear}년 {shownNumber}월</h2>
                       <button type="button" onClick={() => setCursor(calendarStep(cursor, 'month', 1))} aria-label="다음 달" title="다음 달"><ChevronRight size={20} /></button>
                     </div>
-                    {currentMonth && <small className="sw-board-note" title="지난달 이전부터 밀린 미완료 업무도 함께 보입니다">밀린 업무 포함</small>}
                   </div>
                   <div className="sw-toolbar">
-                    {memberPicker('sw-board-who')}
                     {modes}
                     {!viewOnly && <button className="sw-primary sw-create" type="button" aria-label="새 업무 등록" title="새 업무 등록" onClick={() => setDrawer({ date: currentMonth ? todayDate : cursor })}><Plus size={20} aria-hidden="true" /></button>}
                   </div>

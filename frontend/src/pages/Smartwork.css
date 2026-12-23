@@ -1057,20 +1057,8 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 @media (max-width: 900px) { .sw-board { grid-template-columns: minmax(0,1fr); } }
 .sw-board-page { padding: 0; }
 .sw-board-page .sw-calendar-tools { padding: 12px 12px 0; }
-.sw-board-note { color: var(--tf-64748b); font-size: 13px; }
 /* 칸반: 보기 선택, 담당자별 줄, 한 줄 카드 */
 .sw-board-options { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px 0; }
-.sw-board-lanes { display: grid; gap: 8px; padding: 12px; }
-.sw-board-lane { border: 1px solid var(--tb-e2e8f0); border-radius: 10px; background: var(--tb-ffffff); }
-.sw-board-lane-mine { border-color: var(--tb-bfdbfe); }
-.sw-board-lane-title { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border: 0; background: none; text-align: left; font: inherit; cursor: pointer; }
-.sw-board-lane-title > span { color: var(--tf-64748b); font-size: 13px; }
-.sw-board-lane-title .sw-overdue-badge { margin-left: auto; }
-.sw-board-fold { transform: rotate(-90deg); }
-.sw-board-lane .sw-board { padding: 0 10px 10px; }
-.sw-board-lane .sw-board-column { padding: 6px; }
-.sw-board-lane .sw-board-column ul { max-height: 340px; }
-.sw-board-lane .sw-empty { margin: 4px; color: var(--tf-94a3b8); text-align: center; }
 .sw-board-line { align-items: center; padding: 4px 6px; }
 .sw-board-line .sw-board-open { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .sw-board-line .sw-board-open strong { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
@@ -1207,10 +1195,6 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-crm-history li > button:hover { background: var(--tb-f8fafc); }
 .sw-crm-history li > button small { color: var(--tf-64748b); }
 /* 칸반 업체별 줄의 '업체 정보' 링크, 업체로 거른 칸반 표시 */
-.sw-board-lane { position: relative; }
-.sw-board-lane:has(.sw-board-lane-info) .sw-board-lane-title { padding-right: 104px; }
-.sw-board-lane-info { position: absolute; top: 6px; right: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid var(--tb-e2e8f0); border-radius: 8px; background: var(--tb-ffffff); color: var(--tf-1d4ed8); font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
-.sw-board-lane-info:hover { background: var(--tb-eff6ff); }
 .sw-board-focus { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 12px 8px; padding: 8px 12px; border-radius: 10px; background: var(--tb-eff6ff); color: var(--tf-1d4ed8); font-size: 14px; }
 .sw-board-focus b, .sw-board-focus button { white-space: nowrap; }
 .sw-board-focus button { margin-left: auto; }
@@ -1308,8 +1292,6 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-board-column ul[data-fade="top"] { -webkit-mask-image: linear-gradient(to bottom, transparent, black 28px); mask-image: linear-gradient(to bottom, transparent, black 28px); }
 .sw-board-column ul[data-fade="both"] { -webkit-mask-image: linear-gradient(to bottom, transparent, black 28px, black calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, transparent, black 28px, black calc(100% - 28px), transparent); }
 /* 칸반 '모두 접기·펼치기': 옵션 줄 오른쪽 끝, 테두리 없는 작은 버튼 */
-.sw-board-foldall { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 4px 8px; border: 0; border-radius: 6px; background: none; color: var(--tf-64748b); font: inherit; font-size: 13px; cursor: pointer; }
-.sw-board-foldall:hover { background: var(--tb-f1f5f9); color: var(--tf-0f172a); }
 
 /* 앱 설치(PWA) 안내 띠: 화면 아래 가운데. 아이폰 홈 막대(safe-area)를 피한다. */
 .sw-install { font: 400 15px/1.5 "Pretendard Variable", "Segoe UI", sans-serif; position: fixed; z-index: 7; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(460px, calc(100% - 24px)); display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border: 1px solid var(--tb-e2e8f0); border-radius: 14px; background: var(--tb-ffffff); color: var(--sw-body); box-shadow: 0 8px 24px var(--tb-0f172a24); }
@@ -1498,7 +1480,6 @@ body:has(.sw-day-sheet:modal) { overflow: hidden; }
   /* 겹친 흰 상자 없애기: 캘린더·칸반 큰 틀은 배경 없이 화면 폭을 그대로 쓴다. */
   .sw-board-page.sw-card, .sw-calendar.sw-card { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
   .sw-board-page .sw-calendar-tools { padding: 4px 0 8px; }
-  .sw-board-note { display: none; }
 
   /* 요약 숫자: 옆으로 넘기는 한 줄 */
   .sw-kpis:not(.sw-crm-kpis) { display: flex; overflow-x: auto; scrollbar-width: none; gap: 8px; margin-inline: calc(-1 * var(--sw-content-gutter)); padding: 0 var(--sw-content-gutter) 2px; scroll-snap-type: x proximity; }
@@ -2854,15 +2835,13 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
   /* 담당자·보기 방식·카드 크기: 아래 상태 탭과 같은 폭의 목록 버튼 */
   .sw-board-page .sw-calendar-tools .sw-toolbar:last-child { flex-wrap: nowrap; gap: 6px; }
   .sw-system .sw-board-page .sw-calendar-tools .sw-pick { flex: 1 1 0; justify-content: space-between; height: 40px; min-height: 40px; padding: 0 10px 0 12px; border-radius: 10px; background: var(--tb-e2e8f0); font-size: 15px; font-weight: 600; }
-  .sw-board-page .sw-calendar-tools .sw-board-foldall { position: absolute; top: 6px; right: 0; align-items: center; height: 42px; min-height: 42px; margin: 0; }
+  .sw-board-page .sw-calendar-tools .sw-board-picked-info { position: absolute; top: 9px; right: 0; height: 36px; min-height: 36px; padding: 0 10px; }
 }
 
 /* 휴대폰 칸반 폭: 긴 제목이 칸을 밀어 화면 밖으로 넘치지 않게 하고, 목록 양끝을 위 상태 탭과 맞춘다. 요약 표는 막대를 빼 지연·합계까지 한 화면에. */
 @media (max-width: 720px) {
-  .sw-board-page .sw-board-lanes, .sw-board-page .sw-board-column ul { grid-template-columns: minmax(0, 1fr); }
-  .sw-board-page .sw-board-wrap > :is(.sw-board-phone, .sw-board-lanes) { padding: 0 0 12px; }
-  .sw-board-page .sw-board-lane-title strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sw-board-page .sw-board-lane-title :is(span, .sw-overdue-badge) { flex: none; }
+  .sw-board-page .sw-board-column ul { grid-template-columns: minmax(0, 1fr); }
+  .sw-board-page .sw-board-wrap > .sw-board-phone { padding: 0 0 12px; }
   .sw-board-counts :is(.sw-dash-text, .sw-stack-cell), .sw-board-counts .sw-legend { display: none; }
   .sw-board-page .sw-board-counts { margin: 10px 0 0; }
   .sw-board-counts .sw-table { width: 100%; min-width: 0; }
@@ -2874,7 +2853,6 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 
 /* 고르는 목록(PickMenu, 2026-12-23): 캘린더 옮기기·담당자. PC는 버튼 아래 카드, 휴대폰은 아래에서 올라오는 창. */
 .sw-system .sw-pick { display: inline-flex; align-items: center; gap: 4px; min-width: 0; min-height: 0; border: 0; border-radius: 9px; background: none; color: var(--sw-title); font-weight: 700; text-align: left; cursor: pointer; }
-@media (min-width: 721px) { .sw-system .sw-board-who { max-width: 230px; height: 38px; padding: 0 10px 0 12px; font-size: 15px; } }
 .sw-pick-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sw-pick > svg { flex: none; color: var(--tf-64748b); transition: transform .15s; }
 .sw-pick[aria-expanded="true"] > svg { transform: rotate(180deg); }
@@ -2894,7 +2872,7 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 @media (min-width: 721px) {
   .sw-system .sw-page-intro > .sw-calendar-picker { height: 36px; margin-left: -4px; padding: 0 10px; font-size: 15px; }
   .sw-system .sw-pick:is(:hover, [aria-expanded="true"]) { background: var(--tb-e2e8f0); }
-  .sw-system :is(.sw-calendar-who, .sw-board-who):is(:hover, [aria-expanded="true"]) { background: var(--tb-f1f5f9); }
+  .sw-system .sw-calendar-who:is(:hover, [aria-expanded="true"]) { background: var(--tb-f1f5f9); }
   .sw-pick-menu { inset: var(--pick-top) auto auto var(--pick-left); width: 280px; max-height: none; border-radius: 14px; box-shadow: 0 12px 32px rgb(15 23 42 / .18), 0 2px 6px rgb(15 23 42 / .08); overflow: hidden; animation: sw-pick-drop .13s ease-out; }
   .sw-pick-menu::backdrop { background: transparent; }
   .sw-pick-box { max-height: min(460px, calc(100vh - var(--pick-top) - 16px)); padding: 6px; }

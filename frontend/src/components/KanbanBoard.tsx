@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { usePhone } from './use-phone'
-import { ArrowRight, Building2, Columns3, LayoutList, List, RotateCcw, Table2, UserRound, Users, ChevronDown, ChevronsDownUp, ChevronsUpDown, X } from 'lucide-react'
+import { ArrowRight, Building2, Columns3, LayoutList, List, RotateCcw, Table2, UserRound, Users, X } from 'lucide-react'
 import { UNDO_MS } from './trash-store'
 import PickMenu from './PickMenu'
 import { CategoryBadges } from './SharedBadges'
@@ -59,7 +59,6 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
 }) {
   const [layoutChoice, setLayoutChoice] = useState<Layout>(() => stored('ttech-board-layout', ['status', 'person', 'company'] as const, 'status'))
   const [density, setDensityState] = useState<Density>(() => stored('ttech-board-density', ['card', 'line', 'count'] as const, 'card'))
-  const [folded, setFolded] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('ttech-board-folded') ?? '[]') } catch { return [] } })
   const [dragging, setDragging] = useState<Task>()
   // PC 담당자별·업체별(2026-12-17): 왼쪽 목록에서 고른 줄 하나만 오른쪽에 화면 높이로 보여 준다(페이지 스크롤 최소화).
   const [picked, setPicked] = useState<string>()
@@ -77,7 +76,6 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
   const [moved, setMoved] = useState<{ task: Task; from: WorkStatus; to: WorkStatus }>()
   const [hint, setHint] = useState(() => !localStorage.getItem(HOLD_HINT))
   const hideHint = () => { localStorage.setItem(HOLD_HINT, '1'); setHint(false) }
-  const shown = phone ? [phoneStatus] : columns
   const dropTask = held?.task ?? moving
   const cancelMove = () => { setHeld(undefined); setDrag(undefined); setMoving(undefined) }
   const moveTo = async (task: Task, status: WorkStatus) => {
@@ -132,11 +130,6 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
   const layout: Layout = !groupable && layoutChoice === 'person' ? 'status' : layoutChoice
   const setLayout = (value: Layout) => { localStorage.setItem('ttech-board-layout', value); setLayoutChoice(value) }
   const setDensity = (value: Density) => { localStorage.setItem('ttech-board-density', value); setDensityState(value) }
-  const toggleFold = (key: string) => setFolded(current => {
-    const next = current.includes(key) ? current.filter(item => item !== key) : [...current, key]
-    localStorage.setItem('ttech-board-folded', JSON.stringify(next))
-    return next
-  })
 
   // 지연된 것부터, 그다음 마감이 이른 순서. 완료 칸은 최근에 끝낸 것부터.
   const sorted = (items: Task[], status: WorkStatus) => items.filter(task => task.status === status).sort((left, right) => status === '완료'
@@ -228,29 +221,25 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
     <td><strong>{items.length}</strong></td>
   </>
   const showLane = (key: string) => {
-    const next = folded.filter(item => item !== key)
-    localStorage.setItem('ttech-board-folded', JSON.stringify(next)); setFolded(next)
     setPicked(key)
     setDensity('line')
   }
-  const split = !phone && layout !== 'status' && density !== 'count'
+  const split = layout !== 'status' && density !== 'count'
   const current = lanes.find(lane => lane.key === picked) ?? lanes[0]
 
-  // 모두 접기·펼치기: 줄이 여러 개인 담당자별·업체별 카드 보기에서만(휴대폰).
-  const foldAll = density !== 'count' && !split && lanes.length > 1 && <button type="button" className="sw-board-foldall"
-    onClick={() => {
-      const keys = lanes.map(lane => lane.key), all = keys.every(key => folded.includes(key))
-      const next = all ? folded.filter(key => !keys.includes(key)) : [...new Set([...folded, ...keys])]
-      localStorage.setItem('ttech-board-folded', JSON.stringify(next)); setFolded(next)
-    }}>
-    {lanes.every(lane => folded.includes(lane.key)) ? <><ChevronsUpDown size={15} aria-hidden="true" />모두 펼치기</> : <><ChevronsDownUp size={15} aria-hidden="true" />모두 접기</>}</button>
-  // 휴대폰은 단추 여섯 개 대신 목록 두 개: 담당자 목록과 같은 폭으로 한 줄에 놓는다.
+  const companyInfo = split && layout === 'company' && openCompany && current && !current.last && <button type="button" className="sw-board-picked-info" onClick={() => openCompany(current.name)}
+    aria-label={`${current.name} 업체 정보`}><Building2 size={13} aria-hidden="true" />업체 정보</button>
+  // 휴대폰에서 보이는 업무: 상태별은 전체, 담당자별·업체별은 PC 왼쪽 목록처럼 고른 한 줄.
+  const phoneTasks = split ? current?.tasks ?? [] : tasks
+  // 휴대폰은 단추 여섯 개 대신 목록 버튼. PC 왼쪽의 담당자·업체 목록도 가운데 목록 버튼으로 고른다.
   const modes = phone ? <>
     <PickMenu name="보기 방식" className="sw-board-pick" current={layout} onPick={value => setLayout(value as Layout)} items={[
       { value: 'status', name: '상태별', icon: Columns3 }, ...(groupable ? [{ value: 'person', name: '담당자별', icon: UserRound }] : []), { value: 'company', name: '업체별', icon: Building2 }]} />
+    {split && current && <PickMenu name={layout === 'company' ? '업체 선택' : '담당자 선택'} className="sw-board-pick" current={current.key} onPick={setPicked} items={lanes.map(lane => (
+      { value: lane.key, name: lane.name, note: `${lane.mine ? '나 · ' : ''}미완료 ${lane.open} · 지연 ${lane.overdue}`, icon: layout === 'company' ? Building2 : undefined }))} />}
     <PickMenu name="카드 크기" className="sw-board-pick" current={density} onPick={value => setDensity(value as Density)} items={[
       { value: 'card', name: '크게', icon: LayoutList }, { value: 'line', name: '한 줄', icon: List }, { value: 'count', name: '요약', note: '건수 표', icon: Table2 }]} />
-    {foldAll}
+    {companyInfo}
   </> : <div className="sw-board-options">
     <div className="sw-mode" role="group" aria-label="칸반 보기 방식">
       <button type="button" aria-pressed={layout === 'status'} onClick={() => setLayout('status')}>상태별</button>
@@ -268,7 +257,7 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
   return <>{head(modes)}<div className="sw-board-wrap">
     {phone && density !== 'count' && <div className="sw-board-tabs" role="tablist" aria-label="상태">{columns.map((status, index) =>
       <button type="button" role="tab" key={status} className={'sw-board-tab-' + index}
-        aria-selected={phoneStatus === status} onClick={() => setPhoneStatus(status)}><i aria-hidden="true" />{status}<small>{tasks.filter(task => task.status === status).length}</small></button>)}</div>}
+        aria-selected={phoneStatus === status} onClick={() => setPhoneStatus(status)}><i aria-hidden="true" />{status}<small>{phoneTasks.filter(task => task.status === status).length}</small></button>)}</div>}
     {phone && hint && density !== 'count' && tasks.some(canEdit) && <p className="sw-board-hint">내 업무 카드를 길게 눌러 상태를 옮기세요
       <button type="button" aria-label="안내 닫기" onClick={hideHint}><X size={16} aria-hidden="true" /></button></p>}
     {drag && held && <div className="sw-board-ghost" aria-hidden="true" style={{ left: drag.x, top: drag.y }}>{held.task.title || held.task.company}</div>}
@@ -291,7 +280,7 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
       </table>
       {!tasks.length && <p className="sw-empty">업무가 없습니다.</p>}
     </div>
-    : layout === 'status' && phone ? <div className="sw-board sw-board-phone" role="list" aria-label="칸반">{shown.map(status => column(tasks, status, columns.indexOf(status)))}</div>
+    : phone ? <div className="sw-board sw-board-phone" role="list" aria-label={split && current ? current.name + ' 업무' : '칸반'}>{column(phoneTasks, phoneStatus, columns.indexOf(phoneStatus))}</div>
     // 상태별(2026-12-22 사용자 요청): 담당자별처럼 왼쪽 목록에서 고른 상태 하나만 오른쪽에 넓게(카드를 여러 줄로) 보인다.
     // '전체'는 칸 3개. 카드를 왼쪽 상태 버튼에 끌어 놓아도 그 상태로 옮긴다.
     // 배치·모양은 담당자별·업체별과 같다(왼쪽 머리줄+목록, 오른쪽 머리줄+칸).
@@ -327,7 +316,7 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
           </section>
         })()}
       </div>
-      : split ? <div className="sw-board-split">
+      : <div className="sw-board-split">
         <div className="sw-board-picker-side">
         <header className="sw-board-picker-head"><strong>{layout === 'company' ? '업체' : '담당자'}</strong><span>{lanes.length}{layout === 'company' ? '곳' : '명'}</span></header>
         <nav className="sw-board-picker" aria-label={layout === 'company' ? '업체 목록' : '담당자 목록'}>
@@ -341,28 +330,10 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
         </div>
         {current && <section className="sw-board-picked" aria-label={current.name + ' 업무'}>
           <header><strong>{current.name}</strong><span>{current.tasks.length}건</span>
-            {layout === 'company' && openCompany && !current.last && <button type="button" className="sw-board-picked-info" onClick={() => openCompany(current.name)}
-              aria-label={`${current.name} 업체 정보`}><Building2 size={13} aria-hidden="true" />업체 정보</button>}
+            {companyInfo}
           </header>
           <div className="sw-board" role="list">{columns.map((status, index) => column(current.tasks, status, index, current))}</div>
         </section>}
-      </div>
-      : <div className="sw-board-lanes">
-        {lanes.map(lane => {
-          const closed = folded.includes(lane.key)
-          return <section key={lane.key} className={`sw-board-lane${lane.mine ? ' sw-board-lane-mine' : ''}`} aria-label={lane.name + ' 업무'}>
-            <button type="button" className="sw-board-lane-title" aria-expanded={!closed} onClick={() => toggleFold(lane.key)}>
-              <ChevronDown size={16} className={closed ? 'sw-board-fold' : undefined} aria-hidden="true" />
-              <strong>{lane.name}{lane.mine && <b className="sw-dash-chip">나</b>}</strong>
-              <span>{lane.tasks.length}건</span>
-              {lane.overdue > 0 && <b className="sw-overdue-badge">지연 {lane.overdue}</b>}
-            </button>
-            {layout === 'company' && openCompany && !lane.last && <button type="button" className="sw-board-lane-info" onClick={() => openCompany(lane.name)}
-              aria-label={`${lane.name} 업체 정보`}><Building2 size={13} aria-hidden="true" />업체 정보</button>}
-            {!closed && <div className={`sw-board${phone ? ' sw-board-phone' : ''}`} role="list">{shown.map(status => column(lane.tasks, status, columns.indexOf(status), lane))}</div>}
-          </section>
-        })}
-        {!lanes.length && <p className="sw-empty">업무가 없습니다.</p>}
       </div>}
 
     {phone && dropTask && <div className="sw-sheet-backdrop sw-drop-backdrop" onClick={cancelMove}>
