@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { CalendarDays, ChevronLeft, ChevronRight, CircleCheck, Plus, Users, X } from 'lucide-react'
 import DayAgenda from './DayAgenda'
 import DayTaskCard from './DayTaskCard'
@@ -12,7 +12,6 @@ const weekdays = ['일', '월', '화', '수', '목', '금', '토']
 const monthLanes = 3
 const monthLabel = new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'long', timeZone: 'UTC' })
 
-export type CalendarSpace = { current: SaveTarget; switchTo: (space: 'team' | 'personal') => void }
 const shortName = (name: string) => name.replace(/\s*\(.*\)$/, '')
 
 function weekLayout(tasks: Task[], dates: string[]) {
@@ -31,12 +30,14 @@ function weekLayout(tasks: Task[], dates: string[]) {
   return { bars, lanes: laneEnds.length }
 }
 
-export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, open, create, today, readOnly = false, space }: {
+export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, open, create, today, readOnly = false, space, tools }: {
   cursor: string; setCursor: (date: string) => void; mode: CalendarMode; setMode: (mode: CalendarMode) => void
-  tasks: Task[]; open: (task: Task) => void; create: (date: string) => void; today: string; readOnly?: boolean; space?: CalendarSpace
+  tasks: Task[]; open: (task: Task) => void; create: (date: string) => void; today: string; readOnly?: boolean; space?: SaveTarget
+  /** 도구 줄 오른쪽 앞에 놓을 것(누구의 일정·상세 검색) */
+  tools?: ReactNode
 }) {
   const { first, firstKey, count } = calendarGrid(cursor, mode)
-  const showOwner = space?.current !== 'personal'
+  const showOwner = space !== 'personal'
   const move = (direction: number) => setCursor(calendarStep(cursor, mode, direction))
   const selectedTasks = tasks.filter(task => overlaps(task, cursor))
   // 주말(2026-12-15): 일요일 빨강·토요일 파랑 글자와 옅은 바탕.
@@ -94,19 +95,15 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
   return <section className="sw-card sw-calendar" aria-label="캘린더">
     <header className="sw-calendar-tools">
       <div className="sw-toolbar">
-        <button className="sw-secondary" type="button" onClick={() => setCursor(today)}>오늘</button>
         <div className="sw-period-nav">
-          <button type="button" onClick={() => move(-1)} aria-label="이전 기간"><ChevronLeft size={18} /></button>
-          <button type="button" onClick={() => move(1)} aria-label="다음 기간"><ChevronRight size={18} /></button>
+          <button type="button" onClick={() => move(-1)} aria-label="이전 기간" title="이전"><ChevronLeft size={20} /></button>
+          <h2>{mode === 'day' ? cursor : monthLabel.format(first)}</h2>
+          <button type="button" onClick={() => move(1)} aria-label="다음 기간" title="다음"><ChevronRight size={20} /></button>
         </div>
-        <h2>{mode === 'day' ? cursor : monthLabel.format(first)}</h2>
+        <button className="sw-secondary sw-calendar-today" type="button" onClick={() => setCursor(today)}>오늘</button>
       </div>
       <div className="sw-toolbar">
-        {/* 휴대폰은 담당자 목록에서 팀·개인까지 고른다(Smartwork의 sw-calendar-who). */}
-        {space && !phone && <div className="sw-mode sw-space-mode" role="group" aria-label="캘린더 전환">
-          <button type="button" aria-pressed={space.current === 'team'} onClick={() => space.switchTo('team')}>팀</button>
-          <button type="button" aria-pressed={space.current === 'personal'} onClick={() => space.switchTo('personal')}>개인</button>
-        </div>}
+        {tools}
         <div className="sw-mode" aria-label="캘린더 보기">{(Object.keys(modes) as CalendarMode[]).map(value =>
           <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)}>{modes[value]}</button>)}</div>
         {!readOnly && <button className="sw-primary sw-create" type="button" aria-label="새 업무 등록" title="새 업무 등록" onClick={() => create(cursor)}><Plus size={20} aria-hidden="true" /></button>}

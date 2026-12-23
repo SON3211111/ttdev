@@ -93,7 +93,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
     if (value) sessionStorage.setItem(assigneeKey, value)
     else sessionStorage.removeItem(assigneeKey)
   }
-  // 휴대폰 캘린더(2026-12-23): 팀 전체·팀원·개인 캘린더를 한 목록에서 고른다. 개인 화면에서 팀원을 고르면 그 사람으로 거른 팀 캘린더가 열린다.
+  // 캘린더(2026-12-23): 팀 전체·팀원·개인 캘린더를 한 목록에서 고른다. 개인 화면에서 팀원을 고르면 그 사람으로 거른 팀 캘린더가 열린다.
   const pickWho = (value: string) => {
     if (value === 'personal' || value === 'company') { if (value === 'personal' && !personal) switchWorkspace('personal'); return }
     if (!personal && !companySpace) { setAssignee(value); return }
@@ -604,18 +604,6 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
           {currentView === 'calendar' && !detailWorkId && <>
             <div className="sw-page-intro">
               <h1 className="sw-page-title">캘린더</h1><span>{spaceLabel}</span>
-              {phone && <label className="sw-calendar-who"><select aria-label="누구의 일정" value={currentSpace === 'team' ? assignee : currentSpace} onChange={event => pickWho(event.target.value)}>
-                {currentSpace === 'company' && <option value="company">{spaceLabel}</option>}
-                <option value="">팀 전체</option>{user && (currentSpace === 'team' || user.teamId) && <option value={user.id}>내 업무</option>}
-                {(currentSpace === 'team' || user?.teamId) && members.filter(member => member.id !== user?.id).map(member => <option key={member.id} value={member.id}>{member.name}</option>)}
-                <option value="personal">개인 캘린더</option>
-              </select><ChevronDown size={16} aria-hidden="true" /></label>}
-              {!phone && currentSpace === 'team' && <label className="sw-assignee-filter">담당자 <select aria-label="담당자" value={assignee} onChange={event => setAssignee(event.target.value)}>
-                <option value="">팀 전체</option>{user && <option value={user.id}>내 업무</option>}
-                {members.filter(member => member.id !== user?.id).map(member => <option key={member.id} value={member.id}>{member.name}</option>)}
-              </select></label>}
-              <button type="button" className="sw-secondary sw-filter-toggle" aria-expanded={filterOpen} onClick={() => setFilterOpen(value => !value)}>
-                <SlidersHorizontal size={15} />상세 검색{filterCount > 0 && <b>{filterCount}</b>}</button>
             </div>
             {filterOpen && <form className="sw-card sw-search-panel" aria-label="상세 검색" onSubmit={event => event.preventDefault()}>
               {/* 2026-12-22 정리: 기간은 한 칸(시작 ~ 끝), 칸들은 같은 격자에 맞추고 결과 건수·초기화는 오른쪽 끝에 함께 둔다. */}
@@ -637,7 +625,16 @@ export default function Smartwork({ currentView, navigate, openWorkspace, switch
               </div>
             </form>}
             {/* 업무 목록을 불러오는 중에도 새 업무 등록은 바로 열립니다(저장하면 목록에 추가되고 다시 읽음). */}
-            <CalendarView space={{ current: currentSpace, switchTo: space => { if (space !== currentSpace) switchWorkspace(space) } }} cursor={cursor} setCursor={setCursor} mode={mode} setMode={setMode} tasks={viewFiltered} open={open} today={todayDate} readOnly={viewOnly} create={date => {
+            <CalendarView space={currentSpace} tools={<>
+              <label className="sw-calendar-who"><select aria-label="누구의 일정" value={currentSpace === 'team' ? assignee : currentSpace} onChange={event => pickWho(event.target.value)}>
+                {currentSpace === 'company' && <option value="company">{spaceLabel}</option>}
+                <option value="">팀 전체</option>{user && (currentSpace === 'team' || user.teamId) && <option value={user.id}>내 업무</option>}
+                {(currentSpace === 'team' || user?.teamId) && members.filter(member => member.id !== user?.id).map(member => <option key={member.id} value={member.id}>{member.name}</option>)}
+                <option value="personal">개인 캘린더</option>
+              </select><ChevronDown size={16} aria-hidden="true" /></label>
+              <button type="button" className="sw-secondary sw-filter-toggle" aria-expanded={filterOpen} onClick={() => setFilterOpen(value => !value)}>
+                <SlidersHorizontal size={15} />상세 검색{filterCount > 0 && <b>{filterCount}</b>}</button>
+            </>} cursor={cursor} setCursor={setCursor} mode={mode} setMode={setMode} tasks={viewFiltered} open={open} today={todayDate} readOnly={viewOnly} create={date => {
               if (!viewOnly) setDrawer({ date })
             }} />
           </>}
