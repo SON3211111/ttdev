@@ -8,6 +8,7 @@ import ConfirmPopup from '../components/ConfirmPopup'
 import { DatePick, EditConflictNotice, ShareIcons } from '../components/ReportParts'
 import { ApiRequestError } from '../api/request'
 import { koreanDay, shiftDay } from '../components/report-dates'
+import ReportWorkLink, { type ReportPlace } from '../components/ReportWorkLink'
 import CollaboratorPicker from '../components/CollaboratorPicker'
 import type { Person } from '../components/smartwork-data'
 
@@ -45,7 +46,7 @@ function Attendees({ formId, initial, onEdit, homeTeam }: { formId: string; init
 
 // 회의에서 다룬 업무(2026-12-21): 고른 업무는 칩, '업무 선택'을 누르면 그 기간 캘린더의 팀 업무 목록이 뜬다.
 // 고른 것은 숨은 칸(work)으로 회의록 양식에 함께 저장된다.
-function WorkPicker({ formId, work, initial, onEdit, emptyText }: { formId: string; work: LinkedWork[]; initial: number[]; onEdit: () => void; emptyText: string }) {
+function WorkPicker({ formId, work, initial, place, onEdit, emptyText }: { place: ReportPlace; formId: string; work: LinkedWork[]; initial: number[]; onEdit: () => void; emptyText: string }) {
   const [ids, setIds] = useState(initial)
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
@@ -65,7 +66,7 @@ function WorkPicker({ formId, work, initial, onEdit, emptyText }: { formId: stri
   const picked = work.filter(item => ids.includes(item.id))
   return <div className="sw-rp-works" ref={box}>
     <ul className="sw-collab-chips sw-rp-work-chips">
-      {picked.map(item => <li key={item.id}><b>{item.title}</b>
+      {picked.map(item => <li key={item.id}><ReportWorkLink id={item.id} place={place}><b>{item.title}</b></ReportWorkLink>
         <button type="button" aria-label={`${item.title} 빼기`} title="빼기" onClick={() => toggle(item.id)}><X size={12} aria-hidden="true" /></button></li>)}
       <li className="sw-collab-add-item"><button type="button" className="sw-collab-add" aria-expanded={open} onClick={() => setOpen(state => !state)}>
         {open ? '닫기' : <><Plus size={13} aria-hidden="true" />{picked.length ? '추가' : '업무 선택'}</>}</button></li>
@@ -251,6 +252,8 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
 
   const formId = `meeting-form-${kind}`
   const title = kind === 'daily' ? '일일회의' : '주간회의'
+  const route = `team-reports?kind=${kind}&date=${day}${teamId ? '&team=' + teamId : ''}`
+  const place: ReportPlace = { teamId, route }
   const linkedWork = (meeting?.workIds ?? []).filter(id => work.some(item => item.id === id))
 
   // 보고서 화면 정리(2026-12-21 사용자 요청): 위는 제목·날짜와 링크 복사·인쇄 아이콘, 아래 한 줄에 단추. 2026-12-23: 업무 상세처럼 휴지통은 왼쪽 아래, 수정(취소·저장)은 오른쪽 아래.
@@ -264,7 +267,7 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
       <div className="sw-rp-bar-end">
         {ready && !meeting && <span className="sw-rp-bar-note">아직 작성 전</span>}
         {meeting && !canEdit && <span className="sw-rp-bar-note" title="작성자만 고칠 수 있어요"><UserRound size={14} />{shortName(meeting.author)} 작성{!readOnly && ' · 읽기 전용'}</span>}
-        {meeting && !revising && <ShareIcons route={`team-reports?kind=${kind}&date=${day}${teamId ? '&team=' + teamId : ''}`} />}
+        {meeting && !revising && <ShareIcons route={route} />}
       </div>
     </header>
     {error && <p role="alert" className="ttech-error">{error}</p>}
@@ -280,7 +283,7 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
           <input form={formId} name="place" maxLength={100} placeholder="비어 있음" defaultValue={meeting?.place ?? ''} /></label>
         {membersReady && <div className="sw-rp-prop"><span className="sw-rp-prop-key"><Users size={15} aria-hidden="true" />참석자</span><Attendees formId={formId} initial={meeting ? meeting.attendees : members.map(member => ({ id: member.id, name: member.name, teamName: user.teamName }))} onEdit={() => { editing.current = true }} homeTeam={user.teamName} /></div>}
         <div className="sw-rp-prop"><span className="sw-rp-prop-key"><CheckSquare size={15} aria-hidden="true" />다룬 업무</span>
-          <WorkPicker formId={formId} work={work} initial={linkedWork} onEdit={() => { editing.current = true }}
+          <WorkPicker place={place} formId={formId} work={work} initial={linkedWork} onEdit={() => { editing.current = true }}
             emptyText="팀 업무가 아직 없습니다." /></div>
       </div> : meeting && <section className="sw-rp-box sw-rp-top sw-rp-props is-read" aria-label="시간 · 장소 · 참석자 · 다룬 업무">
         <div className="sw-rp-prop"><span className="sw-rp-prop-key"><Clock3 size={15} aria-hidden="true" />시간</span><span className="sw-rp-prop-value">{meeting.time ?? '—'}</span></div>
@@ -289,8 +292,10 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
           {meeting.attendees.length ? <ul className="sw-collab-chips">{meeting.attendees.map(person => <li key={person.id}><b>{shortName(person.name)}</b>
             {person.teamName && person.teamName !== user.teamName && <small>{person.teamName}</small>}</li>)}</ul> : <span className="sw-rp-prop-value">—</span>}</div>
         <div className="sw-rp-prop"><span className="sw-rp-prop-key"><CheckSquare size={15} aria-hidden="true" />다룬 업무</span>
-          {meeting.workIds.length ? <ul className="sw-collab-chips sw-rp-work-chips">{meeting.workIds.map(id => <li key={id}>
-            <b>{work.find(value => value.id === id)?.title ?? '목록에서 빠진 업무'}</b></li>)}</ul> : <span className="sw-rp-prop-value">—</span>}</div>
+          {meeting.workIds.length ? <ul className="sw-collab-chips sw-rp-work-chips">{meeting.workIds.map(id => {
+            const item = work.find(value => value.id === id)
+            return <li key={id}>{item ? <ReportWorkLink id={id} place={place}><b>{item.title}</b></ReportWorkLink> : <b>목록에서 빠진 업무</b>}</li>
+          })}</ul> : <span className="sw-rp-prop-value">—</span>}</div>
       </section>}
       {editable ? <form id={formId} className="sw-rp-main" onSubmit={(event: FormEvent<HTMLFormElement>) => {
         event.preventDefault()

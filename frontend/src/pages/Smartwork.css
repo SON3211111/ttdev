@@ -2706,6 +2706,14 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 .sw-rp-pickbox textarea::placeholder { color: var(--tf-94a3b8); }
 .sw-rp-summary .sw-rp-note { margin: 0; color: var(--tf-334155); white-space: pre-wrap; overflow-wrap: anywhere; }
 .sw-rp-summary ul + .sw-rp-note { margin-top: 8px; }
+/* 보고서에 넣은 업무(2026-12-24): 이름을 누르면 업무 상세. 읽기 화면은 카드 전체, 쓰는 중에는 빼기(×)와 헷갈리지 않게 이름만 눌린다. */
+.sw-rp-work-link { min-width: 0; color: inherit; text-decoration: none; }
+.sw-rp-work-link b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sw-rp-summary .sw-rp-work-link { flex: 1; }
+.sw-rp-summary section:not(.sw-rp-pickbox) li, .sw-rp-props.is-read .sw-rp-work-chips > li { position: relative; }
+:is(.sw-rp-summary section:not(.sw-rp-pickbox), .sw-rp-props.is-read) .sw-rp-work-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.sw-rp-work-link:hover b { color: var(--tf-1d4ed8); text-decoration: underline; }
+.sw-rp-work-link:focus-visible { outline: 2px solid var(--sw-primary); outline-offset: 2px; border-radius: 4px; }
 
 /* 상세 화면의 뒤로(2026-12-23 사용자 요청): 카드 밖 페이지 제목 왼쪽. 휴대폰은 본문 제목이 없어 맨 위 헤더의 화면 이름 왼쪽. */
 .sw-back { display: grid; flex: none; place-items: center; width: 36px; height: 36px; padding: 0 2px 0 0; border: 1px solid var(--tb-e2e8f0); border-radius: 50%; background: var(--tb-ffffff); color: var(--tf-334155); cursor: pointer; }

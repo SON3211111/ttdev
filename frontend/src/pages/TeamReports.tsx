@@ -9,6 +9,7 @@ import ConfirmPopup from '../components/ConfirmPopup'
 import { DatePick, EditConflictNotice, FieldCard, ReadField, ShareIcons } from '../components/ReportParts'
 import { ApiRequestError } from '../api/request'
 import { koreanDay } from '../components/report-dates'
+import ReportWorkLink, { type ReportPlace } from '../components/ReportWorkLink'
 
 type ReportWork = { id: number; title: string; startDate: string; dueDate: string }
 // 메모(note)는 완료 업무·다음 주 예정 칸에 직접 쓴 글(2026-12-23). 예전 보고에는 없다.
@@ -49,12 +50,12 @@ function currentWeek() {
 }
 
 // 캘린더에서 자동으로 모은 이번 주 완료 업무와 다음 주 예정 업무입니다.
-function Summary({ work }: { work: WorkSummary }) {
+function Summary({ work, place }: { work: WorkSummary; place: ReportPlace }) {
   return <div className="sw-rp-summary">
     {([['완료 업무', work.completed, work.completedNote, 'done', <CheckCircle2 size={17} />], ['다음 주 예정', work.upcoming, work.upcomingNote, 'next', <CalendarClock size={17} />]] as const).map(([label, items, note, tone, icon]) =>
       <section key={label} className={`is-${tone}`}>
         <h4>{icon}{label}<span>{items.length}건</span></h4>
-        {!!items.length && <ul>{items.map(item => <li key={item.id}><b>{item.title}</b><small>{shortDay(item.dueDate)}</small></li>)}</ul>}
+        {!!items.length && <ul>{items.map(item => <li key={item.id}><ReportWorkLink id={item.id} place={place}><b>{item.title}</b></ReportWorkLink><small>{shortDay(item.dueDate)}</small></li>)}</ul>}
         {note && <p className="sw-rp-note">{note}</p>}
         {!items.length && !note && <p className="sw-rp-empty-text">업무가 없습니다.</p>}
       </section>)}
@@ -63,8 +64,8 @@ function Summary({ work }: { work: WorkSummary }) {
 
 // 완료 업무·다음 주 예정을 직접 고르는 상자(2026-12-21 사용자 요청). 고른 업무는 목록으로 보이고 ×로 빼며,
 // 목록에 없는 일은 아래 칸에 직접 쓴다(2026-12-23). '업무 선택'을 누르면 고를 수 있는 내 업무(완료 = 내 완료 업무 전부, 예정 = 내 미완료 업무 전부)가 검색과 함께 열린다.
-function WorkPickBox({ formId, name, noteName, note = '', label, tone, icon, choices, initial, onEdit }: {
-  formId: string; name: string; noteName: string; note?: string; label: string; tone: 'done' | 'next'; icon: ReactNode; choices: ReportWork[]; initial: ReportWork[]; onEdit: () => void
+function WorkPickBox({ formId, name, noteName, note = '', label, tone, icon, choices, initial, place, onEdit }: {
+  place: ReportPlace; formId: string; name: string; noteName: string; note?: string; label: string; tone: 'done' | 'next'; icon: ReactNode; choices: ReportWork[]; initial: ReportWork[]; onEdit: () => void
 }) {
   const [ids, setIds] = useState(() => initial.map(item => item.id).filter(id => choices.some(item => item.id === id)))
   const [open, setOpen] = useState(false)
@@ -75,7 +76,7 @@ function WorkPickBox({ formId, name, noteName, note = '', label, tone, icon, cho
   const shown = choices.filter(item => !word || item.title.includes(word))
   return <section className={`is-${tone} sw-rp-pickbox`}>
     <h4>{icon}{label}<span>{picked.length}건</span></h4>
-    {!!picked.length && <ul>{picked.map(item => <li key={item.id}><b>{item.title}</b><small>{shortDay(item.dueDate)}</small>
+    {!!picked.length && <ul>{picked.map(item => <li key={item.id}><ReportWorkLink id={item.id} place={place}><b>{item.title}</b></ReportWorkLink><small>{shortDay(item.dueDate)}</small>
       <button type="button" className="sw-rp-pick-remove" aria-label={`${item.title} 빼기`} title="빼기" onClick={() => toggle(item.id)}><X size={13} aria-hidden="true" /></button></li>)}</ul>}
     {ids.map(id => <input key={id} type="hidden" form={formId} name={name} value={id} />)}
     <button type="button" className="sw-rp-pick-add" aria-expanded={open} onClick={() => setOpen(state => !state)}>{open ? '닫기' : <><Plus size={13} aria-hidden="true" />업무 선택</>}</button>
@@ -93,19 +94,20 @@ function WorkPickBox({ formId, name, noteName, note = '', label, tone, icon, cho
 }
 
 // 보고서 화면 정리(2026-12-21): 두 칸 본문. 왼쪽 금주·차주, 오른쪽 캘린더에서 모은 완료·예정 업무.
-function ReadReport({ report }: { report: Report }) {
+function ReadReport({ report, place }: { report: Report; place: ReportPlace }) {
   return <div className="sw-rp-body">
     <div className="sw-rp-main">{fieldKeys.map(field => <ReadField key={field} icon={icons[field]} title={fields[field]} value={report[field]} />)}</div>
-    {report.work && <aside className="sw-rp-side"><Summary work={report.work} /></aside>}
+    {report.work && <aside className="sw-rp-side"><Summary work={report.work} place={place} /></aside>}
   </div>
 }
 
 // 저장 단추는 위 도구막대에 있고 form 속성으로 이 양식을 보냅니다.
-function ReportForm({ formId, report, revising = false, work = null, choices, onSave, onEdit }: {
+function ReportForm({ formId, report, revising = false, work = null, choices, place, onSave, onEdit }: {
+  place: ReportPlace
   formId: string; report: Report | null; revising?: boolean; work?: WorkSummary | null; choices?: WorkSummary
   onSave: (input: object) => void; onEdit: () => void
 }) {
-  if (report?.submittedAt && !revising) return <ReadReport report={report} />
+  if (report?.submittedAt && !revising) return <ReadReport report={report} place={place} />
   const initial = report ?? draftFrom(work)
   return <div className="sw-rp-body">
     <form id={formId} className="sw-rp-main" onChange={onEdit} onSubmit={(event: FormEvent<HTMLFormElement>) => {
@@ -122,9 +124,9 @@ function ReportForm({ formId, report, revising = false, work = null, choices, on
     </form>
     {work && <aside className="sw-rp-side">
       {choices ? <div className="sw-rp-summary">
-        <WorkPickBox formId={formId} name="completedIds" noteName="completedNote" note={work.completedNote} label="완료 업무" tone="done" icon={<CheckCircle2 size={17} />} choices={choices.completed} initial={work.completed} onEdit={onEdit} />
-        <WorkPickBox formId={formId} name="upcomingIds" noteName="upcomingNote" note={work.upcomingNote} label="다음 주 예정" tone="next" icon={<CalendarClock size={17} />} choices={choices.upcoming} initial={work.upcoming} onEdit={onEdit} />
-      </div> : <Summary work={work} />}
+        <WorkPickBox place={place} formId={formId} name="completedIds" noteName="completedNote" note={work.completedNote} label="완료 업무" tone="done" icon={<CheckCircle2 size={17} />} choices={choices.completed} initial={work.completed} onEdit={onEdit} />
+        <WorkPickBox place={place} formId={formId} name="upcomingIds" noteName="upcomingNote" note={work.upcomingNote} label="다음 주 예정" tone="next" icon={<CalendarClock size={17} />} choices={choices.upcoming} initial={work.upcoming} onEdit={onEdit} />
+      </div> : <Summary work={work} place={place} />}
       {!report && (work.completed.length + work.upcoming.length > 0) && <p className="sw-rp-help">이 업무들로 초안을 채웠어요. 진행률과 설명을 덧붙여 주세요.</p>}
     </aside>}
   </div>
@@ -136,7 +138,11 @@ export default function TeamReports({ members, teamId, readOnly = false, initial
 }) {
   const [week, setWeek] = useState(() => initialWeek ?? currentWeek())
   // 목록에서 들어오면 내 보고부터 봅니다. 다른 팀 조회(관리자)는 팀 보고부터.
-  const [mode, setMode] = useState<'personal' | 'team' | 'submissions'>(readOnly ? 'team' : 'personal')
+  const [mode, setMode] = useState<'personal' | 'team' | 'submissions'>(() => {
+    // 업무 상세에서 '뒤로' 오면 보던 탭으로(ReportWorkLink가 적어 둔 값).
+    const tab = (window.history.state as { reportTab?: string } | null)?.reportTab
+    return tab === 'team' || tab === 'submissions' ? tab : readOnly ? 'team' : 'personal'
+  })
   const [reports, setReports] = useState<Reports>()
   const [error, setError] = useState('')
   const [feedback, setFeedback] = useState('')
@@ -291,6 +297,8 @@ export default function TeamReports({ members, teamId, readOnly = false, initial
   // 지금 탭에 고칠 수 있는 양식이 보이면 도구막대에 초안 저장·제출 단추를 둡니다.
   const formShown = !!reports && !readOnly && ((mode === 'personal' && (!reports.personal?.submittedAt || revising)) || (mode === 'team' && lead && !reports.team?.submittedAt))
   const formId = 'report-form-' + mode
+  const route = `team-reports?kind=personal&date=${week}${teamId ? '&team=' + teamId : ''}`
+  const place: ReportPlace = { teamId, route, tab: mode }
   const mineSubmitted = mode === 'personal' && !readOnly && !!reports?.personal?.submittedAt
   const revisingMine = mineSubmitted && revising
 
@@ -321,16 +329,16 @@ export default function TeamReports({ members, teamId, readOnly = false, initial
       <div className="sw-rp-bar-end">
         {badge && reports && <span className={`sw-rp-badge ${shown ? 'is-stage-1' : 'is-stage-0'}`}>{badge}</span>}
         {/* 제출(게시)한 보고를 읽을 때는 '제출됨' 대신 링크 복사·인쇄 아이콘(2026-12-23 사용자 요청). */}
-        {shown?.submittedAt && !revisingMine && <ShareIcons route={`team-reports?kind=personal&date=${week}${teamId ? '&team=' + teamId : ''}`} />}
+        {shown?.submittedAt && !revisingMine && <ShareIcons route={route} />}
       </div>
     </header>
     {error && <p role="alert" className="ttech-error">{error}</p>}
     {conflict && mode === conflict && <EditConflictNotice busy={busy} onReload={() => void reload()} />}
     {!reports && !error && <div className="sw-page-loading" role="status" aria-label="보고서를 불러오는 중입니다."><i /><i /></div>}
-    {reports && mode === 'personal' && <ReportForm key={`${week}/personal/${reloadCount}`} formId={formId} report={reports.personal} revising={revising} work={reports} choices={reports.choices} onEdit={() => { editing.current = 'personal' }} onSave={input => void save('personal', input)} />}
+    {reports && mode === 'personal' && <ReportForm place={place} key={`${week}/personal/${reloadCount}`} formId={formId} report={reports.personal} revising={revising} work={reports} choices={reports.choices} onEdit={() => { editing.current = 'personal' }} onSave={input => void save('personal', input)} />}
     {reports && mode === 'team' && (lead
-      ? <ReportForm key={`${week}/team/${reloadCount}`} formId={formId} report={reports.team} onEdit={() => { editing.current = 'team' }} onSave={input => void save('team', input)} />
-      : reports.team ? <ReadReport report={reports.team} /> : <p className="sw-rp-empty-text">게시된 팀 보고가 없습니다.</p>)}
+      ? <ReportForm place={place} key={`${week}/team/${reloadCount}`} formId={formId} report={reports.team} onEdit={() => { editing.current = 'team' }} onSave={input => void save('team', input)} />
+      : reports.team ? <ReadReport report={reports.team} place={place} /> : <p className="sw-rp-empty-text">게시된 팀 보고가 없습니다.</p>)}
     {reports && mode === 'submissions' && <div className="sw-rp-submissions">
       <div className="sw-page-progress">
         <p><strong>{total}명 중 {submitted.length}명 제출</strong><span>{total ? Math.round(submitted.length / total * 100) : 0}%</span></p>
@@ -343,7 +351,7 @@ export default function TeamReports({ members, teamId, readOnly = false, initial
           return report ? <li key={item.userId}><details>
             <summary><span className="sw-avatar" aria-hidden="true">{item.name.trim().charAt(0)}</span><b>{item.name}</b>
               <span className="sw-rp-badge is-stage-3">제출</span><ChevronDown size={16} className="sw-rp-chevron" /></summary>
-            <ReadReport report={report} />
+            <ReadReport report={report} place={place} />
           </details></li> : <li key={item.userId}><div className="sw-rp-member">
             <span className="sw-avatar" aria-hidden="true">{item.name.trim().charAt(0)}</span><b>{item.name}</b>
             <span className="sw-rp-badge is-stage-3">제출</span>
