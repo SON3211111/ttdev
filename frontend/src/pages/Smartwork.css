@@ -55,6 +55,8 @@
 .sw-profile strong { font-size: 13px; white-space: nowrap; }
 .sw-avatar { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 50%; background: var(--tb-dbeafe); color: var(--tf-1d4ed8); font-weight: 750; }
 .sw-profile > div { position: absolute; right: 0; top: 42px; display: grid; gap: 2px; min-width: 150px; padding: 5px; border-radius: 10px; border: 1px solid var(--tb-e2e8f0); background: var(--tb-ffffff); box-shadow: 0 4px 14px var(--tb-0f172a12); }
+/* 이름·알림 메뉴가 열려 있는 동안 헤더를 떠 있는 + 버튼(z-index 5) 위로 올린다. */
+.sw-top:has(.sw-profile[open], .sw-alert-panel) { z-index: 6; }
 /* 프로필 메뉴: 내 정보·화면 설정·보안·도움말 / 내 워크스페이스·로그아웃 (2026-12-18) */
 .sw-profile > div button { display: flex; align-items: center; gap: 9px; text-align: left; padding: 8px 10px; border-radius: 7px; color: var(--tf-334155); font-weight: 600; white-space: nowrap; }
 .sw-profile > div button svg { flex: none; color: var(--tf-64748b); }
@@ -2753,7 +2755,7 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
   .sw-month-more span { display: none; }
   .sw-days-week .sw-week-row .sw-event { padding-left: 7px; }
   /* 새 업무 등록은 달력을 가리지 않게 PC처럼 도구 줄 오른쪽 끝에 둔다. */
-  .sw-calendar-page .sw-calendar-tools .sw-primary.sw-create { position: static; grid-area: 3 / 6; align-self: center; justify-self: end; width: 44px; height: 40px; min-height: 40px; margin: 0 0 0 6px; padding: 0; border-radius: 9px; box-shadow: none; }
+  .sw-calendar-page .sw-calendar-tools .sw-primary.sw-create { position: static; z-index: auto; grid-area: 3 / 6; align-self: center; justify-self: end; width: 44px; height: 40px; min-height: 40px; margin: 0 0 0 6px; padding: 0; border-radius: 9px; box-shadow: none; }
   .sw-calendar-page .sw-calendar-tools .sw-primary.sw-create svg { width: 22px; height: 22px; }
   .sw-calendar-page .sw-days-month { flex: 1; grid-template-rows: max-content; }
   .sw-days-month .sw-week-row { --sw-week-date-height: 28px; --sw-month-event-height: 21px; min-height: 93px; }
