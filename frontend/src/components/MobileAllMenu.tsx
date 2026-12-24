@@ -47,8 +47,8 @@ export default function MobileAllMenu({ user, view, navigate, close, logout, ope
     <ul className="sw-all-list">
       {settingsLinks.map(([id, Icon]) => <li key={id}><button type="button" onClick={() => openSettings(id)}>
         <Icon size={19} aria-hidden="true" /><span>{settingsTitles[id]}</span><ChevronRight size={17} aria-hidden="true" /></button></li>)}
-      {/* 휴지통: 관리자는 업무를 맡지 않아 숨긴다(프로필 메뉴와 같음). */}
-      {!user.isAdmin && <li><TrashButton openDetail={route => { close(); openWork(route) }} /></li>}
+      {/* 휴지통: 관리자에게도 보인다(2026-12-24, 프로필 메뉴와 같음). */}
+      <li><TrashButton openDetail={route => { close(); openWork(route) }} /></li>
     </ul>
 
     <ul className="sw-all-list sw-all-logout"><li><button type="button" onClick={logout}><LogOut size={19} aria-hidden="true" /><span>로그아웃</span></button></li></ul>

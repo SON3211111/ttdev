@@ -74,8 +74,8 @@ export default function TopHeader({ portal, view, navigate, openWorkspace, searc
         <div onClick={event => event.currentTarget.closest('details')?.removeAttribute('open')}>
           {profileLinks.map(([id, Icon]) => <button key={id} type="button" aria-current={view === 'settings' && section === id ? 'page' : undefined}
             onClick={() => openSettings(id)}><Icon size={16} aria-hidden="true" />{settingsTitles[id]}</button>)}
-          {/* 휴지통(2026-12-22 사용자 결정): 내가 담당한 지운 업무를 팝업으로. 관리자는 업무를 맡지 않아 숨긴다. */}
-          {!user.isAdmin && openWork && <TrashButton openDetail={openWork} />}
+          {/* 휴지통(2026-12-22 사용자 결정): 내가 담당한 지운 업무를 팝업으로. 2026-12-24부터 관리자에게도 보인다. */}
+          {openWork && <TrashButton openDetail={openWork} />}
           <hr />
           <button type="button" onClick={openWorkspace}><LayoutGrid size={16} aria-hidden="true" />내 워크스페이스</button>
           <button type="button" onClick={logout}><LogOut size={16} aria-hidden="true" />로그아웃</button>
