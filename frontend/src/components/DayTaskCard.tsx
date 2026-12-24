@@ -5,7 +5,7 @@ import { overdueDays, type Task } from './smartwork-data'
 const shortName = (name: string) => name.replace(/\s*\(.*\)$/, '')
 const shortDate = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(-2))}`
 
-// 캘린더 날짜 창의 업무 카드. PC 창(CalendarView)과 휴대폰 창(DayAgenda)이 같은 모양을 쓴다(2026-12-23 사용자 요청).
+// 캘린더 날짜 창의 업무 카드. PC와 휴대폰이 같은 창(CalendarView)을 쓴다(2026-12-24 사용자 요청).
 export default function DayTaskCard({ task, today, showOwner, open }: { task: Task; today: string; showOwner: boolean; open: () => void }) {
   const done = task.status === '완료', late = overdueDays(task, today)
   const period = task.start !== task.end ? `${shortDate(task.start)} ~ ${shortDate(task.end)}` : ''
