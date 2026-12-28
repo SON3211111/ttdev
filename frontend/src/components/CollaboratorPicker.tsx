@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronRight, Plus, Search, UserPlus, X } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Check, ChevronDown, Plus, Search, UserPlus, X } from 'lucide-react'
 import { teamGet } from '../api/team'
+import { PickSheet } from './PickMenu'
 import type { Person } from './smartwork-data'
+import { usePhone } from './use-phone'
 
 // 협업자 고르기(2026-12-21 사용자 결정): 사람 단위, 같은 팀 동료도 넣을 수 있다. 회사 사람 목록은 한 번만 읽어 둔다.
 let peopleRequest: Promise<Person[]> | undefined
@@ -23,24 +25,25 @@ export default function CollaboratorPicker({ value, onChange, exclude, text = me
 }) {
   const [people, setPeople] = useState<Person[]>()
   const [error, setError] = useState('')
-  const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const open = !!anchor
+  const box = useRef<HTMLDivElement>(null)
+  const close = useCallback(() => {
+    setAnchor(null); setSearch('')
+    // 누른 버튼이 사라졌으면(첫 멤버를 고른 뒤) 키보드 위치를 '추가' 버튼으로 옮긴다.
+    requestAnimationFrame(() => { if (anchor && !anchor.isConnected) box.current?.querySelector<HTMLElement>('.sw-collab-add')?.focus() })
+  }, [anchor])
+  const phone = usePhone()
   // 팀 목록은 트리처럼 접어 두고(2026-12-21 사용자 요청) 누른 팀만 펼친다. 검색 중에는 맞는 팀을 모두 펼친다.
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set())
   const toggleTeam = (team: string) => setExpanded(current => { const next = new Set(current); if (next.has(team)) next.delete(team); else next.add(team); return next })
-  const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open || people) return
     let alive = true
     loadPeople().then(list => { if (alive) setPeople(list) }).catch(() => { if (alive) setError('사람 목록을 읽지 못했어요.') })
     return () => { alive = false }
   }, [open, people])
-  useEffect(() => {
-    if (!open) return
-    const close = (event: PointerEvent) => { if (!box.current?.contains(event.target as Node)) setOpen(false) }
-    document.addEventListener('pointerdown', close)
-    return () => document.removeEventListener('pointerdown', close)
-  }, [open])
   const picked = new Set(value.map(person => person.id))
   const groups = useMemo(() => {
     const word = search.trim()
@@ -54,27 +57,30 @@ export default function CollaboratorPicker({ value, onChange, exclude, text = me
   }, [people, search, exclude])
   const toggle = (person: Person) => onChange(picked.has(person.id) ? value.filter(item => item.id !== person.id) : [...value, person])
 
-  const panel = open && <div className="sw-collab-panel" role="dialog" aria-label={`${text.label} 고르기`}>
-      <span className="sw-input-icon"><Search size={15} aria-hidden="true" />
-        <input autoFocus value={search} onChange={event => setSearch(event.target.value)} placeholder="이름이나 팀으로 찾기" aria-label="이름이나 팀으로 찾기" /></span>
-      {error && <p role="alert" className="sw-error">{error}</p>}
-      {!people && !error && <p role="status" className="sw-hint">불러오는 중…</p>}
-      {people && !groups.length && <p className="sw-hint">맞는 사람이 없어요.</p>}
-      <div className="sw-collab-list">{groups.map(([team, members]) => {
-        const shown = !!search.trim() || expanded.has(team)
-        const count = members.filter(person => picked.has(person.id)).length
-        return <section key={team} className="sw-collab-team">
-          <button type="button" className="sw-collab-team-head" aria-expanded={shown} onClick={() => toggleTeam(team)}>
-            <ChevronRight size={14} aria-hidden="true" /><span>{team}</span>
-            {count > 0 && <b>{count}명 선택</b>}<small>{members.length}</small>
-          </button>
-          {shown && <div className="sw-collab-team-body">{members.map(person => <label key={person.id} className="sw-collab-option">
-            <input type="checkbox" checked={picked.has(person.id)} onChange={() => toggle(person)} />
-            <span>{short(person.name)}</span>{person.title && <small>{person.title}</small>}
-          </label>)}</div>}
-        </section>
-      })}</div>
-    </div>
+  // 캘린더의 팀 고르기와 같은 창(2026-12-28 사용자 요청). 팀 줄을 누르면 그 팀 사람이 펼쳐지고, 여러 명을 이어서 고른다.
+  const panel = anchor && <PickSheet name={text.add} anchor={anchor} close={close} back>
+    <label className="sw-pick-search"><Search size={16} aria-hidden="true" />
+      <input data-pick-first={phone ? undefined : ''} value={search} onChange={event => setSearch(event.target.value)} placeholder="이름이나 팀으로 찾기" aria-label="이름이나 팀으로 찾기" /></label>
+    {error && <p role="alert" className="sw-error">{error}</p>}
+    {!people && !error && <p role="status" className="sw-pick-note">불러오는 중…</p>}
+    {people && !groups.length && <p role="status" className="sw-pick-note">맞는 사람이 없어요.</p>}
+    <div className="sw-pick-list">{groups.map(([team, members]) => {
+      const shown = !!search.trim() || expanded.has(team)
+      const count = members.filter(person => picked.has(person.id)).length
+      return <div key={team} role="group" aria-label={team}>
+        <button type="button" aria-expanded={shown} onClick={() => toggleTeam(team)}>
+          <i aria-hidden="true">{team[0]}</i>
+          <span>{team}<small>{count > 0 ? `${count}명 선택` : `${members.length}명`}</small></span>
+          <ChevronDown size={16} aria-hidden="true" />
+        </button>
+        {shown && <div className="sw-pick-people">{members.map(person => <button key={person.id} type="button" role="checkbox" aria-checked={picked.has(person.id)} onClick={() => toggle(person)}>
+          <i aria-hidden="true">{short(person.name)[0]}</i>
+          <span>{short(person.name)}{person.title && <small>{person.title}</small>}</span>
+          {picked.has(person.id) && <Check size={18} aria-hidden="true" />}
+        </button>)}</div>}
+      </div>
+    })}</div>
+  </PickSheet>
 
   if (compact) return <div className="sw-collab is-compact" ref={box}>
     <ul className="sw-collab-chips">
@@ -82,8 +88,8 @@ export default function CollaboratorPicker({ value, onChange, exclude, text = me
         <b>{short(person.name)}</b>{person.teamName && person.teamName !== homeTeam && <small>{person.teamName}</small>}
         <button type="button" aria-label={`${short(person.name)} 빼기`} title="빼기" onClick={() => toggle(person)}><X size={12} aria-hidden="true" /></button>
       </li>)}
-      <li className="sw-collab-add-item"><button type="button" className="sw-collab-add" aria-expanded={open} onClick={() => setOpen(state => !state)}>
-        {open ? '닫기' : <><Plus size={13} aria-hidden="true" />{value.length ? '추가' : text.add}</>}</button></li>
+      <li className="sw-collab-add-item"><button type="button" className="sw-collab-add" aria-haspopup="dialog" aria-expanded={open} onClick={event => setAnchor(event.currentTarget)}>
+        <Plus size={13} aria-hidden="true" />{value.length ? '추가' : text.add}</button></li>
     </ul>
     {panel}
   </div>
@@ -92,15 +98,15 @@ export default function CollaboratorPicker({ value, onChange, exclude, text = me
   return <div className="sw-collab" ref={box}>
     <div className="sw-collab-head">
       <span className="sw-field-label">{text.label}{value.length > 0 && <b>{value.length}명</b>}</span>
-      {(open || value.length > 0) && <button type="button" className="sw-collab-add" aria-expanded={open} onClick={() => setOpen(state => !state)}>
-        {open ? <>닫기</> : <><Plus size={14} aria-hidden="true" />{text.add}</>}</button>}
+      {value.length > 0 && <button type="button" className="sw-collab-add" aria-haspopup="dialog" aria-expanded={open} onClick={event => setAnchor(event.currentTarget)}>
+        <Plus size={14} aria-hidden="true" />{text.add}</button>}
     </div>
     {value.length > 0 ? <ul className="sw-collab-people">{value.map(person => <li key={person.id}>
       <span className="sw-collab-avatar" aria-hidden="true">{short(person.name).slice(0, 1)}</span>
       <span className="sw-collab-who"><b>{short(person.name)}</b><small>{person.teamName ?? '소속 없음'}</small></span>
       <button type="button" aria-label={`${short(person.name)} 빼기`} title="빼기" onClick={() => toggle(person)}><X size={14} aria-hidden="true" /></button>
     </li>)}</ul>
-      : !open && <button type="button" className="sw-collab-empty-add" onClick={() => setOpen(true)}>
+      : <button type="button" className="sw-collab-empty-add" aria-haspopup="dialog" aria-expanded={open} onClick={event => setAnchor(event.currentTarget)}>
         <UserPlus size={18} aria-hidden="true" /><span><b>{text.emptyTitle}</b><small>{text.emptyHint}</small></span></button>}
     {panel}
   </div>

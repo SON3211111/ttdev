@@ -7,10 +7,13 @@ import { ApiRequestError } from '../api/request'
 import { CategoryBadge } from './SharedBadges'
 import { MemoText } from './MemoText'
 import { KindContext } from './kind-context'
+import DateField from './DateField'
+import PickMenu from './PickMenu'
 import CollaboratorPicker, { CollaboratorChips } from './CollaboratorPicker'
 import { alertOptions, categoryGroups, categoryLabel, visibilityLabels, workCode, type Category, type Person, type Task, type WorkStatus } from './smartwork-data'
 
 export type DrawerState = { date: string; task?: Task; source?: Task }
+const shortName = (name: string) => name.replace(/\s*\(.*\)$/, '')
 export type SaveTarget = keyof typeof visibilityLabels
 const statuses: WorkStatus[] = ['대기', '진행 중', '완료']
 const historyLabels: Record<string, string> = {
@@ -97,6 +100,11 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
   const people = !choosing || target === 'team' ? members : []
   // 협업자(2026-12-21): 개인 공간 업무에는 두지 않는다. 고르기는 주담당자(또는 새 업무 작성자)만, 협업자는 목록만 본다.
   const [collaborators, setCollaborators] = useState<Person[]>(() => task?.collaborators ?? [])
+  // 담당자는 고르기 전까지 지금 업무의 값을 따른다.
+  const [pickedAssignee, setPickedAssignee] = useState<string>()
+  const assignee = pickedAssignee ?? String(task?.assigneeId ?? '')
+  const [pickedDates, setPickedDates] = useState<{ start: string; end: string }>()
+  const { start: startDate, end: endDate } = pickedDates ?? { start: task?.start ?? date, end: task?.end ?? date }
   const spaceTarget = choosing ? target : initialTarget
   // 저장된 업무는 입력을 멈추면 메모만 자동 저장하고, 새 업무는 이 탭에 임시 보관합니다.
   const [draft] = useState(() => !task && !source ? sessionStorage.getItem(NEW_NOTE_DRAFT) : null)
@@ -246,6 +254,7 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
     setPicked(initialPicked()); setCatOpen(false)
     setTimed(!!(task?.time || task?.endTime)); setEnabled(!!task?.alerts.length)
     setAlerts(task?.alerts.length ? task.alerts : ['3일 전']); setRepeat(task?.repeat || '없음')
+    setPickedAssignee(undefined); setPickedDates(undefined); setCollaborators(task?.collaborators ?? [])
     setAlertsOpen(false); setError(''); setEditing(false)
   }
   // 기록은 한 줄로(업무 번호는 요약 첫 줄에 있다): '김지우 등록 · 2026. 12. 7. 오전 9:34', 그 아래 변경 이력.
@@ -350,8 +359,9 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
           </section>
           <section className="sw-detail-section" aria-labelledby="sw-sec-schedule"><h3 id="sw-sec-schedule" className="sw-read-head"><CalendarDays size={15} aria-hidden="true" />일정</h3>
             <div className="sw-date-inputs">
-              <label>시작일<input name="start" type="date" required defaultValue={task?.start ?? date} /></label>
-              <label>종료일<input name="end" type="date" required defaultValue={task?.end ?? date} /></label>
+              {/* 시작일을 종료일보다 뒤로 고르면 종료일도 그날로 옮긴다. */}
+              <DateField label="시작일" name="start" value={startDate} from={startDate} to={endDate} onPick={start => setPickedDates({ start, end: start > endDate ? start : endDate })} />
+              <DateField label="종료일" name="end" value={endDate} min={startDate} from={startDate} to={endDate} onPick={end => setPickedDates({ start: startDate, end })} />
             </div>
             {editable && <label className="sw-switch"><input type="checkbox" role="switch" checked={timed} onChange={event => setTimed(event.target.checked)} />시간 지정</label>}
             {timed && <div className="sw-date-inputs">
@@ -366,11 +376,13 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
                   <button type="button" key={item.value} aria-pressed={target === item.value} onClick={() => setTarget(item.value)}
                     title={item.value === 'team' ? '소속 팀원이 팀 캘린더에서 봅니다' : item.value === 'company' ? '모든 회사원이 팀 캘린더에서 봅니다' : '본인만 개인 캘린더에서 봅니다'}>{item.label}</button>)}</div></div>
                 : <p className="sw-detail-fact"><span>공개 범위</span>{visibilityLabels[initialTarget]}</p>}
-              {people.length > 0 ? <label>담당자<select name="assignee" defaultValue={task?.assigneeId ?? ''}>
-                {task?.assigneeId && !people.some(member => member.id === task.assigneeId) && <option value={task.assigneeId}>{task.assigneeName} (기존 담당자)</option>}
-                {!task && <option value="">{ownerName ? `${ownerName.replace(/\s*\(.*\)$/, "")} (나)` : '내 업무로 등록'}</option>}
-                {people.map(member => <option key={member.id} value={member.id}>{member.name}</option>)}
-              </select></label> : ownerName && <p className="sw-detail-fact"><span>담당자</span>{ownerName}</p>}
+              {people.length > 0 ? <div className="sw-scope-item"><span className="sw-field-label">담당자</span>
+                <input type="hidden" name="assignee" value={assignee} />
+                <PickMenu name="담당자 선택" className="sw-field-pick" back current={assignee} onPick={setPickedAssignee} items={[
+                  ...(task?.assigneeId && !people.some(member => member.id === task.assigneeId) ? [{ value: String(task.assigneeId), name: shortName(task.assigneeName ?? ''), note: '기존 담당자' }] : []),
+                  ...(!task ? [{ value: '', name: ownerShort ? `${ownerShort} (나)` : '내 업무로 등록', icon: UserRound }] : []),
+                  ...people.filter(member => task || member.id !== currentUserId).map(member => ({ value: String(member.id), name: shortName(member.name), group: '팀원' })),
+                ]} /></div> : ownerName && <p className="sw-detail-fact"><span>담당자</span>{ownerName}</p>}
             </div>
             {choosing && <p className="sw-hint sw-scope-hint">{target === 'team' ? '소속 팀원이 팀 캘린더에서 볼 수 있어요.' : target === 'company' ? '모든 회사원이 팀 캘린더에서 볼 수 있어요.' : '본인만 개인 캘린더에서 볼 수 있어요.'}</p>}
             {!source && spaceTarget !== 'personal' && (editable || collaborators.length > 0) && <div className="sw-collab-field">

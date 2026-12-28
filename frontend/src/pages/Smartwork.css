@@ -2133,14 +2133,6 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 .sw-collab-mark { flex: none; margin-right: 3px; vertical-align: -2px; color: var(--tf-4f46e5); }
 .sw-collab-tag { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 999px; background: var(--tb-eef2ff); color: var(--tf-4338ca); font-size: 11px; font-weight: 600; }
 
-/* 협업자 고르기 팀 트리(2026-12-21): 팀 머리를 눌러 펼치고 접는다. */
-:is(.sw-drawer, .sw-rp-attend, .sw-rp-works) .sw-collab-team-head { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 0; padding: 7px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--tf-334155); font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
-:is(.sw-drawer, .sw-rp-attend, .sw-rp-works) .sw-collab-team-head:hover { background: var(--tb-f1f5f9); }
-.sw-collab-team-head svg { flex: none; color: var(--tf-94a3b8); transition: transform .15s; }
-.sw-collab-team-head[aria-expanded="true"] svg { transform: rotate(90deg); }
-.sw-collab-team-head b { padding: 1px 7px; border-radius: 999px; background: var(--tb-eef2ff); color: var(--tf-4338ca); font-size: 11px; }
-.sw-collab-team-head small { margin-left: auto; color: var(--tf-94a3b8); font-size: 12px; font-weight: 500; }
-.sw-collab-team-body { margin: 0 0 4px 14px; padding-left: 8px; border-left: 1px solid var(--tb-e2e8f0); }
 
 /* 워크스페이스 배치 정리(2026-12-21): 첫 줄 = 내 팀 카드 | 구성원, 다음 줄 = 티앤테크(다른 부서)·전체 팀 현황.
    구성원 칸은 줄 높이에 끼지 않고(height 0 + min-height 100%) 팀 카드 높이에 맞춘 뒤 목록만 안에서 스크롤한다. */
@@ -2173,7 +2165,6 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 .sw-collab-empty-add span { display: grid; line-height: 1.3; }
 .sw-collab-empty-add b { color: var(--tf-334155); font-size: 14px; font-weight: 600; }
 .sw-collab-empty-add small { color: var(--tf-94a3b8); font-size: 12px; }
-.sw-collab-people + .sw-collab-panel { margin-top: 8px; }
 .sw-collab-field > .sw-scope-hint { margin-top: 6px; }
 
 
@@ -2400,17 +2391,12 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 .sw-rp-attend .sw-collab-head { margin-bottom: 6px; }
 .sw-rp-attend .sw-field-label { color: var(--tf-334155); font-size: 13px; font-weight: 650; }
 .sw-rp-attend .sw-collab-people { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
-.sw-rp-attend .sw-collab-panel { max-width: 440px; }
-.sw-rp-attend .sw-input-icon { display: flex; align-items: center; gap: 6px; padding: 0 10px; border: 1px solid var(--tb-e2e8f0); border-radius: 9px; color: var(--tf-94a3b8); }
-.sw-rp-attend .sw-input-icon input { flex: 1; min-width: 0; min-height: 34px; border: 0; outline: 0; background: transparent; color: var(--tf-0f172a); font: inherit; font-size: 14px; }
 @media (max-width: 720px) {
   .sw-rp-body > .sw-rp-top .sw-rp-when-row label:last-child { flex: 1; }
   .sw-rp-body > .sw-rp-top .sw-rp-when-row label:last-child input { width: 100%; }
-  .sw-rp-attend .sw-collab-panel { max-width: none; }
 }
 @media (min-width: 721px) {
   .sw-rp-attend .sw-collab { position: relative; }
-  .sw-rp-attend .sw-collab-panel { position: absolute; z-index: 6; top: 100%; left: 0; width: 440px; }
 }
 
 /* 회의 보고서 시간·장소·참석자(2026-12-21 사용자 요청: 카드형이 별로라 다시): 노션 속성 목록처럼
@@ -2781,22 +2767,56 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 .sw-pick-list { min-height: 0; overflow-y: auto; overscroll-behavior: none; scrollbar-width: thin; }
 .sw-pick-list p { margin: 6px 0 2px; padding: 8px 10px 4px; border-top: 1px solid var(--tb-eef2f6); color: var(--tf-64748b); font-size: 12px; font-weight: 700; }
 .sw-system .sw-pick-list button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 5px 10px; border: 0; border-radius: 9px; background: none; color: var(--sw-title); font-size: inherit; font-weight: 600; text-align: left; cursor: pointer; }
-.sw-system .sw-pick-list button[aria-selected="true"] { background: var(--tb-eff6ff); color: var(--tf-1d4ed8); }
+.sw-system .sw-pick-list button:is([aria-selected="true"], [aria-checked="true"]) { background: var(--tb-eff6ff); color: var(--tf-1d4ed8); }
 .sw-pick-list button:focus-visible { outline: 2px solid var(--tb-1d4ed8); outline-offset: -2px; }
 .sw-pick-list i { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--tb-f1f5f9); color: var(--tf-475569); font-size: 13px; font-style: normal; font-weight: 700; }
-.sw-pick-list button[aria-selected="true"] i { background: var(--tb-dbeafe); color: var(--tf-1d4ed8); }
+.sw-pick-list button:is([aria-selected="true"], [aria-checked="true"]) i { background: var(--tb-dbeafe); color: var(--tf-1d4ed8); }
 .sw-pick-list button > span { display: flex; flex: 1; align-items: baseline; gap: 7px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sw-pick-list small { color: var(--tf-64748b); font-size: 12px; font-weight: 500; }
 .sw-pick-list button > svg { flex: none; }
+/* 멤버·참석자 고르기: 같은 창에 찾기 칸과, 누르면 사람이 펼쳐지는 팀 줄을 더한다. */
+.sw-pick-list button[aria-expanded] > svg { color: var(--tf-64748b); transition: transform .15s; }
+.sw-pick-list button[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.sw-pick-people { padding-left: 14px; }
+.sw-pick-search { display: flex; flex: none; align-items: center; gap: 8px; margin: 2px 2px 6px; padding: 0 10px; border: 1px solid var(--tb-e2e8f0); border-radius: 9px; color: var(--tf-94a3b8); }
+.sw-pick-search:focus-within { border-color: var(--sw-primary); outline: 2px solid var(--tb-93c5fd); }
+.sw-system .sw-pick-search input { flex: 1; min-width: 0; min-height: 36px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--tf-0f172a); font: inherit; }
+.sw-pick-note { margin: 0; padding: 10px; color: var(--tf-64748b); font-size: 13px; }
+.sw-date-field[aria-expanded="true"] > svg { transform: none; }
+/* 날짜 고르기 달력: 기간은 옅은 띠, 시작일·종료일은 진한 동그라미, 오늘은 테두리 */
+.sw-date-pick { min-height: 0; padding: 4px; overflow-y: auto; overscroll-behavior: none; }
+.sw-date-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; font-size: 15px; }
+.sw-system .sw-date-head button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--tf-475569); cursor: pointer; }
+.sw-date-week, .sw-date-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
+.sw-date-week span { padding: 4px 0; color: var(--tf-64748b); font-size: 12px; font-weight: 600; }
+.sw-system .sw-date-days button { display: grid; place-items: center; width: 100%; height: 38px; padding: 1px 0; border: 0; border-radius: 0; background: none; color: var(--sw-title); font-size: 14px; font-weight: 600; cursor: pointer; }
+.sw-date-days span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; }
+:is(.sw-date-week span, .sw-system .sw-date-days button):nth-child(7n + 1) { color: var(--tf-e11d48); }
+:is(.sw-date-week span, .sw-system .sw-date-days button):nth-child(7n) { color: var(--tf-1d4ed8); }
+.sw-date-days .is-other { opacity: .4; }
+.sw-date-days .is-today span { box-shadow: inset 0 0 0 1.5px var(--tb-93c5fd); }
+.sw-date-days .is-range span { width: 100%; border-radius: 0; background: var(--tb-dbeafe); box-shadow: none; }
+.sw-date-days .is-range:is(.is-from, :nth-child(7n + 1)) span { border-radius: 17px 0 0 17px; }
+.sw-date-days .is-range:is(.is-to, :nth-child(7n)) span { border-radius: 0 17px 17px 0; }
+.sw-date-days :is(.is-from, .is-to) span { background: var(--sw-primary); color: #fff; box-shadow: none; }
+.sw-system .sw-date-days button[aria-disabled] { opacity: .3; cursor: default; }
+.sw-system .sw-date-days button:focus-visible { outline: 0; }
+.sw-date-days button:focus-visible span { outline: 2px solid var(--tb-1d4ed8); outline-offset: 1px; }
+.sw-system .sw-date-today { display: block; width: 100%; min-height: 38px; margin-top: 4px; border: 0; border-radius: 9px; background: none; color: var(--tf-1d4ed8); font-size: 14px; font-weight: 700; cursor: pointer; }
+.sw-system .sw-date-today:disabled { opacity: .4; cursor: default; }
+/* 양식 안의 고르기 버튼은 옆 입력 칸과 같은 모양 */
+.sw-system .sw-field-pick { justify-content: space-between; width: 100%; min-height: 38px; padding: 7px 10px; border: 1px solid var(--tb-e2e8f0); border-radius: 8px; background: var(--tb-ffffff); color: var(--tf-0f172a); font-size: 14.5px; font-weight: 500; }
 @media (min-width: 721px) {
   .sw-system .sw-page-intro > .sw-calendar-picker { height: 36px; margin-left: -4px; padding: 0 10px; font-size: 15px; }
   .sw-system .sw-pick:is(:hover, [aria-expanded="true"]) { background: var(--tb-e2e8f0); }
   .sw-system .sw-calendar-who:is(:hover, [aria-expanded="true"]) { background: var(--tb-f1f5f9); }
-  .sw-pick-menu { inset: var(--pick-top) auto auto var(--pick-left); width: 280px; max-height: none; border-radius: 14px; box-shadow: 0 12px 32px rgb(15 23 42 / .18), 0 2px 6px rgb(15 23 42 / .08); overflow: hidden; animation: sw-pick-drop .13s ease-out; }
+  .sw-pick-menu { inset: var(--pick-top) auto var(--pick-bottom) var(--pick-left); width: 280px; max-height: none; border-radius: 14px; box-shadow: 0 12px 32px rgb(15 23 42 / .18), 0 2px 6px rgb(15 23 42 / .08); overflow: hidden; animation: sw-pick-drop .13s ease-out; }
   .sw-pick-menu::backdrop { background: transparent; }
-  .sw-pick-box { max-height: min(460px, calc(100vh - var(--pick-top) - 16px)); padding: 6px; }
+  .sw-pick-box { max-height: min(460px, var(--pick-room)); padding: 6px; }
   .sw-pick-box > header { display: none; }
-  .sw-system .sw-pick-list button:not([aria-selected="true"]):hover { background: var(--tb-f1f5f9); }
+  .sw-system .sw-date-pick :is(.sw-date-head button, .sw-date-today:enabled):hover { background: var(--tb-f1f5f9); }
+  .sw-date-days button:not(.is-range, .is-from, .is-to, [aria-disabled]):hover span { background: var(--tb-f1f5f9); }
+  .sw-system .sw-pick-list button:not([aria-selected="true"], [aria-checked="true"]):hover { background: var(--tb-f1f5f9); }
 }
 @media (max-width: 720px) {
   .sw-top-title:has(.sw-calendar-picker) { position: relative; }
@@ -2808,6 +2828,15 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
   .sw-pick-box { max-height: 70dvh; }
   .sw-pick-box > header { padding: 14px 10px 6px 20px; font-size: 18px; }
   .sw-system .sw-pick-box > header button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: var(--tf-64748b); }
+  .sw-pick-search { margin: 0 14px 8px; }
+  .sw-pick-box:has(> .sw-date-pick) { max-height: 94dvh; }
+  .sw-date-pick { padding: 0 14px calc(12px + env(safe-area-inset-bottom)); }
+  .sw-system .sw-date-head button { width: 44px; height: 44px; }
+  .sw-system .sw-date-days button { height: 44px; font-size: 16px; }
+  .sw-date-days span { width: 38px; height: 38px; }
+  .sw-system .sw-date-today { min-height: 46px; font-size: 16px; }
+  .sw-system .sw-pick-search input { min-height: 44px; font-size: 16px; }
+  .sw-system .sw-field-pick { min-height: 44px; font-size: 16px; }
   .sw-pick-list { padding: 0 10px calc(14px + env(safe-area-inset-bottom)); }
   .sw-system .sw-pick-list button { min-height: 50px; gap: 12px; }
   .sw-pick-list i { width: 34px; height: 34px; }
@@ -2816,6 +2845,11 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
   .sw-calendar-page .sw-calendar-tools:not(:has(.sw-calendar-who)) .sw-mode { grid-column: 1 / -1; justify-self: stretch; }
   .sw-calendar-page .sw-calendar-tools:not(:has(.sw-calendar-who)) .sw-mode button { flex: 1; }
 }
+@media (max-width: 720px) and (max-height: 640px) {
+  .sw-system .sw-date-days button { height: 37px; }
+  .sw-date-days span { width: 34px; height: 34px; }
+}
+@media (max-width: 360px) { .sw-date-inputs { grid-template-columns: minmax(0, 1fr); } }
 @keyframes sw-pick-drop { from { opacity: 0; transform: translateY(-4px); } }
 @keyframes sw-pick-rise { from { transform: translateY(100%); } }
 @media (prefers-reduced-motion: reduce) { .sw-pick-menu { animation: none; } }
