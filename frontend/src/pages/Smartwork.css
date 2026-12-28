@@ -327,7 +327,7 @@ dialog.sw-drawer form { min-height: calc(var(--vh100) - var(--sw-header-height) 
   .sw-system-workspace { grid-template-columns: minmax(0,1fr); }
   .sw-mobile-menu { display: inline-flex; }
   .sw-sidebar { display: none; }
-  .sw-sidebar-open { display: block; position: fixed; z-index: 6; inset: 0 auto 0 0; width: min(280px,86vw); overflow-y: auto; overscroll-behavior: contain; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  .sw-sidebar-open { display: block; position: fixed; z-index: 6; inset: 0 auto 0 0; width: min(280px,86vw); overflow-y: auto; overscroll-behavior: none; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
   .sw-sidebar-overlay { display: block; position: fixed; inset: 0; z-index: 5; background: #0f172a44; }
 }
 @media (max-width: 720px) {
@@ -1419,7 +1419,7 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-ds-step, .sw-ds-close { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--tf-64748b); cursor: pointer; transition: background .12s, color .12s; }
 .sw-ds-step:hover, .sw-ds-close:hover { background: var(--tb-f1f5f9); color: var(--sw-title); }
 .sw-ds-close { margin-left: 4px; }
-.sw-day-sheet-list { flex: 1 1 auto; display: grid; gap: 8px; align-content: start; margin: 0; padding: 14px 14px 16px; list-style: none; overflow-y: auto; overscroll-behavior: contain; min-height: 120px; background: var(--tb-f8fafc); }
+.sw-day-sheet-list { flex: 1 1 auto; display: grid; gap: 8px; align-content: start; margin: 0; padding: 14px 14px 16px; list-style: none; overflow-y: auto; overscroll-behavior: none; min-height: 120px; background: var(--tb-f8fafc); }
 .sw-ds-task { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 12px 12px 16px; border: 1px solid var(--tb-e2e8f0); border-radius: 12px; background: var(--tb-ffffff); text-align: left; cursor: pointer; overflow: hidden; transition: border-color .12s, box-shadow .12s, transform .12s; }
 .sw-ds-task::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--ev-fg); }
 .sw-ds-task:hover { border-color: var(--tb-cbd5e1); box-shadow: 0 4px 14px var(--tb-0f172a10); transform: translateY(-1px); }
@@ -1439,7 +1439,8 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-ds-empty strong { color: var(--tf-475569); font-size: 15px; }
 .sw-ds-empty small { color: var(--tf-64748b); font-size: 13px; }
 .sw-ds-foot { padding: 12px 14px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--tb-eef2f6); background: var(--tb-ffffff); }
-.sw-ds-foot .sw-sheet-add { width: 100%; margin: 0; }
+/* 날짜 창의 추가 버튼은 + 아이콘만으로는 알아보기 어려워 글자를 함께 둔다(2026-12-28 사용자 요청). */
+.sw-ds-foot .sw-sheet-add { display: flex; align-items: center; gap: 6px; width: 100%; margin: 0; font-size: 16px; }
 @keyframes sw-pop { from { transform: translateY(8px) scale(.97); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sw-day-sheet, .sw-ds-task { animation: none; transition: none; } .sw-ds-task:hover { transform: none; } }
 .sw-day-sheet:not([open]) { display: none; }
@@ -1829,7 +1830,7 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 .sw-drawer-read .sw-detail-summary, .sw-drawer-read .sw-read-facts { flex: none; }
 .sw-drawer-read .sw-detail-main { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .sw-drawer-read .sw-memo-field { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-.sw-drawer-read .sw-memo-field .sw-memo { flex: 0 1 auto; min-height: 64px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.sw-drawer-read .sw-memo-field .sw-memo { flex: 0 1 auto; min-height: 64px; overflow-y: auto; overscroll-behavior: none; scrollbar-width: thin; }
 .sw-drawer-read footer { flex-wrap: wrap; row-gap: 10px; }
 .sw-record-dock { flex-basis: 100%; padding-bottom: 10px; border-bottom: 1px solid var(--tb-f1f5f9); font-size: 12.5px; }
 /* 읽기 화면 버튼(2026-12-17): 삭제는 휴지통 아이콘만, 수정은 글자만이고 높이를 휴지통 버튼과 같게. */
@@ -2635,7 +2636,7 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 .sw-trash-done.is-purged { background: var(--tb-f1f5f9); color: var(--tf-475569); }
 
 /* 휴대폰 '전체' 화면(2026-12-22 B안, MobileAllMenu). 아래 탭 바 위를 모두 덮고, 탭 바는 위에 남아 '전체'를 다시 눌러 닫는다. */
-.sw-all { position: fixed; z-index: 6; inset: 0 0 var(--sw-tabbar-height) 0; overflow-y: auto; overscroll-behavior: contain; padding: max(16px, env(safe-area-inset-top)) 16px 24px; background: var(--tb-f8fafc); color: var(--sw-body); font: 400 15px/1.5 'Pretendard Variable', 'Segoe UI', sans-serif; }
+.sw-all { position: fixed; z-index: 6; inset: 0 0 var(--sw-tabbar-height) 0; overflow-y: auto; overscroll-behavior: none; padding: max(16px, env(safe-area-inset-top)) 16px 24px; background: var(--tb-f8fafc); color: var(--sw-body); font: 400 15px/1.5 'Pretendard Variable', 'Segoe UI', sans-serif; }
 .sw-all-profile { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 16px; border-radius: 14px; background: var(--tb-ffffff); box-shadow: 0 1px 3px rgb(15 23 42 / .06); }
 .sw-all-profile .sw-avatar { width: 44px; height: 44px; font-size: 18px; }
 .sw-all-profile p { margin: 0; min-width: 0; }
@@ -2850,7 +2851,7 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 .sw-pick-menu { position: fixed; margin: 0; padding: 0; border: 1px solid var(--tb-cbd5e1); background: var(--tb-ffffff); color: var(--sw-title); font-size: 14.5px; font-weight: 500; line-height: 1.3; letter-spacing: normal; white-space: normal; }
 .sw-pick-box { display: flex; flex-direction: column; min-height: 0; }
 .sw-pick-box > header { display: flex; align-items: center; justify-content: space-between; }
-.sw-pick-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.sw-pick-list { min-height: 0; overflow-y: auto; overscroll-behavior: none; scrollbar-width: thin; }
 .sw-pick-list p { margin: 6px 0 2px; padding: 8px 10px 4px; border-top: 1px solid var(--tb-eef2f6); color: var(--tf-64748b); font-size: 12px; font-weight: 700; }
 .sw-system .sw-pick-list button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 5px 10px; border: 0; border-radius: 9px; background: none; color: var(--sw-title); font-size: inherit; font-weight: 600; text-align: left; cursor: pointer; }
 .sw-system .sw-pick-list button[aria-selected="true"] { background: var(--tb-eff6ff); color: var(--tf-1d4ed8); }

@@ -58,7 +58,7 @@
 .sw-assistant-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--sw-primary); color: var(--tf-ffffff); }
 
 /* 대화 영역 */
-.sw-assistant-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 16px; padding: 20px; background: var(--tb-f8fafc); }
+.sw-assistant-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: none; display: flex; flex-direction: column; gap: 16px; padding: 20px; background: var(--tb-f8fafc); }
 .sw-assistant-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .sw-assistant-muted { color: var(--tf-64748b); }
 

@@ -153,7 +153,7 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
           {sheetTasks.map(task => <li key={task.id}><DayTaskCard task={task} today={today} showOwner={showOwner} open={() => { setSheetDate(undefined); open(task) }} /></li>)}
           {!sheetTasks.length && <li className="sw-ds-empty"><CalendarDays size={28} aria-hidden="true" /><strong>이 날은 등록된 업무가 없어요</strong>{!readOnly && <small>아래 버튼으로 바로 등록할 수 있어요.</small>}</li>}
         </ul>
-        {!readOnly && <footer className="sw-ds-foot"><button type="button" className="sw-primary sw-sheet-add" aria-label="이 날짜에 업무 등록" title="이 날짜에 업무 등록" onClick={() => { const date = sheetDate; setSheetDate(undefined); create(date) }}><Plus size={22} aria-hidden="true" /></button></footer>}
+        {!readOnly && <footer className="sw-ds-foot"><button type="button" className="sw-primary sw-sheet-add" title="이 날짜에 업무 추가" onClick={() => { const date = sheetDate; setSheetDate(undefined); create(date) }}><Plus size={20} aria-hidden="true" />업무 추가</button></footer>}
     </dialog>}
   </section>
 }

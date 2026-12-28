@@ -27,3 +27,7 @@
 :root { --vh100: 100dvh; }
 :root[data-font-size="large"] { --vh100: calc(100dvh / 1.12); }
 :root[data-font-size="large"] body { zoom: 1.12; }
+
+/* 끝까지 민 화면이 고무줄처럼 튕기지 않게 한다(2026-12-28 사용자 요청). 당겨서 새로고침도 함께 꺼진다: 내용은 SSE로 갱신된다.
+   안쪽 스크롤(창·목록)은 각자 overscroll-behavior: none. 가로로 넘기는 목록은 그대로 둔다. iOS 15 이하는 지원하지 않는다. */
+html, body { overscroll-behavior-y: none; }

@@ -99,7 +99,7 @@
 .chat-search input { width: 100%; min-width: 0; padding: 0; outline: none !important; border: none; color: var(--ink); background: transparent; font: inherit; }
 .chat-search input::placeholder, .chat-composer textarea::placeholder { color: #696879; opacity: 1; }
 .chat-search kbd { display: flex; align-items: center; gap: 2px; white-space: nowrap; color: #5d5b6a; padding: 1px 4px; border-radius: 4px; border: 1px solid #dedde5; background: #fff; font-family: inherit; font-size: 12px; }
-.chat-feed, .chat-thread-scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-color: #c9c6d4 transparent; }
+.chat-feed, .chat-thread-scroll { min-height: 0; overflow: auto; overscroll-behavior: none; scrollbar-color: #c9c6d4 transparent; }
 .chat-feed { padding: 17px 0 10px; }
 .chat-date { display: flex; align-items: center; gap: 12px; margin: 0 23px 8px; color: var(--muted); font-size: 12px; font-weight: 650; white-space: nowrap; }
 .chat-date span { flex: 1; height: 1px; background: var(--line); }
