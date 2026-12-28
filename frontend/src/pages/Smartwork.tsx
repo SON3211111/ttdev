@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { usePhone } from '../components/use-phone'
+import { DateButton } from '../components/DateField'
 import PickMenu, { type PickItem } from '../components/PickMenu'
 import { CHANGE_GATHER_MS } from '../api/team-changes'
 import { ChevronLeft, ChevronRight, Paperclip, Plus, RotateCcw, SlidersHorizontal, Users, UserRound } from 'lucide-react'
@@ -607,9 +608,9 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
             {filterOpen && <form className="sw-card sw-search-panel" aria-label="상세 검색" onSubmit={event => event.preventDefault()}>
               {/* 2026-12-22 정리: 기간은 한 칸(시작 ~ 끝), 칸들은 같은 격자에 맞추고 결과 건수·초기화는 오른쪽 끝에 함께 둔다. */}
               <fieldset className="sw-search-period"><legend>기간</legend>
-                <span><input type="date" aria-label="기간 시작" value={filters.from} max={filters.to || undefined} onChange={event => setFilter('from', event.target.value)} />
+                <span><DateButton label="기간 시작" clearable value={filters.from} max={filters.to || undefined} from={filters.from} to={filters.to} onPick={value => setFilter('from', value)} />
                   <i aria-hidden="true">~</i>
-                  <input type="date" aria-label="기간 끝" value={filters.to} min={filters.from || undefined} onChange={event => setFilter('to', event.target.value)} /></span>
+                  <DateButton label="기간 끝" clearable value={filters.to} min={filters.from || undefined} from={filters.from} to={filters.to} onPick={value => setFilter('to', value)} /></span>
               </fieldset>
               <label>업체<input value={filters.company} placeholder="업체명 입력" onChange={event => setFilter('company', event.target.value)} /></label>
               <label>업무구분<select aria-label="업무구분" value={filters.category} onChange={event => setFilter('category', event.target.value)}>

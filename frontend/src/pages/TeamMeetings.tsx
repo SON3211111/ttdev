@@ -5,6 +5,7 @@ import { watchTeamChanges } from '../api/team-changes'
 import { leaveSafely, type Leave } from '../navigation'
 import { useLeaveGuard } from '../components/use-leave-guard'
 import ConfirmPopup from '../components/ConfirmPopup'
+import TimeField from '../components/TimeField'
 import { DatePick, EditConflictNotice, ShareIcons } from '../components/ReportParts'
 import { ApiRequestError } from '../api/request'
 import { koreanDay, shiftDay } from '../components/report-dates'
@@ -42,6 +43,11 @@ function Attendees({ formId, initial, onEdit, homeTeam }: { formId: string; init
     <CollaboratorPicker compact homeTeam={homeTeam} value={people} text={attendeeText} onChange={next => { setPeople(next); onEdit() }} />
     {people.map(person => <input key={person.id} type="hidden" form={formId} name="attendee" value={person.id} />)}
   </div>
+}
+
+function MeetingTime({ formId, initial, onEdit }: { formId: string; initial: string; onEdit: () => void }) {
+  const [time, setTime] = useState(initial)
+  return <TimeField label="회의 시간" name="time" form={formId} className="sw-rp-time" value={time} onPick={next => { setTime(next); onEdit() }} />
 }
 
 // 회의에서 다룬 업무(2026-12-21): 고른 업무는 칩, '업무 선택'을 누르면 그 기간 캘린더의 팀 업무 목록이 뜬다.
@@ -261,7 +267,7 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
   return <section className="sw-rp sw-rp-meeting sw-rp-detail" aria-labelledby="meeting-title">
     <header className="sw-rp-bar">
       <h2 id="meeting-title">{title}</h2>
-      <DatePick label={kind === 'daily' ? '회의 날짜' : '주간 기준일 (월요일)'} value={day} disabled={pending} onChange={changeDay}>
+      <DatePick week={kind === 'weekly'} label={kind === 'daily' ? '회의 날짜' : '주간 기준일 (월요일)'} value={day} disabled={pending} onChange={changeDay}>
         {kind === 'daily' ? koreanDay(day) : `${koreanDay(day, false)} ~ ${koreanDay(shiftDay(day, 6), false).replace(/^\d+년 /, '')}`}
       </DatePick>
       <div className="sw-rp-bar-end">
@@ -276,9 +282,8 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
     {ready && <div className="sw-rp-body" key={`${path}/${reloadCount}`} onChange={event => { if ((event.target as HTMLInputElement).form?.id === formId) editing.current = true }}>
       {/* 속성 목록 모양(2026-12-21 사용자 요청) — 왼쪽 회색 이름표, 오른쪽 값. '다룬 업무'도 여기 한 줄(오른쪽 칸이 비어 보여서). */}
       {editable ? <div className="sw-rp-box sw-rp-top sw-rp-props" role="group" aria-label="시간 · 장소 · 참석자 · 다룬 업무">
-        <label className="sw-rp-prop"><span className="sw-rp-prop-key"><Clock3 size={15} aria-hidden="true" />시간</span>
-          <input form={formId} name="time" type="time" defaultValue={meeting?.time ?? ''}
-            onClick={event => { try { event.currentTarget.showPicker() } catch { /* 지원하지 않으면 기본 동작 */ } }} /></label>
+        <div className="sw-rp-prop"><span className="sw-rp-prop-key"><Clock3 size={15} aria-hidden="true" />시간</span>
+          <MeetingTime formId={formId} initial={meeting?.time ?? ''} onEdit={() => { editing.current = true }} /></div>
         <label className="sw-rp-prop"><span className="sw-rp-prop-key"><MapPin size={15} aria-hidden="true" />장소</span>
           <input form={formId} name="place" maxLength={100} placeholder="비어 있음" defaultValue={meeting?.place ?? ''} /></label>
         {membersReady && <div className="sw-rp-prop"><span className="sw-rp-prop-key"><Users size={15} aria-hidden="true" />참석자</span><Attendees formId={formId} initial={meeting ? meeting.attendees : members.map(member => ({ id: member.id, name: member.name, teamName: user.teamName }))} onEdit={() => { editing.current = true }} homeTeam={user.teamName} /></div>}

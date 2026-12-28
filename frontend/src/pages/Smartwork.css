@@ -388,7 +388,7 @@ dialog.sw-drawer form { min-height: calc(var(--vh100) - var(--sw-header-height) 
 .sw-search-period i { color: var(--tf-94a3b8); font-style: normal; }
 .sw-system .sw-search-panel :is(input,select) { width: 100%; min-width: 0; height: 36px; min-height: 36px; padding: 0 10px; border: 1px solid var(--tb-cbd5e1); border-radius: 8px; background: var(--tb-ffffff); color: var(--tf-0f172a); font-size: 14px; font-weight: 500; }
 .sw-system .sw-search-panel :is(input,select):focus-visible { border-color: var(--tb-1d4ed8); outline: 2px solid var(--tb-bfdbfe); outline-offset: 0; }
-.sw-search-period input { flex: 1; }
+.sw-system .sw-search-period .sw-field-pick { flex: 1; min-width: 0; min-height: 36px; padding: 0 10px; border-color: var(--tb-cbd5e1); font-size: 14px; }
 .sw-search-foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; height: 36px; padding-left: 14px; border-left: 1px solid var(--tb-e2e8f0); }
 .sw-search-result { margin: 0; color: var(--tf-64748b); font-size: 13px; white-space: nowrap; }
 .sw-search-result b { color: var(--tf-0f172a); font-size: 15px; }
@@ -838,6 +838,7 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-rp-date { position: relative; display: inline-flex; align-items: center; min-height: 34px; padding: 4px 12px; border-radius: 9px; background: var(--tb-f1f5f9); cursor: pointer; }
 .sw-rp-date strong { color: var(--tf-0f172a); font-size: 15px; white-space: nowrap; }
 .sw-rp-date input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.sw-system button.sw-rp-date { border: 0; }
 .sw-rp-date:focus-within { outline: 2px solid var(--tb-1d4ed8); outline-offset: 2px; }
 .sw-rp-today { min-height: 34px; padding: 4px 12px; border-radius: 9px; font-size: 13px; font-weight: 650; }
 .sw-rp-badge { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; }
@@ -2409,8 +2410,8 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 .sw-rp-prop > input:hover { background: var(--tb-f1f5f9); }
 .sw-rp-prop > input:focus { outline: 0; border-color: var(--tb-93c5fd); background: var(--tb-ffffff); box-shadow: 0 0 0 3px var(--tb-dbeafe); }
 .sw-rp-prop > input::placeholder { color: var(--tf-94a3b8); }
-.sw-rp-prop > input[type="time"] { max-width: 140px; cursor: pointer; }
-.sw-rp-prop > input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
+.sw-system .sw-rp-time { justify-self: start; min-height: 32px; padding: 4px 8px; border-radius: 7px; color: var(--tf-0f172a); font-size: 14px; font-weight: 500; }
+.sw-rp-time > svg { display: none; }
 .sw-rp-prop-value { padding: 4px 8px; color: var(--tf-0f172a); font-size: 14px; }
 .sw-rp-prop:has(.sw-rp-attend, .sw-collab-chips) { align-items: start; }
 .sw-rp-prop:has(.sw-rp-attend, .sw-collab-chips) .sw-rp-prop-key { padding-top: 9px; }
@@ -2803,6 +2804,25 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 .sw-system .sw-date-days button:focus-visible { outline: 0; }
 .sw-date-days button:focus-visible span { outline: 2px solid var(--tb-1d4ed8); outline-offset: 1px; }
 .sw-system .sw-date-today { display: block; width: 100%; min-height: 38px; margin-top: 4px; border: 0; border-radius: 9px; background: none; color: var(--tf-1d4ed8); font-size: 14px; font-weight: 700; cursor: pointer; }
+.sw-date-foot { display: flex; gap: 4px; }
+.sw-pick-label.is-empty { color: var(--tf-94a3b8); }
+/* 시각 고르기: 둥근 시계판. 숫자는 --clock 크기의 원 위에 --turn 각도로 놓는다. */
+.sw-time-pick { --clock: 216px; }
+.sw-time-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 8px; }
+.sw-time-half { display: flex; gap: 2px; }
+.sw-system .sw-time-half button { min-height: 34px; padding: 0 10px; border: 0; border-radius: 9px; background: none; color: var(--tf-64748b); font-size: 14px; font-weight: 600; cursor: pointer; }
+.sw-system .sw-time-half button[aria-pressed="true"] { background: var(--tb-eff6ff); color: var(--tf-1d4ed8); font-weight: 700; }
+.sw-system .sw-time-half button:disabled { opacity: .35; cursor: default; }
+.sw-time-now { display: flex; align-items: center; color: var(--tf-94a3b8); font-size: 24px; font-weight: 700; }
+.sw-system .sw-time-now button { min-width: 40px; min-height: 34px; padding: 0 4px; border: 0; border-radius: 9px; background: none; color: var(--tf-94a3b8); font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
+.sw-system .sw-time-now button[aria-pressed="true"] { color: var(--tf-1d4ed8); }
+.sw-clock { position: relative; width: var(--clock); height: var(--clock); margin: 0 auto 4px; border-radius: 50%; background: var(--tb-f1f5f9); touch-action: none; user-select: none; cursor: pointer; }
+.sw-clock::after { content: ''; position: absolute; inset: calc(50% - 4px); border-radius: 50%; background: var(--sw-primary); }
+.sw-clock-hand { position: absolute; bottom: 50%; left: calc(50% - 1px); width: 2px; height: calc(var(--clock) / 2 - 22px); background: var(--sw-primary); transform-origin: 50% 100%; }
+.sw-clock-hand::before { content: ''; position: absolute; top: -18px; left: -17px; width: 36px; height: 36px; border-radius: 50%; background: var(--sw-primary); }
+.sw-system .sw-clock button { position: absolute; top: calc(50% - 18px); left: calc(50% - 18px); display: grid; place-items: center; width: 36px; min-width: 0; height: 36px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--sw-title); font-size: 14px; font-weight: 600; transform: rotate(var(--turn)) translateY(calc(22px - var(--clock) / 2)) rotate(calc(-1 * var(--turn))); cursor: pointer; }
+.sw-system .sw-clock button[aria-pressed="true"] { color: #fff; }
+.sw-system .sw-clock button[aria-disabled] { opacity: .3; cursor: default; }
 .sw-system .sw-date-today:disabled { opacity: .4; cursor: default; }
 /* 양식 안의 고르기 버튼은 옆 입력 칸과 같은 모양 */
 .sw-system .sw-field-pick { justify-content: space-between; width: 100%; min-height: 38px; padding: 7px 10px; border: 1px solid var(--tb-e2e8f0); border-radius: 8px; background: var(--tb-ffffff); color: var(--tf-0f172a); font-size: 14.5px; font-weight: 500; }
@@ -2815,6 +2835,7 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
   .sw-pick-box { max-height: min(460px, var(--pick-room)); padding: 6px; }
   .sw-pick-box > header { display: none; }
   .sw-system .sw-date-pick :is(.sw-date-head button, .sw-date-today:enabled):hover { background: var(--tb-f1f5f9); }
+  .sw-system .sw-clock button:not([aria-pressed="true"], [aria-disabled]):hover { background: var(--tb-e2e8f0); }
   .sw-date-days button:not(.is-range, .is-from, .is-to, [aria-disabled]):hover span { background: var(--tb-f1f5f9); }
   .sw-system .sw-pick-list button:not([aria-selected="true"], [aria-checked="true"]):hover { background: var(--tb-f1f5f9); }
 }
@@ -2834,6 +2855,11 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
   .sw-system .sw-date-head button { width: 44px; height: 44px; }
   .sw-system .sw-date-days button { height: 44px; font-size: 16px; }
   .sw-date-days span { width: 38px; height: 38px; }
+  .sw-time-pick { --clock: 256px; }
+  .sw-system .sw-time-half button { min-height: 44px; padding: 0 14px; font-size: 16px; }
+  .sw-time-now, .sw-system .sw-time-now button { font-size: 28px; }
+  .sw-system .sw-time-now button { min-width: 48px; min-height: 44px; }
+  .sw-system .sw-clock button { font-size: 16px; }
   .sw-system .sw-date-today { min-height: 46px; font-size: 16px; }
   .sw-system .sw-pick-search input { min-height: 44px; font-size: 16px; }
   .sw-system .sw-field-pick { min-height: 44px; font-size: 16px; }
@@ -2848,6 +2874,7 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 @media (max-width: 720px) and (max-height: 640px) {
   .sw-system .sw-date-days button { height: 37px; }
   .sw-date-days span { width: 34px; height: 34px; }
+  .sw-time-pick { --clock: 216px; }
 }
 @media (max-width: 360px) { .sw-date-inputs { grid-template-columns: minmax(0, 1fr); } }
 @keyframes sw-pick-drop { from { opacity: 0; transform: translateY(-4px); } }

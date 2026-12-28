@@ -1,6 +1,7 @@
 // 회의·보고서 화면(TeamMeetings·TeamReports)이 함께 쓰는 조각: 날짜 이동, 제출 단계, 작성 칸, 읽기 칸.
 import { useState, type ReactNode } from 'react'
 import { Check, ChevronLeft, ChevronRight, Link2, Printer } from 'lucide-react'
+import { DateButton } from './DateField'
 import { shiftDay } from './report-dates'
 
 // 앞뒤 화살표와 날짜 칸. 날짜 칸을 직접 바꿀 수도 있습니다(input은 화면에 보이되 글자로 날짜를 함께 보여 줌).
@@ -55,15 +56,11 @@ export function EditConflictNotice({ busy, onReload }: { busy: boolean; onReload
 }
 
 // 보고서 상세의 날짜(2026-12-21 사용자 요청: 버튼이 너무 많음): 화살표·오늘 버튼 없이 날짜 글자 하나. 누르면 달력이 열린다.
-export function DatePick({ label, value, disabled, onChange, children }: {
-  label: string; value: string; disabled?: boolean; onChange: (value: string) => void; children: ReactNode
+// week: 값이 월요일이고, 달력에 그 주 전체를 칠한다.
+export function DatePick({ label, value, week, disabled, onChange, children }: {
+  label: string; week?: boolean; value: string; disabled?: boolean; onChange: (value: string) => void; children: ReactNode
 }) {
-  return <label className="sw-rp-date sw-rp-date-pick" title="날짜 바꾸기">
-    <span className="sr-only">{label}</span>
-    <strong>{children}</strong>
-    <input type="date" disabled={disabled} value={value} onClick={event => { try { event.currentTarget.showPicker() } catch { /* 지원하지 않으면 기본 동작 */ } }}
-      onChange={event => event.target.value && onChange(event.target.value)} />
-  </label>
+  return <DateButton label={label} value={value} disabled={disabled} className="sw-rp-date sw-rp-date-pick" to={week ? shiftDay(value, 6) : value} onPick={onChange}><strong>{children}</strong></DateButton>
 }
 
 // 읽는 화면의 링크 복사·인쇄(2026-12-23 사용자 요청): 업무 상세처럼 오른쪽 위에 아이콘으로 바로 보인다. route는 # 뒤 주소.

@@ -305,7 +305,7 @@ export default function TeamReports({ members, teamId, readOnly = false, initial
   return <section className="sw-rp sw-rp-detail" aria-labelledby="ttech-report-title">
     <header className="sw-rp-bar">
       <h2 id="ttech-report-title">주간보고</h2>
-        <DatePick label="보고 주간(월요일)" value={week} disabled={busy} onChange={value => {
+        <DatePick week label="보고 주간(월요일)" value={week} disabled={busy} onChange={value => {
           const monday = offsetDay(value, -((new Date(value).getUTCDay() + 6) % 7))
           if (monday === week) return
           leaveSafely(() => {

@@ -9,6 +9,7 @@ import { MemoText } from './MemoText'
 import { KindContext } from './kind-context'
 import DateField from './DateField'
 import PickMenu from './PickMenu'
+import TimeField from './TimeField'
 import CollaboratorPicker, { CollaboratorChips } from './CollaboratorPicker'
 import { alertOptions, categoryGroups, categoryLabel, visibilityLabels, workCode, type Category, type Person, type Task, type WorkStatus } from './smartwork-data'
 
@@ -105,6 +106,9 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
   const assignee = pickedAssignee ?? String(task?.assigneeId ?? '')
   const [pickedDates, setPickedDates] = useState<{ start: string; end: string }>()
   const { start: startDate, end: endDate } = pickedDates ?? { start: task?.start ?? date, end: task?.end ?? date }
+  const [pickedTimes, setPickedTimes] = useState<{ time: string; endTime: string }>()
+  const { time: startTime, endTime } = pickedTimes ?? { time: task?.time ?? '', endTime: task?.endTime ?? '' }
+  const sameDay = startDate === endDate
   const spaceTarget = choosing ? target : initialTarget
   // 저장된 업무는 입력을 멈추면 메모만 자동 저장하고, 새 업무는 이 탭에 임시 보관합니다.
   const [draft] = useState(() => !task && !source ? sessionStorage.getItem(NEW_NOTE_DRAFT) : null)
@@ -254,7 +258,7 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
     setPicked(initialPicked()); setCatOpen(false)
     setTimed(!!(task?.time || task?.endTime)); setEnabled(!!task?.alerts.length)
     setAlerts(task?.alerts.length ? task.alerts : ['3일 전']); setRepeat(task?.repeat || '없음')
-    setPickedAssignee(undefined); setPickedDates(undefined); setCollaborators(task?.collaborators ?? [])
+    setPickedAssignee(undefined); setPickedDates(undefined); setPickedTimes(undefined); setCollaborators(task?.collaborators ?? [])
     setAlertsOpen(false); setError(''); setEditing(false)
   }
   // 기록은 한 줄로(업무 번호는 요약 첫 줄에 있다): '김지우 등록 · 2026. 12. 7. 오전 9:34', 그 아래 변경 이력.
@@ -365,8 +369,11 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
             </div>
             {editable && <label className="sw-switch"><input type="checkbox" role="switch" checked={timed} onChange={event => setTimed(event.target.checked)} />시간 지정</label>}
             {timed && <div className="sw-date-inputs">
-              <label>시작 시각<input name="time" type="time" defaultValue={task?.time} /></label>
-              <label>종료 시각<input name="endTime" type="time" defaultValue={task?.endTime} /></label>
+              {/* 하루짜리 업무는 종료 시각이 시작보다 빠를 수 없다. 시작을 뒤로 옮기면 종료도 그 시각으로 맞춘다. */}
+              <div className="sw-scope-item"><span className="sw-field-label" aria-hidden="true">시작 시각</span>
+                <TimeField label="시작 시각" name="time" value={startTime} onPick={time => setPickedTimes({ time, endTime: sameDay && endTime && endTime < time ? time : endTime })} /></div>
+              <div className="sw-scope-item"><span className="sw-field-label" aria-hidden="true">종료 시각</span>
+                <TimeField label="종료 시각" name="endTime" value={endTime} min={sameDay ? startTime : ''} onPick={end => setPickedTimes({ time: startTime, endTime: end })} /></div>
             </div>}
           </section>
           <section className="sw-detail-section" aria-labelledby="sw-sec-scope"><h3 id="sw-sec-scope" className="sw-read-head"><UserRound size={15} aria-hidden="true" />담당·공개</h3>
@@ -385,6 +392,7 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
                 ]} /></div> : ownerName && <p className="sw-detail-fact"><span>담당자</span>{ownerName}</p>}
             </div>
             {choosing && <p className="sw-hint sw-scope-hint">{target === 'team' ? '소속 팀원이 팀 캘린더에서 볼 수 있어요.' : target === 'company' ? '모든 회사원이 팀 캘린더에서 볼 수 있어요.' : '본인만 개인 캘린더에서 볼 수 있어요.'}</p>}
+            {choosing && editable && target === 'personal' && <p className="sw-hint sw-scope-hint">멤버를 추가하려면 공개 범위를 {targets!.some(item => item.value === 'team') ? "'팀원'이나 '전체'로" : "'전체'로"} 바꿔 주세요.</p>}
             {!source && spaceTarget !== 'personal' && (editable || collaborators.length > 0) && <div className="sw-collab-field">
               {editable && canManage ? <CollaboratorPicker value={collaborators} onChange={setCollaborators} exclude={task?.assigneeId ?? currentUserId} />
                 : <><span className="sw-field-label">멤버</span><CollaboratorChips people={collaborators} /></>}
