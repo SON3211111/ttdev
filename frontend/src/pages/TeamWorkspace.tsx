@@ -51,7 +51,6 @@ function ProfileSettings({ user, onChanged }: { user: TeamUser; onChanged: (user
       try {
         const result = await teamWrite<{ user: TeamUser }>('auth/profile', 'POST', { name })
         onChanged(result.user)
-        setMessage('이름을 저장했습니다.')
       } catch (error) {
         setMessage(error instanceof Error ? error.message : '이름을 저장하지 못했습니다.')
       }
@@ -59,7 +58,7 @@ function ProfileSettings({ user, onChanged }: { user: TeamUser; onChanged: (user
       <label>이름<input name="name" required maxLength={80} defaultValue={user.name} /></label>
       <button type="submit">이름 저장</button>
     </form>
-    {message && <p role="status">{message}</p>}
+    {message && <p role="alert" className="ttech-error">{message}</p>}
   </>
 }
 
@@ -112,7 +111,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate, place }: {
   // 고른 팀과 보고서 종류는 뒤로 가기 기록에 함께 남도록 App이 갖는다(navigate의 두 번째 값으로 바꾼다).
   const selectedTeam = place.team, reportTab = place.report ?? 'daily'
   const user = session?.user
-  // AI 비서를 끈 서버(세션 assistant: false)에서는 '테크' 버튼·비서 페이지·도움말 항목을 숨긴다.
+  // AI 비서를 끈 서버(세션 assistant: false)에서는 '테크' 버튼·비서 페이지를 숨긴다.
   const assistantOn = session?.assistant !== false
   const isAdmin = !!user?.isAdmin
   const viewAll = canViewAll(user)
@@ -257,9 +256,9 @@ export default function TeamWorkspace({ onOpenChat, view, navigate, place }: {
         open={day => navigate(`team-reports?kind=${currentReport}&date=${day}${viewTeam ? '&team=' + viewTeam : ''}`)} />}
   </>
 
-  const settingsPanel = user && <SettingsPage user={user} assistant={assistantOn}
+  const settingsPanel = user && <SettingsPage user={user}
     orgAdmin={isAdmin ? <OrgAdmin teams={teams} reloadTeams={reloadTeams} user={user} /> : undefined}
-    profile={<ProfileSettings user={user} onChanged={changed => setSession(current => current && { ...current, user: changed })} />}
+    profile={done => <ProfileSettings user={user} onChanged={changed => { setSession(current => current && { ...current, user: changed }); done() }} />}
     password={<PasswordSettings onChanged={() => {
       setSession(current => ({ ...current, user: null, setupRequired: false }))
       navigate('workspaces', { team: undefined })

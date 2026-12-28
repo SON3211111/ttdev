@@ -29,7 +29,7 @@ export default function App() {
     leaveSafely(() => {
       held.current = undefined
       if (!savedPlace()) savePlace(next)
-      if (next.section && next.section !== settingsSection()) setSettingsSection(next.section, false)
+      if (next.section && next.section !== settingsSection()) setSettingsSection(next.section)
       setPlace(next)
       setLocation(readLocation())
     }, () => {

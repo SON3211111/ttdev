@@ -765,100 +765,32 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 /* 설정(SettingsPage.tsx): 조직 관리 또는 설정 한 화면 */
 .sw-settings { display: grid; gap: 18px; }
 .sw-settings-head p { margin: 4px 0 0; color: var(--tf-64748b); }
-/* 설정 한 화면(2026-12-21): 두 열(왼쪽 내 정보·보안, 오른쪽 화면 설정·도움말). 1100px 아래는 한 줄.
-   여백·미리보기·입력칸을 줄여 1366×768 노트북 화면에서도 스크롤 없이 다 보이게 한다.
-   두 열의 아래 끝은 각 열의 마지막 카드를 늘려 맞춘다(카드 안 내용은 위쪽에 붙임). */
-.sw-settings:has(.sw-settings-all) { gap: 12px; }
-.sw-settings-head-inline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
-.sw-settings-head-inline p { margin: 0; font-size: 14px; }
-.sw-settings-all { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
-.sw-settings-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.sw-settings-col > .sw-set-part:last-child { flex: 1; }
-.sw-settings-all .sw-set-card { gap: 10px; padding: 14px 18px; border-radius: 14px; align-content: start; }
-.sw-set-part { scroll-margin-top: 84px; }
-.sw-set-part-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; color: var(--tf-0f172a); font-size: 15px; }
-.sw-set-part-title svg { color: var(--tf-1d4ed8); }
-.sw-set-part-title small { color: var(--tf-64748b); font-size: 12.5px; font-weight: 500; }
-/* 내 정보: 작은 아바타 + 이름·소속·이메일 한 덩어리 */
-.sw-set-me { display: flex; align-items: center; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
-.sw-set-me strong { display: block; color: var(--tf-0f172a); font-size: 15px; }
-.sw-set-me small { color: var(--tf-64748b); font-size: 13px; }
-.sw-settings-all .sw-set-avatar { flex: none; width: 40px; height: 40px; font-size: 17px; }
-/* 입력칸: 이름은 입력칸+버튼 한 줄, 비밀번호는 세 칸 나란히 + 버튼 오른쪽 끝 */
-.sw-settings-all .ttech-inline-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px 10px; margin: 0; }
-.sw-settings-all .ttech-inline-form label { min-width: 0; font-size: 12.5px; }
-.sw-settings-all .ttech-inline-form input { width: 100%; max-width: 100%; }
-.sw-settings-all .ttech-inline-form button { grid-column: 1 / -1; justify-self: end; }
-.sw-settings-all .ttech-inline-form:has(> label:only-of-type) { grid-template-columns: minmax(0, 1fr) auto; }
-.sw-settings-all .ttech-inline-form:has(> label:only-of-type) button { grid-column: auto; }
-.sw-settings-all .sw-set-policy { gap: 6px; padding-top: 10px; }
-.sw-settings-all .sw-set-policy :is(strong, ul) { font-size: 13px; }
-.sw-settings-all .sw-set-policy ul { gap: 3px; }
-/* 화면 설정: 작은 테마 미리보기, 항목 이름과 선택지를 한 줄에(선택지 시작선을 맞춤) */
-.sw-settings-all .sw-set-theme { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.sw-settings-all .sw-set-theme button { gap: 7px; padding: 7px; border-radius: 12px; }
-.sw-settings-all .sw-theme-preview { height: 46px; padding: 6px; gap: 4px; border-radius: 7px; }
-.sw-settings-all .sw-theme-label { font-size: 14px; }
-.sw-settings-all .sw-set-row { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; justify-items: start; gap: 10px; padding-top: 10px; }
-.sw-settings-all .sw-set-row strong { font-size: 14px; }
-.sw-settings-all .sw-set-choice button { min-height: 30px; padding: 3px 11px; font-size: 13.5px; white-space: nowrap; }
-.sw-settings-all :is(.sw-set-help-card, .sw-set-policy, .sw-set-row, .sw-theme-label) { word-break: keep-all; }
-/* 도움말: 반 폭에서 두 칸씩 */
-.sw-settings-all .sw-set-help-card dl { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 20px; }
-.sw-settings-all .sw-set-help-card dt { font-size: 14px; }
-.sw-settings-all .sw-set-help-card dd { font-size: 13px; }
-@media (max-width: 640px) {
-  .sw-settings-all .ttech-inline-form { grid-template-columns: minmax(0, 1fr); }
-  .sw-settings-all .sw-theme-label { gap: 4px; font-size: 13px; white-space: normal; }
-}
 .sw-settings-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 .sw-settings-content > .ttech-panel { margin: 0; }
-.sw-set-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px 22px; border: 1px solid var(--tb-e2e8f0); border-radius: 16px; background: var(--tb-ffffff); }
-.sw-set-card h2 { margin: 0; font-size: 17px; }
-.sw-set-card .ttech-inline-form { margin-top: 0; }
-.sw-set-card .ttech-inline-form label { min-width: 0; }
-.sw-set-card .ttech-inline-form input { max-width: 100%; }
-.sw-set-help { margin: -8px 0 0; color: var(--tf-64748b); font-size: 14px; }
-.sw-set-profile { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 18px; overflow-wrap: anywhere; background: linear-gradient(135deg, var(--tb-eff6ff), var(--tb-ffffff) 70%); }
-.sw-set-profile strong { display: block; font-size: 20px; }
-.sw-set-profile p { margin: 2px 0 0; color: var(--tf-475569); }
-.sw-set-profile small { color: var(--tf-64748b); }
-.sw-set-avatar { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--tb-1d4ed8); color: var(--tf-ffffff); font-size: 26px; font-weight: 750; }
-.sw-set-theme { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.sw-set-theme button { display: grid; gap: 10px; padding: 10px; border: 2px solid var(--tb-e2e8f0); border-radius: 14px; text-align: left; transition: border-color .15s; }
-.sw-set-theme button:hover { border-color: var(--tb-93c5fd); }
-.sw-set-theme button[aria-checked="true"] { border-color: var(--tb-1d4ed8); }
-.sw-theme-preview { display: grid; grid-template-columns: 22% 1fr; grid-template-rows: 1fr 1fr; gap: 6px; height: 74px; padding: 8px; border-radius: 9px; background: #f8f9ff; }
-.sw-theme-preview i { grid-row: span 2; border-radius: 5px; background: #0f172a; }
-.sw-theme-preview b { border-radius: 5px; background: #ffffff; box-shadow: 0 1px 2px #0f172a14; }
-.sw-theme-preview.is-dark { background: #0b1120; } .sw-theme-preview.is-dark i { background: #020617; } .sw-theme-preview.is-dark b { background: #1e293b; box-shadow: none; }
-.sw-theme-preview.is-system { background: linear-gradient(120deg, #f8f9ff 50%, #0b1120 50%); }
-.sw-theme-preview.is-system b { background: linear-gradient(120deg, #ffffff 50%, #1e293b 50%); }
-.sw-theme-label { display: flex; align-items: center; gap: 6px; color: var(--tf-0f172a); font-weight: 650; }
-/* 선택 표시는 카드 오른쪽 위 모서리에 둬서 '시스템 설정' 글자가 좁은 카드에서도 한 줄에 들어가게 함 */
-.sw-set-theme button { position: relative; }
-.sw-theme-check { position: absolute; top: 6px; right: 6px; padding: 2px; border-radius: 50%; background: var(--tb-1d4ed8); color: var(--tf-ffffff); }
-.sw-theme-label { white-space: nowrap; }
-.sw-set-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-top: 14px; border-top: 1px solid var(--tb-f1f5f9); }
-.sw-set-row strong { color: var(--tf-0f172a); }
-.sw-set-row p { margin: 2px 0 0; color: var(--tf-64748b); font-size: 13px; }
-.sw-set-choice { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 10px; background: var(--tb-f1f5f9); }
-.sw-set-choice button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 14px; border-radius: 8px; color: var(--tf-475569); font-weight: 600; }
+/* 설정 목록(2026-12-28): 한 장에 한 줄씩, 왼쪽 이름·오른쪽 선택지. 이름·비밀번호 입력칸은 그 줄 아래에 열린다. */
+.sw-settings:has(.sw-set-list) { gap: 12px; width: 100%; max-width: 720px; margin-inline: auto; }
+.sw-set-list { padding: 4px 20px; word-break: keep-all; }
+.sw-set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 10px 0; }
+.sw-set-row ~ .sw-set-row { border-top: 1px solid var(--tb-f1f5f9); }
+.sw-set-row > strong { flex: none; color: var(--tf-0f172a); font-size: 15px; font-weight: 600; }
+.sw-set-row > .sw-secondary { flex: none; }
+.sw-set-row select { min-width: 0; min-height: 40px; padding: 4px 10px; border: 1px solid var(--tb-e2e8f0); border-radius: 10px; background: var(--tb-ffffff); color: var(--tf-0f172a); font-weight: 600; }
+.sw-set-me { min-width: 0; overflow-wrap: anywhere; }
+.sw-set-me strong { display: block; color: var(--tf-0f172a); font-size: 17px; }
+.sw-set-me small { color: var(--tf-64748b); font-size: 13px; }
+.sw-set-choice { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--tb-f1f5f9); }
+.sw-set-choice button { min-height: 34px; padding: 4px 14px; border-radius: 8px; color: var(--tf-475569); font-weight: 600; white-space: nowrap; }
 .sw-set-choice button[aria-checked="true"] { background: var(--tb-ffffff); color: var(--tf-1d4ed8); box-shadow: 0 1px 3px var(--tb-0f172a24); }
-.sw-set-note { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--tb-f8fafc); color: var(--tf-475569); font-size: 14px; }
-/* 사내 보안 지침: 비밀번호 변경 카드 아래쪽에 구분선과 함께 (2026-12-21) */
-.sw-set-policy { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--tb-f1f5f9); }
-.sw-set-policy strong { color: var(--tf-0f172a); font-size: 14px; }
-.sw-set-policy ul { display: grid; gap: 6px; margin: 0; padding-left: 20px; color: var(--tf-475569); font-size: 14px; }
-.sw-set-help-card dl { display: grid; gap: 14px; margin: 0; }
-.sw-set-help-card dt { color: var(--tf-0f172a); font-weight: 700; }
-.sw-set-help-card dd { margin: 2px 0 0; color: var(--tf-475569); }
-@media (max-width: 1100px) {
-  .sw-settings-all { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 860px) {
-  .sw-set-theme { grid-template-columns: 1fr; }
-}
+.sw-set-open { display: grid; gap: 10px; margin-bottom: 14px; padding: 14px; border-radius: 12px; background: var(--tb-f8fafc); }
+.sw-set-open .ttech-inline-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0; }
+.sw-set-open .ttech-inline-form input { width: 100%; min-height: 40px; }
+.sw-set-open .ttech-inline-form button { justify-self: end; min-height: 40px; }
+.sw-set-open p { margin: 0; }
+.sw-set-saved { margin: 0 0 12px; color: var(--tf-15803d); font-size: 14px; }
+.sw-set-policy { display: grid; gap: 3px; margin: 0; padding-left: 18px; color: var(--tf-64748b); font-size: 13px; }
+.sw-set-note { margin: 0; padding: 0 4px; color: var(--tf-64748b); font-size: 13px; }
+@media (max-width: 720px) { .sw-set-list { padding-inline: 16px; } .sw-set-choice button { min-height: 38px; } .sw-set-open .ttech-inline-form input { font-size: 16px; } }
+@media (max-width: 360px) { .sw-set-choice button { padding-inline: 8px; } }
 
 /* 회의·보고서(TeamMeetings·TeamReports·ReportParts) */
 .sw-page-head-reports { margin-bottom: 16px; }
@@ -1260,7 +1192,7 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-notice-text strong { display: block; color: var(--tf-0f172a); font-size: 14px; font-weight: 650; }
 .sw-notice-list li.is-unread .sw-notice-text strong { font-weight: 750; }
 .sw-notice-gone { display: inline-block; margin-top: 4px; padding: 1px 6px; border-radius: 4px; background: var(--tb-f1f5f9); color: var(--tf-64748b); font-size: 11.5px; font-style: normal; }
-.sw-notice-list li.is-gone .sw-notice-text strong { color: var(--tf-64748b); text-decoration: line-through; text-decoration-color: var(--tf-94a3b8, #94a3b8); }
+.sw-notice-list li.is-gone .sw-notice-text strong { color: var(--tf-64748b); text-decoration: line-through; text-decoration-color: var(--tf-94a3b8, var(--tf-94a3b8)); }
 .sw-notice-text small { display: block; margin-top: 2px; color: var(--tf-64748b); font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; }
 .sw-notice-list time { flex: none; color: var(--tf-94a3b8); font-size: 12px; white-space: nowrap; }
 .sw-notice-dot { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--tb-1d4ed8); }
@@ -1506,8 +1438,8 @@ body:has(.sw-day-sheet:modal) { overflow: hidden; }
   .sw-drop-targets button i { width: 12px; height: 12px; border-radius: 50%; background: var(--tab); }
   .sw-drop-targets button small { color: var(--tf-64748b); font-size: 12px; font-weight: 500; }
   .sw-drop-targets button:disabled { border-color: var(--tb-e2e8f0); background: var(--tb-f1f5f9); color: var(--tf-64748b); opacity: 1; }
-  .sw-drop-targets button:is(.is-over, :active:not(:disabled)) { border-style: solid; background: var(--tab); color: #ffffff; }
-  .sw-drop-targets button:is(.is-over, :active:not(:disabled)) i { background: #ffffff; }
+  .sw-drop-targets button:is(.is-over, :active:not(:disabled)) { border-style: solid; background: var(--tab); color: var(--tf-ffffff); }
+  .sw-drop-targets button:is(.is-over, :active:not(:disabled)) i { background: var(--tb-ffffff); }
   .sw-board-hint { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px; padding: 2px 4px 2px 12px; border-radius: 10px; background: var(--tb-eff6ff); color: var(--tf-1d4ed8); font-size: 13.5px; }
   .sw-board-hint button { display: grid; place-items: center; width: 40px; height: 40px; border: 0; background: transparent; color: inherit; }
   /* 담당자별·업체별 줄 머리 */
@@ -2594,14 +2526,14 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 /* 프로필 메뉴의 휴지통 항목: 지운 업무가 있으면 오른쪽에 건수. */
 .sw-profile > div .sw-menu-trash b { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--tb-f1f5f9); color: var(--tf-475569); font-size: 11.5px; font-weight: 700; text-align: center; }
 /* 업무를 지운 직후 8초 동안 뜨는 되돌리기 띠(휴대폰은 아래 탭 막대 위). */
-.sw-undo-bar { position: fixed; z-index: 30; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; max-width: calc(100vw - 24px); padding: 8px 8px 8px 16px; border-radius: 12px; background: #1e293b; color: #f1f5f9; font: 500 14px/1.4 'Pretendard Variable', 'Segoe UI', sans-serif; box-shadow: 0 10px 30px rgb(15 23 42 / .3); animation: sw-undo-in .18s ease-out; }
+.sw-undo-bar { position: fixed; z-index: 30; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; max-width: calc(100vw - 24px); padding: 8px 8px 8px 16px; border-radius: 12px; background: var(--tb-1e293b); color: var(--tf-f1f5f9); font: 500 14px/1.4 'Pretendard Variable', 'Segoe UI', sans-serif; box-shadow: 0 10px 30px rgb(15 23 42 / .3); animation: sw-undo-in .18s ease-out; }
 .sw-undo-bar > span { display: inline-flex; align-items: center; gap: 8px; min-width: 0; margin-right: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sw-undo-bar > span svg { flex: none; color: #94a3b8; }
-.sw-undo-bar button { display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 6px 10px; border-radius: 8px; color: #cbd5e1; font-weight: 650; }
-.sw-undo-bar button:hover { background: rgb(255 255 255 / .08); color: #ffffff; }
-.sw-undo-bar button.is-main { color: #93c5fd; }
+.sw-undo-bar > span svg { flex: none; color: var(--tf-94a3b8); }
+.sw-undo-bar button { display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 6px 10px; border-radius: 8px; color: var(--tf-cbd5e1); font-weight: 650; }
+.sw-undo-bar button:hover { background: rgb(255 255 255 / .08); color: var(--tf-ffffff); }
+.sw-undo-bar button.is-main { color: var(--tf-93c5fd); }
 .sw-undo-bar button:disabled { opacity: .6; }
-.sw-undo-bar .sw-undo-close { padding: 6px; color: #94a3b8; }
+.sw-undo-bar .sw-undo-close { padding: 6px; color: var(--tf-94a3b8); }
 @keyframes sw-undo-in { from { opacity: 0; transform: translate(-50%, 8px); } }
 @media (max-width: 720px) {
   .sw-undo-bar { bottom: calc(var(--sw-tabbar-height, 64px) + 12px); width: calc(100vw - 24px); padding-left: 12px; font-size: 13px; }
@@ -2622,7 +2554,7 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 .sw-trash-confirm-actions { display: flex; justify-content: center; gap: 8px; margin-top: 18px; }
 .sw-trash-confirm-actions button { min-width: 140px; }
 .sw-trash-confirm-actions button:not(:only-child) { flex: 1; min-width: 0; justify-content: center; }
-.sw-trash-confirm-danger { display: inline-flex; justify-content: center; align-items: center; gap: 7px; min-height: 34px; padding: 7px 12px; border-radius: 9px; background: var(--tf-be123c); color: #ffffff; font-weight: 650; }
+.sw-trash-confirm-danger { display: inline-flex; justify-content: center; align-items: center; gap: 7px; min-height: 34px; padding: 7px 12px; border-radius: 9px; background: var(--tf-be123c); color: var(--tf-ffffff); font-weight: 650; }
 .sw-trash-confirm-danger:hover { filter: brightness(.92); }
 .sw-trash-done.is-purged { background: var(--tb-f1f5f9); color: var(--tf-475569); }
 
