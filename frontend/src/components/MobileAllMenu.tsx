@@ -3,6 +3,7 @@ import TrashButton from './TrashDialog'
 import { titleLabel, type Team, type TeamUser } from '../api/team'
 import { setSettingsSection, useSettingsSection, type SettingsSection } from './settings-section'
 import type { View, WorkDetailLocation } from './smartwork-data'
+import { useBackClose } from './use-back-close'
 
 // 휴대폰 아래 탭의 '전체' 화면(2026-12-22 사용자 결정 B안: 토스·카카오뱅크의 '전체' 탭처럼).
 // 전에는 PC 사이드바를 서랍으로 띄웠는데, 아래 탭과 메뉴가 겹치고 왼쪽에서 나와 엄지로 쓰기 불편했다.
@@ -18,6 +19,7 @@ export default function MobileAllMenu({ user, view, navigate, close, logout, ope
   const own = teams?.find(team => team.id === ownTeamId)
   const others = teams?.filter(team => team.id !== ownTeamId) ?? []
   const section = useSettingsSection()
+  useBackClose(true, close)
   // 관리자는 조직 관리와 설정이 같은 화면(settings)의 다른 부분이다(TopHeader와 같은 규칙).
   const inSettings = view === 'settings' && !(user.isAdmin && (section ?? 'admin') === 'admin')
   const openSettings = (section: SettingsSection) => { setSettingsSection(section); navigate('settings') }

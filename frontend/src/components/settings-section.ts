@@ -23,9 +23,12 @@ let current = typeof window !== 'undefined' ? read() : null
 // 설정 화면은 그때 고른 부분으로 스크롤한다(같은 부분을 다시 눌러도 다시 간다).
 let jumps = 0
 
-export function setSettingsSection(section: SettingsSection) {
+export const settingsSection = () => current ?? undefined
+
+// jump: 메뉴로 골라 그 부분으로 스크롤할 때 true. 뒤로 가기로 되돌릴 때는 스크롤하지 않는다.
+export function setSettingsSection(section: SettingsSection, jump = true) {
   current = section
-  jumps += 1
+  if (jump) jumps += 1
   try {
     sessionStorage.setItem(key, section)
   } catch {

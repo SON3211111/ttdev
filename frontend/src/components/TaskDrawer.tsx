@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Bell, CalendarDays, Check, ChevronDown, Clock, Eye, FileText, Link2, Maximize2, Plus, Printer, Search, Trash2, UserRound, Users, X } from 'lucide-react'
 import { teamGet, type TeamKind } from '../api/team'
+import { useBackClose } from './use-back-close'
 import ConfirmPopup from './ConfirmPopup'
 import { ApiRequestError } from '../api/request'
 import { CategoryBadge } from './SharedBadges'
@@ -87,6 +88,7 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
   const [alertsOpen, setAlertsOpen] = useState(false)
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
+  useBackClose(!inline, () => { if (!pending) dismiss() })
   // 삭제 확인 팝업(2026-12-22: 브라우저 확인창 대신 ConfirmPopup)
   const [askDelete, setAskDelete] = useState(false)
   const [copied, setCopied] = useState(false)

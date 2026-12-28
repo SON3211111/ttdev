@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { CalendarDays, ChevronLeft, ChevronRight, CircleCheck, Plus, Users, X } from 'lucide-react'
 import DayTaskCard from './DayTaskCard'
 import type { SaveTarget } from './TaskDrawer'
+import { useBackClose } from './use-back-close'
 import { useMonthLanes } from './use-month-lanes'
 import { calendarGrid, calendarStep, categoryLabel, collabText, overlaps, shiftDate, type Task } from './smartwork-data'
 
@@ -75,6 +76,7 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
     setSheetDate(undefined)
     requestAnimationFrame(() => sheetOpener.current?.focus({ preventScroll: true }))
   }
+  useBackClose(sheetOpen, dismissSheet)
   const dateButton = (date: string, taskCount: number) => <button type="button" className="sw-date" aria-label={date + ' 업무 조회'} aria-pressed={date === cursor} onClick={event => pick(date, event.currentTarget)}>
     <span>{Number(date.slice(-2))}</span>{date === today && <small>오늘</small>}
     <span className="sw-mobile-count">{taskCount || ''}</span>

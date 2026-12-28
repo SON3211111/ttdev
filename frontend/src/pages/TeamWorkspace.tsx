@@ -15,7 +15,7 @@ import type { PickItem } from '../components/PickMenu'
 import Smartwork from './Smartwork'
 import { reportDetailRoute, smartViews, workDetailRoute, type View, type WorkDetailLocation } from '../components/smartwork-data'
 import BackButton from '../components/BackButton'
-import { goBack, leaveSafely } from '../navigation'
+import { goBack, leaveSafely, type Place } from '../navigation'
 import { getPreferences } from '../components/preferences'
 import './TeamWorkspace.css'
 
@@ -99,17 +99,18 @@ function PasswordSettings({ onChanged }: { onChanged: () => void }) {
 }
 
 // 로그인·초대 수락은 이 화면에서 처리하고, 로그인한 뒤의 화면(캘린더·워크스페이스·보고서·설정)은 모두 Smartwork 틀 안에 그립니다.
-export default function TeamWorkspace({ onOpenChat, view, navigate }: {
-  onOpenChat: () => void; view: string; navigate: (next: WorkspacePage) => void
+export default function TeamWorkspace({ onOpenChat, view, navigate, place }: {
+  onOpenChat: () => void; view: string; navigate: (next: WorkspacePage, change?: Place) => void; place: Place
 }) {
   const [session, setSession] = useState<TeamSession>()
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
   const [members, setMembers] = useState<TeamMember[]>([])
-  const [reportTab, setReportTab] = useState<'daily' | 'weekly' | 'personal'>('daily')
   const [teams, setTeams] = useState<Team[]>([])
+  const [teamsReady, setTeamsReady] = useState(false)
   const [calendarDepartments, setCalendarDepartments] = useState<CalendarDepartment[]>([])
-  const [selectedTeam, setSelectedTeam] = useState<number>()
+  // 고른 팀과 보고서 종류는 뒤로 가기 기록에 함께 남도록 App이 갖는다(navigate의 두 번째 값으로 바꾼다).
+  const selectedTeam = place.team, reportTab = place.report ?? 'daily'
   const user = session?.user
   // AI 비서를 끈 서버(세션 assistant: false)에서는 '테크' 버튼·비서 페이지·도움말 항목을 숨긴다.
   const assistantOn = session?.assistant !== false
@@ -156,7 +157,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
     const controller = new AbortController()
     teamGet<Team[]>('teams', controller.signal).then(setTeams).catch(error => {
       if (!controller.signal.aborted) setError(message(error))
-    })
+    }).finally(() => { if (!controller.signal.aborted) setTeamsReady(true) })
     return () => controller.abort()
     // 팀장·인원·오늘·지연 숫자가 최신이 되도록 화면을 옮길 때마다 다시 읽습니다.
   }, [user, view])
@@ -213,28 +214,22 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
     leaveSafely(() => void run(async () => {
       await teamWrite<void>('auth/logout', 'POST')
       setSession(current => ({ ...current, user: null, setupRequired: false }))
-      setSelectedTeam(undefined)
-      navigate('portal')
+      navigate('portal', { team: undefined })
     }))
   }
 
   // 다른 팀을 고르면 팀 캘린더로 이동하고, 워크스페이스 선택 화면으로 가면 내 팀으로 돌아옵니다.
   function viewTeamCalendar(id?: number) {
-    setSelectedTeam(id)
-    navigate('team-calendar')
+    navigate('team-calendar', { team: id })
   }
 
   function chooseReport(tab: 'daily' | 'weekly' | 'personal') {
-    setReportTab(tab)
-    if (meetingLink) {
-      setSelectedTeam(viewAll ? viewTeam : undefined)
-      navigate('team-reports')
-    }
+    if (meetingLink) navigate('team-reports', { report: tab, team: viewAll ? viewTeam : undefined })
+    else navigate(view as WorkspacePage, { report: tab })
   }
 
   // 회의록·주간보고 상세의 '뒤로': 앱 안에서 왔으면 그 화면(목록이나 연결된 업무)으로, 링크로 바로 열었으면 목록으로.
   function backFromReport(tab: 'daily' | 'weekly' | 'personal') {
-    setReportTab(tab)
     goBack(() => chooseReport(tab))
   }
 
@@ -267,8 +262,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
     profile={<ProfileSettings user={user} onChanged={changed => setSession(current => current && { ...current, user: changed })} />}
     password={<PasswordSettings onChanged={() => {
       setSession(current => ({ ...current, user: null, setupRequired: false }))
-      setSelectedTeam(undefined)
-      navigate('workspaces')
+      navigate('workspaces', { team: undefined })
     }} />} />
 
   const workspacePanel = user && <WorkspaceHome user={user} teams={teams} calendarDepartments={calendarDepartments} members={viewTeam ? [] : members}
@@ -288,7 +282,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
     else if (kind === 'dept') navigate(`company-calendar/${Number(id)}`)
     else viewTeamCalendar(id ? Number(id) : undefined)
   }
-  const common = { user, logout, calendars, openCalendar, openWorkspace: () => { setSelectedTeam(undefined); navigate('workspaces') } }
+  const common = { user, logout, calendars, openCalendar, openWorkspace: () => navigate('workspaces', { team: undefined }) }
   const routes: Record<string, View> = { 'team-calendar': 'calendar', 'team-reports': 'reports', 'team-settings': 'settings', workspaces: 'workspace' }
   const smartView = portal ? 'portal' : meetingLink ? 'reports' : routes[view] ?? (view.startsWith('smart-') ? view.slice(6) : '')
   const detail = user ? workDetailRoute.exec(view) : null
@@ -327,8 +321,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
         else if (companySpace) navigate(next === 'calendar' ? 'team-calendar' : next === 'settings' ? 'team-settings' : next === 'reports' ? 'team-reports' : `smart-${next}`)
         else if (personal) navigate(next === 'reports' ? 'team-reports' : `personal-${next}`)
         else {
-          setSelectedTeam(readOnly && viewAll ? teamId : undefined)
-          navigate(`smart-${next}`)
+          navigate(`smart-${next}`, { team: readOnly && viewAll ? teamId : undefined })
         }
       }}
       reports={reportsPanel} workspacePanel={workspacePanel} settingsPanel={settingsPanel}
@@ -337,22 +330,23 @@ export default function TeamWorkspace({ onOpenChat, view, navigate }: {
   }
   // 팀이 없는 사람(대표·본부장 등)은 팀을 고르기 전까지 캘린더·업무 메뉴를 개인 캘린더로 씁니다. 캘린더의 '팀' 버튼으로 팀(조회 전용)을 봅니다.
   // 관리자는 개인 업무가 없으므로(계정 관리 + 전체 읽기 전용) 팀 목록을 받으면 첫 팀을 읽기 전용으로 바로 보여 줍니다(왼쪽 '팀 선택'으로 바꿈).
-  const noTeamPersonal = !!user && !user.teamId && selectedTeam === undefined && !meetingLink && !portal && !(isAdmin && teams.length > 0)
+  const noTeamPersonal = !!user && !user.teamId && selectedTeam === undefined && !meetingLink && !portal && !(isAdmin && (teams.length > 0 || !teamsReady))
     && smartViews.has(smartView) && !['portal', 'reports', 'settings', 'workspace', 'dashboard'].includes(smartView)
   if (smartViews.has(smartView) && (portal || user) && !noTeamPersonal) {
     // 다른 팀으로 바꾸면 이전 팀 업무가 남지 않도록 화면을 새로 그립니다.
-    return withAssistant(<Smartwork key={(portal ? 'portal-' : 'team-') + (user?.id ?? 'signed-out') + '-' + (viewTeam ?? 'own')} currentView={smartView as View} personal={portal && !!user && !user.teamId} {...common}
+    // 관리자가 팀을 고르기 전(첫 팀을 보여 줌)에는 팀 목록이 늦게 와도 새로 그리지 않습니다. 그 사이 연 휴지통 같은 창이 사라지기 때문입니다(2026-12-28).
+    const firstTeam = viewAll && !user?.teamId && teamView && !meetingLink && selectedTeam === undefined
+    return withAssistant(<Smartwork key={(portal ? 'portal-' : 'team-') + (user?.id ?? 'signed-out') + '-' + (firstTeam ? 'first' : viewTeam ?? 'own')} currentView={smartView as View} personal={portal && !!user && !user.teamId} {...common}
       members={members} navigate={next => {
-        if (portal) setSelectedTeam(undefined)
-        navigate(next === 'portal' ? 'portal' : `smart-${next}`)
+        navigate(next === 'portal' ? 'portal' : `smart-${next}`, portal ? { team: undefined } : undefined)
       }}
       reports={reportsPanel} workspacePanel={workspacePanel} settingsPanel={settingsPanel} openDetail={navigate}
       onReportBack={meetingLink ? () => backFromReport(currentReport) : undefined}
-      teamName={viewTeamName} teamId={viewTeam} teamKind={viewTeamKind} readOnly={!!viewTeam}
+      teamName={viewTeamName} teamId={viewTeam} teamKind={viewTeamKind} readOnly={!!viewTeam || firstTeam}
       teams={viewAll ? teams : undefined} ownTeamId={user?.teamId ?? undefined} selectTeam={id => {
         const team = id === user?.teamId ? undefined : id
         if (portal) viewTeamCalendar(team)
-        else setSelectedTeam(team)
+        else navigate(view as WorkspacePage, { team })
       }} />)
   }
   // 개인 워크스페이스도 같은 캘린더 화면을 쓰고, 데이터는 본인만 접근하는 personal API에서 읽습니다. 보고서는 팀 공간에만 있습니다.

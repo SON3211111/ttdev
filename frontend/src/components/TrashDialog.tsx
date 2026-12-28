@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { RotateCcw, Trash2, X } from 'lucide-react'
+import { useBackClose } from './use-back-close'
 import { teamGet, teamWrite } from '../api/team'
 import type { WorkDetailLocation } from './smartwork-data'
 import ConfirmPopup from './ConfirmPopup'
@@ -26,13 +27,13 @@ export default function TrashButton({ openDetail }: { openDetail: (view: WorkDet
   const open = clicked || openRequest
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { if (open && !ref.current?.open) ref.current?.showModal() }, [open])
-  // 뒤로 가기 등으로 화면을 옮기면 팝업을 닫는다(열린 채 다음 화면을 가리지 않게).
+  // 휴대폰의 뒤로 가기는 팝업만 닫고, 그 밖에 화면(주소)이 바뀌어도 닫는다(열린 채 다음 화면을 가리지 않게).
+  useBackClose(open, () => ref.current?.close())
   useEffect(() => {
     if (!open) return
     const leave = () => ref.current?.close()
     window.addEventListener('hashchange', leave)
-    window.addEventListener('popstate', leave)
-    return () => { window.removeEventListener('hashchange', leave); window.removeEventListener('popstate', leave) }
+    return () => window.removeEventListener('hashchange', leave)
   }, [open])
   // 건수는 휴지통이 바뀔 때와 팝업을 닫을 때 다시 센다(지운 업무가 있으면 버튼에 건수).
   useEffect(() => {
