@@ -41,13 +41,13 @@ export default function SettingsPage({ user, orgAdmin, profile, password }: {
         <h2 id="settings-account">내 계정</h2>
         <div className="sw-set-row">
           <div className="sw-set-me"><strong>{user.name}</strong><small>{team} · {titleLabel(user)} · {user.email}</small></div>
-          <button type="button" className="sw-secondary" aria-expanded={open === 'name'} aria-controls="settings-name" onClick={() => toggle('name')}>{open === 'name' ? '닫기' : '이름 변경'}</button>
+          <button type="button" className="sw-set-edit" aria-label={open === 'name' ? '이름 변경 닫기' : '이름 변경'} aria-expanded={open === 'name'} aria-controls="settings-name" onClick={() => toggle('name')}>{open === 'name' ? '닫기' : '변경'}</button>
         </div>
         {open === 'name' && <div className="sw-set-open" id="settings-name">{profile(() => { setOpen(null); setSaved(true) })}</div>}
         {saved && <p className="sw-set-saved" role="status">이름을 저장했습니다.</p>}
         <div className="sw-set-row">
           <strong>비밀번호</strong>
-          <button type="button" className="sw-secondary" aria-expanded={open === 'password'} aria-controls="settings-password" onClick={() => toggle('password')}>{open === 'password' ? '닫기' : '변경'}</button>
+          <button type="button" className="sw-set-edit" aria-label={open === 'password' ? '비밀번호 변경 닫기' : '비밀번호 변경'} aria-expanded={open === 'password'} aria-controls="settings-password" onClick={() => toggle('password')}>{open === 'password' ? '닫기' : '변경'}</button>
         </div>
         {open === 'password' && <div className="sw-set-open" id="settings-password">{password}</div>}
         <ul className="sw-set-policy" aria-label="사내 보안 지침">
