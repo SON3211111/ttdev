@@ -1,13 +1,13 @@
-import { Building2, ChevronRight, CircleHelp, ClipboardList, Gauge, LogOut, Network, Palette, ShieldCheck, UserRound } from 'lucide-react'
+import { Building2, ChevronRight, ClipboardList, Gauge, LogOut, Network, Settings } from 'lucide-react'
 import TrashButton from './TrashDialog'
 import { titleLabel, type Team, type TeamUser } from '../api/team'
-import { setSettingsSection, settingsTitles, type SettingsSection } from './settings-section'
+import { setSettingsSection, useSettingsSection, type SettingsSection } from './settings-section'
 import type { View, WorkDetailLocation } from './smartwork-data'
 
 // 휴대폰 아래 탭의 '전체' 화면(2026-12-22 사용자 결정 B안: 토스·카카오뱅크의 '전체' 탭처럼).
 // 전에는 PC 사이드바를 서랍으로 띄웠는데, 아래 탭과 메뉴가 겹치고 왼쪽에서 나와 엄지로 쓰기 불편했다.
 // 여기에는 아래 탭에 없는 메뉴와, 휴대폰에서 찾기 어려운 프로필 메뉴(설정·휴지통·로그아웃)를 모은다.
-const settingsLinks = [['profile', UserRound], ['display', Palette], ['security', ShieldCheck], ['help', CircleHelp]] as const
+// 내 정보·화면 설정·보안·도움말은 한 화면이라 PC 프로필 메뉴처럼 '설정' 한 줄로 묶었다(2026-12-28).
 
 export default function MobileAllMenu({ user, view, navigate, close, logout, openWork, personal, teamName, teams, currentTeamId, ownTeamId, selectTeam,
   showClients, showDashboard }: {
@@ -17,6 +17,9 @@ export default function MobileAllMenu({ user, view, navigate, close, logout, ope
 }) {
   const own = teams?.find(team => team.id === ownTeamId)
   const others = teams?.filter(team => team.id !== ownTeamId) ?? []
+  const section = useSettingsSection()
+  // 관리자는 조직 관리와 설정이 같은 화면(settings)의 다른 부분이다(TopHeader와 같은 규칙).
+  const inSettings = view === 'settings' && !(user.isAdmin && (section ?? 'admin') === 'admin')
   const openSettings = (section: SettingsSection) => { setSettingsSection(section); navigate('settings') }
   const menus: [string, string, typeof Gauge, () => void][] = [
     ['reports', '회의·보고서', ClipboardList, () => navigate('reports')],
@@ -43,10 +46,10 @@ export default function MobileAllMenu({ user, view, navigate, close, logout, ope
         <Icon size={19} aria-hidden="true" /><span>{label}</span><ChevronRight size={17} aria-hidden="true" /></button></li>)}
     </ul>
 
-    <h2>설정</h2>
+    <h2>내 계정</h2>
     <ul className="sw-all-list">
-      {settingsLinks.map(([id, Icon]) => <li key={id}><button type="button" onClick={() => openSettings(id)}>
-        <Icon size={19} aria-hidden="true" /><span>{settingsTitles[id]}</span><ChevronRight size={17} aria-hidden="true" /></button></li>)}
+      <li><button type="button" aria-current={inSettings ? 'page' : undefined} onClick={() => openSettings('profile')}>
+        <Settings size={19} aria-hidden="true" /><span>설정</span><ChevronRight size={17} aria-hidden="true" /></button></li>
       {/* 휴지통: 관리자에게도 보인다(2026-12-24, 프로필 메뉴와 같음). */}
       <li><TrashButton openDetail={route => { close(); openWork(route) }} /></li>
     </ul>

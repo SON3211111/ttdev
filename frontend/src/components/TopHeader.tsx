@@ -1,15 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Box, ChevronDown, ChevronRight, CircleHelp, LayoutGrid, LogOut, Menu, Palette, Search, ShieldCheck, UserRound, X } from 'lucide-react'
+import { Box, ChevronDown, ChevronRight, LogOut, Menu, Search, Settings, X } from 'lucide-react'
 import { todayOpenLabel, type View, type WorkDetailLocation } from './smartwork-data'
 import TrashButton from './TrashDialog'
 import { NotificationMenu } from './NotificationCenter'
 import type { Notices } from './notifications'
 import BackButton from './BackButton'
 import { titleLabel, type TeamUser } from '../api/team'
-import { setSettingsSection, settingsTitles, useSettingsSection, type SettingsSection } from './settings-section'
-
-// 프로필 메뉴에서 바로 여는 설정(2026-12-18). 조직 관리는 사이드바에 있습니다.
-const profileLinks = [['profile', UserRound], ['display', Palette], ['security', ShieldCheck], ['help', CircleHelp]] as const
+import { setSettingsSection, settingsTitles, useSettingsSection } from './settings-section'
 
 export function Brand({ short = false }: { short?: boolean }) {
   return <span className="sw-brand"><span className="sw-brand-mark"><Box size={22} aria-hidden="true" /></span>
@@ -46,7 +43,6 @@ export default function TopHeader({ portal, view, navigate, openWorkspace, searc
     return () => { document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', escape) }
   }, [])
   const section = useSettingsSection()
-  const openSettings = (next: SettingsSection) => { setSettingsSection(next); navigate('settings') }
   // 설정 화면은 조직 관리(관리자)와 '설정' 한 화면(내 정보·화면 설정·보안·도움말, 2026-12-21) 둘뿐입니다.
   const orgAdminPart = !!user?.isAdmin && (section ?? 'admin') === 'admin'
   const title = view === 'settings' ? (orgAdminPart ? settingsTitles.admin : '설정') : pageTitles[view]
@@ -72,12 +68,12 @@ export default function TopHeader({ portal, view, navigate, openWorkspace, searc
         <summary aria-label={user.name + ' 프로필'}><span className="sw-avatar">{user.name[0]}</span><span><strong>{user.name}</strong><small>{user.membershipTeamId ? user.teamName : '회사'} · {titleLabel(user)}</small></span><ChevronDown size={14} /></summary>
         {/* 메뉴 항목을 고르면 드롭다운을 닫습니다. 같은 화면 틀 안에서 이동하면 열린 메뉴가 다음 화면을 가리기 때문입니다. */}
         <div onClick={event => event.currentTarget.closest('details')?.removeAttribute('open')}>
-          {profileLinks.map(([id, Icon]) => <button key={id} type="button" aria-current={view === 'settings' && section === id ? 'page' : undefined}
-            onClick={() => openSettings(id)}><Icon size={16} aria-hidden="true" />{settingsTitles[id]}</button>)}
+          {/* 내 정보·화면 설정·보안·도움말은 한 화면이라 '설정' 하나로 묶었습니다(2026-12-28). 늘 맨 위부터 엽니다. */}
+          <button type="button" aria-current={view === 'settings' && !orgAdminPart ? 'page' : undefined}
+            onClick={() => { setSettingsSection('profile'); navigate('settings') }}><Settings size={16} aria-hidden="true" />설정</button>
           {/* 휴지통(2026-12-22 사용자 결정): 내가 담당한 지운 업무를 팝업으로. 2026-12-24부터 관리자에게도 보인다. */}
           {openWork && <TrashButton openDetail={openWork} />}
           <hr />
-          <button type="button" onClick={openWorkspace}><LayoutGrid size={16} aria-hidden="true" />내 워크스페이스</button>
           <button type="button" onClick={logout}><LogOut size={16} aria-hidden="true" />로그아웃</button>
         </div>
       </details> : <button type="button" className="sw-secondary" onClick={openWorkspace}>로그인</button>}
