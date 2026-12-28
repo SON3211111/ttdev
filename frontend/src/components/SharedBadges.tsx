@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { categoryLabel, type Category } from './smartwork-data'
 
-// 배지 색상은 Smartwork.css의 .sw-badge-{구분} 클래스에 있습니다. 구분 이름은 모든 팀이 같습니다(2026-12-17 통합).
+// 구분 색은 Smartwork.css의 --wc-{구분} 변수에 있고 배지에서는 점에만 씁니다. 구분 이름은 모든 팀이 같습니다(2026-12-17 통합).
 export function CategoryBadge({ category, plain = false, children }: { category: Category; plain?: boolean; children?: ReactNode }) {
   return <span className={`sw-badge sw-badge-${category}${plain ? ' sw-category-label' : ''}`}>
     <i className="sw-badge-dot" aria-hidden="true" />{categoryLabel(category)}{children}

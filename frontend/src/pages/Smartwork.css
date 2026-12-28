@@ -19,16 +19,19 @@
 .sw-card { border: 1px solid var(--tb-f1f5f9); border-radius: 16px; background: var(--tb-ffffff); box-shadow: 0 1px 3px 0 rgb(0 0 0 / .1), 0 1px 2px -1px rgb(0 0 0 / .1); }
 
 /* 업무 유형·지연 배지 */
-.sw-badge { display: inline-flex; align-items: center; gap: 4px; border: 1px solid; border-radius: 6px; padding: 2px 6px; font-size: 12px; font-weight: 600; }
-.sw-badge-estimate { border-color: var(--tb-bfdbfe); background: var(--tb-eff6ff); color: var(--tf-1d4ed8); }
-.sw-badge-meeting { border-color: var(--tb-e9d5ff); background: var(--tb-faf5ff); color: var(--tf-7e22ce); }
-.sw-badge-delivery { border-color: var(--tb-a7f3d0); background: var(--tb-ecfdf5); color: var(--tf-047857); }
-.sw-badge-etc { border-color: var(--tb-e2e8f0); background: var(--tb-f1f5f9); color: var(--tf-334155); }
-.sw-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.sw-badge-estimate .sw-badge-dot { background: var(--tb-2563eb); }
-.sw-badge-meeting .sw-badge-dot { background: var(--tb-9333ea); }
-.sw-badge-delivery .sw-badge-dot { background: var(--tb-059669); }
-.sw-badge-etc .sw-badge-dot { background: var(--tb-64748b); }
+.sw-badge { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--tb-e2e8f0); background: var(--tb-ffffff); color: var(--tf-334155); border-radius: 6px; padding: 2px 6px; font-size: 12px; font-weight: 600; }
+.sw-badge-dot { width: 7px; height: 7px; border-radius: 2px; background: currentColor; }
+.sw-badge-estimate .sw-badge-dot { background: var(--wc-estimate); }
+.sw-badge-delivery .sw-badge-dot { background: var(--wc-delivery); }
+.sw-badge-develop .sw-badge-dot { background: var(--wc-develop); }
+.sw-badge-test .sw-badge-dot { background: var(--wc-test); }
+.sw-badge-field .sw-badge-dot { background: var(--wc-field); }
+.sw-badge-purchase .sw-badge-dot { background: var(--wc-purchase); }
+.sw-badge-approval .sw-badge-dot { background: var(--wc-approval); }
+.sw-badge-hr .sw-badge-dot { background: var(--wc-hr); }
+.sw-badge-accounting .sw-badge-dot { background: var(--wc-accounting); }
+.sw-badge-meeting .sw-badge-dot { background: var(--wc-meeting); }
+.sw-badge-etc .sw-badge-dot { background: var(--wc-etc); }
 .sw-overdue-badge { border-radius: 999px; background: var(--tb-f43f5e); padding: 2px 8px; color: var(--tf-ffffff); font-size: 13px; line-height: 16px; font-weight: 700; }
 .sw-buttons, .sw-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .sw-primary, .sw-secondary, .sw-danger, .sw-icon-button { display: inline-flex; justify-content: center; align-items: center; gap: 7px; border-radius: 9px; min-height: 34px; font-weight: 650; }
@@ -174,21 +177,27 @@ button.sw-stat:hover { border-color: var(--tb-bfdbfe); }
 .sw-events { display: grid; gap: 5px; }
 /* 일정 칩: 1줄 업무 구분(구분 색 글자), 2줄 업체명. 배경은 구분 색, 지연은 빨간 테두리만 더합니다. */
 .sw-event { --ev-bg: var(--tb-f1f5f9); --ev-fg: var(--tf-475569); display: grid; gap: 1px; width: 100%; min-width: 0; padding: 5px 9px; border: 1px solid transparent; border-radius: 8px; background: var(--ev-bg); text-align: left; }
-.sw-event:hover { filter: brightness(.96); }
+.sw-event:hover { filter: brightness(.94); }
 .sw-event-cat { display: flex; align-items: center; gap: 5px; min-width: 0; color: var(--ev-fg); font-size: 13px; font-weight: 700; line-height: 1.3; }
 .sw-event-cat i { flex: none; width: 6px; height: 11px; border-radius: 3px; background: currentColor; }
 .sw-event-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tf-334155); font-size: 13px; line-height: 1.35; }
-.sw-event-estimate { --ev-bg: var(--tb-dbeafe); --ev-fg: var(--tf-1d4ed8); }
-.sw-event-meeting { --ev-bg: var(--tb-f3e8ff); --ev-fg: var(--tf-7e22ce); }
-.sw-event-delivery { --ev-bg: var(--tb-dcfce7); --ev-fg: var(--tf-15803d); }
-.sw-event-etc { --ev-bg: var(--tb-f1f5f9); --ev-fg: var(--tf-475569); }
-.sw-event-develop { --ev-bg: var(--tb-e0e7ff); --ev-fg: var(--tf-4338ca); }
-.sw-event-test { --ev-bg: var(--tb-fef3c7); --ev-fg: var(--tf-b45309); }
-.sw-event-field { --ev-bg: var(--tb-ccfbf1); --ev-fg: var(--tf-0f766e); }
-.sw-event-purchase { --ev-bg: var(--tb-ffedd5); --ev-fg: var(--tf-c2410c); }
-.sw-event-approval { --ev-bg: var(--tb-fce7f3); --ev-fg: var(--tf-be185d); }
-.sw-event-hr { --ev-bg: var(--tb-cffafe); --ev-fg: var(--tf-0e7490); }
-.sw-event-accounting { --ev-bg: var(--tb-ecfccb); --ev-fg: var(--tf-4d7c0f); }
+/* 업무구분 색(2026-12-28 사용자 결정): 옅은 파스텔 대신 차분한 단색 바탕에 흰 글자. 흰 글자와 대비 4:1 이상에서 가장 밝게 맞췄다.
+   막대·날짜 창 띠·배지 점·업체 도넛이 이 변수를 함께 쓴다. 완료한 업무만 옅은 회색. */
+:root { --wc-estimate: #3f80cc; --wc-delivery: #3d8d5e; --wc-develop: #4f6f96; --wc-test: #ac7214; --wc-field: #1f8d84; --wc-purchase: #c8612f; --wc-approval: #b5483f; --wc-hr: #2987aa; --wc-accounting: #738539; --wc-meeting: #c45a78; --wc-etc: #777e88; }
+@media screen { :root[data-theme="dark"] { --wc-develop: #5b7ea9; } }
+.sw-event-estimate { --ev-bg: var(--wc-estimate); --ev-fg: var(--wc-estimate); }
+.sw-event-delivery { --ev-bg: var(--wc-delivery); --ev-fg: var(--wc-delivery); }
+.sw-event-develop { --ev-bg: var(--wc-develop); --ev-fg: var(--wc-develop); }
+.sw-event-test { --ev-bg: var(--wc-test); --ev-fg: var(--wc-test); }
+.sw-event-field { --ev-bg: var(--wc-field); --ev-fg: var(--wc-field); }
+.sw-event-purchase { --ev-bg: var(--wc-purchase); --ev-fg: var(--wc-purchase); }
+.sw-event-approval { --ev-bg: var(--wc-approval); --ev-fg: var(--wc-approval); }
+.sw-event-hr { --ev-bg: var(--wc-hr); --ev-fg: var(--wc-hr); }
+.sw-event-accounting { --ev-bg: var(--wc-accounting); --ev-fg: var(--wc-accounting); }
+.sw-event-meeting { --ev-bg: var(--wc-meeting); --ev-fg: var(--wc-meeting); }
+.sw-event-etc { --ev-bg: var(--wc-etc); --ev-fg: var(--wc-etc); }
+.sw-event:not(.sw-event-done) :is(.sw-event-cat, .sw-event-name, .sw-event-owner, .sw-collab-mark) { color: var(--tf-ffffff); }
+.sw-days .sw-event:not(.sw-event-done) .sw-event-name { font-weight: 600; }
 .sw-event-done { --ev-bg: var(--tb-f1f5f9); --ev-fg: var(--tf-64748b); }
 .sw-event-done .sw-event-name { color: var(--tf-64748b); }
 .sw-widgets { margin-top: 12px; gap: 12px; }
@@ -396,21 +405,6 @@ dialog.sw-drawer form { min-height: calc(var(--vh100) - var(--sw-header-height) 
   .sw-search-period, .sw-search-panel > label:first-of-type { grid-column: 1 / -1; }
   .sw-search-foot { grid-column: 1 / -1; height: auto; padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--tb-e2e8f0); justify-content: space-between; }
 }
-/* 팀 유형별 업무 구분 배지 */
-.sw-badge-develop { border-color: var(--tb-c7d2fe); background: var(--tb-eef2ff); color: var(--tf-4338ca); }
-.sw-badge-test { border-color: var(--tb-fde68a); background: var(--tb-fffbeb); color: var(--tf-b45309); }
-.sw-badge-field { border-color: var(--tb-99f6e4); background: var(--tb-f0fdfa); color: var(--tf-0f766e); }
-.sw-badge-purchase { border-color: var(--tb-fed7aa); background: var(--tb-fff7ed); color: var(--tf-c2410c); }
-.sw-badge-approval { border-color: var(--tb-fbcfe8); background: var(--tb-fdf2f8); color: var(--tf-be185d); }
-.sw-badge-hr { border-color: var(--tb-a5f3fc); background: var(--tb-ecfeff); color: var(--tf-0e7490); }
-.sw-badge-accounting { border-color: var(--tb-d9f99d); background: var(--tb-f7fee7); color: var(--tf-4d7c0f); }
-.sw-badge-develop .sw-badge-dot { background: var(--tb-4f46e5); }
-.sw-badge-test .sw-badge-dot { background: var(--tb-d97706); }
-.sw-badge-field .sw-badge-dot { background: var(--tb-0d9488); }
-.sw-badge-purchase .sw-badge-dot { background: var(--tb-ea580c); }
-.sw-badge-approval .sw-badge-dot { background: var(--tb-db2777); }
-.sw-badge-hr .sw-badge-dot { background: var(--tb-0891b2); }
-.sw-badge-accounting .sw-badge-dot { background: var(--tb-65a30d); }
 /* 넓은 화면: 업무 패널을 캘린더 옆에 고정 (와이어프레임) */
 @media (min-width: 1280px) {
   .sw-panel-open:has(> dialog.sw-drawer[open]:not(:modal)) .sw-shell { padding-inline-end: var(--sw-drawer-width); }
@@ -1132,10 +1126,7 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-trend-bars { display: flex; align-items: flex-end; gap: 2px; height: 100%; }
 .sw-trend-bars i { width: 12px; min-height: 0; border-radius: 4px 4px 0 0; }
 .sw-bars-value { text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--tf-334155); }
-/* 업체 관리 대시보드(2026-12-15). 업무 구분 색(견적 파랑·업무협의 자홍·납품 초록)은 검사기를 라이트 #fff·다크 #141a23 바탕에서 통과.
-   라이트 자홍은 바탕 대비 3:1 미만이라 범례에 건수·비율을 항상 적고 표도 둔다. 기타는 회색(나머지 묶음). */
-:root { --chart-cat-estimate: #257de0; --chart-cat-meeting: #ee7fac; --chart-cat-delivery: #008a17; --chart-cat-etc: #94a3b8; }
-@media screen { :root[data-theme="dark"] { --chart-cat-estimate: #338ced; --chart-cat-meeting: #e24d8b; --chart-cat-delivery: #0aac23; --chart-cat-etc: #64748b; } }
+/* 업체 관리 대시보드(2026-12-15). 구분 색은 --wc-*(캘린더와 같음). 범례에 건수·비율을 항상 적고 표도 둔다. */
 .sw-crm-kpis { grid-template-columns: repeat(4,minmax(0,1fr)); }
 .sw-crm-grid { display: grid; grid-template-columns: minmax(0,3fr) minmax(300px,2fr); gap: 12px; margin-bottom: 12px; align-items: stretch; }
 .sw-crm-care-card { margin-bottom: 12px; }
@@ -1146,18 +1137,17 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-crm-track { display: flex; align-items: center; border-left-color: var(--tb-cbd5e1); }
 .sw-link-button { margin-top: 8px; padding: 4px 6px; border: 0; background: none; color: var(--tf-1d4ed8); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
 .sw-link-button:hover { text-decoration: underline; }
-.sw-cat-estimate { --cat: var(--chart-cat-estimate); }
-.sw-cat-meeting { --cat: var(--chart-cat-meeting); }
-.sw-cat-delivery { --cat: var(--chart-cat-delivery); }
-.sw-cat-etc { --cat: var(--chart-cat-etc); }
-/* 통합 구분(2026-12-17): 나머지 구분도 배지 점과 같은 색으로 도넛에 그린다. */
-.sw-cat-develop { --cat: var(--tb-4f46e5); }
-.sw-cat-test { --cat: var(--tb-d97706); }
-.sw-cat-field { --cat: var(--tb-0d9488); }
-.sw-cat-purchase { --cat: var(--tb-ea580c); }
-.sw-cat-approval { --cat: var(--tb-db2777); }
-.sw-cat-hr { --cat: var(--tb-0891b2); }
-.sw-cat-accounting { --cat: var(--tb-65a30d); }
+.sw-cat-estimate { --cat: var(--wc-estimate); }
+.sw-cat-meeting { --cat: var(--wc-meeting); }
+.sw-cat-delivery { --cat: var(--wc-delivery); }
+.sw-cat-etc { --cat: var(--wc-etc); }
+.sw-cat-develop { --cat: var(--wc-develop); }
+.sw-cat-test { --cat: var(--wc-test); }
+.sw-cat-field { --cat: var(--wc-field); }
+.sw-cat-purchase { --cat: var(--wc-purchase); }
+.sw-cat-approval { --cat: var(--wc-approval); }
+.sw-cat-hr { --cat: var(--wc-hr); }
+.sw-cat-accounting { --cat: var(--wc-accounting); }
 .sw-donut-note { margin: 6px 0 0; color: var(--tf-64748b); font-size: 12px; }
 .sw-badges { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
 .sw-badge-more { border-color: var(--tb-e2e8f0); background: var(--tb-f8fafc); color: var(--tf-64748b); }
@@ -1739,14 +1729,13 @@ body:has(.sw-day-sheet:modal) { overflow: hidden; }
   .sw-days-month .sw-event-name { font-size: 11.5px; line-height: 1.2; }
 }
 @media (max-width: 720px) { .sw-day-today .sw-date small { display: none; } }
-.sw-event { position: relative; padding-left: 11px; border-radius: 7px; overflow: hidden; }
-.sw-event::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--ev-fg); opacity: .85; }
+.sw-event { position: relative; border-radius: 5px; overflow: hidden; }
 .sw-event-done { opacity: .78; }
 .sw-event-done .sw-event-name { text-decoration: line-through; text-decoration-color: var(--tf-94a3b8); }
 @media (max-width: 720px) {
   .sw-day.sw-day-today { box-shadow: none; }
 }
-@media (min-width: 721px) { .sw-week-row .sw-event { padding-left: 11px; } }
+@media (min-width: 721px) { .sw-week-row .sw-event { padding-left: 8px; } }
 /* 업무구분 고르기(2026-12-17): 칩은 구분 배지 그대로(안 고르면 흰 바탕·회색 글자, 고르면 구분 색), 처음 고른 칩에 '대표' 꼬리표.
    배치만 묶음(영업·개발·기술·지원·공통)별 한 줄로, 내 팀 묶음이 맨 위. */
 .sw-drawer .sw-cat-picker { display: grid; gap: 8px; }
@@ -1866,7 +1855,6 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 .sw-cat-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; margin: 0; font-size: 12.5px; font-weight: 700; letter-spacing: 0.01em; }
 .sw-cat-eyebrow > span { display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; }
 .sw-cat-eyebrow > span + span::before { content: '·'; margin: 0 7px; color: var(--tf-94a3b8); font-weight: 400; }
-.sw-cat-eyebrow .sw-badge-dot { width: 7px; height: 7px; border-radius: 50%; }
 .sw-cat-eyebrow + .sw-detail-title { margin-top: 4px; }
 /* 업무 창 수정·등록 화면(2026-12-17): 일정·담당·메모·알림을 옅은 회색 카드로 나누고 아이콘 제목. 입력 칸은 흰 바탕. 진행 단계는 세 칸 고르기. */
 .sw-drawer:not(.sw-drawer-read):not(.sw-inline-detail) .sw-detail-section:not(.sw-sec-basic) { margin-top: 10px; padding: 12px; border-top: 0; border-radius: 12px; background: var(--tb-f8fafc); }
@@ -2779,7 +2767,6 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
   .sw-days-month .sw-mobile-count { display: none; }
   .sw-month-more { display: block; padding: 0 1px 0 0; color: var(--sw-primary); font-size: 10px; font-weight: 700; line-height: 24px; white-space: nowrap; }
   .sw-days-month .sw-week-row .sw-event { display: block; min-height: 0; margin: 0 1px 2px; padding: 0 0 0 5px; border: 0; border-radius: 4px; pointer-events: none; }
-  .sw-days-month .sw-event::before { width: 3px; }
   .sw-days-month .sw-event :is(.sw-event-cat, .sw-event-owner, .sw-collab-mark) { display: none; }
   .sw-days-month .sw-event-name { display: block; font-size: 12px; font-weight: 500; line-height: 19px; letter-spacing: -.05em; text-overflow: clip; }
 }
