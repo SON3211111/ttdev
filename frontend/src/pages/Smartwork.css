@@ -2564,13 +2564,16 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 .sw-rp-pick-list small { flex: none; color: var(--tf-94a3b8); font-size: 12px; font-variant-numeric: tabular-nums; }
 
 /* 업무 휴지통(2026-12-22): 위쪽 휴지통 아이콘 → 팝업. 한 줄에 제목·정보 | 삭제일·남은 기간 | 되살리기·영구 삭제. */
-.sw-trash-dialog { word-break: keep-all; font: 400 15px/1.5 'Pretendard Variable', 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums; width: min(760px, calc(100vw - 32px)); max-height: min(640px, calc(100vh - 64px)); margin: auto; padding: 0; border: 0; border-radius: 16px; background: var(--tb-ffffff); color: var(--tf-0f172a); box-shadow: 0 20px 50px rgb(15 23 42 / .25); overflow: hidden; }
+.sw-trash-dialog { word-break: keep-all; font: 400 15px/1.5 'Pretendard Variable', 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums; width: min(760px, calc(100vw - 32px)); height: fit-content; max-height: min(640px, calc(100dvh - 64px)); margin: auto; padding: 0; border: 1px solid var(--tb-e2e8f0); border-radius: 16px; background: var(--tb-ffffff); color: var(--tf-0f172a); box-shadow: 0 20px 50px rgb(15 23 42 / .25); overflow: hidden; }
 .sw-trash-dialog[open] { display: flex; flex-direction: column; }
 .sw-trash-dialog::backdrop { background: rgb(15 23 42 / .4); }
 .sw-trash-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid var(--tb-f1f5f9); }
 .sw-trash-head h2 { margin: 0; color: var(--sw-title); font-size: 17px; font-weight: 750; }
 .sw-trash-head p { margin: 4px 0 0; color: var(--tf-64748b); font-size: 13px; }
-.sw-trash-dialog .sw-trash { flex: 1; min-height: 0; overflow-y: auto; }
+/* flex: 1(기준 높이 0)로 두면 아이폰에서 목록이 접혀 제목만 보인다. 내용 높이를 기준으로 하고 넘칠 때만 줄인다(2026-12-28). */
+.sw-trash-dialog .sw-trash { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+.sw-trash-dialog:focus { outline: none; }
+.sw-trash-dialog button:focus-visible { outline: 2px solid var(--tf-1d4ed8); outline-offset: 1px; }
 .sw-trash { padding: 6px 0; }
 .sw-trash-list { margin: 0; padding: 0; list-style: none; }
 .sw-trash-list li { display: grid; grid-template-columns: minmax(0, 1fr) 190px auto; align-items: center; gap: 8px 20px; padding: 14px 20px; border-top: 1px solid var(--tb-f1f5f9); }

@@ -26,7 +26,12 @@ export default function TrashButton({ openDetail }: { openDetail: (view: WorkDet
   const [count, setCount] = useState<{ version: number; open: boolean; n: number }>()
   const open = clicked || openRequest
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => { if (open && !ref.current?.open) ref.current?.showModal() }, [open])
+  // 처음 초점은 창 자체에 둔다(닫기 버튼에 두면 아이폰에서 버튼 테두리가 굵게 보인다).
+  useEffect(() => {
+    if (!open || ref.current?.open) return
+    ref.current?.showModal()
+    ref.current?.focus()
+  }, [open])
   // 휴대폰의 뒤로 가기는 팝업만 닫고, 그 밖에 화면(주소)이 바뀌어도 닫는다(열린 채 다음 화면을 가리지 않게).
   useBackClose(open, () => ref.current?.close())
   useEffect(() => {
@@ -48,7 +53,7 @@ export default function TrashButton({ openDetail }: { openDetail: (view: WorkDet
       aria-label={n ? `휴지통, 지운 업무 ${n}건` : '휴지통'}>
       <Trash2 size={16} aria-hidden="true" />휴지통{n > 0 && <b>{n}</b>}</button>
     {/* 팝업은 body에 그린다: 메뉴 안에 두면 메뉴가 닫힐 때 함께 숨고 메뉴 버튼 스타일을 물려받는다. */}
-    {open && createPortal(<dialog ref={ref} className="sw-trash-dialog" aria-labelledby="sw-trash-title" onClose={close}
+    {open && createPortal(<dialog ref={ref} tabIndex={-1} className="sw-trash-dialog" aria-labelledby="sw-trash-title" onClose={close}
       onClick={event => { if (event.target === event.currentTarget) ref.current?.close() }}>
       <TrashPanel close={() => ref.current?.close()} openDetail={route => { ref.current?.close(); openDetail(route) }} />
     </dialog>, document.body)}
