@@ -2738,7 +2738,7 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
   .sw-rp.sw-rp-detail { padding: 0; border: 0; }
 }
 
-/* 휴대폰 월 보기를 PC 달력과 같게(2026-12-23 사용자 요청): 칸마다 업무 색 막대 3줄, 넘치면 '+n'. 막대는 손가락으로 누르기에 작아, 칸 어디를 눌러도 그날 창이 열린다. */
+/* 휴대폰 월 보기를 PC 달력과 같게(2026-12-23 사용자 요청): 칸마다 업무 색 막대 최대 3줄(화면이 낮으면 스크롤 없이 들어가게 1~2줄, use-month-lanes.ts), 넘치면 '+n'. 막대는 손가락으로 누르기에 작아, 칸 어디를 눌러도 그날 창이 열린다. */
 @media (max-width: 720px) {
   .sw-calendar-page { display: grid; grid-template-columns: 36px auto 36px minmax(0, 1fr) 42px auto; grid-template-rows: repeat(5, auto) minmax(0, 1fr); min-height: calc(var(--vh100) - var(--sw-header-height) - var(--sw-tabbar-height, 0px)); }
   /* 위쪽 버튼: ‹ 월 › 검색·추가 한 줄, 담당자·보기 전환 한 줄. 테두리 없이 두고 진한 색은 추가 버튼에만 쓴다. 감싼 상자들은 풀어 한 격자에 놓는다. */
@@ -2747,6 +2747,7 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
   .sw-calendar-page > .sw-error { grid-row: 1; }
   .sw-calendar-page > .sw-readonly-banner { grid-row: 2; }
   .sw-calendar-page > .sw-search-panel { grid-row: 5; margin: 0 0 8px; }
+  .sw-calendar-page:has(.sw-days-month) { padding-bottom: 8px; }
   .sw-calendar-page .sw-days { grid-area: 6 / 1 / 7 / -1; align-self: stretch; }
   .sw-calendar-page .sw-days:not(.sw-days-month) { align-content: start; }
   .sw-calendar-page .sw-period-nav { display: contents; }
@@ -2767,7 +2768,7 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
   .sw-calendar-page .sw-calendar-tools .sw-primary.sw-create { position: static; z-index: auto; grid-area: 3 / 6; align-self: center; justify-self: end; width: 44px; height: 40px; min-height: 40px; margin: 0 0 0 6px; padding: 0; border-radius: 9px; box-shadow: none; }
   .sw-calendar-page .sw-calendar-tools .sw-primary.sw-create svg { width: 22px; height: 22px; }
   .sw-calendar-page .sw-days-month { flex: 1; grid-template-rows: max-content; }
-  .sw-days-month .sw-week-row { --sw-week-date-height: 28px; --sw-month-event-height: 21px; min-height: 93px; }
+  .sw-days-month .sw-week-row { --sw-week-date-height: 28px; --sw-month-event-height: 21px; min-height: 0; }
   .sw-calendar-page .sw-days-month .sw-day { display: flex; align-items: flex-start; justify-content: space-between; min-height: 0; padding: 2px 1px; }
   .sw-days-month .sw-date { width: auto; min-height: 24px; margin: 0; padding: 0; font-size: 13.5px; }
   .sw-days-month .sw-date > span:first-child { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; }
@@ -2777,6 +2778,11 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
   .sw-days-month .sw-event::before { width: 3px; }
   .sw-days-month .sw-event :is(.sw-event-cat, .sw-event-owner, .sw-collab-mark) { display: none; }
   .sw-days-month .sw-event-name { display: block; font-size: 12px; font-weight: 500; line-height: 19px; letter-spacing: -.05em; text-overflow: clip; }
+}
+/* 낮은 휴대폰(아이폰 SE 등)은 6주짜리 달도 들어가게 줄 높이를 조금 줄인다. */
+@media (max-width: 720px) and (max-height: 620px) {
+  .sw-days-month .sw-week-row { --sw-week-date-height: 26px; --sw-month-event-height: 19px; }
+  .sw-days-month .sw-event-name { line-height: 17px; }
 }
 @media (max-width: 350px) {
   .sw-calendar-page { grid-template-columns: 32px auto 32px minmax(0, 1fr) 38px auto; }

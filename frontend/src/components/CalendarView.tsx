@@ -2,12 +2,12 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { CalendarDays, ChevronLeft, ChevronRight, CircleCheck, Plus, Users, X } from 'lucide-react'
 import DayTaskCard from './DayTaskCard'
 import type { SaveTarget } from './TaskDrawer'
+import { useMonthLanes } from './use-month-lanes'
 import { calendarGrid, calendarStep, categoryLabel, collabText, overlaps, shiftDate, type Task } from './smartwork-data'
 
 export type CalendarMode = 'month' | 'week' | 'day'
 const modes = { month: '월', week: '주', day: '일' }
 const weekdays = ['일', '월', '화', '수', '목', '금', '토']
-const monthLanes = 3
 const monthLabel = new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'long', timeZone: 'UTC' })
 
 const shortName = (name: string) => name.replace(/\s*\(.*\)$/, '')
@@ -35,6 +35,7 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
   tools?: ReactNode
 }) {
   const { first, firstKey, count } = calendarGrid(cursor, mode)
+  const { days, monthLanes } = useMonthLanes(count / 7, mode === 'month')
   const showOwner = space !== 'personal'
   const move = (direction: number) => setCursor(calendarStep(cursor, mode, direction))
   const selectedTasks = tasks.filter(task => overlaps(task, cursor))
@@ -105,7 +106,7 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
         {!readOnly && <button className="sw-primary sw-create" type="button" aria-label="새 업무 등록" title="새 업무 등록" onClick={() => create(cursor)}><Plus size={20} aria-hidden="true" /></button>}
       </div>
     </header>
-    <div className={`sw-days sw-days-${mode}`}>
+    <div className={`sw-days sw-days-${mode}`} ref={days}>
       {(mode === 'day' ? [weekdays[new Date(cursor).getUTCDay()]] : weekdays).map(day => <div className={'sw-weekday' + (day === '일' ? ' sw-sun' : day === '토' ? ' sw-sat' : '')} key={day}>{day}</div>)}
       {mode === 'day' ? <div className={dayClass(cursor)}>
         {dateButton(cursor, selectedTasks.length)}
