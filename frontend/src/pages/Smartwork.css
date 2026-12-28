@@ -767,9 +767,12 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-settings-head p { margin: 4px 0 0; color: var(--tf-64748b); }
 .sw-settings-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 .sw-settings-content > .ttech-panel { margin: 0; }
-/* 설정 목록(2026-12-28): 한 장에 한 줄씩, 왼쪽 이름·오른쪽 선택지. 이름·비밀번호 입력칸은 그 줄 아래에 열린다. */
-.sw-settings:has(.sw-set-list) { gap: 12px; width: 100%; max-width: 720px; margin-inline: auto; }
-.sw-set-list { padding: 4px 20px; word-break: keep-all; }
+/* 설정(2026-12-28): 넓은 화면은 카드 두 장이 폭을 채우고, 1100px 아래는 한 줄로 쌓는다. 한 줄씩 왼쪽 이름·오른쪽 선택지. 이름·비밀번호 입력칸은 그 줄 아래에 열린다. */
+.sw-set-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; word-break: keep-all; }
+.sw-set-list:not(:has(.sw-set-open)) { align-items: stretch; }
+.sw-set-list > section { padding: 18px 22px 10px; }
+.sw-set-list h2 { margin: 0 0 6px; color: var(--tf-0f172a); font-size: 16px; }
+.sw-set-list h2 small { margin-left: 6px; color: var(--tf-64748b); font-size: 13px; font-weight: 500; }
 .sw-set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 10px 0; }
 .sw-set-row ~ .sw-set-row { border-top: 1px solid var(--tb-f1f5f9); }
 .sw-set-row > strong { flex: none; color: var(--tf-0f172a); font-size: 15px; font-weight: 600; }
@@ -787,9 +790,9 @@ body:has(.sw-inline-detail, .sw-rp-actions) .sw-assistant-launcher { bottom: 84p
 .sw-set-open .ttech-inline-form button { justify-self: end; min-height: 40px; }
 .sw-set-open p { margin: 0; }
 .sw-set-saved { margin: 0 0 12px; color: var(--tf-15803d); font-size: 14px; }
-.sw-set-policy { display: grid; gap: 3px; margin: 0; padding-left: 18px; color: var(--tf-64748b); font-size: 13px; }
-.sw-set-note { margin: 0; padding: 0 4px; color: var(--tf-64748b); font-size: 13px; }
-@media (max-width: 720px) { .sw-set-list { padding-inline: 16px; } .sw-set-choice button { min-height: 38px; } .sw-set-open .ttech-inline-form input { font-size: 16px; } }
+.sw-set-policy { display: grid; gap: 4px; margin: 0; padding: 14px 0 12px 18px; border-top: 1px solid var(--tb-f1f5f9); color: var(--tf-64748b); font-size: 13px; }
+@media (max-width: 1100px) { .sw-set-list { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+@media (max-width: 720px) { .sw-set-list > section { padding-inline: 16px; } .sw-set-choice button { min-height: 38px; } .sw-set-open .ttech-inline-form input { font-size: 16px; } }
 @media (max-width: 360px) { .sw-set-choice button { padding-inline: 8px; } }
 
 /* 회의·보고서(TeamMeetings·TeamReports·ReportParts) */
