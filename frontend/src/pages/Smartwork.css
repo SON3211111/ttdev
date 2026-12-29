@@ -2930,3 +2930,10 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
   .sw-list > * { flex: none; }
   .sw-list > .sw-list-table { flex: 0 1 auto; min-height: 0; max-height: none; overscroll-behavior: contain; }
 }
+/* 헤더 검색창은 가운데에 둔다(2026-12-29 사용자 요청). 왼쪽 메뉴 단추·오른쪽 알림과 프로필 폭이 달라도 가운데가 유지된다. */
+@media (min-width: 721px) {
+  .sw-top:has(> .sw-search) { display: grid; grid-template-columns: 1fr minmax(0, 440px) 1fr; }
+  .sw-top > .sw-mobile-menu { grid-column: 1; grid-row: 1; justify-self: start; }
+  .sw-top > .sw-search { grid-column: 2; grid-row: 1; width: 100%; }
+  .sw-top:has(> .sw-search) > .sw-top-actions { grid-column: 3; grid-row: 1; justify-self: end; }
+}
