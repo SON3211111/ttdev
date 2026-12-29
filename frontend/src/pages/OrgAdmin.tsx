@@ -27,6 +27,7 @@ const changeLabels: Record<string, string> = { title: '직급', teamId: '소속 
 const kinds = Object.keys(teamKindLabels) as TeamKind[]
 // 아바타 색은 직급으로 나눠 카드 목록에서 한눈에 구분되게 한다.
 const titleTone: Record<Title, string> = { 대표: 'ceo', 본부장: 'director', 팀장: 'lead' }
+const permissionNote = '관리자는 네 가지 권한을 모두 갖고 있고, 모든 팀의 업무를 수정·삭제할 수 있습니다. 다른 사람의 개인 업무는 어떤 권한으로도 볼 수 없습니다.'
 // 고르는 칸의 마지막 항목: 고르면 값을 바꾸지 않고 그 목록을 관리하는 탭으로 간다.
 const MANAGE = '+'
 
@@ -599,14 +600,16 @@ export default function OrgAdmin({ reloadTeams: reloadShellTeams, user }: { relo
           <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="이름·이메일 검색" aria-label="권한을 줄 사용자 검색" /></label>
         {accounts && <span className="ttech-org-count">권한 받은 직원 {accounts.filter(account => !account.isAdmin && permissions.some(({ key }) => account[key])).length}명</span>}
       </div>
-      <dl className="ttech-permission-guide">{permissions.map(({ key, label, text }) => <div key={key}><dt>{label}</dt><dd>{text}</dd></div>)}</dl>
-      <p className="ttech-muted ttech-category-note">관리자는 네 가지 권한을 모두 갖고 있고, 모든 팀의 업무를 수정·삭제할 수 있습니다. 다른 사람의 개인 업무는 어떤 권한으로도 볼 수 없습니다.</p>
-      <div className="ttech-org-scroll ttech-org-table">
+      {/* 휴대폰은 표 머리가 없어 설명을 접어 두고, 그보다 넓으면 표 머리에 함께 보인다. */}
+      <details className="ttech-permission-guide"><summary>권한 설명 보기</summary>
+        <dl>{permissions.map(({ key, label, text }) => <div key={key}><dt>{label}</dt><dd>{text}</dd></div>)}</dl><p>{permissionNote}</p></details>
+      <p className="ttech-muted ttech-category-note ttech-permission-note">{permissionNote}</p>
+      <div className="ttech-org-scroll ttech-org-table ttech-permission-table">
         <div className="ttech-org-row ttech-permission-row ttech-org-row-head" aria-hidden="true"><span>이름</span>
           {permissionGroups.map(group => <b key={group.name}>{group.name}</b>)}{permissions.map(({ key, label, text }) => <span key={key}>{label}<small>{text}</small></span>)}</div>
         <ul className="ttech-org-rows">{accounts?.filter(account => !account.isAdmin && (!keyword || account.name.toLowerCase().includes(keyword) || account.email.toLowerCase().includes(keyword))).map(account =>
           <li key={account.id} className="ttech-org-row ttech-permission-row">
-            <span className="ttech-card-title"><strong>{account.name}</strong><span className="ttech-card-email">{account.teamName} · {titleLabel(account)}</span></span>
+            <span className="ttech-card-title"><strong>{account.name.replace(/\s*\(.*\)$/, '')}</strong><span className="ttech-card-email">{account.teamName} · {titleLabel(account)}</span></span>
             {permissions.map(({ key, label }) => {
               // 팀원 업무 수정·삭제는 소속 팀이 있어야 쓸 수 있다(이미 준 권한은 뺄 수 있게 둔다).
               const noTeam = key === 'canManageTeamWork' && !account.teamId && !account[key]

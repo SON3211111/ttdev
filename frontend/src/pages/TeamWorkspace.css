@@ -282,17 +282,19 @@ li.ttech-permission-row > .ttech-permission:nth-child(4) { border-left: 1px soli
 .ttech-permission-row.ttech-org-row-head small { display: block; margin-top: 2px; color: var(--tf-64748b); font-size: 12px; font-weight: 400; line-height: 1.4; }
 .ttech-permission > span { display: none; }
 .ttech-permission input:disabled { opacity: .4; cursor: default; }
-/* 설명은 표 제목 아래에 있고, 제목 칸이 좁거나 없는 화면에서만 위에 따로 보인다. */
-.ttech-permission-guide { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 20px; margin: 0; font-size: 13.5px; }
-.ttech-permission-guide > div { display: flex; gap: 8px; }
-.ttech-permission-guide dt { flex: none; width: 128px; color: var(--tf-0f172a); font-weight: 600; }
-.ttech-permission-guide dd { margin: 0; color: var(--tf-64748b); }
+/* 설명은 표 머리에 있고, 표 머리가 없는 휴대폰에서만 접어서 위에 둔다. */
+.ttech-permission-guide { display: none; font-size: 13.5px; }
+.ttech-permission-guide summary { display: flex; align-items: center; min-height: 40px; color: var(--sw-primary); font-weight: 600; cursor: pointer; }
+.ttech-permission-guide dl { display: grid; gap: 10px; margin: 0; padding: 12px; border-radius: 10px; background: var(--tb-f8fafc); }
+.ttech-permission-guide dt { color: var(--tf-0f172a); font-weight: 600; }
+.ttech-permission-guide dd { margin: 2px 0 0; color: var(--tf-64748b); word-break: keep-all; }
+.ttech-permission-guide p { margin: 8px 0 0; color: var(--tf-64748b); font-size: 13px; word-break: keep-all; }
+.ttech-permission-note { word-break: keep-all; }
+/* 화면 안에서 표만 스크롤하고 머리글은 위에 남는다. */
+.ttech-permission-table { max-height: max(220px, calc(var(--vh100, 100vh) - 421px)); }
 .ttech-permission { display: grid; place-items: center; min-height: 40px; cursor: pointer; }
 .ttech-permission input { flex: none; width: 20px; height: 20px; accent-color: var(--sw-primary); cursor: pointer; }
-@media (max-width: 1050px) {
-  .ttech-permission-guide { display: grid; }
-  .ttech-permission-row.ttech-org-row-head small { display: none; }
-}
+@media (max-width: 900px) { .ttech-permission-row.ttech-org-row-head > span:not(:first-child) { padding-inline: 4px; font-size: 13px; } .ttech-permission-table { max-height: max(220px, calc(var(--vh100, 100vh) - 440px)); } }
 
 /* 조직 관리 휴대폰: 한 줄 목록을 두 줄 카드처럼 접는다. 좁은 화면에서는 안쪽 스크롤 대신 페이지 스크롤로 넘긴다. */
 @media (max-width: 720px) {
@@ -360,7 +362,10 @@ li.ttech-permission-row > .ttech-permission:nth-child(4) { border-left: 1px soli
   .ttech-permission-row > .ttech-card-title { grid-column: 1 / -1; }
   .ttech-permission { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
   .ttech-permission > span { display: inline; line-height: 1.3; word-break: keep-all; }
-  .ttech-permission-guide { grid-template-columns: minmax(0, 1fr); }
+  .ttech-permission-guide { display: block; }
+  .ttech-permission-note { display: none; }
+  .ttech-permission-table { max-height: none; }
+  .ttech-permission:has(input:disabled) { color: var(--tf-94a3b8); cursor: default; }
 }
 
 /* 좁은 휴대폰(5개 탭): 개수 배지를 숨겨 탭 이름이 잘리지 않게 한다. */
