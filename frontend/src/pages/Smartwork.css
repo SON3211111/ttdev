@@ -2971,7 +2971,7 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
 .sw-days .sw-event-done .sw-event-title { text-decoration: line-through; text-decoration-color: var(--tf-94a3b8); }
 /* 월 막대 모양은 use-month-lanes.ts가 그 달 업무가 모두 들어가게 고른다. 줄 높이의 합 + 아래 간격이 그 파일의 높이를 넘지 않아야 한다. */
 @media (min-width: 721px) {
-  .sw-days-month .sw-week-row .sw-event { gap: 0; margin: 0 3px 3px; padding: 0 8px; border: 0; border-radius: 6px; }
+  .sw-days-month .sw-week-row .sw-event { gap: 0; margin: 0 3px 3px; padding: 0 11px; border: 0; border-radius: 6px; }
   .sw-days-month .sw-event-cat { gap: 4px; font-size: 11px; font-weight: 600; line-height: 14px; }
   .sw-days-month .sw-event-cat i { width: 4px; height: 9px; }
   .sw-days-month .sw-event-cat svg { flex: none; width: 11px; height: 11px; }

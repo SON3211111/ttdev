@@ -3,7 +3,7 @@ import { usePhone } from './use-phone'
 
 // PC 월 보기의 막대 모양과 한 줄 자리의 높이(px). 큰 것부터 그 달 업무가 모두 들어가는 첫 모양을 쓴다.
 // full·tight: 업무구분 / 제목 / 업체명 · 담당자 세 줄, two·slim: 두 줄, one: 한 줄. 글자 크기는 Smartwork.css의 .sw-bar-*.
-const shapes = [['full', 50], ['tight', 39], ['two', 34], ['slim', 28], ['one', 21]] as const
+const shapes = [['full', 55], ['tight', 43], ['two', 38], ['slim', 28], ['one', 22]] as const
 type Shape = typeof shapes[number][0]
 
 // 월 보기를 스크롤과 '+N건' 없이 한 화면에 넣는다(2026-12-29 사용자 요청): 주 높이를 겹친 업무 수(lanes)에 맞추고, 그래도 모자라면 막대를 낮춘다.
