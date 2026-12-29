@@ -38,7 +38,7 @@
 .sw-brand-mark { display: grid; place-items: center; background: var(--tb-1d4ed8); color: var(--tf-ffffff); width: 36px; height: 36px; border-radius: 9px; }
 .sw-brand strong, .sw-brand small, .sw-profile strong, .sw-profile small { display: block; line-height: 1.25; }
 .sw-brand small, .sw-profile small { color: var(--tf-64748b); font-size: 12px; margin-top: 3px; }
-.sw-top-actions { display: flex; align-self: stretch; align-items: center; gap: 12px; flex: none; }
+.sw-top-actions { display: flex; align-self: stretch; align-items: center; gap: 12px; flex: none; margin-inline-start: auto; }
 .sw-bell { position: relative; }
 .sw-bell b { position: absolute; top: 1px; right: 0; min-width: 15px; padding: 0 3px; border-radius: 10px; background: var(--tb-e11d48); color: var(--tf-ffffff); font-size: 9px; }
 .sw-profile { position: relative; }
@@ -57,7 +57,6 @@
 .sw-profile > div button[aria-current="page"] { background: var(--tb-eff6ff); color: var(--tf-1d4ed8); }
 .sw-profile > div button[aria-current="page"] svg { color: var(--tf-1d4ed8); }
 .sw-portal-top { justify-content: flex-start; padding-inline: max(20px, calc((100% - 1360px) / 2)); }
-.sw-portal-top .sw-top-actions { margin-inline-start: auto; }
 .sw-portal { max-width: 1400px; padding: 38px 20px 40px; margin-inline: auto; }
 .sw-hero { position: relative; isolation: isolate; overflow: hidden; padding: clamp(22px,4vw,52px); border: 1px solid var(--tb-dce7fb); border-radius: 22px; background: var(--tb-edf3ff); }
 .sw-hero-decoration { position: absolute; z-index: -1; right: 2%; bottom: -38px; color: var(--tf-bdd1fa); opacity: .62; transform: rotate(-12deg); }
@@ -352,9 +351,6 @@ dialog.sw-drawer form { min-height: calc(var(--vh100) - var(--sw-header-height) 
 /* 사이드바 팀·개인 공간 전환 (와이어프레임) */
 .sw-space-switch { display: grid; gap: 2px; margin-top: 12px; padding: 4px; border-radius: 10px; background: #1e293b; }
 /* 상단 경로 표시 */
-.sw-breadcrumb { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--tf-64748b); font-size: 14px; white-space: nowrap; }
-.sw-breadcrumb strong { display: inline-flex; align-items: center; gap: 6px; color: var(--tf-0f172a); }
-.sw-breadcrumb strong i { width: 7px; height: 7px; border-radius: 50%; background: var(--tb-059669); }
 /* 상세 검색 */
 .sw-filter-toggle b { padding: 0 6px; border-radius: 9px; background: var(--tb-1d4ed8); color: var(--tf-ffffff); font-size: 12px; }
 /* 넓은 화면은 한 줄 격자(기간 · 업체 · 업무구분 · 상태 | 결과·초기화), 좁으면 두 칸 격자로 접힌다. */
@@ -388,7 +384,6 @@ dialog.sw-drawer form { min-height: calc(var(--vh100) - var(--sw-header-height) 
   .sw-panel-open:has(> dialog.sw-drawer[open]:not(:modal)) .sw-top { margin-inline-end: calc(-1 * var(--sw-drawer-width)); }
   dialog.sw-drawer:not(:modal) { z-index: 3; box-shadow: -1px 0 0 var(--tb-e2e8f0), -8px 0 20px var(--tb-0f172a14); }
 }
-@media (max-width: 1050px) { .sw-breadcrumb { display: none; } }
 /* 워크스페이스 선택 화면 (와이어프레임) */
 .sw-spaces { display: grid; gap: 18px; }
 .sw-spaces-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }

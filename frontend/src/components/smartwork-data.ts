@@ -23,6 +23,8 @@ export type Person = { id: number; name: string; teamId?: number | null; teamNam
 export type View = 'portal' | 'dashboard' | 'calendar' | 'board' | 'list' | 'clients' | 'reports' | 'settings' | 'today' | 'notifications' | 'overdue' | 'completed' | 'workspace'
 // 업무 현황 메뉴에 묶인 화면(칸반 + 오늘·지연·완료 업무 탭, 2026-12-15).
 export const workTabViews: readonly View[] = ['board', 'list', 'today', 'overdue', 'completed', 'notifications']
+// 헤더 검색창이 나오는 화면(2026-12-29 사용자 결정): 업체명·업무 내용으로 거르는 화면만. 목록은 표 위에 검색칸이 따로 있다.
+export const searchViews: readonly View[] = ['calendar', 'board', 'clients', 'today', 'overdue', 'completed']
 export const smartViews = new Set<string>(['portal', 'dashboard', 'calendar', 'board', 'list', 'clients', 'reports', 'settings', 'today', 'notifications', 'overdue', 'completed', 'workspace'])
 export const workDetailRoute = /^(work|personal-work|company-work)\/(\d+)(?:\?team=(\d+))?$/
 export type WorkDetailLocation = `work/${string}` | `personal-work/${string}` | `company-work/${string}`

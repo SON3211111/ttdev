@@ -29,7 +29,7 @@ import { NotificationPage } from '../components/NotificationCenter'
 import { useNotifications } from '../components/notifications'
 import { KindContext } from '../components/kind-context'
 import { knownCategory, loadWorkCategories, useWorkCategories, type Category } from '../components/work-categories'
-import { calendarGrid, calendarStep, overdueDays, overlaps, reminderDue, seoulDate, todayOpenLabel, visibilityLabels, type Task, type View, type WorkStatus, type WorkDetailLocation } from '../components/smartwork-data'
+import { searchViews, calendarGrid, calendarStep, overdueDays, overlaps, reminderDue, seoulDate, todayOpenLabel, visibilityLabels, type Task, type View, type WorkStatus, type WorkDetailLocation } from '../components/smartwork-data'
 import { canOpenAdmin, canViewAll, teamGet, teamWrite, withTeam, type Team, type TeamKind, type TeamUser } from '../api/team'
 import { goBack } from '../navigation'
 import './Smartwork.css'
@@ -84,6 +84,9 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
   const [viewCache, setViewCache] = useState<Record<string, Task[]>>({})
   const [companies, setCompanies] = useState<{ path: string; rows: CompanyRow[] }>()
   const [search, setSearch] = useState('')
+  // 다른 화면으로 옮기면 검색어를 지운다: 검색창이 없는 화면을 거쳐 돌아왔을 때 업무가 빠져 보이지 않게(2026-12-29).
+  const [searchedView, setSearchedView] = useState(currentView)
+  if (searchedView !== currentView) { setSearchedView(currentView); setSearch('') }
   // 휴대폰 대시보드의 팀·전사 현황이 함께 쓰는 기간(2026-12-21, 기본 이번 달).
   const [dashPeriod, setDashPeriod] = useState(() => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' }).slice(0, 7))
   // 담당자 거르기(2026-12-17): 메뉴를 옮겨 화면이 새로 그려져도 이 탭에서는 유지(사용자·팀 공간마다 따로). 팀 공간에서만 쓴다.
@@ -591,7 +594,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
           personal={personal} teamName={companySpace ? spaceName : teamName} teams={teams} currentTeamId={personal ? ownTeamId : teamId ?? ownTeamId} ownTeamId={ownTeamId}
           selectTeam={id => { setMenu(false); selectTeam?.(id) }} showClients={!companySpace} showDashboard={showDashboard} />}
         {user && <MobileTabBar view={currentView} navigate={changeView} openMenu={() => setMenu(value => !value)} menuOpen={menu} badge={overdue.length} />}
-        <TopHeader portal={portal} view={currentView} navigate={changeView} openWorkspace={openWorkspace} search={search} setSearch={setSearch}
+        <TopHeader portal={portal} view={currentView} navigate={changeView} openWorkspace={openWorkspace} search={search} setSearch={setSearch} searchable={searchViews.includes(currentView) && !detailWorkId}
           notices={notices} onMenu={() => setMenu(value => !value)} user={user} logout={logout} spaceName={spaceName} openWork={openDetail} picker={phone && currentView === 'calendar' && !detailWorkId ? calendarPicker : undefined}
           back={detailWorkId ? { run: leaveDetail, fallback: '캘린더로' } : onReportBack && { run: onReportBack, fallback: '목록' }} />
         {portal ? <PortalHome navigate={changeView} openWorkspace={openWorkspace} user={user} members={members} teamCount={teams?.length ?? 0} sales={sales} briefingRevision={briefingRevision}

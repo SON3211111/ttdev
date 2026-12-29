@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Box, ChevronDown, ChevronRight, LogOut, Menu, Search, Settings, X } from 'lucide-react'
+import { Box, ChevronDown, LogOut, Menu, Search, Settings, X } from 'lucide-react'
 import { todayOpenLabel, type View, type WorkDetailLocation } from './smartwork-data'
 import TrashButton from './TrashDialog'
 import { NotificationMenu } from './NotificationCenter'
@@ -18,17 +18,22 @@ export function Brand({ short = false }: { short?: boolean }) {
 const pageTitles: Partial<Record<View, string>> = { workspace: '워크스페이스', calendar: '캘린더', board: '업무', list: '업무 목록', dashboard: '대시보드', today: todayOpenLabel,
   notifications: '알림', overdue: '지연 업무', completed: '완료 업무', clients: '업체 관리', reports: '회의·보고서', settings: '설정' }
 
-export default function TopHeader({ portal, view, navigate, openWorkspace, search, setSearch, notices, onMenu, user, logout, spaceName, openWork, back, picker }: {
+export default function TopHeader({ portal, view, navigate, openWorkspace, search, setSearch, notices, onMenu, user, logout, spaceName, openWork, back, picker, searchable }: {
   portal: boolean; view: View; navigate: (view: View) => void; openWorkspace: () => void
   search: string; setSearch: (value: string) => void; notices: Notices; onMenu: () => void
   user?: TeamUser | null; logout: () => void; spaceName?: string
   openWork?: (route: WorkDetailLocation) => void
   back?: { run: () => void; fallback: string }
+  /** 검색창을 쓰는 화면인지(searchViews). 아니면 휴대폰 돋보기까지 숨긴다. */
+  searchable: boolean
   /** 휴대폰 캘린더: 화면 이름 아래 공간 이름 대신 놓는 캘린더 목록 */
   picker?: ReactNode
 }) {
   // 휴대폰: 검색창 대신 공간 이름과 검색 아이콘을 보여 주고, 아이콘을 누르면 검색창이 윗줄 전체로 열립니다(Smartwork.css 720px).
-  const [searching, setSearching] = useState(false)
+  const [searchOpen, setSearching] = useState(false)
+  const [searchView, setSearchView] = useState(view)
+  if (searchView !== view) { setSearchView(view); setSearching(false) }
+  const searching = searchOpen && searchable
   // 프로필 메뉴는 바깥을 누르거나 Esc로도 닫습니다(details는 스스로 닫히지 않음). 누른 곳이 이벤트를 막아도 닫히게 capture로 듣습니다.
   const profile = useRef<HTMLDetailsElement>(null)
   useEffect(() => {
@@ -54,13 +59,13 @@ export default function TopHeader({ portal, view, navigate, openWorkspace, searc
     </> : <>
       {back && <span className="sw-top-back"><BackButton onBack={back.run} fallback={back.fallback} /></span>}
       <div className="sw-top-title"><strong>{title ?? 'T&T'}</strong>{picker ?? (spaceName && <small>{spaceName}</small>)}</div>
-      {spaceName && <p className="sw-breadcrumb"><span>{spaceName}</span><ChevronRight size={14} aria-hidden="true" /><strong><i aria-hidden="true" />스케줄 관리</strong></p>}
-      <form className="sw-search" onSubmit={event => { event.preventDefault(); navigate('calendar') }}>
+      {/* 치는 대로 지금 화면을 거르므로 Enter는 휴대폰 자판만 닫는다. */}
+      {searchable && <><form className="sw-search" onSubmit={event => { event.preventDefault(); (document.activeElement as HTMLElement | null)?.blur() }}>
         <Search size={17} aria-hidden="true" /><input aria-label="전역 업무 검색" placeholder="업체명, 업무 내용으로 검색…" value={search} onChange={event => setSearch(event.target.value)}
           autoFocus={searching} />
         <button type="button" className="sw-search-close" aria-label="검색 닫기" onClick={() => { setSearch(''); setSearching(false) }}><X size={18} /></button>
       </form>
-      <button type="button" className="sw-icon-button sw-search-open" aria-label="검색" onClick={() => setSearching(true)}><Search size={20} /></button>
+      <button type="button" className="sw-icon-button sw-search-open" aria-label="검색" onClick={() => setSearching(true)}><Search size={20} /></button></>}
     </>}
     <div className="sw-top-actions">
       {user && <NotificationMenu notices={notices} showAll={() => navigate('notifications')} current={view === 'notifications'} />}
