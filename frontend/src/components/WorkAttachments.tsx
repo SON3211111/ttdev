@@ -1,3 +1,4 @@
+import { askConfirm } from './ask-confirm'
 import { useEffect, useState } from 'react'
 import { Download, FileText, Image as ImageIcon, Paperclip, Trash2, UploadCloud } from 'lucide-react'
 import { teamGet, teamWrite, withTeam } from '../api/team'
@@ -87,7 +88,7 @@ export default function WorkAttachments({ path, teamId, canEdit, onCount }: { pa
         <span className="sw-files-meta"><a href={href(file)} download title={file.filename}>{file.filename}</a><small>{size(file.size)}</small></span>
         <a className="sw-files-action" href={href(file)} download aria-label={file.filename + ' 내려받기'} title="내려받기"><Download size={16} aria-hidden="true" /></a>
         {canEdit && <button className="sw-files-action is-danger" type="button" disabled={pending} title="삭제"
-          aria-label={file.filename + ' 삭제'} onClick={() => { if (window.confirm('이 첨부 파일을 삭제할까요?')) void remove(file) }}><Trash2 size={16} aria-hidden="true" /></button>}
+          aria-label={file.filename + ' 삭제'} onClick={() => { void askConfirm({ title: '첨부 파일을 삭제할까요?', name: file.filename, text: '삭제하면 되살릴 수 없어요.', action: '삭제', tone: 'danger' }).then(yes => { if (yes) void remove(file) }) }}><Trash2 size={16} aria-hidden="true" /></button>}
       </li>
     })}</ul>}
     {files?.length === 0 && !canEdit && <p className="sw-files-empty">첨부된 파일이 없습니다.</p>}

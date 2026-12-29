@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
-import { categoryLabel, type Category } from './smartwork-data'
+import { categoryLabel, categoryStyle, type Category } from './work-categories'
 
-// 구분 색은 Smartwork.css의 --wc-{구분} 변수에 있고 배지에서는 점에만 씁니다. 구분 이름은 모든 팀이 같습니다(2026-12-17 통합).
+// 구분 이름과 색은 업무구분 표에서 오고(work-categories.ts) 배지에서는 색을 점에만 씁니다.
 export function CategoryBadge({ category, plain = false, children }: { category: Category; plain?: boolean; children?: ReactNode }) {
-  return <span className={`sw-badge sw-badge-${category}${plain ? ' sw-category-label' : ''}`}>
+  return <span className={`sw-badge${plain ? ' sw-category-label' : ''}`} style={categoryStyle(category)}>
     <i className="sw-badge-dot" aria-hidden="true" />{categoryLabel(category)}{children}
   </span>
 }

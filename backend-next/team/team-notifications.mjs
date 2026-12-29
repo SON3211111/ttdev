@@ -25,6 +25,10 @@ export async function notify(db, items) {
   }
 }
 
+// 팀원 업무 수정·삭제 권한자가 남의 업무를 휴지통으로 옮겼을 때 담당자에게 알린다. 담당자는 자기 휴지통에서 되살릴 수 있다.
+export const notifyTrashed = (db, actor, work) => notify(db, [{ userId: work.assigneeId, actorId: actor.id, kind: 'CHANGED', link: `work/${work.id}`,
+  title: `${shortName(actor.name)}님이 내 업무를 휴지통으로 옮겼어요`, body: `${work.title} · 휴지통에서 30일 안에 되살릴 수 있어요` }])
+
 // 업무를 다른 사람에게 맡겼거나, 남의 업무의 날짜·상태를 바꿨을 때(team-work.mjs).
 export async function notifyWork(db, actor, before, after) {
   const link = `work/${after.id}`
@@ -33,6 +37,11 @@ export async function notifyWork(db, actor, before, after) {
   if (added.length) {
     await notify(db, added.map(person => ({ userId: person.id, actorId: actor.id, kind: 'COLLAB', link,
       title: `${shortName(actor.name)}님이 업무 멤버로 넣었어요`, body: `${after.title} · 마감 ${after.dueDate}` })))
+  }
+  // 남이 담당자를 바꾸면 전 담당자에게도 알린다(본인이 넘긴 것은 notify가 거른다).
+  if (before && before.assigneeId !== after.assigneeId) {
+    await notify(db, [{ userId: before.assigneeId, actorId: actor.id, kind: 'CHANGED', link,
+      title: `${shortName(actor.name)}님이 내 업무의 담당자를 바꿨어요`, body: `${after.title} · ${shortName(before.assigneeName)} → ${shortName(after.assigneeName)}` }])
   }
   if (after.assigneeId !== actor.id && (!before || before.assigneeId !== after.assigneeId)) {
     return notify(db, [{ userId: after.assigneeId, actorId: actor.id, kind: 'ASSIGNED', link,

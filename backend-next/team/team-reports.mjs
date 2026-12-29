@@ -1,6 +1,6 @@
 import { query } from '../db/db.mjs'
 import { changeTransaction } from './change-events.mjs'
-import { canManageTeam } from './team-auth.mjs'
+import { canManageTeam, canViewAll } from './team-auth.mjs'
 import { readWork } from './team-work.mjs'
 import { ApiError, assertSameVersion, body, date, seoulToday, shiftDay, text, validate } from '../lib/validation.mjs'
 
@@ -61,9 +61,9 @@ function withPicked(choices, work) {
 export async function reportData(db, week, user, team) {
   const self = user.id
   const own = team === user.teamId
-  // 같은 팀 구성원은 팀 보고(초안 포함)를 쓰고 읽고, 팀원 보고 내용도 읽는다. 관리자는 조회만 한다(2026-12-11).
+  // 같은 팀 구성원은 팀 보고(초안 포함)를 쓰고 읽고, 팀원 보고 내용도 읽는다. 관리자와 다른 팀 업무 보기 권한자는 조회만 한다.
   const lead = canManageTeam(user, team) ? 1 : 0
-  const canReadSubmissions = lead || user.isAdmin ? 1 : 0
+  const canReadSubmissions = lead || canViewAll(user) ? 1 : 0
   const rows = await query(db, `SELECT ${columns},r.kind FROM team_reports r JOIN team_users u ON u.id=r.user_id
     WHERE r.week_start=@week AND r.team_id=@team AND (
       (r.kind='personal' AND ((r.user_id=@self AND @own=1) OR (@submissions=1 AND r.submitted_at IS NOT NULL)))

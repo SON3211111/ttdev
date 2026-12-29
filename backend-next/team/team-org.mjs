@@ -1,5 +1,6 @@
 import { query, transaction } from '../db/db.mjs'
-import { assertTitleAvailable, canViewAll, emailOf, hashPassword, PASSWORD_MIN, passwordOf, requireAdmin, titles } from './team-auth.mjs'
+import { assertTitleAvailable, canViewAll, emailOf, hashPassword, PASSWORD_MIN, passwordOf, requireAdmin, requireOrgManager } from './team-auth.mjs'
+import { assertTitleExists, titleNameSql } from './job-titles.mjs'
 import { ApiError, body, choice, invalid, seoulToday, text, validate } from '../lib/validation.mjs'
 
 const kinds = ['SALES', 'DEV', 'TECH', 'SUPPORT']
@@ -46,7 +47,7 @@ function teamValues(input) {
   }
 }
 
-// 팀 목록은 로그인한 모든 사용자가 봅니다(화면의 팀 이름·관리자 팀 선택용). 팀 생성·수정은 관리자만 합니다.
+// 팀 목록은 로그인한 모든 사용자가 봅니다(화면의 팀 이름·관리자 팀 선택용). 팀 생성·수정은 조직관리 권한이 있어야 합니다.
 export async function teams(db, request, path, user) {
   if (path.length === 1 && path[0] === 'calendars' && request.method === 'GET') {
     return Response.json(await query(db, 'SELECT id,name,kind FROM teams ORDER BY sort_order,id'))
@@ -54,7 +55,11 @@ export async function teams(db, request, path, user) {
   if (!path.length && request.method === 'GET') {
     return Response.json(await (canViewAll(user) ? teamList(db) : teamList(db, 't.id=@team', { team: user.teamId })))
   }
-  requireAdmin(user)
+  requireOrgManager(user)
+  // 조직관리 화면의 팀 목록: 권한을 받은 직원에게도 전 팀을 주되, 다른 팀의 업무 건수는 뺀다.
+  if (path.length === 1 && path[0] === 'manage' && request.method === 'GET') {
+    return Response.json((await teamList(db)).map(({ id, name, kind, location, leadName, memberCount }) => ({ id, name, kind, location, leadName, memberCount })))
+  }
   if (!path.length && request.method === 'POST') {
     const value = teamValues(await body(request, ['name', 'kind', 'location']))
     return transaction(db, async tx => {
@@ -62,6 +67,27 @@ export async function teams(db, request, path, user) {
       const [{ id }] = await query(tx, `INSERT INTO teams (name,kind,location,sort_order) OUTPUT inserted.id
         VALUES (@name,@kind,@location,(SELECT COALESCE(MAX(sort_order),0)+10 FROM teams))`, value)
       return Response.json((await teamList(tx, 't.id=@id', { id }))[0], { status: 201 })
+    })
+  }
+  // 팀 삭제(2026-12-29): 직원이 있거나 업무(휴지통 포함)·회의록·보고서가 남은 팀은 지우지 않는다.
+  if (path.length === 1 && request.method === 'DELETE') {
+    const id = idOf(path[0])
+    return transaction(db, async tx => {
+      const [team] = await query(tx, 'SELECT id FROM teams WITH (XLOCK,HOLDLOCK) WHERE id=@id', { id })
+      if (!team) throw new ApiError(404, 'TEAM_NOT_FOUND', '팀을 찾을 수 없습니다.')
+      const [used] = await query(tx, `SELECT
+        (SELECT COUNT(*) FROM team_users WHERE is_active=1 AND (team_id=@id OR managed_team_id=@id)) AS members,
+        (SELECT COUNT(*) FROM team_work WHERE team_id=@id OR company_team_id=@id) AS works,
+        (SELECT COUNT(*) FROM team_meetings WHERE team_id=@id) AS meetings,
+        (SELECT COUNT(*) FROM team_reports WHERE team_id=@id) AS reports,
+        (SELECT COUNT(*) FROM team_invites WHERE team_id=@id) AS invites`, { id })
+      const left = [['직원', used.members, '명'], ['업무(휴지통 포함)', used.works, '건'], ['회의록', used.meetings, '건'], ['보고서', used.reports, '건'], ['예전 초대', used.invites, '건']]
+        .filter(([, count]) => count).map(([label, count, unit]) => `${label} ${count}${unit}`)
+      if (left.length) throw new ApiError(409, 'TEAM_IN_USE', `이 팀에 ${left.join(', ')}이 있어 삭제할 수 없습니다.`)
+      // 삭제한 계정(로그인 불가)의 소속만 비운다.
+      await query(tx, 'UPDATE team_users SET team_id=NULL WHERE is_active=0 AND team_id=@id', { id })
+      await query(tx, 'DELETE FROM teams WHERE id=@id', { id })
+      return new Response(null, { status: 204 })
     })
   }
   if (path.length === 1 && request.method === 'PUT') {
@@ -81,21 +107,29 @@ async function uniqueName(tx, name, id = 0) {
   if (same) validate('name', '같은 이름의 팀이 있습니다.')
 }
 
-const accountColumns = `u.id,u.name,u.email,u.is_admin AS isAdmin,u.is_active AS isActive,u.title,
-  u.team_id AS teamId,COALESCE(t.name,CASE WHEN u.title=N'프로' THEN N'소속 없음' ELSE N'회사' END) AS teamName,u.managed_team_id AS managedTeamId`
-const organizationState = 'id,title,team_id AS teamId,managed_team_id AS managedTeamId,is_admin AS isAdmin,is_active AS isActive'
+const accountColumns = `u.id,u.name,u.email,u.is_admin AS isAdmin,u.is_active AS isActive,u.title,${titleNameSql} AS titleName,
+  u.can_manage_org AS canManageOrg,u.can_manage_work AS canManageWork,u.can_manage_team_work AS canManageTeamWork,u.can_view_all_teams AS canViewAllTeams,
+  u.team_id AS teamId,COALESCE(t.name,CASE WHEN u.title IS NULL OR u.title IN (N'대표',N'본부장') THEN N'회사' ELSE N'소속 없음' END) AS teamName,u.managed_team_id AS managedTeamId`
+const organizationState = 'id,title,team_id AS teamId,managed_team_id AS managedTeamId,is_admin AS isAdmin,is_active AS isActive,can_manage_org AS canManageOrg,can_manage_work AS canManageWork,can_manage_team_work AS canManageTeamWork,can_view_all_teams AS canViewAllTeams'
+// 직원별 권한: 요청·응답 이름 → team_users 칸. 관리자만 바꾼다.
+const permissionColumns = { canManageOrg: 'can_manage_org', canManageWork: 'can_manage_work', canManageTeamWork: 'can_manage_team_work', canViewAllTeams: 'can_view_all_teams' }
 
 async function recordChange(tx, actor, before, after) {
   const changes = Object.fromEntries(Object.keys(after).filter(key => after[key] !== before[key])
     .map(key => [key, { before: before[key], after: after[key] }]))
   if (!Object.keys(changes).length) return
+  // 이력에는 그때의 직급 이름을 남긴다(나중에 이름을 바꾸거나 직급을 지워도 읽을 수 있게).
+  if (changes.title) {
+    const names = new Map((await query(tx, 'SELECT code,name FROM job_titles')).map(row => [row.code, row.name]))
+    for (const side of ['before', 'after']) changes.title[side] = names.get(changes.title[side]) ?? changes.title[side]
+  }
   await query(tx, 'INSERT INTO team_org_history(actor_id,target_id,changes) VALUES (@actor,@target,@changes)',
     { actor, target: before.id, changes: JSON.stringify(changes) })
 }
 
 async function organizationTarget(tx, actor, id) {
-  const [manager] = await query(tx, 'SELECT title,is_admin AS isAdmin FROM team_users WITH (UPDLOCK,HOLDLOCK) WHERE id=@id AND is_active=1', { id: actor })
-  requireAdmin(manager ?? {})
+  const [manager] = await query(tx, 'SELECT title,is_admin AS isAdmin,can_manage_org AS canManageOrg FROM team_users WITH (UPDLOCK,HOLDLOCK) WHERE id=@id AND is_active=1', { id: actor })
+  requireOrgManager(manager ?? {})
   const [target] = await query(tx, `SELECT ${organizationState} FROM team_users WITH (UPDLOCK,HOLDLOCK) WHERE id=@id`, { id })
   if (!target) throw new ApiError(404, 'USER_NOT_FOUND', '사용자를 찾을 수 없습니다.')
   if (target.isAdmin) throw new ApiError(403, 'INITIAL_ADMIN_PROTECTED', '관리자 계정의 직급과 상태는 변경할 수 없습니다.')
@@ -109,7 +143,8 @@ async function assertTeamExists(tx, teamId) {
 }
 
 function accountPlacement(input) {
-  const title = choice(input.title, 'title', titles)
+  // 직급이 표에 있는지는 저장하는 트랜잭션 안에서 assertTitleExists로 확인한다.
+  const title = text(input.title, 'title', 10, true)
   if (input.teamId != null && !Number.isSafeInteger(input.teamId)) validate('teamId', '소속 팀을 선택해 주세요.')
   const teamId = input.teamId == null ? null : idOf(input.teamId)
   if (title === '팀장' && !teamId) validate('teamId', '팀장의 소속 팀을 선택해 주세요.')
@@ -126,11 +161,12 @@ async function createAccount(db, request, user) {
   const passwordHash = await hashPassword(passwordOf(input.password, PASSWORD_MIN))
   const managedTeamId = role === 'LEAD' ? teamId : null
   return transaction(db, async tx => {
-    const [admin] = await query(tx, 'SELECT is_admin AS isAdmin FROM team_users WITH (UPDLOCK,HOLDLOCK) WHERE id=@id AND is_active=1', { id: user.id })
-    requireAdmin(admin ?? {})
+    const [admin] = await query(tx, 'SELECT is_admin AS isAdmin,can_manage_org AS canManageOrg FROM team_users WITH (UPDLOCK,HOLDLOCK) WHERE id=@id AND is_active=1', { id: user.id })
+    requireOrgManager(admin ?? {})
     await assertTeamExists(tx, teamId)
     const [existing] = await query(tx, 'SELECT id FROM team_users WITH (UPDLOCK,HOLDLOCK) WHERE email=@email', { email })
     if (existing) throw new ApiError(409, 'ALREADY_MEMBER', '이미 사용 중이거나 삭제한 계정이 쓰던 이메일입니다.', 'email')
+    await assertTitleExists(tx, title)
     await assertTitleAvailable(tx, title)
     if (managedTeamId) {
       const [lead] = await query(tx, 'SELECT id FROM team_users WITH (UPDLOCK,HOLDLOCK) WHERE managed_team_id=@teamId', { teamId })
@@ -146,12 +182,12 @@ async function createAccount(db, request, user) {
 }
 
 export async function users(db, request, path, user) {
-  requireAdmin(user)
+  requireOrgManager(user)
   if (!path.length && request.method === 'POST') return createAccount(db, request, user)
   if (!path.length && request.method === 'GET') {
     return Response.json(await query(db, `SELECT ${accountColumns}
       FROM team_users u LEFT JOIN teams t ON t.id=u.team_id WHERE u.is_active=1 ORDER BY CASE WHEN u.team_id IS NULL THEN 0 ELSE 1 END,t.sort_order,
-        CASE u.title WHEN N'대표' THEN 0 WHEN N'본부장' THEN 1 WHEN N'팀장' THEN 2 ELSE 3 END,
+        (SELECT j.sort_order FROM job_titles j WHERE j.code=u.title),
         CASE WHEN u.role='LEAD' THEN 0 ELSE 1 END,u.name,u.id`))
   }
   if (path.length === 1 && path[0] === 'history' && request.method === 'GET') {
@@ -168,15 +204,32 @@ export async function users(db, request, path, user) {
     return transaction(db, async tx => {
       const target = await organizationTarget(tx, user.id, id)
       if (!target.isActive) throw new ApiError(404, 'USER_NOT_FOUND', '이미 삭제한 계정입니다.')
-      await query(tx, "UPDATE team_users SET is_active=0,title=N'프로',managed_team_id=NULL,role='MEMBER' WHERE id=@id", { id })
+      await query(tx, `UPDATE team_users SET is_active=0,title=N'프로',managed_team_id=NULL,role='MEMBER',${Object.values(permissionColumns).map(column => column + '=0').join(',')} WHERE id=@id`, { id })
       await query(tx, 'DELETE FROM team_sessions WHERE user_id=@id', { id })
-      await recordChange(tx, user.id, target, { isActive: false, title: '프로', managedTeamId: null })
+      await recordChange(tx, user.id, target, { isActive: false, title: '프로', managedTeamId: null,
+        ...Object.fromEntries(Object.keys(permissionColumns).map(key => [key, false])) })
       return new Response(null, { status: 204 })
     })
   }
-  if (request.method !== 'PUT' || !(path.length === 1 || (path.length === 2 && path[1] === 'access'))) return
+  if (request.method !== 'PUT' || !(path.length === 1 || (path.length === 2 && ['access', 'permissions'].includes(path[1])))) return
   const id = idOf(path[0])
   if (id === user.id) throw new ApiError(403, 'SELF_MANAGEMENT', '본인의 소속·권한·직급이나 계정 상태는 변경할 수 없습니다.')
+  // 권한을 주고 빼는 것은 관리자만 한다. 보낸 권한만 바꾼다. 조직관리 권한을 받은 직원은 권한을 다시 나눠 줄 수 없다.
+  if (path[1] === 'permissions') {
+    requireAdmin(user)
+    const input = await body(request, Object.keys(permissionColumns))
+    const keys = Object.keys(input)
+    if (!keys.length) invalid()
+    for (const key of keys) if (typeof input[key] !== 'boolean') validate(key)
+    return transaction(db, async tx => {
+      const target = await organizationTarget(tx, user.id, id)
+      if (!target.isActive) throw new ApiError(404, 'USER_NOT_FOUND', '사용자를 찾을 수 없습니다.')
+      await query(tx, `UPDATE team_users SET ${keys.map(key => `${permissionColumns[key]}=@${key}`).join(',')} WHERE id=@id`,
+        { ...Object.fromEntries(keys.map(key => [key, input[key] ? 1 : 0])), id })
+      await recordChange(tx, user.id, target, input)
+      return new Response(null, { status: 204 })
+    })
+  }
   if (path[1] === 'access') {
     const { active } = await body(request, ['active'])
     if (typeof active !== 'boolean') validate('active')
@@ -212,6 +265,7 @@ export async function users(db, request, path, user) {
         await recordChange(tx, user.id, previous, { title: replacementTitle, managedTeamId: null })
       }
     }
+    await assertTitleExists(tx, title)
     await assertTitleAvailable(tx, title, id)
     await query(tx, 'UPDATE team_users SET team_id=@teamId,managed_team_id=@managedTeamId,role=@role,title=@title WHERE id=@id',
       { teamId, managedTeamId, role, id, title })

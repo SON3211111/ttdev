@@ -1,6 +1,6 @@
 import { useEffect, useState, type KeyboardEvent } from 'react'
 import { AlertTriangle, CalendarDays, Globe, ShieldCheck, Users } from 'lucide-react'
-import { canViewAll, teamGet, teamKindLabels, titleLabel, type Team, type TeamMember, type TeamUser } from '../api/team'
+import { canOpenAdmin, canViewAll, teamGet, teamKindLabels, titleLabel, type Team, type TeamMember, type TeamUser } from '../api/team'
 
 type Dashboard = { today: unknown[]; week: unknown[]; month: unknown[]; overdue: unknown[] }
 
@@ -46,7 +46,7 @@ export default function WorkspaceHome({ user, teams, calendarDepartments, member
       </div>
       <div className="sw-spaces-actions">
         <span className="sw-role-chip"><ShieldCheck size={15} />{user.name} {titleLabel(user)}</span>
-        {user.isAdmin && <button type="button" className="sw-secondary" onClick={openSettings}>조직 관리</button>}
+        {canOpenAdmin(user) && <button type="button" className="sw-secondary" onClick={openSettings}>관리</button>}
       </div>
     </header>
 

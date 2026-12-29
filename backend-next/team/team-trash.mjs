@@ -1,5 +1,6 @@
 // 업무 휴지통(2026-12-22 사용자 결정): 업무를 지우면 deleted_at만 채워 휴지통으로 보낸다.
-// 휴지통은 그 업무의 주담당자만 보고, 복원하거나 바로 영구 삭제한다. 지운 지 30일이 지나면 서버가 완전히 지운다.
+// 휴지통은 그 업무의 주담당자가 보고, 복원하거나 바로 영구 삭제한다. 팀원 업무 수정·삭제 권한자는 자기가 지운 팀 업무를 보고 복원만 한다(2026-12-29).
+// 지운 지 30일이 지나면 서버가 완전히 지운다.
 // 휴지통에 있는 동안 멤버·변경 이력·첨부·메모·회의록 연결·견적→납품 연결은 그대로 남아, 복원하면 모두 돌아온다.
 import { query } from '../db/db.mjs'
 import { ApiError } from '../lib/validation.mjs'
@@ -34,9 +35,15 @@ function trashId(value) {
 
 const scopeOf = row => row.ownerId ? { owner: row.ownerId } : row.companyVisible ? { company: true } : { team: row.teamId }
 
-async function mine(db, user, id, lock = false) {
+// 팀원 업무 수정·삭제 권한자가 직접 지운 자기 팀 업무(전체 공개는 등록한 팀 기준). 개인 업무는 빠진다.
+const trashedByMe = `@manages=1 AND w.deleted_by=@userId AND w.personal_owner_id IS NULL
+  AND CASE WHEN w.company_visible=1 THEN w.company_team_id ELSE w.team_id END=@team`
+const manager = user => ({ userId: user.id, manages: user.canManageTeamWork ? 1 : 0, team: user.teamId ?? null })
+
+async function trashed(db, user, id, { lock = false, restore = false } = {}) {
   const [row] = await query(db, `SELECT w.id,w.personal_owner_id AS ownerId,w.team_id AS teamId,w.company_visible AS companyVisible
-    FROM team_work w ${lock ? 'WITH (UPDLOCK,HOLDLOCK)' : ''} WHERE w.id=@id AND w.deleted_at IS NOT NULL AND w.assignee_id=@userId`, { id, userId: user.id })
+    FROM team_work w ${lock ? 'WITH (UPDLOCK,HOLDLOCK)' : ''} WHERE w.id=@id AND w.deleted_at IS NOT NULL
+      AND (w.assignee_id=@userId${restore ? ' OR ' + trashedByMe : ''})`, { id, ...(restore ? manager(user) : { userId: user.id }) })
   if (!row) throw new ApiError(404, 'WORK_NOT_FOUND', '휴지통에서 이 업무를 찾을 수 없습니다.')
   return row
 }
@@ -46,17 +53,18 @@ export async function teamTrash(db, request, path, user) {
   if (request.method === 'GET' && !path.length) {
     const rows = await query(db, `SELECT w.id,w.title,w.company,w.status,CONVERT(char(10),w.start_date,23) AS startDate,CONVERT(char(10),w.due_date,23) AS dueDate,
         CASE WHEN w.personal_owner_id IS NOT NULL THEN 'personal' WHEN w.company_visible=1 THEN 'company' ELSE 'team' END AS space,
+        CAST(CASE WHEN w.assignee_id=@userId THEN 1 ELSE 0 END AS bit) AS mine,
         t.name AS teamName,w.deleted_at AS deletedAt,d.name AS deletedByName,DATEADD(day,${TRASH_DAYS},w.deleted_at) AS purgeAt,
         (SELECT COUNT(*) FROM team_work_files f WHERE f.work_id=w.id) AS fileCount
       FROM team_work w LEFT JOIN teams t ON t.id=w.team_id LEFT JOIN team_users d ON d.id=w.deleted_by
-      WHERE w.assignee_id=@userId AND w.deleted_at IS NOT NULL ORDER BY w.deleted_at DESC,w.id DESC`, { userId: user.id })
+      WHERE (w.assignee_id=@userId OR ${trashedByMe}) AND w.deleted_at IS NOT NULL ORDER BY w.deleted_at DESC,w.id DESC`, manager(user))
     return Response.json(rows)
   }
-  // 복원: 주담당자만. 원래 있던 공간(팀·개인·전사 공개)으로 돌아가고 캘린더·칸반에 바로 알린다.
+  // 복원: 주담당자, 또는 지운 팀원 업무 수정·삭제 권한자. 원래 있던 공간(팀·개인·전사 공개)으로 돌아가고 캘린더·칸반에 바로 알린다.
   if (request.method === 'POST' && path.length === 2 && path[1] === 'restore') {
     const id = trashId(path[0])
     return calendarTransaction(db, async (tx, changed) => {
-      const row = await mine(tx, user, id, true)
+      const row = await trashed(tx, user, id, { lock: true, restore: true })
       await query(tx, 'UPDATE team_work SET deleted_at=NULL,deleted_by=NULL,edit_version=NEWID() WHERE id=@id', { id })
       const scope = scopeOf(row)
       const [saved] = await readWork(tx, 'w.id=@id', { id }, false, scope)
@@ -69,7 +77,7 @@ export async function teamTrash(db, request, path, user) {
   // 영구 삭제: 주담당자만, 휴지통에 있는 업무만.
   if (request.method === 'DELETE' && path.length === 1) {
     const id = trashId(path[0])
-    await mine(db, user, id)
+    await trashed(db, user, id)
     await purge(db, [id])
     return new Response(null, { status: 204 })
   }

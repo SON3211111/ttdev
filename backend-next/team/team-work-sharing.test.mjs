@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { teamWork } from './team-work.mjs'
+import { managesTeamWork, teamWork } from './team-work.mjs'
+import { canViewAll } from './team-auth.mjs'
 import { calendarTransaction } from './calendar-events.mjs'
 
 const dateRange = 'from=2026-12-01&to=2026-12-31'
@@ -114,6 +115,7 @@ function notesDb(assigneeId) {
       if (sql.includes('edit_version=NEWID()')) version = nextVersion
       if (sql.includes('OUTPUT inserted.edit_version')) return { recordset: [{ version }] }
       if (sql.includes('FROM teams')) return { recordset: [{ kind: 'SALES' }] }
+      if (sql.includes('FROM work_categories')) return { recordset: ['QUOTE', 'MEETING', 'DEVELOP', 'HR'].map(code => ({ code })) }
       return { recordset: /^\s*SELECT/u.test(sql) ? [{ id: 5, assigneeId, version, category: 'MEETING', status: 'WAITING', dueDate: '2026-12-31', alertJson: '[]' }] : [] }
     },
   })
@@ -228,6 +230,19 @@ test('only the assignee may change team work; teammates, outsiders, unknown stat
     error => error.status === 400)
 })
 
+// 2026-12-29: 팀원 업무 수정·삭제·다른 팀 업무 보기 권한
+test('a team work manager covers only the own team, never personal work or another team', () => {
+  const user = { id: 1, teamId: 3, canManageTeamWork: true }
+  assert.equal(managesTeamWork(user, { workTeamId: 3 }), true)
+  assert.equal(managesTeamWork(user, { workTeamId: 4 }), false)
+  assert.equal(managesTeamWork(user, { workTeamId: null, companyTeamId: null }), false)
+  assert.equal(managesTeamWork(user, { companyVisible: true, workTeamId: null, companyTeamId: 3 }), true)
+  assert.equal(managesTeamWork(user, { companyVisible: true, workTeamId: null, companyTeamId: 4 }), false)
+  assert.equal(managesTeamWork({ id: 1, teamId: 3 }, { workTeamId: 3 }), false)
+  assert.equal(managesTeamWork({ id: 1, teamId: null, canManageTeamWork: true }, { workTeamId: null }), false)
+  assert.deepEqual([{ isAdmin: true }, { canViewAllTeams: true }, { canManageTeamWork: true }, {}].map(canViewAll), [true, true, false, false])
+})
+
 // 업무 구분 통합·여러 개(2026-12-17): 첫 번째가 대표(category), 전부는 categories(쉼표). 대표만 보내는 예전 요청은 추가 구분을 지우지 않는다.
 const putWork = value => new Request('http://localhost/work/5', { method: 'PUT', body: JSON.stringify({ title: '구분 시험', startDate: '2026-12-01', dueDate: '2026-12-31', status: 'WAITING', baseVersion: originalVersion, ...value }) })
 
@@ -260,5 +275,6 @@ test('an old client sending only the same primary category keeps the extra categ
 test('category filter matches any picked category, not only the primary', async () => {
   const { db, seen } = captureDb([])
   await teamWork(db, new Request('http://localhost/work'), [], new URLSearchParams('category=QUOTE'), { id: 1 }, { team: 2 })
-  assert.match(seen.statement, /CHARINDEX\(',QUOTE,',','\+COALESCE\(w\.categories,w\.category\)\+','\)>0/)
+  assert.match(seen.statement, /CHARINDEX\(','\+@category\+',',','\+COALESCE\(w\.categories,w\.category\)\+','\)>0/)
+  assert.equal(seen.bindings.category, 'QUOTE')
 })

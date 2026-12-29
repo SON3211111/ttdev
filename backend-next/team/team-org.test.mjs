@@ -31,7 +31,7 @@ test('account deletion is admin-only, refuses own account, and keeps the row as 
           statements.push(sql)
           if (sql.startsWith('SELECT title,is_admin')) return { recordset: [{ title: null, isAdmin: true }] }
           if (sql.startsWith('SELECT id,title')) return { recordset: [{ id: 2, title: '팀장', teamId: 10, managedTeamId: 10, isAdmin: false, isActive: true }] }
-          if (sql.startsWith('UPDATE team_users') || sql.startsWith('DELETE FROM team_sessions') || sql.startsWith('INSERT INTO team_org_history')) return { recordset: [] }
+          if (sql.startsWith('SELECT code,name FROM job_titles') || sql.startsWith('UPDATE team_users') || sql.startsWith('DELETE FROM team_sessions') || sql.startsWith('INSERT INTO team_org_history')) return { recordset: [] }
           assert.fail('Unexpected delete SQL: ' + sql)
         },
       }
@@ -64,7 +64,8 @@ test('administrator creates an employee with a hashed password and no admin role
             insert = parameters
             return { recordset: [{ id: 2 }] }
           }
-          if (sql.startsWith('INSERT INTO team_org_history')) return { recordset: [] }
+          if (sql.startsWith('INSERT INTO team_org_history') || sql.startsWith('SELECT code,name FROM job_titles')) return { recordset: [] }
+          if (sql.startsWith('SELECT code FROM job_titles')) return { recordset: [{ code: '본부장' }] }
           if (sql.includes('LEFT JOIN teams')) return { recordset: [{ id: 2, title: '본부장', isAdmin: false }] }
           assert.fail('Unexpected account SQL')
         },

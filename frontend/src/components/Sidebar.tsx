@@ -6,15 +6,15 @@ import { setSettingsSection, useSettingsSection } from './settings-section'
 
 // 오늘·지연·완료 업무와 알림은 '업무' 안의 탭(workTabViews)입니다. 위쪽 알림 종의 '알림 전체 보기'도 그 탭으로 갑니다.
 // 대시보드(2026-12-17 다시 분리)는 팀 공간의 이번 주 현황, 팀이 없는 회사 관리자는 전사 현황.
-// 메뉴마다 [키, 화면, 이름, 아이콘]. '조직 관리'와 '설정'은 같은 설정 화면(settings)의 다른 부분을 엽니다.
+// 메뉴마다 [키, 화면, 이름, 아이콘]. '관리'와 '설정'은 같은 설정 화면(settings)의 다른 부분을 엽니다.
 const links = [
   ['portal', 'portal', '홈', House], ['workspace', 'workspace', '워크스페이스', LayoutGrid], ['calendar', 'calendar', '캘린더', CalendarDays],
   ['board', 'board', '업무', Columns3], ['dashboard', 'dashboard', '대시보드', Gauge],
   ['clients', 'clients', '업체 관리', Building2], ['reports', 'reports', '회의·보고서', ClipboardList],
-  ['admin', 'settings', '조직 관리', Network], ['settings', 'settings', '설정', Settings],
+  ['admin', 'settings', '관리', Network], ['settings', 'settings', '설정', Settings],
 ] as const
 // 2026-12-18에 사이드바 '설정'을 빼고 프로필 메뉴로 옮겼다가 2026-12-21에 다시 넣었습니다(모든 사용자).
-// '설정'은 내 정보·화면 설정·보안·도움말을 한 화면에 함께 보여 주고, '조직 관리'는 관리자만 봅니다.
+// '설정'은 내 정보·화면 설정·보안·도움말을 한 화면에 함께 보여 주고, '관리'는 관리자와 관리 권한을 받은 직원만 봅니다.
 
 // 와이어프레임처럼 사이드바 맨 위에서 팀 공간과 개인 공간을 전환합니다. 업체 관리는 영업형 팀에만, 보고서는 팀 공간에만 있습니다.
 export default function Sidebar({ view, navigate, overdue, open, close, signedIn, personal, teamName, userName, showClients, showDashboard,

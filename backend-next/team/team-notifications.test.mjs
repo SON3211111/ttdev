@@ -38,7 +38,8 @@ test('changing status or dates of someone else’s work tells the assignee what 
 test('moving work to a new assignee notifies the new assignee as an assignment', async () => {
   const { db, inserts } = fakeDb()
   await notifyWork(db, actor, work, { ...work, assigneeId: 5 })
-  assert.deepEqual([inserts[0].userId, inserts[0].kind], [5, 'ASSIGNED'])
+  // 새 담당자에게는 배정, 전 담당자에게는 담당자가 바뀌었다고 알린다.
+  assert.deepEqual(inserts.map(item => [item.userId, item.kind]).sort((a, b) => b[0] - a[0]), [[5, 'ASSIGNED'], [work.assigneeId, 'CHANGED']])
 })
 
 test('a notification already made today is skipped, other errors are not', async () => {

@@ -1,8 +1,9 @@
 import { Building2, CalendarDays, CalendarRange, ClipboardCheck, UserRound, Users } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { canViewAll, teamGet, teamWrite, titleLabel, withTeam, type Team, type TeamMember, type TeamSession, type TeamUser } from '../api/team'
+import { canOpenAdmin, canViewAll, noTeamLabel, teamGet, teamWrite, titleLabel, withTeam, type Team, type TeamMember, type TeamSession, type TeamUser } from '../api/team'
 import TeamReports from './TeamReports'
-import OrgAdmin from './OrgAdmin'
+import AdminPage from './AdminPage'
+import { loadWorkCategories, useWorkCategories } from '../components/work-categories'
 import SettingsPage from '../components/SettingsPage'
 import { setSettingsSection } from '../components/settings-section'
 import MeetingList from '../components/MeetingList'
@@ -150,6 +151,12 @@ export default function TeamWorkspace({ onOpenChat, view, navigate, place }: {
     return () => controller.abort()
   }, [view])
 
+  // 업무구분 이름·색. 이 화면이 다시 그려지면 아래 캘린더·칸반·상세도 새 이름과 색으로 바뀐다.
+  useWorkCategories()
+  useEffect(() => {
+    if (user) loadWorkCategories().catch(error => setError(message(error)))
+  }, [user, view])
+
   // 초대 링크로 들어오면 어느 팀에 어떤 자리로 초대됐는지 먼저 읽습니다.
   useEffect(() => {
     if (!user) return
@@ -257,7 +264,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate, place }: {
   </>
 
   const settingsPanel = user && <SettingsPage user={user}
-    orgAdmin={isAdmin ? <OrgAdmin teams={teams} reloadTeams={reloadTeams} user={user} /> : undefined}
+    orgAdmin={canOpenAdmin(user) ? <AdminPage reloadTeams={reloadTeams} user={user} /> : undefined}
     profile={done => <ProfileSettings user={user} onChanged={changed => { setSession(current => current && { ...current, user: changed }); done() }} />}
     password={<PasswordSettings onChanged={() => {
       setSession(current => ({ ...current, user: null, setupRequired: false }))
@@ -391,7 +398,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate, place }: {
       </section>}
       {user && !portal && <section className="ttech-panel ttech-workspace-home" aria-labelledby="workspace-home-title">
         <h1 id="workspace-home-title">팀 업무</h1>
-        <p>{user.name} · {user.membershipTeamId ? user.membershipTeamName ?? user.teamName : user.title === '프로' ? '소속 없음' : '회사'} {titleLabel(user)}</p>
+        <p>{user.name} · {user.membershipTeamId ? user.membershipTeamName ?? user.teamName : noTeamLabel(user)} {titleLabel(user)}</p>
         <button type="button" onClick={() => navigate('workspaces')}>내 워크스페이스 열기</button>
       </section>}
     </main>

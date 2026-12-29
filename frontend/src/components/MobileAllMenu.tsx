@@ -1,6 +1,6 @@
 import { Building2, ChevronRight, ClipboardList, Gauge, LogOut, Network, Settings } from 'lucide-react'
 import TrashButton from './TrashDialog'
-import { titleLabel, type Team, type TeamUser } from '../api/team'
+import { canOpenAdmin, titleLabel, type Team, type TeamUser } from '../api/team'
 import { setSettingsSection, useSettingsSection, type SettingsSection } from './settings-section'
 import type { View, WorkDetailLocation } from './smartwork-data'
 import { useBackClose } from './use-back-close'
@@ -20,14 +20,14 @@ export default function MobileAllMenu({ user, view, navigate, close, logout, ope
   const others = teams?.filter(team => team.id !== ownTeamId) ?? []
   const section = useSettingsSection()
   useBackClose(true, close)
-  // 관리자는 조직 관리와 설정이 같은 화면(settings)의 다른 부분이다(TopHeader와 같은 규칙).
-  const inSettings = view === 'settings' && !(user.isAdmin && (section ?? 'admin') === 'admin')
+  // '관리'와 설정은 같은 화면(settings)의 다른 부분이다(TopHeader와 같은 규칙).
+  const inSettings = view === 'settings' && !(canOpenAdmin(user) && (section ?? 'admin') === 'admin')
   const openSettings = (section: SettingsSection) => { setSettingsSection(section); navigate('settings') }
   const menus: [string, string, typeof Gauge, () => void][] = [
     ['reports', '회의·보고서', ClipboardList, () => navigate('reports')],
     ...showDashboard ? [['dashboard', '대시보드', Gauge, () => navigate('dashboard')] as [string, string, typeof Gauge, () => void]] : [],
     ...showClients ? [['clients', '업체 관리', Building2, () => navigate('clients')] as [string, string, typeof Gauge, () => void]] : [],
-    ...user.isAdmin ? [['admin', '조직 관리', Network, () => openSettings('admin')] as [string, string, typeof Gauge, () => void]] : [],
+    ...canOpenAdmin(user) ? [['admin', '관리', Network, () => openSettings('admin')] as [string, string, typeof Gauge, () => void]] : [],
   ]
   return <section className="sw-all" aria-label="전체 메뉴">
     <header className="sw-all-profile">

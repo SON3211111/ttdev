@@ -1,6 +1,7 @@
 import { ChevronRight, Clock } from 'lucide-react'
 import { CategoryBadges, OverdueBadge } from './SharedBadges'
 import { overdueDays, type Task } from './smartwork-data'
+import { categoryStyle } from './work-categories'
 
 const shortName = (name: string) => name.replace(/\s*\(.*\)$/, '')
 const shortDate = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(-2))}`
@@ -10,7 +11,7 @@ export default function DayTaskCard({ task, today, showOwner, open }: { task: Ta
   const done = task.status === '완료', late = overdueDays(task, today)
   const period = task.start !== task.end ? `${shortDate(task.start)} ~ ${shortDate(task.end)}` : ''
   const time = task.time ? task.time + (task.endTime ? '–' + task.endTime : '') : ''
-  return <button type="button" className={`sw-ds-task sw-event-${task.category}${done ? ' sw-ds-done' : ''}`} onClick={open}>
+  return <button type="button" className={`sw-ds-task${done ? ' sw-ds-done' : ''}`} style={categoryStyle(task.category)} onClick={open}>
     <span className="sw-ds-main">
       <span className="sw-ds-top"><CategoryBadges categories={task.categories} />{time && <span className="sw-ds-time"><Clock size={12} aria-hidden="true" />{time}</span>}</span>
       <strong>{task.title || task.company}</strong>

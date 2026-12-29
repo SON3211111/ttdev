@@ -14,9 +14,11 @@ const invalidLogin = () => new ApiError(401, 'UNAUTHORIZED', '이메일 또는 �
 const loginAttempts = loginLimiter()
 // 세션과 로그인 응답에 쓰는 사용자 정보입니다. 관리자는 소속 팀이 없습니다.
 const userColumns = `u.id,u.name,u.email,CASE WHEN u.managed_team_id IS NULL THEN 'MEMBER' ELSE 'LEAD' END AS role,
-  u.is_admin AS isAdmin,u.title,u.team_id AS membershipTeamId,u.managed_team_id AS managedTeamId,
+  u.is_admin AS isAdmin,CAST(u.is_admin|u.can_manage_org AS bit) AS canManageOrg,CAST(u.is_admin|u.can_manage_work AS bit) AS canManageWork,
+  u.can_manage_team_work AS canManageTeamWork,CAST(u.is_admin|u.can_view_all_teams AS bit) AS canViewAllTeams,
+  u.title,COALESCE((SELECT j.name FROM job_titles j WHERE j.code=u.title),u.title) AS titleName,u.team_id AS membershipTeamId,u.managed_team_id AS managedTeamId,
   COALESCE(u.managed_team_id,u.team_id) AS teamId,m.name AS membershipTeamName,
-  COALESCE(t.name,CASE WHEN u.title=N'프로' THEN N'소속 없음' ELSE N'회사' END) AS teamName,COALESCE(t.kind,'SUPPORT') AS teamKind`
+  COALESCE(t.name,CASE WHEN u.title IS NULL OR u.title IN (N'대표',N'본부장') THEN N'회사' ELSE N'소속 없음' END) AS teamName,COALESCE(t.kind,'SUPPORT') AS teamKind`
 const userJoin = 'team_users u LEFT JOIN teams t ON t.id=COALESCE(u.managed_team_id,u.team_id) LEFT JOIN teams m ON m.id=u.team_id'
 
 export const issueToken = () => randomBytes(32).toString('hex')
@@ -89,9 +91,16 @@ export function requireAdmin(user) {
   if (!user.isAdmin) throw new ApiError(403, 'FORBIDDEN', '관리자 권한이 필요합니다.')
 }
 
-// 회사 관리자만 다른 팀을 읽기 전용으로 볼 수 있습니다.
-export const titles = ['대표', '본부장', '팀장', '프로']
-export const canViewAll = user => !!user.isAdmin
+// 관리 메뉴별 권한(2026-12-29). 관리자는 둘 다 가진다. 권한을 주고 빼는 것은 관리자만 한다(requireAdmin).
+export function requireOrgManager(user) {
+  if (!user.isAdmin && !user.canManageOrg) throw new ApiError(403, 'FORBIDDEN', '직원·팀 관리 권한이 필요합니다.')
+}
+export function requireWorkManager(user) {
+  if (!user.isAdmin && !user.canManageWork) throw new ApiError(403, 'FORBIDDEN', '업무 종류 추가·삭제 권한이 필요합니다.')
+}
+
+// 관리자와 '다른 팀 업무 보기' 권한을 받은 직원은 다른 팀을 읽기 전용으로 본다(개인 업무는 제외).
+export const canViewAll = user => !!(user.isAdmin || user.canViewAllTeams)
 // 팀 일(서로 업무 배정·수정, 팀 주간보고 쓰기, 팀원 보고 내용 읽기)은 그 팀 구성원 누구나 동등하게 한다(2026-12-11 사용자 결정).
 // 직급(대표·본부장·팀장)은 표시용이다. 관리자는 팀에 속하지 않고, 다른 팀은 읽기 전용으로만 본다(route.js teamScope).
 export const canManageTeam = (user, teamId) => teamId != null && user.teamId === teamId

@@ -202,6 +202,9 @@ async function connect() {
         ALTER TABLE dbo.team_work ADD categories varchar(200) NULL`)
       await tx.request().batch(`UPDATE dbo.team_work SET categories=category WHERE categories IS NULL`)
       await migrateWorkTrash(tx)
+      await migrateWorkCategories(tx)
+      await migrateManagerPermissions(tx)
+      await migrateJobTitles(tx)
     })
     return pool
   } catch (error) {
@@ -411,6 +414,76 @@ export async function migrateWorkTrash(tx) {
     DROP INDEX team_work_trash ON dbo.team_work;
   IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.team_work') AND name=N'team_work_deleted')
     CREATE INDEX team_work_deleted ON dbo.team_work(deleted_at,assignee_id);`)
+}
+
+// 업무구분 표(2026-12-29): 처음 만들 때만 기존 11개를 넣는다(관리자가 지운 구분이 다시 생기지 않게).
+// team_work.category의 고정 목록 제약은 이 표를 가리키는 외래키로 바꾼다. default_kinds는 그 팀 유형의 새 업무에 처음 켜 둘 구분.
+export async function migrateWorkCategories(tx) {
+  await tx.request().batch(`IF OBJECT_ID(N'dbo.work_category_code', N'SO') IS NULL
+    EXEC(N'CREATE SEQUENCE dbo.work_category_code AS int START WITH 1 INCREMENT BY 1 NO CACHE')`)
+  await tx.request().batch(`IF OBJECT_ID(N'dbo.work_categories', N'U') IS NULL
+  BEGIN
+    CREATE TABLE dbo.work_categories (
+      code varchar(12) NOT NULL CONSTRAINT work_categories_pk PRIMARY KEY,
+      name nvarchar(20) NOT NULL CONSTRAINT work_categories_name UNIQUE,
+      color char(7) NOT NULL,
+      group_name nvarchar(20) NOT NULL,
+      sort_order int NOT NULL,
+      default_kinds varchar(40) NULL,
+      is_system bit NOT NULL CONSTRAINT work_categories_system_default DEFAULT 0
+    );
+    INSERT INTO dbo.work_categories(code,name,color,group_name,sort_order,default_kinds,is_system) VALUES
+      ('QUOTE',N'견적','#38adf6',N'영업',10,'SALES',1), ('DELIVERY',N'납품','#2fb06c',N'영업',20,NULL,1),
+      ('MEETING',N'회의·협의','#f89f96',N'공통',30,NULL,1), ('DEVELOP',N'개발','#6d82ea',N'개발·기술',40,'DEV,TECH',0),
+      ('TEST',N'테스트','#ffd55c',N'개발·기술',50,NULL,0), ('FIELD',N'현장지원','#62d3a2',N'개발·기술',60,NULL,0),
+      ('PURCHASE',N'구매','#ff8250',N'지원',70,'SUPPORT',0), ('APPROVAL',N'결재','#f4574d',N'지원',80,NULL,0),
+      ('HR',N'인사','#a6b1f0',N'지원',90,NULL,0), ('ACCOUNTING',N'회계','#bccb4a',N'지원',100,NULL,0),
+      ('OTHER',N'기타','#8f959c',N'공통',110,NULL,1);
+  END`)
+  await tx.request().batch(`IF OBJECT_ID(N'dbo.team_work_category_fk', N'F') IS NULL
+  BEGIN
+    IF OBJECT_ID(N'dbo.team_work_category', N'C') IS NOT NULL ALTER TABLE dbo.team_work DROP CONSTRAINT team_work_category;
+    ALTER TABLE dbo.team_work ADD CONSTRAINT team_work_category_fk FOREIGN KEY (category) REFERENCES dbo.work_categories(code);
+  END`)
+}
+
+// 직급 표(2026-12-29): 처음 만들 때만 기존 4개를 넣는다. team_users.title의 고정 목록 제약은 이 표를 가리키는 외래키로 바꾸고,
+// 소속 규칙 제약은 추가한 직급도 '프로'와 같은 규칙(팀원, 담당 팀 없음)으로 받게 한다.
+export async function migrateJobTitles(tx) {
+  await tx.request().batch(`IF OBJECT_ID(N'dbo.job_title_code', N'SO') IS NULL
+    EXEC(N'CREATE SEQUENCE dbo.job_title_code AS int START WITH 1 INCREMENT BY 1 NO CACHE')`)
+  await tx.request().batch(`IF OBJECT_ID(N'dbo.job_titles', N'U') IS NULL
+  BEGIN
+    CREATE TABLE dbo.job_titles (
+      code nvarchar(10) NOT NULL CONSTRAINT job_titles_pk PRIMARY KEY,
+      name nvarchar(10) NOT NULL CONSTRAINT job_titles_name UNIQUE,
+      sort_order int NOT NULL,
+      is_system bit NOT NULL CONSTRAINT job_titles_system_default DEFAULT 0
+    );
+    INSERT INTO dbo.job_titles(code,name,sort_order,is_system) VALUES (N'대표',N'대표',10,1), (N'본부장',N'본부장',20,1), (N'팀장',N'팀장',30,1), (N'프로',N'프로',40,1);
+  END`)
+  await tx.request().batch(`IF OBJECT_ID(N'dbo.team_users_title_fk', N'F') IS NULL
+  BEGIN
+    IF OBJECT_ID(N'dbo.team_users_title_check', N'C') IS NOT NULL ALTER TABLE dbo.team_users DROP CONSTRAINT team_users_title_check;
+    ALTER TABLE dbo.team_users DROP CONSTRAINT team_users_membership_by_title;
+    ALTER TABLE dbo.team_users ADD CONSTRAINT team_users_membership_by_title CHECK (
+      (is_admin=1 AND title IS NULL AND role='MEMBER' AND team_id IS NULL AND managed_team_id IS NULL) OR
+      (is_admin=0 AND title IS NOT NULL AND (
+        (title NOT IN (N'본부장',N'팀장') AND role='MEMBER' AND managed_team_id IS NULL) OR
+        (title=N'본부장' AND role='MEMBER') OR
+        (title=N'팀장' AND role='LEAD' AND managed_team_id IS NOT NULL AND team_id IS NOT NULL AND managed_team_id=team_id))));
+    ALTER TABLE dbo.team_users ADD CONSTRAINT team_users_title_fk FOREIGN KEY (title) REFERENCES dbo.job_titles(code);
+  END`)
+}
+
+// 직원별 권한(2026-12-29): 관리 메뉴(조직관리·업무구분 관리)와 업무(팀 업무 관리·전체 팀 조회). 관리자가 직원마다 따로 준다.
+export async function migrateManagerPermissions(tx) {
+  await tx.request().batch(`IF COL_LENGTH('dbo.team_users','can_manage_org') IS NULL
+    ALTER TABLE dbo.team_users ADD can_manage_org bit NOT NULL CONSTRAINT team_users_manage_org_default DEFAULT 0,
+      can_manage_work bit NOT NULL CONSTRAINT team_users_manage_work_default DEFAULT 0;
+    IF COL_LENGTH('dbo.team_users','can_manage_team_work') IS NULL
+    ALTER TABLE dbo.team_users ADD can_manage_team_work bit NOT NULL CONSTRAINT team_users_manage_team_work_default DEFAULT 0,
+      can_view_all_teams bit NOT NULL CONSTRAINT team_users_view_all_teams_default DEFAULT 0`)
 }
 
 export async function database() {

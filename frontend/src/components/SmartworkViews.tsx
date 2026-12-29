@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Building2, CalendarClock, CircleAlert, Clock3, SquareKanban, X } from 'lucide-react'
 import { CategoryBadge, CategoryBadges } from './SharedBadges'
 import { MemoText } from './MemoText'
-import { allCategories, categoryLabel, type Category, type Task } from './smartwork-data'
+import type { Task } from './smartwork-data'
+import { categoryLabel, categoryStyle, workCategories, type Category } from './work-categories'
 
 // 업체 한 줄(서버가 업체마다 센 값, GET work/companies). 업무 이력은 상세를 열 때 따로 읽는다.
 // 2026-12-15: 상태별 건수·기한 초과·마지막 활동·다음 미팅·구분별 건수·견적→납품을 더했다(예전 서버는 보내지 않아 0으로 본다).
@@ -36,10 +37,10 @@ function StatusStack({ row, width }: { row: CompanyRow; width: number }) {
 const statusLegend = <p className="sw-legend" aria-hidden="true">{['대기', '진행 중', '완료'].map((status, index) => <span key={status}><i className={'sw-stack-' + index} />{status}</span>)}</p>
 
 // 업무 구분 도넛(2026-12-17: 통합 구분 전부, 여러 구분을 고른 업무는 구분마다 1건씩 센다): 조각 사이 2px 틈, 범례에 건수·비율을 항상 적는다(라이트의 자홍은 바탕 대비가 낮아 숫자로 보완). 화면 읽기용 표를 함께 둔다.
-const donutOrder: Category[] = allCategories
+const donutOrder = () => workCategories().map(item => item.code)
 function CategoryDonut({ counts }: { counts: Partial<Record<Category, number>> }) {
   const [active, setActive] = useState<Category>()
-  const parts = donutOrder.map(category => ({ category, count: counts[category] ?? 0 })).filter(part => part.count > 0)
+  const parts = donutOrder().map(category => ({ category, count: counts[category] ?? 0 })).filter(part => part.count > 0)
   const total = parts.reduce((sum, part) => sum + part.count, 0)
   if (!total) return <p className="sw-empty">아직 업무가 없습니다.</p>
   const radius = 42, circumference = 2 * Math.PI * radius, gap = parts.length > 1 ? 2 : 0
@@ -51,7 +52,7 @@ function CategoryDonut({ counts }: { counts: Partial<Record<Category, number>> }
     <svg viewBox="0 0 100 100" role="img" aria-label="업무 구분 비율" onMouseLeave={() => setActive(undefined)}>
       <circle cx="50" cy="50" r={radius} className="sw-donut-track" />
       {segments.map(({ length, offset, ...part }) =>
-        <circle key={part.category} cx="50" cy="50" r={radius} className={`sw-donut-part sw-cat-${part.category}${active && active !== part.category ? ' is-dim' : ''}`}
+        <circle key={part.category} cx="50" cy="50" r={radius} className={`sw-donut-part${active && active !== part.category ? ' is-dim' : ''}`} style={categoryStyle(part.category)}
           strokeDasharray={`${Math.max(0.1, length - gap)} ${circumference}`} strokeDashoffset={-offset} onMouseEnter={() => setActive(part.category)}>
           <title>{`${categoryLabel(part.category)} ${part.count}건 (${Math.round(part.count / total * 100)}%)`}</title>
         </circle>)}
@@ -59,7 +60,7 @@ function CategoryDonut({ counts }: { counts: Partial<Record<Category, number>> }
       <text x="50" y="61" className="sw-donut-caption">{pick ? categoryLabel(pick.category) : '구분 합계'}</text>
     </svg>
     <ul className="sw-donut-legend">{parts.map(part => <li key={part.category} onMouseEnter={() => setActive(part.category)} onMouseLeave={() => setActive(undefined)}>
-      <i className={`sw-cat-${part.category}`} aria-hidden="true" /><span>{categoryLabel(part.category)}</span>
+      <i style={categoryStyle(part.category)} aria-hidden="true" /><span>{categoryLabel(part.category)}</span>
       <b>{part.count}건</b><small>{Math.round(part.count / total * 100)}%</small>
     </li>)}</ul>
   </div>
@@ -191,7 +192,7 @@ export function ClientsView({ teamName, companies, search, today, loadHistory, o
             {/* 비율은 오른쪽에 따로(2026-12-21): 문장이 줄바꿈돼도 '(0%)'만 아랫줄에 떨어지지 않게 */}
             {quotesDone > 0 && <p className="sw-crm-convert"><span>완료한 견적 <b>{quotesDone}건</b> 중 <b>{quotesDelivered}건</b>이 납품으로 이어졌어요</span>
               <strong aria-label={`납품 전환율 ${Math.round(quotesDelivered / quotesDone * 100)}%`}>{Math.round(quotesDelivered / quotesDone * 100)}%</strong></p>}
-            <div className="sr-only"><table><caption>업무 구분별 건수</caption><tbody>{donutOrder.map(category => <tr key={category}><th scope="row">{categoryLabel(category)}</th><td>{counts[category] ?? 0}</td></tr>)}</tbody></table></div>
+            <div className="sr-only"><table><caption>업무 구분별 건수</caption><tbody>{donutOrder().map(category => <tr key={category}><th scope="row">{categoryLabel(category)}</th><td>{counts[category] ?? 0}</td></tr>)}</tbody></table></div>
         </section>
       </div>
       <section className="sw-card sw-module sw-crm-table-card">

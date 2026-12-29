@@ -1,6 +1,7 @@
+import { askConfirm } from './ask-confirm'
 import { useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Bell, CalendarDays, Check, ChevronDown, Clock, Eye, FileText, Link2, Maximize2, Plus, Printer, Search, Trash2, UserRound, Users, X } from 'lucide-react'
-import { teamGet, type TeamKind } from '../api/team'
+import { teamGet } from '../api/team'
 import { useBackClose } from './use-back-close'
 import ConfirmPopup from './ConfirmPopup'
 import { ApiRequestError } from '../api/request'
@@ -11,7 +12,8 @@ import DateField from './DateField'
 import PickMenu from './PickMenu'
 import TimeField from './TimeField'
 import CollaboratorPicker, { CollaboratorChips } from './CollaboratorPicker'
-import { alertOptions, categoryGroups, categoryLabel, visibilityLabels, workCode, type Category, type Person, type Task, type WorkStatus } from './smartwork-data'
+import { categoryGroups, categoryLabel, categoryStyle, defaultCategory, type Category } from './work-categories'
+import { alertOptions, visibilityLabels, workCode, type Person, type Task, type WorkStatus } from './smartwork-data'
 
 export type DrawerState = { date: string; task?: Task; source?: Task }
 const shortName = (name: string) => name.replace(/\s*\(.*\)$/, '')
@@ -19,23 +21,20 @@ export type SaveTarget = keyof typeof visibilityLabels
 const statuses: WorkStatus[] = ['대기', '진행 중', '완료']
 const historyLabels: Record<string, string> = {
   startDate: '시작일', dueDate: '종료일', time: '시작 시각', endTime: '종료 시각', status: '상태', assigneeId: '담당자', visibility: '공개 범위', collaborators: '멤버', trash: '위치',
+  title: '제목', company: '업체', categories: '업무 구분', notes: '메모',
 }
 const historyStatuses: Record<string, WorkStatus> = { WAITING: '대기', IN_PROGRESS: '진행 중', DONE: '완료' }
 const localDateTime = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Seoul' })
 const localTime = new Intl.DateTimeFormat('ko-KR', { timeStyle: 'short', timeZone: 'Asia/Seoul' })
 // 새 업무의 작성 중 메모: 패널을 닫거나 새로고침해도 이 탭에서는 남깁니다(탭을 닫으면 사라짐, 같은 PC의 다른 계정과 섞이지 않게 sessionStorage).
 const NEW_NOTE_DRAFT = 'ttech:new-work-note'
-// 새 업무의 처음 구분: 구분 목록은 모든 팀이 같고, 처음 켜 둘 구분만 팀 유형에 흔한 것으로.
-const defaultCategory: Record<TeamKind, Category> = { SALES: 'estimate', DEV: 'develop', TECH: 'develop', SUPPORT: 'purchase' }
-// 구분 묶음은 내 팀 유형의 묶음을 맨 위에, 공통은 맨 아래에 둔다.
-const ownGroup: Record<TeamKind, string> = { SALES: '영업', DEV: '개발·기술', TECH: '개발·기술', SUPPORT: '지원' }
-const groupsFor = (kind: TeamKind) => [...categoryGroups].sort((a, b) => Number(b.label === ownGroup[kind]) - Number(a.label === ownGroup[kind]) || Number(a.label === '공통') - Number(b.label === '공통'))
 const AUTOSAVE_MS = 1200
 type WorkChange = { id: number; actorName: string; changedAt: string; changes: Record<string, { before: string | null; after: string | null }> }
 
 function historyValue(field: string, value: string | null) {
   if (value === null) return '미정'
   if (field === 'visibility') return visibilityLabels[value as SaveTarget] ?? value
+  if (field === 'categories') return value.split(',').map(categoryLabel).join(', ')
   return field === 'status' ? historyStatuses[value] ?? value : value
 }
 
@@ -73,7 +72,7 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
   const kind = useContext(KindContext)
   // 팀 유형의 구분을 보여주고, 팀 유형이 바뀌기 전에 저장된 구분이면 그 구분도 함께 보여줍니다.
   // 구분 여러 개(2026-12-17): 누른 순서대로 쌓고 첫 번째가 대표(캘린더 색). 마지막 하나는 끌 수 없다. 새 업무는 팀 유형에 흔한 구분 하나로 시작.
-  const initialPicked = (): Category[] => source ? ['delivery'] : task?.categories?.length ? task.categories : task ? [task.category] : [defaultCategory[kind]]
+  const initialPicked = (): Category[] => source ? ['DELIVERY'] : task?.categories?.length ? task.categories : task ? [task.category] : [defaultCategory(kind)]
   const [picked, setPicked] = useState<Category[]>(initialPicked)
   // 구분 고르기는 평소엔 고른 구분 한 줄만, '변경'을 눌러야 전체 목록이 펼쳐진다(2026-12-17).
   const [catOpen, setCatOpen] = useState(false)
@@ -293,13 +292,13 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
       <FieldsTag className="sw-drawer-fields" {...(reading ? {} : { disabled: !editable || pending })}>
         {error && <p role="alert" className="sw-error">{error}</p>}
         {conflict && reload && <button type="button" className="sw-secondary" onClick={() => {
-          if (window.confirm('저장하지 않은 변경이 사라집니다. 최신 내용을 불러올까요?')) void run(reload)
+          void askConfirm({ title: '최신 내용을 불러올까요?', text: '저장하지 않은 변경은 사라져요.', action: '불러오기' }).then(yes => { if (yes) void run(reload) })
         }}>최신 내용 불러오기</button>}
         {task && !editable && <div className="sw-detail-summary">
           {/* 요약(2026-12-17): 구분 → 제목·업체, 그 아래 상태와 마감을 두 칸 카드 하나로(칩을 한 줄로 늘어놓지 않는다). 업무 번호는 아래 기록 줄. */}
           {/* 업무구분은 배지 대신 제목 위 작은 색 글자(색 점 + 이름, 가운뎃점으로 이어서). 첫 번째가 대표. */}
           <p className="sw-cat-eyebrow" aria-label={'업무구분: ' + task.categories.map(categoryLabel).join(', ')}>{task.categories.map(value =>
-            <span key={value} className={`sw-badge-${value}`}><i className="sw-badge-dot" aria-hidden="true" />{categoryLabel(value)}</span>)}</p>
+            <span key={value} style={categoryStyle(value)}><i className="sw-badge-dot" aria-hidden="true" />{categoryLabel(value)}</span>)}</p>
           <p className="sw-detail-title">{task.title || task.company || '제목 없음'}</p>
           {task.title && task.company && <p className="sw-detail-company">{task.company}</p>}
           {/* 날짜·시각이 가장 눈에 띄게(왼쪽, 굵게). 남은 날과 상태는 오른쪽에 작은 표시로. */}
@@ -343,7 +342,7 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
               {!source && <button type="button" className="sw-cat-toggle" aria-expanded={catOpen} aria-controls="sw-cat-picker" onClick={() => setCatOpen(open => !open)}>{catOpen ? '접기' : '변경'}<ChevronDown size={14} aria-hidden="true" /></button>}
             </div>
             {catOpen && <fieldset className="sw-cat-picker" id="sw-cat-picker"><legend className="sr-only">업무구분 고르기</legend>
-              {groupsFor(kind).map(group => <div className="sw-cat-group" key={group.label} role="group" aria-label={group.label}>
+              {categoryGroups(kind).map(group => <div className="sw-cat-group" key={group.label} role="group" aria-label={group.label}>
                 <span className="sw-cat-group-label">{group.label}</span>
                 <div className="sw-cat-chips">{group.items.map(value => {
                   const on = picked.includes(value), primary = picked[0] === value && picked.length > 1
@@ -440,7 +439,7 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
           cancel={() => setAskDelete(false)} confirm={() => { setAskDelete(false); void run(() => remove(task.id)) }} />}
         <span className="sw-footer-gap" />
         {!editable && task?.sourceQuoteId && <button className="sw-secondary" type="button" disabled={pending} onClick={() => openQuote(task.sourceQuoteId!)}>원본 견적</button>}
-        {task && canEdit && canManage && !editing && openDelivery && task.categories.includes('estimate') && task.status === '완료' && <button className="sw-secondary" type="button" disabled={pending} onClick={() => openDelivery(task)}>납품 등록</button>}
+        {task && canEdit && canManage && !editing && openDelivery && task.categories.includes('QUOTE') && task.status === '완료' && <button className="sw-secondary" type="button" disabled={pending} onClick={() => openDelivery(task)}>납품 등록</button>}
         {task && canEdit && !editing && <button className="sw-primary sw-edit-button" type="button" onClick={() => setEditing(true)}>수정</button>}
         {task && editable && <button className="sw-secondary" type="button" disabled={pending} onClick={cancelEdit}>취소</button>}
         {editable && <button className="sw-primary" type="submit" disabled={pending || conflict}>{task ? '저장' : '업무 저장'}</button>}</footer>

@@ -1,9 +1,9 @@
-// 설정 화면: 카드 한 장에 내 계정·화면·보안 지침을 위아래로 두고, 모든 줄을 제목·항목·값·버튼 칸에 맞춘다(2026-12-28). 관리자가 '조직 관리'를 고르면 그 화면을 대신 연다.
+// 설정 화면: 카드 한 장에 내 계정·화면·보안 지침을 위아래로 두고, 모든 줄을 제목·항목·값·버튼 칸에 맞춘다(2026-12-28). '관리'를 고르면 그 화면을 대신 연다.
 // 이름과 비밀번호 입력칸은 '변경'을 눌렀을 때만 열린다. 도움말은 뺐다.
 // 화면 설정은 preferences.ts에 저장되어 이 브라우저에만 적용되고, 이름·비밀번호는 서버에 저장됩니다.
 import { useState, type ReactNode } from 'react'
 import { ChevronDown } from 'lucide-react'
-import { titleLabel, type TeamUser } from '../api/team'
+import { noTeamLabel, titleLabel, type TeamUser } from '../api/team'
 import { todayOpenLabel } from './smartwork-data'
 import { savePreferences, usePreferences, type CalendarStart, type FontSize, type StartPage, type ThemeChoice } from './preferences'
 import { settingsTitles, useSettingsSection } from './settings-section'
@@ -32,9 +32,9 @@ export default function SettingsPage({ user, orgAdmin, profile, password }: {
   const [open, setOpen] = useState<'name' | 'password' | null>(null)
   const [saved, setSaved] = useState(false)
   const toggle = (part: 'name' | 'password') => { setSaved(false); setOpen(now => now === part ? null : part) }
-  // 정해 둔 부분이 없으면 관리자는 조직 관리, 나머지는 설정을 연다.
+  // 정해 둔 부분이 없으면 관리 권한이 있으면 관리, 나머지는 설정을 연다.
   const admin = !!orgAdmin && section !== 'profile'
-  const team = user.membershipTeamId ? user.membershipTeamName ?? user.teamName : user.title === '프로' ? '소속 없음' : '회사'
+  const team = user.membershipTeamId ? user.membershipTeamName ?? user.teamName : noTeamLabel(user)
 
   return <div className="sw-settings">
     <header className="sw-page-intro">

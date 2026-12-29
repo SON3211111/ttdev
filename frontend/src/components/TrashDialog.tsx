@@ -1,4 +1,4 @@
-// 업무 휴지통(2026-12-22): 내가 주담당자인 지운 업무. 되살리거나 바로 영구 삭제한다. 지운 지 30일이 지나면 서버가 완전히 지운다.
+// 업무 휴지통(2026-12-22): 내가 주담당자인 지운 업무(팀원 업무 수정·삭제 권한자는 자기가 지운 팀 업무도). 되살리거나 바로 영구 삭제한다. 지운 지 30일이 지나면 서버가 완전히 지운다.
 // 위치(사용자 결정): 위쪽 이름을 누르면 나오는 프로필 메뉴의 '휴지통'(지운 업무가 있으면 건수) → 팝업. 업무를 지우면 아래에 '되돌리기' 띠가 잠깐 뜬다.
 // 휴지통에 있는 동안 멤버·변경 이력·첨부·메모·회의록 연결은 그대로 남아, 되살리면 모두 돌아온다.
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -11,7 +11,7 @@ import ConfirmPopup from './ConfirmPopup'
 import { showTrashNotice, trashChanged, trashState, updateTrash, useTrashState } from './trash-store'
 
 type TrashItem = { id: number; title: string; company: string | null; status: 'WAITING' | 'IN_PROGRESS' | 'DONE'; startDate: string; dueDate: string
-  space: 'team' | 'personal' | 'company'; teamName: string | null; deletedAt: string; deletedByName: string | null; purgeAt: string; fileCount: number }
+  space: 'team' | 'personal' | 'company'; teamName: string | null; deletedAt: string; deletedByName: string | null; purgeAt: string; fileCount: number; /** 내가 담당자인 업무. 팀원 업무 수정·삭제 권한으로 지운 남의 업무는 되살리기만 한다. */ mine: boolean }
 
 const statusText = { WAITING: '대기', IN_PROGRESS: '진행 중', DONE: '완료' }
 const spaceText = { team: '팀', personal: '개인', company: '전사 공개' }
@@ -152,8 +152,8 @@ function TrashPanel({ openDetail, close }: { openDetail: (view: WorkDetailLocati
             <div className="sw-trash-actions">
               <button className="sw-trash-restore" type="button" disabled={pending !== undefined} onClick={() => setAsking({ item, kind: 'restore' })}
                 aria-label={`${item.title} 되살리기`} title="되살리기"><RotateCcw size={16} aria-hidden="true" /></button>
-              <button className="sw-trash-purge" type="button" disabled={pending !== undefined} onClick={() => setAsking({ item, kind: 'purge' })}
-                aria-label={`${item.title} 영구 삭제`} title="영구 삭제"><Trash2 size={16} aria-hidden="true" /></button>
+              {item.mine && <button className="sw-trash-purge" type="button" disabled={pending !== undefined} onClick={() => setAsking({ item, kind: 'purge' })}
+                aria-label={`${item.title} 영구 삭제`} title="영구 삭제"><Trash2 size={16} aria-hidden="true" /></button>}
             </div>
           </li>
         })}</ul>}

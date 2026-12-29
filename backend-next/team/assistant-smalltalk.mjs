@@ -25,7 +25,7 @@ export function smallTalkKind(question) {
   return null
 }
 
-const honorific = user => `${user.name}${user.title ? ' ' + user.title : ''}님`
+const honorific = user => `${user.name}${user.title ? ' ' + (user.titleName ?? user.title) : ''}님`
 
 async function todayCounts(db, user, today) {
   const [row] = await query(db, `SELECT

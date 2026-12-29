@@ -18,7 +18,7 @@ export async function runOrg(db, user, call) {
   }
   if (call.op === 'whois') {
     // 사내 디렉터리: 활성 직원 이름(팀 접미사 무시)으로 소속·직책. 같은 이름이 여럿이면 모두 보여 준다(추측하지 않는다).
-    const rows = await query(db, `SELECT u.name,COALESCE(t.name,N'소속 팀 없음') AS team,u.title FROM team_users u LEFT JOIN teams t ON t.id=u.team_id
+    const rows = await query(db, `SELECT u.name,COALESCE(t.name,N'소속 팀 없음') AS team,COALESCE((SELECT j.name FROM job_titles j WHERE j.code=u.title),u.title) AS title FROM team_users u LEFT JOIN teams t ON t.id=u.team_id
       WHERE u.is_active=1 AND (u.name=@p OR u.name LIKE @p+N' (%') ORDER BY t.sort_order,u.id`, { p: call.person })
     const line = row => `· ${shortName(row.name)} — ${row.team}${row.title ? ` (${row.title})` : ''}`
     if (!rows.length) return { kind: 'org', sources: [], unavailable: false, answer: `‘${call.person}’ 이름의 활성 직원을 찾지 못했습니다.` }

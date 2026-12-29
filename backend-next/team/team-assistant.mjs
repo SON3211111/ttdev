@@ -3298,7 +3298,7 @@ async function answerQuestion(db, request, user, input, question, allowInterpret
 
   // "다른 팀 업무도 볼 수 있어?"처럼 권한을 물으면 현재 계정의 열람 범위를 답하고, 함께 물은 업무 조회도 이어 붙인다.
   if (/(?:볼|조회할|열람할|확인할)\s*수\s*있|권한/u.test(question)) {
-    const note = canViewAll(user) ? '현재 계정은 관리자 권한이 있어 모든 팀의 업무·회의를 읽기 전용으로 볼 수 있습니다.'
+    const note = canViewAll(user) ? `현재 계정은 ${user.isAdmin ? '관리자' : '다른 팀 업무 보기'} 권한이 있어 모든 팀의 업무·회의를 읽기 전용으로 볼 수 있습니다.`
       : '현재 계정은 소속 팀과 본인 개인 업무·회의만 볼 수 있습니다. 다른 팀 업무는 관리자만 볼 수 있습니다.'
     const rest = question.split(/[?？]/u).filter(part => !/(?:볼|조회할|열람할|확인할)\s*수\s*있|권한/u.test(part)).join(' ').trim()
     const filters = rest && workQuestion(rest, null, user.name, today)

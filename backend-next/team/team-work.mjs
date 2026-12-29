@@ -1,18 +1,18 @@
 import { query } from '../db/db.mjs'
 import { calendarEvents, calendarTransaction } from './calendar-events.mjs'
 import { queryWorkList } from './work-list-queries.mjs'
-import { notifyWork } from './team-notifications.mjs'
+import { notifyTrashed, notifyWork } from './team-notifications.mjs'
 import { found } from '../lib/http.mjs'
 import { workAttachments } from './team-work-files.mjs'
 import { canManageTeam } from './team-auth.mjs'
+import { assertCategories } from './work-categories.mjs'
 import { ApiError, assertSameVersion, body, calendarMonth, choice, date, invalid, queryKeys, seoulToday, shiftDay, text, validate } from '../lib/validation.mjs'
 
-// 업무 구분(2026-12-17 통합): 팀 유형과 상관없이 모두 같은 목록에서 여러 개 고른다.
+// 업무 구분: 팀 유형과 상관없이 모두 같은 목록(work_categories 표, work-categories.mjs)에서 여러 개 고른다.
 // category는 처음 고른 대표 구분(캘린더 색), categories는 고른 순서대로 전부(쉼표로 이음, 집계·검색은 전부 포함).
 // 예전 행·직접 넣은 행은 categories가 비어 있을 수 있어 읽을 때 COALESCE(categories,category)로 본다.
-export const categories = ['QUOTE', 'DELIVERY', 'MEETING', 'DEVELOP', 'TEST', 'FIELD', 'PURCHASE', 'APPROVAL', 'HR', 'ACCOUNTING', 'OTHER']
 const categoryList = 'COALESCE(w.categories,w.category)'
-// 쉼표로 이은 구분 목록에 code가 들어 있는지(SQL 조건). code는 위 목록에서 고른 값만 넣는다.
+// 쉼표로 이은 구분 목록에 code가 들어 있는지(SQL 조건). code는 이 파일에 적은 기본 구분만 넣는다(요청 값은 매개변수로 넣는다).
 const hasCategory = (column, code) => `CHARINDEX(',${code},',','+${column}+',')>0`
 export const alertOptions = ['90일 전', '30일 전', '7일 전', '3일 전', '1일 전', '당일']
 const statuses = ['WAITING', 'IN_PROGRESS', 'DONE']
@@ -27,6 +27,10 @@ const projection = `w.id,w.title,w.company,w.category,${categoryList} AS categor
   (SELECT c.user_id AS id,cu.name,COALESCE(cu.managed_team_id,cu.team_id) AS teamId,ct.name AS teamName
     FROM team_work_collaborators c JOIN team_users cu ON cu.id=c.user_id LEFT JOIN teams ct ON ct.id=COALESCE(cu.managed_team_id,cu.team_id)
     WHERE c.work_id=w.id ORDER BY cu.name,c.user_id FOR JSON PATH) AS collaboratorJson`
+// '팀원 업무 수정·삭제' 권한(2026-12-29): 담당자가 아니어도 자기 팀 업무를 고치고 지우고 담당자를 바꾼다. 전체 공개 업무는 등록한 팀 기준.
+// 개인 업무는 팀이 없어 해당하지 않고, 멤버로만 걸친 다른 팀 업무도 빠진다. 공개 범위 옮기기는 담당자만 한다.
+export const managesTeamWork = (user, work) => !!user.canManageTeamWork && user.teamId != null
+  && (work.companyVisible ? work.companyTeamId : work.workTeamId) === user.teamId
 const forbidden = () => new ApiError(403, 'FORBIDDEN', '업무를 변경할 권한이 없습니다.')
 
 export async function teamDashboard(db, scope) {
@@ -139,20 +143,22 @@ async function saveCollaborators(db, id, ids) {
     INSERT INTO team_work_collaborators(work_id,user_id) SELECT @id,CAST(value AS int) FROM OPENJSON(@ids)`, { id, ids: JSON.stringify(ids) })
 }
 
+// 이력에 메모 원문은 남기지 않고 고쳤다는 것만 남긴다.
+const noteChange = { before: '이전 내용', after: '수정함' }
 const sameIds = (a, b) => a.length === b.length && a.every(id => b.includes(id))
 
 // 구분: categories(배열, 고른 순서) 또는 예전 방식의 category 하나. 둘 다 없으면 수정 때는 기존 값을 유지한다.
-function categoryValues(input, current) {
+async function categoryValues(db, input, current) {
   // 대표 구분만 보내는 예전 요청이 대표를 그대로 두면 추가 구분도 지우지 않는다.
   const keep = current && (input.category === undefined || input.category === current.category)
   const picked = input.categories !== undefined ? input.categories
     : keep ? current.categories ?? [current.category] : input.category !== undefined ? [input.category] : undefined
-  if (!Array.isArray(picked) || !picked.length || picked.some(value => !categories.includes(value))) validate('categories', '업무 구분을 하나 이상 골라 주세요.')
+  if (!Array.isArray(picked) || !picked.length || !await assertCategories(db, picked)) validate('categories', '업무 구분을 하나 이상 골라 주세요.')
   const list = [...new Set(picked)]
   return { category: list[0], categories: list.join(',') }
 }
 
-function workValues(input, current) {
+async function workValues(db, input, current) {
   const startDate = date(input.startDate, 'startDate')
   const dueDate = date(input.dueDate, 'dueDate')
   if (dueDate < startDate) validate('dueDate', '마감일은 시작일보다 빠를 수 없습니다.')
@@ -171,7 +177,7 @@ function workValues(input, current) {
     company: text(input.company, 'company', 160),
     notes: text(input.notes, 'notes', 2000),
     startDate, dueDate,
-    ...categoryValues(input, current),
+    ...await categoryValues(db, input, current),
     status: choice(input.status, 'status', statuses),
     today: seoulToday(),
     time, endTime, alertJson: JSON.stringify([...new Set(alerts)]), repeat: alerts.length ? repeat : '없음',
@@ -180,7 +186,7 @@ function workValues(input, current) {
 
 // 회의 후속 업무 등록(team-meetings.mjs)도 같은 검증·권한(같은 팀 누구에게나 맡길 수 있음)으로 업무를 만든다.
 export async function create(db, input, user, scope, changed, sourceQuoteId = null) {
-  const value = workValues(input, null)
+  const value = await workValues(db, input, null)
   const assigneeId = await assignee(db, user, input.assigneeId, user.id, scope)
   const collaboratorIds = await collaboratorValues(db, input.collaboratorIds, assigneeId, scope) ?? []
   const [{ id }] = await query(db, `INSERT INTO team_work(title,company,notes,category,categories,start_date,due_date,status,assignee_id,created_by,source_quote_id,completed_date,personal_owner_id,team_id,work_time,end_time,reminder_offsets,reminder_repeat,company_visible,company_team_id)
@@ -219,7 +225,8 @@ function rangeCondition(params, bindings) {
   }
   if (params.has('from') || params.has('to')) {
     const start = date(params.get('from'), 'from'), end = date(params.get('to'), 'to')
-    if (end < start || Date.parse(end) - Date.parse(start) > 62 * 86_400_000) invalid()
+    // 업무 목록 화면이 1년치를 한 번에 읽는다(2026-12-29, 전에는 62일).
+    if (end < start || Date.parse(end) - Date.parse(start) > 366 * 86_400_000) invalid()
     Object.assign(bindings, { start, end })
     // 기간 안에 완료한 업무도 함께 읽어, 캘린더에서 본 달의 완료 건수를 셀 수 있게 합니다.
     return '(w.start_date<=@end AND w.due_date>=@start OR w.completed_date BETWEEN @start AND @end)'
@@ -281,7 +288,8 @@ async function list(db, params, scope) {
   }
   if (params.has('category')) {
     // 고른 구분 중 하나라도 맞으면 포함(대표 구분만 보지 않음).
-    conditions.push(hasCategory(categoryList, choice(params.get('category'), 'category', categories)))
+    bindings.category = text(params.get('category'), 'category', 12, true)
+    conditions.push(`CHARINDEX(','+@category+',',','+${categoryList}+',')>0`)
   }
   if (params.has('status')) {
     bindings.status = choice(params.get('status'), 'status', statuses)
@@ -320,9 +328,12 @@ export async function teamWork(db, request, path, params, user, scope) {
   const id = workId(path[0])
   const read = async (source, lock) => found((await readWork(source, 'w.id=@id', { id }, lock, scope))[0], 'WORK')
   // 2026-12-17: 팀 업무도 담당자 본인만 고친다. 같은 팀 동료는 조회만.
+  // 2026-12-29: '팀원 업무 수정·삭제' 권한을 받은 직원은 자기 팀 업무를 담당자처럼 관리한다.
   // 2026-12-21 협업: 협업자도 내용·상태·메모·첨부를 고친다. 삭제·공개 범위 옮기기·주담당자/협업자 바꾸기·납품 잇기는 주담당자만.
-  const canManage = work => work.assigneeId === user.id
+  const canManage = work => work.assigneeId === user.id || managesTeamWork(user, work)
   const canEdit = work => canManage(work) || work.collaborators.some(person => person.id === user.id)
+  // 담당자도 멤버도 아닌 사람(팀원 업무 수정·삭제 권한)이 고치면 내용까지 이력에 남긴다.
+  const outsider = work => work.assigneeId !== user.id && !work.collaborators.some(person => person.id === user.id)
   if (path[1] === 'attachments') {
     return workAttachments(db, request, params, id, path[2] ? workId(path[2]) : undefined, user.id, read, canEdit)
   }
@@ -353,6 +364,11 @@ export async function teamWork(db, request, path, params, user, scope) {
       if (current.notes === notes) return Response.json({ notes, version: current.version })
       const [{ version }] = await query(tx, `UPDATE team_work SET notes=@notes,edit_version=NEWID()
         OUTPUT inserted.edit_version AS version WHERE id=@id`, { id, notes })
+      // 자동 저장이라 같은 사람의 메모 수정은 한 시간에 한 번만 남긴다.
+      if (outsider(current)) {
+        await query(tx, `IF NOT EXISTS (SELECT 1 FROM team_work_history WHERE work_id=@id AND actor_id=@actor AND changes=@changes AND changed_at>DATEADD(hour,-1,SYSUTCDATETIME()))
+          INSERT INTO team_work_history(work_id,actor_id,changes) VALUES (@id,@actor,@changes)`, { id, actor: user.id, changes: JSON.stringify({ notes: noteChange }) })
+      }
       changed(scope, current)
       return Response.json({ notes, version })
     })
@@ -397,6 +413,7 @@ export async function teamWork(db, request, path, params, user, scope) {
       await query(tx, `UPDATE team_work SET deleted_at=SYSUTCDATETIME(),deleted_by=@actor,edit_version=NEWID() WHERE id=@id;
         INSERT INTO team_work_history(work_id,actor_id,changes) VALUES (@id,@actor,@changes);`,
       { id, actor: user.id, changes: JSON.stringify({ trash: { before: '업무 목록', after: '휴지통' } }) })
+      await notifyTrashed(tx, user, current)
       changed(scope, current)
       return new Response(null, { status: 204 })
     }
@@ -410,13 +427,15 @@ export async function teamWork(db, request, path, params, user, scope) {
     const destination = !moving ? scope : visibility === 'personal' ? { owner: user.id }
       : visibility === 'company' ? { company: true } : { team: user.teamId }
     if (!canManage(current) && input.assigneeId !== undefined && workId(input.assigneeId) !== current.assigneeId) throw forbidden()
-    const assigneeId = await assignee(tx, user, input.assigneeId, current.assigneeId, destination)
+    const assigneeId = await assignee(tx, user, input.assigneeId, current.assigneeId,
+      // 전체 공개 업무도 팀원 업무 수정·삭제 권한이 있으면 자기 팀 사람에게 넘길 수 있다.
+      !moving && managesTeamWork(user, current) ? { team: user.teamId } : destination)
     const before = current.collaborators.map(person => person.id)
     const collaboratorIds = destination.owner ? []
       : await collaboratorValues(tx, input.collaboratorIds, assigneeId, destination, before) ?? before.filter(id => id !== assigneeId)
     const collaboratorsChanged = !sameIds(before, collaboratorIds)
     if (collaboratorsChanged && !canManage(current) && input.collaboratorIds !== undefined) throw forbidden()
-    const value = workValues(input, current)
+    const value = await workValues(tx, input, current)
     const scopeUpdate = moving ? ',personal_owner_id=@owner,team_id=@team,company_visible=@companyVisible,company_team_id=@companyTeam' : ''
     const scopeParams = moving ? { owner: destination.owner ?? null, team: destination.team ?? null,
       companyVisible: destination.company ? 1 : 0, companyTeam: destination.company ? scope.team ?? user.teamId ?? null : null } : {}
@@ -432,6 +451,11 @@ export async function teamWork(db, request, path, params, user, scope) {
         const displayField = field === 'assigneeId' ? 'assigneeName' : field
         changes[field] = { before: current[displayField], after: saved[displayField] }
       }
+    }
+    if (outsider(current)) {
+      for (const field of ['title', 'company']) if ((current[field] ?? '') !== (saved[field] ?? '')) changes[field] = { before: current[field] || null, after: saved[field] || null }
+      if (current.categories.join() !== saved.categories.join()) changes.categories = { before: current.categories.join(), after: saved.categories.join() }
+      if ((current.notes ?? '') !== (saved.notes ?? '')) changes.notes = noteChange
     }
     if (collaboratorsChanged) {
       const names = work => work.collaborators.map(person => person.name).join(', ') || '없음'

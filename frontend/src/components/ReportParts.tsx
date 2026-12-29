@@ -1,4 +1,5 @@
 // 회의·보고서 화면(TeamMeetings·TeamReports)이 함께 쓰는 조각: 날짜 이동, 제출 단계, 작성 칸, 읽기 칸.
+import { askConfirm } from './ask-confirm'
 import { useState, type ReactNode } from 'react'
 import { Check, ChevronLeft, ChevronRight, Link2, Printer } from 'lucide-react'
 import { DateButton } from './DateField'
@@ -50,7 +51,7 @@ export function EditConflictNotice({ busy, onReload }: { busy: boolean; onReload
   return <div>
     <p role="alert" className="ttech-error">다른 사람이 먼저 저장했거나 편집 화면이 오래됐어요. 지금 입력한 내용은 화면에 남아 있어요.</p>
     <button type="button" className="sw-secondary" disabled={busy} onClick={() => {
-      if (window.confirm('최신 내용을 불러오면 지금 입력한 내용이 사라집니다. 불러올까요?')) onReload()
+      void askConfirm({ title: '최신 내용을 불러올까요?', text: '지금 입력한 내용은 사라져요.', action: '불러오기' }).then(yes => { if (yes) onReload() })
     }}>최신 내용 불러오기</button>
   </div>
 }

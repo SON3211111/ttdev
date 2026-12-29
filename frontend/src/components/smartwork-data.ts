@@ -1,9 +1,12 @@
-export type Category = 'estimate' | 'meeting' | 'delivery' | 'etc' | 'develop' | 'test' | 'field' | 'purchase' | 'approval' | 'hr' | 'accounting'
+import type { Category } from './work-categories'
+
 export type WorkStatus = '대기' | '진행 중' | '완료'
 export const visibilityLabels = { personal: '개인', team: '팀원', company: '전체' }
 export const todayOpenLabel = '오늘 미완료 업무'
 export type Task = {
   companyVisible?: boolean
+  // 업무가 속한 팀(전체 공개 업무는 등록한 팀, 개인 업무는 없음)
+  ownerTeamId?: number | null
   id: string; category: Category; categories: Category[]; company: string; start: string; end: string; notes: string
   alerts: string[]; repeat: string; status: WorkStatus; time?: string; title?: string
   assigneeId?: number; assigneeName?: string; completedDate?: string
@@ -17,31 +20,15 @@ export type Task = {
 export const collabText = (task: Task) => task.collaborators?.length
   ? '멤버 · ' + task.collaborators.map(person => person.name.replace(/\s*\(.*\)$/u, '') + (person.teamName ? `(${person.teamName})` : '')).join(', ') : ''
 export type Person = { id: number; name: string; teamId?: number | null; teamName?: string | null; title?: string | null }
-export type View = 'portal' | 'dashboard' | 'calendar' | 'board' | 'clients' | 'reports' | 'settings' | 'today' | 'notifications' | 'overdue' | 'completed' | 'workspace'
+export type View = 'portal' | 'dashboard' | 'calendar' | 'board' | 'list' | 'clients' | 'reports' | 'settings' | 'today' | 'notifications' | 'overdue' | 'completed' | 'workspace'
 // 업무 현황 메뉴에 묶인 화면(칸반 + 오늘·지연·완료 업무 탭, 2026-12-15).
-export const workTabViews: readonly View[] = ['board', 'today', 'overdue', 'completed', 'notifications']
-export const smartViews = new Set<string>(['portal', 'dashboard', 'calendar', 'board', 'clients', 'reports', 'settings', 'today', 'notifications', 'overdue', 'completed', 'workspace'])
+export const workTabViews: readonly View[] = ['board', 'list', 'today', 'overdue', 'completed', 'notifications']
+export const smartViews = new Set<string>(['portal', 'dashboard', 'calendar', 'board', 'list', 'clients', 'reports', 'settings', 'today', 'notifications', 'overdue', 'completed', 'workspace'])
 export const workDetailRoute = /^(work|personal-work|company-work)\/(\d+)(?:\?team=(\d+))?$/
 export type WorkDetailLocation = `work/${string}` | `personal-work/${string}` | `company-work/${string}`
 export const reportDetailRoute = /^team-reports\?kind=(daily|weekly|personal)&date=(\d{4}-\d{2}-\d{2})(?:&team=(\d+))?$/
 export const workCode = (id: string) => 'TSK-' + id.padStart(4, '0')
-// 업무 구분(2026-12-17 통합): 팀 유형과 상관없이 모두 같은 목록에서 여러 개 고른다.
-// Task.category는 처음 고른 대표(캘린더 색), Task.categories는 고른 순서대로 전부(집계·검색에 모두 포함).
-export const allCategories: Category[] = ['estimate', 'delivery', 'meeting', 'develop', 'test', 'field', 'purchase', 'approval', 'hr', 'accounting', 'etc']
-// 업무 등록 화면에서 구분을 찾기 쉽게 묶어 보여 주는 단위(고를 수 있는 범위는 팀과 상관없이 전부).
-export const categoryGroups: { label: string; items: Category[] }[] = [
-  { label: '영업', items: ['estimate', 'delivery'] },
-  { label: '개발·기술', items: ['develop', 'test', 'field'] },
-  { label: '지원', items: ['purchase', 'approval', 'hr', 'accounting'] },
-  { label: '공통', items: ['meeting', 'etc'] },
-]
-const labels: Record<Category, string> = {
-  estimate: '견적', meeting: '회의·협의', delivery: '납품', etc: '기타', develop: '개발', test: '테스트', field: '현장지원',
-  purchase: '구매', approval: '결재', hr: '인사', accounting: '회계',
-}
-export function categoryLabel(category: Category) {
-  return labels[category]
-}
+// 업무 구분은 work-categories.ts(서버의 work_categories 표). Task.category는 처음 고른 대표(캘린더 색), Task.categories는 고른 순서대로 전부.
 // 알림 시점과 시작일 기준 며칠 전인지. 90일 전은 3개월 뒤 견적 같은 장기 일정용입니다.
 export const alertOffsets: Record<string, number> = { '90일 전': 90, '30일 전': 30, '7일 전': 7, '3일 전': 3, '1일 전': 1, '당일': 0 }
 export const alertOptions = Object.keys(alertOffsets)

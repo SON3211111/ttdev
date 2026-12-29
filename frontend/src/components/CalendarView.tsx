@@ -4,7 +4,8 @@ import DayTaskCard from './DayTaskCard'
 import type { SaveTarget } from './TaskDrawer'
 import { useBackClose } from './use-back-close'
 import { useMonthLanes } from './use-month-lanes'
-import { calendarGrid, calendarStep, categoryLabel, collabText, overlaps, shiftDate, type Task } from './smartwork-data'
+import { categoryLabel, categoryStyle, isLightCategory } from './work-categories'
+import { calendarGrid, calendarStep, collabText, overlaps, shiftDate, type Task } from './smartwork-data'
 
 export type CalendarMode = 'month' | 'week' | 'day'
 const modes = { month: '월', week: '주', day: '일' }
@@ -84,7 +85,7 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
 
   const eventButton = (task: Task, style?: CSSProperties) => {
     const done = task.status === '완료', label = task.categories.map(categoryLabel).join('·')
-    return <button className={`sw-event sw-event-${done ? 'done' : task.category}`} key={task.id} type="button" style={style}
+    return <button className={'sw-event' + (done ? ' sw-event-done' : isLightCategory(task.category) ? ' sw-event-light' : '')} key={task.id} type="button" style={done ? style : { ...categoryStyle(task.category), ...style }}
       onClick={() => open(task)} title={`${label} · ${task.company || task.title}${showOwner && task.assigneeName ? ' · 담당자 ' + task.assigneeName : ''}${done ? ' · 완료' : ''}${task.collaborators?.length ? ' · ' + collabText(task) : ''}`}>
       <span className="sw-event-cat">{done ? <CircleCheck size={13} aria-hidden="true" /> : <i aria-hidden="true" />}{done ? '완료' : label}</span>
       <span className="sw-event-name">{!!task.collaborators?.length && <Users className="sw-collab-mark" size={12} aria-label="멤버가 있는 업무" />}{task.company || task.title}</span>

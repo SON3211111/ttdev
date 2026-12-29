@@ -3,8 +3,8 @@ import { createPortal } from 'react-dom'
 import { Check, ChevronDown, X, type LucideIcon } from 'lucide-react'
 import { useBackClose } from './use-back-close'
 
-/** 목록 한 줄. icon이 없으면 이름 첫 글자를 동그라미로 보인다. */
-export type PickItem = { value: string; name: string; note?: string; group?: string; icon?: LucideIcon }
+/** 목록 한 줄. icon이 없으면 이름 첫 글자를 동그라미로 보인다. disabled는 보이지만 고를 수 없는 줄(이유는 note에). */
+export type PickItem = { value: string; name: string; note?: string; group?: string; icon?: LucideIcon; disabled?: boolean }
 
 const menuWidth = 280
 
@@ -58,7 +58,7 @@ export function PickSheet({ name, anchor, close, back = false, height = 320, chi
     const step = { ArrowDown: 1, ArrowUp: -1, ...(!typing && { Home: -Infinity, End: Infinity }) }[event.key]
     if (!step || event.defaultPrevented) return
     event.preventDefault()
-    const options = [...event.currentTarget.querySelectorAll<HTMLElement>('.sw-pick-list button')]
+    const options = [...event.currentTarget.querySelectorAll<HTMLElement>('.sw-pick-list button:not(:disabled)')]
     const next = options.indexOf(document.activeElement as HTMLElement) + step
     options[Math.max(0, Math.min(options.length - 1, next))]?.focus()
   }
@@ -88,8 +88,8 @@ export default function PickMenu({ name, items, current, label, onPick, classNam
       <div className="sw-pick-list" role="listbox" aria-label={name}>
         {groups.map(group => <div key={group} role="group" aria-label={group || undefined}>
           {group && <p aria-hidden="true">{group}</p>}
-          {items.filter(item => (item.group ?? '') === group).map(({ value, name: text, note, icon: Icon }) =>
-            <button key={value} type="button" role="option" aria-selected={value === current} onClick={() => pick(value)}>
+          {items.filter(item => (item.group ?? '') === group).map(({ value, name: text, note, icon: Icon, disabled }) =>
+            <button key={value} type="button" role="option" aria-selected={value === current} disabled={disabled} onClick={() => pick(value)}>
               <i aria-hidden="true">{Icon ? <Icon size={17} /> : text[0]}</i>
               <span>{text}{note && <small>{note}</small>}</span>
               {value === current && <Check size={18} aria-hidden="true" />}

@@ -16,6 +16,12 @@
 | `PUT /api/team/users/{id}/access` | 관리자가 `active`로 계정을 비활성화하거나 활성화한다. 비활성화할 때 전체 세션을 폐기한다. 마지막 활성 관리자는 비활성화할 수 없다 |
 | `GET/POST /api/team/teams`, `PUT /api/team/teams/{id}` | 회사 관리자는 전사 목록과 팀 관리를, 일반 팀장·팀원은 자기 팀 목록을 조회한다 |
 | `GET /api/team/users`, `PUT /api/team/users/{id}` | 회사 관리자가 다른 사용자의 `title`·`teamId`·`managedTeamId`를 변경한다. 본인 변경은 403, 기존 팀장 교체에는 `replaceLead: true`가 필요하다 |
+| `PUT /api/team/users/{id}/permissions` | 관리자만 `canManageOrg`·`canManageWork`(관리 메뉴)·`canManageTeamWork`(팀원 업무 수정·삭제)·`canViewAllTeams`(다른 팀 업무 보기) 중 보낸 권한만 바꾼다. 위의 계정·팀 관리 API는 관리자와 조직관리 권한자가 쓴다 |
+| `DELETE /api/team/teams/{id}` | 조직관리 권한자가 빈 팀을 삭제한다. 직원이나 업무(휴지통 포함)·회의록·보고서가 있으면 409 `TEAM_IN_USE` |
+| `GET/POST /api/team/titles`, `PUT/DELETE /api/team/titles/{code}` | 조직관리 권한자가 직급을 읽고 추가(`name`)·이름 변경·삭제한다. 기본 직급은 409 `TITLE_PROTECTED`, 직원이 쓰면 409 `TITLE_IN_USE`. 계정·구성원 응답의 `title`은 코드, `titleName`은 이름이다 |
+| `GET /api/team/teams/manage` | 조직관리 권한자용 전 팀 목록(업무 건수 제외) |
+| `GET /api/team/categories` | 로그인한 모두가 업무구분 목록을 읽는다 |
+| `GET /api/team/categories/manage`, `POST /api/team/categories`, `PUT/DELETE /api/team/categories/{code}` | 업무구분 관리 권한자가 사용 건수를 보고 추가(`name`·`groupName`·`color`)·수정·삭제한다. 쓰는 업무가 있으면 409 `CATEGORY_IN_USE`, 기본 구분은 409 `CATEGORY_PROTECTED` |
 | `GET /api/team/users/history` | 회사 관리자가 소속·직급·담당 팀·계정 상태의 변경 이력을 확인한다 |
 | `GET /api/team/members` | 같은 팀 사용자 ID·이름·이메일·역할·직급·관리자 여부 |
 | `GET/POST /api/team/work` | 월·담당자·유형·상태·검색어로 업무 조회, 업무 등록 |
@@ -34,5 +40,5 @@
 - `/api/team/personal/work`와 `/api/team/personal/dashboard`는 현재 사용자 개인 공간을 조회한다. 개인 업무의 상세 조회와 변경도 같은 `personal/work` 경로를 쓰며, 팀 업무와 다른 사용자의 개인 업무 ID는 404로 처리한다.
 - `GET/PUT /api/team/meetings/{daily|weekly}/{날짜}`는 안건·결정·후속 업무를 조회하거나 저장한다. 주간회의는 월요일을 기준으로 한다. 기존 회의 보고는 작성자와 팀장이 수정할 수 있다.
 - `GET /api/team/work?scope=all`은 팀 공유 업무를 반환한다. 업무 저장 시 `time`, `alerts`, `repeat`를 지정할 수 있으며, 기존 호출에서 생략하면 수정 시 기존 값을 유지한다. `alerts`는 `90일 전`, `30일 전`, `7일 전`, `3일 전`, `1일 전`, `당일` 중에서 고른다.
-- 업무 `category`는 팀 유형을 따른다. 영업형 `QUOTE`·`DELIVERY`·`MEETING`·`OTHER`, 개발형·연구형(`TECH`, 기업부설연구소) `DEVELOP`·`TEST`·`FIELD`·`MEETING`·`OTHER`, 지원형 `PURCHASE`·`APPROVAL`·`HR`·`ACCOUNTING`·`OTHER`. 개인 공간은 본인 팀의 유형(관리자는 지원형)을 따른다. 유형에 맞지 않는 구분은 400이며, 이미 저장된 구분은 그대로 수정할 수 있다.
+- 업무 `categories`(고른 순서의 코드 배열)와 `category`(대표)는 모든 팀이 같은 업무구분 표(`GET /api/team/categories`)의 코드를 쓴다. 표에 없는 코드는 400이다.
 - `GET /api/team/meetings/{daily|weekly}/{날짜}/work`는 보고서에 연결할 팀 업무를 반환한다. 보고서에 `workIds`와 `action`을 보내 초안 저장·상신할 수 있다. 상신 이후에는 결재만 할 수 있다.

@@ -5,7 +5,7 @@ import TrashButton from './TrashDialog'
 import { NotificationMenu } from './NotificationCenter'
 import type { Notices } from './notifications'
 import BackButton from './BackButton'
-import { titleLabel, type TeamUser } from '../api/team'
+import { canOpenAdmin, titleLabel, type TeamUser } from '../api/team'
 import { setSettingsSection, settingsTitles, useSettingsSection } from './settings-section'
 
 export function Brand({ short = false }: { short?: boolean }) {
@@ -15,7 +15,7 @@ export function Brand({ short = false }: { short?: boolean }) {
 }
 
 // 휴대폰 윗줄에 보이는 화면 이름(본문 큰 제목은 휴대폰에서 숨김).
-const pageTitles: Partial<Record<View, string>> = { workspace: '워크스페이스', calendar: '캘린더', board: '업무', dashboard: '대시보드', today: todayOpenLabel,
+const pageTitles: Partial<Record<View, string>> = { workspace: '워크스페이스', calendar: '캘린더', board: '업무', list: '업무 목록', dashboard: '대시보드', today: todayOpenLabel,
   notifications: '알림', overdue: '지연 업무', completed: '완료 업무', clients: '업체 관리', reports: '회의·보고서', settings: '설정' }
 
 export default function TopHeader({ portal, view, navigate, openWorkspace, search, setSearch, notices, onMenu, user, logout, spaceName, openWork, back, picker }: {
@@ -43,8 +43,8 @@ export default function TopHeader({ portal, view, navigate, openWorkspace, searc
     return () => { document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', escape) }
   }, [])
   const section = useSettingsSection()
-  // 설정 화면은 조직 관리(관리자)와 '설정' 한 화면(내 정보·화면 설정·보안·도움말, 2026-12-21) 둘뿐입니다.
-  const orgAdminPart = !!user?.isAdmin && (section ?? 'admin') === 'admin'
+  // 설정 화면은 '관리'(관리자·관리 권한을 받은 직원)와 '설정' 한 화면(내 정보·화면 설정·보안·도움말, 2026-12-21) 둘뿐입니다.
+  const orgAdminPart = canOpenAdmin(user) && (section ?? 'admin') === 'admin'
   const title = view === 'settings' ? (orgAdminPart ? settingsTitles.admin : '설정') : pageTitles[view]
   return <header className={`sw-top ${portal ? 'sw-portal-top' : ''}${searching ? ' sw-top-searching' : ''}`}>
     <button className="sw-icon-button sw-mobile-menu" type="button" aria-label="메뉴 열기" onClick={onMenu}><Menu size={20} /></button>

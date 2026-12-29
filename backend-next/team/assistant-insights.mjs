@@ -67,7 +67,7 @@ export async function readOrg(db, user, target) {
   }
   const companyOnly = company
   const rows = await query(db, `SELECT COALESCE(t.name,CASE WHEN u.is_admin=1 THEN N'회사' ELSE N'소속 팀 없음' END) AS team,
-    u.name,COALESCE(u.title,CASE WHEN u.is_admin=1 THEN N'관리자' END) AS title,
+    u.name,COALESCE((SELECT j.name FROM job_titles j WHERE j.code=u.title),u.title,CASE WHEN u.is_admin=1 THEN N'관리자' END) AS title,
     CASE WHEN u.managed_team_id=t.id THEN 0 ELSE 1 END AS lead
     FROM team_users u LEFT JOIN teams t ON t.id=u.team_id
     WHERE u.is_active=1 AND (@allTeams=1 OR t.id=@team) AND (@includeUnassigned=1 OR t.id IS NOT NULL)

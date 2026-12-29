@@ -9,6 +9,8 @@ import { teamNotifications } from '../../../team/team-notifications.mjs'
 import { purgeExpiredWork, teamTrash } from '../../../team/team-trash.mjs'
 import { teamEvents } from '../../../team/team-events.mjs'
 import { teams, users as orgUsers } from '../../../team/team-org.mjs'
+import { jobTitles, titleNameSql } from '../../../team/job-titles.mjs'
+import { workCategories } from '../../../team/work-categories.mjs'
 import { assistant, assistantConversationEnd, assistantFeedback, assistantOptions, assistantRun } from '../../../team/team-assistant.mjs'
 import { nluStatus, warmNlu } from '../../../nlu/runtime/analyze.mjs'
 import { assistantEnabled } from '../../../team/assistant-switch.mjs'
@@ -26,7 +28,7 @@ async function nluReady() {
 export const runtime = 'nodejs'
 
 // 팀 데이터는 기본으로 요청한 사용자의 팀으로 범위를 제한합니다.
-// 회사 관리자는 다른 팀의 공간을 읽기 전용으로 열 수 있습니다.
+// 관리자와 '다른 팀 업무 보기' 권한을 받은 직원은 다른 팀의 공간을 읽기 전용으로 열 수 있습니다.
 // 회의 결재가 없어져(2026-12-11) 다른 팀에는 쓰기 예외가 없다.
 async function teamScope(db, request, user, search) {
   const value = search.get('team')
@@ -36,7 +38,7 @@ async function teamScope(db, request, user, search) {
   }
   if (user.teamId && value === String(user.teamId)) return user.teamId
   if (!/^\d+$/.test(value) || +value < 1 || +value > 2147483647) throw new ApiError(400, 'INVALID_REQUEST', '팀을 확인해 주세요.', 'team')
-  if (!canViewAll(user)) throw new ApiError(403, 'FORBIDDEN', '다른 팀은 회사 관리자만 조회할 수 있습니다.')
+  if (!canViewAll(user)) throw new ApiError(403, 'FORBIDDEN', '다른 팀을 보려면 다른 팀 업무 보기 권한이 필요합니다.')
   const [team] = await query(db, 'SELECT id FROM teams WHERE id=@id', { id: +value })
   if (!team) throw new ApiError(404, 'TEAM_NOT_FOUND', '팀을 찾을 수 없습니다.')
   if (request.method !== 'GET') throw new ApiError(403, 'FORBIDDEN', '다른 팀의 업무·회의·보고서는 조회만 할 수 있습니다.')
@@ -94,16 +96,18 @@ async function teamRequest(db, request, [resource, ...path], search) {
   // 협업자 고르기(2026-12-21): 로그인한 사람 누구나 회사의 활성 사용자 이름·팀을 본다(이메일 등은 내려보내지 않음).
   if (resource === 'people' && !path.length && request.method === 'GET') {
     if ([...search.keys()].length) throw new ApiError(400, 'INVALID_REQUEST', '잘못된 요청입니다.')
-    return Response.json(await query(db, `SELECT u.id,u.name,u.title,COALESCE(u.managed_team_id,u.team_id) AS teamId,t.name AS teamName
+    return Response.json(await query(db, `SELECT u.id,u.name,u.title,${titleNameSql} AS titleName,COALESCE(u.managed_team_id,u.team_id) AS teamId,t.name AS teamName
       FROM team_users u LEFT JOIN teams t ON t.id=COALESCE(u.managed_team_id,u.team_id)
       WHERE u.is_active=1 ORDER BY CASE WHEN t.id IS NULL THEN 1 ELSE 0 END,t.id,u.name,u.id`))
   }
   if (resource === 'teams') return teams(db, request, path, user)
+  if (resource === 'titles') return jobTitles(db, request, path, user)
+  if (resource === 'categories') return workCategories(db, request, path, user)
   if (resource === 'users') return orgUsers(db, request, path, user)
   if (resource === 'events' && !path.length && request.method === 'GET') {
     if (search.get('view') === 'portal') return teamEvents(db, request, user, user.teamId, search)
     if (search.get('view') === 'company') {
-      if (!canViewAll(user)) throw new ApiError(403, 'FORBIDDEN', '전사 현황은 회사 관리자만 조회할 수 있습니다.')
+      if (!canViewAll(user)) throw new ApiError(403, 'FORBIDDEN', '전사 현황을 보려면 다른 팀 업무 보기 권한이 필요합니다.')
       return teamEvents(db, request, user, null, search)
     }
     const team = await teamScope(db, request, user, search)
@@ -123,9 +127,9 @@ async function teamRequest(db, request, [resource, ...path], search) {
     return teamOverview(db, user, team, undefined, dashboardPeriod(params))
   }
   if (resource === 'members' && !path.length && request.method === 'GET') {
-    return Response.json(await query(db, `SELECT id,name,email,title,is_admin AS isAdmin,
+    return Response.json(await query(db, `SELECT id,name,email,title,${titleNameSql} AS titleName,is_admin AS isAdmin,
       CASE WHEN managed_team_id=@team THEN 'LEAD' ELSE 'MEMBER' END AS role
-      FROM team_users WHERE (team_id=@team OR managed_team_id=@team) AND is_active=1 ORDER BY name,id`, { team }))
+      FROM team_users u WHERE (team_id=@team OR managed_team_id=@team) AND is_active=1 ORDER BY name,id`, { team }))
   }
 }
 
