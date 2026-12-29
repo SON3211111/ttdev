@@ -29,8 +29,10 @@ const projection = `w.id,w.title,w.company,w.category,${categoryList} AS categor
     WHERE c.work_id=w.id ORDER BY cu.name,c.user_id FOR JSON PATH) AS collaboratorJson`
 // '팀원 업무 수정·삭제' 권한(2026-12-29): 담당자가 아니어도 자기 팀 업무를 고치고 지우고 담당자를 바꾼다. 전체 공개 업무는 등록한 팀 기준.
 // 개인 업무는 팀이 없어 해당하지 않고, 멤버로만 걸친 다른 팀 업무도 빠진다. 공개 범위 옮기기는 담당자만 한다.
-export const managesTeamWork = (user, work) => !!user.canManageTeamWork && user.teamId != null
-  && (work.companyVisible ? work.companyTeamId : work.workTeamId) === user.teamId
+// 관리자는 모든 팀의 업무와 전체 공개 업무를 이렇게 관리한다(2026-12-29 사용자 결정, 개인 업무는 제외).
+const owningTeam = work => (work.companyVisible ? work.companyTeamId : work.workTeamId) ?? null
+export const managesTeamWork = (user, work) => user.isAdmin ? !!work.companyVisible || work.workTeamId != null
+  : !!user.canManageTeamWork && user.teamId != null && owningTeam(work) === user.teamId
 const forbidden = () => new ApiError(403, 'FORBIDDEN', '업무를 변경할 권한이 없습니다.')
 
 export async function teamDashboard(db, scope) {
@@ -117,7 +119,7 @@ async function assignee(db, user, value, fallback, scope) {
   if (value === undefined) return fallback
   const id = workId(value)
   if (id === fallback) return fallback
-  if (!canManageTeam(user, scope.team)) throw forbidden()
+  if (!scope.managed && !canManageTeam(user, scope.team)) throw forbidden()
   const [member] = await query(db, 'SELECT id FROM team_users WITH (UPDLOCK,HOLDLOCK) WHERE id=@id AND (team_id=@team OR managed_team_id=@team) AND is_active=1', { id, team: scope.team })
   if (!member) validate('assigneeId', '팀원을 선택해 주세요.')
   return id
@@ -377,7 +379,7 @@ export async function teamWork(db, request, path, params, user, scope) {
     const input = await body(request, deliveryFields)
     return calendarTransaction(db, async (tx, changed) => {
       const source = await read(tx, true)
-      if (!canManage(source)) throw forbidden()
+      if (!canManage(source) || user.isAdmin && source.assigneeId !== user.id) throw forbidden()
       if (!source.categories.includes('QUOTE') || source.status !== 'DONE') validate('sourceQuoteId', '완료된 견적만 납품으로 이을 수 있습니다.')
       return create(tx, { ...input, company: source.company, notes: source.notes, category: 'DELIVERY', status: 'WAITING' }, user, scope, changed, id)
     })
@@ -428,8 +430,8 @@ export async function teamWork(db, request, path, params, user, scope) {
       : visibility === 'company' ? { company: true } : { team: user.teamId }
     if (!canManage(current) && input.assigneeId !== undefined && workId(input.assigneeId) !== current.assigneeId) throw forbidden()
     const assigneeId = await assignee(tx, user, input.assigneeId, current.assigneeId,
-      // 전체 공개 업무도 팀원 업무 수정·삭제 권한이 있으면 자기 팀 사람에게 넘길 수 있다.
-      !moving && managesTeamWork(user, current) ? { team: user.teamId } : destination)
+      // 전체 공개 업무도 팀원 업무 수정·삭제 권한이 있으면 그 업무 팀의 사람에게 넘길 수 있다.
+      !moving && managesTeamWork(user, current) ? { team: owningTeam(current), managed: true } : destination)
     const before = current.collaborators.map(person => person.id)
     const collaboratorIds = destination.owner ? []
       : await collaboratorValues(tx, input.collaboratorIds, assigneeId, destination, before) ?? before.filter(id => id !== assigneeId)

@@ -222,6 +222,7 @@ test('only the assignee may change team work; teammates, outsiders, unknown stat
     error => error.status === 403)
   await assert.rejects(teamWork(notesDb(2).db, new Request('http://localhost/work/5', { method: 'DELETE' }), ['5'], new URLSearchParams(), { id: 1, teamId: 3 }, { team: 3 }),
     error => error.status === 403)
+  // 관리자도 다른 사람의 개인 업무(팀 없음)는 못 고친다.
   await assert.rejects(teamWork(notesDb(2).db, putStatus({ status: 'DONE' }), ['5', 'status'], new URLSearchParams(), { id: 1, isAdmin: true, teamId: null }, { team: 3 }),
     error => error.status === 403)
   await assert.rejects(teamWork(notesDb(1).db, putStatus({ status: 'LOST' }), ['5', 'status'], new URLSearchParams(), { id: 1 }, { owner: 1 }),
@@ -240,6 +241,8 @@ test('a team work manager covers only the own team, never personal work or anoth
   assert.equal(managesTeamWork(user, { companyVisible: true, workTeamId: null, companyTeamId: 4 }), false)
   assert.equal(managesTeamWork({ id: 1, teamId: 3 }, { workTeamId: 3 }), false)
   assert.equal(managesTeamWork({ id: 1, teamId: null, canManageTeamWork: true }, { workTeamId: null }), false)
+  const admin = { id: 9, isAdmin: true, teamId: null }
+  assert.deepEqual([{ workTeamId: 3 }, { workTeamId: 4 }, { companyVisible: true, companyTeamId: null }, { companyVisible: false, workTeamId: null }].map(work => managesTeamWork(admin, work)), [true, true, true, false])
   assert.deepEqual([{ isAdmin: true }, { canViewAllTeams: true }, { canManageTeamWork: true }, {}].map(canViewAll), [true, true, false, false])
 })
 

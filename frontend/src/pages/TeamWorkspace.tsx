@@ -320,7 +320,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate, place }: {
     const teamId = !personal && !companySpace && detail[3] ? Number(detail[3]) : undefined
     const readOnly = !!teamId && teamId !== user.teamId
     const team = teams.find(team => team.id === teamId)
-    return withAssistant(<Smartwork key={view} currentView="calendar" personal={personal} companySpace={companySpace} {...common} members={readOnly ? [] : members}
+    return withAssistant(<Smartwork key={view} currentView="calendar" personal={personal} companySpace={companySpace} {...common} members={readOnly && !(isAdmin && viewTeam === teamId) ? [] : members}
       detailWorkId={detail[2]} openDetail={navigate} navigate={next => {
         if (next === 'portal') navigate('portal')
         else if (next === 'workspace') navigate('workspaces')
@@ -335,7 +335,7 @@ export default function TeamWorkspace({ onOpenChat, view, navigate, place }: {
       readOnly={readOnly} teams={viewAll ? teams : undefined} ownTeamId={user.teamId ?? undefined} selectTeam={viewTeamCalendar} />)
   }
   // 팀이 없는 사람(대표·본부장 등)은 팀을 고르기 전까지 캘린더·업무 메뉴를 개인 캘린더로 씁니다. 캘린더의 '팀' 버튼으로 팀(조회 전용)을 봅니다.
-  // 관리자는 개인 업무가 없으므로(계정 관리 + 전체 읽기 전용) 팀 목록을 받으면 첫 팀을 읽기 전용으로 바로 보여 줍니다(왼쪽 '팀 선택'으로 바꿈).
+  // 관리자는 개인 업무가 없으므로(계정 관리 + 모든 팀 업무 관리) 팀 목록을 받으면 첫 팀을 읽기 전용으로 바로 보여 줍니다(왼쪽 '팀 선택'으로 바꿈).
   const noTeamPersonal = !!user && !user.teamId && selectedTeam === undefined && !meetingLink && !portal && !(isAdmin && (teams.length > 0 || !teamsReady))
     && smartViews.has(smartView) && !['portal', 'reports', 'settings', 'workspace', 'dashboard'].includes(smartView)
   if (smartViews.has(smartView) && (portal || user) && !noTeamPersonal) {

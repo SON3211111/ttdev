@@ -340,20 +340,23 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
     setFeedback('원본 견적을 열 수 없습니다. 삭제됐거나 볼 수 없는 범위로 바뀌었습니다.')
   }
   const taskSpace = (task?: Task): SaveTarget => task?.companyVisible ? 'company' : currentSpace
-  // 다른 팀 조회(viewOnly)는 관리자도 읽기 전용.
+  // 다른 팀 조회(viewOnly)는 읽기 전용. 관리자만 모든 팀의 있는 업무를 고치고 지운다(2026-12-29).
   // 2026-12-17: 팀 업무도 담당자 본인만 수정·삭제한다(서버 team-work.mjs canEdit과 같은 기준).
   // 2026-12-21 사용자 요청: 전사 공개 업무는 회사 공간 경로(company/work)로 저장하므로, 다른 팀을 읽기 전용으로 보는 중이어도
   // 담당자 본인(예: 관리자가 만든 전사 공개 업무)은 수정·삭제할 수 있다. 서버도 담당자 본인만 허락한다.
   // 협업(2026-12-21): 협업자도 수정할 수 있다. 삭제·공개 범위·담당자·협업자 바꾸기·납품 잇기는 주담당자(canManage)만.
   const collaborating = (task: Task) => !!user && !!task.collaborators?.some(person => person.id === user.id)
   // '팀원 업무 수정·삭제' 권한(2026-12-29): 자기 팀 업무는 담당자가 아니어도 관리한다(서버 managesTeamWork와 같은 기준).
-  const managesTeam = (task: Task) => !!user?.canManageTeamWork && !!user.teamId && task.ownerTeamId === user.teamId
+  const isAdmin = !!user?.isAdmin
+  const managesTeam = (task: Task) => isAdmin ? !!task.companyVisible || !!task.ownerTeamId : !!user?.canManageTeamWork && !!user.teamId && task.ownerTeamId === user.teamId
   const canManage = (task: Task) => {
     const mine = user?.id === task.assigneeId || managesTeam(task)
-    return task.companyVisible ? mine : !viewOnly && (personal || mine)
+    return task.companyVisible || isAdmin ? mine : !viewOnly && (personal || mine)
   }
   const canEdit = (task: Task) => canManage(task) || (task.companyVisible || !viewOnly) && collaborating(task)
   const visibleHere = (space: SaveTarget) => space === currentSpace || (space === 'company' && currentSpace === 'team' && (currentView === 'calendar' || currentView === 'board' || currentView === 'list'))
+  // 다른 팀을 보는 중(관리자)이면 고치는 요청에도 그 팀을 붙인다.
+  const writePath = (space: SaveTarget, rest: string) => withTeam(workPaths[space] + rest, space === 'team' ? teamId : undefined)
   const toggle = async (task: Task) => {
     if (pendingTask || !canEdit(task)) return
     setPendingTask(task.id)
@@ -395,14 +398,13 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
     const original = taskSpace(source ?? task)
     const destination = target ?? original
     const moving = !!task.id && original !== destination
-    const path = workPaths[task.id ? original : destination]
     const common = { title: task.title || task.company, startDate: task.start, dueDate: task.end, time: task.time || null,
       endTime: task.endTime || null,
       alerts: task.alerts, repeat: task.repeat, assigneeId: destination === 'team' || (task.id && !moving && managesTeam(task)) ? task.assigneeId : undefined }
     const payload = source ? common : { ...common, company: task.company || null, categories: task.categories,
       status: statusToApi[task.status], notes: task.notes, ...(task.id && { baseVersion: task.version }), ...(moving && { visibility: destination }),
       collaboratorIds: destination === 'personal' ? [] : (task.collaborators ?? []).map(person => person.id) }
-    const saved = fromWork(await teamWrite<ApiWork>(source ? `${path}/${source.id}/delivery` : task.id ? path + '/' + task.id : path,
+    const saved = fromWork(await teamWrite<ApiWork>(source ? `${workPaths[destination]}/${source.id}/delivery` : task.id ? writePath(original, '/' + task.id) : workPaths[destination],
       task.id ? 'PUT' : 'POST', payload))
     if (moving) {
       const removeMoved = (items: Task[]) => items.filter(item => item.id !== saved.id)
@@ -420,7 +422,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
   // 상태만 저장(PUT .../status): 칸반 이동과 완료 체크.
   async function writeStatus(task: Task, status: WorkStatus) {
     const space = taskSpace(task)
-    const saved = fromWork(await teamWrite<ApiWork>(`${workPaths[space]}/${task.id}/status`, 'PUT', { status: statusToApi[status] }))
+    const saved = fromWork(await teamWrite<ApiWork>(writePath(space, `/${task.id}/status`), 'PUT', { status: statusToApi[status] }))
     return showSaved(saved, space)
   }
 
@@ -473,7 +475,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
   const ownTeam = !!user?.teamId
   const saveTargets = (Object.keys(visibilityLabels) as SaveTarget[])
     .filter(value => value !== 'team' || ownTeam).map(value => ({ value, label: visibilityLabels[value] }))
-  const spaceName = companySpace ? (teamName ? teamName + ' 캘린더' : '팀 캘린더') : personal ? '개인 캘린더' : (teamName ?? '팀 공간') + (viewOnly ? ' (조회)' : '')
+  const spaceName = companySpace ? (teamName ? teamName + ' 캘린더' : '팀 캘린더') : personal ? '개인 캘린더' : (teamName ?? '팀 공간') + (viewOnly && !user?.isAdmin ? ' (조회)' : '')
   // 전체 상세 머리 아이콘: 첨부 파일·연계 회의(개수 표시, 누르면 작은 창).
   const detailTools = detailTask && <>
     <HeaderPopover icon={<Paperclip size={16} aria-hidden="true" />} label="첨부 파일" count={fileCount}>
@@ -506,7 +508,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
         setDetailVersion(value => value + 1)
       } : undefined}
       saveNotes={task && canEdit(task) ? async (notes, baseVersion) => {
-        const saved = await teamWrite<Pick<ApiWork, 'notes' | 'version'>>(path + '/' + task.id + '/notes', 'PUT', { notes, baseVersion })
+        const saved = await teamWrite<Pick<ApiWork, 'notes' | 'version'>>(writePath(scope, `/${task.id}/notes`), 'PUT', { notes, baseVersion })
         const patchTask = (item: Task) => item.id === task.id && item.version === baseVersion
           ? { ...item, notes: saved.notes ?? '', version: saved.version } : item
         const patch = (items: Task[]) => items.map(patchTask)
@@ -518,13 +520,14 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
         return saved.version
       } : undefined}
       canEdit={!task || canEdit(task)} canManage={!task || canManage(task)} currentUserId={user?.id}
-      members={!viewOnly && (scope === 'team' || (task ? managesTeam(task) : !state.source)) && (!task || canManage(task)) ? members : []}
+      members={isAdmin && task ? (canManage(task) && task.ownerTeamId === teamId ? members : [])
+        : !viewOnly && (scope === 'team' || (task ? managesTeam(task) : !state.source)) && (!task || canManage(task)) ? members : []}
       openFull={task && !inline ? () => openDetail(detailRoute(task.id)) : undefined}
-      openDelivery={inline ? undefined : source => setDrawer({ source, date: todayDate })}
+      openDelivery={inline || (isAdmin && task?.assigneeId !== user?.id) ? undefined : source => setDrawer({ source, date: todayDate })}
       openQuote={inline ? id => openDetail(detailRoute(String(id)))
         : id => void openQuote(String(id), scope)}
       remove={async id => {
-        await teamWrite(path + '/' + id, 'DELETE')
+        await teamWrite(writePath(scope, '/' + id), 'DELETE')
         // 휴지통(2026-12-22): 아래에 '되돌리기' 띠를 띄운다(상세 화면에서 지워 화면이 바뀌어도 남는다).
         noteTrashed(Number(id), task?.title ?? '업무')
         // 지운 업무가 돌아간 목록에 잠깐 남아 보이지 않게 목록 캐시에서도 뺀다.
@@ -602,7 +605,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
           <span className="sr-only" role="status">{feedback}</span>
           {error && <p className="sw-error" role="alert">{error}</p>}
           {(detailWorkId ? !detailTask : workViews && !shownTasks) && !error && <p role="status" className="sr-only">업무를 불러오는 중입니다…</p>}
-          {viewOnly && currentView !== 'workspace' && <p className="sw-readonly-banner"><b>읽기 전용</b>{teamName}을(를) 보고 있습니다.
+          {viewOnly && currentView !== 'workspace' && <p className="sw-readonly-banner"><b>{isAdmin && workViews ? '관리자' : '읽기 전용'}</b>{teamName}을(를) 보고 있습니다.{isAdmin && workViews && ' 업무를 열어 수정·삭제할 수 있습니다.'}
             {ownTeamId && <button type="button" className="sw-secondary" onClick={() => selectTeam?.(ownTeamId)}>내 팀으로 돌아가기</button>}</p>}
           {/* 전체 상세(2026-12-17): 첨부 파일·연계 회의는 머리 오른쪽 아이콘(개수 표시)을 누르면 열리는 작은 창에서 다룬다. */}
           {detailWorkId && <div className="sw-page-intro sw-page-head-detail">
@@ -703,7 +706,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
         </main>}
       </div>
       {drawer && renderTask(drawer)}
-      {user && !user.isAdmin && <TrashUndoBar />}
+      {user && <TrashUndoBar />}
     </div>
   </KindContext.Provider>
 }

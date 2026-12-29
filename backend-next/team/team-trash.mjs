@@ -35,10 +35,10 @@ function trashId(value) {
 
 const scopeOf = row => row.ownerId ? { owner: row.ownerId } : row.companyVisible ? { company: true } : { team: row.teamId }
 
-// 팀원 업무 수정·삭제 권한자가 직접 지운 자기 팀 업무(전체 공개는 등록한 팀 기준). 개인 업무는 빠진다.
+// 팀원 업무 수정·삭제 권한자가 직접 지운 자기 팀 업무(전체 공개는 등록한 팀 기준). 관리자는 직접 지운 모든 팀 업무. 개인 업무는 빠진다.
 const trashedByMe = `@manages=1 AND w.deleted_by=@userId AND w.personal_owner_id IS NULL
-  AND CASE WHEN w.company_visible=1 THEN w.company_team_id ELSE w.team_id END=@team`
-const manager = user => ({ userId: user.id, manages: user.canManageTeamWork ? 1 : 0, team: user.teamId ?? null })
+  AND (@admin=1 OR CASE WHEN w.company_visible=1 THEN w.company_team_id ELSE w.team_id END=@team)`
+const manager = user => ({ userId: user.id, admin: user.isAdmin ? 1 : 0, manages: user.isAdmin || user.canManageTeamWork ? 1 : 0, team: user.teamId ?? null })
 
 async function trashed(db, user, id, { lock = false, restore = false } = {}) {
   const [row] = await query(db, `SELECT w.id,w.personal_owner_id AS ownerId,w.team_id AS teamId,w.company_visible AS companyVisible

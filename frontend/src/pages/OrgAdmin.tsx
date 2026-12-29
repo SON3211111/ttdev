@@ -583,7 +583,7 @@ export default function OrgAdmin({ reloadTeams: reloadShellTeams, user }: { relo
         {accounts && <span className="ttech-org-count">권한 받은 직원 {accounts.filter(account => !account.isAdmin && permissions.some(({ key }) => account[key])).length}명</span>}
       </div>
       <dl className="ttech-permission-guide">{permissions.map(({ key, label, text }) => <div key={key}><dt>{label}</dt><dd>{text}</dd></div>)}</dl>
-      <p className="ttech-muted ttech-category-note">다른 사람의 개인 업무는 어떤 권한으로도 볼 수 없습니다.</p>
+      <p className="ttech-muted ttech-category-note">관리자는 네 가지 권한을 모두 갖고 있고, 모든 팀의 업무를 수정·삭제할 수 있습니다. 다른 사람의 개인 업무는 어떤 권한으로도 볼 수 없습니다.</p>
       <div className="ttech-org-scroll ttech-org-table">
         <div className="ttech-org-row ttech-permission-row ttech-org-row-head" aria-hidden="true"><span>이름</span>
           {permissionGroups.map(group => <b key={group.name}>{group.name}</b>)}{permissions.map(({ key, label, text }) => <span key={key}>{label}<small>{text}</small></span>)}</div>

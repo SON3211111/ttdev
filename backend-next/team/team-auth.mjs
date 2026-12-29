@@ -15,7 +15,7 @@ const loginAttempts = loginLimiter()
 // 세션과 로그인 응답에 쓰는 사용자 정보입니다. 관리자는 소속 팀이 없습니다.
 const userColumns = `u.id,u.name,u.email,CASE WHEN u.managed_team_id IS NULL THEN 'MEMBER' ELSE 'LEAD' END AS role,
   u.is_admin AS isAdmin,CAST(u.is_admin|u.can_manage_org AS bit) AS canManageOrg,CAST(u.is_admin|u.can_manage_work AS bit) AS canManageWork,
-  u.can_manage_team_work AS canManageTeamWork,CAST(u.is_admin|u.can_view_all_teams AS bit) AS canViewAllTeams,
+  CAST(u.is_admin|u.can_manage_team_work AS bit) AS canManageTeamWork,CAST(u.is_admin|u.can_view_all_teams AS bit) AS canViewAllTeams,
   u.title,COALESCE((SELECT j.name FROM job_titles j WHERE j.code=u.title),u.title) AS titleName,u.team_id AS membershipTeamId,u.managed_team_id AS managedTeamId,
   COALESCE(u.managed_team_id,u.team_id) AS teamId,m.name AS membershipTeamName,
   COALESCE(t.name,CASE WHEN u.title IS NULL OR u.title IN (N'대표',N'본부장') THEN N'회사' ELSE N'소속 없음' END) AS teamName,COALESCE(t.kind,'SUPPORT') AS teamKind`
@@ -102,7 +102,7 @@ export function requireWorkManager(user) {
 // 관리자와 '다른 팀 업무 보기' 권한을 받은 직원은 다른 팀을 읽기 전용으로 본다(개인 업무는 제외).
 export const canViewAll = user => !!(user.isAdmin || user.canViewAllTeams)
 // 팀 일(서로 업무 배정·수정, 팀 주간보고 쓰기, 팀원 보고 내용 읽기)은 그 팀 구성원 누구나 동등하게 한다(2026-12-11 사용자 결정).
-// 직급(대표·본부장·팀장)은 표시용이다. 관리자는 팀에 속하지 않고, 다른 팀은 읽기 전용으로만 본다(route.js teamScope).
+// 직급(대표·본부장·팀장)은 표시용이다. 관리자는 팀에 속하지 않는다. 모든 팀의 업무는 고치고 지울 수 있고(2026-12-29), 회의·보고서는 읽기만 한다(route.js teamScope).
 export const canManageTeam = (user, teamId) => teamId != null && user.teamId === teamId
 
 // 대표·본부장은 회사 전체에 각각 1명만 둘 수 있습니다. exceptId는 직급을 바꾸는 본인을 제외할 때 씁니다.
