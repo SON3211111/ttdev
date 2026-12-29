@@ -37,7 +37,12 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
   tools?: ReactNode
 }) {
   const { first, firstKey, count } = calendarGrid(cursor, mode)
-  const { days, monthLanes } = useMonthLanes(count / 7, mode === 'month')
+  const monthly = mode === 'month'
+  const weeks = mode === 'day' ? [] : Array.from({ length: count / 7 }, (_, week) => {
+    const dates = Array.from({ length: 7 }, (_, day) => shiftDate(firstKey, week * 7 + day))
+    return { dates, ...weekLayout(tasks, dates) }
+  })
+  const { days, shape, height, cap, weekRows } = useMonthLanes(weeks.map(week => week.lanes), monthly)
   const showOwner = space !== 'personal'
   const move = (direction: number) => setCursor(calendarStep(cursor, mode, direction))
   const selectedTasks = tasks.filter(task => overlaps(task, cursor))
@@ -85,11 +90,16 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
 
   const eventButton = (task: Task, style?: CSSProperties) => {
     const done = task.status === '완료', label = task.categories.map(categoryLabel).join('·')
+    // 막대에는 제목, 업체명, 담당자를 보인다(2026-12-29 사용자 요청). 제목이 없는 예전 업무는 업체명이 제목 자리에 온다.
+    const firm = task.title ? task.company : '', who = showOwner && task.assigneeName ? shortName(task.assigneeName) : ''
+    // 세 줄 막대는 업무구분이 맨 윗줄에 따로 나온다. 낮은 월 막대는 아랫줄 앞에 붙이고, 여러 개면 첫 구분과 나머지 개수만(전체는 title).
+    const low = monthly && shape !== 'full' && shape !== 'tight'
+    const kind = low && task.categories.length ? categoryLabel(task.categories[0]) + (task.categories.length > 1 ? ` +${task.categories.length - 1}` : '') : ''
     return <button className={'sw-event' + (done ? ' sw-event-done' : isLightCategory(task.category) ? ' sw-event-light' : '')} key={task.id} type="button" style={done ? style : { ...categoryStyle(task.category), ...style }}
-      onClick={() => open(task)} title={`${label} · ${task.company || task.title}${showOwner && task.assigneeName ? ' · 담당자 ' + task.assigneeName : ''}${done ? ' · 완료' : ''}${task.collaborators?.length ? ' · ' + collabText(task) : ''}`}>
-      <span className="sw-event-cat">{done ? <CircleCheck size={13} aria-hidden="true" /> : <i aria-hidden="true" />}{done ? '완료' : label}</span>
-      <span className="sw-event-name">{!!task.collaborators?.length && <Users className="sw-collab-mark" size={12} aria-label="멤버가 있는 업무" />}{task.company || task.title}</span>
-      {showOwner && task.assigneeName && <span className="sw-event-owner"><span className="sw-event-owner-label">담당자 </span>{shortName(task.assigneeName)}</span>}
+      onClick={() => open(task)} title={`${label} · ${task.title || task.company}${firm ? ' · ' + firm : ''}${showOwner && task.assigneeName ? ' · 담당자 ' + task.assigneeName : ''}${done ? ' · 완료' : ''}${task.collaborators?.length ? ' · ' + collabText(task) : ''}`}>
+      {!low && <span className="sw-event-cat">{done ? <CircleCheck size={13} aria-hidden="true" /> : <i aria-hidden="true" />}<span>{done ? '완료 · ' + label : label}</span></span>}
+      <span className="sw-event-name"><span className="sw-event-title">{task.title || task.company}</span>{!!task.collaborators?.length && <Users className="sw-collab-mark" size={12} aria-label="멤버가 있는 업무" />}</span>
+      {(kind || firm || who) && <span className="sw-event-owner">{kind && <span className="sw-event-kind">{kind}</span>}{firm && <span className="sw-event-firm">{firm}</span>}{who && <span className="sw-event-who">{who}</span>}</span>}
     </button>
   }
 
@@ -109,22 +119,19 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
         {!readOnly && <button className="sw-primary sw-create" type="button" aria-label="새 업무 등록" title="새 업무 등록" onClick={() => create(cursor)}><Plus size={20} aria-hidden="true" /></button>}
       </div>
     </header>
-    <div className={`sw-days sw-days-${mode}`} ref={days}>
+    <div className={`sw-days sw-days-${mode}${monthly ? ' sw-bar-' + shape : ''}`} ref={days} style={monthly ? { gridTemplateRows: 'max-content ' + weekRows } : undefined}>
       {(mode === 'day' ? [weekdays[new Date(cursor).getUTCDay()]] : weekdays).map(day => <div className={'sw-weekday' + (day === '일' ? ' sw-sun' : day === '토' ? ' sw-sat' : '')} key={day}>{day}</div>)}
       {mode === 'day' ? <div className={dayClass(cursor)}>
         {dateButton(cursor, selectedTasks.length)}
         <div className="sw-events">{selectedTasks.map(task => eventButton(task))}</div>
-      </div> : Array.from({ length: count / 7 }, (_, week) => {
-        const dates = Array.from({ length: 7 }, (_, day) => shiftDate(firstKey, week * 7 + day))
-        const { bars, lanes } = weekLayout(tasks, dates)
-        const monthly = mode === 'month'
-        const shown = monthly ? bars.filter(bar => bar.lane < monthLanes) : bars
-        const rows = monthly ? `repeat(${monthLanes}, var(--sw-month-event-height)) minmax(0, 1fr)` : lanes ? `repeat(${lanes}, auto) 1fr` : '1fr'
+      </div> : Array.from(weeks, ({ dates, bars, lanes }) => {
+        const shown = monthly ? bars.filter(bar => bar.lane < cap) : bars
+        const rows = !lanes ? '1fr' : monthly ? `repeat(${Math.min(lanes, cap)}, ${height}px) minmax(0, 1fr)` : `repeat(${lanes}, auto) 1fr`
         return <div className="sw-week-row" key={dates[0]}
           style={{ gridTemplateRows: `var(--sw-week-date-height) ${rows}` }}>
           {dates.map((date, column) => {
             const daily = bars.filter(({ task }) => overlaps(task, date))
-            const hidden = monthly ? daily.filter(bar => bar.lane >= monthLanes).length : 0
+            const hidden = monthly ? daily.filter(bar => bar.lane >= cap).length : 0
             return <div className={dayClass(date)} key={date} style={{ gridColumn: column + 1, gridRow: '1 / -1' }}>
               {dateButton(date, daily.length)}
               {hidden > 0 && <button className="sw-month-more" type="button" onClick={event => pick(date, event.currentTarget)}

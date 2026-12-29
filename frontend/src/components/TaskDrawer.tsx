@@ -11,6 +11,8 @@ import { KindContext } from './kind-context'
 import DateField from './DateField'
 import PickMenu from './PickMenu'
 import TimeField from './TimeField'
+import WorkCompany from './WorkCompany'
+import CompanyField from './CompanyField'
 import CollaboratorPicker, { CollaboratorChips } from './CollaboratorPicker'
 import { categoryGroups, categoryLabel, categoryStyle, defaultCategory, type Category } from './work-categories'
 import { alertOptions, visibilityLabels, workCode, type Person, type Task, type WorkStatus } from './smartwork-data'
@@ -62,7 +64,7 @@ function WorkHistory({ path }: { path: string }) {
 }
 
 export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, remove, canEdit, canManage = canEdit, currentUserId, members, currentUserName, openDelivery, openQuote, historyPath, inline = false, openFull, targets, initialTarget = 'team', startEditing = false, headerTools }: {
-  state: DrawerState; dismiss: () => void; save: (task: Task, target: SaveTarget) => Promise<void>; saveNotes?: (notes: string, baseVersion: string | undefined) => Promise<string>; reload?: () => Promise<void>; targets?: { value: SaveTarget; label: string }[]; initialTarget?: SaveTarget; remove: (id: string) => Promise<void>
+  state: DrawerState; dismiss: () => void; save: (task: Task, target: SaveTarget) => Promise<void>; saveNotes?: (notes: string, baseVersion: string | undefined) => Promise<string>; /** reading: 다시 읽은 뒤 수정 칸을 열지 않고 읽기 화면에 머문다 */ reload?: (reading?: boolean) => Promise<void>; targets?: { value: SaveTarget; label: string }[]; initialTarget?: SaveTarget; remove: (id: string) => Promise<void>
   canEdit: boolean; canManage?: boolean; currentUserId?: number; members: { id: number; name: string }[]; currentUserName?: string
   openDelivery?: (task: Task) => void; openQuote: (id: number) => void; historyPath?: string
   inline?: boolean; openFull?: () => void; startEditing?: boolean; headerTools?: ReactNode
@@ -300,7 +302,7 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
           <p className="sw-cat-eyebrow" aria-label={'업무구분: ' + task.categories.map(categoryLabel).join(', ')}>{task.categories.map(value =>
             <span key={value} style={categoryStyle(value)}><i className="sw-badge-dot" aria-hidden="true" />{categoryLabel(value)}</span>)}</p>
           <p className="sw-detail-title">{task.title || task.company || '제목 없음'}</p>
-          {task.title && task.company && <p className="sw-detail-company">{task.company}</p>}
+          {task.company && <WorkCompany name={task.company} showName={!!task.title && task.title !== task.company} renamed={() => { if (reload) void run(() => reload(true)) }} />}
           {/* 날짜·시각이 가장 눈에 띄게(왼쪽, 굵게). 남은 날과 상태는 오른쪽에 작은 표시로. */}
           {/* 상태는 대기→진행 중→완료 단계 막대로, 마감 임박·지남은 카드 왼쪽 선과 날짜 색으로(2026-12-17). */}
           <div className={`sw-state-card sw-due-${dday?.tone}`}>
@@ -358,7 +360,8 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
             {task && <fieldset className="sw-status-seg"><legend className="sw-field-label">진행 단계</legend>
               <div>{statuses.map(status => <label key={status}><input type="radio" name="status" value={status} defaultChecked={task.status === status} /><span>{status}</span></label>)}</div>
             </fieldset>}
-            <label>{kind === 'SALES' ? '업체명' : '관련 업체'}<span className="sw-input-icon"><Search size={16} /><input name="company" placeholder="업체명을 입력하세요…" defaultValue={source?.company ?? task?.company} maxLength={160} readOnly={!!source} /></span></label>
+            {source ? <label>{kind === 'SALES' ? '업체명' : '관련 업체'}<span className="sw-input-icon"><Search size={16} /><input name="company" defaultValue={source.company} readOnly /></span></label>
+              : <CompanyField label={kind === 'SALES' ? '업체명' : '관련 업체'} initial={task?.company} register={spaceTarget !== 'personal'} />}
           </section>
           <section className="sw-detail-section" aria-labelledby="sw-sec-schedule"><h3 id="sw-sec-schedule" className="sw-read-head"><CalendarDays size={15} aria-hidden="true" />일정</h3>
             <div className="sw-date-inputs">

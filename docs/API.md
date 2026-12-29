@@ -18,6 +18,8 @@
 | `GET /api/team/users`, `PUT /api/team/users/{id}` | 회사 관리자가 다른 사용자의 `title`·`teamId`·`managedTeamId`를 변경한다. 본인 변경은 403, 기존 팀장 교체에는 `replaceLead: true`가 필요하다 |
 | `PUT /api/team/users/{id}/permissions` | 관리자만 `canManageOrg`·`canManageWork`(관리 메뉴)·`canManageTeamWork`(팀원 업무 수정·삭제)·`canViewAllTeams`(다른 팀 업무 보기) 중 보낸 권한만 바꾼다. 위의 계정·팀 관리 API는 관리자와 조직관리 권한자가 쓴다 |
 | `PUT /api/team/users/{id}/password` | 관리자만. `password`로 재설정한다. 모든 기기에서 로그아웃되고 로그인 잠금이 풀리며, 변경 이력에는 값 없이 남는다 |
+| `GET`·`POST /api/team/companies`, `PUT /api/team/companies/{id}` | 모든 직원. `name`(필수)·`phone`·`address`·`notes`·`contacts[]`(`name`·`role`·`phone`·`email`, 20명까지). 수정은 `version`이 다르면 409. 띄어쓰기만 다른 이름도 같은 업체로 보고 409 |
+| `DELETE /api/team/companies/{id}` | 관리자만. 업무(개인·휴지통 제외)가 있으면 409 |
 | `DELETE /api/team/teams/{id}` | 조직관리 권한자가 빈 팀을 삭제한다. 직원이나 업무(휴지통 포함)·회의록·보고서가 있으면 409 `TEAM_IN_USE` |
 | `GET/POST /api/team/titles`, `PUT/DELETE /api/team/titles/{code}` | 조직관리 권한자가 직급을 읽고 추가(`name`)·이름 변경·삭제한다. 기본 직급은 409 `TITLE_PROTECTED`, 직원이 쓰면 409 `TITLE_IN_USE`. 계정·구성원 응답의 `title`은 코드, `titleName`은 이름이다 |
 | `GET /api/team/teams/manage` | 조직관리 권한자용 전 팀 목록(업무 건수 제외) |

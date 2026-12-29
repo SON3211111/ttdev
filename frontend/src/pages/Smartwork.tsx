@@ -500,14 +500,14 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
       state={state} inline={inline} currentUserName={user?.name} dismiss={() => inline ? leaveDetail() : setDrawer(undefined)} save={save}
       targets={!task || (!viewOnly && user?.id === task.assigneeId) ? saveTargets : undefined} initialTarget={scope}
       historyPath={task && withTeam(path + '/' + task.id + '/history', scope === 'team' ? teamId : undefined)}
-      reload={task ? async () => {
+      reload={task ? async (reading = false) => {
         const fresh = fromWork(await teamGet<ApiWork>(withTeam(path + '/' + task.id, scope === 'team' ? teamId : undefined)))
         // '최신 내용 불러오기'를 눌렀을 때만 도는 비동기 처리라 렌더 중에 ref를 읽지 않는다(react-hooks/refs 오탐).
         // eslint-disable-next-line react-hooks/refs
         showSaved(fresh, scope)
         if (inline) setDetailTask(fresh)
         else setDrawer({ ...state, task: fresh })
-        setEditAfterReload(task.id + ':' + (detailVersion + 1))
+        setEditAfterReload(reading ? undefined : task.id + ':' + (detailVersion + 1))
         setDetailVersion(value => value + 1)
       } : undefined}
       saveNotes={task && canEdit(task) ? async (notes, baseVersion) => {
@@ -700,7 +700,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
             openTeam={id => { selectTeam?.(id); changeView('dashboard') }} />}
           {currentView === 'clients' && <ClientsView teamName={spaceLabel} companies={companies?.path === companiesPath ? companies.rows : undefined} search={search} today={todayDate} loadHistory={loadHistory}
             openWork={id => openDetail(`work/${id}${teamId ? '?team=' + teamId : ''}`)} openName={clientOpen} setOpenName={setClientOpen}
-            showOnBoard={name => { setClientOpen(undefined); setBoardCompany(name); changeView('board') }} />}
+            showOnBoard={name => { setClientOpen(undefined); setBoardCompany(name); changeView('board') }} isAdmin={isAdmin} onChanged={() => refresh.current?.()} />}
           {currentView === 'reports' && !personal && reports}
           {currentView === 'workspace' && workspacePanel}
           {/* 설정도 다른 메뉴처럼 제목을 카드 밖에 둔다(2026-12-21 화면 머리 통일). 안의 칸들은 각자 카드다. */}

@@ -5,6 +5,7 @@ import { notifyTrashed, notifyWork } from './team-notifications.mjs'
 import { found } from '../lib/http.mjs'
 import { workAttachments } from './team-work-files.mjs'
 import { canManageTeam } from './team-auth.mjs'
+import { registerCompany } from './companies.mjs'
 import { assertCategories } from './work-categories.mjs'
 import { ApiError, assertSameVersion, body, calendarMonth, choice, date, invalid, queryKeys, seoulToday, shiftDay, text, validate } from '../lib/validation.mjs'
 
@@ -189,6 +190,7 @@ async function workValues(db, input, current) {
 // 회의 후속 업무 등록(team-meetings.mjs)도 같은 검증·권한(같은 팀 누구에게나 맡길 수 있음)으로 업무를 만든다.
 export async function create(db, input, user, scope, changed, sourceQuoteId = null) {
   const value = await workValues(db, input, null)
+  if (!scope.owner) value.company = await registerCompany(db, value.company, user.id)
   const assigneeId = await assignee(db, user, input.assigneeId, user.id, scope)
   const collaboratorIds = await collaboratorValues(db, input.collaboratorIds, assigneeId, scope) ?? []
   const [{ id }] = await query(db, `INSERT INTO team_work(title,company,notes,category,categories,start_date,due_date,status,assignee_id,created_by,source_quote_id,completed_date,personal_owner_id,team_id,work_time,end_time,reminder_offsets,reminder_repeat,company_visible,company_team_id)
@@ -438,6 +440,7 @@ export async function teamWork(db, request, path, params, user, scope) {
     const collaboratorsChanged = !sameIds(before, collaboratorIds)
     if (collaboratorsChanged && !canManage(current) && input.collaboratorIds !== undefined) throw forbidden()
     const value = await workValues(tx, input, current)
+    if (!destination.owner) value.company = await registerCompany(tx, value.company, user.id)
     const scopeUpdate = moving ? ',personal_owner_id=@owner,team_id=@team,company_visible=@companyVisible,company_team_id=@companyTeam' : ''
     const scopeParams = moving ? { owner: destination.owner ?? null, team: destination.team ?? null,
       companyVisible: destination.company ? 1 : 0, companyTeam: destination.company ? scope.team ?? user.teamId ?? null : null } : {}

@@ -1,6 +1,7 @@
 import { database, query } from '../../../db/db.mjs'
 import { ApiError } from '../../../lib/validation.mjs'
 import { auth, canViewAll, checkOrigin, requireUser } from '../../../team/team-auth.mjs'
+import { companies } from '../../../team/companies.mjs'
 import { teamBriefing, teamDashboard, teamWork } from '../../../team/team-work.mjs'
 import { teamReports } from '../../../team/team-reports.mjs'
 import { companyOverview, dashboardPeriod, teamOverview } from '../../../team/team-dashboard.mjs'
@@ -104,6 +105,7 @@ async function teamRequest(db, request, [resource, ...path], search) {
   if (resource === 'titles') return jobTitles(db, request, path, user)
   if (resource === 'categories') return workCategories(db, request, path, user)
   if (resource === 'users') return orgUsers(db, request, path, user)
+  if (resource === 'companies') return companies(db, request, path, user)
   if (resource === 'events' && !path.length && request.method === 'GET') {
     if (search.get('view') === 'portal') return teamEvents(db, request, user, user.teamId, search)
     if (search.get('view') === 'company') {

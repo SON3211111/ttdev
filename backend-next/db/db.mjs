@@ -205,6 +205,7 @@ async function connect() {
       await migrateWorkCategories(tx)
       await migrateManagerPermissions(tx)
       await migrateJobTitles(tx)
+      await migrateCompanies(tx)
     })
     return pool
   } catch (error) {
@@ -473,6 +474,36 @@ export async function migrateJobTitles(tx) {
         (title=N'본부장' AND role='MEMBER') OR
         (title=N'팀장' AND role='LEAD' AND managed_team_id IS NOT NULL AND team_id IS NOT NULL AND managed_team_id=team_id))));
     ALTER TABLE dbo.team_users ADD CONSTRAINT team_users_title_fk FOREIGN KEY (title) REFERENCES dbo.job_titles(code);
+  END`)
+}
+
+// 업체(2026-12-29): 회사 전체가 함께 쓰는 업체와 업체 담당자. 처음 만들 때 팀·전체 공개 업무에 적힌 이름을 등록한다(개인 업무의 이름은 올리지 않음).
+export async function migrateCompanies(tx) {
+  await tx.request().batch(`IF OBJECT_ID(N'dbo.companies', N'U') IS NULL
+  BEGIN
+    CREATE TABLE dbo.companies (
+      id int IDENTITY CONSTRAINT companies_pk PRIMARY KEY,
+      name nvarchar(160) NOT NULL CONSTRAINT companies_name UNIQUE,
+      phone nvarchar(40) NULL,
+      address nvarchar(300) NULL,
+      notes nvarchar(1000) NULL,
+      version int NOT NULL CONSTRAINT companies_version_default DEFAULT 1,
+      created_by int NULL REFERENCES dbo.team_users(id),
+      created_at datetime2 NOT NULL CONSTRAINT companies_created_default DEFAULT SYSUTCDATETIME(),
+      updated_by int NULL REFERENCES dbo.team_users(id),
+      updated_at datetime2 NOT NULL CONSTRAINT companies_updated_default DEFAULT SYSUTCDATETIME()
+    );
+    CREATE TABLE dbo.company_contacts (
+      company_id int NOT NULL REFERENCES dbo.companies(id) ON DELETE CASCADE,
+      sort_order int NOT NULL,
+      name nvarchar(50) NOT NULL,
+      role nvarchar(50) NULL,
+      phone nvarchar(40) NULL,
+      email nvarchar(254) NULL,
+      CONSTRAINT company_contacts_pk PRIMARY KEY (company_id,sort_order)
+    );
+    INSERT INTO dbo.companies(name) SELECT MIN(LTRIM(RTRIM(company))) FROM dbo.team_work
+      WHERE personal_owner_id IS NULL AND deleted_at IS NULL AND LEN(LTRIM(company))>0 GROUP BY LTRIM(RTRIM(company));
   END`)
 }
 
