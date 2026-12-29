@@ -108,11 +108,11 @@ async function uniqueName(tx, name, id = 0) {
 }
 
 const accountColumns = `u.id,u.name,u.email,u.is_admin AS isAdmin,u.is_active AS isActive,u.title,${titleNameSql} AS titleName,
-  u.can_manage_org AS canManageOrg,u.can_manage_work AS canManageWork,u.can_manage_team_work AS canManageTeamWork,u.can_view_all_teams AS canViewAllTeams,
+  u.can_manage_org AS canManageOrg,u.can_manage_work AS canManageWork,u.can_manage_system AS canManageSystem,u.can_manage_team_work AS canManageTeamWork,u.can_view_all_teams AS canViewAllTeams,
   u.team_id AS teamId,COALESCE(t.name,CASE WHEN u.title IS NULL OR u.title IN (N'대표',N'본부장') THEN N'회사' ELSE N'소속 없음' END) AS teamName,u.managed_team_id AS managedTeamId`
-const organizationState = 'id,title,team_id AS teamId,managed_team_id AS managedTeamId,is_admin AS isAdmin,is_active AS isActive,can_manage_org AS canManageOrg,can_manage_work AS canManageWork,can_manage_team_work AS canManageTeamWork,can_view_all_teams AS canViewAllTeams'
+const organizationState = 'id,title,team_id AS teamId,managed_team_id AS managedTeamId,is_admin AS isAdmin,is_active AS isActive,can_manage_org AS canManageOrg,can_manage_work AS canManageWork,can_manage_system AS canManageSystem,can_manage_team_work AS canManageTeamWork,can_view_all_teams AS canViewAllTeams'
 // 직원별 권한: 요청·응답 이름 → team_users 칸. 관리자만 바꾼다.
-const permissionColumns = { canManageOrg: 'can_manage_org', canManageWork: 'can_manage_work', canManageTeamWork: 'can_manage_team_work', canViewAllTeams: 'can_view_all_teams' }
+const permissionColumns = { canManageOrg: 'can_manage_org', canManageWork: 'can_manage_work', canManageSystem: 'can_manage_system', canManageTeamWork: 'can_manage_team_work', canViewAllTeams: 'can_view_all_teams' }
 
 async function recordChange(tx, actor, before, after) {
   const changes = Object.fromEntries(Object.keys(after).filter(key => after[key] !== before[key])

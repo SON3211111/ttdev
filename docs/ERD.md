@@ -7,7 +7,7 @@
 - `team_org_history`는 변경 처리자·대상·시각·이전 값·새 값을 저장한다. 회의 결재는 `approved_by`와 `approved_at`에 기록한다.
 - 팀 업무는 `team_id`(팀 업무) 또는 `personal_owner_id`(개인 업무) 중 하나만 가진다. 회의 보고서 키는 (`team_id`, 날짜, 종류)이고, 주간보고·초대도 `team_id`를 저장한다. 초대는 역할(LEAD·MEMBER)을 함께 저장한다.
 - `job_titles`는 직급(코드·이름·순서·기본 여부)이고 `team_users.title`이 외래키로 가리킨다. 기본 직급의 코드는 이름을 바꿔도 대표·본부장·팀장·프로 그대로라 제약과 코드가 이 값으로 규칙을 검사한다.
-- `work_categories`는 업무구분(코드·이름·색·묶음·순서)이고 `team_work.category`가 외래키로 가리킨다. `team_work.categories`는 고른 코드 전부를 쉼표로 이은 값이다. `team_users.can_manage_org`·`can_manage_work`(관리 메뉴)·`can_manage_team_work`(팀원 업무 수정·삭제)·`can_view_all_teams`(다른 팀 업무 보기)는 관리 메뉴 권한이다.
+- `work_categories`는 업무구분(코드·이름·색·묶음·순서)이고 `team_work.category`가 외래키로 가리킨다. `team_work.categories`는 고른 코드 전부를 쉼표로 이은 값이다. `team_users.last_login_at`은 마지막 로그인 시각(UTC)이다. `team_users.can_manage_org`·`can_manage_system`·`can_manage_work`(관리 메뉴)·`can_manage_team_work`(팀원 업무 수정·삭제)·`can_view_all_teams`(다른 팀 업무 보기)는 관리 메뉴 권한이다.
 - 조직 구조 이전의 단일 팀 데이터(사용자·팀 업무·회의·보고서·초대)는 마이그레이션에서 기술영업 1팀으로 옮긴다.
 
 기존 설치에 남아 있는 개인 기록용 테이블은 그대로 보관된다. 새 데이터베이스에는 t&tech 테이블을 생성한다.

@@ -16,7 +16,10 @@
 | `PUT /api/team/users/{id}/access` | 관리자가 `active`로 계정을 비활성화하거나 활성화한다. 비활성화할 때 전체 세션을 폐기한다. 마지막 활성 관리자는 비활성화할 수 없다 |
 | `GET/POST /api/team/teams`, `PUT /api/team/teams/{id}` | 회사 관리자는 전사 목록과 팀 관리를, 일반 팀장·팀원은 자기 팀 목록을 조회한다 |
 | `GET /api/team/users`, `PUT /api/team/users/{id}` | 회사 관리자가 다른 사용자의 `title`·`teamId`·`managedTeamId`를 변경한다. 본인 변경은 403, 기존 팀장 교체에는 `replaceLead: true`가 필요하다 |
-| `PUT /api/team/users/{id}/permissions` | 관리자만 `canManageOrg`·`canManageWork`(관리 메뉴)·`canManageTeamWork`(팀원 업무 수정·삭제)·`canViewAllTeams`(다른 팀 업무 보기) 중 보낸 권한만 바꾼다. 위의 계정·팀 관리 API는 관리자와 조직관리 권한자가 쓴다 |
+| `PUT /api/team/users/{id}/permissions` | 관리자만 `canManageOrg`·`canManageWork`·`canManageSystem`(관리 메뉴)·`canManageTeamWork`(팀원 업무 수정·삭제)·`canViewAllTeams`(다른 팀 업무 보기) 중 보낸 권한만 바꾼다. 위의 계정·팀 관리 API는 관리자와 조직관리 권한자가 쓴다 |
+| `GET /api/team/system/accounts`, `GET /api/team/system/backup` | 로그인·백업 관리 권한. 직원별 로그인 기기 수·마지막 로그인·잠김 해제 시각, 백업 상태 |
+| `DELETE /api/team/system/accounts/{id}/sessions`, `DELETE .../lock` | 로그인·백업 관리 권한. 모든 기기 로그아웃, 로그인 잠금 풀기. 관리자 계정과 본인은 403 |
+| `PUT /api/team/system/accounts/{id}/password` | 관리자만. `password`로 재설정하고 모든 기기에서 로그아웃. 변경 이력에는 값 없이 남는다 |
 | `DELETE /api/team/teams/{id}` | 조직관리 권한자가 빈 팀을 삭제한다. 직원이나 업무(휴지통 포함)·회의록·보고서가 있으면 409 `TEAM_IN_USE` |
 | `GET/POST /api/team/titles`, `PUT/DELETE /api/team/titles/{code}` | 조직관리 권한자가 직급을 읽고 추가(`name`)·이름 변경·삭제한다. 기본 직급은 409 `TITLE_PROTECTED`, 직원이 쓰면 409 `TITLE_IN_USE`. 계정·구성원 응답의 `title`은 코드, `titleName`은 이름이다 |
 | `GET /api/team/teams/manage` | 조직관리 권한자용 전 팀 목록(업무 건수 제외) |

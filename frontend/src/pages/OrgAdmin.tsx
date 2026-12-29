@@ -5,15 +5,16 @@ import { teamGet, teamKindLabels, teamWrite, titleLabel, uniqueTitles, type JobT
 import PickMenu, { type PickItem } from '../components/PickMenu'
 import JobTitleAdmin from './JobTitleAdmin'
 
-type Account = { id: number; name: string; email: string; isAdmin: boolean; isActive: boolean; title: Title | null; titleName: string | null; teamId: number | null; managedTeamId: number | null; teamName: string; canManageOrg: boolean; canManageWork: boolean; canManageTeamWork: boolean; canViewAllTeams: boolean }
+type Account = { id: number; name: string; email: string; isAdmin: boolean; isActive: boolean; title: Title | null; titleName: string | null; teamId: number | null; managedTeamId: number | null; teamName: string; canManageOrg: boolean; canManageSystem: boolean; canManageWork: boolean; canManageTeamWork: boolean; canViewAllTeams: boolean }
 // 조직관리의 팀 목록(teams/manage): 전 팀이지만 업무 건수는 없다.
 type OrgTeam = Omit<Team, 'todayCount' | 'overdueCount'>
-type Permission = 'canManageOrg' | 'canManageWork' | 'canManageTeamWork' | 'canViewAllTeams'
+type Permission = 'canManageOrg' | 'canManageWork' | 'canManageSystem' | 'canManageTeamWork' | 'canViewAllTeams'
 // 이름만 보고 무엇을 할 수 있는지 알 수 있게 '할 수 있는 일'로 쓰고, 설명은 표 제목 바로 아래에 둔다(2026-12-29 사용자 요청).
 const permissionGroups: { name: string; items: { key: Permission; label: string; text: string }[] }[] = [
   { name: '관리 메뉴', items: [
     { key: 'canManageOrg', label: '직원·팀 관리', text: '직원 계정, 팀, 직급을 추가·수정·삭제' },
-    { key: 'canManageWork', label: '업무 종류 추가·삭제', text: '견적·회의 같은 업무구분 목록을 관리' }] },
+    { key: 'canManageWork', label: '업무 종류 추가·삭제', text: '견적·회의 같은 업무구분 목록을 관리' },
+    { key: 'canManageSystem', label: '로그인·백업 관리', text: '직원 로그아웃·잠금 풀기, 백업 상태 보기' }] },
   { name: '업무', items: [
     { key: 'canManageTeamWork', label: '팀원 업무 수정·삭제', text: '자기 팀 업무를 대신 고치고 담당자도 변경' },
     { key: 'canViewAllTeams', label: '다른 팀 업무 보기', text: '모든 팀의 업무·회의록·보고서를 보기만' }] },
@@ -22,7 +23,7 @@ const permissions = permissionGroups.flatMap(group => group.items)
 type TeamInput = { name: string; kind: TeamKind; location: string }
 type Draft = { title: Title | null; teamId: number | null }
 type OrgChange = { id: number; actor: string; target: string; changedAt: string; changes: Record<string, { before: string | number | boolean | null; after: string | number | boolean | null }> }
-const changeLabels: Record<string, string> = { title: '직급', teamId: '소속 팀', managedTeamId: '담당 팀', isAdmin: '회사 관리', canManageOrg: '직원·팀 관리 권한', canManageWork: '업무 종류 추가·삭제 권한', canManageTeamWork: '팀원 업무 수정·삭제 권한', canViewAllTeams: '다른 팀 업무 보기 권한', isActive: '계정 상태' }
+const changeLabels: Record<string, string> = { title: '직급', teamId: '소속 팀', managedTeamId: '담당 팀', isAdmin: '회사 관리', canManageOrg: '직원·팀 관리 권한', canManageWork: '업무 종류 추가·삭제 권한', canManageSystem: '로그인·백업 관리 권한', password: '비밀번호', sessions: '로그인', loginLock: '로그인 잠금', canManageTeamWork: '팀원 업무 수정·삭제 권한', canViewAllTeams: '다른 팀 업무 보기 권한', isActive: '계정 상태' }
 const kinds = Object.keys(teamKindLabels) as TeamKind[]
 // 아바타 색은 직급으로 나눠 카드 목록에서 한눈에 구분되게 한다.
 const titleTone: Record<Title, string> = { 대표: 'ceo', 본부장: 'director', 팀장: 'lead' }
@@ -583,7 +584,7 @@ export default function OrgAdmin({ reloadTeams: reloadShellTeams, user }: { relo
         {accounts && <span className="ttech-org-count">권한 받은 직원 {accounts.filter(account => !account.isAdmin && permissions.some(({ key }) => account[key])).length}명</span>}
       </div>
       <dl className="ttech-permission-guide">{permissions.map(({ key, label, text }) => <div key={key}><dt>{label}</dt><dd>{text}</dd></div>)}</dl>
-      <p className="ttech-muted ttech-category-note">관리자는 네 가지 권한을 모두 갖고 있고, 모든 팀의 업무를 수정·삭제할 수 있습니다. 다른 사람의 개인 업무는 어떤 권한으로도 볼 수 없습니다.</p>
+      <p className="ttech-muted ttech-category-note">관리자는 다섯 가지 권한을 모두 갖고 있고, 모든 팀의 업무를 수정·삭제할 수 있습니다. 다른 사람의 개인 업무는 어떤 권한으로도 볼 수 없습니다.</p>
       <div className="ttech-org-scroll ttech-org-table">
         <div className="ttech-org-row ttech-permission-row ttech-org-row-head" aria-hidden="true"><span>이름</span>
           {permissionGroups.map(group => <b key={group.name}>{group.name}</b>)}{permissions.map(({ key, label, text }) => <span key={key}>{label}<small>{text}</small></span>)}</div>

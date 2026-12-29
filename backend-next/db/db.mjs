@@ -483,7 +483,15 @@ export async function migrateManagerPermissions(tx) {
       can_manage_work bit NOT NULL CONSTRAINT team_users_manage_work_default DEFAULT 0;
     IF COL_LENGTH('dbo.team_users','can_manage_team_work') IS NULL
     ALTER TABLE dbo.team_users ADD can_manage_team_work bit NOT NULL CONSTRAINT team_users_manage_team_work_default DEFAULT 0,
-      can_view_all_teams bit NOT NULL CONSTRAINT team_users_view_all_teams_default DEFAULT 0`)
+      can_view_all_teams bit NOT NULL CONSTRAINT team_users_view_all_teams_default DEFAULT 0;
+    IF COL_LENGTH('dbo.team_users','can_manage_system') IS NULL
+    ALTER TABLE dbo.team_users ADD can_manage_system bit NOT NULL CONSTRAINT team_users_manage_system_default DEFAULT 0`)
+  // 마지막 로그인 시각: 칸을 처음 만들 때 남아 있는 로그인(7일짜리)으로 채운다.
+  await tx.request().batch(`IF COL_LENGTH('dbo.team_users','last_login_at') IS NULL
+  BEGIN
+    ALTER TABLE dbo.team_users ADD last_login_at datetime2 NULL;
+    EXEC(N'UPDATE u SET last_login_at=(SELECT DATEADD(day,-7,MAX(s.expires_at)) FROM dbo.team_sessions s WHERE s.user_id=u.id) FROM dbo.team_users u');
+  END`)
 }
 
 export async function database() {
