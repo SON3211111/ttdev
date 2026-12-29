@@ -68,9 +68,9 @@ export default function WorkList({ tasks, today, query, setQuery, search, setSea
         <DateButton label="기간 끝" value={query.to} from={query.from} to={query.to} onPick={date => setQuery(movePeriod(query, 'to', date))} />
       </div>
       <label className="sw-list-search"><Search size={16} aria-hidden="true" /><input type="search" aria-label="업무 검색" placeholder="업무명, 업체, 메모 검색" value={search} onChange={event => setSearch(event.target.value)} /></label>
-      <PickMenu name="업무구분" className="sw-field-pick" current={query.category} onPick={category => setQuery({ ...query, category })}
+      <PickMenu plain name="업무구분" className="sw-field-pick" current={query.category} onPick={category => setQuery({ ...query, category })}
         items={[{ value: '', name: '구분 전체' }, ...categories.map(({ code, name }) => ({ value: code, name }))]} />
-      <PickMenu name="상태" className="sw-field-pick" current={query.status} onPick={status => setQuery({ ...query, status })}
+      <PickMenu plain name="상태" className="sw-field-pick" current={query.status} onPick={status => setQuery({ ...query, status })}
         items={[{ value: '', name: '상태 전체' }, ...['대기', '진행 중', '완료'].map(value => ({ value, name: value }))]} />
       {showAssignee && <PickMenu name="담당자" className="sw-field-pick" current={query.assignee} onPick={assignee => setQuery({ ...query, assignee })}
         items={[{ value: '', name: '담당자 전체' }, ...people.map(([value, name]) => ({ value, name }))]} />}

@@ -72,9 +72,9 @@ export function PickSheet({ name, anchor, close, back = false, height = 320, chi
   </dialog>, host)
 }
 
-/** 하나를 고르는 목록(2026-12-23): 브라우저 기본 목록 대신 쓰는 앱 모양 메뉴. */
-export default function PickMenu({ name, items, current, label, onPick, className = '', back }: {
-  name: string; items: PickItem[]; current: string; label?: string; onPick: (value: string) => void; className?: string; back?: boolean
+/** 하나를 고르는 목록(2026-12-23): 브라우저 기본 목록 대신 쓰는 앱 모양 메뉴. plain이면 앞의 동그란 아이콘 없이 글자만 보인다. */
+export default function PickMenu({ name, items, current, label, onPick, className = '', back, plain }: {
+  name: string; items: PickItem[]; current: string; label?: string; onPick: (value: string) => void; className?: string; back?: boolean; plain?: boolean
 }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const close = () => setAnchor(null)
@@ -90,7 +90,7 @@ export default function PickMenu({ name, items, current, label, onPick, classNam
           {group && <p aria-hidden="true">{group}</p>}
           {items.filter(item => (item.group ?? '') === group).map(({ value, name: text, note, icon: Icon, disabled }) =>
             <button key={value} type="button" role="option" aria-selected={value === current} disabled={disabled} onClick={() => pick(value)}>
-              <i aria-hidden="true">{Icon ? <Icon size={17} /> : text[0]}</i>
+              {!plain && <i aria-hidden="true">{Icon ? <Icon size={17} /> : text[0]}</i>}
               <span>{text}{note && <small>{note}</small>}</span>
               {value === current && <Check size={18} aria-hidden="true" />}
             </button>)}

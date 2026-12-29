@@ -2926,3 +2926,12 @@ dialog.sw-drawer.sw-drawer-read form { flex: 1; min-height: 0; }
   .sw-list-table { max-height: 65dvh; }
   .sw-system .sw-list-check input { width: 20px; height: 20px; }
 }
+/* 업무 목록도 칸반처럼 창 높이에 맞춘다(2026-12-29 사용자 요청): 브라우저는 스크롤되지 않고 표 안에서만 스크롤.
+   창이 아주 낮으면(데스크톱 560px, 휴대폰 700px 미만) 표가 너무 작아져 예전처럼 페이지가 스크롤된다. */
+@media (min-width: 721px) and (min-height: 560px), (max-width: 720px) and (min-height: 700px) {
+  .sw-workspace-main:has(> .sw-work-page > .sw-list) { display: flex; flex-direction: column; height: calc(var(--vh100) - var(--sw-header-height) - var(--sw-tabbar-height, 0px)); padding-bottom: 16px; }
+  .sw-workspace-main > .sw-work-page:has(> .sw-list) { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+  .sw-work-page > .sw-list { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+  .sw-list > * { flex: none; }
+  .sw-list > .sw-list-table { flex: 0 1 auto; min-height: 0; max-height: none; overscroll-behavior: contain; }
+}
