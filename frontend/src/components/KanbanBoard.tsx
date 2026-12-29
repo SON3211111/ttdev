@@ -139,8 +139,10 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
   const card = (task: Task, showOwner: boolean, showCompany: boolean) => {
     const late = overdueDays(task, today), editable = canEdit(task), busy = pendingId === task.id, done = task.status === '완료'
     const name = task.title || task.company
-    const detail = [showCompany && task.company && task.title ? task.company : '', showOwner && task.assigneeName ? shortName(task.assigneeName) : '',
-      done && task.completedDate ? task.completedDate + ' 완료' : '마감 ' + task.end].filter(Boolean).join(' · ')
+    // 올해 날짜는 월/일만 보인다. 좁은 칸에서는 항목 사이에서만 줄이 바뀐다.
+    const day = (date: string) => date.slice(0, 4) === today.slice(0, 4) ? `${+date.slice(5, 7)}/${+date.slice(8, 10)}` : date
+    const details = [showCompany && task.company && task.title ? task.company : '', showOwner && task.assigneeName ? shortName(task.assigneeName) : '',
+      done && task.completedDate ? day(task.completedDate) + ' 완료' : '마감 ' + day(task.end)].filter(Boolean)
     // 휴대폰: 누르고 있으면 집어 든다(그 전에 움직이면 스크롤로 보고 취소).
     const hold = phone && editable && !busy ? {
       onTouchStart: (event: React.TouchEvent) => {
@@ -158,15 +160,15 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
     return <li key={task.id} className={`sw-board-card${density === 'line' ? ' sw-board-line' : ''}${late > 0 ? ' sw-board-late' : ''}${busy ? ' sw-board-busy' : ''}${dropTask?.id === task.id ? ' sw-board-lifted' : ''}`} {...hold}
       draggable={!phone && editable && !busy} onDragStart={event => { event.dataTransfer.setData('text/plain', task.id); event.dataTransfer.effectAllowed = 'move'; setDragging(task) }}
       onDragEnd={() => { setDragging(undefined); setOver(undefined) }}>
-      <button type="button" className="sw-board-open" onClick={() => open(task)} title={density === 'line' ? `${name} · ${detail}` : undefined}>
+      <button type="button" className="sw-board-open" onClick={() => open(task)} title={density === 'line' ? [name, ...details].join(' · ') : undefined}>
         {density === 'line' ? <>
-          {late > 0 && <b className="sw-overdue-badge">D+{late}</b>}
           <strong>{!!task.collaborators?.length && <Users className="sw-collab-mark" size={12} aria-label="멤버가 있는 업무" />}{name}</strong>
           {showOwner && task.assigneeName && <small>{shortName(task.assigneeName)}</small>}
+          {late > 0 && <b className="sw-overdue-badge">D+{late}</b>}
         </> : <>
-          <span className="sw-board-meta"><CategoryBadges categories={task.categories} /><small>{workCode(task.id)}</small>{!!task.collaborators?.length && <span className="sw-collab-tag" title={collabText(task)}><Users size={11} aria-hidden="true" />멤버 {task.collaborators.length}</span>}{late > 0 && <b className="sw-overdue-badge">D+{late}</b>}</span>
+          <span className="sw-board-meta"><span className="sw-board-tags"><CategoryBadges categories={task.categories} /><small>{workCode(task.id)}</small>{!!task.collaborators?.length && <span className="sw-collab-tag" title={collabText(task)}><Users size={11} aria-hidden="true" />멤버 {task.collaborators.length}</span>}</span>{late > 0 && <b className="sw-overdue-badge">D+{late}</b>}</span>
           <strong>{name}</strong>
-          <small>{detail}</small>
+          <small className="sw-board-detail">{details.map((item, index) => <span key={index}>{item}</span>)}</small>
         </>}
       </button>
       {/* 상태 옮기기 버튼(PC > <, 휴대폰 ⇄)은 2026-12-22 사용자 요청으로 뺐다. PC는 끌어 놓기, 휴대폰은 길게 눌러 옮긴다. */}
@@ -190,7 +192,7 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
       }}>
       {lane === undefined ? <h3>{status} <small>{list.length}건</small></h3> : <h4 className="sw-lane-col-head"><i className={'sw-stack-' + index} aria-hidden="true" />{status} <small>{list.length}</small></h4>}
       <ul ref={watchFade}>{list.map(task => card(task, groupable && layout !== 'person', layout !== 'company'))}</ul>
-      {!list.length && <p className="sw-empty">{lane === undefined ? '업무가 없습니다.' : '—'}</p>}
+      {!list.length && <p className="sw-empty">업무 없음</p>}
     </section>
   }
 
