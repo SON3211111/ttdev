@@ -14,7 +14,7 @@ const invalidLogin = () => new ApiError(401, 'UNAUTHORIZED', '이메일 또는 �
 export const loginAttempts = loginLimiter()
 // 세션과 로그인 응답에 쓰는 사용자 정보입니다. 관리자는 소속 팀이 없습니다.
 const userColumns = `u.id,u.name,u.email,CASE WHEN u.managed_team_id IS NULL THEN 'MEMBER' ELSE 'LEAD' END AS role,
-  u.is_admin AS isAdmin,CAST(u.is_admin|u.can_manage_org AS bit) AS canManageOrg,CAST(u.is_admin|u.can_manage_work AS bit) AS canManageWork,CAST(u.is_admin|u.can_manage_system AS bit) AS canManageSystem,
+  u.is_admin AS isAdmin,CAST(u.is_admin|u.can_manage_org AS bit) AS canManageOrg,CAST(u.is_admin|u.can_manage_work AS bit) AS canManageWork,
   CAST(u.is_admin|u.can_manage_team_work AS bit) AS canManageTeamWork,CAST(u.is_admin|u.can_view_all_teams AS bit) AS canViewAllTeams,
   u.title,COALESCE((SELECT j.name FROM job_titles j WHERE j.code=u.title),u.title) AS titleName,u.team_id AS membershipTeamId,u.managed_team_id AS managedTeamId,
   COALESCE(u.managed_team_id,u.team_id) AS teamId,m.name AS membershipTeamName,
@@ -99,10 +99,6 @@ export function requireWorkManager(user) {
   if (!user.isAdmin && !user.canManageWork) throw new ApiError(403, 'FORBIDDEN', '업무 종류 추가·삭제 권한이 필요합니다.')
 }
 
-export function requireSystemManager(user) {
-  if (!user.isAdmin && !user.canManageSystem) throw new ApiError(403, 'FORBIDDEN', '로그인·백업 관리 권한이 필요합니다.')
-}
-
 // 관리자와 '다른 팀 업무 보기' 권한을 받은 직원은 다른 팀을 읽기 전용으로 본다(개인 업무는 제외).
 export const canViewAll = user => !!(user.isAdmin || user.canViewAllTeams)
 // 팀 일(서로 업무 배정·수정, 팀 주간보고 쓰기, 팀원 보고 내용 읽기)은 그 팀 구성원 누구나 동등하게 한다(2026-12-11 사용자 결정).
@@ -163,7 +159,6 @@ async function loginResponse(db, user, request, verifiedHash) {
     if (!current || current.password_hash !== verifiedHash) throw invalidLogin()
     if (previous) await query(tx, 'DELETE FROM team_sessions WHERE token_hash=@hash', { hash: tokenHash(previous) })
     await query(tx, 'INSERT INTO team_sessions VALUES (@hash,@id,DATEADD(second,@lifetime,SYSUTCDATETIME()))', { hash: tokenHash(token), id: user.id, lifetime })
-    await query(tx, 'UPDATE team_users SET last_login_at=SYSUTCDATETIME() WHERE id=@id', { id: user.id })
     return Response.json({ user: await userById(tx, user.id) }, { headers: { 'Set-Cookie': cookie(token, lifetime) } })
   })
 }

@@ -3,18 +3,18 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { BadgeCheck, Building2, History, KeyRound, Minus, Plus, Search, Settings, Users, X } from 'lucide-react'
 import { teamGet, teamKindLabels, teamWrite, titleLabel, uniqueTitles, type JobTitle, type Team, type TeamKind, type TeamUser, type Title } from '../api/team'
 import PickMenu, { type PickItem } from '../components/PickMenu'
+import PasswordReset from '../components/PasswordReset'
 import JobTitleAdmin from './JobTitleAdmin'
 
-type Account = { id: number; name: string; email: string; isAdmin: boolean; isActive: boolean; title: Title | null; titleName: string | null; teamId: number | null; managedTeamId: number | null; teamName: string; canManageOrg: boolean; canManageSystem: boolean; canManageWork: boolean; canManageTeamWork: boolean; canViewAllTeams: boolean }
+type Account = { id: number; name: string; email: string; isAdmin: boolean; isActive: boolean; title: Title | null; titleName: string | null; teamId: number | null; managedTeamId: number | null; teamName: string; canManageOrg: boolean; canManageWork: boolean; canManageTeamWork: boolean; canViewAllTeams: boolean }
 // 조직관리의 팀 목록(teams/manage): 전 팀이지만 업무 건수는 없다.
 type OrgTeam = Omit<Team, 'todayCount' | 'overdueCount'>
-type Permission = 'canManageOrg' | 'canManageWork' | 'canManageSystem' | 'canManageTeamWork' | 'canViewAllTeams'
+type Permission = 'canManageOrg' | 'canManageWork' | 'canManageTeamWork' | 'canViewAllTeams'
 // 이름만 보고 무엇을 할 수 있는지 알 수 있게 '할 수 있는 일'로 쓰고, 설명은 표 제목 바로 아래에 둔다(2026-12-29 사용자 요청).
 const permissionGroups: { name: string; items: { key: Permission; label: string; text: string }[] }[] = [
   { name: '관리 메뉴', items: [
     { key: 'canManageOrg', label: '직원·팀 관리', text: '직원 계정, 팀, 직급을 추가·수정·삭제' },
-    { key: 'canManageWork', label: '업무 종류 추가·삭제', text: '견적·회의 같은 업무구분 목록을 관리' },
-    { key: 'canManageSystem', label: '로그인·백업 관리', text: '직원 로그아웃·잠금 풀기, 백업 상태 보기' }] },
+    { key: 'canManageWork', label: '업무 종류 추가·삭제', text: '견적·회의 같은 업무구분 목록을 관리' }] },
   { name: '업무', items: [
     { key: 'canManageTeamWork', label: '팀원 업무 수정·삭제', text: '자기 팀 업무를 대신 고치고 담당자도 변경' },
     { key: 'canViewAllTeams', label: '다른 팀 업무 보기', text: '모든 팀의 업무·회의록·보고서를 보기만' }] },
@@ -23,7 +23,7 @@ const permissions = permissionGroups.flatMap(group => group.items)
 type TeamInput = { name: string; kind: TeamKind; location: string }
 type Draft = { title: Title | null; teamId: number | null }
 type OrgChange = { id: number; actor: string; target: string; changedAt: string; changes: Record<string, { before: string | number | boolean | null; after: string | number | boolean | null }> }
-const changeLabels: Record<string, string> = { title: '직급', teamId: '소속 팀', managedTeamId: '담당 팀', isAdmin: '회사 관리', canManageOrg: '직원·팀 관리 권한', canManageWork: '업무 종류 추가·삭제 권한', canManageSystem: '로그인·백업 관리 권한', password: '비밀번호', sessions: '로그인', loginLock: '로그인 잠금', canManageTeamWork: '팀원 업무 수정·삭제 권한', canViewAllTeams: '다른 팀 업무 보기 권한', isActive: '계정 상태' }
+const changeLabels: Record<string, string> = { title: '직급', teamId: '소속 팀', managedTeamId: '담당 팀', isAdmin: '회사 관리', password: '비밀번호', canManageOrg: '직원·팀 관리 권한', canManageWork: '업무 종류 추가·삭제 권한', canManageTeamWork: '팀원 업무 수정·삭제 권한', canViewAllTeams: '다른 팀 업무 보기 권한', isActive: '계정 상태' }
 const kinds = Object.keys(teamKindLabels) as TeamKind[]
 // 아바타 색은 직급으로 나눠 카드 목록에서 한눈에 구분되게 한다.
 const titleTone: Record<Title, string> = { 대표: 'ceo', 본부장: 'director', 팀장: 'lead' }
@@ -71,6 +71,7 @@ export default function OrgAdmin({ reloadTeams: reloadShellTeams, user }: { relo
   const [newKind, setNewKind] = useState<TeamKind>('SALES')
   const [drafts, setDrafts] = useState<Record<number, Draft>>({})
   const [selected, setSelected] = useState<number[]>([])
+  const [resetting, setResetting] = useState<Account>()
   const [history, setHistory] = useState<OrgChange[]>()
 
   function loadHistory() {
@@ -324,6 +325,18 @@ export default function OrgAdmin({ reloadTeams: reloadShellTeams, user }: { relo
     })
   }
 
+  // 비밀번호 재설정(관리자만, 한 명씩). 새 비밀번호는 저장한 직후 한 번만 보여 준다.
+  const resetTarget = user.isAdmin && selected.length === 1 ? accounts?.find(account => account.id === selected[0]) : undefined
+  function resetPassword(account: Account, password: string) {
+    setResetting(undefined)
+    void run(async () => {
+      await teamWrite('users/' + account.id + '/password', 'PUT', { password })
+      setSelected([])
+      if (history) loadHistory()
+      return `${account.name}님의 새 비밀번호는 ${password} 입니다. 지금만 보이니 본인에게 알려 주고, 설정에서 바꾸게 해 주세요.`
+    })
+  }
+
   // 고른 계정을 삭제합니다. 한 명씩 보내고, 중간에 실패하면 그때까지 지운 사람 수와 실패한 사람을 알려 줍니다.
   async function deleteAccounts() {
     if (!accounts || !selected.length) return
@@ -476,6 +489,8 @@ export default function OrgAdmin({ reloadTeams: reloadShellTeams, user }: { relo
         <button key="save" type="submit" form={formId} disabled={pending || !(changedCount || changedTeams.length)}>저장</button>
       </> : <>
         <button key="edit" type="button" className="ttech-secondary" disabled={pending || !pickedCount} onClick={() => { setEditing(true); setAdding(undefined) }}>수정</button>
+        {formId === 'org-users-form' && user.isAdmin && <button type="button" className="ttech-secondary" disabled={pending || !resetTarget} title={selected.length > 1 ? '한 명씩 바꿀 수 있습니다' : undefined}
+          onClick={() => setResetting(resetTarget)}>비밀번호 재설정</button>}
         <button type="button" className="ttech-org-delete" disabled={pending || removal.disabled} onClick={removal.run} title={removal.title}>{removal.label}</button>
       </>}
     </span>
@@ -486,6 +501,7 @@ export default function OrgAdmin({ reloadTeams: reloadShellTeams, user }: { relo
     : filter === 'none' ? !account.teamId || !known.has(account.teamId) : String(account.teamId) === filter).length ?? 0
 
   return <div className="ttech-org">
+    {resetting && <PasswordReset name={resetting.name} close={() => setResetting(undefined)} save={password => resetPassword(resetting, password)} />}
     <div className="ttech-org-tabs" role="tablist" aria-label="조직관리">{orgPanes.filter(([name]) => name !== 'permissions' || user.isAdmin).map(([name, label, Icon]) =>
       <button key={name} type="button" role="tab" id={'org-tab-' + name} aria-controls={'org-pane-' + name} aria-selected={orgPane === name}
         onClick={() => openPane(name)}><Icon size={16} aria-hidden="true" />{label}
@@ -584,7 +600,7 @@ export default function OrgAdmin({ reloadTeams: reloadShellTeams, user }: { relo
         {accounts && <span className="ttech-org-count">권한 받은 직원 {accounts.filter(account => !account.isAdmin && permissions.some(({ key }) => account[key])).length}명</span>}
       </div>
       <dl className="ttech-permission-guide">{permissions.map(({ key, label, text }) => <div key={key}><dt>{label}</dt><dd>{text}</dd></div>)}</dl>
-      <p className="ttech-muted ttech-category-note">관리자는 다섯 가지 권한을 모두 갖고 있고, 모든 팀의 업무를 수정·삭제할 수 있습니다. 다른 사람의 개인 업무는 어떤 권한으로도 볼 수 없습니다.</p>
+      <p className="ttech-muted ttech-category-note">관리자는 네 가지 권한을 모두 갖고 있고, 모든 팀의 업무를 수정·삭제할 수 있습니다. 다른 사람의 개인 업무는 어떤 권한으로도 볼 수 없습니다.</p>
       <div className="ttech-org-scroll ttech-org-table">
         <div className="ttech-org-row ttech-permission-row ttech-org-row-head" aria-hidden="true"><span>이름</span>
           {permissionGroups.map(group => <b key={group.name}>{group.name}</b>)}{permissions.map(({ key, label, text }) => <span key={key}>{label}<small>{text}</small></span>)}</div>

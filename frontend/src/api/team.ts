@@ -8,8 +8,8 @@ export type JobTitle = { code: Title; name: string; isSystem: boolean; usageCoun
 export type TeamKind = 'SALES' | 'DEV' | 'TECH' | 'SUPPORT'
 export type TeamUser = {
   id: number; name: string; email: string; role: Role; isAdmin: boolean; title: Title | null; titleName?: string | null
-  // 관리 메뉴 권한(2026-12-29). 관리자는 모두 true로 온다.
-  canManageOrg: boolean; canManageWork: boolean; canManageSystem: boolean
+  // 관리 메뉴 권한(2026-12-29). 관리자는 둘 다 true로 온다.
+  canManageOrg: boolean; canManageWork: boolean
   // 업무 권한(2026-12-29): 팀원 업무 수정·삭제(자기 팀 업무, 담당자 변경 포함), 다른 팀 업무 보기(읽기 전용).
   canManageTeamWork: boolean; canViewAllTeams: boolean
   teamId: number | null; membershipTeamId: number | null; membershipTeamName?: string | null; managedTeamId: number | null; teamName: string; teamKind: TeamKind
@@ -33,9 +33,9 @@ export function canViewAll(user?: Pick<TeamUser, 'isAdmin' | 'canViewAllTeams'> 
   return !!user && (user.isAdmin || user.canViewAllTeams)
 }
 
-// '관리' 메뉴를 볼 수 있는지: 관리자이거나 조직관리·업무구분 관리·시스템관리 중 하나라도 받은 사람.
+// '관리' 메뉴를 볼 수 있는지: 관리자이거나 조직관리·업무구분 관리 중 하나라도 받은 사람.
 export function canOpenAdmin(user?: TeamUser | null) {
-  return !!user && (user.canManageOrg || user.canManageWork || user.canManageSystem)
+  return !!user && (user.canManageOrg || user.canManageWork)
 }
 
 // 화면에 보여줄 직급 표기. 관리자 권한이 있으면 "(관리자)"를 붙입니다.

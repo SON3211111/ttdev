@@ -1,4 +1,4 @@
-// 직원별 권한 칸과 마지막 로그인 칸(team_users.can_manage_team_work·can_view_all_teams·can_manage_system·last_login_at)을 데모 DB에 만든다(2026-12-29). 개발 컨테이너는 자동 마이그레이션을 끄므로 한 번 실행한다. 여러 번 실행해도 안전하다.
+// 업무 권한 칸(team_users.can_manage_team_work·can_view_all_teams)을 데모 DB에 만든다(2026-12-29). 개발 컨테이너는 자동 마이그레이션을 끄므로 한 번 실행한다. 여러 번 실행해도 안전하다.
 // 실행: docker exec -i dev-backend sh -c 'cd /app && node --input-type=module' < scripts/migrate-work-permissions.mjs
 // 운영은 배포 때 db-init(db/db.mjs)으로 만들어진다. 이 스크립트는 ttech_demo에서만 동작한다.
 import { database, migrateManagerPermissions, query, transaction } from './db/db.mjs'

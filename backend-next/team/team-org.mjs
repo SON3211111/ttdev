@@ -1,5 +1,5 @@
 import { query, transaction } from '../db/db.mjs'
-import { assertTitleAvailable, canViewAll, emailOf, hashPassword, PASSWORD_MIN, passwordOf, requireAdmin, requireOrgManager } from './team-auth.mjs'
+import { assertTitleAvailable, canViewAll, emailOf, hashPassword, loginAttempts, PASSWORD_MIN, passwordOf, requireAdmin, requireOrgManager } from './team-auth.mjs'
 import { assertTitleExists, titleNameSql } from './job-titles.mjs'
 import { ApiError, body, choice, invalid, seoulToday, text, validate } from '../lib/validation.mjs'
 
@@ -108,11 +108,11 @@ async function uniqueName(tx, name, id = 0) {
 }
 
 const accountColumns = `u.id,u.name,u.email,u.is_admin AS isAdmin,u.is_active AS isActive,u.title,${titleNameSql} AS titleName,
-  u.can_manage_org AS canManageOrg,u.can_manage_work AS canManageWork,u.can_manage_system AS canManageSystem,u.can_manage_team_work AS canManageTeamWork,u.can_view_all_teams AS canViewAllTeams,
+  u.can_manage_org AS canManageOrg,u.can_manage_work AS canManageWork,u.can_manage_team_work AS canManageTeamWork,u.can_view_all_teams AS canViewAllTeams,
   u.team_id AS teamId,COALESCE(t.name,CASE WHEN u.title IS NULL OR u.title IN (N'대표',N'본부장') THEN N'회사' ELSE N'소속 없음' END) AS teamName,u.managed_team_id AS managedTeamId`
-const organizationState = 'id,title,team_id AS teamId,managed_team_id AS managedTeamId,is_admin AS isAdmin,is_active AS isActive,can_manage_org AS canManageOrg,can_manage_work AS canManageWork,can_manage_system AS canManageSystem,can_manage_team_work AS canManageTeamWork,can_view_all_teams AS canViewAllTeams'
+const organizationState = 'id,title,team_id AS teamId,managed_team_id AS managedTeamId,is_admin AS isAdmin,is_active AS isActive,can_manage_org AS canManageOrg,can_manage_work AS canManageWork,can_manage_team_work AS canManageTeamWork,can_view_all_teams AS canViewAllTeams'
 // 직원별 권한: 요청·응답 이름 → team_users 칸. 관리자만 바꾼다.
-const permissionColumns = { canManageOrg: 'can_manage_org', canManageWork: 'can_manage_work', canManageSystem: 'can_manage_system', canManageTeamWork: 'can_manage_team_work', canViewAllTeams: 'can_view_all_teams' }
+const permissionColumns = { canManageOrg: 'can_manage_org', canManageWork: 'can_manage_work', canManageTeamWork: 'can_manage_team_work', canViewAllTeams: 'can_view_all_teams' }
 
 async function recordChange(tx, actor, before, after) {
   const changes = Object.fromEntries(Object.keys(after).filter(key => after[key] !== before[key])
@@ -211,7 +211,7 @@ export async function users(db, request, path, user) {
       return new Response(null, { status: 204 })
     })
   }
-  if (request.method !== 'PUT' || !(path.length === 1 || (path.length === 2 && ['access', 'permissions'].includes(path[1])))) return
+  if (request.method !== 'PUT' || !(path.length === 1 || (path.length === 2 && ['access', 'permissions', 'password'].includes(path[1])))) return
   const id = idOf(path[0])
   if (id === user.id) throw new ApiError(403, 'SELF_MANAGEMENT', '본인의 소속·권한·직급이나 계정 상태는 변경할 수 없습니다.')
   // 권한을 주고 빼는 것은 관리자만 한다. 보낸 권한만 바꾼다. 조직관리 권한을 받은 직원은 권한을 다시 나눠 줄 수 없다.
@@ -229,6 +229,23 @@ export async function users(db, request, path, user) {
       await recordChange(tx, user.id, target, input)
       return new Response(null, { status: 204 })
     })
+  }
+  // 비밀번호 재설정(2026-12-29): 남의 계정으로 들어갈 수 있게 하는 일이라 관리자만 한다. 모든 기기에서 로그아웃되고 로그인 잠금도 풀린다.
+  // 변경 이력에는 재설정했다는 것만 남기고 비밀번호 값은 남기지 않는다.
+  if (path[1] === 'password') {
+    requireAdmin(user)
+    const input = await body(request, ['password'])
+    const passwordHash = await hashPassword(passwordOf(input.password, PASSWORD_MIN))
+    const email = await transaction(db, async tx => {
+      const target = await organizationTarget(tx, user.id, id)
+      if (!target.isActive) throw new ApiError(404, 'USER_NOT_FOUND', '사용자를 찾을 수 없습니다.')
+      const [account] = await query(tx, 'UPDATE team_users SET password_hash=@passwordHash OUTPUT inserted.email WHERE id=@id', { id, passwordHash })
+      await query(tx, 'DELETE FROM team_sessions WHERE user_id=@id', { id })
+      await recordChange(tx, user.id, { id, password: '이전 비밀번호' }, { password: '재설정' })
+      return account.email
+    })
+    loginAttempts.unlock(email)
+    return new Response(null, { status: 204 })
   }
   if (path[1] === 'access') {
     const { active } = await body(request, ['active'])

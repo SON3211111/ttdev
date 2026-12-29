@@ -23,15 +23,6 @@ async function readStamp(dir, name) {
   return { stamp, day, time, at }
 }
 
-// 시스템관리 화면의 백업 상태. state: off(백업 폴더 없음, 개발 서버), none(기록 없음), failed(마지막 시도 실패), stale(26시간 넘게 성공 없음), ok
-export async function backupStatus(dir, now = Date.now()) {
-  if (!dir) return { state: 'off', lastSuccessAt: null, lastFailureAt: null }
-  const [success, failure] = await Promise.all([readStamp(dir, 'last-success.txt'), readStamp(dir, 'last-failure.txt')])
-  const state = !success && !failure ? 'none' : failure && failure.at > (success?.at ?? 0) ? 'failed' : now - success.at >= STALE_AFTER ? 'stale' : 'ok'
-  const iso = stamp => stamp ? new Date(stamp.at).toISOString() : null
-  return { state, lastSuccessAt: iso(success), lastFailureAt: iso(failure) }
-}
-
 export async function backupFailureNotice(dir, user, now = Date.now()) {
   if (!dir || !user.isAdmin) return
   const failure = await readStamp(dir, 'last-failure.txt')

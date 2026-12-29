@@ -266,19 +266,18 @@ body:has(.ttech-shell) { background: var(--sw-canvas); }
 .ttech-grid-actions button.ttech-secondary { border: 1px solid var(--tb-cbd5e1); background: var(--tb-ffffff); color: var(--tf-0f172a); }
 .ttech-org-table :is(.ttech-org-row, .ttech-org-group-head).ttech-org-placed { background: var(--tb-dbeafe); }
 .ttech-team-empty { margin: 0; padding: 4px 12px 8px; font-size: 13.5px; }
-.ttech-permission-row { grid-template-columns: minmax(150px, 1.5fr) repeat(5, minmax(84px, 1fr)); }
+.ttech-permission-row { grid-template-columns: minmax(150px, 1.5fr) repeat(4, minmax(92px, 1fr)); }
 /* 관리 메뉴와 업무 묶음 사이의 세로줄(머리글과 줄이 같은 칸이라 이어져 보인다) */
 .ttech-org-table .ttech-permission-row { column-gap: 0; padding-block: 0; }
 .ttech-permission-row > .ttech-card-title { padding-block: 8px; }
 .ttech-permission-row > .ttech-permission { align-self: stretch; min-height: 52px; }
 li.ttech-permission-row > .ttech-permission:hover { background: var(--tb-eff6ff); }
-li.ttech-permission-row > .ttech-permission:nth-child(5) { border-left: 1px solid var(--tb-e2e8f0); }
+li.ttech-permission-row > .ttech-permission:nth-child(4) { border-left: 1px solid var(--tb-e2e8f0); }
 .ttech-permission-row.ttech-org-row-head { padding-block: 8px; }
 /* 머리글 두 줄: 위는 묶음(관리 메뉴·업무), 아래는 권한 이름 */
 .ttech-permission-row.ttech-org-row-head { row-gap: 2px; }
 .ttech-permission-row.ttech-org-row-head > span:first-child { grid-row: span 2; }
 .ttech-permission-row.ttech-org-row-head > b { grid-column: span 2; color: var(--tf-64748b); font-size: 12px; font-weight: 600; text-align: center; }
-.ttech-permission-row.ttech-org-row-head > b:nth-child(2) { grid-column: span 3; }
 .ttech-permission-row.ttech-org-row-head > span:not(:first-child) { align-self: start; padding-inline: 6px; color: var(--tf-0f172a); font-size: 13.5px; text-align: center; word-break: keep-all; }
 .ttech-permission-row.ttech-org-row-head small { display: block; margin-top: 2px; color: var(--tf-64748b); font-size: 12px; font-weight: 400; line-height: 1.4; }
 .ttech-permission > span { display: none; }
@@ -355,7 +354,7 @@ li.ttech-permission-row > .ttech-permission:nth-child(5) { border-left: 1px soli
   .ttech-org-tabs button { gap: 4px; padding-inline: 4px; white-space: nowrap; }
   /* 휴대폰: 이름 아래에 권한 네 개를 두 칸씩 이름과 함께 둔다. */
   .ttech-permission-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 0; }
-  li.ttech-permission-row > .ttech-permission:nth-child(5) { border-left: 0; }
+  li.ttech-permission-row > .ttech-permission:nth-child(4) { border-left: 0; }
   .ttech-permission-row > .ttech-permission { min-height: 44px; }
   .ttech-permission-row.ttech-org-row-head { display: none; }
   .ttech-permission-row > .ttech-card-title { grid-column: 1 / -1; }
@@ -366,33 +365,11 @@ li.ttech-permission-row > .ttech-permission:nth-child(5) { border-left: 1px soli
 
 /* 좁은 휴대폰(5개 탭): 개수 배지를 숨겨 탭 이름이 잘리지 않게 한다. */
 @media (max-width: 420px) { .ttech-org-tabs button b { display: none; } .ttech-org-tabs button { font-size: 13px; } }
-/* 시스템관리(2026-12-29): 백업 상태 한 줄 + 직원 로그인 표 */
-.ttech-system { display: grid; gap: 12px; }
-.ttech-backup { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--tb-e2e8f0); border-radius: 12px; color: var(--tf-64748b); }
-.ttech-backup > svg { flex: none; }
-.ttech-backup.is-ok > svg { color: #16a34a; }
-.ttech-backup:is(.is-failed, .is-stale) { background: var(--tb-fef2f2); }
-.ttech-backup:is(.is-failed, .is-stale) > svg { color: var(--tf-dc2626); }
-.ttech-backup strong { color: var(--tf-0f172a); font-size: 14.5px; }
-.ttech-backup p { margin: 2px 0 0; font-size: 13px; }
-.ttech-backup dl { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 0 auto; font-size: 13px; }
-.ttech-backup dl > div { display: flex; gap: 6px; }
-.ttech-backup dd { margin: 0; color: var(--tf-0f172a); font-weight: 600; }
-.ttech-system-fixed > .ttech-row-check { visibility: hidden; }
-.ttech-system-name { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; }
-.ttech-system-name small { color: var(--tf-64748b); font-size: 12.5px; }
-.ttech-system-name em { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: 999px; background: var(--tb-fef2f2); color: var(--tf-b91c1c); font-size: 12px; font-style: normal; font-weight: 700; }
+/* 비밀번호 재설정 팝업: 새 비밀번호 칸 + 다시 만들기 */
 .ttech-reset { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 8px; margin-top: 14px; }
 .ttech-reset input { min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--tb-cbd5e1); border-radius: 9px; background: var(--tb-ffffff); color: var(--tf-0f172a); font-size: 16px; letter-spacing: .04em; }
 .ttech-reset > button { display: grid; place-items: center; height: 44px; padding: 0; border: 1px solid var(--tb-cbd5e1); border-radius: 9px; background: none; color: var(--tf-475569); cursor: pointer; }
 .ttech-reset > div { grid-column: 1 / -1; }
-@media (max-width: 720px) {
-  .ttech-backup { flex-wrap: nowrap; align-items: flex-start; }
-  .ttech-backup:has(dl) { flex-wrap: wrap; }
-  .ttech-backup > div { flex: 1; min-width: 0; }
-  .ttech-backup dl { width: 100%; margin: 0; }
-  .ttech-admin-tabs { overflow-x: auto; scrollbar-width: none; }
-  .ttech-admin-tabs button { flex: none; white-space: nowrap; }
-  .ttech-org-table .ttech-system-row { grid-template-columns: minmax(0, 1.3fr) 44px minmax(0, 1fr); }
-  .ttech-org-table.ttech-managing .ttech-system-row { grid-template-columns: 20px minmax(0, 1.3fr) 44px minmax(0, 1fr); }
-}
+/* 버튼이 셋이어도 휴대폰 아래 막대에서 글자가 꺾이지 않게 한다. */
+.ttech-org-save button { white-space: nowrap; }
+@media (max-width: 720px) { .ttech-org-toolbar .ttech-org-save { gap: 2px; } .ttech-org-toolbar .ttech-org-save button { flex: 0 1 auto; padding-inline: 8px; } .ttech-org-toolbar .ttech-org-save-note { flex: 1; min-width: 0; } }

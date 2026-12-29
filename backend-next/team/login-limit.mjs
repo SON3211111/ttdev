@@ -56,19 +56,7 @@ export function loginLimiter() {
       windows.delete('am:' + account + '|' + ip)
       windows.delete('ah:' + account + '|' + ip)
     },
-    // 지금 로그인이 막힌 계정과 풀리는 시각(시스템관리 화면). 주소만 막힌 것은 어느 계정인지 몰라 넣지 않는다.
-    locked(now = Date.now()) {
-      const accounts = new Map()
-      const add = (account, until) => accounts.set(account, Math.max(until, accounts.get(account) ?? 0))
-      for (const [key, entry] of windows) {
-        if (now >= entry.resetAt) continue
-        const kind = key.slice(0, 2), account = key.slice(3).split('|')[0]
-        if (kind === 'am' && entry.count >= RULES[1].limit || kind === 'ah' && entry.count >= RULES[2].limit) add(account, entry.resetAt)
-        else if (key.startsWith('g:') && entry.count >= GLOBAL.limit) add(key.slice(2), entry.resetAt)
-      }
-      return accounts
-    },
-    // 관리자가 잠금을 풀거나 비밀번호를 재설정했을 때: 그 계정의 실패 기록을 모두 지운다.
+    // 관리자가 비밀번호를 재설정하면 그 계정의 실패 기록을 모두 지워 바로 로그인할 수 있게 한다.
     unlock(account) {
       for (const key of windows.keys()) if (key === GLOBAL.key(account) || /^a[mh]:/.test(key) && key.slice(3).split('|')[0] === account) windows.delete(key)
     },

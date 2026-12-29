@@ -83,6 +83,21 @@ test('only the administrator grants permissions; an org manager cannot pass them
   await assert.rejects(users(db, call('PUT', { canManageOrg: 1, canManageWork: false }), ['5', 'permissions'], admin), { status: 400 })
 })
 
+test('only the administrator resets a password, which signs the person out and is recorded without its value', async () => {
+  const target = isAdmin => fake(sql => sql.startsWith('SELECT title,is_admin') ? [{ isAdmin: true }]
+    : sql.startsWith('SELECT id,title') ? [{ id: 5, isAdmin, isActive: true }] : sql.includes('OUTPUT inserted.email') ? [{ email: 'a@example.test' }] : [])
+  const reset = { password: 'fresh-secret' }
+  await assert.rejects(users({}, call('PUT', reset), ['5', 'password'], { id: 2, isAdmin: false, canManageOrg: true }), { status: 403 })
+  await assert.rejects(users(target(true).db, call('PUT', reset), ['5', 'password'], admin), { status: 403 })
+  const { db, statements } = target(false)
+  await assert.rejects(users(db, call('PUT', {}), ['5', 'password'], admin), { status: 400 })
+  assert.equal((await users(db, call('PUT', reset), ['5', 'password'], admin)).status, 204)
+  assert.ok(statements.some(({ sql }) => sql.startsWith('DELETE FROM team_sessions')))
+  const history = statements.find(({ sql }) => sql.startsWith('INSERT INTO team_org_history')).bindings.changes
+  assert.deepEqual(JSON.parse(history), { password: { before: '이전 비밀번호', after: '재설정' } })
+  assert.ok(!JSON.stringify(statements).includes('fresh-secret'))
+})
+
 test('a team is deleted only when it has no members or records', async () => {
   const org = { id: 2, canManageOrg: true }
   const none = { members: 0, works: 0, meetings: 0, reports: 0, invites: 0 }
