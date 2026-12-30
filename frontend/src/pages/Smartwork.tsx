@@ -3,7 +3,7 @@ import { usePhone } from '../components/use-phone'
 import { DateButton } from '../components/DateField'
 import PickMenu, { type PickItem } from '../components/PickMenu'
 import { CHANGE_GATHER_MS } from '../api/team-changes'
-import { ChevronLeft, ChevronRight, Paperclip, Plus, RotateCcw, SlidersHorizontal, Users, UserRound } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Paperclip, Plus, RotateCcw, SlidersHorizontal, Users, UserRound, X } from 'lucide-react'
 import PortalHome from '../components/PortalHome'
 import Sidebar from '../components/Sidebar'
 import MobileTabBar from '../components/MobileTabBar'
@@ -636,7 +636,9 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
               </select></label>
               <div className="sw-search-foot">
                 <p className="sw-search-result" role="status" title={`${grid.firstKey} ~ ${grid.lastKey}`}>{filterCount > 0 ? '검색 결과' : '이 화면 업무'} <b>{viewFiltered.length}건</b></p>
-                <button type="button" className="sw-secondary" disabled={filterCount === 0} onClick={() => { setFilters(emptyFilters); setAssignee('') }}><RotateCcw size={14} />초기화</button>
+                <button type="button" className="sw-search-icon" aria-label="검색 조건 초기화" title="초기화" disabled={filterCount === 0} onClick={() => { setFilters(emptyFilters); setAssignee('') }}><RotateCcw size={17} aria-hidden="true" /></button>
+                {/* 닫아도 조건은 남고, 상세 검색 버튼의 숫자로 보인다(2026-12-30 사용자 요청). */}
+                <button type="button" className="sw-search-icon" aria-label="상세 검색 닫기" title="닫기" onClick={() => { setFilterOpen(false); document.querySelector<HTMLElement>('.sw-filter-toggle')?.focus({ preventScroll: true }) }}><X size={18} aria-hidden="true" /></button>
               </div>
             </form>}
             {/* 업무 목록을 불러오는 중에도 새 업무 등록은 바로 열립니다(저장하면 목록에 추가되고 다시 읽음). */}

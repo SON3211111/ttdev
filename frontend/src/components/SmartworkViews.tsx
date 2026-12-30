@@ -148,7 +148,7 @@ export function ClientsView({ teamName, companies, search, today, loadHistory, o
   const matches: Record<Filter, (row: ClientRow) => boolean> = {
     linked: row => row.total > 0, all: () => true, open: row => row.openCount > 0, late: row => (row.overdue ?? 0) > 0,
     idle: row => row.openCount > 0 && (idleDays(row, today) ?? 0) >= IDLE_DAYS }
-  const filters: [Filter, string][] = [['linked', '업무 있음'], ['open', '미완료'], ['late', '지연'], ['idle', `${IDLE_DAYS}일 넘게 활동 없음`], ['all', '전체']]
+  const filters: [Filter, string][] = [['linked', '업무'], ['open', '미완료'], ['late', '지연'], ['idle', `${IDLE_DAYS}일 넘게 활동 없음`], ['all', '전체']]
   // 처음에는 이 공간의 업무와 연결된 업체만. 이름을 찾을 때는 등록된 업체 전부에서 찾는다(다른 팀 업체를 새로 등록하지 않게).
   const searching = filter === 'linked' && terms.some(Boolean)
   const shown = all.filter(row => (searching || matches[filter](row)) && terms.every(term => finds(row, term))).sort((left, right) =>
