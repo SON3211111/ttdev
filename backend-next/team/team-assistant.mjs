@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { query } from '../db/db.mjs'
 import { ApiError, body, date, seoulToday, shiftDay, text, validate } from '../lib/validation.mjs'
-import { canViewAll, requireUser } from './team-auth.mjs'
+import { canViewAll, canViewMeetings, canViewReports, requireUser } from './team-auth.mjs'
 import { fuseRankings, mergeAssistantSources, rerankScores, sourceFingerprint, vectorHits } from './assistant-vector.mjs'
 import { asksWhichTeam, assigneeWorkQuestion, expandAliases, companyWorkScope, dateFields, defaultScope, extractConditions, incompleteWorkConditions, normalizeQuestion, periodLabel, statuses, urgentWords, validateWorkContext, workPeriod, workQuestion, workStatusLabel } from './assistant-work-query.mjs'
 import { workStatusMembers } from './assistant-query-plan.mjs'
@@ -44,7 +44,7 @@ import { AGENT_LIMITS, agentTools, cueTools, decideToolJudgment, exclusionClause
 // 업무 Plan 경로(PHASE 1). ASSISTANT_WORK_PLAN_V1=false로 기존 workQuestion 경로로 되돌린다.
 const workPlanEnabled = () => process.env.ASSISTANT_WORK_PLAN_V1 !== 'false'
 
-const executeMeetingCount = createMeetingTools({ query, canViewAll })
+const executeMeetingCount = createMeetingTools({ query, canViewAll: canViewMeetings })
 
 const weeklyReportQuestion = /주간\s*(?:업무\s*)?보고/u
 const allReportsQuestion = question => /보고서/u.test(question) && !/회의|결재|승인|작성|왜|변경|경위|요약|비교|누구/u.test(question)
@@ -59,7 +59,7 @@ async function readWeeklyReport(db, user, question, today) {
   if (period?.endsWith('Month') || /^\d{4}-\d{2}$/u.test(period ?? '')) return reply('주간 업무보고를 확인할 주차나 날짜를 알려주세요.')
   const [day] = workPeriod(period ?? 'thisWeek', today)
   const [week, end] = workPeriod('thisWeek', day)
-  const [target] = await visibleTeamCounts(db, user, selected)
+  const [target] = await visibleTeamCounts(db, user, selected, { can: canViewReports })
   if (!target) return reply('열람 가능한 팀에서 요청하신 팀을 찾지 못했습니다.')
   const title = `${target.name} 주간 업무보고`
   const report = await publishedTeamReport(db, week, target.id)
@@ -128,8 +128,9 @@ export const assistantSourceRows = `(
       FROM team_meetings m JOIN teams t ON t.id=m.team_id
     )`
 
-const visibleTo = '(v.owner=@owner OR (v.owner IS NULL AND ((@allTeams=1 AND v.team IS NOT NULL) OR v.team=@team)))'
-const viewerScope = user => ({ owner: user.id, team: user.teamId, allTeams: canViewAll(user) ? 1 : 0 })
+// 업무 줄(workId 있음)과 회의록 줄은 다른 팀을 볼 권한이 따로다(2026-12-30).
+const visibleTo = '(v.owner=@owner OR (v.owner IS NULL AND ((v.team IS NOT NULL AND ((v.workId IS NOT NULL AND @allTeams=1) OR (v.workId IS NULL AND @allMeetings=1))) OR v.team=@team)))'
+const viewerScope = user => ({ owner: user.id, team: user.teamId, allTeams: canViewAll(user) ? 1 : 0, allMeetings: canViewMeetings(user) ? 1 : 0 })
 const sourceFields = 'v.route,v.title,v.context,v.[date],v.excerpt,v.approvalStatus'
 const referencePrefix = /^(?:그거|그건|그\s*(?:업무|일정|회의|건))(?:는|은|이|가|의)?(?=\s|[?!.]|$)/u
 const sourceRoute = /^(?:work\/\d+\?team=\d+|personal-work\/\d+|team-reports\?kind=(?:daily|weekly|personal)&date=\d{4}-\d{2}-\d{2}&team=\d+)$/u
@@ -1167,7 +1168,7 @@ async function meetingApprovalFollowup(db, user, routes, question) {
       CONVERT(char(10),m.meeting_date,23) AS day, m.kind, m.approval_status AS approvalStatus, t.name AS teamName
     FROM team_meetings m JOIN teams t ON t.id=m.team_id
     WHERE (@allTeams=1 OR m.team_id=@team) AND m.meeting_date IN (SELECT value FROM OPENJSON(@dates)) AND (@anyTeam=1 OR m.team_id IN (SELECT CAST(value AS int) FROM OPENJSON(@teams))) AND ${state}
-    ORDER BY m.meeting_date DESC, t.name`, { allTeams: canViewAll(user) ? 1 : 0, team: user.teamId ?? -1, dates: JSON.stringify([...new Set(refs.map(r => r.date))]), teams: JSON.stringify([...new Set(refs.map(r => r.team))]), anyTeam: new Set(refs.map(r => r.team)).size > 1 ? 1 : 0 })
+    ORDER BY m.meeting_date DESC, t.name`, { allTeams: canViewMeetings(user) ? 1 : 0, team: user.teamId ?? -1, dates: JSON.stringify([...new Set(refs.map(r => r.date))]), teams: JSON.stringify([...new Set(refs.map(r => r.team))]), anyTeam: new Set(refs.map(r => r.team)).size > 1 ? 1 : 0 })
   const label = { APPROVED: '승인 완료', PENDING: '결재 대기', DRAFT: '초안' }
   const sources = rows.map(r => ({ route: r.route, title: `${r.day} ${r.kind === 'weekly' ? '주간회의' : '일일회의'}`, context: r.teamName, date: r.day, excerpt: '', approvalStatus: r.approvalStatus }))
   return { kind: 'meeting', unavailable: false, sources, criteria: ['앞 답변의 회의와 같은 날짜·팀'],
@@ -1790,7 +1791,7 @@ async function verifyOutcome(db, user, { tool, plan, result, today }) {
       const rows = await query(db, `SELECT CONVERT(char(10),m.meeting_date,23) AS day, m.team_id AS team, m.kind, m.approval_status AS status, m.agenda, m.decisions, m.followups
         FROM team_meetings m WHERE (@from IS NULL OR ${dayColumn}>=@from) AND (@to IS NULL OR ${dayColumn}<=@to)
         AND (@kind IS NULL OR m.kind=@kind) AND (@all=1 OR m.team_id=@myTeam) ${f.scopeTeamId ? 'AND m.team_id=@scopeTeam' : ''}`,
-      { from: plan?.range[0] ?? f.from, to: plan?.range[1] ?? f.to, kind: f.kind, all: canViewAll(user) ? 1 : 0, myTeam: user.teamId ?? -1, scopeTeam: f.scopeTeamId ?? -1 })
+      { from: plan?.range[0] ?? f.from, to: plan?.range[1] ?? f.to, kind: f.kind, all: canViewMeetings(user) ? 1 : 0, myTeam: user.teamId ?? -1, scopeTeam: f.scopeTeamId ?? -1 })
       const norm = text => (text ?? '').trim().replace(/\s+/gu, ' ')
       const approved = rows.filter(r => r.status === 'APPROVED')
       checks.push({ label: `인용 ${f.quotes.length}건 모두 승인된 회의록 원문과 일치`, ok: f.quotes.every(q => approved.some(r => r.day === q.day && r.team === q.team && r.kind === q.kind && norm(r[q.field]).startsWith(q.text))) })
@@ -2943,7 +2944,7 @@ async function answerApprovedMeetings(db, user, question, plan, today) {
     }[plan.issue]
     return timing.finish(Response.json(clarificationReply(question, plan.issue, prompt)), 'structured', 'clarify')
   }
-  if (plan.target.kind === 'company' && !canViewAll(user)) {
+  if (plan.target.kind === 'company' && !canViewMeetings(user)) {
     return timing.finish(Response.json({ kind: 'meeting', sources: [], unavailable: false,
       answer: '전사 회의록을 열람할 권한이 없습니다. 소속 팀 회의록은 확인할 수 있습니다.' }), 'structured', 'permission')
   }
@@ -3298,8 +3299,9 @@ async function answerQuestion(db, request, user, input, question, allowInterpret
 
   // "다른 팀 업무도 볼 수 있어?"처럼 권한을 물으면 현재 계정의 열람 범위를 답하고, 함께 물은 업무 조회도 이어 붙인다.
   if (/(?:볼|조회할|열람할|확인할)\s*수\s*있|권한/u.test(question)) {
-    const note = canViewAll(user) ? `현재 계정은 ${user.isAdmin ? '관리자' : '업무 조회'} 권한이 있어 모든 팀의 업무·회의를 읽기 전용으로 볼 수 있습니다.`
-      : '현재 계정은 소속 팀과 본인 개인 업무·회의만 볼 수 있습니다. 다른 팀 업무는 관리자만 볼 수 있습니다.'
+    const others = [canViewAll(user) && '업무', canViewMeetings(user) && '회의록', canViewReports(user) && '주간보고'].filter(Boolean).join('·')
+    const note = others ? `현재 계정은 ${user.isAdmin ? '관리자' : '조회'} 권한이 있어 모든 팀의 ${others}까지 읽기 전용으로 볼 수 있습니다.`
+      : '현재 계정은 소속 팀과 본인 개인 업무·회의만 볼 수 있습니다. 다른 팀 것은 관리자가 조회 권한을 준 사람만 볼 수 있습니다.'
     const rest = question.split(/[?？]/u).filter(part => !/(?:볼|조회할|열람할|확인할)\s*수\s*있|권한/u.test(part)).join(' ').trim()
     const filters = rest && workQuestion(rest, null, user.name, today)
     if (!filters) return structured({ sources: [], answer: note, unavailable: false }, 'structured', 'permission')

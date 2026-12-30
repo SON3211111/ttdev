@@ -32,12 +32,12 @@ export function Steps({ steps, done }: { steps: string[]; done: number }) {
   </ol>
 }
 
-export function FieldCard({ icon, title, hint, name, defaultValue }: {
-  icon: ReactNode; title: string; hint: string; name: string; defaultValue: string
+export function FieldCard({ icon, title, hint, name, defaultValue, maxLength = 4000 }: {
+  icon: ReactNode; title: string; hint: string; name: string; defaultValue: string; maxLength?: number
 }) {
   return <label className="sw-rp-field">
     <span className="sw-rp-field-head">{icon}<b>{title}</b></span>
-    <textarea name={name} rows={4} maxLength={4000} defaultValue={defaultValue} placeholder={hint} />
+    <textarea name={name} rows={4} maxLength={maxLength} defaultValue={defaultValue} placeholder={hint} />
   </label>
 }
 

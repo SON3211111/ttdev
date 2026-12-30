@@ -206,6 +206,9 @@ async function connect() {
       await migrateManagerPermissions(tx)
       await migrateJobTitles(tx)
       await migrateCompanies(tx)
+      await migrateMeetingTitle(tx)
+      await migrateReportApproval(tx)
+      await migrateViewPermissions(tx)
     })
     return pool
   } catch (error) {
@@ -505,6 +508,38 @@ export async function migrateCompanies(tx) {
     INSERT INTO dbo.companies(name) SELECT MIN(LTRIM(RTRIM(company))) FROM dbo.team_work
       WHERE personal_owner_id IS NULL AND deleted_at IS NULL AND LEN(LTRIM(company))>0 GROUP BY LTRIM(RTRIM(company));
   END`)
+}
+
+// 회의 제목·내용(2026-12-30 사용자 요청). 회의록 본문은 예전 그대로 agenda에 있어 이미 쓴 회의록과 AI 비서 조회가 바뀌지 않는다.
+export async function migrateMeetingTitle(tx) {
+  await tx.request().batch(`IF COL_LENGTH('dbo.team_meetings','title') IS NULL
+    ALTER TABLE dbo.team_meetings ADD title nvarchar(100) NOT NULL CONSTRAINT team_meetings_title_default DEFAULT N'',
+      summary nvarchar(2000) NOT NULL CONSTRAINT team_meetings_summary_default DEFAULT N''`)
+}
+
+// 주간보고 결재(2026-12-30): 관리자가 주는 결재 권한과, 주마다 한 장인 종합 보고.
+export async function migrateReportApproval(tx) {
+  await tx.request().batch(`IF COL_LENGTH('dbo.team_users','can_approve_reports') IS NULL
+    ALTER TABLE dbo.team_users ADD can_approve_reports bit NOT NULL CONSTRAINT team_users_approve_reports_default DEFAULT 0`)
+  await tx.request().batch(`IF OBJECT_ID(N'dbo.company_reports', N'U') IS NULL
+    CREATE TABLE dbo.company_reports (
+      week_start date NOT NULL CONSTRAINT company_reports_pk PRIMARY KEY,
+      user_id int NOT NULL CONSTRAINT company_reports_user REFERENCES dbo.team_users(id),
+      accomplishments nvarchar(max) NOT NULL,
+      next_plan nvarchar(max) NOT NULL,
+      approved_by int NULL CONSTRAINT company_reports_approver REFERENCES dbo.team_users(id),
+      approved_at datetime2(0) NULL,
+      edit_version uniqueidentifier NOT NULL CONSTRAINT company_reports_edit_version_default DEFAULT NEWID()
+    )`)
+}
+
+// 조회 권한 나누기(2026-12-30): '업무 조회' 하나로 보던 회의록·주간보고를 따로 준다. 칸을 처음 만들 때 이미 받은 사람은 셋 다 켜서 보는 범위를 그대로 둔다.
+export async function migrateViewPermissions(tx) {
+  const [column] = await query(tx, "SELECT COL_LENGTH('dbo.team_users','can_view_all_meetings') AS size")
+  if (column?.size) return
+  await tx.request().batch(`ALTER TABLE dbo.team_users ADD can_view_all_meetings bit NOT NULL CONSTRAINT team_users_view_all_meetings_default DEFAULT 0,
+    can_view_all_reports bit NOT NULL CONSTRAINT team_users_view_all_reports_default DEFAULT 0`)
+  await tx.request().batch('UPDATE dbo.team_users SET can_view_all_meetings=1,can_view_all_reports=1 WHERE can_view_all_teams=1')
 }
 
 // 직원별 권한(2026-12-29): 관리 메뉴(조직관리·업무구분 관리)와 업무(팀 업무 관리·전체 팀 조회). 관리자가 직원마다 따로 준다.

@@ -16,6 +16,8 @@ export const loginAttempts = loginLimiter()
 const userColumns = `u.id,u.name,u.email,CASE WHEN u.managed_team_id IS NULL THEN 'MEMBER' ELSE 'LEAD' END AS role,
   u.is_admin AS isAdmin,CAST(u.is_admin|u.can_manage_org AS bit) AS canManageOrg,CAST(u.is_admin|u.can_manage_work AS bit) AS canManageWork,
   CAST(u.is_admin|u.can_manage_team_work AS bit) AS canManageTeamWork,CAST(u.is_admin|u.can_view_all_teams AS bit) AS canViewAllTeams,
+  CAST(u.is_admin|u.can_view_all_meetings AS bit) AS canViewAllMeetings,CAST(u.is_admin|u.can_view_all_reports AS bit) AS canViewAllReports,
+  CAST(u.is_admin|u.can_approve_reports AS bit) AS canApproveReports,
   u.title,COALESCE((SELECT j.name FROM job_titles j WHERE j.code=u.title),u.title) AS titleName,u.team_id AS membershipTeamId,u.managed_team_id AS managedTeamId,
   COALESCE(u.managed_team_id,u.team_id) AS teamId,m.name AS membershipTeamName,
   COALESCE(t.name,CASE WHEN u.title IS NULL OR u.title IN (N'대표',N'본부장') THEN N'회사' ELSE N'소속 없음' END) AS teamName,COALESCE(t.kind,'SUPPORT') AS teamKind`
@@ -96,11 +98,14 @@ export function requireOrgManager(user) {
   if (!user.isAdmin && !user.canManageOrg) throw new ApiError(403, 'FORBIDDEN', '직원·팀 관리 권한이 필요합니다.')
 }
 export function requireWorkManager(user) {
-  if (!user.isAdmin && !user.canManageWork) throw new ApiError(403, 'FORBIDDEN', '업무 종류 추가·삭제 권한이 필요합니다.')
+  if (!user.isAdmin && !user.canManageWork) throw new ApiError(403, 'FORBIDDEN', '업무구분 관리 권한이 필요합니다.')
 }
 
-// 관리자와 '업무 조회' 권한을 받은 직원은 다른 팀을 읽기 전용으로 본다(개인 업무는 제외).
+// 다른 팀을 읽기 전용으로 보는 권한은 업무·회의록·주간보고로 나뉜다(2026-12-30 사용자 결정). 관리자는 모두 가진다. 개인 업무는 어떤 권한으로도 보지 못한다.
 export const canViewAll = user => !!(user.isAdmin || user.canViewAllTeams)
+export const canViewMeetings = user => !!(user.isAdmin || user.canViewAllMeetings)
+// 결재하는 사람은 팀마다 보고를 확인해야 하므로 주간보고 조회를 함께 갖는다(2026-12-30 사용자 결정).
+export const canViewReports = user => !!(user.isAdmin || user.canViewAllReports || user.canApproveReports)
 // 팀 일(서로 업무 배정·수정, 팀 주간보고 쓰기, 팀원 보고 내용 읽기)은 그 팀 구성원 누구나 동등하게 한다(2026-12-11 사용자 결정).
 // 직급(대표·본부장·팀장)은 표시용이다. 관리자는 팀에 속하지 않는다. 모든 팀의 업무는 고치고 지울 수 있고(2026-12-29), 회의·보고서는 읽기만 한다(route.js teamScope).
 export const canManageTeam = (user, teamId) => teamId != null && user.teamId === teamId

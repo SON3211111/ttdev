@@ -6,28 +6,34 @@ import PickMenu, { type PickItem } from '../components/PickMenu'
 import PasswordReset from '../components/PasswordReset'
 import JobTitleAdmin from './JobTitleAdmin'
 
-type Account = { id: number; name: string; email: string; isAdmin: boolean; isActive: boolean; title: Title | null; titleName: string | null; teamId: number | null; managedTeamId: number | null; teamName: string; canManageOrg: boolean; canManageWork: boolean; canManageTeamWork: boolean; canViewAllTeams: boolean }
+type Account = { id: number; name: string; email: string; isAdmin: boolean; isActive: boolean; title: Title | null; titleName: string | null; teamId: number | null; managedTeamId: number | null; teamName: string; canManageOrg: boolean; canManageWork: boolean; canManageTeamWork: boolean; canViewAllTeams: boolean; canViewAllMeetings: boolean; canViewAllReports: boolean; canApproveReports: boolean }
 // 조직관리의 팀 목록(teams/manage): 전 팀이지만 업무 건수는 없다.
 type OrgTeam = Omit<Team, 'todayCount' | 'overdueCount'>
-type Permission = 'canManageOrg' | 'canManageWork' | 'canManageTeamWork' | 'canViewAllTeams'
+type Permission = 'canManageOrg' | 'canManageWork' | 'canManageTeamWork' | 'canViewAllTeams' | 'canViewAllMeetings' | 'canViewAllReports' | 'canApproveReports'
 // 이름만 보고 무엇을 할 수 있는지 알 수 있게 '할 수 있는 일'로 쓰고, 설명은 표 제목 바로 아래에 둔다(2026-12-29 사용자 요청).
 const permissionGroups: { name: string; items: { key: Permission; label: string; text: string }[] }[] = [
-  { name: '관리 메뉴', items: [
-    { key: 'canManageOrg', label: '직원·팀 관리', text: '직원 계정, 팀, 직급을 추가·수정·삭제' },
-    { key: 'canManageWork', label: '업무 종류 추가·삭제', text: '견적·회의 같은 업무구분 목록을 관리' }] },
+  // 무엇에 관한 권한인지 묶음으로 나눈다(2026-12-30 사용자 요청). 우리 팀 것은 권한 없이 보이므로 조회에는 '다른 팀'을 붙인다.
   { name: '업무', items: [
-    { key: 'canManageTeamWork', label: '팀원 업무 수정·삭제', text: '자기 팀 업무를 대신 고치고 담당자도 변경' },
-    { key: 'canViewAllTeams', label: '업무 조회', text: '다른 팀의 업무·회의록·보고서까지 보기만' }] },
+    { key: 'canViewAllTeams', label: '다른 팀 업무 조회', text: '다른 팀의 업무와 전체 현황을 보기만' },
+    { key: 'canManageTeamWork', label: '팀원 업무 수정·삭제', text: '우리 팀 업무를 대신 고치고 담당자도 변경' }] },
+  { name: '회의록', items: [
+    { key: 'canViewAllMeetings', label: '다른 팀 회의록 조회', text: '다른 팀의 회의록을 보기만' }] },
+  { name: '주간보고', items: [
+    { key: 'canViewAllReports', label: '다른 팀 주간보고 조회', text: '다른 팀의 개인·팀 보고와 결재된 종합 보고를 보기만' },
+    { key: 'canApproveReports', label: '종합 보고 작성·결재', text: '다른 팀 주간보고를 보고 종합 보고를 쓰고 결재' }] },
+  { name: '관리', items: [
+    { key: 'canManageOrg', label: '직원·팀 관리', text: '직원 계정, 팀, 직급을 추가·수정·삭제' },
+    { key: 'canManageWork', label: '업무구분 관리', text: '견적·회의 같은 업무구분을 추가·수정·삭제' }] },
 ]
 const permissions = permissionGroups.flatMap(group => group.items)
 type TeamInput = { name: string; kind: TeamKind; location: string }
 type Draft = { title: Title | null; teamId: number | null }
 type OrgChange = { id: number; actor: string; target: string; changedAt: string; changes: Record<string, { before: string | number | boolean | null; after: string | number | boolean | null }> }
-const changeLabels: Record<string, string> = { title: '직급', teamId: '소속 팀', managedTeamId: '담당 팀', isAdmin: '회사 관리', password: '비밀번호', canManageOrg: '직원·팀 관리 권한', canManageWork: '업무 종류 추가·삭제 권한', canManageTeamWork: '팀원 업무 수정·삭제 권한', canViewAllTeams: '업무 조회 권한', isActive: '계정 상태' }
+const changeLabels: Record<string, string> = { title: '직급', teamId: '소속 팀', managedTeamId: '담당 팀', isAdmin: '회사 관리', password: '비밀번호', canManageOrg: '직원·팀 관리 권한', canManageWork: '업무구분 관리 권한', canManageTeamWork: '팀원 업무 수정·삭제 권한', canViewAllTeams: '다른 팀 업무 조회 권한', canViewAllMeetings: '다른 팀 회의록 조회 권한', canViewAllReports: '다른 팀 주간보고 조회 권한', canApproveReports: '종합 보고 작성·결재 권한', isActive: '계정 상태' }
 const kinds = Object.keys(teamKindLabels) as TeamKind[]
 // 아바타 색은 직급으로 나눠 카드 목록에서 한눈에 구분되게 한다.
 const titleTone: Record<Title, string> = { 대표: 'ceo', 본부장: 'director', 팀장: 'lead' }
-const permissionNote = '관리자는 네 가지 권한을 모두 갖고 있고, 모든 팀의 업무를 수정·삭제할 수 있습니다. 다른 사람의 개인 업무는 어떤 권한으로도 볼 수 없습니다.'
+const permissionNote = '관리자는 일곱 가지 권한을 모두 갖고 있고, 모든 팀의 업무를 수정·삭제할 수 있습니다. 다른 사람의 개인 업무는 어떤 권한으로도 볼 수 없습니다.'
 // 고르는 칸의 마지막 항목: 고르면 값을 바꾸지 않고 그 목록을 관리하는 탭으로 간다.
 const MANAGE = '+'
 
@@ -606,7 +612,7 @@ export default function OrgAdmin({ reloadTeams: reloadShellTeams, user }: { relo
       <p className="ttech-muted ttech-category-note ttech-permission-note">{permissionNote}</p>
       <div className="ttech-org-scroll ttech-org-table ttech-permission-table">
         <div className="ttech-org-row ttech-permission-row ttech-org-row-head" aria-hidden="true"><span>이름</span>
-          {permissionGroups.map(group => <b key={group.name}>{group.name}</b>)}{permissions.map(({ key, label, text }) => <span key={key}>{label}<small>{text}</small></span>)}</div>
+          {permissionGroups.map(group => <b key={group.name} style={{ gridColumn: `span ${group.items.length}` }}>{group.name}</b>)}{permissions.map(({ key, label, text }) => <span key={key}>{label}<small>{text}</small></span>)}</div>
         <ul className="ttech-org-rows">{accounts?.filter(account => !account.isAdmin && (!keyword || account.name.toLowerCase().includes(keyword) || account.email.toLowerCase().includes(keyword))).map(account =>
           <li key={account.id} className="ttech-org-row ttech-permission-row">
             <span className="ttech-card-title"><strong>{account.name.replace(/\s*\(.*\)$/, '')}</strong><span className="ttech-card-email">{account.teamName} · {titleLabel(account)}</span></span>

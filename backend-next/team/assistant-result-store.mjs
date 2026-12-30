@@ -5,11 +5,11 @@
 // 원문 경로가 MAX_IDS를 넘으면 조건·건수·조회 시각만 남긴다(복원 시 건수만 대조).
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { query } from '../db/db.mjs'
-import { canViewAll } from './team-auth.mjs'
+import { canViewAll, canViewMeetings, canViewReports } from './team-auth.mjs'
 
 export const RESULT_STORE = Object.freeze({ maxIds: 2000, ttlHours: 24, maxTurns: 10 })
 export const validConversation = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u.test(value)
-export const scopeSnapshot = user => `${user.membershipTeamId ?? ''}|${user.managedTeamId ?? ''}|${canViewAll(user) ? 1 : 0}`
+export const scopeSnapshot = user => `${user.membershipTeamId ?? ''}|${user.managedTeamId ?? ''}|${[canViewAll, canViewMeetings, canViewReports].map(can => can(user) ? 1 : 0).join('')}`
 
 // 한 요청 안에서 만든 업무 결과(하위 요청별)를 모은다. 응답을 만든 뒤 recordTurn이 읽는다.
 const collector = new AsyncLocalStorage()

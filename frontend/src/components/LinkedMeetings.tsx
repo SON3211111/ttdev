@@ -3,7 +3,7 @@ import { CalendarDays, ChevronRight, Users } from 'lucide-react'
 import { teamGet, withTeam } from '../api/team'
 import { watchTeamChanges } from '../api/team-changes'
 
-type MeetingLink = { kind: 'daily' | 'weekly'; day: string }
+type MeetingLink = { kind: 'daily' | 'weekly'; day: string; title?: string }
 
 export default function LinkedMeetings({ workId, teamId, onCount }: { workId: string; teamId?: number; onCount?: (count: number) => void }) {
   const [meetings, setMeetings] = useState<MeetingLink[]>()
@@ -24,10 +24,10 @@ export default function LinkedMeetings({ workId, teamId, onCount }: { workId: st
     <h3 id="sw-meetings-title"><Users size={16} aria-hidden="true" />연계 회의{!!meetings?.length && <span className="sw-files-count">{meetings.length}</span>}</h3>
     {error && <p role="alert" className="sw-error">{error}</p>}
     {meetings?.length === 0 && <p className="sw-files-empty">이 업무를 다룬 회의가 아직 없습니다. 회의록에서 업무를 체크하면 여기에 나옵니다.</p>}
-    {!!meetings?.length && <ul className="sw-files-list">{meetings.map(({ kind, day }) => <li key={kind + day}>
+    {!!meetings?.length && <ul className="sw-files-list">{meetings.map(({ kind, day, title }) => <li key={kind + day}>
       <a className="sw-files-row" href={`#team-reports?kind=${kind}&date=${day}${teamId ? '&team=' + teamId : ''}`}>
         <span className={'sw-files-icon ' + (kind === 'daily' ? 'is-daily' : 'is-weekly')} aria-hidden="true"><CalendarDays size={17} /></span>
-        <span className="sw-files-meta"><b>{niceDay(day)}</b><small>{kind === 'daily' ? '일일회의' : '주간회의'}</small></span>
+        <span className="sw-files-meta"><b>{niceDay(day)}</b><small>{title || '회의록'}</small></span>
         <ChevronRight size={16} aria-hidden="true" className="sw-files-go" />
       </a>
     </li>)}</ul>}

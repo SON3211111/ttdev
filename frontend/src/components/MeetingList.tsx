@@ -7,18 +7,13 @@ import { watchTeamChanges } from '../api/team-changes'
 import { koreanDay } from './report-dates'
 
 type Status = 'DRAFT' | 'PENDING' | 'APPROVED'
-type Item = { day: string; author: string; approvalStatus: Status; approvedBy: string | null; preview: string; workCount: number
+type Kind = 'daily' | 'weekly'
+type Item = { day: string; kind: Kind; author: string; approvalStatus: Status; approvedBy: string | null; title: string; preview: string; workCount: number
   time?: string | null; place?: string; attendeeCount?: number; followupTotal?: number; followupDone?: number }
 const weekdays = ['일', '월', '화', '수', '목', '금', '토']
 
 function seoulToday() {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date())
-}
-
-function monday(day: string) {
-  const value = new Date(day + 'T00:00:00Z')
-  value.setUTCDate(value.getUTCDate() - ((value.getUTCDay() + 6) % 7))
-  return value.toISOString().slice(0, 10)
 }
 
 function shiftMonth(month: string, by: number) {
@@ -27,7 +22,8 @@ function shiftMonth(month: string, by: number) {
   return value.toISOString().slice(0, 7)
 }
 
-function rowDate(kind: 'daily' | 'weekly', day: string) {
+// 예전 주간회의(월요일 기준)는 그 주 기간을 함께 보인다.
+function rowDate(kind: Kind, day: string) {
   const value = new Date(day + 'T00:00:00Z')
   const label = `${value.getUTCMonth() + 1}/${value.getUTCDate()}`
   if (kind === 'daily') return <><b>{label}</b><small>{weekdays[value.getUTCDay()]}요일</small></>
@@ -36,41 +32,41 @@ function rowDate(kind: 'daily' | 'weekly', day: string) {
   return <><b>{label}</b><small>~ {end.getUTCMonth() + 1}/{end.getUTCDate()} 주</small></>
 }
 
-export default function MeetingList({ kind, teamId, readOnly, open }: {
-  kind: 'daily' | 'weekly'; teamId?: number; readOnly: boolean; open: (day: string) => void
+// 일일회의·주간회의를 나누지 않고 한 목록으로 보여 준다(2026-12-30 사용자 요청).
+export default function MeetingList({ teamId, readOnly, open }: {
+  teamId?: number; readOnly: boolean; open: (day: string, kind: Kind) => void
 }) {
   const today = seoulToday()
-  const current = kind === 'daily' ? today : monday(today)
   // 상세에 들어갔다 돌아와도 보던 달이 유지되도록 이 탭(브라우저 탭)에 기억합니다.
-  const memory = `ttech-meeting-month-${kind}`
+  const memory = 'ttech-meeting-month'
   const [month, setMonth] = useState(() => sessionStorage.getItem(memory) ?? today.slice(0, 7))
   const [result, setResult] = useState<{ key: string; items: Item[] }>()
   const [failure, setError] = useState<{ key: string; message: string }>()
-  const key = `${kind}/${month}/${teamId ?? ''}`
+  const key = `${month}/${teamId ?? ''}`
   const items = result?.key === key ? result.items : undefined
   // 오류는 그 달·팀 목록에만 보입니다(다른 달로 넘기면 사라지고 다시 불러옵니다).
   const error = failure?.key === key ? failure.message : ''
 
   useEffect(() => {
     sessionStorage.setItem(memory, month)
-    return watchTeamChanges(withTeam(`events?view=meeting&kind=${kind}&month=${month}`, teamId), signal => {
-      teamGet<Item[]>(withTeam(`meetings/${kind}?month=${month}`, teamId), signal)
+    return watchTeamChanges(withTeam(`events?view=meeting&kind=all&month=${month}`, teamId), signal => {
+      teamGet<Item[]>(withTeam(`meetings/all?month=${month}`, teamId), signal)
         .then(list => { if (!signal.aborted) { setResult({ key, items: list }); setError(undefined) } })
         .catch(reason => { if (!signal.aborted) setError({ key, message: reason instanceof Error ? reason.message : '목록을 불러오지 못했습니다.' }) })
     })
-  }, [kind, month, teamId, memory, key])
+  }, [month, teamId, memory, key])
 
   // 결재 단계는 없앴습니다(2026-12-11). 저장된 회의록을 날짜순으로 보여 줍니다.
   const shown = items ?? []
-  // 쓰기 버튼은 회의·보고 세 목록 모두 '+ 작성'(2026-12-23 사용자 요청). 이미 쓴 회의록이 있으면 그 회의록이 열린다.
-  const unit = kind === 'daily' ? '오늘' : '이번 주'
+  // 쓰기 버튼은 회의·보고 목록 모두 '+ 작성'(2026-12-23 사용자 요청). 이미 쓴 회의록이 있으면 그 회의록이 열린다.
+  const unit = '오늘'
   const [year, monthNumber] = month.split('-').map(Number)
 
   return <section className="sw-rp is-list" aria-labelledby="meeting-list-title">
     <header className="sw-rp-head">
       <div>
         {/* 종류는 위 탭이 알려 주므로 제목·설명은 화면에서 뺐다(2026-12-21). */}
-        <h2 id="meeting-list-title" className="sr-only">{kind === 'daily' ? '일일회의 보고서' : '주간회의 보고서'}</h2>
+        <h2 id="meeting-list-title" className="sr-only">회의록</h2>
         <div className="sw-rp-stepper">
           <button type="button" className="sw-icon-button" aria-label="이전 달" onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft size={18} /></button>
           <span className="sw-rp-date"><strong>{year}년 {monthNumber}월</strong></span>
@@ -78,7 +74,7 @@ export default function MeetingList({ kind, teamId, readOnly, open }: {
           {month !== today.slice(0, 7) && <button type="button" className="sw-secondary sw-rp-today" onClick={() => setMonth(today.slice(0, 7))}>이번 달</button>}
         </div>
       </div>
-      {!readOnly && <button type="button" className="sw-primary sw-rp-new" aria-label={`${unit} 회의록 작성`} title={`${unit} 회의록 작성`} onClick={() => open(current)}>
+      {!readOnly && <button type="button" className="sw-primary sw-rp-new" aria-label={`${unit} 회의록 작성`} title={`${unit} 회의록 작성`} onClick={() => open(today, 'daily')}>
         <Plus size={20} aria-hidden="true" />
       </button>}
     </header>
@@ -87,11 +83,11 @@ export default function MeetingList({ kind, teamId, readOnly, open }: {
     {!items && !error && <div className="sw-page-loading" role="status" aria-label="회의록 목록을 불러오는 중입니다."><i /><i /><i /></div>}
     {items && <>
       {shown.length ? <ul className="sw-rp-list">
-        {shown.map(item => <li key={item.day}>
-          <button type="button" onClick={() => open(item.day)} aria-label={`${koreanDay(item.day)} ${kind === 'daily' ? '일일회의' : '주간회의'} 보고서 열기`}>
-            <span className="sw-rp-list-date">{rowDate(kind, item.day)}</span>
+        {shown.map(item => <li key={item.day + item.kind}>
+          <button type="button" onClick={() => open(item.day, item.kind)} aria-label={`${koreanDay(item.day)} ${item.title || '회의록'} 열기`}>
+            <span className="sw-rp-list-date">{rowDate(item.kind, item.day)}</span>
             <span className="sw-rp-list-body">
-              <b>{item.preview.split('\n')[0] || '안건 없이 저장된 회의록'}</b>
+              <b>{item.title || item.preview.split('\n')[0] || '제목 없는 회의록'}</b>
               <small><UserRound size={13} />{item.author}{!!item.workCount && <><Link2 size={13} />업무 {item.workCount}건</>}
                 {(item.time || item.place) && <><Clock3 size={13} />{[item.time, item.place].filter(Boolean).join(' · ')}</>}
                 {/* 후속 업무 표시는 뺐다(2026-12-21 사용자 요청). */}</small>
@@ -103,7 +99,7 @@ export default function MeetingList({ kind, teamId, readOnly, open }: {
         <strong>{monthNumber}월 회의록이 없어요</strong>
         <p>{readOnly ? '이 팀이 이 달에 쓴 회의록이 없습니다.' : `${unit} 회의 내용을 기록해 보세요.`}</p>
         {!readOnly && month === today.slice(0, 7) && <div className="sw-buttons">
-          <button type="button" className="sw-primary sw-plus" aria-label={`${unit} 회의록 작성`} title={`${unit} 회의록 작성`} onClick={() => open(current)}><Plus size={20} aria-hidden="true" /></button>
+          <button type="button" className="sw-primary sw-plus" aria-label={`${unit} 회의록 작성`} title={`${unit} 회의록 작성`} onClick={() => open(today, 'daily')}><Plus size={20} aria-hidden="true" /></button>
         </div>}
       </div>}
     </>}

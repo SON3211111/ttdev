@@ -1,7 +1,7 @@
 import { AdminIcon, CalendarIcon, CompanyIcon, DashboardIcon, HomeIcon, ReportIcon, SettingsIcon, WorkIcon, WorkspaceIcon } from './menu-icons'
 import { Brand } from './TopHeader'
 import { workTabViews, type View } from './smartwork-data'
-import type { Team } from '../api/team'
+import type { TeamName } from '../api/team'
 import { setSettingsSection, useSettingsSection } from './settings-section'
 
 // 오늘·지연·완료 업무와 알림은 '업무' 안의 탭(workTabViews)입니다. 위쪽 알림 종의 '알림 전체 보기'도 그 탭으로 갑니다.
@@ -21,7 +21,7 @@ export default function Sidebar({ view, navigate, overdue, open, close, signedIn
   teams, currentTeamId, ownTeamId, selectTeam, orgAdmin = false }: {
   view: View; navigate: (view: View) => void; overdue: number; open: boolean; close: () => void
   signedIn: boolean; personal: boolean; teamName?: string; userName?: string; showClients: boolean; showDashboard: boolean
-  teams?: Team[]; currentTeamId?: number; ownTeamId?: number; selectTeam: (id: number) => void; orgAdmin?: boolean
+  teams?: TeamName[]; currentTeamId?: number; ownTeamId?: number; selectTeam: (id: number) => void; orgAdmin?: boolean
 }) {
   const section = useSettingsSection()
   const own = teams?.find(team => team.id === ownTeamId)

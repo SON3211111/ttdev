@@ -5,7 +5,7 @@ import { unassignedActiveCount, visibleTeamCounts } from './team-org.mjs'
 import { query } from '../db/db.mjs'
 import { reportData } from './team-reports.mjs'
 import { resolveTeam } from './assistant-entities.mjs'
-import { canManageTeam, canViewAll, isInitialAdmin, uniqueTitles } from './team-auth.mjs'
+import { canManageTeam, canViewMeetings, canViewReports, isInitialAdmin, uniqueTitles } from './team-auth.mjs'
 
 const teamKeyOf = name => String(name).replace(/\s+/gu, '')
 
@@ -64,10 +64,10 @@ const reply = (answer, extra = {}) => ({ kind: 'reports', sources: [], unavailab
 async function reportTeams(db, user, team, directory) {
   if (team === null) return { ids: (await visibleTeamCounts(db, user, null, { directory: true })).map(row => row.id), label: '전체 부서' }
   if (team === '우리팀') return user.teamId ? { ids: [user.teamId], label: '우리 팀' } : { message: '소속 부서가 없어 우리 팀 업무보고를 찾을 수 없습니다.' }
-  const resolved = await resolveTeam(db, user, team, { directory })
+  const resolved = await resolveTeam(db, user, team, { directory, can: canViewReports })
   if (resolved.team) return { ids: [resolved.team.id], label: resolved.team.name }
   if (resolved.teamIds) return { ids: resolved.teamIds, label: team }
-  if (resolved.denied) return { message: `${team}의 업무보고 내용은 그 팀 팀장과 관리자만 볼 수 있습니다. 제출 현황은 알려 드릴 수 있어요.` }
+  if (resolved.denied) return { message: `${team}의 업무보고 내용은 그 팀 팀장과 조회 권한이 있는 사람만 볼 수 있습니다. 제출 현황은 알려 드릴 수 있어요.` }
   return { message: `‘${team}’ 부서를 ${resolved.issue === 'ambiguous' ? '하나로 정할 수 없습니다' : '찾지 못했습니다'}. 부서 이름을 확인해 주세요.`, teamChoices: resolved.candidates }
 }
 
@@ -117,7 +117,7 @@ export async function runReport(db, user, call, today) {
       return reply([`내 ${weekText} 업무보고(${data.personal.submittedAt ? '제출' : '임시 저장'}):`, ...body(data.personal)].join('\n'), { sources: source('personal', `${call.week} 개인 업무보고`) })
     }
     if (call.person) {
-      if (!canManageTeam(user, teamId) && !user.isAdmin) return reply('팀원의 개인 업무보고 내용은 그 팀 팀장과 관리자만 볼 수 있습니다. 제출 여부는 알려 드릴 수 있어요.')
+      if (!canManageTeam(user, teamId) && !canViewReports(user)) return reply('팀원의 개인 업무보고 내용은 그 팀 팀장과 조회 권한이 있는 사람만 볼 수 있습니다. 제출 여부는 알려 드릴 수 있어요.')
       const found = data.submissions.filter(row => nameKey(row.name).includes(nameKey(call.person)))
       if (found.length !== 1) return reply(found.length ? `‘${call.person}’에 해당하는 사람이 여럿입니다. 이름을 정확히 알려 주세요.` : `${shortName(call.person)}님의 ${weekText} 제출된 업무보고가 없습니다.`)
       return reply([`${shortName(found[0].name)}님 ${weekText} 업무보고:`, ...body(found[0])].join('\n'), { sources: source('personal', `${call.week} 개인 업무보고`) })
@@ -164,7 +164,7 @@ async function meetingRows(db, where, params, order, limit) {
 
 export async function runMeetingContent(db, user, c, today) {
   const reply = (answer, extra = {}) => ({ kind: 'meeting', sources: [], unavailable: false, answer, ...extra })
-  const all = canViewAll(user)
+  const all = canViewMeetings(user)
   const where = ['(@allTeams=1 OR m.team_id=@viewerTeam)'], params = { allTeams: all ? 1 : 0, viewerTeam: user.teamId ?? null }
   let label = '전체 부서'
   if (c.scope === 'company') {
@@ -173,8 +173,8 @@ export async function runMeetingContent(db, user, c, today) {
     if (!user.teamId) return reply('소속 부서가 없어 우리 팀 회의록을 찾을 수 없습니다.')
     where.push('m.team_id=@selected'); params.selected = user.teamId; label = '우리 팀'
   } else {
-    const resolved = await resolveTeam(db, user, c.team)
-    if (resolved.denied) return reply(`${c.team} 회의록은 그 팀 구성원과 관리자만 볼 수 있습니다.`)
+    const resolved = await resolveTeam(db, user, c.team, { can: canViewMeetings })
+    if (resolved.denied) return reply(`${c.team} 회의록은 그 팀 구성원과 조회 권한이 있는 사람만 볼 수 있습니다.`)
     if (!resolved.team) return reply(`‘${c.team}’ 부서를 ${resolved.issue === 'ambiguous' || resolved.teamIds ? '하나로 정할 수 없습니다' : '찾지 못했습니다'}. 부서 이름을 확인해 주세요.`, resolved.candidates?.length > 1 ? { teamChoices: resolved.candidates } : {})
     where.push('m.team_id=@selected'); params.selected = resolved.team.id; label = resolved.team.name
   }

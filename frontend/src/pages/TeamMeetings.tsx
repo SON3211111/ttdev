@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Check, CheckSquare, Plus, Search, X, Clock3, MapPin, UserRound, Users, Trash2 } from 'lucide-react'
-import { teamGet, teamWrite, withTeam, type TeamMember, type TeamUser } from '../api/team'
+import { Check, CheckSquare, Plus, Search, X, Clock3, FileText, Heading, MapPin, NotebookPen, UserRound, Users, Trash2 } from 'lucide-react'
+import { canViewAll, teamGet, teamWrite, withTeam, type TeamMember, type TeamUser } from '../api/team'
 import { watchTeamChanges } from '../api/team-changes'
 import { leaveSafely, type Leave } from '../navigation'
 import { useLeaveGuard } from '../components/use-leave-guard'
@@ -14,7 +14,7 @@ import CollaboratorPicker from '../components/CollaboratorPicker'
 import type { Person } from '../components/smartwork-data'
 
 type FollowupWork = { id: number; title: string; company: string | null; assigneeName: string; dueDate: string; status: 'WAITING' | 'IN_PROGRESS' | 'DONE'; overdue?: boolean }
-type Meeting = { author: string; authorId: number; agenda: string; decisions: string; followups: string; workIds: number[];
+type Meeting = { author: string; authorId: number; title: string; summary: string; agenda: string; decisions: string; followups: string; workIds: number[];
   version: string
   approvalStatus: 'DRAFT' | 'PENDING' | 'APPROVED'; approvedBy: string | null; approvedAt: string | null
   time: string | null; place: string; attendeeIds: number[]; attendees: Person[]
@@ -22,8 +22,8 @@ type Meeting = { author: string; authorId: number; agenda: string; decisions: st
 const shortName = (name: string) => name.replace(/\s*\(.*\)$/u, '')
 type LinkedWork = { id: number; title: string; company: string | null; assigneeName: string; dueDate: string; status: 'WAITING' | 'IN_PROGRESS' | 'DONE' }
 type Kind = 'daily' | 'weekly'
-// 회의 내용은 제목 없는 한 칸(2026-12-21 사용자 요청: '안건과 진행 상황·결정 사항·후속 업무와 담당자' 세 칸을 뺌).
-// 저장 칸은 그대로 셋이라, 예전 회의록은 세 칸을 이어 붙여 보여 주고 저장하면 agenda 한 칸에 모인다.
+// 회의 제목·작성자는 위 속성 목록에, 본문은 내용(summary, 무엇을 다루는 회의인지)과 회의록(나눈 이야기·정한 것) 두 칸(2026-12-30 사용자 요청).
+// 회의록 저장 칸은 예전 그대로 셋(agenda·decisions·followups)이라, 예전 회의록은 세 칸을 이어 붙여 보여 주고 저장하면 agenda 한 칸에 모인다.
 const contentOf = (meeting: Meeting | null) => meeting ? [meeting.agenda, meeting.decisions, meeting.followups].filter(Boolean).join('\n\n') : ''
 
 function period(kind: Kind) {
@@ -257,22 +257,23 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
 
 
   const formId = `meeting-form-${kind}`
-  const title = kind === 'daily' ? '일일회의' : '주간회의'
+  // 일일·주간회의 구분은 화면에서 없앴다(2026-12-30). kind는 예전 주간회의를 그대로 열고 고치는 데만 쓴다.
+  const title = '회의록'
   const route = `team-reports?kind=${kind}&date=${day}${teamId ? '&team=' + teamId : ''}`
-  const place: ReportPlace = { teamId, route }
+  const place: ReportPlace = { teamId, route, plain: !!teamId && !canViewAll(user) }
   const linkedWork = (meeting?.workIds ?? []).filter(id => work.some(item => item.id === id))
 
   // 보고서 화면 정리(2026-12-21 사용자 요청): 위는 제목·날짜와 링크 복사·인쇄 아이콘, 아래 한 줄에 단추. 2026-12-23: 업무 상세처럼 휴지통은 왼쪽 아래, 수정(취소·저장)은 오른쪽 아래.
   // 본문은 한 칸: 속성 목록(시간·장소·참석자·다룬 업무) 아래에 회의 내용.
   return <section className="sw-rp sw-rp-meeting sw-rp-detail" aria-labelledby="meeting-title">
     <header className="sw-rp-bar">
-      <h2 id="meeting-title">{title}</h2>
+      <h2 id="meeting-title" className="is-quiet">{title}</h2>
       <DatePick week={kind === 'weekly'} label={kind === 'daily' ? '회의 날짜' : '주간 기준일 (월요일)'} value={day} disabled={pending} onChange={changeDay}>
         {kind === 'daily' ? koreanDay(day) : `${koreanDay(day, false)} ~ ${koreanDay(shiftDay(day, 6), false).replace(/^\d+년 /, '')}`}
       </DatePick>
       <div className="sw-rp-bar-end">
         {ready && !meeting && <span className="sw-rp-bar-note">아직 작성 전</span>}
-        {meeting && !canEdit && <span className="sw-rp-bar-note" title="작성자만 고칠 수 있어요"><UserRound size={14} />{shortName(meeting.author)} 작성{!readOnly && ' · 읽기 전용'}</span>}
+        {meeting && !canEdit && !readOnly && <span className="sw-rp-bar-note" title="작성자만 고칠 수 있어요">읽기 전용</span>}
         {meeting && !revising && <ShareIcons route={route} />}
       </div>
     </header>
@@ -281,7 +282,11 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
     {!ready && day && !error && <div className="sw-page-loading" role="status" aria-label="보고서를 불러오는 중입니다."><i /><i /></div>}
     {ready && <div className="sw-rp-body" key={`${path}/${reloadCount}`} onChange={event => { if ((event.target as HTMLInputElement).form?.id === formId) editing.current = true }}>
       {/* 속성 목록 모양(2026-12-21 사용자 요청) — 왼쪽 회색 이름표, 오른쪽 값. '다룬 업무'도 여기 한 줄(오른쪽 칸이 비어 보여서). */}
-      {editable ? <div className="sw-rp-box sw-rp-top sw-rp-props" role="group" aria-label="시간 · 장소 · 참석자 · 다룬 업무">
+      {editable ? <div className="sw-rp-box sw-rp-top sw-rp-props" role="group" aria-label="제목 · 작성자 · 시간 · 장소 · 참석자 · 다룬 업무">
+        <label className="sw-rp-prop is-title"><span className="sw-rp-prop-key"><Heading size={15} aria-hidden="true" />회의 제목</span>
+          <input form={formId} name="title" required maxLength={100} placeholder="예: 12월 납품 일정 점검" defaultValue={meeting?.title ?? ''} /></label>
+        <div className="sw-rp-prop"><span className="sw-rp-prop-key"><UserRound size={15} aria-hidden="true" />작성자</span>
+          <span className="sw-rp-prop-value">{shortName(meeting?.author ?? user.name)}</span></div>
         <div className="sw-rp-prop"><span className="sw-rp-prop-key"><Clock3 size={15} aria-hidden="true" />시간</span>
           <MeetingTime formId={formId} initial={meeting?.time ?? ''} onEdit={() => { editing.current = true }} /></div>
         <label className="sw-rp-prop"><span className="sw-rp-prop-key"><MapPin size={15} aria-hidden="true" />장소</span>
@@ -290,7 +295,9 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
         <div className="sw-rp-prop"><span className="sw-rp-prop-key"><CheckSquare size={15} aria-hidden="true" />다룬 업무</span>
           <WorkPicker place={place} formId={formId} work={work} initial={linkedWork} onEdit={() => { editing.current = true }}
             emptyText="팀 업무가 아직 없습니다." /></div>
-      </div> : meeting && <section className="sw-rp-box sw-rp-top sw-rp-props is-read" aria-label="시간 · 장소 · 참석자 · 다룬 업무">
+      </div> : meeting && <section className="sw-rp-box sw-rp-top sw-rp-props is-read" aria-label="제목 · 작성자 · 시간 · 장소 · 참석자 · 다룬 업무">
+        <div className="sw-rp-prop is-title"><span className="sw-rp-prop-key"><Heading size={15} aria-hidden="true" />회의 제목</span><span className="sw-rp-prop-value">{meeting.title || '—'}</span></div>
+        <div className="sw-rp-prop"><span className="sw-rp-prop-key"><UserRound size={15} aria-hidden="true" />작성자</span><span className="sw-rp-prop-value">{shortName(meeting.author)}</span></div>
         <div className="sw-rp-prop"><span className="sw-rp-prop-key"><Clock3 size={15} aria-hidden="true" />시간</span><span className="sw-rp-prop-value">{meeting.time ?? '—'}</span></div>
         <div className="sw-rp-prop"><span className="sw-rp-prop-key"><MapPin size={15} aria-hidden="true" />장소</span><span className="sw-rp-prop-value">{meeting.place || '—'}</span></div>
         <div className="sw-rp-prop"><span className="sw-rp-prop-key"><Users size={15} aria-hidden="true" />참석자</span>
@@ -305,18 +312,27 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
       {editable ? <form id={formId} className="sw-rp-main" onSubmit={(event: FormEvent<HTMLFormElement>) => {
         event.preventDefault()
         const data = new FormData(event.currentTarget)
-        void save({ agenda: data.get('content'), decisions: '', followups: '', time: data.get('time'), place: data.get('place'),
+        void save({ title: data.get('title'), summary: data.get('summary'), agenda: data.get('content'), decisions: '', followups: '', time: data.get('time'), place: data.get('place'),
           // 팀원 목록을 못 받았으면 참석자 칸이 비어 있으므로 보내지 않습니다(저장된 참석자 유지).
           ...(membersReady && { attendeeIds: data.getAll('attendee').map(Number) }), workIds: data.getAll('work').map(Number) })
       }}>
+        <label className="sw-rp-field sw-rp-summary-field">
+          <span className="sw-rp-field-head"><FileText size={16} aria-hidden="true" /><b>내용</b></span>
+          <textarea name="summary" maxLength={2000} defaultValue={meeting?.summary ?? ''} placeholder="무엇을 다루는 회의인지 적어 주세요." />
+        </label>
         <label className="sw-rp-field sw-rp-content">
-          <span className="sr-only">회의 내용</span>
-          <textarea name="content" maxLength={4000} defaultValue={contentOf(meeting)} placeholder="회의에서 나눈 이야기, 정한 것, 할 일을 자유롭게 적어 주세요." />
+          <span className="sw-rp-field-head"><NotebookPen size={16} aria-hidden="true" /><b>회의록</b></span>
+          <textarea name="content" maxLength={4000} defaultValue={contentOf(meeting)} placeholder="회의에서 나눈 이야기, 정한 것, 할 일을 적어 주세요." />
         </label>
       </form> : <div className="sw-rp-main">
-        {!meeting && <p className="sw-rp-empty-text">이 {kind === 'daily' ? '날' : '주'}의 회의 보고서가 아직 없습니다.</p>}
-        {meeting && <section className="sw-rp-field sw-rp-content is-read" aria-label="회의 내용">
-          {contentOf(meeting) ? <p>{contentOf(meeting)}</p> : <p className="sw-rp-empty-text">작성된 내용이 없습니다.</p>}
+        {!meeting && <p className="sw-rp-empty-text">이 {kind === 'daily' ? '날' : '주'}의 회의록이 아직 없습니다.</p>}
+        {meeting?.summary && <section className="sw-rp-field is-read" aria-label="내용">
+          <span className="sw-rp-field-head"><FileText size={16} aria-hidden="true" /><b>내용</b></span>
+          <p>{meeting.summary}</p>
+        </section>}
+        {meeting && <section className="sw-rp-field sw-rp-content is-read" aria-label="회의록">
+          <span className="sw-rp-field-head"><NotebookPen size={16} aria-hidden="true" /><b>회의록</b></span>
+          {contentOf(meeting) ? <p>{contentOf(meeting)}</p> : <p className="sw-rp-empty-text">작성된 회의록이 없습니다.</p>}
         </section>}
       </div>}
     </div>}
@@ -331,7 +347,7 @@ export default function TeamMeetings({ user, kind, teamId, readOnly = false, ini
     </footer>}
     {leave && <ConfirmPopup title={meeting ? '고친 내용을 저장할까요?' : '저장하고 나갈까요?'} text={`저장하지 않으면 지금 ${meeting ? '고친' : '쓴'} 내용이 사라져요.`} action="저장"
       other={{ label: '아니오', run: () => answerLeave('discard') }} cancel={() => answerLeave('stay')} confirm={() => answerLeave('save')} />}
-    {removing && <ConfirmPopup title="회의록을 지울까요?" name={`${title} · ${koreanDay(day)}`} text="지우면 되살릴 수 없어요. 다룬 업무는 그대로 남아요." action="삭제" tone="danger"
+    {removing && <ConfirmPopup title="회의록을 지울까요?" name={`${meeting?.title || title} · ${koreanDay(day)}`} text="지우면 되살릴 수 없어요. 다룬 업무는 그대로 남아요." action="삭제" tone="danger"
       cancel={() => setRemoving(false)} confirm={() => void remove()} />}
   </section>
 }

@@ -3,12 +3,13 @@
 // 추천은 추천으로 표시하고 실제 업무·일정을 바꾸지 않는다. 소요 시간·가용 시간 데이터가 없으므로 시간 배분은 하지 않는다.
 // 열람 범위: 기존 정책과 같다(본인 개인 업무 + 소속 팀, 회사 관리자는 전체 팀). 팀 지정은 resolveTeam으로 권한을 확인한다.
 import { query } from '../db/db.mjs'
-import { canViewAll } from './team-auth.mjs'
+import { canViewAll, canViewMeetings, canViewReports } from './team-auth.mjs'
 import { resolveTeam } from './assistant-entities.mjs'
 import { shiftDay } from '../lib/validation.mjs'
 
 const visible = `(w.deleted_at IS NULL AND (w.personal_owner_id=@owner OR (w.personal_owner_id IS NULL AND ((@allTeams=1 AND w.team_id IS NOT NULL) OR w.team_id=@team))))`
-const scopeParams = user => ({ owner: user.id, team: user.teamId ?? -1, allTeams: canViewAll(user) ? 1 : 0 })
+const scopeParams = user => ({ owner: user.id, team: user.teamId ?? -1, allTeams: canViewAll(user) ? 1 : 0,
+  allMeetings: canViewMeetings(user) ? 1 : 0, allReports: canViewReports(user) ? 1 : 0 })
 const route = `CASE WHEN w.personal_owner_id IS NULL THEN CONCAT('work/',w.id,'?team=',w.team_id) ELSE CONCAT('personal-work/',w.id) END`
 const rowFields = `w.id, w.title, ${route} AS route, CONVERT(char(10),w.start_date,23) AS startDate, CONVERT(char(10),w.due_date,23) AS dueDate,
   CONVERT(char(10),w.completed_date,23) AS completedDate, w.status, COALESCE(t.name, N'개인 업무') AS teamName, u.name AS assignee`
@@ -23,7 +24,7 @@ export function weekRange(day) { const wd = (new Date(day + 'T00:00:00Z').getUTC
 export function monthRange(day) { const s = day.slice(0, 8) + '01'; const n = new Date(s + 'T00:00:00Z'); n.setUTCMonth(n.getUTCMonth() + 1); n.setUTCDate(0); return [s, n.toISOString().slice(0, 10)] }
 
 // 대상 범위 → SQL 조건. target: { kind: 'self' | 'team' | 'company' | 'visible', teamName? }
-async function targetScope(db, user, target) {
+async function targetScope(db, user, target, can = canViewAll) {
   if (target.kind === 'self') return { where: `(w.assignee_id=@me OR w.personal_owner_id=@me)`, params: { me: user.id }, label: `${user.name}님` }
   if (target.kind === 'team') {
     if (!target.teamName || target.teamName === '우리팀') {
@@ -31,16 +32,16 @@ async function targetScope(db, user, target) {
       const [t] = await query(db, 'SELECT name FROM teams WHERE id=@id', { id: user.teamId })
       return { where: `w.personal_owner_id IS NULL AND w.team_id=@scopeTeam`, params: { scopeTeam: user.teamId }, label: t?.name ?? '우리 팀', teamId: user.teamId }
     }
-    const resolved = await resolveTeam(db, user, target.teamName)
+    const resolved = await resolveTeam(db, user, target.teamName, { can })
     if (resolved.denied) return { issue: '열람 권한이 없는 팀입니다. 소속 팀과 본인 업무만 볼 수 있습니다.' }
     if (!resolved.team) return { issue: '열람 범위에서 그 팀을 확인하지 못했습니다. 팀 이름을 확인해 주세요.' }
     return { where: `w.personal_owner_id IS NULL AND w.team_id=@scopeTeam`, params: { scopeTeam: resolved.team.id }, label: resolved.team.name, teamId: resolved.team.id }
   }
   if (target.kind === 'company') {
-    if (!canViewAll(user)) return { issue: '회사 전체 현황은 회사 관리자만 볼 수 있습니다. 소속 팀 기준으로 다시 물어봐 주세요.' }
+    if (!can(user)) return { issue: '회사 전체 현황은 회사 관리자만 볼 수 있습니다. 소속 팀 기준으로 다시 물어봐 주세요.' }
     return { where: `w.personal_owner_id IS NULL`, params: {}, label: '회사 전체' }
   }
-  return { where: '1=1', params: {}, label: canViewAll(user) ? '열람 가능한 전체' : '소속 팀·내 업무' }
+  return { where: '1=1', params: {}, label: can(user) ? '열람 가능한 전체' : '소속 팀·내 업무' }
 }
 const rows = (db, user, scope, where, extra = {}, order = 'w.due_date, w.id') =>
   query(db, `SELECT ${rowFields} FROM team_work w ${joins} WHERE ${visible} AND ${scope.where} AND ${where} ORDER BY ${order}`, { ...scopeParams(user), ...scope.params, ...extra })
@@ -57,7 +58,7 @@ export async function briefing(db, user, { kind = 'morning', today, target = { k
   const [done] = await query(db, `SELECT SUM(CASE WHEN w.completed_date=@today THEN 1 ELSE 0 END) AS today, SUM(CASE WHEN w.completed_date BETWEEN @w0 AND @w1 THEN 1 ELSE 0 END) AS week
     FROM team_work w WHERE ${visible} AND ${scope.where} AND w.status='DONE'`, { ...scopeParams(user), ...scope.params, today, w0: week0, w1: week1 })
   const pendingScope = target.kind === 'self' ? 'AND m.author_id=@me' : scope.teamId ? 'AND m.team_id=@scopeTeam' : ''
-  const [pending] = await query(db, `SELECT COUNT(*) AS n FROM team_meetings m WHERE m.approval_status='PENDING' AND (@allTeams=1 OR m.team_id=@team) ${pendingScope}`, { ...scopeParams(user), ...scope.params })
+  const [pending] = await query(db, `SELECT COUNT(*) AS n FROM team_meetings m WHERE m.approval_status='PENDING' AND (@allMeetings=1 OR m.team_id=@team) ${pendingScope}`, { ...scopeParams(user), ...scope.params })
   const list = (label, items, fmt) => items.length ? [`· ${label} ${items.length}건`, ...items.slice(0, 3).map(r => `   - ${r.title} (${fmt(r)})`), ...(items.length > 3 ? [`   - 외 ${items.length - 3}건`] : [])] : [`· ${label} 없음`]
   const late = r => `${days(r.dueDate, today)}일 지남, ${r.assignee ?? '-'}`
   const lines = kind === 'evening'
@@ -101,11 +102,11 @@ export async function generatedReport(db, user, { period, range, target, today }
   const teamFilter = scope.teamId ? 'AND r.team_id=@scopeTeam' : target.kind === 'self' ? 'AND 1=0' : ''
   const issues = await query(db, `SELECT TOP 20 r.issues AS text, CONVERT(char(10),r.week_start,23) AS day, r.team_id AS team, t.name AS teamName
     FROM team_reports r JOIN teams t ON t.id=r.team_id WHERE r.kind='team' AND r.submitted_at IS NOT NULL AND LEN(r.issues)>0
-      AND r.week_start BETWEEN @from AND @to AND (@allTeams=1 OR r.team_id=@team) ${teamFilter} ORDER BY r.week_start DESC`, p)
+      AND r.week_start BETWEEN @from AND @to AND (@allReports=1 OR r.team_id=@team) ${teamFilter} ORDER BY r.week_start DESC`, p)
   const meetingFilter = scope.teamId ? 'AND m.team_id=@scopeTeam' : target.kind === 'self' ? 'AND 1=0' : ''
   const decisions = await query(db, `SELECT TOP 20 m.decisions AS text, CONVERT(char(10),m.meeting_date,23) AS day, m.kind, m.team_id AS team, t.name AS teamName
     FROM team_meetings m JOIN teams t ON t.id=m.team_id WHERE m.approval_status='APPROVED' AND LEN(m.decisions)>0 AND m.meeting_date BETWEEN @from AND @to
-      AND (@allTeams=1 OR m.team_id=@team) ${meetingFilter} ORDER BY m.meeting_date DESC`, p)
+      AND (@allMeetings=1 OR m.team_id=@team) ${meetingFilter} ORDER BY m.meeting_date DESC`, p)
   const distinct = list => [...new Map(list.map(x => [x.text.trim(), x])).values()].slice(0, 3)
   const lines = [`${scope.label} ${label} 업무 보고 (${from} ~ ${to})`, '■ 업무 현황',
     `· 완료 ${c.completed ?? 0}건 · 신규 시작 ${c.started ?? 0}건 · 기간 중 진행 대상 ${c.active ?? 0}건`,
@@ -279,7 +280,7 @@ export async function weekSchedule(db, user, { target = { kind: 'self' }, week =
 const meetingDigestLabels = { agenda: '안건', decisions: '결정', followups: '후속 조치' }
 
 export async function meetingDigest(db, user, { target = { kind: 'team' }, range, today, basis = 'meeting', kind = null, outputs = null }) {
-  const scope = target.kind === 'company' || target.kind === 'visible' ? await targetScope(db, user, target) : await targetScope(db, user, { kind: 'team', teamName: target.teamName })
+  const scope = target.kind === 'company' || target.kind === 'visible' ? await targetScope(db, user, target, canViewMeetings) : await targetScope(db, user, { kind: 'team', teamName: target.teamName }, canViewMeetings)
   if (scope.issue) return { kind: 'clarification', unavailable: false, sources: [], answer: scope.issue }
   // 기간을 말하지 않으면 최근 2주(오늘 포함)의 승인된 회의록을 모은다.
   const [from, to] = range ?? [shiftDay(today, -13), today]
@@ -287,7 +288,7 @@ export async function meetingDigest(db, user, { target = { kind: 'team' }, range
   const list = await query(db, `SELECT TOP 8 COUNT(*) OVER() AS total, CONVERT(char(10),m.meeting_date,23) AS day, m.kind, m.team_id AS team, t.name AS teamName, m.agenda, m.decisions, m.followups
     FROM team_meetings m JOIN teams t ON t.id=m.team_id WHERE m.approval_status='APPROVED'
       AND (@from IS NULL OR ${dayColumn}>=@from) AND (@to IS NULL OR ${dayColumn}<=@to) AND (@kind IS NULL OR m.kind=@kind)
-      AND (@allTeams=1 OR m.team_id=@team) ${scope.teamId ? 'AND m.team_id=@scopeTeam' : ''} ORDER BY m.meeting_date DESC,t.name,m.kind`,
+      AND (@allMeetings=1 OR m.team_id=@team) ${scope.teamId ? 'AND m.team_id=@scopeTeam' : ''} ORDER BY m.meeting_date DESC,t.name,m.kind`,
   { ...scopeParams(user), ...scope.params, from, to, kind })
   const total = list[0]?.total ?? 0
   const cut = text => (text ?? '').trim().replace(/\s+/gu, ' ').slice(0, 140)
@@ -322,7 +323,7 @@ export async function reviewWorkRecords(db, user, { kind, target, range, today }
   if (target.kind === 'self' && ['reportIssues', 'meetingIssues'].includes(kind)) {
     return { kind: 'clarification', unavailable: false, sources: [], answer: '팀 회의록이나 업무보고를 확인하려면 어느 팀인지 알려주세요.' }
   }
-  const scope = await targetScope(db, user, target)
+  const scope = await targetScope(db, user, target, { reportIssues: canViewReports, meetingIssues: canViewMeetings }[kind])
   if (scope.issue) return { kind: 'clarification', unavailable: false, sources: [], answer: scope.issue }
   const [from, to] = range ?? [null, null]
   const criteria = [scope.label, from && to ? `${from} ~ ${to}` : from ? `${from} 이후` : to ? `${to}까지` : '전체 기간']
@@ -355,11 +356,11 @@ export async function reviewWorkRecords(db, user, { kind, target, range, today }
   const records = report ? await query(db, `SELECT CONVERT(char(10),r.week_start,23) AS day,r.team_id AS team,t.name AS teamName,r.issues AS text
     FROM team_reports r JOIN teams t ON t.id=r.team_id WHERE r.kind='team' AND r.submitted_at IS NOT NULL AND LEN(TRIM(r.issues))>0
       AND (@from IS NULL OR r.week_start>=@from) AND (@to IS NULL OR r.week_start<=@to)
-      AND (@allTeams=1 OR r.team_id=@team) ${scope.teamId ? 'AND r.team_id=@scopeTeam' : ''} ORDER BY r.week_start DESC,r.team_id`, p)
+      AND (@allReports=1 OR r.team_id=@team) ${scope.teamId ? 'AND r.team_id=@scopeTeam' : ''} ORDER BY r.week_start DESC,r.team_id`, p)
     : await query(db, `SELECT CONVERT(char(10),m.meeting_date,23) AS day,m.team_id AS team,t.name AS teamName,m.kind,m.agenda,m.decisions,m.followups
     FROM team_meetings m JOIN teams t ON t.id=m.team_id WHERE m.approval_status='APPROVED'
       AND (@from IS NULL OR m.meeting_date>=@from) AND (@to IS NULL OR m.meeting_date<=@to)
-      AND (@allTeams=1 OR m.team_id=@team) ${scope.teamId ? 'AND m.team_id=@scopeTeam' : ''} ORDER BY m.meeting_date DESC,m.team_id`, p)
+      AND (@allMeetings=1 OR m.team_id=@team) ${scope.teamId ? 'AND m.team_id=@scopeTeam' : ''} ORDER BY m.meeting_date DESC,m.team_id`, p)
   const relevant = /문제|이슈|장애|오류|결함|지연|위험|리스크|차질/u
   const quotes = records.flatMap(row => {
     const text = report ? row.text?.trim() : [row.agenda, row.decisions, row.followups].flatMap(value => String(value ?? '').split(/\n+/u))

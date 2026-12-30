@@ -373,7 +373,7 @@ export async function llmV2Answer(db, user, input, asked, today, model, helpers)
     // 일반 팀원의 ‘회사 전체’ 업무 목록·건수(2026-12-09): 거절하지 않고 열람할 수 있는 범위(우리 팀)로 찾고 밝힌다(업체별 집계와 같은 방식)
     const narrowed = arch && asked.action === 'work' && asked.output !== 'group_count' && asked.scope === 'company' && !asked.team && !canViewAll(user)
     const r = narrowed ? { ...asked, scope: 'my_team' } : asked
-    const scopeNote = [...(narrowed ? ['회사 전체 중 열람할 수 있는 범위(우리 팀)로 찾았어요. 다른 팀 업무는 그 팀 구성원과 관리자만 볼 수 있어요.'] : []),
+    const scopeNote = [...(narrowed ? ['회사 전체 중 열람할 수 있는 범위(우리 팀)로 찾았어요. 다른 팀 업무는 그 팀 구성원과 조회 권한이 있는 사람만 볼 수 있어요.'] : []),
       ...(soon && r.action === 'work' && r.period === 'next_days' && r.days === 7 && r.date_field === 'due' ? ['‘곧 마감’은 오늘부터 7일 안에 마감인 미완료 업무로 봤어요. 마감이 지난 업무는 아래 버튼으로 볼 수 있어요.'] : [])]
     if (r.action === 'work' && r.output === 'group_count') {
       const call = workGroupCall(r, workCtx(i))

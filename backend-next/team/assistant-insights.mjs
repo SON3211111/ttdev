@@ -1,5 +1,5 @@
 import { query } from '../db/db.mjs'
-import { canViewAll } from './team-auth.mjs'
+import { canViewAll, canViewMeetings } from './team-auth.mjs'
 import { extractConditions, periodLabel, workPeriod } from './assistant-work-query.mjs'
 import { seoulToday } from '../lib/validation.mjs'
 
@@ -14,7 +14,8 @@ export function helpQuestion(question) {
   return value.length <= 1 || /^(?:안녕(?:하세요)?|ㅎㅇ|하이|hi|hello|헬로|도움말|help|사용법|뭐\s*할\s*수\s*있어|뭘\s*물어|무엇을\s*물어|어떻게\s*써|업무|일정|회의|팀|ㅇㅇ|ㅎ+|ㅋ+)$/iu.test(value)
 }
 
-const scope = user => ({ team: user.teamId, allTeams: canViewAll(user) ? 1 : 0 })
+// 회의록 조회에만 쓴다.
+const scope = user => ({ team: user.teamId, allTeams: canViewMeetings(user) ? 1 : 0 })
 // 팀 이름은 공백을 무시하고 비교한다. '우리팀'은 질문자 팀, 정확한 팀이 없는 'OO팀'은 앞부분이 같은 팀 묶음이다.
 export const teamFilter = (nameColumn, idColumn) => `(@teamKey IS NULL
   OR REPLACE(${nameColumn},N' ',N'')=@teamKey

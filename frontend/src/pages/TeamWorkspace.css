@@ -267,13 +267,13 @@ body:has(.ttech-shell) { background: var(--sw-canvas); }
 .ttech-grid-actions button.ttech-secondary { border: 1px solid var(--tb-cbd5e1); background: var(--tb-ffffff); color: var(--tf-0f172a); }
 .ttech-org-table :is(.ttech-org-row, .ttech-org-group-head).ttech-org-placed { background: var(--tb-dbeafe); }
 .ttech-team-empty { margin: 0; padding: 4px 12px 8px; font-size: 13.5px; }
-.ttech-permission-row { grid-template-columns: minmax(150px, 1.5fr) repeat(4, minmax(92px, 1fr)); }
+.ttech-permission-row { grid-template-columns: minmax(130px, 1.4fr) repeat(7, minmax(78px, 1fr)); }
 /* 관리 메뉴와 업무 묶음 사이의 세로줄(머리글과 줄이 같은 칸이라 이어져 보인다) */
 .ttech-org-table .ttech-permission-row { column-gap: 0; padding-block: 0; }
 .ttech-permission-row > .ttech-card-title { padding-block: 8px; }
 .ttech-permission-row > .ttech-permission { align-self: stretch; min-height: 52px; }
 li.ttech-permission-row > .ttech-permission:hover { background: var(--tb-eff6ff); }
-li.ttech-permission-row > .ttech-permission:nth-child(4) { border-left: 1px solid var(--tb-e2e8f0); }
+li.ttech-permission-row > .ttech-permission:is(:nth-child(4), :nth-child(5), :nth-child(7)) { border-left: 1px solid var(--tb-e2e8f0); }
 .ttech-permission-row.ttech-org-row-head { padding-block: 8px; }
 /* 머리글 두 줄: 위는 묶음(관리 메뉴·업무), 아래는 권한 이름 */
 .ttech-permission-row.ttech-org-row-head { row-gap: 2px; }
@@ -295,7 +295,7 @@ li.ttech-permission-row > .ttech-permission:nth-child(4) { border-left: 1px soli
 .ttech-permission-table { max-height: max(220px, calc(var(--vh100, 100vh) - 421px)); }
 .ttech-permission { display: grid; place-items: center; min-height: 40px; cursor: pointer; }
 .ttech-permission input { flex: none; width: 20px; height: 20px; accent-color: var(--sw-primary); cursor: pointer; }
-@media (max-width: 900px) { .ttech-permission-row.ttech-org-row-head > span:not(:first-child) { padding-inline: 4px; font-size: 13px; } .ttech-permission-table { max-height: max(220px, calc(var(--vh100, 100vh) - 440px)); } }
+@media (max-width: 900px) { .ttech-permission-row { grid-template-columns: minmax(120px, 1.3fr) repeat(7, minmax(64px, 1fr)); } .ttech-permission-row.ttech-org-row-head > span:not(:first-child) { padding-inline: 4px; font-size: 13px; } .ttech-permission-table { max-height: max(220px, calc(var(--vh100, 100vh) - 440px)); } }
 
 /* 조직 관리 휴대폰: 한 줄 목록을 두 줄 카드처럼 접는다. 좁은 화면에서는 안쪽 스크롤 대신 페이지 스크롤로 넘긴다. */
 @media (max-width: 720px) {
@@ -355,9 +355,10 @@ li.ttech-permission-row > .ttech-permission:nth-child(4) { border-left: 1px soli
   .ttech-org-tabs button svg { display: none; }
   .ttech-org-tabs { gap: 2px; }
   .ttech-org-tabs button { gap: 4px; padding-inline: 4px; white-space: nowrap; }
-  /* 휴대폰: 이름 아래에 권한 네 개를 두 칸씩 이름과 함께 둔다. */
+  /* 휴대폰: 이름 아래에 권한을 업무 / 회의록 / 주간보고 / 관리 순으로 한 줄씩 둔다. */
+  .ttech-permission-row > .ttech-permission:nth-child(4) { grid-column: 1 / -1; }
   .ttech-permission-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 0; }
-  li.ttech-permission-row > .ttech-permission:nth-child(4) { border-left: 0; }
+  li.ttech-permission-row > .ttech-permission:is(:nth-child(4), :nth-child(5), :nth-child(7)) { border-left: 0; }
   .ttech-permission-row > .ttech-permission { min-height: 44px; }
   .ttech-permission-row.ttech-org-row-head { display: none; }
   .ttech-permission-row > .ttech-card-title { grid-column: 1 / -1; }

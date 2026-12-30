@@ -137,9 +137,9 @@ const shiftWeekEnd = (start: string) => {
   return date.toISOString().slice(0, 10)
 }
 
-export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, navigate, openWork, showMember, openTeam, embedded = false, pinned, period: periodProp, setPeriod: setPeriodProp }: {
+export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, navigate, openReports, openWork, showMember, openTeam, embedded = false, pinned, period: periodProp, setPeriod: setPeriodProp }: {
   teamId?: number; teamName?: string; hasTeam: boolean; showCompany: boolean
-  navigate: (view: View) => void; openWork: (id: number) => void; showMember: (id: number) => void; openTeam: (id: number) => void
+  navigate: (view: View) => void; /** 보고 있는 팀의 주간 업무보고 */ openReports: () => void; openWork: (id: number) => void; showMember: (id: number) => void; openTeam: (id: number) => void
   // 칸반 보드 위에 '이번 주 현황'으로 끼워 넣을 때: 페이지 제목 대신 접을 수 있는 머리줄.
   embedded?: boolean
   // 휴대폰의 '이번 주 현황' 탭: 접는 머리줄 없이 늘 펼친다.
@@ -260,7 +260,7 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
     { name: dueLabel(data.period), count: dueOf(totals), icon: CalendarCheck, color: 'green', onClick: () => navigate('calendar') },
     { name: doneLabel(data.period), count: doneOf(totals), icon: CircleCheck, color: 'slate', onClick: () => navigate('completed') },
     ...(reports ? [{ name: '주간보고 제출', count: `${reports.submitted.length}/${reportTotal}`, unit: '명', icon: NotebookPen, color: 'green',
-      note: reports.missing.length ? '미제출 ' + reports.missing.map(shortName).join(', ') : '모두 제출', onClick: () => navigate('reports') }] : []),
+      note: reports.missing.length ? '미제출 ' + reports.missing.map(shortName).join(', ') : '모두 제출', onClick: openReports }] : []),
   ]
 
   const weekText = `이번 주 ${short(data.weekStart)}~${short(data.weekEnd)} · ${short(data.today)} 기준`

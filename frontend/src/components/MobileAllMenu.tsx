@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react'
 import { AdminIcon, CompanyIcon, DashboardIcon, LogoutIcon, ReportIcon, SettingsIcon } from './menu-icons'
 import TrashButton from './TrashDialog'
-import { canOpenAdmin, titleLabel, type Team, type TeamUser } from '../api/team'
+import { canOpenAdmin, titleLabel, type TeamName, type TeamUser } from '../api/team'
 import { setSettingsSection, useSettingsSection, type SettingsSection } from './settings-section'
 import type { View, WorkDetailLocation } from './smartwork-data'
 import { useBackClose } from './use-back-close'
@@ -15,7 +15,7 @@ export default function MobileAllMenu({ user, view, navigate, close, logout, ope
   showClients, showDashboard }: {
   user: TeamUser; view: View; navigate: (view: View) => void; close: () => void; logout: () => void
   openWork: (route: WorkDetailLocation) => void; personal: boolean; teamName?: string
-  teams?: Team[]; currentTeamId?: number; ownTeamId?: number; selectTeam: (id: number) => void; showClients: boolean; showDashboard: boolean
+  teams?: TeamName[]; currentTeamId?: number; ownTeamId?: number; selectTeam: (id: number) => void; showClients: boolean; showDashboard: boolean
 }) {
   const own = teams?.find(team => team.id === ownTeamId)
   const others = teams?.filter(team => team.id !== ownTeamId) ?? []

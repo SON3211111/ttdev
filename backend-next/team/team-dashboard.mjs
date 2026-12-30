@@ -182,7 +182,7 @@ export async function teamOverview(db, user, team, today = seoulToday(), period)
 }
 
 export async function companyOverview(db, user, today = seoulToday(), period) {
-  if (!canViewAll(user)) throw new ApiError(403, 'FORBIDDEN', '전사 현황을 보려면 업무 조회 권한이 필요합니다.')
+  if (!canViewAll(user)) throw new ApiError(403, 'FORBIDDEN', '전사 현황을 보려면 다른 팀 업무 조회 권한이 필요합니다.')
   const plan = periodPlan(period, today)
   const numbers = row => Object.fromEntries(plan.keys.map(key => [key, Number(row?.[key] ?? 0)]))
   const rows = await query(db, `SELECT t.id,t.name,t.kind,

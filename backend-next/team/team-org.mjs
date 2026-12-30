@@ -20,11 +20,11 @@ async function teamList(db, where = '1=1', params = {}) {
 }
 
 // teamName이 없으면 조회 가능한 모든 부서를 돌려줍니다.
-export function visibleTeamCounts(db, user, teamName, { directory = false } = {}) {
+export function visibleTeamCounts(db, user, teamName, { directory = false, can = canViewAll } = {}) {
   const ownTeam = teamName === '우리팀' || teamName === '내팀'
   const match = teamName == null ? '1=1' : ownTeam ? 't.id=@team' : "REPLACE(t.name,N' ',N'')=@teamName"
   return teamList(db, `(@allTeams=1 OR t.id=@team) AND ${match}`,
-    { team: user.teamId, teamName, allTeams: directory || canViewAll(user) ? 1 : 0 })
+    { team: user.teamId, teamName, allTeams: directory || can(user) ? 1 : 0 })
 }
 
 // '솔루션개발'처럼 이름 앞부분이 같은 부서 묶음(솔루션개발 1팀·2팀)을 공백 무시로 찾습니다.
@@ -108,11 +108,11 @@ async function uniqueName(tx, name, id = 0) {
 }
 
 const accountColumns = `u.id,u.name,u.email,u.is_admin AS isAdmin,u.is_active AS isActive,u.title,${titleNameSql} AS titleName,
-  u.can_manage_org AS canManageOrg,u.can_manage_work AS canManageWork,u.can_manage_team_work AS canManageTeamWork,u.can_view_all_teams AS canViewAllTeams,
+  u.can_manage_org AS canManageOrg,u.can_manage_work AS canManageWork,u.can_manage_team_work AS canManageTeamWork,u.can_view_all_teams AS canViewAllTeams,u.can_view_all_meetings AS canViewAllMeetings,u.can_view_all_reports AS canViewAllReports,u.can_approve_reports AS canApproveReports,
   u.team_id AS teamId,COALESCE(t.name,CASE WHEN u.title IS NULL OR u.title IN (N'대표',N'본부장') THEN N'회사' ELSE N'소속 없음' END) AS teamName,u.managed_team_id AS managedTeamId`
-const organizationState = 'id,title,team_id AS teamId,managed_team_id AS managedTeamId,is_admin AS isAdmin,is_active AS isActive,can_manage_org AS canManageOrg,can_manage_work AS canManageWork,can_manage_team_work AS canManageTeamWork,can_view_all_teams AS canViewAllTeams'
+const organizationState = 'id,title,team_id AS teamId,managed_team_id AS managedTeamId,is_admin AS isAdmin,is_active AS isActive,can_manage_org AS canManageOrg,can_manage_work AS canManageWork,can_manage_team_work AS canManageTeamWork,can_view_all_teams AS canViewAllTeams,can_view_all_meetings AS canViewAllMeetings,can_view_all_reports AS canViewAllReports,can_approve_reports AS canApproveReports'
 // 직원별 권한: 요청·응답 이름 → team_users 칸. 관리자만 바꾼다.
-const permissionColumns = { canManageOrg: 'can_manage_org', canManageWork: 'can_manage_work', canManageTeamWork: 'can_manage_team_work', canViewAllTeams: 'can_view_all_teams' }
+const permissionColumns = { canManageOrg: 'can_manage_org', canManageWork: 'can_manage_work', canManageTeamWork: 'can_manage_team_work', canViewAllTeams: 'can_view_all_teams', canViewAllMeetings: 'can_view_all_meetings', canViewAllReports: 'can_view_all_reports', canApproveReports: 'can_approve_reports' }
 
 async function recordChange(tx, actor, before, after) {
   const changes = Object.fromEntries(Object.keys(after).filter(key => after[key] !== before[key])

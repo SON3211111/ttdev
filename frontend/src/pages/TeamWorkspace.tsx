@@ -1,6 +1,6 @@
-import { Building2, CalendarDays, CalendarRange, ClipboardCheck, UserRound, Users } from 'lucide-react'
+import { Building2, UserRound, Users } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { canOpenAdmin, canViewAll, noTeamLabel, teamGet, teamWrite, titleLabel, withTeam, type Team, type TeamMember, type TeamSession, type TeamUser } from '../api/team'
+import { canOpenAdmin, canViewAll, canViewMeetings, canViewReports, noTeamLabel, teamGet, teamWrite, titleLabel, withTeam, type Team, type TeamName, type TeamMember, type TeamSession, type TeamUser } from '../api/team'
 import TeamReports from './TeamReports'
 import AdminPage from './AdminPage'
 import { loadWorkCategories, useWorkCategories } from '../components/work-categories'
@@ -41,7 +41,7 @@ function signInFields(setup: boolean, session: TeamSession) {
 }
 
 type WorkspacePage = 'portal' | 'team' | 'workspaces' | 'team-calendar' | 'personal-calendar' | 'team-reports' | 'team-settings' | 'assistant' | `smart-${View}` | `personal-${View}` | `company-${View}` | `company-calendar/${number}` | WorkDetailLocation | `team-reports?kind=${string}`
-type CalendarDepartment = Pick<Team, 'id' | 'name' | 'kind'>
+type CalendarDepartment = TeamName
 
 function ProfileSettings({ user, onChanged }: { user: TeamUser; onChanged: (user: TeamUser) => void }) {
   const [message, setMessage] = useState('')
@@ -110,35 +110,53 @@ export default function TeamWorkspace({ onOpenChat, view, navigate, place }: {
   const [teamsReady, setTeamsReady] = useState(false)
   const [calendarDepartments, setCalendarDepartments] = useState<CalendarDepartment[]>([])
   // 고른 팀과 보고서 종류는 뒤로 가기 기록에 함께 남도록 App이 갖는다(navigate의 두 번째 값으로 바꾼다).
-  const selectedTeam = place.team, reportTab = place.report ?? 'daily'
+  // team 0은 주간 업무보고에서 '전체 팀'을 고른 것(다른 화면에서는 고른 팀 없음).
+  const selectedTeam = place.team || undefined, reportTab = place.report ?? 'daily'
   const user = session?.user
   // AI 비서를 끈 서버(세션 assistant: false)에서는 '테크' 버튼·비서 페이지를 숨긴다.
   const assistantOn = session?.assistant !== false
   const isAdmin = !!user?.isAdmin
   const viewAll = canViewAll(user)
+  // 회의·보고서 화면에서 다른 팀을 고르는 권한은 회의록과 주간보고가 따로다(2026-12-30).
+  const viewMeetings = canViewMeetings(user), viewReports = canViewReports(user)
+  const pickReports = viewMeetings || viewReports
   const calendarDepartmentId = Number(/^company-calendar\/(\d+)$/.exec(view)?.[1])
   const meetingLink = reportDetailRoute.exec(view)
   const linkedTeam = meetingLink?.[3] ? Number(meetingLink[3]) : undefined
   const linkedDay = meetingLink?.[2]
-  const currentReport = meetingLink ? meetingLink[1] as 'daily' | 'weekly' | 'personal' : reportTab
+  const linkedShow = meetingLink?.[4]
   // 기본은 내 팀입니다. 관리자·대표·본부장이 다른 팀을 고르면 그 팀을 읽기 전용으로 보고, 요청에 ?team=을 붙입니다.
   const teamView = ['team-calendar', 'team-reports'].includes(view) ||
     (view.startsWith('smart-') && !['smart-portal', 'smart-workspace', 'smart-settings'].includes(view))
-  const chosenTeam = meetingLink ? linkedTeam : viewAll ? selectedTeam ?? (!user?.teamId && teamView ? teams[0]?.id : undefined) : undefined
+  const reportsView = !!meetingLink || view === 'team-reports' || view === 'smart-reports'
+  const mayPick = reportsView ? pickReports : viewAll
+  // 업무를 볼 권한이 없으면 전 팀의 업무 건수(teams)가 오지 않으므로 이름만 있는 목록에서 고른다.
+  const pickTeams: TeamName[] | undefined = !mayPick ? undefined : viewAll ? teams : calendarDepartments
+  const teamless = !!user && !user.teamId
+  // 소속 팀이 없으면 주간 업무보고는 전체 팀부터, 회의록은 볼 수 있는 첫 팀부터 보인다(2026-12-30).
+  const listTab = teamless && !viewMeetings ? 'personal' : reportTab
+  const allTeams = reportsView && !meetingLink && listTab === 'personal' && (teamless ? !selectedTeam || !viewReports : place.team === 0)
+  const chosenTeam = allTeams ? undefined : meetingLink ? linkedTeam : mayPick ? selectedTeam ?? (teamless && teamView ? pickTeams?.[0]?.id : undefined) : undefined
   const viewTeam = view !== 'portal' && chosenTeam && chosenTeam !== user?.teamId ? chosenTeam : undefined
   const membersTeam = ['team-settings', 'smart-settings', 'personal-settings'].includes(view) ? undefined : viewTeam
-  const otherTeam = viewTeam ? teams.find(team => team.id === viewTeam) : undefined
-  const viewTeamName = otherTeam?.name ?? user?.teamName
+  const otherTeam = viewTeam ? [...teams, ...calendarDepartments].find(team => team.id === viewTeam) : undefined
+  // 팀 하나가 아니라 팀별 제출 현황과 종합 보고를 보는 중(2026-12-30).
+  const noTeam = allTeams || (teamless && !!meetingLink && !viewTeam)
+  const viewTeamName = otherTeam?.name ?? (noTeam ? '전체 팀' : user?.teamName)
+  // 다른 팀은 볼 권한이 있는 종류만 연다.
+  const mayOpen = (tab: 'daily' | 'weekly' | 'personal') => !viewTeam || (tab === 'personal' ? viewReports || teamless : viewMeetings)
+  const currentReport = meetingLink ? meetingLink[1] as 'daily' | 'weekly' | 'personal'
+    : mayOpen(listTab) ? listTab : listTab === 'personal' ? 'daily' : 'personal'
   const viewTeamKind = otherTeam?.kind ?? user?.teamKind ?? 'SALES'
 
   useEffect(() => {
-    if (!user || (view !== 'workspaces' && !calendarDepartmentId && !/^(team|personal|smart|company)-calendar$/.test(view))) return
+    if (!user || (view !== 'workspaces' && !calendarDepartmentId && !(reportsView && pickReports) && !/^(team|personal|smart|company)-calendar$/.test(view))) return
     const controller = new AbortController()
     teamGet<CalendarDepartment[]>('teams/calendars', controller.signal).then(setCalendarDepartments).catch(error => {
       if (!controller.signal.aborted) setError(message(error))
     })
     return () => controller.abort()
-  }, [user, view, calendarDepartmentId])
+  }, [user, view, calendarDepartmentId, reportsView, pickReports])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -230,8 +248,9 @@ export default function TeamWorkspace({ onOpenChat, view, navigate, place }: {
   }
 
   function chooseReport(tab: 'daily' | 'weekly' | 'personal') {
-    if (meetingLink) navigate('team-reports', { report: tab, team: viewAll ? viewTeam : undefined })
-    else navigate(view as WorkspacePage, { report: tab })
+    if (meetingLink) navigate('team-reports', { report: tab, team: mayPick && mayOpen(tab) ? viewTeam : undefined })
+    // 고른 팀의 그 종류를 볼 권한이 없으면 우리 팀 것으로 간다.
+    else navigate(view as WorkspacePage, mayOpen(tab) ? { report: tab } : { report: tab, team: undefined })
   }
 
   // 회의록·주간보고 상세의 '뒤로': 앱 안에서 왔으면 그 화면(목록이나 연결된 업무)으로, 링크로 바로 열었으면 목록으로.
@@ -239,28 +258,32 @@ export default function TeamWorkspace({ onOpenChat, view, navigate, place }: {
     goBack(() => chooseReport(tab))
   }
 
+  // 팀 보고는 팀장이 쓴다. 팀장이 없는 팀은 구성원 누구나(2026-12-30).
+  const writesTeamReport = !!user?.teamId && !viewTeam && (user.role === 'LEAD' || (members.length > 0 && !members.some(member => member.role === 'LEAD')))
   const reportsPanel = user && <>
     <header className="sw-page-intro sw-page-head-reports">
       {meetingLink && <span className="sw-page-back"><BackButton onBack={() => backFromReport(currentReport)} fallback="목록" /></span>}
       <h1 className="sw-page-title">회의·보고서</h1>{viewTeamName && <span>{viewTeamName}</span>}
     </header>
     {/* 종류 고르기는 얇은 탭 한 줄(2026-12-21 보고서 화면 정리: 큰 카드 세 개 대신). */}
-    <div className="sw-rp-kinds" role="group" aria-label="보고서 종류">
-      {([['daily', '일일회의 보고서', '일일회의', <CalendarDays size={16} />], ['weekly', '주간회의 보고서', '주간회의', <CalendarRange size={16} />], ['personal', '주간 업무보고', '주간 업무보고', <ClipboardCheck size={16} />]] as const)
-        .map(([value, label, text, icon]) => <button key={value} type="button" aria-label={label} aria-pressed={currentReport === value} onClick={() => chooseReport(value)}>
-          <span aria-hidden="true">{icon}</span>{text}
+    {!(teamless && !viewMeetings) && <div className="sw-rp-kinds" role="group" aria-label="보고서 종류">
+      {([['daily', '회의록'], ['personal', '주간 업무보고']] as const)
+        .filter(([value]) => mayOpen(value) || !teamless).map(([value, label]) => <button key={value} type="button" aria-pressed={(currentReport === 'personal') === (value === 'personal')} onClick={() => chooseReport(value)}>
+          {label}
         </button>)}
-    </div>
+    </div>}
     {currentReport === 'personal' ? (meetingLink
-      ? <TeamReports key={'reports-' + (viewTeam ?? 'own') + '-' + (linkedDay ?? '')} members={members} teamId={viewTeam} readOnly={!!viewTeam} initialWeek={linkedDay} />
-      // 주간 업무보고도 주차 목록이 먼저이고, 줄을 누르면 그 주 보고 화면(team-reports?kind=personal&date=)을 엽니다.
-      : <ReportWeekList key={'weeks-' + (viewTeam ?? 'own')} teamId={viewTeam} readOnly={!!viewTeam} manager={!!user.isAdmin}
-        open={week => navigate(`team-reports?kind=personal&date=${week}${viewTeam ? '&team=' + viewTeam : ''}`)} />)
+      ? <TeamReports key={'reports-' + (viewTeam ?? 'own') + '-' + (linkedDay ?? '') + '-' + (linkedShow ?? '')} show={linkedShow} navigate={route => navigate(route as WorkspacePage)} writesTeam={writesTeamReport} user={user} members={members} teamId={viewTeam} teams={viewReports ? pickTeams : undefined} noTeam={noTeam} readOnly={!!viewTeam || noTeam} initialWeek={linkedDay} />
+      // 주간 업무보고는 주차 목록이 먼저이고, 줄을 누르면 그 주의 제출 현황(team-reports?kind=personal&date=&show=)가 바로 열립니다.
+      : <ReportWeekList key={'weeks-' + (allTeams ? 'all' : viewTeam ?? 'own')} noTeam={noTeam} teamId={viewTeam} ownTeamId={user.teamId ?? undefined} teams={viewReports ? pickTeams : undefined}
+        pickScope={scope => navigate(view as WorkspacePage, { team: scope === 'all' ? (teamless ? undefined : 0) : scope === 'own' ? undefined : scope })} readOnly={!!viewTeam || noTeam}
+        open={(week, show) => navigate(`team-reports?kind=personal&date=${week}${viewTeam ? '&team=' + viewTeam : ''}&show=${show}`)} />)
       // 회의 보고서는 목록이 먼저이고, 줄을 누르면 주소(team-reports?kind=&date=)로 그 회의록의 작성·상세 화면을 엽니다.
       : meetingLink ? <TeamMeetings key={currentReport + '-' + (viewTeam ?? 'own') + '-' + (linkedDay ?? '')}
         user={user} kind={currentReport} teamId={viewTeam} readOnly={!!viewTeam} initialDay={linkedDay} onBack={() => backFromReport(currentReport)} />
-      : <MeetingList key={currentReport + '-' + (viewTeam ?? 'own')} kind={currentReport} teamId={viewTeam} readOnly={!!viewTeam}
-        open={day => navigate(`team-reports?kind=${currentReport}&date=${day}${viewTeam ? '&team=' + viewTeam : ''}`)} />}
+      : teamless && !viewTeam ? <div className="sw-page-loading" role="status" aria-label="팀을 불러오는 중입니다."><i /><i /></div>
+      : <MeetingList key={'meetings-' + (viewTeam ?? 'own')} teamId={viewTeam} readOnly={!!viewTeam}
+        open={(day, kind) => navigate(`team-reports?kind=${kind}&date=${day}${viewTeam ? '&team=' + viewTeam : ''}`)} />}
   </>
 
   const settingsPanel = user && <SettingsPage user={user}
@@ -341,15 +364,16 @@ export default function TeamWorkspace({ onOpenChat, view, navigate, place }: {
   if (smartViews.has(smartView) && (portal || user) && !noTeamPersonal) {
     // 다른 팀으로 바꾸면 이전 팀 업무가 남지 않도록 화면을 새로 그립니다.
     // 관리자가 팀을 고르기 전(첫 팀을 보여 줌)에는 팀 목록이 늦게 와도 새로 그리지 않습니다. 그 사이 연 휴지통 같은 창이 사라지기 때문입니다(2026-12-28).
-    const firstTeam = viewAll && !user?.teamId && teamView && !meetingLink && selectedTeam === undefined
+    const firstTeam = viewAll && mayPick && !user?.teamId && teamView && !meetingLink && selectedTeam === undefined
     return withAssistant(<Smartwork key={(portal ? 'portal-' : 'team-') + (user?.id ?? 'signed-out') + '-' + (firstTeam ? 'first' : viewTeam ?? 'own')} currentView={smartView as View} personal={portal && !!user && !user.teamId} {...common}
       members={members} navigate={next => {
         navigate(next === 'portal' ? 'portal' : `smart-${next}`, portal ? { team: undefined } : undefined)
       }}
       reports={reportsPanel} workspacePanel={workspacePanel} settingsPanel={settingsPanel} openDetail={navigate}
+      onOpenReports={() => navigate('smart-reports', { report: 'personal', team: !viewTeam || viewReports ? viewTeam : user?.teamId ? 0 : undefined })}
       onReportBack={meetingLink ? () => backFromReport(currentReport) : undefined}
-      teamName={viewTeamName} teamId={viewTeam} teamKind={viewTeamKind} readOnly={!!viewTeam || firstTeam}
-      teams={viewAll ? teams : undefined} ownTeamId={user?.teamId ?? undefined} selectTeam={id => {
+      teamName={viewTeamName} teamId={viewTeam} teamKind={viewTeamKind} readOnly={!!viewTeam || (firstTeam && !allTeams)}
+      teams={pickTeams} ownTeamId={user?.teamId ?? undefined} selectTeam={id => {
         const team = id === user?.teamId ? undefined : id
         if (portal) viewTeamCalendar(team)
         else navigate(view as WorkspacePage, { team })

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { managesTeamWork, teamWork } from './team-work.mjs'
-import { canViewAll } from './team-auth.mjs'
+import { canViewAll, canViewMeetings, canViewReports } from './team-auth.mjs'
 import { calendarTransaction } from './calendar-events.mjs'
 
 const dateRange = 'from=2026-12-01&to=2026-12-31'
@@ -244,6 +244,10 @@ test('a team work manager covers only the own team, never personal work or anoth
   const admin = { id: 9, isAdmin: true, teamId: null }
   assert.deepEqual([{ workTeamId: 3 }, { workTeamId: 4 }, { companyVisible: true, companyTeamId: null }, { companyVisible: false, workTeamId: null }].map(work => managesTeamWork(admin, work)), [true, true, true, false])
   assert.deepEqual([{ isAdmin: true }, { canViewAllTeams: true }, { canManageTeamWork: true }, {}].map(canViewAll), [true, true, false, false])
+  // 업무·회의록·주간보고 조회는 서로를 열지 않는다(2026-12-30).
+  assert.deepEqual([canViewAll, canViewMeetings, canViewReports].map(can => [{ canViewAllTeams: true }, { canViewAllMeetings: true }, { canViewAllReports: true }, { isAdmin: true }].map(can)),
+    [[true, false, false, true], [false, true, false, true], [false, false, true, true]])
+  assert.deepEqual([canViewAll, canViewMeetings, canViewReports].map(can => can({ canApproveReports: true })), [false, false, true])
 })
 
 // 업무 구분 통합·여러 개(2026-12-17): 첫 번째가 대표(category), 전부는 categories(쉼표). 대표만 보내는 예전 요청은 추가 구분을 지우지 않는다.

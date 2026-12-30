@@ -30,7 +30,7 @@ import { useNotifications } from '../components/notifications'
 import { KindContext } from '../components/kind-context'
 import { knownCategory, loadWorkCategories, useWorkCategories, type Category } from '../components/work-categories'
 import { searchViews, calendarGrid, calendarStep, overdueDays, overlaps, reminderDue, seoulDate, todayOpenLabel, visibilityLabels, type Task, type View, type WorkStatus, type WorkDetailLocation } from '../components/smartwork-data'
-import { canOpenAdmin, canViewAll, teamGet, teamWrite, withTeam, type Team, type TeamKind, type TeamUser } from '../api/team'
+import { canOpenAdmin, canViewAll, canViewMeetings, teamGet, teamWrite, withTeam, type TeamKind, type TeamName, type TeamUser } from '../api/team'
 import { goBack } from '../navigation'
 import './Smartwork.css'
 
@@ -70,14 +70,16 @@ const spaceLabels = { team: '팀', personal: '개인', company: '전체' }
 // 기본은 내 팀(teamName)입니다. 관리자·대표·본부장이 다른 팀을 고르면 teamId(?team=)로 그 팀을 읽기 전용(readOnly)으로 봅니다.
 // teams·ownTeamId·selectTeam은 사이드바의 팀 공간 전환에 씁니다. teamKind는 새 업무의 처음 구분과 업체 칸 이름, 업체 관리 메뉴 표시를 정합니다(구분 목록은 모든 팀 공통, 2026-12-17).
 export default function Smartwork({ currentView, navigate, openWorkspace, calendars = [], openCalendar, user, members, logout, reports, personal = false, companySpace = false,
-  teamName, teamId, teamKind = 'SALES', teams, ownTeamId, selectTeam, readOnly = false, workspacePanel, settingsPanel, detailWorkId, openDetail, onReportBack }: {
+  teamName, teamId, teamKind = 'SALES', teams, ownTeamId, selectTeam, readOnly = false, workspacePanel, settingsPanel, detailWorkId, openDetail, onReportBack, onOpenReports }: {
   currentView: View; navigate: (view: View) => void; openWorkspace: () => void; calendars?: PickItem[]; openCalendar?: (value: string) => void; user?: TeamUser | null
   members: { id: number; name: string }[]; logout: () => void; reports: ReactNode; personal?: boolean; companySpace?: boolean
-  teamName?: string; teamId?: number; teamKind?: TeamKind; teams?: Team[]; ownTeamId?: number; selectTeam?: (id: number) => void; readOnly?: boolean
+  teamName?: string; teamId?: number; teamKind?: TeamKind; teams?: TeamName[]; ownTeamId?: number; selectTeam?: (id: number) => void; readOnly?: boolean
   workspacePanel?: ReactNode; settingsPanel?: ReactNode
   detailWorkId?: string; openDetail: (view: WorkDetailLocation) => void
   /** 회의록·주간보고 상세를 보고 있을 때의 '뒤로' */
   onReportBack?: () => void
+  /** 대시보드의 '주간보고 제출' 카드: 회의록이 아니라 주간 업무보고를 바로 연다(2026-12-30). */
+  onOpenReports?: () => void
 }) {
   const [tasks, setTasks] = useState<Task[]>()
   // 화면별 목록을 경로(기간)마다 보관합니다. 지금 기간과 앞뒤 기간을 미리 읽어 두어, 달을 옮기면 기다리지 않고 바로 바뀝니다.
@@ -131,7 +133,9 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
   const portal = currentView === 'portal'
   const todayDate = seoulDate()
   const userId = user?.id
-  const workspaceTeam = teamId ?? user?.teamId
+  // 회의록·주간보고 조회 권한만으로 다른 팀 보고서를 볼 때는 그 팀 업무를 읽을 수 없다. 메뉴 숫자는 내 팀 것을 쓴다(2026-12-30).
+  const workTeam = !companySpace && teamId !== user?.teamId && !canViewAll(user) && !detailWorkId ? undefined : teamId
+  const workspaceTeam = workTeam ?? user?.teamId
   const currentSpace = companySpace ? 'company' : personal ? 'personal' : 'team'
   const workPath = workPaths[currentSpace]
   const viewOnly = readOnly && !personal
@@ -146,7 +150,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
   // 현황(KPI·오늘·알림·지연·이번 달 완료·사이드바 숫자)은 이번 달 기준으로만 읽습니다(scope=summary).
   // 캘린더는 화면에 보이는 기간만, 완료 업무는 고른 달만 읽습니다. 업체 관리는 업무 전체 대신 서버가 센 업체별 한 줄만 읽고,
   // 업체의 업무 이력은 상세를 열 때 그 업체 것만 읽습니다(2026-12-11).
-  const listPath = withTeam(workPath + '?scope=summary', personal ? undefined : teamId)
+  const listPath = withTeam(workPath + '?scope=summary', personal ? undefined : workTeam)
   const calendarQuery = (from: string, to: string) => `from=${from}&to=${to}${currentSpace === 'team' ? '&includeCompany=1' : ''}`
   const viewQuery = currentView === 'calendar' || currentView === 'board' ? calendarQuery(grid.firstKey, grid.lastKey)
     : currentView === 'list' ? calendarQuery(listQuery.from, listQuery.to)
@@ -395,6 +399,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
     if (view === 'workspace') openWorkspace()
     else navigate(view)
   }
+  const openReports = onOpenReports ?? (() => changeView('reports'))
   const setFilter = (key: keyof typeof emptyFilters, value: string) => setFilters(current => ({ ...current, [key]: value }))
 
   async function writeTask(task: Task, source?: Task, target?: SaveTarget) {
@@ -485,7 +490,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
       <WorkAttachments path={workPath + '/' + detailTask.id + '/attachments'} teamId={teamId} canEdit={canEdit(detailTask)} onCount={setFileCount} />
     </HeaderPopover>
     {currentSpace === 'team' && <HeaderPopover icon={<Users size={16} aria-hidden="true" />} label="연계 회의" count={meetingCount}>
-      <LinkedMeetings workId={detailTask.id} teamId={teamId} onCount={setMeetingCount} />
+      {(!teamId || teamId === user?.teamId || canViewMeetings(user)) && <LinkedMeetings workId={detailTask.id} teamId={teamId} onCount={setMeetingCount} />}
     </HeaderPopover>}
     <span className="sw-head-sep" aria-hidden="true" />
           </>
@@ -533,7 +538,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
         await teamWrite(writePath(scope, '/' + id), 'DELETE')
         // 휴지통(2026-12-22): 아래에 '되돌리기' 띠를 띄운다(상세 화면에서 지워 화면이 바뀌어도 남는다).
         noteTrashed(Number(id), task?.title ?? '업무')
-        // 지운 업무가 돌아간 목록에 잠깐 남아 보이지 않게 목록 캐시에서도 뺀다.
+            // 지운 업무가 돌아간 목록에 잠깐 남아 보이지 않게 목록 캐시에서도 뺀다.
         if (inline) { for (const [key, items] of listCache) listCache.set(key, items.filter(item => item.id !== id)); goBack(() => navigate('calendar')); return }
         setTasks(items => items?.filter(item => item.id !== id))
         setViewCache(cache => Object.fromEntries(Object.entries(cache).map(([path, items]) => [path, items.filter(item => item.id !== id)])))
@@ -689,14 +694,14 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
           {/* 휴대폰은 카드를 한 장씩 넘기는 모양(pinned)으로, 전사 권한이면 아래에 전사 현황 표. */}
           {currentView === 'dashboard' && showDashboard && phone && hasTeam && <>
             <h1 className="sr-only">대시보드</h1>
-            <TeamDashboard embedded pinned="team" period={dashPeriod} setPeriod={setDashPeriod} teamId={teamId} teamName={teamName} hasTeam showCompany={false} navigate={changeView}
+            <TeamDashboard embedded pinned="team" period={dashPeriod} setPeriod={setDashPeriod} teamId={teamId} teamName={teamName} hasTeam showCompany={false} navigate={changeView} openReports={openReports}
               openWork={id => openDetail(`work/${id}${teamId ? '?team=' + teamId : ''}`)}
               showMember={id => { setAssignee(String(id)); changeView('calendar') }} openTeam={id => { selectTeam?.(id); changeView('dashboard') }} />
-            {canViewAll(user) && <TeamDashboard embedded pinned="company" period={dashPeriod} setPeriod={setDashPeriod} teamId={teamId} teamName={teamName} hasTeam showCompany navigate={changeView}
+            {canViewAll(user) && <TeamDashboard embedded pinned="company" period={dashPeriod} setPeriod={setDashPeriod} teamId={teamId} teamName={teamName} hasTeam showCompany navigate={changeView} openReports={openReports}
               openWork={id => openDetail(`work/${id}${teamId ? '?team=' + teamId : ''}`)}
               showMember={id => { setAssignee(String(id)); changeView('calendar') }} openTeam={id => { selectTeam?.(id); changeView('dashboard') }} />}
           </>}
-          {currentView === 'dashboard' && showDashboard && !(phone && hasTeam) && <TeamDashboard teamId={teamId} teamName={teamName} hasTeam={hasTeam} showCompany={canViewAll(user)} navigate={changeView}
+          {currentView === 'dashboard' && showDashboard && !(phone && hasTeam) && <TeamDashboard teamId={teamId} teamName={teamName} hasTeam={hasTeam} showCompany={canViewAll(user)} navigate={changeView} openReports={openReports}
             openWork={id => openDetail(`work/${id}${teamId ? '?team=' + teamId : ''}`)}
             showMember={id => { setAssignee(String(id)); changeView('calendar') }}
             openTeam={id => { selectTeam?.(id); changeView('dashboard') }} />}

@@ -4,7 +4,7 @@ import { queryWorkList } from './work-list-queries.mjs'
 import { notifyTrashed, notifyWork } from './team-notifications.mjs'
 import { found } from '../lib/http.mjs'
 import { workAttachments } from './team-work-files.mjs'
-import { canManageTeam } from './team-auth.mjs'
+import { canManageTeam, canViewMeetings } from './team-auth.mjs'
 import { registerCompany } from './companies.mjs'
 import { assertCategories } from './work-categories.mjs'
 import { ApiError, assertSameVersion, body, calendarMonth, choice, date, invalid, queryKeys, seoulToday, shiftDay, text, validate } from '../lib/validation.mjs'
@@ -344,8 +344,8 @@ export async function teamWork(db, request, path, params, user, scope) {
   if (path.length === 1 && request.method === 'GET') return Response.json(await read(db))
   if (path.length === 2 && path[1] === 'meetings' && request.method === 'GET') {
     await read(db)
-    if (!scope.team) return Response.json([])
-    return Response.json(await query(db, `SELECT m.kind,CONVERT(char(10),m.meeting_date,23) AS day
+    if (!scope.team || (scope.team !== user.teamId && !canViewMeetings(user))) return Response.json([])
+    return Response.json(await query(db, `SELECT m.kind,CONVERT(char(10),m.meeting_date,23) AS day,m.title
       FROM team_meetings m WHERE m.team_id=@team
         AND EXISTS (SELECT 1 FROM OPENJSON(m.work_ids) w WHERE w.type=2 AND TRY_CONVERT(int,w.value)=@id)
       ORDER BY m.meeting_date DESC,m.kind`, { team: scope.team, id }))

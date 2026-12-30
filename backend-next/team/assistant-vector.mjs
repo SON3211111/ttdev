@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { canViewAll } from './team-auth.mjs'
+import { canViewAll, canViewMeetings } from './team-auth.mjs'
 
 // v2: 담당자·기간·상태 같은 메타데이터를 임베딩 문장에서 빼고 payload로 옮겼으며, 회의록은 안건·결정·후속 조치를 따로 색인합니다.
 const collection = 'ttech_' + (process.env.SQLSERVER_DATABASE ?? 'appdb') + '_bge_m3_v2'
@@ -13,7 +13,8 @@ const dayNumber = date => /^\d{4}-\d{2}-\d{2}$/u.test(date ?? '') ? Number(date.
 
 export function vectorFilter(user, range = null) {
   const should = [{ key: 'scope', match: { value: 'owner:' + user.id } }]
-  if (canViewAll(user)) should.push({ key: 'kind', match: { value: 'team' } })
+  // 색인에는 업무·회의록 구분이 없어 넓게 찾고, 찾은 원문은 SQL 열람 조건으로 다시 거른다(team-assistant.mjs findSources).
+  if (canViewAll(user) || canViewMeetings(user)) should.push({ key: 'kind', match: { value: 'team' } })
   else if (user.teamId) should.push({ key: 'scope', match: { value: 'team:' + user.teamId } })
   return range ? { should, must: [{ key: 'day', range: { gte: dayNumber(range[0]), lte: dayNumber(range[1]) } }] } : { should }
 }

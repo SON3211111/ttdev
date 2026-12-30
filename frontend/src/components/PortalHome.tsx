@@ -18,10 +18,8 @@ export default function PortalHome({ navigate, openWorkspace, user, members, tea
   work?: Task[]; briefing: ReactNode; briefingRevision: number
 }) {
   const [daily, setDaily] = useState<Meeting>()
-  const [weekly, setWeekly] = useState<Meeting>()
   const [dailyBriefing, setBriefing] = useState<{ scope: string; data: Briefing | null }>()
   const today = seoulDate()
-  const monday = shiftDate(today, -((new Date(today).getUTCDay() + 6) % 7))
   const userId = user?.id, teamId = user?.teamId
   const briefingScope = `${userId ?? ''}:${teamId ?? ''}:${today}`
 
@@ -39,13 +37,12 @@ export default function PortalHome({ navigate, openWorkspace, user, members, tea
   useEffect(() => {
     if (!userId || !teamId) return
     const id = ++meetingOrder.current.started
-    Promise.all([teamGet<Meeting>('meetings/daily/' + today), teamGet<Meeting>('meetings/weekly/' + monday)]).then(([daily, weekly]) => {
+    teamGet<Meeting>('meetings/daily/' + today).then(daily => {
       if (!mounted.current || id < meetingOrder.current.applied) return
       meetingOrder.current.applied = id
       setDaily(daily)
-      setWeekly(weekly)
     }).catch(() => undefined)
-  }, [userId, teamId, today, monday, briefingRevision])
+  }, [userId, teamId, today, briefingRevision])
 
   useEffect(() => {
     if (!userId) return
@@ -65,8 +62,8 @@ export default function PortalHome({ navigate, openWorkspace, user, members, tea
   const lead = members.find(member => member.role === 'LEAD')
   const workspaceText = !user ? '로그인하면 소속 팀 공간과 구성원을 확인합니다.'
     : teamId ? `${user.teamName} · 구성원 ${members.length}명${lead ? ' · 팀장 ' + lead.name : ''}` : `전체 ${teamCount}개 팀 현황 조회 · 개인 캘린더`
-  const reportText = !user ? '로그인하면 일일·주간 회의와 업무보고를 확인합니다.'
-    : teamId ? `오늘 일일회의 ${meetingLabel(daily)} · 이번 주 주간회의 ${meetingLabel(weekly)}` : `${teamCount}개 팀의 회의록과 업무보고를 조회합니다.`
+  const reportText = !user ? '로그인하면 회의록과 업무보고를 확인합니다.'
+    : teamId ? `오늘 회의록 ${meetingLabel(daily)}` : `${teamCount}개 팀의 회의록과 업무보고를 조회합니다.`
   const cards = [
     { title: sales ? '영업 캘린더 & 일정' : '업무 캘린더 & 일정', text: calendarText, open: () => navigate('calendar') },
     { title: '팀 워크스페이스', text: workspaceText, open: openWorkspace },

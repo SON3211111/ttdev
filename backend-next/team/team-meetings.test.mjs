@@ -45,3 +45,20 @@ test('meeting list also returns time, place and follow-up counts of the team onl
 test('follow-up and meeting writes reject unknown sub paths', async () => {
   assert.equal(await teamMeetings(listDb([]).db, new Request('http://localhost/meetings/daily/2026-12-09/other', { method: 'POST' }), ['daily', '2026-12-09', 'other'], { id: 1 }, 7), undefined)
 })
+
+// 회의 제목(2026-12-30): 목록이 제목을 함께 돌려준다.
+test('meeting list returns the title', async () => {
+  const { db, sql } = listDb([{ day: '2026-12-30', title: '1월 납품 일정 점검', preview: '', workJson: '[]' }])
+  const [row] = await (await teamMeetings(db, new Request('http://localhost/meetings/daily?month=2026-12'), ['daily'], { id: 1 }, 7)).json()
+  assert.equal(row.title, '1월 납품 일정 점검')
+  assert.match(sql(), /m\.title/u)
+})
+
+// 회의를 한 목록으로(2026-12-30): all은 일일·예전 주간회의를 함께, 종류를 붙여 돌려준다.
+test('meeting list of all kinds keeps the team filter and returns the kind', async () => {
+  const { db, sql } = listDb([{ day: '2026-12-28', kind: 'weekly', title: '', preview: '', workJson: '[]' }])
+  const [row] = await (await teamMeetings(db, new Request('http://localhost/meetings/all?month=2026-12'), ['all'], { id: 1 }, 7)).json()
+  assert.equal(row.kind, 'weekly')
+  assert.match(sql(), /WHERE m\.team_id=@team AND m\.meeting_date>=@start/u)
+  assert.equal(await teamMeetings(db, new Request('http://localhost/meetings/all/2026-12-28'), ['all', '2026-12-28'], { id: 1 }, 7), undefined)
+})

@@ -1,5 +1,5 @@
 import { query } from '../db/db.mjs'
-import { canViewAll } from './team-auth.mjs'
+import { canViewAll, canViewMeetings } from './team-auth.mjs'
 import { seoulToday } from '../lib/validation.mjs'
 
 const dateInText = /\d{1,2}\s*월\s*\d{1,2}\s*일|\d{4}[-./]\s*\d{1,2}[-./]\s*\d{1,2}|\d{1,2}\/\d{1,2}/u
@@ -71,7 +71,7 @@ export async function readDecisionHistory(db, user, question, workId, reference)
     return { sources: [], answer: '어느 업무의 변경 경위를 볼까요? 업무 제목이나 TSK 업무 번호를 알려주세요.', unavailable: false }
   }
 
-  const meetings = work.team == null ? [] : await query(db, `SELECT
+  const meetings = work.team == null || (work.team !== user.teamId && !canViewMeetings(user)) ? [] : await query(db, `SELECT
     CONCAT('team-reports?kind=',m.kind,'&date=',CONVERT(char(10),m.meeting_date,23),'&team=',m.team_id) AS route,
     CONCAT(CONVERT(char(10),m.meeting_date,23),CASE m.kind WHEN 'daily' THEN N' 일일회의' ELSE N' 주간회의' END) AS title,
     CONVERT(char(10),m.meeting_date,23) AS [date],m.approval_status AS approvalStatus,
