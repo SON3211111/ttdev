@@ -120,7 +120,8 @@ body:has(.ttech-shell) { background: var(--sw-canvas); }
 .ttech-org-save .ttech-secondary { border: 0; color: var(--tf-475569); }
 .ttech-org-empty { margin: 0; padding: 24px; border-radius: 12px; background: var(--tb-f8fafc); color: var(--tf-64748b); text-align: center; }
 /* 목록은 화면 높이에 맞춘 상자 안에서만 스크롤한다(설정 머리·요약·탭·도구 줄 높이를 뺀 값). */
-.ttech-org-scroll { max-height: max(300px, calc(var(--vh100, 100vh) - 380px)); overflow-y: auto; overscroll-behavior: none; padding: 2px 6px 2px 2px; scrollbar-gutter: stable; }
+/* position: 안의 숨은 글자(.sr-only, absolute)가 표 밖으로 나가 문서를 늘이면 직원 추가 때 화면 전체가 밀린다. */
+.ttech-org-scroll { position: relative; max-height: max(300px, calc(var(--vh100, 100vh) - 390px)); overflow-y: auto; overscroll-behavior: none; padding: 2px 6px 2px 2px; scrollbar-gutter: stable; }
 /* 팀 칩: 드롭다운 대신 한 줄로 팀과 인원을 보여 주고 눌러서 거른다. */
 /* 사용자 목록은 회사·팀별 묶음. 묶음 제목은 스크롤해도 위에 붙어 있다. */
 .ttech-org-groups { display: grid; align-content: start; gap: 18px; }
