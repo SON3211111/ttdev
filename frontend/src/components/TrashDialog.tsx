@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { RotateCcw, Trash2, X } from 'lucide-react'
+import { TrashIcon } from './menu-icons'
 import { useBackClose } from './use-back-close'
 import { teamGet, teamWrite } from '../api/team'
 import type { WorkDetailLocation } from './smartwork-data'
@@ -51,7 +52,7 @@ export default function TrashButton({ openDetail }: { openDetail: (view: WorkDet
   return <>
     <button className="sw-menu-trash" type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setClicked(true)}
       aria-label={n ? `휴지통, 지운 업무 ${n}건` : '휴지통'}>
-      <Trash2 size={16} aria-hidden="true" />휴지통{n > 0 && <b>{n}</b>}</button>
+      <TrashIcon size={17} />휴지통{n > 0 && <b>{n}</b>}</button>
     {/* 팝업은 body에 그린다: 메뉴 안에 두면 메뉴가 닫힐 때 함께 숨고 메뉴 버튼 스타일을 물려받는다. */}
     {open && createPortal(<dialog ref={ref} tabIndex={-1} className="sw-trash-dialog" aria-labelledby="sw-trash-title" onClose={close}
       onClick={event => { if (event.target === event.currentTarget) ref.current?.close() }}>
@@ -131,7 +132,7 @@ function TrashPanel({ openDetail, close }: { openDetail: (view: WorkDetailLocati
         {done.kind === 'restore' && <button type="button" onClick={() => openDetail(routeOf(done.item))}>업무 열기</button>}</p>}
       {error && <p className="sw-error" role="alert">{error}</p>}
       {!items ? <p className="sw-trash-empty" role="status">휴지통을 불러오는 중…</p>
-        : !items.length ? <p className="sw-trash-empty" role="status"><Trash2 size={22} aria-hidden="true" />휴지통이 비어 있어요.</p>
+        : !items.length ? <p className="sw-trash-empty" role="status"><TrashIcon size={24} />휴지통이 비어 있어요.</p>
         : <ul className="sw-trash-list">{items.map(item => {
           const left = daysLeft(item.purgeAt)
           return <li key={item.id}>

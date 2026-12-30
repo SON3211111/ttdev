@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Box, ChevronDown, LogOut, Menu, Search, Settings, X } from 'lucide-react'
+import { ChevronDown, Menu, Search, X } from 'lucide-react'
+import { LogoutIcon, SettingsIcon } from './menu-icons'
+import companyLogo from '../assets/company-logo.png'
 import { todayOpenLabel, type View, type WorkDetailLocation } from './smartwork-data'
 import TrashButton from './TrashDialog'
 import { NotificationMenu } from './NotificationCenter'
@@ -8,10 +10,9 @@ import BackButton from './BackButton'
 import { canOpenAdmin, titleLabel, type TeamUser } from '../api/team'
 import { setSettingsSection, settingsTitles, useSettingsSection } from './settings-section'
 
-export function Brand({ short = false }: { short?: boolean }) {
-  return <span className="sw-brand"><span className="sw-brand-mark"><Box size={22} aria-hidden="true" /></span>
-    <span><strong>{short ? 'T&T SALES SCHEDULE' : '(주)티앤테크'}</strong><small>{short ? '업무 스케줄 관리' : '스마트워크 포털'}</small></span>
-  </span>
+/** 회사 로고(원본: docs/업무관리캘린더/image.png, 바탕만 투명하게 뺐다). 글자가 흰색이라 어두운 사이드바에서만 쓴다. 감싸는 버튼에 이름(aria-label)을 준다. */
+export function Brand() {
+  return <img className="sw-brand-logo" src={companyLogo} alt="" width={166} height={32} />
 }
 
 // 휴대폰 윗줄에 보이는 화면 이름(본문 큰 제목은 휴대폰에서 숨김).
@@ -53,10 +54,8 @@ export default function TopHeader({ portal, view, navigate, openWorkspace, searc
   const title = view === 'settings' ? (orgAdminPart ? settingsTitles.admin : '설정') : pageTitles[view]
   return <header className={`sw-top ${portal ? 'sw-portal-top' : ''}${searching ? ' sw-top-searching' : ''}`}>
     <button className="sw-icon-button sw-mobile-menu" type="button" aria-label="메뉴 열기" onClick={onMenu}><Menu size={20} /></button>
-    {portal ? <>
-      <button className="sw-brand-button" type="button" onClick={() => navigate('portal')} aria-label="홈"><Brand /></button>
-      {/* 캘린더·워크스페이스·회의·보고서는 아래 바로가기 카드와 겹쳐 상단 메뉴에서는 뺐습니다. */}
-    </> : <>
+    {/* 홈 헤더에는 로고·이름을 두지 않는다(2026-12-30 사용자 요청). 로고는 사이드바에만 있다. */}
+    {!portal && <>
       {back && <span className="sw-top-back"><BackButton onBack={back.run} fallback={back.fallback} /></span>}
       <div className="sw-top-title"><strong>{title ?? 'T&T'}</strong>{picker ?? (spaceName && <small>{spaceName}</small>)}</div>
       {/* 치는 대로 지금 화면을 거르므로 Enter는 휴대폰 자판만 닫는다. */}
@@ -75,11 +74,11 @@ export default function TopHeader({ portal, view, navigate, openWorkspace, searc
         <div onClick={event => event.currentTarget.closest('details')?.removeAttribute('open')}>
           {/* 내 정보·화면 설정·보안·도움말은 한 화면이라 '설정' 하나로 묶었습니다(2026-12-28). 늘 맨 위부터 엽니다. */}
           <button type="button" aria-current={view === 'settings' && !orgAdminPart ? 'page' : undefined}
-            onClick={() => { setSettingsSection('profile'); navigate('settings') }}><Settings size={16} aria-hidden="true" />설정</button>
+            onClick={() => { setSettingsSection('profile'); navigate('settings') }}><SettingsIcon size={17} />설정</button>
           {/* 휴지통(2026-12-22 사용자 결정): 내가 담당한 지운 업무를 팝업으로. 2026-12-24부터 관리자에게도 보인다. */}
           {openWork && <TrashButton openDetail={openWork} />}
           <hr />
-          <button type="button" onClick={logout}><LogOut size={16} aria-hidden="true" />로그아웃</button>
+          <button type="button" onClick={logout}><LogoutIcon size={17} />로그아웃</button>
         </div>
       </details> : <button type="button" className="sw-secondary" onClick={openWorkspace}>로그인</button>}
     </div>

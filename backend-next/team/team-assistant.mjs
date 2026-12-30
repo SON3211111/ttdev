@@ -233,7 +233,7 @@ export function recordEvidence(sources, today = seoulToday(), question = '') {
   const works = items.filter(item => item.work)
   const counts = ['진행 중', '대기', '완료'].map(status => [status, works.filter(item => item.work.status === status).length]).filter(([, n]) => n)
   const head = items.length === 1 ? '관련 기록 1건을 찾았습니다.' : `관련 기록 ${items.length}건을 찾았습니다${works.length > 1 ? `(업무 ${counts.map(([s, n]) => `${s} ${n}건`).join(', ')})` : ''}.`
-  const note = lead.work?.notes && lead.work.due === lead.source.date ? ` 메모: ${lead.work.notes.slice(0, 120)}` : ''
+  const note = lead.work?.notes && lead.work.due === lead.source.date ? ` 내용: ${lead.work.notes.slice(0, 120)}` : ''
   const lines = items.filter(item => item !== lead).map(item => '· ' + describe(item))
   if (conflictingDecisions(sources)) return [
     '관련 기록의 결정 내용에 차이가 있어 하나의 결론으로 확인하기 어렵습니다. 기록별 내용은 다음과 같습니다.',
@@ -483,7 +483,7 @@ async function assignedWork(db, user, filters, { urgent = false, assignees = fal
     if (question && !denied && keyword && !await recognizedWorkKeyword(db, user, filters, today, entities)) {
       // 자유 검색어(학습 NLU 경로): 읽기 전용 검색이므로 확인 질문 대신 "찾지 못함"으로 답한다.
       if (freeText) return { kind: 'assignment', sources, criteria, context: filters, ...(exact && { teamName }), unavailable: false, workList: true,
-        answer: `‘${keyword}’와 일치하는 업무를 열람 범위의 업체·제목·메모에서 찾지 못했습니다(0건).` }
+        answer: `‘${keyword}’와 일치하는 업무를 열람 범위의 업체·제목·내용에서 찾지 못했습니다(0건).` }
       return unclearWork(question, keyword, criteria)
     }
     return { kind: 'assignment', sources, criteria, context: filters, ...(exact && { teamName }), unavailable: false, workList: !denied,
@@ -2203,8 +2203,8 @@ async function trainedAnswer(db, request, user, input, rawQuestion, clarificatio
   const unknownCompanies = override && 'keyword' in override ? [] : unregisteredCompanies(normalized, companies).filter(name => !squashName(frame.target).includes(squashName(name)))
   if (unknownCompanies.length) {
     const [name] = unknownCompanies
-    return done({ ...clarificationReply(rawQuestion, 'subject', `‘${name}’은(는) 등록된 업체가 아닙니다. 업무 제목·메모에서 ‘${name}’을(를) 찾을까요?`),
-      choices: [{ text: `제목·메모에서 ‘${name}’ 찾기`, override: { keyword: name } }] }, 'clarify')
+    return done({ ...clarificationReply(rawQuestion, 'subject', `‘${name}’은(는) 등록된 업체가 아닙니다. 업무 제목·내용에서 ‘${name}’을(를) 찾을까요?`),
+      choices: [{ text: `제목·내용에서 ‘${name}’ 찾기`, override: { keyword: name } }] }, 'clarify')
   }
   const leftover = unexplainedWords(normalized, nlu, conditions, target)
   if (!followup && !forcedTarget && !(override && 'keyword' in override)) {
@@ -3298,7 +3298,7 @@ async function answerQuestion(db, request, user, input, question, allowInterpret
 
   // "다른 팀 업무도 볼 수 있어?"처럼 권한을 물으면 현재 계정의 열람 범위를 답하고, 함께 물은 업무 조회도 이어 붙인다.
   if (/(?:볼|조회할|열람할|확인할)\s*수\s*있|권한/u.test(question)) {
-    const note = canViewAll(user) ? `현재 계정은 ${user.isAdmin ? '관리자' : '다른 팀 업무 보기'} 권한이 있어 모든 팀의 업무·회의를 읽기 전용으로 볼 수 있습니다.`
+    const note = canViewAll(user) ? `현재 계정은 ${user.isAdmin ? '관리자' : '업무 조회'} 권한이 있어 모든 팀의 업무·회의를 읽기 전용으로 볼 수 있습니다.`
       : '현재 계정은 소속 팀과 본인 개인 업무·회의만 볼 수 있습니다. 다른 팀 업무는 관리자만 볼 수 있습니다.'
     const rest = question.split(/[?？]/u).filter(part => !/(?:볼|조회할|열람할|확인할)\s*수\s*있|권한/u.test(part)).join(' ').trim()
     const filters = rest && workQuestion(rest, null, user.name, today)

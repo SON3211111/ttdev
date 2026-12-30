@@ -1,4 +1,4 @@
-import { Building2, CalendarDays, ClipboardList, Columns3, Gauge, House, LayoutGrid, Network, Settings } from 'lucide-react'
+import { AdminIcon, CalendarIcon, CompanyIcon, DashboardIcon, HomeIcon, ReportIcon, SettingsIcon, WorkIcon, WorkspaceIcon } from './menu-icons'
 import { Brand } from './TopHeader'
 import { workTabViews, type View } from './smartwork-data'
 import type { Team } from '../api/team'
@@ -8,10 +8,10 @@ import { setSettingsSection, useSettingsSection } from './settings-section'
 // 대시보드(2026-12-17 다시 분리)는 팀 공간의 이번 주 현황, 팀이 없는 회사 관리자는 전사 현황.
 // 메뉴마다 [키, 화면, 이름, 아이콘]. '관리'와 '설정'은 같은 설정 화면(settings)의 다른 부분을 엽니다.
 const links = [
-  ['portal', 'portal', '홈', House], ['workspace', 'workspace', '워크스페이스', LayoutGrid], ['calendar', 'calendar', '캘린더', CalendarDays],
-  ['board', 'board', '업무', Columns3], ['dashboard', 'dashboard', '대시보드', Gauge],
-  ['clients', 'clients', '업체 관리', Building2], ['reports', 'reports', '회의·보고서', ClipboardList],
-  ['admin', 'settings', '관리', Network], ['settings', 'settings', '설정', Settings],
+  ['portal', 'portal', '홈', HomeIcon], ['workspace', 'workspace', '워크스페이스', WorkspaceIcon], ['calendar', 'calendar', '캘린더', CalendarIcon],
+  ['board', 'board', '업무', WorkIcon], ['dashboard', 'dashboard', '대시보드', DashboardIcon],
+  ['clients', 'clients', '업체 관리', CompanyIcon], ['reports', 'reports', '회의·보고서', ReportIcon],
+  ['admin', 'settings', '관리', AdminIcon], ['settings', 'settings', '설정', SettingsIcon],
 ] as const
 // 2026-12-18에 사이드바 '설정'을 빼고 프로필 메뉴로 옮겼다가 2026-12-21에 다시 넣었습니다(모든 사용자).
 // '설정'은 내 정보·화면 설정·보안·도움말을 한 화면에 함께 보여 주고, '관리'는 관리자와 관리 권한을 받은 직원만 봅니다.
@@ -33,7 +33,7 @@ export default function Sidebar({ view, navigate, overdue, open, close, signedIn
   // 설정 화면에서 지금 보이는 부분. 관리자가 아니면 조직 관리는 열리지 않습니다(SettingsPage와 같은 규칙).
   const part = section && (section !== 'admin' || orgAdmin) ? section : orgAdmin ? 'admin' : 'profile'
   return <><aside className={`sw-sidebar ${open ? 'sw-sidebar-open' : ''}`} aria-label="워크스페이스 메뉴">
-    <div className="sw-sidebar-brand"><button type="button" onClick={() => { navigate('portal'); close() }}><Brand short /></button>
+    <div className="sw-sidebar-brand"><button type="button" aria-label="홈" title="홈" onClick={() => { navigate('portal'); close() }}><Brand /></button>
     </div>
     {/* 팀/개인 전환은 캘린더의 팀·개인 버튼으로 합니다. 전사 조회 권한이 있으면 볼 팀을 여기서 고릅니다. */}
     {signedIn && <div className="sw-space-switch">
@@ -58,7 +58,7 @@ export default function Sidebar({ view, navigate, overdue, open, close, signedIn
         if (id === 'settings') setSettingsSection('profile')
         navigate(target); close()
       }}>
-        <Icon size={17} aria-hidden="true" /><span>{label}</span>{count > 0 && <b className="sw-nav-danger" title={`지연 ${count}건`}>{count}</b>}
+        <Icon size={20} /><span>{label}</span>{count > 0 && <b className="sw-nav-danger" title={`지연 ${count}건`}>{count}</b>}
       </button>
     })}</nav>
   </aside>{open && <button className="sw-sidebar-overlay" type="button" onClick={close} aria-label="메뉴 닫기" />}</>

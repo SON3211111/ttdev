@@ -21,7 +21,7 @@ export const listColumns: ListColumn[] = [
   { key: 'done', name: '완료일', width: 12, date: true, value: task => task.completedDate ?? '' },
   { key: 'visibility', name: '공개 범위', width: 10, value: task => visibilityLabels[task.companyVisible ? 'company' : task.ownerTeamId ? 'team' : 'personal'] },
   { key: 'creator', name: '등록자', width: 11, value: task => person(task.createdByName) },
-  { key: 'notes', name: '메모', width: 40, value: task => task.notes },
+  { key: 'notes', name: '내용', width: 40, value: task => task.notes },
 ]
 
 const monthEnd = (month: string) => new Date(Date.UTC(+month.slice(0, 4), +month.slice(5, 7), 0)).toISOString().slice(0, 10)

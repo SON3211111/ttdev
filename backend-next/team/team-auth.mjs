@@ -99,7 +99,7 @@ export function requireWorkManager(user) {
   if (!user.isAdmin && !user.canManageWork) throw new ApiError(403, 'FORBIDDEN', '업무 종류 추가·삭제 권한이 필요합니다.')
 }
 
-// 관리자와 '다른 팀 업무 보기' 권한을 받은 직원은 다른 팀을 읽기 전용으로 본다(개인 업무는 제외).
+// 관리자와 '업무 조회' 권한을 받은 직원은 다른 팀을 읽기 전용으로 본다(개인 업무는 제외).
 export const canViewAll = user => !!(user.isAdmin || user.canViewAllTeams)
 // 팀 일(서로 업무 배정·수정, 팀 주간보고 쓰기, 팀원 보고 내용 읽기)은 그 팀 구성원 누구나 동등하게 한다(2026-12-11 사용자 결정).
 // 직급(대표·본부장·팀장)은 표시용이다. 관리자는 팀에 속하지 않는다. 모든 팀의 업무는 고치고 지울 수 있고(2026-12-29), 회의·보고서는 읽기만 한다(route.js teamScope).

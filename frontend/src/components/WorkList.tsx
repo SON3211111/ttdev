@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowUp, Check, Columns3, Download, RotateCcw, Search } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, Download, Funnel, RotateCcw, Search } from 'lucide-react'
 import { DateButton } from './DateField'
 import PickMenu, { PickSheet } from './PickMenu'
 import { categoryStyle, useWorkCategories } from './work-categories'
@@ -67,7 +67,7 @@ export default function WorkList({ tasks, today, query, setQuery, search, setSea
         <i aria-hidden="true">~</i>
         <DateButton label="기간 끝" value={query.to} from={query.from} to={query.to} onPick={date => setQuery(movePeriod(query, 'to', date))} />
       </div>
-      <label className="sw-list-search"><Search size={16} aria-hidden="true" /><input type="search" aria-label="업무 검색" placeholder="업무명, 업체, 메모 검색" value={search} onChange={event => setSearch(event.target.value)} /></label>
+      <label className="sw-list-search"><Search size={16} aria-hidden="true" /><input type="search" aria-label="업무 검색" placeholder="업무명, 업체, 내용 검색" value={search} onChange={event => setSearch(event.target.value)} /></label>
       <PickMenu plain name="업무구분" className="sw-field-pick" current={query.category} onPick={category => setQuery({ ...query, category })}
         items={[{ value: '', name: '구분 전체' }, ...categories.map(({ code, name }) => ({ value: code, name }))]} />
       <PickMenu plain name="상태" className="sw-field-pick" current={query.status} onPick={status => setQuery({ ...query, status })}
@@ -80,7 +80,7 @@ export default function WorkList({ tasks, today, query, setQuery, search, setSea
         <button key={name} type="button" aria-pressed={query.from === from && query.to === to} onClick={() => setQuery({ ...query, from, to })}>{name}</button>)}
         {changed && <button type="button" onClick={() => { setSearch(''); setQuery({ ...fresh, columns: query.columns }) }}><RotateCcw size={14} aria-hidden="true" />초기화</button>}</div>
       <p role="status">{!tasks ? '불러오는 중…' : <><b>{rows.length}건</b>{chosen.length > 0 && ` 중 ${chosen.length}건 선택`}</>}</p>
-      <button type="button" className="sw-list-icon" aria-label="항목" title="보여줄 항목 고르기" aria-haspopup="dialog" aria-expanded={!!columnAnchor} onClick={event => setColumnAnchor(event.currentTarget)}><Columns3 size={19} aria-hidden="true" /></button>
+      <button type="button" className="sw-list-icon" aria-label="항목" title="보여줄 항목 고르기" aria-haspopup="dialog" aria-expanded={!!columnAnchor} onClick={event => setColumnAnchor(event.currentTarget)}><Funnel size={19} aria-hidden="true" /></button>
       <button type="button" className="sw-list-icon" aria-label="엑셀 받기" disabled={!tasks || !output.length} onClick={download}
         title={chosen.length ? `엑셀 받기 (체크한 ${chosen.length}건)` : `엑셀 받기 (찾은 ${rows.length}건 모두)`}><Download size={19} aria-hidden="true" /></button>
     </div>

@@ -28,7 +28,7 @@ function spans(text: string, key = 's'): ReactNode[] {
 const bullet = /^\s*[-*]\s+(?:\[([ xX])\]\s+)?(.*)$/u
 const numbered = /^\s*\d+[.)]\s+(.*)$/u
 
-export function MemoText({ text, empty = '메모 없음' }: { text: string; empty?: string }) {
+export function MemoText({ text, empty = '내용 없음' }: { text: string; empty?: string }) {
   const lines = text.replace(/\r\n?/gu, '\n').split('\n')
   const blocks: ReactNode[] = []
   for (let i = 0; i < lines.length;) {

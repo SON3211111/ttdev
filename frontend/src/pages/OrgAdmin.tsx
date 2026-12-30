@@ -17,13 +17,13 @@ const permissionGroups: { name: string; items: { key: Permission; label: string;
     { key: 'canManageWork', label: '업무 종류 추가·삭제', text: '견적·회의 같은 업무구분 목록을 관리' }] },
   { name: '업무', items: [
     { key: 'canManageTeamWork', label: '팀원 업무 수정·삭제', text: '자기 팀 업무를 대신 고치고 담당자도 변경' },
-    { key: 'canViewAllTeams', label: '다른 팀 업무 보기', text: '모든 팀의 업무·회의록·보고서를 보기만' }] },
+    { key: 'canViewAllTeams', label: '업무 조회', text: '다른 팀의 업무·회의록·보고서까지 보기만' }] },
 ]
 const permissions = permissionGroups.flatMap(group => group.items)
 type TeamInput = { name: string; kind: TeamKind; location: string }
 type Draft = { title: Title | null; teamId: number | null }
 type OrgChange = { id: number; actor: string; target: string; changedAt: string; changes: Record<string, { before: string | number | boolean | null; after: string | number | boolean | null }> }
-const changeLabels: Record<string, string> = { title: '직급', teamId: '소속 팀', managedTeamId: '담당 팀', isAdmin: '회사 관리', password: '비밀번호', canManageOrg: '직원·팀 관리 권한', canManageWork: '업무 종류 추가·삭제 권한', canManageTeamWork: '팀원 업무 수정·삭제 권한', canViewAllTeams: '다른 팀 업무 보기 권한', isActive: '계정 상태' }
+const changeLabels: Record<string, string> = { title: '직급', teamId: '소속 팀', managedTeamId: '담당 팀', isAdmin: '회사 관리', password: '비밀번호', canManageOrg: '직원·팀 관리 권한', canManageWork: '업무 종류 추가·삭제 권한', canManageTeamWork: '팀원 업무 수정·삭제 권한', canViewAllTeams: '업무 조회 권한', isActive: '계정 상태' }
 const kinds = Object.keys(teamKindLabels) as TeamKind[]
 // 아바타 색은 직급으로 나눠 카드 목록에서 한눈에 구분되게 한다.
 const titleTone: Record<Title, string> = { 대표: 'ceo', 본부장: 'director', 팀장: 'lead' }

@@ -231,7 +231,7 @@ test('only the assignee may change team work; teammates, outsiders, unknown stat
     error => error.status === 400)
 })
 
-// 2026-12-29: 팀원 업무 수정·삭제·다른 팀 업무 보기 권한
+// 2026-12-29: 팀원 업무 수정·삭제·업무 조회 권한
 test('a team work manager covers only the own team, never personal work or another team', () => {
   const user = { id: 1, teamId: 3, canManageTeamWork: true }
   assert.equal(managesTeamWork(user, { workTeamId: 3 }), true)

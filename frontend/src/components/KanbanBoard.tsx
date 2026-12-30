@@ -243,7 +243,7 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
       { value: 'card', name: '크게', icon: LayoutList }, { value: 'line', name: '한 줄', icon: List }, { value: 'count', name: '요약', note: '건수 표', icon: Table2 }]} />
     {companyInfo}
   </> : <div className="sw-board-options">
-    <div className="sw-mode" role="group" aria-label="칸반 보기 방식">
+    <div className="sw-mode" role="group" aria-label="보드 보기 방식">
       <button type="button" aria-pressed={layout === 'status'} onClick={() => setLayout('status')}>상태별</button>
       {groupable && <button type="button" aria-pressed={layout === 'person'} onClick={() => setLayout('person')}>담당자별</button>}
       <button type="button" aria-pressed={layout === 'company'} onClick={() => setLayout('company')}>업체별</button>
@@ -282,7 +282,7 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
       </table>
       {!tasks.length && <p className="sw-empty">업무가 없습니다.</p>}
     </div>
-    : phone ? <div className="sw-board sw-board-phone" role="list" aria-label={split && current ? current.name + ' 업무' : '칸반'}>{column(phoneTasks, phoneStatus, columns.indexOf(phoneStatus))}</div>
+    : phone ? <div className="sw-board sw-board-phone" role="list" aria-label={split && current ? current.name + ' 업무' : '보드'}>{column(phoneTasks, phoneStatus, columns.indexOf(phoneStatus))}</div>
     // 상태별(2026-12-22 사용자 요청): 담당자별처럼 왼쪽 목록에서 고른 상태 하나만 오른쪽에 넓게(카드를 여러 줄로) 보인다.
     // '전체'는 칸 3개. 카드를 왼쪽 상태 버튼에 끌어 놓아도 그 상태로 옮긴다.
     // 배치·모양은 담당자별·업체별과 같다(왼쪽 머리줄+목록, 오른쪽 머리줄+칸).
@@ -313,8 +313,8 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
           const all: Lane = { key: 'status', name: '전체', mine: false, last: false, has: () => true, tasks, overdue: late, open: 0 }
           return <section className="sw-board-picked" aria-label={(statusPick === 'all' ? '전체' : statusPick) + ' 업무'}>
             <header><strong>{statusPick === 'all' ? '전체' : statusPick}</strong><span>{own.length}건</span></header>
-            {statusPick === 'all' ? <div className="sw-board" role="list" aria-label="칸반">{columns.map((status, index) => column(tasks, status, index, all))}</div>
-              : <div className="sw-board sw-board-single" role="list" aria-label="칸반">{column(tasks, statusPick, columns.indexOf(statusPick), all)}</div>}
+            {statusPick === 'all' ? <div className="sw-board" role="list" aria-label="보드">{columns.map((status, index) => column(tasks, status, index, all))}</div>
+              : <div className="sw-board sw-board-single" role="list" aria-label="보드">{column(tasks, statusPick, columns.indexOf(statusPick), all)}</div>}
           </section>
         })()}
       </div>

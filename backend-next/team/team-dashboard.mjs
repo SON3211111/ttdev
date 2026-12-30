@@ -1,7 +1,7 @@
 // 대시보드 집계(2026-12-11). 업무 목록을 내려보내지 않고 서버에서 센다.
 // - 팀 대시보드(GET dashboard/overview[?team=][&month=YYYY-MM|all]): 팀 업무 현황, 팀원별 현황, 오래된 지연 업무,
 //   주간보고 제출 현황(그 팀 구성원과 회사 관리자 모두).
-// - 전사 대시보드(GET dashboard/company[?month=]): 팀마다 한 줄. 관리자와 다른 팀 업무 보기 권한자만.
+// - 전사 대시보드(GET dashboard/company[?month=]): 팀마다 한 줄. 관리자와 업무 조회 권한자만.
 // 기간(2026-12-21 사용자 결정: 대시보드는 월 기준, 기본 이번 달, 다른 달·전체도 골라 본다):
 //   month=YYYY-MM  진행 중·대기 = 그 달과 기간이 겹치는 업무, 기한 초과 = 그 달과 겹치는 미완료 중 마감이 오늘 전인 것
 //                  (이번 달이면 지난달 이전에 밀린 미완료도 함께 — 12-11 결정과 같게), 마감 = 그 달이 마감인 업무(상태 무관),
@@ -182,7 +182,7 @@ export async function teamOverview(db, user, team, today = seoulToday(), period)
 }
 
 export async function companyOverview(db, user, today = seoulToday(), period) {
-  if (!canViewAll(user)) throw new ApiError(403, 'FORBIDDEN', '전사 현황을 보려면 다른 팀 업무 보기 권한이 필요합니다.')
+  if (!canViewAll(user)) throw new ApiError(403, 'FORBIDDEN', '전사 현황을 보려면 업무 조회 권한이 필요합니다.')
   const plan = periodPlan(period, today)
   const numbers = row => Object.fromEntries(plan.keys.map(key => [key, Number(row?.[key] ?? 0)]))
   const rows = await query(db, `SELECT t.id,t.name,t.kind,

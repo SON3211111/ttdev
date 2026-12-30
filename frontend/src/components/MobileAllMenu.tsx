@@ -1,4 +1,5 @@
-import { Building2, ChevronRight, ClipboardList, Gauge, LogOut, Network, Settings } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
+import { AdminIcon, CompanyIcon, DashboardIcon, LogoutIcon, ReportIcon, SettingsIcon } from './menu-icons'
 import TrashButton from './TrashDialog'
 import { canOpenAdmin, titleLabel, type Team, type TeamUser } from '../api/team'
 import { setSettingsSection, useSettingsSection, type SettingsSection } from './settings-section'
@@ -23,11 +24,11 @@ export default function MobileAllMenu({ user, view, navigate, close, logout, ope
   // '관리'와 설정은 같은 화면(settings)의 다른 부분이다(TopHeader와 같은 규칙).
   const inSettings = view === 'settings' && !(canOpenAdmin(user) && (section ?? 'admin') === 'admin')
   const openSettings = (section: SettingsSection) => { setSettingsSection(section); navigate('settings') }
-  const menus: [string, string, typeof Gauge, () => void][] = [
-    ['reports', '회의·보고서', ClipboardList, () => navigate('reports')],
-    ...showDashboard ? [['dashboard', '대시보드', Gauge, () => navigate('dashboard')] as [string, string, typeof Gauge, () => void]] : [],
-    ...showClients ? [['clients', '업체 관리', Building2, () => navigate('clients')] as [string, string, typeof Gauge, () => void]] : [],
-    ...canOpenAdmin(user) ? [['admin', '관리', Network, () => openSettings('admin')] as [string, string, typeof Gauge, () => void]] : [],
+  const menus: [string, string, typeof ReportIcon, () => void][] = [
+    ['reports', '회의·보고서', ReportIcon, () => navigate('reports')],
+    ...showDashboard ? [['dashboard', '대시보드', DashboardIcon, () => navigate('dashboard')] as [string, string, typeof ReportIcon, () => void]] : [],
+    ...showClients ? [['clients', '업체 관리', CompanyIcon, () => navigate('clients')] as [string, string, typeof ReportIcon, () => void]] : [],
+    ...canOpenAdmin(user) ? [['admin', '관리', AdminIcon, () => openSettings('admin')] as [string, string, typeof ReportIcon, () => void]] : [],
   ]
   return <section className="sw-all" aria-label="전체 메뉴">
     <header className="sw-all-profile">
@@ -45,17 +46,17 @@ export default function MobileAllMenu({ user, view, navigate, close, logout, ope
     <h2>메뉴</h2>
     <ul className="sw-all-list">{menus.map(([id, label, Icon, go]) => <li key={id}>
       <button type="button" aria-current={view === id ? 'page' : undefined} onClick={go}>
-        <Icon size={19} aria-hidden="true" /><span>{label}</span><ChevronRight size={17} aria-hidden="true" /></button></li>)}
+        <Icon size={19} /><span>{label}</span><ChevronRight size={17} aria-hidden="true" /></button></li>)}
     </ul>
 
     <h2>내 계정</h2>
     <ul className="sw-all-list">
       <li><button type="button" aria-current={inSettings ? 'page' : undefined} onClick={() => openSettings('profile')}>
-        <Settings size={19} aria-hidden="true" /><span>설정</span><ChevronRight size={17} aria-hidden="true" /></button></li>
+        <SettingsIcon size={19} /><span>설정</span><ChevronRight size={17} aria-hidden="true" /></button></li>
       {/* 휴지통: 관리자에게도 보인다(2026-12-24, 프로필 메뉴와 같음). */}
       <li><TrashButton openDetail={route => { close(); openWork(route) }} /></li>
     </ul>
 
-    <ul className="sw-all-list sw-all-logout"><li><button type="button" onClick={logout}><LogOut size={19} aria-hidden="true" /><span>로그아웃</span></button></li></ul>
+    <ul className="sw-all-list sw-all-logout"><li><button type="button" onClick={logout}><LogoutIcon size={19} /><span>로그아웃</span></button></li></ul>
   </section>
 }

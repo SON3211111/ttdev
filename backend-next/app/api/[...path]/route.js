@@ -29,7 +29,7 @@ async function nluReady() {
 export const runtime = 'nodejs'
 
 // 팀 데이터는 기본으로 요청한 사용자의 팀으로 범위를 제한합니다.
-// 관리자와 '다른 팀 업무 보기' 권한을 받은 직원은 다른 팀의 공간을 읽기 전용으로 열 수 있습니다.
+// 관리자와 '업무 조회' 권한을 받은 직원은 다른 팀의 공간을 읽기 전용으로 열 수 있습니다.
 // 회의 결재가 없어져(2026-12-11) 다른 팀에는 쓰기 예외가 없다.
 async function teamScope(db, request, user, search, write = false) {
   const value = search.get('team')
@@ -39,7 +39,7 @@ async function teamScope(db, request, user, search, write = false) {
   }
   if (user.teamId && value === String(user.teamId)) return user.teamId
   if (!/^\d+$/.test(value) || +value < 1 || +value > 2147483647) throw new ApiError(400, 'INVALID_REQUEST', '팀을 확인해 주세요.', 'team')
-  if (!canViewAll(user)) throw new ApiError(403, 'FORBIDDEN', '다른 팀을 보려면 다른 팀 업무 보기 권한이 필요합니다.')
+  if (!canViewAll(user)) throw new ApiError(403, 'FORBIDDEN', '다른 팀을 보려면 업무 조회 권한이 필요합니다.')
   const [team] = await query(db, 'SELECT id FROM teams WHERE id=@id', { id: +value })
   if (!team) throw new ApiError(404, 'TEAM_NOT_FOUND', '팀을 찾을 수 없습니다.')
   if (request.method !== 'GET' && !write) throw new ApiError(403, 'FORBIDDEN', '다른 팀의 업무·회의·보고서는 조회만 할 수 있습니다.')
@@ -109,7 +109,7 @@ async function teamRequest(db, request, [resource, ...path], search) {
   if (resource === 'events' && !path.length && request.method === 'GET') {
     if (search.get('view') === 'portal') return teamEvents(db, request, user, user.teamId, search)
     if (search.get('view') === 'company') {
-      if (!canViewAll(user)) throw new ApiError(403, 'FORBIDDEN', '전사 현황을 보려면 다른 팀 업무 보기 권한이 필요합니다.')
+      if (!canViewAll(user)) throw new ApiError(403, 'FORBIDDEN', '전사 현황을 보려면 업무 조회 권한이 필요합니다.')
       return teamEvents(db, request, user, null, search)
     }
     const team = await teamScope(db, request, user, search)

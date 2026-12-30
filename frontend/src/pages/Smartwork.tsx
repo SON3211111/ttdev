@@ -102,7 +102,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
   const [filterOpen, setFilterOpen] = useState(false)
   // 업무 목록 탭의 기간·조건·항목. 다른 탭에 다녀와도 남도록 여기 둔다.
   const [listQuery, setListQuery] = useState(() => newListQuery(seoulDate()))
-  // 업체 관리 ↔ 칸반 연결(2026-12-15): 업체 관리에서 '칸반에서 보기'로 온 업체(칸반만 그 업체로 거름), 칸반 '업체 정보'로 열 업체 상세.
+  // 업체 관리 ↔ 칸반 연결(2026-12-15): 업체 관리에서 '보드에서 보기'로 온 업체(칸반만 그 업체로 거름), 칸반 '업체 정보'로 열 업체 상세.
   const [boardCompany, setBoardCompany] = useState<string>()
   const [clientOpen, setClientOpen] = useState<string>()
   const [cursor, setCursor] = useState(seoulDate)
@@ -544,7 +544,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
   }
   // 업무 탭(2026-12-15): 칸반과 오늘·지연·완료 업무 목록을 한 메뉴 안에서 오간다. 이번 주 현황은 대시보드 메뉴로 옮겼다(2026-12-17).
   const tabItems: { key: string; label: string; count?: number; danger?: boolean; current: boolean; go: () => void }[] = [
-    { key: 'board', label: '칸반', current: currentView === 'board', go: () => changeView('board') },
+    { key: 'board', label: '보드', current: currentView === 'board', go: () => changeView('board') },
     { key: 'list', label: '목록', current: currentView === 'list', go: () => changeView('list') },
     { key: 'today', label: todayOpenLabel, count: todayOpen.length, current: currentView === 'today', go: () => changeView('today') },
     { key: 'overdue', label: '지연', count: overdue.length, danger: true, current: currentView === 'overdue', go: () => changeView('overdue') },
@@ -655,7 +655,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
               <h1 className="sw-page-title">업무</h1>
               <span>{spaceLabel}</span>
             </div>
-            <section className="sw-card sw-board-page" aria-label="칸반">
+            <section className="sw-card sw-board-page" aria-label="보드">
               {workTabs}
               <KanbanBoard loading={!viewTasks} tasks={kanbanTasks} today={todayDate} open={open} canEdit={canEdit} changeStatus={changeStatus} pendingId={pendingTask}
                 groupable={!personal} myId={user?.id} openCompany={currentSpace === 'team' ? name => { setClientOpen(name); changeView('clients') } : undefined} head={modes => <>

@@ -10,7 +10,7 @@ export type TeamUser = {
   id: number; name: string; email: string; role: Role; isAdmin: boolean; title: Title | null; titleName?: string | null
   // 관리 메뉴 권한(2026-12-29). 관리자는 둘 다 true로 온다.
   canManageOrg: boolean; canManageWork: boolean
-  // 업무 권한(2026-12-29): 팀원 업무 수정·삭제(자기 팀 업무, 담당자 변경 포함), 다른 팀 업무 보기(읽기 전용).
+  // 업무 권한(2026-12-29): 팀원 업무 수정·삭제(자기 팀 업무, 담당자 변경 포함), 업무 조회(읽기 전용).
   canManageTeamWork: boolean; canViewAllTeams: boolean
   teamId: number | null; membershipTeamId: number | null; membershipTeamName?: string | null; managedTeamId: number | null; teamName: string; teamKind: TeamKind
 }
@@ -28,7 +28,7 @@ export const uniqueTitles: Title[] = ['대표', '본부장']
 // 화면 표기: 기술(기술영업), 개발(솔루션개발), 연구(기업부설연구소), 경영(경영지원). 내부 코드는 SALES·DEV·TECH·SUPPORT입니다.
 export const teamKindLabels: Record<TeamKind, string> = { SALES: '기술', DEV: '개발', TECH: '연구', SUPPORT: '경영' }
 
-// 관리자와 '다른 팀 업무 보기' 권한을 받은 직원은 다른 팀을 읽기 전용으로 볼 수 있습니다(직급은 권한과 무관, 2026-12-11).
+// 관리자와 '업무 조회' 권한을 받은 직원은 다른 팀을 읽기 전용으로 볼 수 있습니다(직급은 권한과 무관, 2026-12-11).
 export function canViewAll(user?: Pick<TeamUser, 'isAdmin' | 'canViewAllTeams'> | null) {
   return !!user && (user.isAdmin || user.canViewAllTeams)
 }

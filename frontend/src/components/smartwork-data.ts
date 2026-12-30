@@ -2,7 +2,7 @@ import type { Category } from './work-categories'
 
 export type WorkStatus = '대기' | '진행 중' | '완료'
 export const visibilityLabels = { personal: '개인', team: '팀원', company: '전체' }
-export const todayOpenLabel = '오늘 미완료 업무'
+export const todayOpenLabel = '오늘 할 일'
 export type Task = {
   companyVisible?: boolean
   // 업무가 속한 팀(전체 공개 업무는 등록한 팀, 개인 업무는 없음)

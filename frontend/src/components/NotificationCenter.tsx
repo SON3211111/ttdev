@@ -1,13 +1,14 @@
 // 알림 센터(2026-12-11): 서버 알림(GET notifications)을 종 버튼 목록과 알림 화면에 보여 줍니다.
 // 항목을 누르면 읽음으로 바꾸고 그 업무·회의록·화면으로 갑니다. 1분마다, 그리고 탭으로 돌아올 때 새로 읽습니다.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { BadgeCheck, Bell, CheckCheck, CircleAlert, ClipboardList, FileSignature, PencilLine, UserPlus } from 'lucide-react'
+import { CheckCheck } from 'lucide-react'
+import { AddPersonIcon, AlertIcon, ApprovedIcon, BellIcon, EditIcon, ReportIcon, TaskIcon } from './menu-icons'
 import type { Notice, Notices } from './notifications'
 
 
 const icons: Record<string, ReactNode> = {
-  ASSIGNED: <UserPlus size={16} />, COLLAB: <UserPlus size={16} />, CHANGED: <PencilLine size={16} />, APPROVAL: <FileSignature size={16} />, APPROVED: <BadgeCheck size={16} />,
-  REPORT: <ClipboardList size={16} />, OVERDUE: <CircleAlert size={16} />, REMINDER: <Bell size={16} />, BACKUP_FAILED: <CircleAlert size={16} />, BACKUP_STALE: <CircleAlert size={16} />,
+  ASSIGNED: <AddPersonIcon size={18} />, COLLAB: <AddPersonIcon size={18} />, CHANGED: <EditIcon size={18} />, APPROVAL: <TaskIcon size={18} />, APPROVED: <ApprovedIcon size={18} />,
+  REPORT: <ReportIcon size={18} />, OVERDUE: <AlertIcon size={18} />, REMINDER: <BellIcon size={18} />, BACKUP_FAILED: <AlertIcon size={18} />, BACKUP_STALE: <AlertIcon size={18} />,
 }
 
 function when(value: string) {
@@ -22,7 +23,7 @@ function when(value: string) {
 function NoticeList({ items, go, limit }: { items: Notice[]; go: (notice: Notice) => void; limit?: number }) {
   return <ul className="sw-notice-list">{items.slice(0, limit).map(item => <li key={item.id} className={[item.readAt ? '' : 'is-unread', item.gone ? 'is-gone' : ''].join(' ').trim() || undefined}>
     <button type="button" onClick={() => go(item)} title={item.gone ? '지워졌거나 더는 볼 수 없는 업무라 열 수 없어요' : undefined}>
-      <span className={`sw-notice-icon is-${item.kind.toLowerCase()}`} aria-hidden="true">{icons[item.kind] ?? <Bell size={16} />}</span>
+      <span className={`sw-notice-icon is-${item.kind.toLowerCase()}`} aria-hidden="true">{icons[item.kind] ?? <BellIcon size={18} />}</span>
       <span className="sw-notice-text"><strong>{item.title}</strong>{item.body && <small>{item.body}</small>}{item.gone && <em className="sw-notice-gone">삭제됐거나 볼 수 없는 업무</em>}</span>
       <time dateTime={item.createdAt}>{when(item.createdAt)}</time>
       {!item.readAt && <i className="sw-notice-dot" aria-label="안 읽음" />}
@@ -44,7 +45,7 @@ export function NotificationMenu({ notices, showAll, current }: { notices: Notic
   }, [open])
   return <div className="sw-alert-menu" ref={ref}>
     <button className="sw-icon-button sw-bell" type="button" aria-label={`알림, 안 읽은 알림 ${notices.unread}건`} aria-expanded={open} aria-current={current ? 'page' : undefined} onClick={() => setOpen(value => !value)}>
-      <Bell size={20} />{notices.unread > 0 && <b>{notices.unread > 99 ? '99+' : notices.unread}</b>}
+      <BellIcon size={22} />{notices.unread > 0 && <b>{notices.unread > 99 ? '99+' : notices.unread}</b>}
     </button>
     {open && <div className="sw-alert-panel sw-notice-panel" role="dialog" aria-label="알림 목록">
       <header><strong>알림</strong><span>안 읽음 {notices.unread}건</span>
@@ -106,7 +107,7 @@ function NoticeCenter({ notices }: { notices: Notices }) {
       <h3>{group.name} <small>{group.items.length}</small></h3>
       <NoticeList items={group.items} go={notices.go} />
     </div>)
-      : <p className="sw-notice-none" role="status"><Bell size={22} aria-hidden="true" />{!notices.loaded ? '알림을 불러오는 중…' : unreadOnly ? '안 읽은 알림이 없어요.' : '알림이 없어요.'}</p>}
+      : <p className="sw-notice-none" role="status"><BellIcon size={24} />{!notices.loaded ? '알림을 불러오는 중…' : unreadOnly ? '안 읽은 알림이 없어요.' : '알림이 없어요.'}</p>}
     <p className="sw-notice-foot">업무 배정·변경, 지연, 업무 알림, 주간보고를 모아 봅니다. 30일이 지나면 지워져요.</p>
   </section>
 }

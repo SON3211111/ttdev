@@ -206,7 +206,7 @@ function Row({ task, kind, today, open, toggle, canEdit, pending }: { task: Task
 }
 
 const empties: Record<WorkPageKind, { icon: typeof ClipboardList; title: string; text: string }> = {
-  today: { icon: ClipboardList, title: '오늘 미완료 업무가 없어요', text: '새 업무를 등록하거나 캘린더에서 이번 주 일정을 확인해 보세요.' },
+  today: { icon: ClipboardList, title: '오늘 할 일이 없어요', text: '새 업무를 등록하거나 캘린더에서 이번 주 일정을 확인해 보세요.' },
   notifications: { icon: BellRing, title: '오늘 울릴 알림이 없어요', text: '업무에 알림을 켜 두면 시작 전에 여기에 모입니다.' },
   overdue: { icon: PartyPopper, title: '밀린 업무가 없어요', text: '마감이 지난 미완료 업무가 하나도 없습니다.' },
   completed: { icon: CircleCheck, title: '이 기간에 완료한 업무가 없어요', text: '완료 월을 바꿔 다른 달을 볼 수 있습니다.' },

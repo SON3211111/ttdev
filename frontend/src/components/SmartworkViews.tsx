@@ -79,7 +79,7 @@ function ClientDetail({ row, today, close, loadHistory, openWork, showOnBoard, e
       <section className="sw-firm-section" aria-label="업무 이력">
         <h3>업무 이력{!!tasks?.length && <small>{tasks.length}건</small>}
           {(tasks?.length ?? 0) > fit && <button type="button" className="sw-link-button" onClick={() => setAllHistory(value => !value)}>{allHistory ? '접기' : '전체 보기'}</button>}
-          {row.total > 0 && <button type="button" className="sw-link-button" onClick={() => showOnBoard(row.name)}>칸반에서 보기</button>}</h3>
+          {row.total > 0 && <button type="button" className="sw-link-button" onClick={() => showOnBoard(row.name)}>보드에서 보기</button>}</h3>
         {history.error ? <p className="sw-firm-none">업무 이력을 불러오지 못했습니다.</p> : !tasks ? <p className="sw-firm-none">불러오는 중…</p> : !tasks.length ? <p className="sw-firm-none">아직 업무가 없습니다.</p> : null}
         <ol className="sw-firm-history" ref={historyRef}>{(visible ?? []).map(task => {
           const late = task.status !== '완료' && task.end < today

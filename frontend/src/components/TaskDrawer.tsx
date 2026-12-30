@@ -23,7 +23,7 @@ export type SaveTarget = keyof typeof visibilityLabels
 const statuses: WorkStatus[] = ['대기', '진행 중', '완료']
 const historyLabels: Record<string, string> = {
   startDate: '시작일', dueDate: '종료일', time: '시작 시각', endTime: '종료 시각', status: '상태', assigneeId: '담당자', visibility: '공개 범위', collaborators: '멤버', trash: '위치',
-  title: '제목', company: '업체', categories: '업무 구분', notes: '메모',
+  title: '제목', company: '업체', categories: '업무 구분', notes: '내용',
 }
 const historyStatuses: Record<string, WorkStatus> = { WAITING: '대기', IN_PROGRESS: '진행 중', DONE: '완료' }
 const localDateTime = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Seoul' })
@@ -115,7 +115,7 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
   const [draft] = useState(() => !task && !source ? sessionStorage.getItem(NEW_NOTE_DRAFT) : null)
   const [notes, setNotes] = useState(source?.notes ?? task?.notes ?? draft ?? '')
   const editMemo = editable && !source
-  const [noteStatus, setNoteStatus] = useState(draft ? '작성 중이던 메모를 불러왔습니다.' : '')
+  const [noteStatus, setNoteStatus] = useState(draft ? '작성 중이던 내용을 불러왔습니다.' : '')
   const autosave = !!task && !source && editable && !!saveNotes
   const [conflict, setConflict] = useState(false)
   const editVersion = useRef(task?.version)
@@ -131,19 +131,19 @@ export default function TaskDrawer({ state, dismiss, save, saveNotes, reload, re
       window.clearTimeout(timer.current)
       const value = latestNotes.current
       if (!autosave || suspendNotes.current || conflicted.current || savingNotes.current || value === savedNotes.current) return
-      setNoteStatus('메모 저장 중…')
+      setNoteStatus('내용 저장 중…')
       const request = (async () => {
         try {
           editVersion.current = await saveNotes!(value, editVersion.current)
           savedNotes.current = value
-          setNoteStatus(`메모 자동 저장됨 ${localTime.format(new Date())}`)
+          setNoteStatus(`내용 자동 저장됨 ${localTime.format(new Date())}`)
           if (latestNotes.current !== value) timer.current = window.setTimeout(() => void flushNotes.current(), AUTOSAVE_MS)
         } catch (error) {
           if (error instanceof ApiRequestError && error.code === 'EDIT_CONFLICT') {
             conflicted.current = true
             setConflict(true)
             setNoteStatus(error.message)
-          } else setNoteStatus('메모를 자동 저장하지 못했습니다. 업무 저장 버튼으로 다시 저장해 주세요.')
+          } else setNoteStatus('내용을 자동 저장하지 못했습니다. 업무 저장 버튼으로 다시 저장해 주세요.')
         }
       })()
       savingNotes.current = request

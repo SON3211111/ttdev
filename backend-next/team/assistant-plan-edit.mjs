@@ -92,7 +92,7 @@ export function planView(plan, sources = {}) {
   for (const name of f.companies ?? []) items.push({ field: 'company', label: '업체', text: name, value: name, removable: true })
   for (const name of f.excludeCompanies) items.push({ field: 'excludeCompany', label: '제외 업체', text: name, value: name, removable: true })
   if (f.excludeKeywords?.length) items.push({ field: 'exclude', label: '제외', text: `${f.excludeKeywords[0]} 제외`, value: f.excludeKeywords[0], removable: true, input: '제외할 업체·단어' })
-  if (f.keyword) items.push({ field: 'keyword', label: '검색어', text: f.keyword, value: f.keyword, removable: true, input: '업무 제목·메모 검색어' })
+  if (f.keyword) items.push({ field: 'keyword', label: '검색어', text: f.keyword, value: f.keyword, removable: true, input: '업무 제목·내용 검색어' })
   items.push({ field: 'status', label: '상태', text: f.status == null ? '선택 필요' : statusLabel(f.status), value: typeof f.status === 'string' ? f.status : null,
     options: statusValues.map(value => ({ value, text: describeStatus(value) })) })
   if (f.overdue) items.push({ field: 'overdue', label: '기한', text: '기한 초과만', value: 'true', removable: true })
@@ -108,7 +108,7 @@ export function planView(plan, sources = {}) {
     { field: 'company', label: '업체 추가', input: '업체 이름' },
     { field: 'excludeCompany', label: '제외 업체', input: '제외할 업체 이름' },
     !f.excludeKeywords?.length && { field: 'exclude', label: '제외 조건', input: '제외할 업체·단어' },
-    !f.keyword && { field: 'keyword', label: '검색어', input: '업무 제목·메모 검색어' },
+    !f.keyword && { field: 'keyword', label: '검색어', input: '업무 제목·내용 검색어' },
     !f.person && { field: 'person', label: '담당자', input: '담당자 이름' },
     !f.period && { field: 'period', label: '기간', options: periodKeys.map(value => ({ value, text: periodLabel(value) })) },
     !f.overdue && { field: 'overdue', label: '기한 초과만', value: 'true' },
