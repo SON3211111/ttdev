@@ -10,7 +10,7 @@ test('week runs Monday to Sunday like weekly reports', () => {
 
 // 질문 순서대로 결과를 돌려주는 가짜 DB(구성원, 담당자별, 오래된 지연, 보고 제출).
 function fakeDb(collaborators = [], shared = 0) {
-  const statements = []
+  const statements = [], inputs = []
   const answers = [
     [{ id: 1, name: '팀장', lead: 1 }, { id: 2, name: '팀원' }],
     [{ userId: 1, name: '팀장', inProgress: 2, waiting: 1, overdue: 1, dueThisWeek: 0, doneThisWeek: 3 },
@@ -18,12 +18,12 @@ function fakeDb(collaborators = [], shared = 0) {
     [], [{ userId: 2 }],
     [{ kind: 'due', week: '2026-12-07', n: 4 }, { kind: 'done', week: '2026-12-07', n: 3 }, { kind: 'done', week: '2026-10-19', n: 2 }],
   ]
-  const db = { request: () => { const index = statements.length; return {
-    input: () => {}, query: async sql => { statements.push(sql); return { recordset: /JOIN team_work_collaborators c ON c\.work_id=w\.id/u.test(sql) ? collaborators
+  const db = { request: () => { const bound = {}; return {
+    input: (name, ...value) => { bound[name] = value.at(-1) }, query: async sql => { statements.push(sql); inputs.push(bound); return { recordset: /JOIN team_work_collaborators c ON c\.work_id=w\.id/u.test(sql) ? collaborators
       : /COUNT\(\*\) AS n FROM team_work/u.test(sql) ? [{ n: shared }] : /FROM team_users\s+WHERE is_active/u.test(sql) ? answers[0]
       : /GROUP BY w\.assignee_id/u.test(sql) ? answers[1] : /TOP \(5\)/u.test(sql) ? answers[2] : /CROSS APPLY/u.test(sql) ? answers[4] : answers[3] } },
   } } }
-  return { db, statements }
+  return { db, statements, inputs }
 }
 
 // 2026-12-11: 결재가 없어 결재 대기 수는 없고, 주간보고 제출 현황은 팀원도 본다.
@@ -55,9 +55,9 @@ test('trend covers the last eight Monday weeks and fills empty weeks with zero',
   const { db, statements } = fakeDb()
   const body = await (await teamOverview(db, { id: 1, managedTeamId: 4 }, 4, '2026-12-11')).json()
   assert.equal(body.trend.length, 8)
-  assert.deepEqual(body.trend[0], { weekStart: '2026-10-19', due: 0, done: 2 })
-  assert.deepEqual(body.trend[7], { weekStart: '2026-12-07', due: 4, done: 3 })
-  assert.deepEqual(body.trend[3], { weekStart: '2026-11-09', due: 0, done: 0 })
+  assert.deepEqual(body.trend[0], { weekStart: '2026-10-19', due: 0, done: 2, overdue: 0 })
+  assert.deepEqual(body.trend[7], { weekStart: '2026-12-07', due: 4, done: 3, overdue: 0 })
+  assert.deepEqual(body.trend[3], { weekStart: '2026-11-09', due: 0, done: 0, overdue: 0 })
   assert.match(statements.find(sql => /CROSS APPLY/u.test(sql)), /'19000101'/u)
 })
 
@@ -95,6 +95,15 @@ test('month dashboard counts by month, shows weeks of that month, and reports on
   assert.equal(all.trend.length, 12)
   assert.deepEqual([all.trend[0].weekStart, all.trend[11].weekStart], ['2026-01-01', '2026-12-01'])
   assert.equal(all.reports, null)
+})
+
+// 2026-12-30: 추이는 고른 달의 날짜만 세고(카드와 같은 범위), 그 주 마감 중 기한 초과도 함께 보낸다.
+test('month trend counts only days of that month and reports overdue per week', async () => {
+  const { db, statements, inputs } = fakeDb()
+  await teamOverview(db, { id: 1, managedTeamId: 4 }, 4, '2026-12-30', { month: '2026-11' })
+  const index = statements.findIndex(sql => /CROSS APPLY/u.test(sql))
+  assert.match(statements[index], /'overdue',CASE WHEN w\.status<>'DONE' AND w\.due_date<@today THEN w\.due_date END/u)
+  assert.deepEqual([inputs[index].trendStart, inputs[index].trendEnd], ['2026-11-01', '2026-11-30'])
 })
 
 // 2026-12-21: 흐름 통계(기한 준수율·들어온/끝낸 업무)는 월·전체 보기에서만, 달이면 앞 달도 같이.

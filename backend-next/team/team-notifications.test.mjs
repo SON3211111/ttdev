@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { notify, notifyWork } from './team-notifications.mjs'
+import { notify, notifyWork, overdueNotices } from './team-notifications.mjs'
 
 // 알림 센터(2026-12-11): 쿼리마다 바인딩을 모으는 가짜 DB.
 function fakeDb(fail) {
@@ -16,6 +16,14 @@ function fakeDb(fail) {
 }
 const actor = { id: 3, name: '김지우 (기술영업 1팀)' }
 const work = { id: 9, title: '견적 검토', assigneeId: 4, dueDate: '2026-12-18', startDate: '2026-12-11', status: 'WAITING' }
+
+test('overdue notices match the list they open: team work and personal work apart', () => {
+  const both = overdueNotices({ id: 4, teamId: 1 }, '2026-12-30', 3, 2)
+  assert.deepEqual(both.map(item => [item.title, item.link]), [['기한이 지난 내 담당 팀 업무 1건', 'smart-overdue'], ['기한이 지난 개인 업무 2건', 'personal-overdue']])
+  assert.notEqual(both[0].key, both[1].key)
+  assert.deepEqual(overdueNotices({ id: 4, teamId: 1 }, '2026-12-30', 0, 0), [])
+  assert.deepEqual(overdueNotices({ id: 1 }, '2026-12-30', 2, 2).map(item => item.link), ['personal-overdue'])
+})
 
 test('assigning work to someone else notifies the assignee once, never the actor', async () => {
   const { db, inserts } = fakeDb()

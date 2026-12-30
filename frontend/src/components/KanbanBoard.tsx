@@ -4,7 +4,7 @@ import { ArrowRight, Building2, Columns3, LayoutList, List, RotateCcw, Table2, U
 import { UNDO_MS } from './trash-store'
 import PickMenu from './PickMenu'
 import { CategoryBadges } from './SharedBadges'
-import { collabText, overdueDays, workCode, type Task, type WorkStatus } from './smartwork-data'
+import { collabText, companyId, overdueDays, workCode, type Task, type WorkStatus } from './smartwork-data'
 
 // 칸반 보드(2026-12-11): 고른 달의 업무를 상태별 칸 3개로 보여 준다.
 // 카드를 다른 칸으로 끌어 놓거나 카드의 화살표 버튼으로 상태를 바꾼다(저장은 업무 수정과 같은 API라 권한·변경 이력이 그대로 적용됨).
@@ -200,7 +200,13 @@ export default function KanbanBoard({ tasks, today, open, canEdit, changeStatus,
   // 접은 줄 키는 담당자별이 예전처럼 사용자 id, 업체별은 'company:' + 업체명.
   const companyOf = (task: Task) => (task.company ?? '').trim()
   const groups: Omit<Lane, 'tasks' | 'overdue' | 'open'>[] = layout === 'company'
-    ? [...new Set(tasks.map(companyOf))].map(company => ({ key: 'company:' + company, name: company || noCompany, mine: false, last: !company, has: (task: Task) => companyOf(task) === company }))
+    // 이름은 가장 많이 쓴 표기로 보인다.
+    ? [...new Set(tasks.map(task => companyId(task.company)))].map(id => {
+      const names = tasks.filter(task => companyId(task.company) === id).map(companyOf)
+      const uses = (value: string) => names.filter(item => item === value).length
+      const name = names.reduce((best, value) => uses(value) > uses(best) ? value : best)
+      return { key: 'company:' + id, name: name || noCompany, mine: false, last: !id, has: (task: Task) => companyId(task.company) === id }
+    })
     : layout === 'person' ? [...new Map(tasks.map(task => [task.assigneeId, task.assigneeName ?? ''])).entries()].map(([id, name]) =>
       ({ key: String(id), name: shortName(name), mine: id === myId, last: false, has: (task: Task) => task.assigneeId === id })) : []
   const lanes: Lane[] = groups.map(group => {

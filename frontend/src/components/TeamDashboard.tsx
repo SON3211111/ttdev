@@ -13,14 +13,16 @@ type Overview = {
   today: string; weekStart: string; weekEnd: string; totals: Counts; members: MemberRow[]
   // 이 팀과 다른 팀이 함께하는 안 끝난 업무 수(팀 합계에는 주담당 팀 기준으로만 들어감).
   shared?: number
+  // 다른 달을 볼 때만: 지금 기한이 지난 팀 업무 수.
+  overdueNow?: number
   // 월·전체 기준일 때: 'YYYY-MM' 또는 'all'. 추이 단위(주·월).
-  period?: string; trendUnit?: 'week' | 'month'
+  period?: string; periodStart?: string | null; periodEnd?: string | null; trendUnit?: 'week' | 'month'
   // 흐름 통계(2026-12-21): 기한 준수율·들어온/끝낸 업무. 달을 보면 앞 달(previous)도.
   insight?: { current: Insight; previous: Insight | null } | null
   oldestOverdue: { id: number; title: string; company: string | null; dueDate: string; assigneeName: string; days: number }[]
   reports: { submitted: string[]; missing: string[] } | null
-  // 이번 주 포함 최근 8주(오래된 주부터): 그 주가 마감인 업무 수, 그 주에 완료한 업무 수. 예전 서버는 보내지 않는다.
-  trend?: { weekStart: string; due: number; done: number }[]
+  // 이번 주 포함 최근 8주(오래된 주부터): 그 주가 마감인 업무 수, 그 주에 완료한 업무 수, 그 주 마감 중 기한이 지난 미완료 수(overdue). 달을 고르면 그 달 날짜만 센다. 예전 서버는 보내지 않는다.
+  trend?: { weekStart: string; due: number; done: number; overdue?: number }[]
 }
 // 같은 팀 화면이라 이름 뒤 소속 표시(예: ‘(기술영업 1팀)’)는 뺍니다. 휴대폰에서 표가 덜 넓어집니다.
 const shortName = (name: string) => name.replace(/\s*\(.*\)$/u, '')
@@ -33,9 +35,11 @@ const short = (value: string) => value.slice(5).replace('-', '/')
 const seoulMonth = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' }).slice(0, 7)
 const shiftMonth = (month: string, count: number) => new Date(Date.UTC(+month.slice(0, 4), +month.slice(5, 7) - 1 + count, 1)).toISOString().slice(0, 7)
 const monthName = (month: string) => `${month.slice(0, 4)}년 ${+month.slice(5, 7)}월`
+// '이달'은 이번 달을 볼 때만 쓰고 다른 달은 달 이름을 적는다(2026-12-30).
+const monthShort = (month: string) => month === seoulMonth() ? '이달' : +month.slice(5, 7) + '월'
 // 마감·완료 칸 이름: 주 기준 / 그 달 / 전체.
-const dueLabel = (period?: string) => !period ? '이번 주 끝낼 업무' : period === 'all' ? '전체 업무' : '이달 마감'
-const doneLabel = (period?: string) => !period ? '이번 주 완료' : period === 'all' ? '완료' : '이달 완료'
+const dueLabel = (period?: string) => !period ? '이번 주 끝낼 업무' : period === 'all' ? '전체 업무' : monthShort(period) + ' 마감'
+const doneLabel = (period?: string) => !period ? '이번 주 완료' : period === 'all' ? '완료' : monthShort(period) + ' 완료'
 const dueOf = (row: Counts) => row.due ?? row.dueThisWeek ?? 0
 const doneOf = (row: Counts) => row.done ?? row.doneThisWeek ?? 0
 const cell = (value: number, danger = false, label?: string) => <td className={danger && value > 0 ? 'sw-dash-danger' : undefined} data-label={label}>{value}</td>
@@ -96,7 +100,7 @@ function FlowCard({ insight, period }: { insight: NonNullable<Overview['insight'
   </section>
 }
 
-function WeeklyTrend({ trend, unit = 'week', currentKey }: { trend: NonNullable<Overview['trend']>; unit?: 'week' | 'month'; currentKey?: string }) {
+function WeeklyTrend({ trend, unit = 'week', currentKey, from, to }: { trend: NonNullable<Overview['trend']>; unit?: 'week' | 'month'; currentKey?: string; /** 고른 달의 첫날·마지막 날. 서버가 이 날짜만 세므로 주 이름도 여기까지만 적는다. */ from?: string | null; to?: string | null }) {
   const [active, setActive] = useState<number>()
   const monthly = unit === 'month'
   // 이번 주(또는 이번 달) 칸. 지난달을 보면 없을 수 있어 그때는 마지막 칸을 기본으로 보인다.
@@ -104,18 +108,24 @@ function WeeklyTrend({ trend, unit = 'week', currentKey }: { trend: NonNullable<
   const top = niceTop(Math.max(...trend.flatMap(week => [week.due, week.done])))
   const ticks = top % 2 ? [top, 0] : [top, top / 2, 0]
   const last = trend.length - 1
-  const range = (start: string) => monthly ? monthName(start.slice(0, 7)) : `${short(start)}~${short(shiftWeekEnd(start))}`
-  const tick = (start: string, index: number) => index === currentIndex ? (monthly ? '이번 달' : '이번 주') : monthly ? +start.slice(5, 7) + '월' : short(start)
+  const firstDay = (start: string) => from && start < from ? from : start
+  const weekName = (start: string) => {
+    const first = firstDay(start), end = shiftWeekEnd(start), final = to && end > to ? to : end
+    return first === final ? short(first) : `${short(first)}~${short(final)}`
+  }
+  const range = (start: string) => monthly ? monthName(start.slice(0, 7)) : weekName(start)
+  const tick = (start: string, index: number) => index === currentIndex ? (monthly ? '이번 달' : '이번 주') : monthly ? +start.slice(5, 7) + '월' : short(firstDay(start))
   const pick = active ?? (currentIndex >= 0 ? currentIndex : last)
   return <div className="sw-trend">
     <p className="sw-legend sw-trend-legend" aria-hidden="true"><span><i className="sw-trend-due" />마감</span><span><i className="sw-trend-done" />완료</span>
-      <small>{range(trend[pick].weekStart)}{pick === currentIndex ? (monthly ? ' (이번 달)' : ' (이번 주)') : ''} · 마감 {trend[pick].due}건 · 완료 {trend[pick].done}건</small></p>
+      <small>{range(trend[pick].weekStart)}{pick === currentIndex ? (monthly ? ' (이번 달)' : ' (이번 주)') : ''} · 마감 {trend[pick].due}건 · 완료 {trend[pick].done}건{!!trend[pick].overdue && <> · <b className="sw-trend-late">기한 초과 {trend[pick].overdue}건</b></>}</small></p>
     <div className="sw-trend-plot" aria-hidden="true" onMouseLeave={() => setActive(undefined)}>
       <div className="sw-trend-grid">{ticks.map(tick => <span key={tick}><small>{tick}</small></span>)}</div>
       <div className="sw-trend-weeks" style={{ gridTemplateColumns: `repeat(${trend.length}, minmax(0, 1fr))` }}>{trend.map((week, index) =>
         <div key={week.weekStart} className={`sw-trend-week${index === pick ? ' is-active' : ''}`} onMouseEnter={() => setActive(index)}>
           <div className="sw-trend-bars">
-            {(['due', 'done'] as const).map(kind => <i key={kind} className={`sw-trend-${kind}`} style={{ height: `${week[kind] / top * 100}%` }} />)}
+            {/* 0건은 자리를 비우지 않는다: 하나만 있을 때도 막대가 칸 가운데에 오게. */}
+            {(['due', 'done'] as const).filter(kind => week[kind] > 0).map(kind => <i key={kind} className={`sw-trend-${kind}`} style={{ height: `${week[kind] / top * 100}%` }} />)}
           </div>
           <small>{tick(week.weekStart, index)}</small>
         </div>)}
@@ -123,11 +133,11 @@ function WeeklyTrend({ trend, unit = 'week', currentKey }: { trend: NonNullable<
     </div>
     <div className="sw-trend-keys" role="group" aria-label={monthly ? '달 고르기' : '주 고르기'}>{trend.map((week, index) =>
       <button key={week.weekStart} type="button" className="sr-only" onFocus={() => setActive(index)} onBlur={() => setActive(undefined)}
-        aria-label={`${range(week.weekStart)} 마감 ${week.due}건, 완료 ${week.done}건`} />)}</div>
+        aria-label={`${range(week.weekStart)} 마감 ${week.due}건, 완료 ${week.done}건${week.overdue ? `, 기한 초과 ${week.overdue}건` : ''}`} />)}</div>
     {/* 화면 읽기용 표. 표는 sr-only의 1px 높이가 안 걸려 페이지를 늘리므로 div로 감싼다. */}
-    <div className="sr-only"><table><caption>{monthly ? '월별' : '주별'} 마감·완료 건수</caption>
-      <thead><tr><th scope="col">{monthly ? '달' : '주'}</th><th scope="col">마감</th><th scope="col">완료</th></tr></thead>
-      <tbody>{trend.map(week => <tr key={week.weekStart}><th scope="row">{range(week.weekStart)}</th><td>{week.due}</td><td>{week.done}</td></tr>)}</tbody>
+    <div className="sr-only"><table><caption>{monthly ? '월별' : '주별'} 마감·완료·기한 초과 건수</caption>
+      <thead><tr><th scope="col">{monthly ? '달' : '주'}</th><th scope="col">마감</th><th scope="col">완료</th><th scope="col">기한 초과</th></tr></thead>
+      <tbody>{trend.map(week => <tr key={week.weekStart}><th scope="row">{range(week.weekStart)}</th><td>{week.due}</td><td>{week.done}</td><td>{week.overdue ?? 0}</td></tr>)}</tbody>
     </table></div>
   </div>
 }
@@ -137,9 +147,9 @@ const shiftWeekEnd = (start: string) => {
   return date.toISOString().slice(0, 10)
 }
 
-export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, navigate, openReports, openWork, showMember, openTeam, embedded = false, pinned, period: periodProp, setPeriod: setPeriodProp }: {
+export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, navigate: goTo, openReports, openWork, showMember: goMember, openTeam, embedded = false, pinned, period: periodProp, setPeriod: setPeriodProp }: {
   teamId?: number; teamName?: string; hasTeam: boolean; showCompany: boolean
-  navigate: (view: View) => void; /** 보고 있는 팀의 주간 업무보고 */ openReports: () => void; openWork: (id: number) => void; showMember: (id: number) => void; openTeam: (id: number) => void
+  /** 월 기준 화면은 보고 있는 달('YYYY-MM' 또는 'all')을 함께 넘겨 같은 달로 연다. */ navigate: (view: View, period?: string) => void; /** 보고 있는 팀의 주간 업무보고 */ openReports: () => void; openWork: (id: number) => void; showMember: (id: number, period?: string) => void; openTeam: (id: number) => void
   // 칸반 보드 위에 '이번 주 현황'으로 끼워 넣을 때: 페이지 제목 대신 접을 수 있는 머리줄.
   embedded?: boolean
   // 휴대폰의 '이번 주 현황' 탭: 접는 머리줄 없이 늘 펼친다.
@@ -175,6 +185,8 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
   const [ownPeriod, setOwnPeriod] = useState(seoulMonth)
   const period = periodProp ?? ownPeriod
   const setPeriod = setPeriodProp ?? setOwnPeriod
+  const navigate = (view: View) => goTo(view, monthly ? period : undefined)
+  const showMember = (id: number) => goMember(id, monthly ? period : undefined)
   // 기간 고르기(2026-12-21): ‹ 달 › 사이 이름을 누르면 '전체 기간'과 최근 12개월 목록이 펼쳐진다(따로 버튼을 두지 않음).
   const [periodOpen, setPeriodOpen] = useState(false)
   const periodBox = useRef<HTMLDivElement>(null)
@@ -256,7 +268,7 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
   const cards: { name: string; count: number | string; unit?: string; note?: string; icon: typeof Clock3; color: string; onClick: () => void }[] = [
     { name: '진행 중', count: totals.inProgress, icon: Clock3, color: 'blue', onClick: () => navigate('calendar') },
     { name: '대기', count: totals.waiting, icon: Hourglass, color: 'slate', onClick: () => navigate('calendar') },
-    { name: '기한 초과', count: totals.overdue, icon: CircleAlert, color: 'red', onClick: () => navigate('overdue') },
+    { name: '기한 초과', count: totals.overdue, note: data.overdueNow !== undefined && data.overdueNow !== totals.overdue ? `지금 전체 ${data.overdueNow}건` : undefined, icon: CircleAlert, color: 'red', onClick: () => navigate('overdue') },
     { name: dueLabel(data.period), count: dueOf(totals), icon: CalendarCheck, color: 'green', onClick: () => navigate('calendar') },
     { name: doneLabel(data.period), count: doneOf(totals), icon: CircleCheck, color: 'slate', onClick: () => navigate('completed') },
     ...(reports ? [{ name: '주간보고 제출', count: `${reports.submitted.length}/${reportTotal}`, unit: '명', icon: NotebookPen, color: 'green',
@@ -312,8 +324,8 @@ export default function TeamDashboard({ teamId, teamName, hasTeam, showCompany, 
       </section>
       {data.trend && data.trend.length > 0 && <section className="sw-card sw-module" aria-labelledby="dash-trend">
         <h2 id="dash-trend" className="sw-dash-title">{data.trendUnit === 'month' ? '월별 추이' : '주별 추이'} <small>{data.trendUnit === 'month' ? `최근 ${data.trend.length}개월 · 그 달이 마감인 업무와 그 달에 완료한 업무`
-          : data.period ? `${+data.period.slice(5, 7)}월의 주 · 그 주가 마감인 업무와 그 주에 완료한 업무` : `최근 ${data.trend.length}주 · 그 주가 마감인 업무와 그 주에 완료한 업무`}</small></h2>
-        <WeeklyTrend key={data.period ?? 'week'} trend={data.trend} unit={data.trendUnit} currentKey={data.trendUnit === 'month' ? data.today.slice(0, 7) + '-01' : data.weekStart} />
+          : data.period ? `${+data.period.slice(5, 7)}월 날짜만 · 그 주가 마감인 업무와 그 주에 완료한 업무` : `최근 ${data.trend.length}주 · 그 주가 마감인 업무와 그 주에 완료한 업무`}</small></h2>
+        <WeeklyTrend key={data.period ?? 'week'} trend={data.trend} unit={data.trendUnit} from={data.periodStart} to={data.periodEnd} currentKey={data.trendUnit === 'month' ? data.today.slice(0, 7) + '-01' : data.weekStart} />
       </section>}
       </div>
 

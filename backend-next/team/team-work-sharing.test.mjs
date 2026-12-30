@@ -176,7 +176,9 @@ test('one company history is read by exact company name', async () => {
 test('monthly summary also reads unfinished work that was due before this month', async () => {
   const { db, seen } = captureDb([])
   await teamWork(db, new Request('http://localhost/work'), [], new URLSearchParams('scope=summary'), { id: 1 }, { team: 2 })
-  assert.match(seen.statement, /w\.status<>'DONE' AND w\.due_date<@start/)
+  assert.match(seen.statement, /w\.status<>'DONE' AND \(w\.due_date<@start/)
+  // 다음 달에 시작해도 이번 주 안에 시작하거나 알림을 켠 업무(2026-12-30).
+  assert.match(seen.statement, /w\.start_date>@end AND \(w\.start_date<=@weekEnd OR w\.reminder_offsets<>N'\[\]'\)/)
 })
 
 // 상태만 바꾸기(2026-12-11): 칸반 이동·완료 체크가 다른 필드를 덮어쓰지 않도록 status·완료일만 고친다.

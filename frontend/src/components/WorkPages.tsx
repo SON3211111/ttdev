@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { BellRing, CalendarDays, CircleAlert, CircleCheck, ClipboardList, PartyPopper, Plus } from 'lucide-react'
 import { CategoryBadges } from './SharedBadges'
-import { overdueDays, plainMemo, workCode, type Task, type View } from './smartwork-data'
+import { companyId, overdueDays, plainMemo, workCode, type Task, type View } from './smartwork-data'
 
 // 오늘의 업무·알림·지연 업무·완료 업무 페이지(2026-12-10): 맨 위 요약 → 묶음별 목록 → 읽기 쉬운 한 줄. 데이터는 화면이 이미 가진 목록만 씁니다.
 export type WorkPageKind = 'today' | 'notifications' | 'overdue' | 'completed'
@@ -25,7 +25,7 @@ function groupsOf(kind: WorkPageKind, tasks: Task[], today: string): Group[] {
     tasks = [...tasks].sort((a, b) => a.start.localeCompare(b.start) || (a.time ?? '99:99').localeCompare(b.time ?? '99:99'))
     const offset = (task: Task) => daysBetween(today, task.start)
     return by([['started', '이미 시작', task => offset(task) < 0, '진행 기간 중 반복 알림'], ['today', '오늘 시작', task => offset(task) === 0],
-      ['tomorrow', '내일 시작', task => offset(task) === 1], ['week', '이번 주 시작', task => offset(task) >= 2 && offset(task) <= 7], ['later', '그 뒤', task => offset(task) > 7]])
+      ['tomorrow', '내일 시작', task => offset(task) === 1], ['week', '7일 안에 시작', task => offset(task) >= 2 && offset(task) <= 7], ['later', '그 뒤', task => offset(task) > 7]])
   }
   if (kind === 'overdue') {
     tasks = [...tasks].sort((a, b) => overdueDays(b, today) - overdueDays(a, today))
@@ -42,9 +42,13 @@ function groupsOf(kind: WorkPageKind, tasks: Task[], today: string): Group[] {
 // 모든 그래프는 숫자를 함께 적고(색만으로 읽지 않게) 화면 읽기용 목록을 둔다. 데이터는 화면이 이미 가진 목록만 쓴다.
 type Count = { name: string; count: number }
 const countBy = (tasks: Task[], key: (task: Task) => string) => {
-  const map = new Map<string, number>()
-  for (const task of tasks) { const name = key(task); if (name) map.set(name, (map.get(name) ?? 0) + 1) }
-  return [...map].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ko'))
+  const map = new Map<string, Count>()
+  for (const task of tasks) {
+    const name = key(task), row = map.get(companyId(name))
+    if (row) row.count++
+    else if (name) map.set(companyId(name), { name, count: 1 })
+  }
+  return [...map.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ko'))
 }
 
 function Card({ title, note, className = '', children }: { title: string; note?: ReactNode; className?: string; children: ReactNode }) {

@@ -5,7 +5,7 @@
 // 기간(2026-12-21 사용자 결정: 대시보드는 월 기준, 기본 이번 달, 다른 달·전체도 골라 본다):
 //   month=YYYY-MM  진행 중·대기 = 그 달과 기간이 겹치는 업무, 기한 초과 = 그 달과 겹치는 미완료 중 마감이 오늘 전인 것
 //                  (이번 달이면 지난달 이전에 밀린 미완료도 함께 — 12-11 결정과 같게), 마감 = 그 달이 마감인 업무(상태 무관),
-//                  완료 = 그 달에 완료한 업무. 주별 추이는 그 달이 들어간 주들. 주간보고 제출은 이번 달일 때만(이번 주).
+//                  완료 = 그 달에 완료한 업무. 주별 추이는 그 달이 들어간 주들이고 그 달 날짜만 센다(2026-12-30: 앞뒤 달 업무가 섞여 카드와 안 맞았다). 주간보고 제출은 이번 달일 때만(이번 주).
 //   month=all      진행 중·대기·기한 초과 = 지금 전체, 마감 자리 = 전체 업무 수, 완료 = 완료한 업무 전부. 추이는 최근 12개월(월별).
 //   month 없음     예전 주 기준(칸반 위 '이번 주 현황'): 이번 주 끝낼 업무·이번 주 완료, 최근 8주 추이.
 // 팀 업무는 팀 캘린더와 같은 범위(team_id가 그 팀이고 개인 업무가 아닌 것)다. 개인 캘린더 업무는 세지 않는다.
@@ -83,7 +83,7 @@ function periodPlan(period, today) {
   const overdue = `w.status<>'DONE' AND w.due_date<@today AND (${overlap} OR @currentMonth=1 AND w.due_date<@periodStart)`
   const weeks = []
   for (let start = weekBounds(periodStart).weekStart; start <= periodEnd; start = shiftDay(start, 7)) weeks.push(start)
-  return { keys: periodKeys, params: { ...week, periodStart, periodEnd, currentMonth: current, trendStart: weeks[0], trendEnd: shiftDay(weeks.at(-1), 6) },
+  return { keys: periodKeys, params: { ...week, periodStart, periodEnd, currentMonth: current, trendStart: periodStart, trendEnd: periodEnd },
     counts: `SUM(CASE WHEN w.status='IN_PROGRESS' AND ${overlap} THEN 1 ELSE 0 END) AS inProgress,
       SUM(CASE WHEN w.status='WAITING' AND ${overlap} THEN 1 ELSE 0 END) AS waiting,
       SUM(CASE WHEN ${overdue} THEN 1 ELSE 0 END) AS overdue,
@@ -121,7 +121,7 @@ export async function teamOverview(db, user, team, today = seoulToday(), period)
   const zero = Object.fromEntries(keys.map(key => [key, 0]))
   const numbers = row => Object.fromEntries(keys.map(key => [key, Number(row?.[key] ?? 0)]))
   const params = { team, ...plan.params }
-  const [members, perAssignee, oldest, submitted, trendRows, perCollaborator, [flow], [shared]] = await Promise.all([
+  const [members, perAssignee, oldest, submitted, trendRows, perCollaborator, [flow], [shared], [late]] = await Promise.all([
     query(db, `SELECT id,name,CASE WHEN managed_team_id=@team THEN 1 ELSE 0 END AS lead FROM team_users
       WHERE is_active=1 AND (team_id=@team OR managed_team_id=@team) ORDER BY lead DESC,name,id`, params),
     query(db, `SELECT w.assignee_id AS userId,u.name,${counts} FROM team_work w JOIN team_users u ON u.id=w.assignee_id
@@ -134,7 +134,8 @@ export async function teamOverview(db, user, team, today = seoulToday(), period)
     plan.reports ? query(db, `SELECT user_id AS userId FROM team_reports
       WHERE kind='personal' AND week_start=@weekStart AND team_id=@team AND submitted_at IS NOT NULL`, params) : [],
     query(db, `SELECT k.kind,${plan.bucketOf('k.day')} AS week,COUNT(*) AS n
-      FROM team_work w CROSS APPLY (VALUES ('due',w.due_date),('done',CASE WHEN w.status='DONE' THEN w.completed_date END)) k(kind,day)
+      FROM team_work w CROSS APPLY (VALUES ('due',w.due_date),('done',CASE WHEN w.status='DONE' THEN w.completed_date END),
+          ('overdue',CASE WHEN w.status<>'DONE' AND w.due_date<@today THEN w.due_date END)) k(kind,day)
       WHERE w.team_id=@team AND w.personal_owner_id IS NULL AND w.deleted_at IS NULL AND k.day BETWEEN @trendStart AND @trendEnd
       GROUP BY k.kind,${plan.bucketOf('k.day')}`, params),
     query(db, `SELECT c.user_id AS userId,${counts},SUM(CASE WHEN w.status<>'DONE' THEN 1 ELSE 0 END) AS memberOpen
@@ -147,6 +148,9 @@ export async function teamOverview(db, user, team, today = seoulToday(), period)
           WHERE c.work_id=w.id AND ISNULL(COALESCE(cu.managed_team_id,cu.team_id),0)<>@team)
         OR ISNULL(w.team_id,0)<>@team AND EXISTS (SELECT 1 FROM team_work_collaborators c JOIN team_users cu ON cu.id=c.user_id
           WHERE c.work_id=w.id AND COALESCE(cu.managed_team_id,cu.team_id)=@team))`, params),
+    // 다른 달을 볼 때 기한 초과 카드에 함께 적는 '지금' 건수(2026-12-30).
+    period?.month && !plan.reports ? query(db, `SELECT COUNT(*) AS lateNow FROM team_work w
+      WHERE w.team_id=@team AND w.personal_owner_id IS NULL AND w.deleted_at IS NULL AND w.status<>'DONE' AND w.due_date<@today`, params) : [],
   ])
   const trendCount = (kind, start) => Number(trendRows.find(row => row.kind === kind && row.week === start)?.n ?? 0)
   const byUser = new Map(perAssignee.map(row => [row.userId, numbers(row)]))
@@ -168,11 +172,12 @@ export async function teamOverview(db, user, team, today = seoulToday(), period)
     ...(period && { period: period.all ? 'all' : period.month, periodStart: plan.periodStart ?? null, periodEnd: plan.periodEnd ?? null }),
     totals,
     shared: Number(shared?.n ?? 0),
+    ...(late && { overdueNow: Number(late.lateNow ?? 0) }),
     insight: period ? { current: insightOf(flow, ''), previous: period.all ? null : insightOf(flow, 'prev') } : null,
     members: [...memberRows, ...former],
     oldestOverdue: oldest,
     trendUnit: plan.unit,
-    trend: plan.buckets.map(start => ({ weekStart: start, due: trendCount('due', start), done: trendCount('done', start) })),
+    trend: plan.buckets.map(start => ({ weekStart: start, due: trendCount('due', start), done: trendCount('done', start), overdue: trendCount('overdue', start) })),
     // 주간보고 제출·미제출은 팀원 누구나 본다(2026-12-11 사용자 결정). 지난달·전체 보기에서는 이번 주 보고와 맞지 않아 보내지 않는다.
     reports: plan.reports ? {
       submitted: members.filter(member => submittedIds.has(member.id)).map(member => member.name),

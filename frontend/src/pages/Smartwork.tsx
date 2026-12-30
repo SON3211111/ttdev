@@ -29,7 +29,7 @@ import { NotificationPage } from '../components/NotificationCenter'
 import { useNotifications } from '../components/notifications'
 import { KindContext } from '../components/kind-context'
 import { knownCategory, loadWorkCategories, useWorkCategories, type Category } from '../components/work-categories'
-import { searchViews, calendarGrid, calendarStep, overdueDays, overlaps, reminderDue, seoulDate, todayOpenLabel, visibilityLabels, type Task, type View, type WorkStatus, type WorkDetailLocation } from '../components/smartwork-data'
+import { searchViews, calendarGrid, calendarStep, companyId, overdueDays, overlaps, reminderDue, seoulDate, todayOpenLabel, visibilityLabels, type Task, type View, type WorkStatus, type WorkDetailLocation } from '../components/smartwork-data'
 import { canOpenAdmin, canViewAll, canViewMeetings, teamGet, teamWrite, withTeam, type TeamKind, type TeamName, type TeamUser } from '../api/team'
 import { goBack } from '../navigation'
 import './Smartwork.css'
@@ -300,6 +300,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
     return () => controller.abort()
   }, [detailWorkId, workPath, teamId])
 
+  const worksOn = (task: Task, person: string) => String(task.assigneeId) === person || !!task.collaborators?.some(item => String(item.id) === person)
   // 상단 검색어와 상세 검색(기간·업체·구분·상태·담당자)을 함께 적용합니다. 기간은 업무 기간이 겹치는지로 판단합니다.
   const term = search.trim().toLowerCase()
   const company = filters.company.trim().toLowerCase()
@@ -311,7 +312,8 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
   const filtered = (user ? shownTasks ?? [] : []).filter(matches)
   const viewFiltered = (user ? viewTasks ?? [] : []).filter(matches)
     // 담당자 목록은 캘린더에만 있으므로 캘린더에서만 거른다(칸반은 담당자별 보기, 2026-12-23).
-    .filter(task => currentView !== 'calendar' || !assignee || String(task.assigneeId) === assignee)
+    // 멤버로 참여한 업무도 함께 보인다: 대시보드의 팀원별 숫자와 같은 기준(2026-12-30).
+    .filter(task => currentView !== 'calendar' || !assignee || worksOn(task, assignee))
   const filterCount = Object.values(filters).filter(Boolean).length + (assignee ? 1 : 0)
   const today = filtered.filter(task => overlaps(task, todayDate)).sort((a, b) => (a.time ?? '99:99').localeCompare(b.time ?? '99:99'))
   const todayOpen = today.filter(task => task.status !== '완료')
@@ -328,7 +330,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
   const monthTasks = viewFiltered.filter(inMonth)
   // 칸반: 보이는 달의 업무. 이번 달을 볼 때는 지난달 이전부터 밀린 미완료 업무도 함께(지연 업무와 같은 기준).
   const boardTasks = currentMonth ? [...monthTasks, ...overdue.filter(task => !monthTasks.some(item => item.id === task.id))] : monthTasks
-  const kanbanTasks = boardCompany ? boardTasks.filter(task => (task.company ?? '').trim() === boardCompany) : boardTasks
+  const kanbanTasks = boardCompany ? boardTasks.filter(task => companyId(task.company) === companyId(boardCompany)) : boardTasks
   const groups = { today, notifications, overdue, completed }
   // 완료 업무의 지난달 대비: 이웃 달 목록을 미리 읽어 둔 캐시가 있을 때만 셉니다.
   const previousMonthTasks = currentView === 'completed' && doneMonth ? listCache.get(userId + ':' + pathOf('completed=' + monthStep(doneMonth, -1))) : undefined
@@ -399,6 +401,14 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
     if (view === 'workspace') openWorkspace()
     else navigate(view)
   }
+  // 대시보드에서 다른 달을 보다가 누르면 캘린더·완료 업무도 그 달로 연다(2026-12-30).
+  const openPeriod = (view: View, period?: string) => {
+    const month = period && period !== 'all' ? period : undefined
+    if (view === 'calendar' && month) setCursor(month === todayDate.slice(0, 7) ? todayDate : month + '-01')
+    if (view === 'completed' && period) setDoneMonth(month ?? '')
+    changeView(view)
+  }
+  const showMember = (id: number, period?: string) => { setAssignee(String(id)); openPeriod('calendar', period) }
   const openReports = onOpenReports ?? (() => changeView('reports'))
   const setFilter = (key: keyof typeof emptyFilters, value: string) => setFilters(current => ({ ...current, [key]: value }))
 
@@ -474,7 +484,7 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
     // 목록에서 고친 뒤에도 찾은 결과를 그대로 둔다.
     if (currentView !== 'list') setSearch('')
     // 저장한 업무가 지금 고른 담당자 것이면 담당자 거르기는 그대로 둔다.
-    if (assignee && String(saved.assigneeId) !== assignee) setAssignee('')
+    if (assignee && !worksOn(saved, assignee)) setAssignee('')
     setFilters(emptyFilters)
     setDrawer(undefined)
     setFeedback((task.company || task.title) + ' 업무를 저장했습니다.')
@@ -640,7 +650,9 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
                 <option value="">전체</option>{Object.values(statuses).map(value => <option key={value}>{value}</option>)}
               </select></label>
               <div className="sw-search-foot">
-                <p className="sw-search-result" role="status" title={`${grid.firstKey} ~ ${grid.lastKey}`}>{filterCount > 0 ? '검색 결과' : '이 화면 업무'} <b>{viewFiltered.length}건</b></p>
+                <p className="sw-search-result" role="status" title={mode === 'month' ? `${monthStart} ~ ${monthEnd}` : `${grid.firstKey} ~ ${grid.lastKey}`}>
+                  {/* 월 보기는 앞뒤 달 칸을 빼고 그 달 업무만 센다(2026-12-30 사용자 결정). */}
+                  {mode === 'month' ? `${shownNumber}월 ` : ''}{filterCount > 0 ? '검색 결과' : mode === 'month' ? '업무' : '이 화면 업무'} <b>{(mode === 'month' ? viewFiltered.filter(task => overlaps(task, monthStart, monthEnd)) : viewFiltered).length}건</b></p>
                 <button type="button" className="sw-search-icon" aria-label="검색 조건 초기화" title="초기화" disabled={filterCount === 0} onClick={() => { setFilters(emptyFilters); setAssignee('') }}><RotateCcw size={17} aria-hidden="true" /></button>
                 {/* 닫아도 조건은 남고, 상세 검색 버튼의 숫자로 보인다(2026-12-30 사용자 요청). */}
                 <button type="button" className="sw-search-icon" aria-label="상세 검색 닫기" title="닫기" onClick={() => { setFilterOpen(false); document.querySelector<HTMLElement>('.sw-filter-toggle')?.focus({ preventScroll: true }) }}><X size={18} aria-hidden="true" /></button>
@@ -694,16 +706,16 @@ export default function Smartwork({ currentView, navigate, openWorkspace, calend
           {/* 휴대폰은 카드를 한 장씩 넘기는 모양(pinned)으로, 전사 권한이면 아래에 전사 현황 표. */}
           {currentView === 'dashboard' && showDashboard && phone && hasTeam && <>
             <h1 className="sr-only">대시보드</h1>
-            <TeamDashboard embedded pinned="team" period={dashPeriod} setPeriod={setDashPeriod} teamId={teamId} teamName={teamName} hasTeam showCompany={false} navigate={changeView} openReports={openReports}
+            <TeamDashboard embedded pinned="team" period={dashPeriod} setPeriod={setDashPeriod} teamId={teamId} teamName={teamName} hasTeam showCompany={false} navigate={openPeriod} openReports={openReports}
               openWork={id => openDetail(`work/${id}${teamId ? '?team=' + teamId : ''}`)}
-              showMember={id => { setAssignee(String(id)); changeView('calendar') }} openTeam={id => { selectTeam?.(id); changeView('dashboard') }} />
-            {canViewAll(user) && <TeamDashboard embedded pinned="company" period={dashPeriod} setPeriod={setDashPeriod} teamId={teamId} teamName={teamName} hasTeam showCompany navigate={changeView} openReports={openReports}
+              showMember={showMember} openTeam={id => { selectTeam?.(id); changeView('dashboard') }} />
+            {canViewAll(user) && <TeamDashboard embedded pinned="company" period={dashPeriod} setPeriod={setDashPeriod} teamId={teamId} teamName={teamName} hasTeam showCompany navigate={openPeriod} openReports={openReports}
               openWork={id => openDetail(`work/${id}${teamId ? '?team=' + teamId : ''}`)}
-              showMember={id => { setAssignee(String(id)); changeView('calendar') }} openTeam={id => { selectTeam?.(id); changeView('dashboard') }} />}
+              showMember={showMember} openTeam={id => { selectTeam?.(id); changeView('dashboard') }} />}
           </>}
-          {currentView === 'dashboard' && showDashboard && !(phone && hasTeam) && <TeamDashboard teamId={teamId} teamName={teamName} hasTeam={hasTeam} showCompany={canViewAll(user)} navigate={changeView} openReports={openReports}
+          {currentView === 'dashboard' && showDashboard && !(phone && hasTeam) && <TeamDashboard teamId={teamId} teamName={teamName} hasTeam={hasTeam} showCompany={canViewAll(user)} navigate={openPeriod} openReports={openReports}
             openWork={id => openDetail(`work/${id}${teamId ? '?team=' + teamId : ''}`)}
-            showMember={id => { setAssignee(String(id)); changeView('calendar') }}
+            showMember={showMember}
             openTeam={id => { selectTeam?.(id); changeView('dashboard') }} />}
           {currentView === 'clients' && <ClientsView teamName={spaceLabel} companies={companies?.path === companiesPath ? companies.rows : undefined} search={search} today={todayDate} loadHistory={loadHistory}
             openWork={id => openDetail(`work/${id}${teamId ? '?team=' + teamId : ''}`)} openName={clientOpen} setOpenName={setClientOpen}

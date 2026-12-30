@@ -29,6 +29,8 @@ export const smartViews = new Set<string>(['portal', 'dashboard', 'calendar', 'b
 export const workDetailRoute = /^(work|personal-work|company-work)\/(\d+)(?:\?team=(\d+))?$/
 export type WorkDetailLocation = `work/${string}` | `personal-work/${string}` | `company-work/${string}`
 export const reportDetailRoute = /^team-reports\?kind=(daily|weekly|personal)&date=(\d{4}-\d{2}-\d{2})(?:&team=(\d+))?(?:&show=(mine|people|team|teams|company))?$/
+/** 업체 이름 비교용: 서버 집계처럼 앞뒤 빈칸과 대소문자를 가리지 않는다(KT = kt). */
+export const companyId = (name?: string | null) => (name ?? '').trim().toLowerCase()
 export const workCode = (id: string) => 'TSK-' + id.padStart(4, '0')
 // 업무 구분은 work-categories.ts(서버의 work_categories 표). Task.category는 처음 고른 대표(캘린더 색), Task.categories는 고른 순서대로 전부.
 // 알림 시점과 시작일 기준 며칠 전인지. 90일 전은 3개월 뒤 견적 같은 장기 일정용입니다.

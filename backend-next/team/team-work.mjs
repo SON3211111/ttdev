@@ -213,12 +213,14 @@ function rangeCondition(params, bindings) {
   if (range === 'all') return '1=1'
   if (range === 'summary') {
     // 사용자 결정(2026-11-24): 캘린더 화면의 현황 숫자와 목록(오늘·이번 주·완료·알림)은 이번 달 업무만 셉니다.
-    // 이번 달과 기간이 겹치는 업무와 이번 달에 완료한 업무를 읽으므로, 다음 달에 시작하는 업무(이번 주 예정·미리 알림)는 빠집니다.
+    // 이번 달과 기간이 겹치는 업무와 이번 달에 완료한 업무를 읽습니다.
     // 사용자 결정(2026-12-11): 기한 초과(지연)만은 달과 상관없이 안 끝난 것을 모두 읽는다. 지난달 마감한 미완료 업무가
     // 1일이 되면 지연 목록에서 사라지던 문제. 다른 목록은 이번 달과 겹치는 업무만 보므로 영향이 없다.
-    const [start, end] = calendarMonth(new URLSearchParams({ month: seoulToday().slice(0, 7) }))
-    Object.assign(bindings, { start, end })
-    return "(w.start_date<=@end AND w.due_date>=@start OR w.completed_date BETWEEN @start AND @end OR w.status<>'DONE' AND w.due_date<@start)"
+    // 사용자 결정(2026-12-30): 다음 달에 시작해도 이번 주 안에 시작하거나 알림을 켠 업무는 읽는다(월말에 '이번 주 예정'과 '오늘 알림 업무'에서 빠지던 문제).
+    const today = seoulToday()
+    const [start, end] = calendarMonth(new URLSearchParams({ month: today.slice(0, 7) }))
+    Object.assign(bindings, { start, end, weekEnd: shiftDay(today, (7 - new Date(today).getUTCDay()) % 7) })
+    return "(w.start_date<=@end AND w.due_date>=@start OR w.completed_date BETWEEN @start AND @end OR w.status<>'DONE' AND (w.due_date<@start OR w.start_date>@end AND (w.start_date<=@weekEnd OR w.reminder_offsets<>N'[]')))"
   }
   if (params.has('completed')) {
     const month = params.get('completed')

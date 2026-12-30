@@ -72,7 +72,7 @@ export function NotificationPage({ notices, taskCount, tasks }: { notices: Notic
 }
 
 // 알림 센터 화면(2026-12-17 다듬음): 종류 칩(업무 변경·지연·업무 알림·주간보고·기타)과 안 읽음만 보기로 거르고,
-// 오늘·어제·이번 주·이전으로 묶어 보여 준다. 업무 카드 안(알림 탭)에 들어가므로 따로 카드 테두리는 없다.
+// 오늘·어제·최근 7일·이전으로 묶어 보여 준다. 업무 카드 안(알림 탭)에 들어가므로 따로 카드 테두리는 없다.
 const kinds: { key: string; label: string; has: (kind: string) => boolean }[] = [
   { key: 'work', label: '업무 변경', has: kind => kind === 'ASSIGNED' || kind === 'CHANGED' || kind === 'COLLAB' },
   { key: 'overdue', label: '지연', has: kind => kind === 'OVERDUE' },
@@ -83,7 +83,7 @@ const kinds: { key: string; label: string; has: (kind: string) => boolean }[] = 
 const seoulDay = (value: string | number) => new Date(value).toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })
 function dayGroup(value: string) {
   const days = Math.round((Date.parse(seoulDay(Date.now())) - Date.parse(seoulDay(value))) / 86_400_000)
-  return days <= 0 ? '오늘' : days === 1 ? '어제' : days < 7 ? '이번 주' : '이전'
+  return days <= 0 ? '오늘' : days === 1 ? '어제' : days < 7 ? '최근 7일' : '이전'
 }
 
 function NoticeCenter({ notices }: { notices: Notices }) {
@@ -91,7 +91,7 @@ function NoticeCenter({ notices }: { notices: Notices }) {
   const [kind, setKind] = useState('')
   const ofKind = kind ? notices.items.filter(item => kinds.find(entry => entry.key === kind)?.has(item.kind)) : notices.items
   const shown = unreadOnly ? ofKind.filter(item => !item.readAt) : ofKind
-  const groups = ['오늘', '어제', '이번 주', '이전'].map(name => ({ name, items: shown.filter(item => dayGroup(item.createdAt) === name) })).filter(group => group.items.length)
+  const groups = ['오늘', '어제', '최근 7일', '이전'].map(name => ({ name, items: shown.filter(item => dayGroup(item.createdAt) === name) })).filter(group => group.items.length)
   const present = kinds.map(entry => ({ ...entry, count: notices.items.filter(item => entry.has(item.kind)).length })).filter(entry => entry.count)
   return <section className="sw-notice-page" aria-label="알림 센터">
     <header className="sw-notice-bar">

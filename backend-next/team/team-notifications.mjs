@@ -66,6 +66,16 @@ function reminderDue(work, today) {
   })
 }
 
+export function overdueNotices(user, today, overdue, personal) {
+  const base = { userId: user.id, kind: 'OVERDUE' }
+  if (!user.teamId) return overdue ? [{ ...base, key: `overdue:${today}`, link: 'personal-overdue', title: `기한이 지난 내 업무 ${overdue}건`, body: '마감일을 넘긴 업무를 확인해 주세요.' }] : []
+  const team = overdue - personal
+  return [
+    ...(team ? [{ ...base, key: `overdue:${today}`, link: 'smart-overdue', title: `기한이 지난 내 담당 팀 업무 ${team}건`, body: '팀 지연 업무 목록에서 확인해 주세요.' }] : []),
+    ...(personal ? [{ ...base, key: `overdue-personal:${today}`, link: 'personal-overdue', title: `기한이 지난 개인 업무 ${personal}건`, body: '개인 캘린더의 지연 업무예요.' }] : []),
+  ]
+}
+
 // 조회할 때 그날 몫을 만든다: 업무 알림, 지연 업무 요약, 금요일부터 주간보고 미제출.
 async function refresh(db, user) {
   const today = seoulToday()
@@ -76,10 +86,10 @@ async function refresh(db, user) {
   const items = works.map(work => ({ ...work, alerts: JSON.parse(work.alertJson) })).filter(work => reminderDue(work, today))
     .map(work => ({ userId: user.id, kind: 'REMINDER', key: `remind:${work.id}:${today}`, link: `work/${work.id}`,
       title: `업무 알림 · ${work.title}`, body: work.startDate === today ? '오늘 시작하는 업무예요.' : `${work.startDate} 시작 · 마감 ${work.dueDate}` }))
-  const [{ overdue }] = await query(db, `SELECT COUNT(*) AS overdue FROM team_work
+  // 팀 업무와 개인 업무는 목록 화면이 따로라 알림도 나눈다: 알림의 숫자와 눌러서 보는 목록이 맞게(2026-12-30). 팀이 없으면 전처럼 하나.
+  const [{ overdue, personal }] = await query(db, `SELECT COUNT(*) AS overdue,COUNT(personal_owner_id) AS personal FROM team_work
     WHERE assignee_id=@userId AND deleted_at IS NULL AND status<>'DONE' AND due_date<@today`, { userId: user.id, today })
-  if (overdue) items.push({ userId: user.id, kind: 'OVERDUE', key: `overdue:${today}`, link: user.teamId ? 'smart-overdue' : 'personal-overdue',
-    title: `기한이 지난 내 업무 ${overdue}건`, body: '마감일을 넘긴 업무를 확인해 주세요.' })
+  items.push(...overdueNotices(user, today, overdue, personal))
   if (user.teamId) {
     const weekday = new Date(today).getUTCDay()
     const week = shiftDay(today, -((weekday + 6) % 7))
@@ -90,7 +100,7 @@ async function refresh(db, user) {
         { userId: user.id, key: `report:${week}` })
     } else if (weekday === 5 || weekday === 6 || weekday === 0) {
       items.push({ userId: user.id, kind: 'REPORT', key: `report:${week}`, link: `team-reports?kind=personal&date=${week}`,
-        title: '이번 주 주간보고를 아직 내지 않았어요', body: `${week.slice(5).replace('-', '/')} 주 보고를 제출해 주세요.` })
+        title: `${week.slice(5).replace('-', '/')} 주 주간보고를 아직 내지 않았어요`, body: '주간 업무보고에서 제출해 주세요.' })
     }
   }
   const backupFailure = await backupFailureNotice(process.env.BACKUP_ALERT_DIR, user)

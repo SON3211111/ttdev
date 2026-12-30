@@ -83,8 +83,11 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
     requestAnimationFrame(() => sheetOpener.current?.focus({ preventScroll: true }))
   }
   useBackClose(sheetOpen, dismissSheet)
+  // 월 보기의 앞뒤 달 칸과, 보는 달에 하루도 걸치지 않는 업무.
+  const outside = (date: string) => monthly && date.slice(0, 7) !== cursor.slice(0, 7)
+  const outsideTask = (task: Task) => monthly && (task.end.slice(0, 7) < cursor.slice(0, 7) || task.start.slice(0, 7) > cursor.slice(0, 7))
   const dateButton = (date: string, taskCount: number) => <button type="button" className="sw-date" aria-label={date + ' 업무 조회'} aria-pressed={date === cursor} onClick={event => pick(date, event.currentTarget)}>
-    <span>{Number(date.slice(-2))}</span>{date === today && <small>오늘</small>}
+    <span>{outside(date) ? `${Number(date.slice(5, 7))}/${Number(date.slice(-2))}` : Number(date.slice(-2))}</span>{date === today && <small>오늘</small>}
     <span className="sw-mobile-count">{taskCount || ''}</span>
   </button>
 
@@ -95,7 +98,7 @@ export default function CalendarView({ cursor, setCursor, mode, setMode, tasks, 
     // 세 줄 막대는 업무구분이 맨 윗줄에 따로 나온다. 낮은 월 막대는 아랫줄 앞에 붙이고, 여러 개면 첫 구분과 나머지 개수만(전체는 title).
     const low = monthly && shape !== 'full' && shape !== 'tight'
     const kind = low && task.categories.length ? categoryLabel(task.categories[0]) + (task.categories.length > 1 ? ` +${task.categories.length - 1}` : '') : ''
-    return <button className={'sw-event' + (done ? ' sw-event-done' : isLightCategory(task.category) ? ' sw-event-light' : '')} key={task.id} type="button" style={done ? style : { ...categoryStyle(task.category), ...style }}
+    return <button className={'sw-event' + (done ? ' sw-event-done' : isLightCategory(task.category) ? ' sw-event-light' : '') + (outsideTask(task) ? ' sw-event-outside' : '')} key={task.id} type="button" style={done ? style : { ...categoryStyle(task.category), ...style }}
       onClick={() => open(task)} title={`${label} · ${task.title || task.company}${firm ? ' · ' + firm : ''}${showOwner && task.assigneeName ? ' · 담당자 ' + task.assigneeName : ''}${done ? ' · 완료' : ''}${task.collaborators?.length ? ' · ' + collabText(task) : ''}`}>
       {!low && <span className="sw-event-cat">{done ? <CircleCheck size={13} aria-hidden="true" /> : <i aria-hidden="true" />}<span>{done ? '완료 · ' + label : label}</span></span>}
       <span className="sw-event-name"><span className="sw-event-title">{task.title || task.company}</span>{!!task.collaborators?.length && <Users className="sw-collab-mark" size={12} aria-label="멤버가 있는 업무" />}</span>

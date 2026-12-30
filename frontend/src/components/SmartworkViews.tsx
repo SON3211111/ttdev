@@ -4,7 +4,7 @@ import CompanyForm from './CompanyForm'
 import PickMenu from './PickMenu'
 import CompanyCard from './CompanyCard'
 import { companyKey, koreanDay, useCompanies, type CompanyInfo } from '../api/companies'
-import type { Task } from './smartwork-data'
+import { companyId, type Task } from './smartwork-data'
 import { categoryLabel, type Category } from './work-categories'
 
 // 업체 한 줄(서버가 업체마다 센 값, GET work/companies). 업무 이력은 상세를 열 때 따로 읽는다.
@@ -156,7 +156,7 @@ export function ClientsView({ teamName, companies, search, today, loadHistory, o
       : sort === 'recent' ? lastOf(right).localeCompare(lastOf(left))
         : right.openCount - left.openCount || (right.overdue ?? 0) - (left.overdue ?? 0) || right.total - left.total)
   // 넓은 화면은 고른 업체가 없으면 첫 업체를 보여 준다.
-  const selected = all.find(row => row.name === openName) ?? (wide ? shown[0] : undefined)
+  const selected = all.find(row => openName && companyId(row.name) === companyId(openName)) ?? (wide ? shown[0] : undefined)
   const detail = selected && { row: selected, today, loadHistory, openWork, showOnBoard, edit: () => setEditing({ info: selected.info, name: selected.name }) }
 
   return <>
