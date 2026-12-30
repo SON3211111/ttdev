@@ -346,7 +346,7 @@ li.ttech-permission-row > .ttech-permission:nth-child(4) { border-left: 1px soli
   .ttech-category-name strong { white-space: normal; }
   .ttech-category-name small { white-space: nowrap; }
   .ttech-grid-category { grid-template-columns: 60px minmax(0, 1fr); }
-  .ttech-grid-category > :is([name="groupName"], .ttech-grid-actions) { grid-column: 1 / -1; }
+  .ttech-grid-category > :is(.sw-field-pick, .ttech-grid-actions) { grid-column: 1 / -1; }
   .ttech-grid-form :is(input, select) { min-height: 44px; font-size: 16px; }
   .ttech-grid-actions button { flex: 1; min-height: 44px; }
   .ttech-org > :is(.ttech-error, .ttech-feedback) { position: sticky; z-index: 2; top: 112px; padding: 8px 12px; border-radius: 6px; }

@@ -3,6 +3,7 @@ import { Plus, Settings, X } from 'lucide-react'
 import { teamGet, teamWrite } from '../api/team'
 import { askConfirm, askDiscard } from '../components/ask-confirm'
 import ColorPick from '../components/ColorPick'
+import GroupPick from '../components/GroupPick'
 import { colorPalette } from '../components/color-palette'
 import { loadWorkCategories, type WorkCategory } from '../components/work-categories'
 
@@ -21,6 +22,7 @@ export default function WorkCategoryAdmin() {
   const [drafts, setDrafts] = useState<Record<string, Draft>>()
   const [adding, setAdding] = useState(false)
   const [newColor, setNewColor] = useState('')
+  const [newGroup, setNewGroup] = useState('')
   const [placed, setPlaced] = useState<string>()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
@@ -43,6 +45,7 @@ export default function WorkCategoryAdmin() {
   const usedColors = (except?: string) => Object.fromEntries((rows ?? []).filter(row => row.code !== except).map(row => [drafts?.[row.code]?.color ?? row.color, row.name]))
   const freshColor = colorPalette.find(([color]) => !rows?.some(row => row.color === color))?.[0] ?? colorPalette[0][0]
   const groups = [...new Set(rows?.map(row => row.groupName))]
+  const firstGroup = groups.includes('공통') ? '공통' : groups[0] ?? '공통'
 
   async function run(action: () => Promise<string>) {
     setPending(true)
@@ -76,11 +79,12 @@ export default function WorkCategoryAdmin() {
   function add(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
-    const input = draftOf({ name: String(data.get('name')), groupName: String(data.get('groupName')), color: newColor || freshColor })
+    const input = draftOf({ name: String(data.get('name')), groupName: newGroup || firstGroup, color: newColor || freshColor })
     void run(async () => {
       const created = await teamWrite<Row>('categories', 'POST', input)
       setPlaced(created.code)
       setNewColor('')
+      setNewGroup('')
       return `‘${input.name}’ 업무구분을 추가했습니다.`
     })
   }
@@ -130,7 +134,6 @@ export default function WorkCategoryAdmin() {
       </div>
       <div className={'ttech-org-scroll ttech-org-groups ttech-org-table ttech-team-groups' + (managing ? ' ttech-managing' : '')}>
         <div className="ttech-org-row ttech-title-row ttech-org-row-head" aria-hidden="true"><span /><span>이름</span><span>쓰는 업무</span><span>묶음</span></div>
-        <datalist id="category-groups">{groups.map(group => <option key={group} value={group} />)}</datalist>
         <form id="work-categories-form" onSubmit={save} aria-label="업무구분 수정">
           <ul className="ttech-org-rows">{rows.map(row => {
             const on = picked.includes(row.code), draft = on ? drafts?.[row.code] : undefined
@@ -144,15 +147,15 @@ export default function WorkCategoryAdmin() {
               </span> : <span className="ttech-category-name"><i style={{ background: row.color }} aria-hidden="true" /><strong>{row.name}</strong>
                 {row.isSystem && <small title="프로그램 기능에 쓰는 구분이라 삭제할 수 없습니다.">기본</small>}</span>}
               <span>{row.usageCount}건</span>
-              {draft ? <span className="ttech-team-fields ttech-category-group"><input aria-label={row.name + ' 묶음'} required maxLength={20} list="category-groups" value={draft.groupName}
-                onChange={event => change({ groupName: event.target.value })} /></span> : <span>{row.groupName}</span>}
+              {draft ? <span className="ttech-team-fields ttech-category-group"><GroupPick name={row.name + ' 묶음'} value={draft.groupName} groups={groups}
+                onPick={groupName => change({ groupName })} /></span> : <span>{row.groupName}</span>}
             </li>
           })}</ul>
         </form>
         {adding && <form ref={addRow} className="ttech-grid-form ttech-grid-category" onSubmit={add} aria-label="업무구분 추가">
           <ColorPick name="색" value={newColor || freshColor} used={usedColors()} onPick={setNewColor} />
           <input name="name" aria-label="업무구분 이름" placeholder="이름 (예: 출장)" required maxLength={20} autoComplete="off" autoFocus />
-          <input name="groupName" aria-label="묶음" placeholder="묶음" required maxLength={20} list="category-groups" defaultValue="공통" />
+          <GroupPick name="묶음" value={newGroup || firstGroup} groups={groups} onPick={setNewGroup} />
           <span className="ttech-grid-actions"><button type="submit" disabled={pending}>추가</button>
             <button type="button" className="ttech-secondary" onClick={() => { setAdding(false); setError('') }}>취소</button></span>
         </form>}

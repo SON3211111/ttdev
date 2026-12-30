@@ -1,0 +1,4 @@
+/* 칸 아래 빨간 안내(field-errors.ts). 여러 칸이 한 줄에 놓인 표 입력 줄에서는 칸 배치를 그대로 두고 둘째 줄의 같은 열에 놓는다. */
+.sw-field-error { display: block; grid-column: 1 / -1; margin: 0; color: var(--tf-872c26); font-size: 12.5px; font-weight: 600; line-height: 1.35; letter-spacing: normal; text-align: left; }
+:root :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--tf-872c26); }
+@media (min-width: 721px) { :is(.ttech-grid-form, .ttech-team-fields, .ttech-reset) > .sw-field-error { grid-row: 2; grid-column: var(--field-column); align-self: start; } }
